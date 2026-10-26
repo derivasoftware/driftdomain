@@ -161,6 +161,11 @@ class Binding:
             return [f"{ind}for (const auto& {x} : {expr}) {{", *self.hash_lines(t.args[0], x, ind + "  "), f"{ind}}}"]
         return []
 
+    def lineage(self, c: Dataclass) -> list[Dataclass]:
+        """The class and its bases, the base first."""
+        base = self.d.by_name(c.base) if c.base else None
+        return (self.lineage(base) if base else []) + [c]
+
     def class_binding(self, c: Dataclass) -> list[str]:
         q = f"{self.ns}::{c.name}"
         base = f", {self.ns}::{c.base}" if c.base else ""
@@ -185,21 +190,39 @@ class Binding:
         out.append("      })")
         names = ", ".join(f'"{f.name}"' for f in fields)
         out.append(f'      .def_prop_ro_static("model_fields", [](nb::handle) {{ nb::dict d; for (const char* f : {{{names}}}) d[f] = nb::none(); return d; }})')
-        for f in c.fields:  # its own fields: a base's are inherited
+        # No property per field: a field's Python value lives in the instance's __dict__, as Pydantic's
+        # do, so a read is a plain dict lookup. It is built on the first read, when the lookup misses and
+        # Python calls __getattr__; the model is frozen, so the value never goes stale.
+        out.append('      .def("__getattr__", [](nb::handle self, const std::string& name) -> nb::object {')
+        out.append(f"        const auto& v = nb::cast<const {q}&>(self);")
+        out.append("        nb::object value;")
+        branch = "if"
+        for f in self.d.all_fields(c):
             if f.private:
-                out.append(f'      .def_prop_ro("{f.name}", [](nb::handle self) {{ return dd::private_dict(self, "{f.name}"); }})')
-                continue
-            out.append(f'      .def_prop_ro("{f.name}", [](nb::handle self) {{')
-            out.append(f'        return dd::cached(self, "_dd_{f.name}", [&] {{ const auto& v = nb::cast<const {q}&>(self); return nb::object({self.py(f.type, "v." + f.name, "attr")}); }});')
-            out.append("      })")
+                out.append(f'        {branch} (name == "{f.name}") value = nb::dict();')
+            else:
+                out.append(f'        {branch} (name == "{f.name}") value = {self.py(f.type, "v." + f.name, "attr")};')
+            branch = "else if"
+        for owner in self.lineage(c):
+            for meth in owner.methods:
+                if meth.name in self.properties.get(owner.name, []):
+                    priv = f", read_private_{owner.name}(self)" if self.m.privates(owner) else ""
+                    ret = self.py(meth.returns, f"{self.ns}::{meth.name}(v{priv})", "attr")
+                    out.append(f'        {branch} (name == "{meth.name}") value = {ret};')
+                    branch = "else if"
+        out.append("        else {")
+        out.append(f'          PyErr_Format(PyExc_AttributeError, "\'{c.name}\' object has no attribute \'%s\'", name.c_str());')
+        out.append("          throw nb::python_error();")
+        out.append("        }")
+        out.append("        dd::state(self)[name.c_str()] = value;")
+        out.append("        return value;")
+        out.append("      })")
         for meth in c.methods:
+            if meth.name in props:
+                continue  # a property: read through __getattr__ and cached like a field
             ret = self.py(meth.returns, "r", "attr") if meth.returns else "nb::none()"
             priv = f", read_private_{c.name}(self)" if self.m.privates(c) else ""
-            call = f"auto r = {self.ns}::{meth.name}(nb::cast<const {q}&>(self){priv}); return nb::object({ret});"
-            if meth.name in props:
-                out.append(f'      .def_prop_ro("{meth.name}", [](nb::handle self) {{ {call} }})')
-            else:
-                out.append(f'      .def("{meth.name}", [](nb::handle self) {{ {call} }})')
+            out.append(f'      .def("{meth.name}", [](nb::handle self) {{ auto r = {self.ns}::{meth.name}(nb::cast<const {q}&>(self){priv}); return nb::object({ret}); }})')
         privset = ", ".join(f'"{p}"' for p in privates)
         out.append(f'      .def("__setattr__", [](nb::handle self, const std::string& name, nb::handle value) {{')
         if privates:
