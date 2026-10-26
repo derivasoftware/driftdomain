@@ -24,11 +24,12 @@ def main(argv: list[str] | None = None) -> int:
     mod = cfg["module"]
     domain = load(export(args.design), mod["domain"])
     properties = cfg.get("python", {}).get("properties", {})
-    model = CppModel(domain, mod["namespace"], cfg.get("enum_aliases", {}), properties)
+    py_cfg = cfg.get("python", {})
+    model = CppModel(domain, mod["namespace"], cfg.get("enum_aliases", {}), properties, cfg.get("hooks", {}), py_cfg.get("functions", {}))
     enums = cfg.get("python", {}).get("enums", {})
     backend = mod.get("backend", "capi")
     if backend == "capi":  # the CPython C API, written out: no binding library
-        face = ("module.cpp", CApi(domain, model, mod["name"], enums, properties).source())
+        face = ("module.cpp", CApi(domain, model, mod["name"], enums, properties, py_cfg.get("computed", {}), py_cfg.get("functions", {})).source())
     else:  # nanobind (the first spike)
         face = ("bindings.cpp", Binding(domain, model, mod["name"], enums, properties).source())
     args.out.mkdir(parents=True, exist_ok=True)

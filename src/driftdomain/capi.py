@@ -6,12 +6,15 @@ a base's slots come first, so a subclass keeps its base's indices.
 """
 from __future__ import annotations
 
-from driftdomain.cpp import CppModel
+from driftdomain.cpp import CppModel, member
 from driftdomain.domain import Dataclass, Domain, Field, Type
 
 
 class CApi:
-    def __init__(self, domain: Domain, model: CppModel, module: str, enums: dict[str, str], properties: dict[str, list[str]]):
+    def __init__(self, domain: Domain, model: CppModel, module: str, enums: dict[str, str], properties: dict[str, list[str]],
+                 computed: dict[str, list[str]] | None = None, functions: dict[str, dict] | None = None):
+        self.computed = computed or {}
+        self.module_functions = functions or {}
         self.d = domain
         self.m = model
         self.ns = model.ns
@@ -42,7 +45,7 @@ class CApi:
         """Every slot of the class: per class of its lineage, its fields then its properties."""
         out = []
         for k in self.lineage(c):
-            out += [(k, "field", f) for f in k.fields]
+            out += [(k, "field", f) for f in self.d.own_fields(k)]
             out += [(k, "property", m) for m in self.props(k)]
         return out
 
@@ -181,7 +184,7 @@ class CApi:
         out.append(f"void set_{c.name}({q}& v, const char* k, PyObject* val, dd::Errors& e, const std::string& prefix) {{")
         for i, f in enumerate(fields):
             out.append(f'  {"if" if i == 0 else "else if"} (std::strcmp(k, "{f.name}") == 0) {{')
-            out += self.read(f.type, "val", f"v.{f.name}", f'prefix + "{f.name}"', "    ")
+            out += self.read(f.type, "val", f"v.{member(f.name)}", f'prefix + "{f.name}"', "    ")
             out.append("  }")
         out += ["}", ""]
         out.append(f"void read_{c.name}(PyObject* in, {q}& v, dd::Errors& e, const std::string& prefix) {{")
@@ -191,16 +194,24 @@ class CApi:
             h = self.tmp()
             out.append(f"  {{ dd::Ref {h}; if (PyObject* x = dd::field_of(in, mapping, {self.key(f.name)}, {h})) set_{c.name}(v, \"{f.name}\", x, e, prefix);")
             out.append(f'    {"else e.add(prefix + " + chr(34) + f.name + chr(34) + ", " + chr(34) + "missing" + chr(34) + ");" if f.required else ""} }}')
+        if c.name in self.m.hooks.get("after_read", []):
+            out.append(f"  {self.ns}::after_read(v);")
         out += ["  e.add_all(validate(v), prefix);", "}", ""]
         out.append(f"PyObject* dump_{c.name}(const {q}& v, bool json) {{")
         out.append("  PyObject* d = PyDict_New();")
         for f in fields:
-            out.append(f"  {{ dd::Ref x(json ? {self.py(f.type, 'v.' + f.name, 'json')} : {self.py(f.type, 'v.' + f.name, 'python')}); PyDict_SetItem(d, {self.key(f.name)}, x.get()); }}")
+            out.append(f"  {{ dd::Ref x(json ? {self.py(f.type, 'v.' + member(f.name), 'json')} : {self.py(f.type, 'v.' + member(f.name), 'python')}); PyDict_SetItem(d, {self.key(f.name)}, x.get()); }}")
+        for owner in self.lineage(c):  # computed fields: Pydantic dumps them after the fields
+            for meth in owner.methods:
+                if meth.name in self.computed.get(owner.name, []):
+                    priv = f", {self.ns}::{owner.name}Private{{}}" if self.m.privates(owner) else ""
+                    call = f"{self.ns}::{meth.name}(v{priv})"
+                    out.append(f"  {{ dd::Ref x({self.py(meth.returns, call, 'json')}); PyDict_SetItem(d, {self.key(meth.name)}, x.get()); }}")
         out += ["  return d;", "}", ""]
         out.append(f"std::size_t hash_{c.name}(const {q}& v) {{")
         out.append("  std::size_t h = 0;")
         for f in fields:
-            out += self.hash_lines(f.type, f"v.{f.name}", "  ")
+            out += self.hash_lines(f.type, f"v.{member(f.name)}", "  ")
         out += ["  return h;", "}", ""]
         if privates:
             out.append(f"{q}Private read_private_{c.name}(PyObject* self) {{")
@@ -209,7 +220,7 @@ class CApi:
             for f in privates:
                 s = self.tmp()
                 out.append(f"  if (PyObject* {s} = dd::slots(self)[{self.index(c, f.name)}]) {{")
-                out += self.read(f.type, s, f"p.{f.name}", f'std::string("{f.name}")', "    ")
+                out += self.read(f.type, s, f"p.{member(f.name)}", f'std::string("{f.name}")', "    ")
                 out.append("  }")
             out += ["  return p;", "}", ""]
         # the type's slots
@@ -225,7 +236,7 @@ class CApi:
             if kind == "field" and x.private:
                 out.append(f"    case {i}: slot = PyDict_New(); break;")
             elif kind == "field":
-                out.append(f"    case {i}: slot = {self.py(x.type, 'v.' + x.name, 'attr')}; break;")
+                out.append(f"    case {i}: slot = {self.py(x.type, 'v.' + member(x.name), 'attr')}; break;")
             else:
                 priv = f", read_private_{c.name}(self)" if self.m.privates(c) else ""
                 out.append(f"    case {i}: try {{ slot = {self.py(x.returns, f'{self.ns}::{x.name}(v{priv})', 'attr')}; }} catch (const std::exception& ex) {{ PyErr_SetString(PyExc_RuntimeError, ex.what()); return nullptr; }} break;")
@@ -379,8 +390,25 @@ class CApi:
             out += [f"PyObject* new_{c.name}(PyTypeObject* type, {q}&& v);", f"void read_{c.name}(PyObject* in, {q}& v, dd::Errors& e, const std::string& prefix);",
                     f"PyObject* dump_{c.name}(const {q}& v, bool json);", f"std::size_t hash_{c.name}(const {q}& v);"]
         out += [""] + body
+        # module functions (hand-written in C++, declared in the configuration)
+        defs = []
+        for name, spec in self.module_functions.items():
+            ret = Type.parse(spec["returns"])
+            args = spec.get("args", [])
+            fmt = "".join("s" if a == "str" else "L" for a in args)
+            out.append(f"PyObject* function_{name}(PyObject*, PyObject* args) {{")
+            for i, a in enumerate(args):
+                out.append(f"  {'const char*' if a == 'str' else 'long long'} a{i} = {{}};")
+            refs = ", ".join(f"&a{i}" for i in range(len(args)))
+            out.append(f'  if (!PyArg_ParseTuple(args, "{fmt}"{", " + refs if refs else ""})) return nullptr;')
+            call = f"{self.ns}::{name}({', '.join(f'a{i}' for i in range(len(args)))})"
+            out.append(f"  try {{ auto r = {call}; return {self.py(ret, 'r', 'attr')}; }}")
+            out.append("  catch (const std::exception& ex) { PyErr_SetString(PyExc_RuntimeError, ex.what()); return nullptr; }")
+            out += ["}", ""]
+            defs.append(f'    {{"{name}", function_{name}, METH_VARARGS, nullptr}},')
+        out += ["PyMethodDef module_functions[] = {", *defs, "    {nullptr, nullptr, 0, nullptr}};", ""]
         # the module
-        out += ["PyModuleDef module_def = {PyModuleDef_HEAD_INIT, \"" + self.module + "\", \"Generated by driftdomain\", -1, nullptr, nullptr, nullptr, nullptr, nullptr};", "", "}  // namespace", "",
+        out += ["PyModuleDef module_def = {PyModuleDef_HEAD_INIT, \"" + self.module + "\", \"Generated by driftdomain\", -1, module_functions, nullptr, nullptr, nullptr, nullptr};", "", "}  // namespace", "",
                 f"PyMODINIT_FUNC PyInit_{self.module}(void) {{",
                 "  dd::Ref m(PyModule_Create(&module_def));",
                 "  if (!m) return nullptr;",

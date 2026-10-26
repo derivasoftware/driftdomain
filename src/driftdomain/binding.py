@@ -1,7 +1,7 @@
 """The nanobind binding: each dataclass with the face of a Pydantic model."""
 from __future__ import annotations
 
-from driftdomain.cpp import CppModel
+from driftdomain.cpp import CppModel, member
 from driftdomain.domain import Dataclass, Domain, Field, Type
 
 
@@ -112,7 +112,7 @@ class Binding:
         out.append(f"void set_{c.name}({q}& v, const std::string& k, nb::handle val, dd::Errors& e, const std::string& prefix) {{")
         for i, f in enumerate(fields):
             out.append(f'  {"if" if i == 0 else "else if"} (k == "{f.name}") {{')
-            out += self.read(f.type, "val", f"v.{f.name}", f'prefix + "{f.name}"', "    ")
+            out += self.read(f.type, "val", f"v.{member(f.name)}", f'prefix + "{f.name}"', "    ")
             out.append("  }")
         out += ["  // any other key is ignored, as Pydantic's default extra='ignore' does", "}", ""]
         # read the whole class from a dict, another model, or itself
@@ -129,13 +129,13 @@ class Binding:
         out.append(f"nb::dict dump_{c.name}(const {q}& v, bool json) {{")
         out.append("  nb::dict d;")
         for f in fields:
-            out.append(f'  d["{f.name}"] = json ? {self.py(f.type, "v." + f.name, "json")} : {self.py(f.type, "v." + f.name, "python")};')
+            out.append(f'  d["{f.name}"] = json ? {self.py(f.type, "v." + member(f.name), "json")} : {self.py(f.type, "v." + member(f.name), "python")};')
         out += ["  return d;", "}", ""]
         # hash
         out.append(f"std::size_t hash_{c.name}(const {q}& v) {{")
         out.append("  std::size_t h = 0;")
         for f in fields:
-            out += self.hash_lines(f.type, f"v.{f.name}", "  ")
+            out += self.hash_lines(f.type, f"v.{member(f.name)}", "  ")
         out += ["  return h;", "}", ""]
         # the private part, read for the hand-written methods
         if self.m.privates(c):
@@ -143,7 +143,7 @@ class Binding:
             out.append(f"  {q}Private p;")
             out.append("  dd::Errors e;  // a private value that does not read is left out, not raised")
             for f in self.m.privates(c):
-                out += self.read(f.type, f'dd::private_dict(self, "{f.name}")', f"p.{f.name}", f'std::string("{f.name}")', "  ")
+                out += self.read(f.type, f'dd::private_dict(self, "{f.name}")', f"p.{member(f.name)}", f'std::string("{f.name}")', "  ")
             out += ["  return p;", "}", ""]
         return out
 
@@ -201,7 +201,7 @@ class Binding:
             if f.private:
                 out.append(f'        {branch} (name == "{f.name}") value = nb::dict();')
             else:
-                out.append(f'        {branch} (name == "{f.name}") value = {self.py(f.type, "v." + f.name, "attr")};')
+                out.append(f'        {branch} (name == "{f.name}") value = {self.py(f.type, "v." + member(f.name), "attr")};')
             branch = "else if"
         for owner in self.lineage(c):
             for meth in owner.methods:

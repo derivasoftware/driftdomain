@@ -5,13 +5,30 @@ from driftdomain.domain import CONTAINERS, Dataclass, Domain, Field, Type
 
 SCALARS = {"str": "std::string", "int": "int64_t", "bool": "bool", "float": "double"}
 
+# a field may be called anything in the domain; in C++ a reserved word gets a trailing underscore
+CPP_KEYWORDS = {
+    "alignas", "alignof", "and", "asm", "auto", "bool", "break", "case", "catch", "char", "class", "const", "constexpr",
+    "continue", "decltype", "default", "delete", "do", "double", "else", "enum", "explicit", "export", "extern", "false",
+    "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "not",
+    "nullptr", "operator", "or", "private", "protected", "public", "register", "return", "short", "signed", "sizeof",
+    "static", "struct", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "typename", "union",
+    "unsigned", "using", "virtual", "void", "volatile", "while", "xor"}
+
+
+def member(name: str) -> str:
+    """The C++ member of a domain field: the name, or name_ when it is a C++ reserved word."""
+    return name + "_" if name in CPP_KEYWORDS else name
+
 
 class CppModel:
-    def __init__(self, domain: Domain, namespace: str, aliases: dict[str, dict[str, str]], properties: dict[str, list[str]]):
+    def __init__(self, domain: Domain, namespace: str, aliases: dict[str, dict[str, str]], properties: dict[str, list[str]],
+                 hooks: dict[str, list[str]] | None = None, functions: dict[str, dict] | None = None):
         self.d = domain
         self.ns = namespace
         self.aliases = aliases
         self.properties = properties
+        self.hooks = hooks or {}
+        self.functions = functions or {}
         self.enum_names = {e.name for e in domain.enums}
 
     # ---- types ----
@@ -70,22 +87,28 @@ class CppModel:
         for c in self.d.ordered():
             base = f" : {c.base}" if c.base else ""
             out.append(f"struct {c.name}{base} {{")
-            for f in c.fields:
+            for f in self.d.own_fields(c):
                 if not f.private:
-                    out.append(f"  {self.ctype(f.type)} {f.name}{self.initializer(f)};")
+                    out.append(f"  {self.ctype(f.type)} {member(f.name)}{self.initializer(f)};")
             out.append(f"  bool operator==(const {c.name}& o) const;")
             out.append(f"  bool operator!=(const {c.name}& o) const {{ return !(*this == o); }}")
             out += ["};", ""]
             if self.privates(c):
                 out.append(f"/// What {c.name} keeps on its Python side (private attributes), as its methods read it.")
                 out.append(f"struct {c.name}Private {{")
-                out += [f"  {self.ctype(f.type)} {f.name};" for f in self.privates(c)]
+                out += [f"  {self.ctype(f.type)} {member(f.name)};" for f in self.privates(c)]
                 out += ["};", ""]
             out.append(f"std::vector<dd::FieldError> validate(const {c.name}& v);")
+            if c.name in self.hooks.get("after_read", []):
+                out.append(f"void after_read({c.name}& v);  ///< hand-written hook: after the fields are read, before validation")
             for m in c.methods:
                 kind = "property" if m.name in self.properties.get(c.name, []) else "method"
                 out.append(f"{self.method_signature(c, m)};  ///< hand-written ({kind})")
             out.append("")
+        for name, spec in self.functions.items():
+            args = ", ".join(f"{self.ctype(Type.parse(a))} a{i}" if Type.parse(a).name not in ("str",) else f"const std::string& a{i}"
+                             for i, a in enumerate(spec.get("args", [])))
+            out.append(f"{self.ctype(Type.parse(spec['returns']))} {name}({args});  ///< hand-written module function")
         out.append(f"}}  // namespace {self.ns}")
         return "\n".join(out) + "\n"
 
@@ -105,8 +128,8 @@ class CppModel:
                 out.append(f'  if (text == "{alias}") return {e.name}::{target};  // alias')
             out += ["  return std::nullopt;", "}", ""]
         for c in self.d.classes:
-            own = [f for f in c.fields if not f.private]
-            terms = ([f"static_cast<const {c.base}&>(*this) == o"] if c.base else []) + [f"{f.name} == o.{f.name}" for f in own]
+            own = [f for f in self.d.own_fields(c) if not f.private]
+            terms = ([f"static_cast<const {c.base}&>(*this) == o"] if c.base else []) + [f"{member(f.name)} == o.{member(f.name)}" for f in own]
             out += [f"bool {c.name}::operator==(const {c.name}& o) const {{", f"  return {' && '.join(terms) or 'true'};", "}", ""]
             out.append(f"std::vector<dd::FieldError> validate(const {c.name}& v) {{")
             out.append(f"  std::vector<dd::FieldError> errors{' = validate(static_cast<const ' + c.base + '&>(v))' if c.base else ''};")
@@ -119,8 +142,8 @@ class CppModel:
 
     def contract(self, f: Field, contract: str) -> list[str]:
         rule = contract.split(":", 1)[1].strip() if ":" in contract else contract.strip()
-        value = f"*v.{f.name}" if f.optional else f"v.{f.name}"
-        guard = f"v.{f.name} && " if f.optional else ""
+        value = f"*v.{member(f.name)}" if f.optional else f"v.{member(f.name)}"
+        guard = f"v.{member(f.name)} && " if f.optional else ""
         if rule == "not_blank":
             return [f"  {{  // [valid: not_blank]",
                     f"    bool blank = true;",

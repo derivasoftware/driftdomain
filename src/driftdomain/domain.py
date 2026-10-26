@@ -93,9 +93,23 @@ class Domain:
         return next((c for c in self.classes if c.name == name), None)
 
     def all_fields(self, cls: Dataclass) -> list[Field]:
-        """The fields of a class, its base's first, as Pydantic orders them."""
+        """The fields of a class, its base's first, as Pydantic orders them. A field the class
+        redeclares keeps its base's place and takes the redeclaration (its default, its contracts)."""
         base = self.by_name(cls.base) if cls.base else None
-        return (self.all_fields(base) if base else []) + cls.fields
+        out = list(self.all_fields(base)) if base else []
+        names = [f.name for f in out]
+        for f in cls.fields:
+            if f.name in names:
+                out[names.index(f.name)] = f
+            else:
+                out.append(f)
+        return out
+
+    def own_fields(self, cls: Dataclass) -> list[Field]:
+        """The fields the class adds: a redeclaration of a base's field is no new member."""
+        base = self.by_name(cls.base) if cls.base else None
+        inherited = {f.name for f in self.all_fields(base)} if base else set()
+        return [f for f in cls.fields if f.name not in inherited]
 
     def ordered(self) -> list[Dataclass]:
         """The classes in an order C++ can define them: bases and field types first."""
