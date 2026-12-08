@@ -7,7 +7,7 @@ domain driftspec {
       attribute operation: name? syntax "the name of its contract, when it has a signature"
       attribute params: params = [] syntax "the parameters, name: type"
       attribute returns: type? syntax "what it gives back"
-      attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled (DS-188)"
+      attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled"  // DS-188
       attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"
       ref outcomes -> outcome [0..*] : contains  inverse holder
       ref inherits -> usecase [0..*] : depends  inverse specialised-by

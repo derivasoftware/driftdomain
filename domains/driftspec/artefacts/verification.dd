@@ -14,7 +14,7 @@ domain driftspec {
 
     check W-VER-NO-TEST : coverage {
       for verification v where v.method == test
-      never empty(v.tests) and not written(v.test)
+      never empty(v.tests)  // ds reads tests alone: a lone test: field names none (StructureCheck)
       message "{v} verifies by test but names no tests"
     }
 
