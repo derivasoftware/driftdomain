@@ -1,0 +1,65 @@
+#include "drift/dd/Commands.hpp"
+
+#include <fstream>
+
+#include "drift/dd/Engine.hpp"
+#include "drift/dd/LoadError.hpp"
+#include "drift/dd/ReadError.hpp"
+#include "drift/dd/Reader.hpp"
+
+namespace drift {
+namespace dd {
+
+int Commands::run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
+  const std::vector<std::string> rest(args.size() > 1 ? args.begin() + 1 : args.end(), args.end());
+  if (!args.empty() && args[0] == "read" && !rest.empty()) return read(rest, out, err);
+  if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
+  err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
+         "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json\n";
+  return 2;
+}
+
+int Commands::read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
+  try {
+    out << Reader::written(Reader::document(Reader::files(named)));
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+    return 1;
+  }
+  return 0;
+}
+
+int Commands::check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
+  try {
+    Engine engine;
+    engine.loadIr(domain(std::vector<std::string>(named.begin(), named.end() - 1)));
+    engine.loadInstances(json(named.back()));
+    out << engine.written(engine.run());
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+    return 1;
+  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
+    return 2;
+  }
+  return 0;
+}
+
+Json Commands::domain(const std::vector<std::string>& named) {
+  const std::string& first = named.front();
+  const bool document = named.size() == 1 && first.size() > 5 && first.compare(first.size() - 5, 5, ".json") == 0;
+  return document ? json(first) : Reader::document(Reader::files(named));
+}
+
+Json Commands::json(const std::string& path) {
+  std::ifstream in(path);
+  if (!in) throw LoadError("cannot read " + path);
+  try {
+    return Json::parse(in);
+  } catch (const std::exception& error) {
+    throw LoadError(path + ": " + error.what());
+  }
+}
+
+}  // namespace dd
+}  // namespace drift

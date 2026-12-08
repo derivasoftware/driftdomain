@@ -1,0 +1,73 @@
+#include "drift/dd/Codes.hpp"
+
+#include <cctype>
+#include <stdexcept>
+
+#include "drift/dd/LoadError.hpp"
+
+namespace drift {
+namespace dd {
+
+using drift::core::finding::CodeId;
+using drift::core::finding::SeverityId;
+using drift::core::finding::SeverityRow;
+using drift::core::finding::SeverityTable;
+
+Codes::Codes(const Model& model) {
+  for (const auto& code : core()) add(code.first, code.second);
+  for (const RuleDecl& rule : model.rules()) add(ofRule(rule), rule.severity);
+  for (const CheckDecl& check : model.checks()) add(check.code, check.severity);
+  for (int d = 0; d < model.domainCount(); ++d)
+    for (const auto& rename : model.domain(d).renames) add(rename.second.first, rename.second.second);
+  catalogue_ = std::make_unique<Catalogue>(rows_, SeverityTable(severities_));
+}
+
+const std::vector<std::pair<std::string, std::string>>& Codes::core() {
+  static const std::vector<std::pair<std::string, std::string>> kCore = {
+      {"E-KIND-UNKNOWN", "error"}, {"E-NAME-PATTERN", "error"}, {"E-ATTR-UNKNOWN", "error"}, {"E-ATTR-TYPE", "error"},  {"E-ATTR-MISSING", "error"},
+      {"E-MULTIPLICITY", "error"}, {"N-REF-OPEN", "note"},      {"E-REF-KIND", "error"},     {"E-TRANSITION", "error"}};
+  return kCore;
+}
+
+std::string Codes::ofRule(const RuleDecl& rule) {
+  if (!rule.code.empty()) return rule.code;
+  return std::string(1, static_cast<char>(std::toupper(static_cast<unsigned char>(rule.severity[0])))) + "-" + upper(rule.owner) + "-" + upper(rule.name);
+}
+
+CodeId Codes::of(const std::string& code) const {
+  const Row* row = catalogue_->codeOf(code);
+  if (!row) throw std::logic_error("the catalogue holds no code " + code);
+  return row->id;
+}
+
+void Codes::add(const std::string& code, const std::string& severity) {
+  for (const Row& row : rows_) {
+    if (row.code != code) continue;
+    if (severities_[row.severity.index()].name != severity)
+      throw LoadError("code " + code + " is declared " + severities_[row.severity.index()].name + " and " + severity);
+    return;
+  }
+  const SeverityId id = this->severity(severity);
+  rows_.push_back(Row{CodeId{rows_.size()}, code, id, "", ""});
+}
+
+SeverityId Codes::severity(const std::string& name) {
+  for (std::size_t i = 0; i < severities_.size(); ++i)
+    if (severities_[i].name == name) return SeverityId{i};
+  severities_.push_back(severityRow(name));
+  return SeverityId{severities_.size() - 1};
+}
+
+// a severity the domain names: an error fails the check; an editor shows an error, a warning, or else information
+SeverityRow Codes::severityRow(const std::string& name) {
+  const bool shown = name == "error" || name == "warning";
+  return SeverityRow{name, name == "error", false, shown ? name : std::string("information")};
+}
+
+std::string Codes::upper(std::string text) {
+  for (char& c : text) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+  return text;
+}
+
+}  // namespace dd
+}  // namespace drift

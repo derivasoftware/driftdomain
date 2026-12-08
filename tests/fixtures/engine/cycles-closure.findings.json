@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:A",
+      "message": "a cycle: A derives from B derives from A"
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:C",
+      "message": "a cycle: C derives from D derives from E derives from C"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:UC-6",
+      "message": "UC-6 is realised by no interface operation, nor is any use case that specialises it"
+    }
+  ]
+}

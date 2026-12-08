@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "code": "N-RULE-LITERAL",
+      "severity": "note",
+      "subject": "driftspec:Link",
+      "message": "Link: the rule for Open reads ghost"
+    },
+    {
+      "code": "W-STATE-LEAVES-FINAL",
+      "severity": "warning",
+      "subject": "driftspec:Link",
+      "message": "Link: Gone is final, and a transition leaves it on revive"
+    },
+    {
+      "code": "W-VIEW-UNDECLARED",
+      "severity": "warning",
+      "subject": "driftspec:Link",
+      "message": "Link: a transition goes to Limbo, which it does not declare"
+    },
+    {
+      "code": "W-VIEW-UNREACHABLE",
+      "severity": "warning",
+      "subject": "driftspec:Link",
+      "message": "Link: no transition reaches Lost from Closed"
+    }
+  ]
+}

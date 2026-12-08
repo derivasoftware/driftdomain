@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "code": "E-MSG-ARITY",
+      "severity": "error",
+      "subject": "driftspec:count",
+      "message": "operation count takes 2 parameters: write { ... } with them"
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "severity": "error",
+      "subject": "driftspec:refuse",
+      "message": "operation refuse takes 1 parameter: write { ... } with them"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "severity": "warning",
+      "subject": "driftspec:Shelf",
+      "message": "Shelf.stereotypes is not a list<text>"
+    },
+    {
+      "code": "W-OUTCOME-FAILURE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:OC-2",
+      "message": "OC-2 names the failure lost, which UC-1 does not declare"
+    },
+    {
+      "code": "W-REQ-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:R-6",
+      "message": "R-6 is realised by no design"
+    },
+    {
+      "code": "W-REQ-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:R-7",
+      "message": "R-7 is realised by no design"
+    },
+    {
+      "code": "W-REQ-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:R-8",
+      "message": "R-8 is realised by no design"
+    }
+  ]
+}

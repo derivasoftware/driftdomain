@@ -61,7 +61,7 @@ set(INSTALL_GTEST
 FetchContent_MakeAvailable(nlohmann_json googletest)
 
 fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN 9afeeb300828f251ce0d241806d6a72788fcdd3b)
+              PIN e8c5ec7981765dbf210e064b59426a1a1f10cb2e)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -85,6 +85,7 @@ foreach(test_source ${driftdomain_TESTS})
   add_executable(${test_name} ${test_source})
   target_link_libraries(${test_name} PRIVATE driftdomain::dd GTest::gtest_main)
   target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
-  target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader")
+  target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
+                                                    DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()

@@ -1,0 +1,116 @@
+#include "drift/dd/DeclReader.hpp"
+
+#include "drift/dd/JsonFields.hpp"
+#include "drift/dd/LoadError.hpp"
+#include "drift/dd/TypeParser.hpp"
+
+namespace drift {
+namespace dd {
+
+void DeclReader::trait(const Json& written, int domain) {
+  TraitDecl decl;
+  decl.name = JsonFields::text(written, "name", "trait");
+  decl.domain = domain;
+  const std::string where = "trait " + decl.name;
+  const int id = model_.addTrait(decl);
+  enums(written, id, where);
+  std::vector<int> rules;
+  for (const Json& a : JsonFields::optionalArray(written, "attributes", where)) {
+    model_.trait(id).attributes.push_back(attribute(a, id, domain, where));
+    this->rules(a, decl.name, domain, where, rules);
+  }
+  transitions(written, id, where);
+  traitRefs(written, id, domain, rules);
+  this->rules(written, decl.name, domain, where, rules);
+  for (const int r : rules) model_.rule(r).scopeTrait = id;
+  model_.trait(id).rules = rules;
+}
+
+void DeclReader::enums(const Json& written, int trait, const std::string& where) {
+  for (const Json& e : JsonFields::optionalArray(written, "enums", where)) {
+    Enumeration enumeration{JsonFields::text(e, "name", where + " enum"), {}};
+    for (const Json& v : JsonFields::array(e, "values", where + " enum " + enumeration.name)) enumeration.values.push_back(v.get<std::string>());
+    model_.trait(trait).enums.push_back(model_.addEnum(enumeration));
+  }
+}
+
+void DeclReader::transitions(const Json& written, int trait, const std::string& where) {
+  for (const Json& x : JsonFields::optionalArray(written, "transitions", where)) {
+    Transitions moves;
+    moves.attribute = JsonFields::text(x, "attribute", where + " transitions");
+    for (const Json& e : JsonFields::array(x, "edges", where + " transitions")) {
+      if (!e.is_array() || e.size() != 2) throw LoadError(where + ": an edge is not a pair");
+      moves.edges.emplace(e[0].get<std::string>(), e[1].get<std::string>());
+    }
+    model_.trait(trait).transitions.push_back(moves);
+  }
+}
+
+// a trait's refs: declared once here; every kind using the trait gets the same decl, its target resolved when the
+// kinds merge, once every kind is registered
+void DeclReader::traitRefs(const Json& written, int trait, int domain, std::vector<int>& rules) {
+  const std::string name = model_.trait(trait).name;
+  const std::string where = "trait " + name;
+  for (const Json& r : JsonFields::optionalArray(written, "refs", where)) {
+    const std::string refName = JsonFields::text(r, "name", where + " ref");
+    const std::string target = JsonFields::text(r, "target", where + " ref " + refName);
+    if (domain < 0 && target.find(':') == std::string::npos)
+      throw LoadError(where + ": ref " + refName + " of a trait outside any domain names a qualified target");
+    const std::string qualified = domain < 0 ? target : Model::qualify(target, model_.domain(domain).name);
+    const int id = model_.addRef(ref(r, qualified, where));
+    model_.trait(trait).refs.push_back(id);
+    this->rules(r, name, domain, where, rules);
+  }
+}
+
+AttributeDecl DeclReader::attribute(const Json& written, int trait, int domain, const std::string& where) const {
+  AttributeDecl decl;
+  decl.name = JsonFields::text(written, "name", where + " attribute");
+  decl.type = TypeParser(model_).parse(JsonFields::member(written, "type", where + " attribute " + decl.name), trait, domain);
+  decl.optional = written.value("optional", false);
+  if (written.contains("default")) {
+    decl.hasDefault = true;
+    decl.fallback = written.at("default");
+  }
+  return decl;
+}
+
+RefDecl DeclReader::ref(const Json& written, const std::string& target, const std::string& where) {
+  RefDecl decl;
+  decl.name = JsonFields::text(written, "name", where + " ref");
+  decl.targetText = target;
+  decl.targetDomain = model_.internDomain(target.substr(0, target.find(':')));
+  if (!JsonFields::member(written, "min", where).is_number_integer()) throw LoadError(where + ": min is not an integer");
+  decl.min = written.at("min").get<int>();
+  const Json& max = JsonFields::member(written, "max", where);
+  if (!max.is_null() && !max.is_number_integer()) throw LoadError(where + ": max is not an integer or null");
+  decl.max = max.is_null() ? -1 : max.get<int>();
+  decl.base = JsonFields::text(written, "base", where + " ref " + decl.name);
+  if (written.contains("inverse") && !written.at("inverse").is_null()) decl.inverse = JsonFields::text(written, "inverse", where);
+  return decl;
+}
+
+int DeclReader::rule(const Json& written, const std::string& owner, int domain) {
+  const std::string where = "rule of " + owner;
+  RuleDecl decl;
+  if (written.contains("name")) decl.name = JsonFields::text(written, "name", where);
+  if (written.contains("code")) decl.code = JsonFields::text(written, "code", where);
+  if (decl.name.empty() && decl.code.empty()) throw LoadError(where + ": a rule needs a name or a code");
+  decl.severity = JsonFields::text(written, "severity", where);
+  if (!JsonFields::isSeverity(decl.severity)) throw LoadError(where + ": bad severity " + decl.severity);
+  decl.expr = JsonFields::member(written, "expr", where);
+  if (written.contains("message")) {
+    decl.message = JsonFields::text(written, "message", where);
+    decl.hasMessage = true;
+  }
+  decl.owner = owner;
+  decl.domain = domain;
+  return model_.addRule(decl);
+}
+
+void DeclReader::rules(const Json& written, const std::string& owner, int domain, const std::string& where, std::vector<int>& ids) {
+  for (const Json& r : JsonFields::optionalArray(written, "rules", where)) ids.push_back(rule(r, owner, domain));
+}
+
+}  // namespace dd
+}  // namespace drift

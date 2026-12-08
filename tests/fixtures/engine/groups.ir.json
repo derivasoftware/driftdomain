@@ -1,0 +1,178 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "class",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "identity",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "scenario",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "behaviour",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-DUPLICATE-IDENTITY",
+          "severity": "error",
+          "for": [
+            {
+              "var": "g",
+              "groups": {
+                "entity": "class",
+                "member": "c",
+                "by": {
+                  "path": [
+                    "c",
+                    "identity"
+                  ]
+                }
+              }
+            },
+            {
+              "var": "d",
+              "in": {
+                "call": "rest",
+                "args": [
+                  {
+                    "path": [
+                      "g"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "subject": {
+            "path": [
+              "d"
+            ]
+          },
+          "values": {
+            "f": {
+              "call": "first",
+              "args": [
+                {
+                  "path": [
+                    "g"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{d} has the identity {d.identity} of {f}"
+        },
+        {
+          "code": "W-SCENARIO-TWICE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "g",
+              "groups": {
+                "entity": "scenario",
+                "member": "s",
+                "by": {
+                  "call": "key",
+                  "args": [
+                    {
+                      "path": [
+                        "s",
+                        "behaviour"
+                      ]
+                    },
+                    {
+                      "path": [
+                        "s",
+                        "title"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "where": {
+            "op": ">",
+            "l": {
+              "call": "count",
+              "args": [
+                {
+                  "path": [
+                    "g"
+                  ]
+                }
+              ]
+            },
+            "r": {
+              "lit": 1
+            }
+          },
+          "values": {
+            "all": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "g"
+                  ]
+                },
+                {
+                  "lit": ", "
+                }
+              ]
+            },
+            "n": {
+              "call": "count",
+              "args": [
+                {
+                  "path": [
+                    "g"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{all} are one scenario written {n} times"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

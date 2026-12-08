@@ -1,0 +1,43 @@
+#ifndef DRIFTDOMAIN_DD_FINDINGS_HPP
+#define DRIFTDOMAIN_DD_FINDINGS_HPP
+
+#include <string>
+#include <vector>
+
+#include "drift/dd/Codes.hpp"
+#include "drift/dd/Instance.hpp"
+#include "drift/dd/Model.hpp"
+#include "drift/dd/Reported.hpp"
+
+namespace drift {
+namespace dd {
+
+/// The findings of one run, each made by the catalogue from its code: about an instance (its subject and place, a
+/// code its domain renames printed as renamed), or about the workspace (no subject, no place). Written as the PoC's
+/// engine writes them: sorted, those with no place first, each once.
+class Findings {
+ public:
+  Findings(const Model& model, const Codes& codes) : model_(model), codes_(codes) {}
+
+  void emit(const std::string& code, const Instance& about, const std::string& message);
+  void emitFree(const std::string& code, const std::string& message);
+  void clear() { reported_.clear(); }
+  /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity), each once.
+  std::vector<Reported> sorted() const;
+  /// {"findings": [...]} indented by two, a newline at the end.
+  std::string written(const std::vector<Reported>& findings) const;
+
+ private:
+  bool before(const Reported& a, const Reported& b) const;
+  bool same(const Reported& a, const Reported& b) const;
+  const std::string& severityName(const Reported& reported) const;
+
+  const Model& model_;
+  const Codes& codes_;
+  std::vector<Reported> reported_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_FINDINGS_HPP

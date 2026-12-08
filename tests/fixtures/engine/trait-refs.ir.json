@@ -1,0 +1,167 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [
+        {
+          "name": "traceable",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "satisfies",
+              "target": "artefacts.requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "satisfied-by",
+              "rules": []
+            },
+            {
+              "name": "constrained-by",
+              "target": "logic.constraint",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "constrains",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        }
+      ],
+      "entities": [
+        {
+          "name": "artefacts.requirement",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "logic.constraint",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "logic"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.class",
+          "parent": "static",
+          "traits": [
+            "traceable"
+          ],
+          "module": [
+            "structure"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.module",
+          "parent": "static",
+          "traits": [
+            "traceable"
+          ],
+          "module": [
+            "structure"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.interface",
+          "parent": "static",
+          "traits": [
+            "traceable"
+          ],
+          "module": [
+            "structure"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.operation",
+          "parent": "static",
+          "traits": [
+            "traceable"
+          ],
+          "module": [
+            "structure"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-REQ-UNSATISFIED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "artefacts.requirement"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "satisfied-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} is satisfied by nothing"
+        },
+        {
+          "code": "N-REQ-SATISFIED-BY",
+          "severity": "note",
+          "for": [
+            {
+              "var": "r",
+              "entity": "artefacts.requirement"
+            },
+            {
+              "var": "s",
+              "in": {
+                "path": [
+                  "r",
+                  "satisfied-by"
+                ]
+              }
+            }
+          ],
+          "message": "{r} is satisfied by {s}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}
