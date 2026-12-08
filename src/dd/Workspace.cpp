@@ -47,6 +47,18 @@ void Workspace::inverse(int instance, const std::string& name, std::vector<int>&
   }
 }
 
+int Workspace::containerOf(int instance) const {
+  int holder = -1;
+  for (const RefDecl& r : model_.refs()) {
+    if (r.base != "contains") continue;
+    const std::vector<int>* from = relations_[static_cast<std::size_t>(r.id)].backward(instance);
+    if (!from) continue;
+    for (const int h : *from)
+      if (holder < 0 || h < holder) holder = h;
+  }
+  return holder;
+}
+
 std::string Workspace::display(int instance, int domain) const {
   const Instance& in = this->instance(instance);
   return domain < 0 || in.domain == domain ? in.name : in.qualified;

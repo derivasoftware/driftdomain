@@ -1,0 +1,126 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "held",
+  "instances": [
+    {
+      "kind": "held:box",
+      "name": "top",
+      "attributes": {
+        "language": "cobol"
+      },
+      "refs": {
+        "holds": [
+          "mid"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "mid",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "leaf"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "leaf",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 9
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "other",
+      "attributes": {
+        "language": "go"
+      },
+      "refs": {
+        "holds": [
+          "child"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 13
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "child",
+      "attributes": {
+        "language": "cobol"
+      },
+      "refs": {
+        "holds": [
+          "grandchild"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 17
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "grandchild",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 21
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "loopa",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "loopb"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 25
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "loopb",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "loopa"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 29
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "lone",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 33
+      }
+    }
+  ]
+}

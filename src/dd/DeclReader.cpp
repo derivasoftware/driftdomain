@@ -68,6 +68,7 @@ AttributeDecl DeclReader::attribute(const Json& written, int trait, int domain, 
   decl.name = JsonFields::text(written, "name", where + " attribute");
   decl.type = TypeParser(model_).parse(JsonFields::member(written, "type", where + " attribute " + decl.name), trait, domain);
   decl.optional = written.value("optional", false);
+  decl.held = written.value("held", false);
   if (written.contains("default")) {
     decl.hasDefault = true;
     decl.fallback = written.at("default");

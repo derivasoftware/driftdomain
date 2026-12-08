@@ -1,0 +1,35 @@
+#ifndef DRIFTDOMAIN_DD_HELDVALUES_HPP
+#define DRIFTDOMAIN_DD_HELDVALUES_HPP
+
+#include <string>
+#include <vector>
+
+#include "drift/dd/Model.hpp"
+#include "drift/dd/Workspace.hpp"
+
+namespace drift {
+namespace dd {
+
+/// The values of held attributes (DS-962): an instance that writes none holds the one its nearest container writes, up
+/// the containment tree (the refs whose base is `contains`, holder to held), stopping at a cycle. Filled once per run,
+/// after the free checks have filled what each instance writes and the relations: one walk per held attribute, each
+/// instance settled once, so the pass is linear in the instances.
+class HeldValues {
+ public:
+  HeldValues(const Model& model, Workspace& workspace) : model_(model), workspace_(workspace) {}
+  void run();
+
+ private:
+  /// The instance nearest `id` up the tree, itself included, that writes `attribute` well typed; -1 when none.
+  int writer(int id, const std::string& attribute, std::vector<int>& settled, const std::vector<int>& container) const;
+  /// Whether the instance writes the attribute itself and it was well typed.
+  bool writes(int id, const std::string& attribute) const;
+
+  const Model& model_;
+  Workspace& workspace_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_HELDVALUES_HPP

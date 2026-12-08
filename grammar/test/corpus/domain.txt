@@ -1057,3 +1057,40 @@ domain d {
           (name)
           (name)))
       (name))))
+
+========================================================================
+An attribute held down the containment tree (DS-962)
+========================================================================
+
+domain d {
+  entity box {
+    attribute language: text? held "what its code is written in"
+    attribute owner: text? identity held
+    ref holds -> box [0..*] : contains inverse in
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (attribute
+        (name)
+        (type
+          (name))
+        (doc
+          (string)))
+      (attribute
+        (name)
+        (type
+          (name)))
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number))
+        (name)
+        (name)))))

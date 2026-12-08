@@ -66,10 +66,11 @@ module.exports = grammar({
     uses_trait: $ => seq('trait', field('trait', $._type_name)),
     name_rule: $ => seq('name', 'matches', field('pattern', $.string)),
 
-    // PROVISIONAL: who sets it (`syntax`, `derived`; written when neither), `identity`, and its meaning
+    // PROVISIONAL: who sets it (`syntax`, `derived`; written when neither), `identity`, `held` (an instance that writes
+    // none holds its container's, up the containment tree, DS-962), and its meaning
     attribute: $ => seq('attribute', field('name', $.name), ':', field('type', $.type),
       optional(seq('=', field('default', choice($._literal, $.list, $.map)))),
-      repeat(field('modifier', choice('syntax', 'derived', 'identity'))), optional(field('meaning', $.doc)),
+      repeat(field('modifier', choice('syntax', 'derived', 'identity', 'held'))), optional(field('meaning', $.doc)),
       optional($.rule_block)),
     type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
       optional(field('optional', '?'))),

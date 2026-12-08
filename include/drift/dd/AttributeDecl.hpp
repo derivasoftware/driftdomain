@@ -14,6 +14,7 @@ struct AttributeDecl {
   FieldType type;
   bool optional = false;
   bool hasDefault = false;
+  bool held = false;  ///< an instance that writes none holds its container's, up the containment tree (DS-962)
   Json fallback;  ///< the default, when it has one
 };
 

@@ -1,0 +1,107 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "held",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "box",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a box of the system",
+          "attributes": [
+            {
+              "name": "language",
+              "type": "text",
+              "optional": true,
+              "held": true,
+              "meaning": "what its code is written in; held by what holds it unless it says otherwise",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-HELD-IN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "b",
+              "entity": "box"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "not",
+              "e": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "b",
+                    "language"
+                  ]
+                },
+                "r": {
+                  "lit": "cobol"
+                }
+              }
+            }
+          },
+          "message": "{b} is held in cobol"
+        },
+        {
+          "code": "W-WRITES-IN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "b",
+              "entity": "box"
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "b",
+                  "language"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "not",
+              "e": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "b",
+                    "language"
+                  ]
+                },
+                "r": {
+                  "lit": "cobol"
+                }
+              }
+            }
+          },
+          "message": "{b} writes cobol"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

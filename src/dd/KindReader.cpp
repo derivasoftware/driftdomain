@@ -93,6 +93,7 @@ Json KindReader::attribute(const SyntaxTree& tree, TSNode node, const Scope& sco
   if (modifiers.count("syntax") || modifiers.count("derived"))
     out["source"] = modifiers.count("syntax") ? "syntax" : "derived";  // PROVISIONAL; absent: written
   if (modifiers.count("identity")) out["identity"] = true;
+  if (modifiers.count("held")) out["held"] = true;  // PROVISIONAL (DS-962): absent: not held
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "default"))) out["default"] = defaultOf(tree, SyntaxTree::field(node, "default"));
   out["rules"] = rulesOf(tree, node, scope, name);

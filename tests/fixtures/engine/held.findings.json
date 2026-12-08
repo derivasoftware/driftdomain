@@ -1,0 +1,74 @@
+{
+  "findings": [
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:top",
+      "message": "top is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-WRITES-IN",
+      "severity": "warning",
+      "subject": "held:top",
+      "message": "top writes cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:mid",
+      "message": "mid is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:leaf",
+      "message": "leaf is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:child",
+      "message": "child is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 17
+      }
+    },
+    {
+      "code": "W-WRITES-IN",
+      "severity": "warning",
+      "subject": "held:child",
+      "message": "child writes cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 17
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:grandchild",
+      "message": "grandchild is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 21
+      }
+    }
+  ]
+}
