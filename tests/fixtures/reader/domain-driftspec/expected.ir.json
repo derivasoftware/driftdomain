@@ -1,0 +1,4044 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [
+        {
+          "name": "artefacts.level",
+          "values": [
+            "unit",
+            "integration",
+            "system"
+          ]
+        },
+        {
+          "name": "artefacts.method",
+          "values": [
+            "test",
+            "review",
+            "analysis",
+            "inspection"
+          ]
+        },
+        {
+          "name": "behaviour.frame-kind",
+          "values": [
+            "loop",
+            "alt",
+            "opt",
+            "attempt",
+            "branch",
+            "handler"
+          ]
+        },
+        {
+          "name": "common.status",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ],
+          "family": "status"
+        },
+        {
+          "name": "common.severity",
+          "values": [
+            "error",
+            "warning",
+            "coverage"
+          ]
+        },
+        {
+          "name": "structure.interface-kind",
+          "values": [
+            "cli",
+            "gui",
+            "http",
+            "library",
+            "lsp",
+            "mcp"
+          ]
+        },
+        {
+          "name": "structure.language",
+          "values": [
+            "cpp",
+            "c",
+            "python",
+            "typescript",
+            "lua"
+          ]
+        },
+        {
+          "name": "structure.stereotype",
+          "values": [
+            "interface",
+            "abstract",
+            "value",
+            "equatable",
+            "ordered",
+            "hashable",
+            "printable"
+          ]
+        },
+        {
+          "name": "structure.visibility",
+          "values": [
+            "private",
+            "public"
+          ]
+        },
+        {
+          "name": "views.compartment",
+          "values": [
+            "fields",
+            "methods"
+          ]
+        },
+        {
+          "name": "views.diagram-kind",
+          "values": [
+            "class",
+            "sequence",
+            "state",
+            "table",
+            "requirement",
+            "interface",
+            "tour",
+            "walkthrough"
+          ]
+        },
+        {
+          "name": "views.extra",
+          "values": [
+            "ownership",
+            "multiplicity",
+            "operators",
+            "notes",
+            "requirements",
+            "derived-stereotypes",
+            "design",
+            "verifications"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "name": "artefacts.constrainable",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "constrained-by",
+              "target": "artefacts.constraint",
+              "min": 0,
+              "max": null,
+              "base": "constrains",
+              "inverse": "governs",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "artefacts.holds-artefacts",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "requirements",
+              "target": "artefacts.requirement",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "constraints",
+              "target": "artefacts.constraint",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "artefacts.holds-verifications",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "verifications",
+              "target": "artefacts.verification",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "artefacts.traceable",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "satisfies",
+              "target": "artefacts.requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "satisfied-by",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "behaviour.sender",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "sends",
+              "target": [
+                "structure.package",
+                "structure.module",
+                "structure.interface",
+                "structure.class",
+                "structure.enum",
+                "structure.function"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "sent-by",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "behaviour.sequenced",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "messages",
+              "target": "behaviour.message",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "frames",
+              "target": "behaviour.frame",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "common.classifier-user",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "uses",
+              "target": "common.classifier",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "used-by",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "logic.holds-definitions",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "definitions",
+              "target": "logic.definition",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "logic.holds-rules",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "rules",
+              "target": "logic.rule",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "structure.box",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "modules",
+              "target": "structure.module",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "usecases",
+              "target": "artefacts.usecase",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "interfaces",
+              "target": "structure.interface",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "sequences",
+              "target": "behaviour.sequence",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "states",
+              "target": "logic.state",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "exposes",
+              "target": "structure.interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "exposed-by",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        },
+        {
+          "name": "structure.consumer",
+          "enums": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "consumes",
+              "target": "structure.interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "consumed-by",
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        }
+      ],
+      "entities": [
+        {
+          "name": "structure.package",
+          "parent": "common.structure",
+          "traits": [
+            "behaviour.sender",
+            "structure.box",
+            "structure.consumer",
+            "artefacts.holds-artefacts",
+            "artefacts.holds-verifications",
+            "logic.holds-rules",
+            "logic.holds-definitions"
+          ],
+          "module": [
+            "structure"
+          ],
+          "top": true,
+          "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "what the package is",
+              "rules": []
+            },
+            {
+              "name": "owner",
+              "type": "name",
+              "optional": true,
+              "meaning": "who answers for it",
+              "rules": []
+            },
+            {
+              "name": "language",
+              "type": "name",
+              "optional": true,
+              "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "packages",
+              "target": "structure.package",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.module",
+          "parent": "common.structure",
+          "traits": [
+            "behaviour.sender",
+            "structure.box",
+            "structure.consumer",
+            "artefacts.holds-artefacts",
+            "artefacts.holds-verifications",
+            "logic.holds-rules",
+            "logic.holds-definitions"
+          ],
+          "module": [
+            "structure"
+          ],
+          "meaning": "a namespace of the code inside a package; modules nest and reopen",
+          "attributes": [
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "language",
+              "type": "name",
+              "optional": true,
+              "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "classes",
+              "target": "structure.class",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "enums",
+              "target": "structure.enum",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "functions",
+              "target": "structure.function",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.requirement",
+          "parent": "common.artefact",
+          "traits": [
+            "artefacts.holds-artefacts",
+            "artefacts.holds-verifications"
+          ],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "what the system or a module promises",
+          "attributes": [
+            {
+              "name": "parent",
+              "type": "name",
+              "optional": true,
+              "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
+              "rules": []
+            },
+            {
+              "name": "extension",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "refines",
+              "target": "artefacts.requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "refined-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.verification",
+          "parent": "common.artefact",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "how a requirement or a constraint is proved",
+          "attributes": [
+            {
+              "name": "method",
+              "type": {
+                "enum": "artefacts.method"
+              },
+              "optional": true,
+              "meaning": "test, review, analysis or inspection",
+              "rules": []
+            },
+            {
+              "name": "tests",
+              "type": "names",
+              "optional": false,
+              "meaning": "the tests that prove it, file::test",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "test",
+              "type": "text",
+              "optional": true,
+              "meaning": "one test that proves it",
+              "rules": []
+            },
+            {
+              "name": "evidence",
+              "type": "text",
+              "optional": true,
+              "meaning": "what was observed",
+              "rules": []
+            },
+            {
+              "name": "level",
+              "type": {
+                "enum": "artefacts.level"
+              },
+              "optional": true,
+              "meaning": "unit, integration or system",
+              "rules": []
+            },
+            {
+              "name": "precondition",
+              "type": "text",
+              "optional": true,
+              "meaning": "the state before",
+              "rules": []
+            },
+            {
+              "name": "postcondition",
+              "type": "text",
+              "optional": true,
+              "meaning": "the state after",
+              "rules": []
+            },
+            {
+              "name": "extension",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "verifies",
+              "target": [
+                "artefacts.requirement",
+                "artefacts.constraint"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "verified-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.constraint",
+          "parent": "common.artefact",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "a requirement every instance of what it binds obeys",
+          "attributes": [
+            {
+              "name": "category",
+              "type": "name",
+              "optional": true,
+              "meaning": "the category it applies to",
+              "rules": []
+            },
+            {
+              "name": "bok",
+              "type": "names",
+              "optional": false,
+              "meaning": "the guides that ground it",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "extension",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "artefacts.usecase",
+          "parent": "common.artefact",
+          "traits": [
+            "common.classifier-user",
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
+          "attributes": [
+            {
+              "name": "operation",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the name of its contract, when it has a signature",
+              "rules": []
+            },
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the parameters, name: type",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back",
+              "rules": []
+            },
+            {
+              "name": "escapes",
+              "type": "names",
+              "optional": false,
+              "source": "derived",
+              "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escape",
+              "type": "map<text, text>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+              "default": {},
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "outcomes",
+              "target": "artefacts.outcome",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "inherits",
+              "target": "artefacts.usecase",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "specialised-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.outcome",
+          "parent": "logic",
+          "traits": [
+            "common.classifier-user"
+          ],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "one way a use case ends: default when it goes well, a named scenario when it does not",
+          "attributes": [
+            {
+              "name": "text",
+              "type": "text",
+              "optional": true,
+              "meaning": "what is obtained, in a line",
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back when not what the use case returns",
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome (DS-467)",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.interface",
+          "parent": "common.classifier",
+          "traits": [
+            "behaviour.sender"
+          ],
+          "module": [
+            "structure"
+          ],
+          "meaning": "an external interface of a process or a library",
+          "attributes": [
+            {
+              "name": "kind",
+              "type": {
+                "enum": "structure.interface-kind"
+              },
+              "optional": true,
+              "meaning": "what the interface is to who uses it",
+              "rules": []
+            },
+            {
+              "name": "transport",
+              "type": "name",
+              "optional": true,
+              "meaning": "how it travels",
+              "rules": []
+            },
+            {
+              "name": "encoding",
+              "type": "text",
+              "optional": true,
+              "meaning": "how it is serialised",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "operations",
+              "target": "structure.members.operation",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.members.operation",
+          "parent": "common.callable",
+          "traits": [],
+          "module": [
+            "structure",
+            "members"
+          ],
+          "meaning": "an operation an interface offers",
+          "attributes": [
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the parameters, name: type",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back",
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escapes",
+              "type": "names",
+              "optional": false,
+              "source": "derived",
+              "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escape",
+              "type": "map<text, text>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+              "default": {},
+              "rules": []
+            },
+            {
+              "name": "command",
+              "type": "text",
+              "optional": true,
+              "meaning": "how it is invoked",
+              "rules": []
+            },
+            {
+              "name": "stdout",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it writes out",
+              "rules": []
+            },
+            {
+              "name": "stderr",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it writes as errors",
+              "rules": []
+            },
+            {
+              "name": "exit",
+              "type": "map<text, name>",
+              "optional": false,
+              "meaning": "the scenario each exit code stands for",
+              "default": {},
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "realises",
+              "target": "artefacts.usecase",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "realised-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "behaviour.view",
+          "parent": "dynamic",
+          "traits": [
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "behaviour"
+          ],
+          "meaning": "a state of an interface's navigation",
+          "attributes": [
+            {
+              "name": "text",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it shows",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.class",
+          "parent": "common.classifier",
+          "traits": [
+            "behaviour.sender",
+            "artefacts.holds-artefacts",
+            "logic.holds-rules",
+            "logic.holds-definitions",
+            "structure.consumer"
+          ],
+          "module": [
+            "structure"
+          ],
+          "meaning": "a class or a dataclass",
+          "attributes": [
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "note",
+              "type": "text",
+              "optional": true,
+              "meaning": "a remark kept with the declaration",
+              "rules": []
+            },
+            {
+              "name": "stereotypes",
+              "type": "set<structure.stereotype>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the template parameters",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "operators",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the operators it declares",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "bound",
+              "type": "map<text, type>",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the bound of a template parameter",
+              "default": {},
+              "rules": []
+            },
+            {
+              "name": "bases",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "its bases as written, template arguments and all",
+              "rules": []
+            },
+            {
+              "name": "dataclass",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "extension",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "methods",
+              "target": "structure.members.method",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "attributes",
+              "target": "structure.members.attribute",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "operator-members",
+              "target": "structure.members.operator",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "realises",
+              "target": "structure.interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "realised-by",
+              "rules": []
+            },
+            {
+              "name": "inherits",
+              "target": "structure.class",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "derived-by",
+              "rules": []
+            },
+            {
+              "name": "bounded-by",
+              "target": "structure.class",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "bounds",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.enum",
+          "parent": "common.classifier",
+          "traits": [],
+          "module": [
+            "structure"
+          ],
+          "meaning": "a closed set of values",
+          "attributes": [
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "values",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "its values",
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.function",
+          "parent": "common.callable",
+          "traits": [
+            "artefacts.holds-artefacts",
+            "logic.holds-rules"
+          ],
+          "module": [
+            "structure"
+          ],
+          "meaning": "a free function of a module",
+          "attributes": [
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the parameters, name: type",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back",
+              "rules": []
+            },
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "note",
+              "type": "text",
+              "optional": true,
+              "meaning": "a remark kept with the declaration",
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escapes",
+              "type": "names",
+              "optional": false,
+              "source": "derived",
+              "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escape",
+              "type": "map<text, text>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+              "default": {},
+              "rules": []
+            },
+            {
+              "name": "template",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "its own template parameters",
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.members.method",
+          "parent": "common.callable",
+          "traits": [
+            "artefacts.holds-artefacts",
+            "logic.holds-rules"
+          ],
+          "module": [
+            "structure",
+            "members"
+          ],
+          "meaning": "an operation of a class",
+          "attributes": [
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the parameters, name: type",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back",
+              "rules": []
+            },
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "note",
+              "type": "text",
+              "optional": true,
+              "meaning": "a remark kept with the declaration",
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escapes",
+              "type": "names",
+              "optional": false,
+              "source": "derived",
+              "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "escape",
+              "type": "map<text, text>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+              "default": {},
+              "rules": []
+            },
+            {
+              "name": "template",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "its own template parameters",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "abstract",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "static",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "const",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "constructor",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "destructor",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.members.attribute",
+          "parent": "common.structure",
+          "traits": [
+            "artefacts.holds-artefacts",
+            "logic.holds-rules"
+          ],
+          "module": [
+            "structure",
+            "members"
+          ],
+          "meaning": "a field of a class",
+          "attributes": [
+            {
+              "name": "type",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "its type",
+              "rules": []
+            },
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "- when private to its parent, + otherwise",
+              "rules": []
+            },
+            {
+              "name": "default",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "its initial value",
+              "rules": []
+            },
+            {
+              "name": "owns",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "refs",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "shares",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "many",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "optional",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "owns",
+              "target": [
+                "structure.class",
+                "structure.enum"
+              ],
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "owned-by",
+              "rules": []
+            },
+            {
+              "name": "refs",
+              "target": "common.classifier",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "referred-by",
+              "rules": []
+            },
+            {
+              "name": "shares",
+              "target": [
+                "structure.class",
+                "structure.enum"
+              ],
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "shared-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.members.operator",
+          "parent": "common.structure",
+          "traits": [
+            "common.classifier-user",
+            "artefacts.holds-artefacts",
+            "logic.holds-rules"
+          ],
+          "module": [
+            "structure",
+            "members"
+          ],
+          "meaning": "an operator of a class",
+          "attributes": [
+            {
+              "name": "symbol",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the operator",
+              "rules": []
+            },
+            {
+              "name": "params",
+              "type": "params",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the parameters, name: type",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "returns",
+              "type": "type",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it gives back",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "behaviour.sequence",
+          "parent": "dynamic",
+          "traits": [
+            "behaviour.sequenced",
+            "common.classifier-user",
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "behaviour"
+          ],
+          "meaning": "the behaviour of an operation, a function or a class, as messages in order",
+          "attributes": [
+            {
+              "name": "subject",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "whose behaviour it is",
+              "rules": []
+            },
+            {
+              "name": "scenario",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the scenario, when written apart",
+              "rules": []
+            },
+            {
+              "name": "local",
+              "type": "map<text, type>",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "a local and its type",
+              "default": {},
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "behaviour-of",
+              "target": [
+                "structure.class",
+                "structure.function",
+                "structure.members.method",
+                "structure.members.operation",
+                "structure.interface",
+                "structure.package",
+                "structure.module",
+                "artefacts.usecase"
+              ],
+              "min": 1,
+              "max": 1,
+              "base": "of",
+              "inverse": "behaviour",
+              "rules": []
+            },
+            {
+              "name": "exercised-by",
+              "target": "artefacts.verification",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "exercises",
+              "rules": []
+            },
+            {
+              "name": "couples-transient",
+              "target": [
+                "structure.class",
+                "structure.enum",
+                "structure.function",
+                "structure.interface"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "touched-by",
+              "rules": []
+            },
+            {
+              "name": "couples-structural",
+              "target": "common.classifier",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "reached-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "behaviour.message",
+          "parent": "dynamic",
+          "traits": [],
+          "module": [
+            "behaviour"
+          ],
+          "meaning": "one call of a sequence",
+          "attributes": [
+            {
+              "name": "from",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "who sends it",
+              "rules": []
+            },
+            {
+              "name": "to",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "who receives it",
+              "rules": []
+            },
+            {
+              "name": "op",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the operation called",
+              "rules": []
+            },
+            {
+              "name": "args",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the arguments",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "argc",
+              "type": "number",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "how many arguments",
+              "rules": []
+            },
+            {
+              "name": "result",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the value it produces",
+              "rules": []
+            },
+            {
+              "name": "return",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what a return gives back",
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the failure a path ends with: fail <Failure>",
+              "rules": []
+            },
+            {
+              "name": "scenario",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the scenario of the callee it follows",
+              "rules": []
+            },
+            {
+              "name": "type",
+              "type": "type",
+              "optional": true,
+              "source": "derived",
+              "meaning": "the type of its target",
+              "rules": []
+            },
+            {
+              "name": "from-type",
+              "type": "type",
+              "optional": true,
+              "source": "derived",
+              "meaning": "who sends it, when the sender is written",
+              "rules": []
+            },
+            {
+              "name": "result_type",
+              "type": "type",
+              "optional": true,
+              "source": "derived",
+              "meaning": "the type of its result",
+              "rules": []
+            },
+            {
+              "name": "result_scope",
+              "type": "name",
+              "optional": true,
+              "source": "derived",
+              "meaning": "where that type resolves",
+              "rules": []
+            },
+            {
+              "name": "expands",
+              "type": "name",
+              "optional": true,
+              "source": "derived",
+              "identity": true,
+              "meaning": "the sequence it expands to",
+              "rules": []
+            },
+            {
+              "name": "expands-path",
+              "type": "names",
+              "optional": false,
+              "source": "derived",
+              "meaning": "the path through that sequence",
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "calls",
+              "target": "common.callable",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "called-by",
+              "rules": []
+            },
+            {
+              "name": "expands-to",
+              "target": "behaviour.sequence",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "expanded-from",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "behaviour.frame",
+          "parent": "dynamic",
+          "traits": [
+            "behaviour.sequenced"
+          ],
+          "module": [
+            "behaviour"
+          ],
+          "meaning": "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers",
+          "attributes": [
+            {
+              "name": "kind",
+              "type": {
+                "enum": "behaviour.frame-kind"
+              },
+              "optional": true,
+              "source": "syntax",
+              "meaning": "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt",
+              "rules": []
+            },
+            {
+              "name": "condition",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "its guard, as prose",
+              "rules": []
+            },
+            {
+              "name": "failure",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the failure a handler handles: on <Failure>",
+              "rules": []
+            },
+            {
+              "name": "scenario",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the scenario a loop, an opt or a branch names",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "logic.state",
+          "parent": "logic",
+          "traits": [
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "logic"
+          ],
+          "meaning": "the state machine of a class or the navigation of an interface",
+          "attributes": [
+            {
+              "name": "initial",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the initial state",
+              "rules": []
+            },
+            {
+              "name": "final",
+              "type": "names",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "the states it ends in (DS-442): a transition out of one is a contradiction",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "transitions",
+              "type": "records",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written (DS-384)",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "rules",
+              "type": "records",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not (DS-249, DS-384)",
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "views",
+              "target": "behaviour.view",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            },
+            {
+              "name": "behaviour-of",
+              "target": [
+                "structure.class",
+                "structure.interface"
+              ],
+              "min": 1,
+              "max": 1,
+              "base": "of",
+              "inverse": "machine",
+              "rules": []
+            },
+            {
+              "name": "on",
+              "target": [
+                "structure.members.method",
+                "structure.members.operation"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "fired-by",
+              "rules": []
+            },
+            {
+              "name": "does",
+              "target": [
+                "structure.members.method",
+                "structure.members.operation"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "run-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "views.diagram",
+          "parent": "view",
+          "traits": [],
+          "module": [
+            "views"
+          ],
+          "top": true,
+          "meaning": "a view asked of the model",
+          "attributes": [
+            {
+              "name": "kind",
+              "type": {
+                "enum": "views.diagram-kind"
+              },
+              "optional": true,
+              "meaning": "class, sequence, state, table, requirement, interface, tour or walkthrough",
+              "rules": []
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "what a walkthrough is about, in one line (DS-468)",
+              "rules": []
+            },
+            {
+              "name": "include",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "what it shows",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "exclude",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "what it leaves out",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "open",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "the boxes it keeps open, and the way to each; alone, every other box closes",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "close",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "the boxes it closes, by name, prefix or kind (module, package); what a closed box holds is lifted to it",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "cut",
+              "type": "name",
+              "optional": true,
+              "meaning": "the diagram whose open and close it takes as well",
+              "rules": []
+            },
+            {
+              "name": "depth",
+              "type": "number",
+              "optional": true,
+              "meaning": "how deep a sequence expands, or *",
+              "rules": []
+            },
+            {
+              "name": "unfold",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "the calls a sequence follows: *, a box, an operation; alone, every other call is folded",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "fold",
+              "type": "patterns",
+              "optional": false,
+              "meaning": "the calls a sequence does not follow",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "show",
+              "type": "set<views.extra>",
+              "optional": false,
+              "meaning": "the extras it draws",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "hide",
+              "type": "set<views.compartment>",
+              "optional": false,
+              "meaning": "the compartments it leaves out",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "neighbours",
+              "type": "number",
+              "optional": true,
+              "meaning": "how many steps of neighbours it adds",
+              "rules": []
+            },
+            {
+              "name": "for",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the rows of a table: what it ranges over, as a rule does",
+              "rules": []
+            },
+            {
+              "name": "where",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the rows of a table that stay: the literals each must answer",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "steps",
+              "target": "views.step",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "logic.rule",
+          "parent": "logic",
+          "traits": [
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "logic"
+          ],
+          "meaning": "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen",
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it states, in one sentence",
+              "rules": []
+            },
+            {
+              "name": "for",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what it speaks about: for <kind> <variable> [in <box>], ...",
+              "rules": []
+            },
+            {
+              "name": "where",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "which of them: literals over the model",
+              "rules": []
+            },
+            {
+              "name": "holds",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what holds for each of them: literals over the model",
+              "rules": []
+            },
+            {
+              "name": "never",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "what must never happen, instead of holds: literals over the model",
+              "rules": []
+            },
+            {
+              "name": "verified-by",
+              "type": "names",
+              "optional": false,
+              "meaning": "the tests that prove a rule the model cannot evaluate",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "rationale",
+              "type": "text",
+              "optional": true,
+              "meaning": "why it is so",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "logic.definition",
+          "parent": "logic",
+          "traits": [
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "logic"
+          ],
+          "meaning": "a relation derived from others: its parameters, and each case in which it holds for them",
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it names, in one sentence",
+              "rules": []
+            },
+            {
+              "name": "if",
+              "type": "text",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the cases in which it holds: literals over the model, one line each",
+              "rules": []
+            },
+            {
+              "name": "rationale",
+              "type": "text",
+              "optional": true,
+              "meaning": "why it is so",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "views.step",
+          "parent": "view",
+          "traits": [],
+          "module": [
+            "views"
+          ],
+          "meaning": "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says",
+          "attributes": [
+            {
+              "name": "show",
+              "type": "name",
+              "optional": true,
+              "meaning": "the diagram it shows, or DIAGRAM / scenario",
+              "rules": []
+            },
+            {
+              "name": "scenario",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the scenario of the diagram's behaviour it shows, read from show:",
+              "rules": []
+            },
+            {
+              "name": "focus",
+              "type": "names",
+              "optional": false,
+              "meaning": "what it is about: framed, and the rest dimmed",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "highlight",
+              "type": "names",
+              "optional": false,
+              "meaning": "what it talks to: marked, nothing dimmed",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "at",
+              "type": "name",
+              "optional": true,
+              "meaning": "what its callout points at; docked beside the drawing without it",
+              "rules": []
+            },
+            {
+              "name": "text",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it says, a sentence or two",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "shows",
+              "target": "views.diagram",
+              "min": 0,
+              "max": 1,
+              "base": "shows",
+              "inverse": "shown-by",
+              "rules": []
+            },
+            {
+              "name": "focuses",
+              "target": "*",
+              "min": 0,
+              "max": null,
+              "base": "shows",
+              "inverse": "focused-by",
+              "rules": []
+            },
+            {
+              "name": "highlights",
+              "target": "*",
+              "min": 0,
+              "max": null,
+              "base": "shows",
+              "inverse": "highlighted-by",
+              "rules": []
+            },
+            {
+              "name": "points-at",
+              "target": "*",
+              "min": 0,
+              "max": 1,
+              "base": "shows",
+              "inverse": "pointed-at-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "common.artefact",
+          "parent": "logic",
+          "traits": [],
+          "module": [
+            "common"
+          ],
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "one sentence that names it",
+              "rules": []
+            },
+            {
+              "name": "text",
+              "type": "text",
+              "optional": true,
+              "meaning": "what it says, in full",
+              "rules": []
+            },
+            {
+              "name": "rationale",
+              "type": "text",
+              "optional": true,
+              "meaning": "why it is so",
+              "rules": []
+            },
+            {
+              "name": "status",
+              "type": {
+                "enum": "common.status"
+              },
+              "optional": true,
+              "meaning": "draft, approved or obsolete",
+              "rules": []
+            },
+            {
+              "name": "tags",
+              "type": "names",
+              "optional": false,
+              "meaning": "words to find it by",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "owner",
+              "type": "name",
+              "optional": true,
+              "meaning": "who answers for it",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "about",
+              "target": "*",
+              "min": 0,
+              "max": 1,
+              "base": "traces",
+              "inverse": "concerned-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "common.callable",
+          "parent": "common.structure",
+          "traits": [
+            "common.classifier-user"
+          ],
+          "module": [
+            "common"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "common.classifier",
+          "parent": "common.structure",
+          "traits": [],
+          "module": [
+            "common"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "common.diagnostic",
+          "parent": "finding",
+          "traits": [],
+          "module": [
+            "common"
+          ],
+          "attributes": [
+            {
+              "name": "code",
+              "type": "name",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "severity",
+              "type": {
+                "enum": "common.severity"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "message",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "common.structure",
+          "parent": "static",
+          "traits": [
+            "artefacts.traceable",
+            "artefacts.constrainable"
+          ],
+          "module": [
+            "common"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-PARENT-IGNORED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "artefacts.requirement"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "parent"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>"
+        },
+        {
+          "code": "E-REFINES-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "r",
+              "entity": "artefacts.requirement"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "no-cycle",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "refines"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} refines itself through a cycle: a requirement cannot detail itself."
+        },
+        {
+          "code": "W-REQ-NO-VERIFICATION",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "r",
+              "entity": "artefacts.requirement"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "r",
+                "status"
+              ]
+            },
+            "r": {
+              "enum": "approved"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "verified-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} is approved and nothing verifies it"
+        },
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "u",
+              "entity": "artefacts.usecase"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "no-cycle",
+              "args": [
+                {
+                  "path": [
+                    "u",
+                    "inherits"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{u} specialises itself through a cycle."
+        },
+        {
+          "code": "W-USECASE-UNREALISED",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "u",
+              "entity": "artefacts.usecase"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "u",
+                      "realised-by"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "u",
+                      "specialised-by"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "No interface operation realises {u}, nor any use case that specialises it."
+        },
+        {
+          "code": "W-VER-NO-TEST",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "v",
+              "entity": "artefacts.verification"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "v",
+                "method"
+              ]
+            },
+            "r": {
+              "path": [
+                "test"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "v",
+                      "tests"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "op": "not",
+                "e": {
+                  "call": "written",
+                  "args": [
+                    {
+                      "path": [
+                        "v",
+                        "test"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "message": "{v} verifies by test but names no tests"
+        },
+        {
+          "code": "E-MSG-ARITY",
+          "severity": "error",
+          "for": [
+            {
+              "var": "m",
+              "entity": "behaviour.message"
+            },
+            {
+              "var": "o",
+              "in": {
+                "path": [
+                  "m",
+                  "calls"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "m",
+                  "argc"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "==",
+              "l": {
+                "call": "count",
+                "args": [
+                  {
+                    "path": [
+                      "o",
+                      "params"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "path": [
+                  "m",
+                  "argc"
+                ]
+              }
+            }
+          },
+          "message": "{m} passes {m.argc} arguments to {o}, which takes another number."
+        },
+        {
+          "code": "W-FIELD-UNKNOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "common.artefact"
+            },
+            {
+              "var": "k",
+              "in": {
+                "call": "unknown",
+                "args": [
+                  {
+                    "path": [
+                      "a"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "message": "{a} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+        },
+        {
+          "code": "W-FIELD-UNKNOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "s",
+              "entity": "common.structure"
+            },
+            {
+              "var": "k",
+              "in": {
+                "call": "unknown",
+                "args": [
+                  {
+                    "path": [
+                      "s"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "message": "{s} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+        },
+        {
+          "code": "W-DEFINITION-NO-CASE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "logic.definition"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "d",
+                    "if"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{d} says no case in which it holds: nothing ever belongs to it."
+        },
+        {
+          "code": "W-RULE-NO-CLAIM",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "logic.rule"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "call": "written",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "holds"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "call": "written",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "never"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{r} says neither what holds nor what must never happen, or says both."
+        },
+        {
+          "code": "W-RULE-NO-REQUIREMENT",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "r",
+              "entity": "logic.rule"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "satisfies"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "constrained-by"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{r} answers to no requirement or constraint: nothing says what it makes real or holds."
+        },
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "entity": "structure.class"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "no-cycle",
+              "args": [
+                {
+                  "path": [
+                    "c",
+                    "inherits"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{c} derives from itself through a cycle."
+        },
+        {
+          "code": "E-DATACLASS-ABSTRACT",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "entity": "structure.class"
+            },
+            {
+              "var": "m",
+              "in": {
+                "path": [
+                  "c",
+                  "methods"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "path": [
+              "c",
+              "dataclass"
+            ]
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "path": [
+                "m",
+                "abstract"
+              ]
+            }
+          },
+          "message": "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour."
+        },
+        {
+          "code": "W-FIELD-UNKNOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "views.diagram"
+            },
+            {
+              "var": "k",
+              "in": {
+                "call": "unknown",
+                "args": [
+                  {
+                    "path": [
+                      "d"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "message": "{d} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+        },
+        {
+          "code": "W-DIAGRAM-DEPTH",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "views.diagram"
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "d",
+                  "depth"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "matches",
+              "args": [
+                {
+                  "path": [
+                    "d",
+                    "depth"
+                  ]
+                },
+                {
+                  "lit": "^([0-9]+|\\*)$"
+                }
+              ]
+            }
+          },
+          "message": "{d} asks for depth {d.depth}, which is neither a number nor *."
+        },
+        {
+          "code": "W-WALK-EMPTY",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "s",
+              "entity": "views.step"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "or",
+              "l": {
+                "op": "not",
+                "e": {
+                  "call": "written",
+                  "args": [
+                    {
+                      "path": [
+                        "s",
+                        "shows"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "r": {
+                "op": "not",
+                "e": {
+                  "call": "written",
+                  "args": [
+                    {
+                      "path": [
+                        "s",
+                        "text"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "message": "{s} shows no diagram or says nothing."
+        }
+      ],
+      "words": {
+        "artefacts.usecase": "use case",
+        "behaviour.view": "view",
+        "common.diagnostic": "finding",
+        "logic.state": "state machine",
+        "structure.members.attribute": "attribute",
+        "views.diagram": "diagram",
+        "views.step": "walkthrough step"
+      },
+      "notation": {
+        "artefacts.constraint": {
+          "shape": "hexagon",
+          "badge": "CST"
+        },
+        "artefacts.requirement": {
+          "shape": "card",
+          "badge": "REQ"
+        },
+        "artefacts.usecase": {
+          "shape": "capsule",
+          "badge": "UC"
+        },
+        "artefacts.verification": {
+          "shape": "capsule",
+          "badge": "VER"
+        },
+        "structure.class": {
+          "shape": "card",
+          "badge": "C"
+        },
+        "inherits": {
+          "line": "arrow",
+          "tip": "closed"
+        },
+        "realises": {
+          "line": "arrow-dashed",
+          "tip": "closed"
+        },
+        "structure.interface": {
+          "shape": "card",
+          "badge": "I"
+        },
+        "owns": {
+          "line": "arrow",
+          "tip": "diamond"
+        },
+        "refs": {
+          "line": "arrow-dashed",
+          "tip": "open"
+        }
+      },
+      "palette": {
+        "artefacts.constraint": "c-cst",
+        "artefacts.requirement": "c-req",
+        "artefacts.usecase": "c-state",
+        "artefacts.verification": "c-seq",
+        "structure.class": "k-class",
+        "structure.interface": "k-interface",
+        "structure.package": "vis-package"
+      },
+      "codes": [
+        {
+          "code": "E-SYNTAX",
+          "severity": "error",
+          "meaning": "A file does not parse at the place shown; a block left open is shown where it opens. What parses around it still reaches the model, and until the file parses the findings that only echo the cut are left out: the rest of that file's, and every name declared nowhere.",
+          "fix": "Fix this one first and check again. The message says what the place takes; ds manual grammar says what goes where."
+        },
+        {
+          "code": "E-ENCODING",
+          "severity": "error",
+          "meaning": "A file is not UTF-8: the byte at the place shown is not part of a character. It is a continuation byte nothing leads, a byte that leads nothing (0xC0, 0xC1, 0xF5 to 0xFF), or the lead of a character cut short, written in an overlong form, a surrogate or above U+10FFFF. The place is the line and the column of that byte, both counted from 1 and the column in bytes, as E-SYNTAX counts them. Nothing of the file is read, and until it is UTF-8 the findings that only echo its absence are left out: every name declared nowhere. The other files are read and checked as usual.",
+          "fix": "Save the file as UTF-8 and check again. A byte from 0x80 to 0xFF on its own is most often a letter written in Latin-1 or Windows-1252, such as 0xE9 for é."
+        },
+        {
+          "code": "E-NAME-RESERVED",
+          "severity": "error",
+          "meaning": "A member is named state or sequence and its holder has that behaviour: a state machine is X::state and a sequence X::name::sequence, so the member takes the identity of the behaviour.",
+          "fix": "Rename the member: status, phase, steps, order. A member with that name and no such behaviour is fine."
+        },
+        {
+          "code": "E-DUPLICATE-IDENTITY",
+          "severity": "error",
+          "meaning": "Two declarations name the same identity: one model has one entity per identity.",
+          "fix": "Rename one, or reopen the scope instead of declaring it again."
+        },
+        {
+          "code": "E-MSG-ARITY",
+          "severity": "error",
+          "meaning": "A message passes more or fewer arguments than the operation it calls takes.",
+          "fix": "Match the arguments to the operation's parameters."
+        },
+        {
+          "code": "E-MODIFIER-CONFLICT",
+          "severity": "error",
+          "meaning": "An attribute is written with two ownerships (owns, refs, shares) or two multiplicities (many, optional), or one of them twice.",
+          "fix": "Keep one of each: - refs many watchers: std::set<Watcher*>."
+        },
+        {
+          "code": "E-OPERATOR-UNDECLARED",
+          "severity": "error",
+          "meaning": "A class refines an operator in its body that its header does not name.",
+          "fix": "Add the symbol to the header set: class Vector <<==, +>>."
+        },
+        {
+          "code": "E-OWNERSHIP-CYCLE",
+          "severity": "error",
+          "meaning": "Classes own each other in a cycle: a composition must be a tree.",
+          "fix": "Make one of the attributes refs or shares instead of owns."
+        },
+        {
+          "code": "E-RELATION-KIND",
+          "severity": "error",
+          "meaning": "A reference would join two kinds the language does not relate that way, such as a class that names an interface as its base.",
+          "fix": "Realise an interface with @interface <name>; otherwise name something of the kind the relation takes."
+        },
+        {
+          "code": "E-REF-UNPINNED",
+          "severity": "error",
+          "meaning": "A link to a requirement or a constraint leaves out its revision.",
+          "fix": "Write the full id, with its revision: REQ-00001-2."
+        },
+        {
+          "code": "E-REFINES-CYCLE",
+          "severity": "error",
+          "meaning": "Requirements refine each other in a cycle: a requirement cannot detail itself.",
+          "fix": "Break the chain: one of them is the parent."
+        },
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "meaning": "Classes or use cases derive from each other in a cycle.",
+          "fix": "Break the chain: one of them is the base."
+        },
+        {
+          "code": "E-TEMPLATE-BOUND",
+          "severity": "error",
+          "meaning": "A template argument does not satisfy the bound of its parameter.",
+          "fix": "Pass a type that derives from the bound, or change the bound."
+        },
+        {
+          "code": "E-DATACLASS-ABSTRACT",
+          "severity": "error",
+          "meaning": "A dataclass declares an abstract method: a value type has no abstract behaviour.",
+          "fix": "Make it a class, or give the method a body."
+        },
+        {
+          "code": "W-REF-UNDECLARED",
+          "severity": "warning",
+          "meaning": "An annotation, a sequence's subject or a link names something the workspace declares nowhere; it stays in the model as expected. A name in a type, a base, a bound or a call is never this: it is text.",
+          "fix": "Declare it, or qualify the name."
+        },
+        {
+          "code": "W-NAME-AMBIGUOUS",
+          "severity": "warning",
+          "meaning": "A bare name that no scope declares is the one class of that name in its package, and two or more classes of the package share it: Card in billing, when store::Card and payment::Card are both designed. It relates nothing; the message names every candidate.",
+          "fix": "Qualify the name with its module (store::Card), or rename one of the classes."
+        },
+        {
+          "code": "W-REVISION-DRIFT",
+          "severity": "warning",
+          "meaning": "A link names an older revision of an artefact than the one the workspace declares.",
+          "fix": "Point the link at the current revision."
+        },
+        {
+          "code": "W-PARENT-IGNORED",
+          "severity": "warning",
+          "meaning": "A requirement carries a parent: field, which the language does not read.",
+          "fix": "Nest it in its parent, or write @refines <ID>."
+        },
+        {
+          "code": "W-FIELD-UNKNOWN",
+          "severity": "warning",
+          "meaning": "A field that its kind does not declare in the metamodel: a typo, or a field the language does not know.",
+          "fix": "ds manual <kind> lists the fields of each kind."
+        },
+        {
+          "code": "W-ANNOTATION-UNKNOWN",
+          "severity": "warning",
+          "meaning": "An annotation word the language gives no meaning to: a typo, or a word no check reads. It is kept as a link.",
+          "fix": "ds manual annotations lists the words that mean something."
+        },
+        {
+          "code": "W-DIAGRAM-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A diagram's include, exclude, open, close, cut, unfold or fold names something the workspace declares nowhere: it draws less and says nothing.",
+          "fix": "Correct the pattern, or declare what it names."
+        },
+        {
+          "code": "W-RULE-NEVER-MATCHES",
+          "severity": "warning",
+          "meaning": "A relation literal binds an end to a kind the relation never joins there, so it matches nothing and the rule holds by vacuity.",
+          "fix": "Name the members: m in c, m uses x. ds manual <kind> lists the relations of each kind."
+        },
+        {
+          "code": "W-REFINES-UPWARD",
+          "severity": "warning",
+          "meaning": "A requirement refines one written inside its own box: the detail stands above what it details.",
+          "fix": "Turn the link round, or move one of them to the box it belongs to."
+        },
+        {
+          "code": "W-SATISFIES-OUTSIDE-HOME",
+          "severity": "warning",
+          "meaning": "A piece answers to a requirement written in a box that does not hold it: the requirement is written at one place and realised outside it. The finding names the box that holds the home and every piece that realises the requirement.",
+          "fix": "Move the requirement to the box the finding names, or take the annotation off a piece that only passes the work on."
+        },
+        {
+          "code": "W-INTERFACE-SIGNATURE",
+          "severity": "warning",
+          "meaning": "A class declares an operation of an interface it realises with another signature than the interface's.",
+          "fix": "Make the two take and give the same. What the class does not declare is no finding."
+        },
+        {
+          "code": "W-HANDLER-UNREACHED",
+          "severity": "warning",
+          "meaning": "A handler names a failure that no step of its attempt can fail with: it handles nothing, often a misspelt name.",
+          "fix": "Correct the failure's name, or remove the handler."
+        },
+        {
+          "code": "W-FIELD-VALUE",
+          "severity": "warning",
+          "meaning": "A closed field (status, method, a verification's level, a diagram's kind or level) carries a value it does not take.",
+          "fix": "ds manual <kind> lists the values of each closed field."
+        },
+        {
+          "code": "W-MSG-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A message calls an operation its target does not declare.",
+          "fix": "Declare the operation, or correct the name or the target."
+        },
+        {
+          "code": "W-MSG-NOT-STATIC",
+          "severity": "warning",
+          "meaning": "A message calls a class's operation on the class itself, and the operation is not static.",
+          "fix": "Make the operation static, or call it through an instance: a local, an attribute or a parameter."
+        },
+        {
+          "code": "W-ARG-TYPE",
+          "severity": "warning",
+          "meaning": "An argument does not fit the class its parameter expects: a value of a class that does not derive from it, or a literal. A type the design does not declare (int, str, std::string) is never compared.",
+          "fix": "Pass a value of the declared class."
+        },
+        {
+          "code": "W-RETURN-TYPE",
+          "severity": "warning",
+          "meaning": "A sequence returns a value that does not fit the class its subject declares: a value of another class, or a literal.",
+          "fix": "Return the declared type, or correct the declaration."
+        },
+        {
+          "code": "W-SCENARIO-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A message or an exit names a scenario its target's behaviour does not have.",
+          "fix": "Write that scenario (sequence X / name, or a branch / name), or correct the name."
+        },
+        {
+          "code": "W-SCENARIO-TWICE",
+          "severity": "warning",
+          "meaning": "One behaviour names the same scenario on two branches: a scenario is one path.",
+          "fix": "Give each path its own name."
+        },
+        {
+          "code": "W-LEVEL-NO-CROSSING",
+          "severity": "warning",
+          "meaning": "A scenario of a use case has one participant send to another, and the behaviour below it, all written for that sender, never crosses between the two.",
+          "fix": "Make the two levels agree: correct the scenario, or the behaviour of the operation it is asked through."
+        },
+        {
+          "code": "W-LEVEL-ORDER",
+          "severity": "warning",
+          "meaning": "A scenario of a use case and the behaviour below it show the same crossings between its participants in another order.",
+          "fix": "Make the two levels agree on the order."
+        },
+        {
+          "code": "W-LEVEL-NOT-BELOW",
+          "severity": "coverage",
+          "meaning": "A scenario of a use case has one participant send to another, and the behaviour below it does not show it yet: what the sender does is not all written.",
+          "fix": "Write the behaviours the sender still lacks; an empty sequence says an operation calls nothing."
+        },
+        {
+          "code": "W-STATE-OVERLAP",
+          "severity": "warning",
+          "meaning": "Two states of a machine can hold at once: there is a context in which the rules of both hold, so the subject would be in two states.",
+          "fix": "Say in one of the two rules what tells them apart: the rules of a machine exclude each other."
+        },
+        {
+          "code": "W-STATE-VALUE",
+          "severity": "warning",
+          "meaning": "The rule of a state asks an attribute for a value its type does not have.",
+          "fix": "Write one of the values of the type, or add the value to it."
+        },
+        {
+          "code": "W-STATE-UNDECLARED",
+          "severity": "warning",
+          "meaning": "The rule of a state compares something its subject does not hold.",
+          "fix": "Name an attribute of the subject of the machine."
+        },
+        {
+          "code": "W-STATE-IMPOSSIBLE",
+          "severity": "warning",
+          "meaning": "The rule of a state asks two things that exclude each other: the subject can never be in it.",
+          "fix": "Correct the rule."
+        },
+        {
+          "code": "W-STATE-ORDER",
+          "severity": "warning",
+          "meaning": "A behaviour calls an event of a machine when what it calls it on can be in no state from which the machine lets that event happen.",
+          "fix": "Correct the order of the calls, or the jumps of the machine."
+        },
+        {
+          "code": "W-MESSAGE-NO-OPERATION",
+          "severity": "coverage",
+          "meaning": "A scenario sends a message to a box that offers no operation of that name: the message is a label, and the level below is not written yet.",
+          "fix": "Declare the operation in an interface of the box (a function, in a module) when that level is designed."
+        },
+        {
+          "code": "W-OPERATION-NO-BEHAVIOUR",
+          "severity": "coverage",
+          "meaning": "An interface operation has no sequence that says how it is handled.",
+          "fix": "Write sequence <interface>::<operation> { ... }."
+        },
+        {
+          "code": "W-OUTCOME-MISMATCH",
+          "severity": "warning",
+          "meaning": "An operation promises an exit code on a scenario whose trace ends in another.",
+          "fix": "Make the exit and the scenario's return agree."
+        },
+        {
+          "code": "W-EVENT-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A transition of a class's state machine fires on something that is not an operation of the class.",
+          "fix": "Name an operation of the class, or declare it."
+        },
+        {
+          "code": "W-ACTION-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A transition runs an action that is not an operation of the class.",
+          "fix": "Name an operation of the class, or declare it."
+        },
+        {
+          "code": "W-VIEW-UNDECLARED",
+          "severity": "warning",
+          "meaning": "The navigation of an interface names a view it does not declare.",
+          "fix": "Declare the view, or correct the name."
+        },
+        {
+          "code": "W-VIEW-UNREACHABLE",
+          "severity": "warning",
+          "meaning": "Nothing leads to a view of an interface's navigation.",
+          "fix": "Add a transition into it, or make it the initial one."
+        },
+        {
+          "code": "W-STATE-UNREACHABLE",
+          "severity": "warning",
+          "meaning": "Nothing leads to a state of a class's machine from its initial state.",
+          "fix": "Add a transition into it, or remove the state."
+        },
+        {
+          "code": "W-STATE-LEAVES-FINAL",
+          "severity": "warning",
+          "meaning": "A transition leaves a state the machine says is final: a final state is one the machine ends in.",
+          "fix": "Remove the transition, or take the state out of final."
+        },
+        {
+          "code": "W-FAILURE-UNDECLARED",
+          "severity": "warning",
+          "meaning": "An operation lets a failure escape that its signature does not say it may fail with; an interface operation is a boundary and must say it. A use case has no signature: a failure that escapes its scenario is said there.",
+          "fix": "Handle it in an attempt, or add it to the signature: fails <Failure>."
+        },
+        {
+          "code": "W-FAILURE-UNREACHED",
+          "severity": "warning",
+          "meaning": "An operation says it may fail with something no path of its behaviour fails with.",
+          "fix": "Remove it from the signature, or write the path that fails with it."
+        },
+        {
+          "code": "W-VIEW-NO-WAY-OUT",
+          "severity": "warning",
+          "meaning": "Nothing leaves a view of an interface's navigation.",
+          "fix": "Add a transition out of it."
+        },
+        {
+          "code": "W-NOT-VISIBLE",
+          "severity": "warning",
+          "meaning": "Something reaches a private member or box from outside it.",
+          "fix": "Go through a public member, or make it public."
+        },
+        {
+          "code": "W-PRIVATE-LEAK",
+          "severity": "warning",
+          "meaning": "Something public shows a private type in its signature.",
+          "fix": "Make the type public, or hide the member."
+        },
+        {
+          "code": "W-DIAGRAM-DEPTH",
+          "severity": "warning",
+          "meaning": "A diagram asks for a depth that is neither a number nor *.",
+          "fix": "Write a number, or * for every level."
+        },
+        {
+          "code": "W-DIAGRAM-NEIGHBOURS",
+          "severity": "warning",
+          "meaning": "A diagram asks for neighbours that are not a number.",
+          "fix": "Write a number: how many steps of neighbours it adds."
+        },
+        {
+          "code": "W-REQ-NO-VERIFICATION",
+          "severity": "coverage",
+          "meaning": "An approved requirement that nothing verifies.",
+          "fix": "Nest a verification in it, or link one."
+        },
+        {
+          "code": "W-VER-NO-TEST",
+          "severity": "coverage",
+          "meaning": "A verification by test names no tests.",
+          "fix": "List them under tests: as <file>::<Fixture>.<Test>."
+        },
+        {
+          "code": "W-RULE-NO-REQUIREMENT",
+          "severity": "coverage",
+          "meaning": "A rule answers to no requirement or constraint: nothing says what it makes real or holds.",
+          "fix": "Link it: @requirement <ID> or @constraint <ID> in its body."
+        },
+        {
+          "code": "W-RULE-NO-CLAIM",
+          "severity": "warning",
+          "meaning": "A rule says neither what holds nor what must never happen, or says both.",
+          "fix": "Write one of holds: <condition> or never: <condition>."
+        },
+        {
+          "code": "W-DEFINITION-NO-CASE",
+          "severity": "warning",
+          "meaning": "A definition says no case in which it holds: nothing ever belongs to it.",
+          "fix": "Write if <literals>."
+        },
+        {
+          "code": "E-RULE-BROKEN",
+          "severity": "error",
+          "meaning": "The model breaks a rule: a binding of its ranges with no answer to holds, or with one to never.",
+          "fix": "Change the design so the rule holds, or the rule if it says what nobody meant."
+        },
+        {
+          "code": "E-RULE-UNKNOWN",
+          "severity": "error",
+          "meaning": "A rule or a definition names a kind, a relation, an entity or a definition that the language or the model does not declare.",
+          "fix": "Write a kind or a relation of the metamodel, a qualified entity that exists, a definition in scope."
+        },
+        {
+          "code": "E-RULE-ARITY",
+          "severity": "error",
+          "meaning": "A definition is applied to a number of arguments it does not take.",
+          "fix": "Pass one per parameter."
+        },
+        {
+          "code": "E-RULE-UNSAFE",
+          "severity": "error",
+          "meaning": "A variable is tested by a negation or a comparison, or is a parameter of a definition, and no positive literal binds it.",
+          "fix": "Name it in a relation, a kind, a containment or a definition first."
+        },
+        {
+          "code": "E-RULE-UNSTRATIFIED",
+          "severity": "error",
+          "meaning": "A definition negates itself through recursion: no order of evaluation decides it.",
+          "fix": "Break the cycle: negate only definitions that do not rest on the one being defined."
+        },
+        {
+          "code": "W-CONSUMES-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A behaviour calls an operation of an interface another box offers, and neither it nor any box it lives in declares @consumes of it.",
+          "fix": "Declare @consumes <interface> on the caller, its module or its package (or in a wiring file), or call something you depend on."
+        },
+        {
+          "code": "W-CONSUMES-UNUSED",
+          "severity": "warning",
+          "meaning": "A box declares @consumes of an interface and none of its behaviours calls it.",
+          "fix": "Remove the @consumes, or write the behaviour that calls the interface."
+        },
+        {
+          "code": "W-CONSUMES-BYPASS",
+          "severity": "warning",
+          "meaning": "A behaviour calls a method of a class that realises an interface, from outside its module, instead of the interface.",
+          "fix": "Type the local or the parameter by the interface and call its operation, and declare @consumes of it."
+        },
+        {
+          "code": "W-LANGUAGE-UNKNOWN",
+          "severity": "warning",
+          "meaning": "A package or a module says a language ds does not know, or two at once (two declarations of a box it reopens).",
+          "fix": "Write one of cpp, c, python, typescript or lua, once."
+        },
+        {
+          "code": "W-USECASE-UNDECLARED",
+          "severity": "warning",
+          "meaning": "An operation realises, or a use case specialises, an id that is no use case of the workspace.",
+          "fix": "Declare the use case, or correct the id after the colon."
+        },
+        {
+          "code": "W-USECASE-SIGNATURE",
+          "severity": "warning",
+          "meaning": "An operation that realises a use case, or a use case that specialises another, takes or gives something else than the contract.",
+          "fix": "Make the parameters and the return agree with the use case."
+        },
+        {
+          "code": "W-USECASE-OUTCOME-UNHANDLED",
+          "severity": "coverage",
+          "meaning": "An operation realises a use case but has no scenario for one of its outcomes.",
+          "fix": "Write the scenario (sequence <interface>::<operation> / <outcome>, or a branch named so) and an exit for it."
+        },
+        {
+          "code": "W-SCENARIO-NO-OUTCOME",
+          "severity": "warning",
+          "meaning": "An operation that realises a use case handles a scenario none of its outcomes names.",
+          "fix": "Add the outcome to the use case, or rename the scenario to the outcome it is."
+        },
+        {
+          "code": "W-USECASE-UNREALISED",
+          "severity": "coverage",
+          "meaning": "No interface operation realises a use case, nor any use case that specialises it.",
+          "fix": "Realise it from an operation (operation <name>(...) : <UC ID>), or drop it."
+        },
+        {
+          "code": "E-RULE-PATTERN",
+          "severity": "error",
+          "meaning": "A rule, a definition or a table matches a value against a pattern that is no string, or that does not compile as a regular expression.",
+          "fix": "Write the pattern as a string of ECMAScript regular expression syntax: name(c) matches \"^I[A-Z]\"."
+        },
+        {
+          "code": "E-RULE-RESERVED",
+          "severity": "error",
+          "meaning": "A definition takes the name of what an entity is, name, id or kind, which a rule reads as name(x), id(x) and kind(x).",
+          "fix": "Name the definition otherwise."
+        },
+        {
+          "code": "W-REQ-UNREALISED",
+          "severity": "coverage",
+          "meaning": "An approved requirement that nothing satisfies: no class, function, interface or box names it with @requirement, and not every requirement that refines it is satisfied.",
+          "fix": "Name it with @requirement in what realises it, or refine it into requirements that are."
+        },
+        {
+          "code": "W-CST-NO-VERIFICATION",
+          "severity": "coverage",
+          "meaning": "An approved constraint that neither a verification nor a rule checks.",
+          "fix": "Name it with @constraint in a verification that shows it is kept, or in a rule that holds it."
+        },
+        {
+          "code": "W-WALK-UNDECLARED",
+          "severity": "warning",
+          "meaning": "A step of a walkthrough shows a diagram, or focuses, highlights or points at an entity, that nothing declares.",
+          "fix": "Write the name of a diagram of the workspace in show:, and the identity of a declared entity in focus:, highlight: and at:."
+        },
+        {
+          "code": "W-WALK-NOT-SHOWN",
+          "severity": "warning",
+          "meaning": "A step of a walkthrough lights an entity the diagram it shows does not draw, nor any box that holds it.",
+          "fix": "Show a diagram that draws it, or light what the diagram draws."
+        },
+        {
+          "code": "W-WALK-AT",
+          "severity": "warning",
+          "meaning": "A step of a walkthrough points its callout at an entity the step neither focuses nor highlights.",
+          "fix": "Point at: at one of the step's focus: or highlight:, or add it there."
+        },
+        {
+          "code": "W-WALK-EMPTY",
+          "severity": "warning",
+          "meaning": "A walkthrough has no step, or a step shows no diagram or says nothing.",
+          "fix": "Write step <title> { show: <diagram>  text: <a sentence> } for each step of the walk."
+        },
+        {
+          "code": "W-OUTCOME-FAILURE-UNKNOWN",
+          "severity": "warning",
+          "meaning": "An outcome says it is the end of a failure that the workspace names nowhere: no type, no value of an enum, no signature that may fail with it and no step that fails with it.",
+          "fix": "Correct the failure's name after fails, or declare it."
+        },
+        {
+          "code": "W-OUTCOME-FAILURE-TWICE",
+          "severity": "warning",
+          "meaning": "Two outcomes of one use case, or of it and a use case it specialises, say they are the end of the same failure: one failure ends in one outcome. An outcome that redefines its base's of the same name is no second one.",
+          "fix": "Keep the failure on one of them, or name another failure on the other."
+        }
+      ],
+      "relations": [
+        {
+          "name": "contains",
+          "base": "contains",
+          "meaning": "the parent holds the child"
+        },
+        {
+          "name": "exposes",
+          "base": "exposes",
+          "meaning": "a package or a module offers an interface",
+          "from": {
+            "entity": [
+              "structure.package",
+              "structure.module"
+            ]
+          },
+          "to": {
+            "entity": "structure.interface"
+          }
+        },
+        {
+          "name": "satisfies",
+          "base": "satisfies",
+          "meaning": "the entity satisfies a requirement",
+          "from": {
+            "entity": [
+              "structure.package",
+              "structure.module",
+              "structure.class",
+              "structure.enum",
+              "structure.function",
+              "structure.members.method",
+              "structure.members.attribute",
+              "structure.members.operator",
+              "structure.interface",
+              "structure.members.operation",
+              "behaviour.view",
+              "behaviour.sequence",
+              "logic.state",
+              "artefacts.usecase",
+              "logic.rule",
+              "logic.definition"
+            ]
+          },
+          "to": {
+            "entity": "artefacts.requirement"
+          }
+        },
+        {
+          "name": "constrained-by",
+          "base": "constrained-by",
+          "meaning": "the entity obeys a constraint",
+          "from": {
+            "entity": [
+              "structure.package",
+              "structure.module",
+              "structure.class",
+              "structure.enum",
+              "structure.function",
+              "structure.members.method",
+              "structure.members.attribute",
+              "structure.members.operator",
+              "structure.interface",
+              "structure.members.operation",
+              "behaviour.view",
+              "behaviour.sequence",
+              "logic.state",
+              "artefacts.usecase",
+              "logic.rule",
+              "logic.definition"
+            ]
+          },
+          "to": {
+            "entity": "artefacts.constraint"
+          }
+        },
+        {
+          "name": "refines",
+          "base": "refines",
+          "meaning": "a requirement details another",
+          "from": {
+            "entity": "artefacts.requirement"
+          },
+          "to": {
+            "entity": "artefacts.requirement"
+          }
+        },
+        {
+          "name": "verifies",
+          "base": "verifies",
+          "meaning": "a verification proves a requirement or a constraint",
+          "from": {
+            "entity": "artefacts.verification"
+          },
+          "to": {
+            "entity": [
+              "artefacts.requirement",
+              "artefacts.constraint"
+            ]
+          }
+        },
+        {
+          "name": "about",
+          "base": "about",
+          "meaning": "an artefact concerns the box it is declared in, where it gives its level",
+          "from": {
+            "entity": [
+              "artefacts.requirement",
+              "artefacts.verification",
+              "artefacts.constraint",
+              "artefacts.usecase"
+            ]
+          },
+          "to": {
+            "entity": "*"
+          }
+        },
+        {
+          "name": "realises",
+          "base": "realises",
+          "meaning": "the entity carries out an interface, or an interface operation a use case",
+          "from": {
+            "entity": [
+              "structure.class",
+              "structure.members.operation"
+            ]
+          },
+          "to": {
+            "entity": [
+              "structure.interface",
+              "artefacts.usecase"
+            ]
+          }
+        },
+        {
+          "name": "exercised-by",
+          "base": "exercised-by",
+          "meaning": "a behaviour is run by a verification",
+          "from": {
+            "entity": "behaviour.sequence"
+          },
+          "to": {
+            "entity": "artefacts.verification"
+          }
+        },
+        {
+          "name": "inherits",
+          "base": "inherits",
+          "meaning": "a class derives from another; a use case specialises another",
+          "from": {
+            "entity": [
+              "structure.class",
+              "artefacts.usecase"
+            ]
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "artefacts.usecase"
+            ]
+          }
+        },
+        {
+          "name": "bounded-by",
+          "base": "bounded-by",
+          "meaning": "a template parameter is bounded by a class",
+          "from": {
+            "entity": "structure.class"
+          },
+          "to": {
+            "entity": "structure.class"
+          }
+        },
+        {
+          "name": "owns",
+          "base": "owns",
+          "meaning": "an attribute owns its value",
+          "from": {
+            "entity": "structure.members.attribute"
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum"
+            ]
+          }
+        },
+        {
+          "name": "refs",
+          "base": "refs",
+          "meaning": "an attribute refers to a value it does not own",
+          "from": {
+            "entity": "structure.members.attribute"
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum",
+              "structure.interface"
+            ]
+          }
+        },
+        {
+          "name": "shares",
+          "base": "shares",
+          "meaning": "an attribute shares ownership of its value",
+          "from": {
+            "entity": "structure.members.attribute"
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum"
+            ]
+          }
+        },
+        {
+          "name": "uses",
+          "base": "uses",
+          "meaning": "the entity names a type",
+          "from": {
+            "entity": [
+              "structure.function",
+              "structure.members.method",
+              "structure.members.operation",
+              "structure.members.operator",
+              "behaviour.sequence",
+              "artefacts.usecase",
+              "artefacts.outcome"
+            ]
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum",
+              "structure.interface"
+            ]
+          }
+        },
+        {
+          "name": "behaviour-of",
+          "base": "behaviour-of",
+          "meaning": "a sequence or a state machine is the behaviour of its subject",
+          "from": {
+            "entity": [
+              "behaviour.sequence",
+              "logic.state"
+            ]
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.function",
+              "structure.members.method",
+              "structure.members.operation",
+              "structure.interface",
+              "structure.package",
+              "structure.module",
+              "artefacts.usecase"
+            ]
+          }
+        },
+        {
+          "name": "calls",
+          "base": "calls",
+          "meaning": "a message calls an operation",
+          "from": {
+            "entity": "behaviour.message"
+          },
+          "to": {
+            "entity": [
+              "structure.function",
+              "structure.members.method",
+              "structure.members.operation"
+            ]
+          }
+        },
+        {
+          "name": "expands-to",
+          "base": "expands-to",
+          "meaning": "a message expands to the sequence of what it calls",
+          "from": {
+            "entity": "behaviour.message"
+          },
+          "to": {
+            "entity": "behaviour.sequence"
+          }
+        },
+        {
+          "name": "couples-transient",
+          "base": "couples-transient",
+          "meaning": "a behaviour touches a type for the length of a call",
+          "from": {
+            "entity": "behaviour.sequence"
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum",
+              "structure.function",
+              "structure.interface"
+            ]
+          }
+        },
+        {
+          "name": "couples-structural",
+          "base": "couples-structural",
+          "meaning": "a behaviour reaches a type through an attribute",
+          "from": {
+            "entity": "behaviour.sequence"
+          },
+          "to": {
+            "entity": [
+              "structure.class",
+              "structure.enum",
+              "structure.interface"
+            ]
+          }
+        },
+        {
+          "name": "on",
+          "base": "on",
+          "meaning": "a transition fires on an operation",
+          "from": {
+            "entity": "logic.state"
+          },
+          "to": {
+            "entity": [
+              "structure.members.method",
+              "structure.members.operation"
+            ]
+          }
+        },
+        {
+          "name": "does",
+          "base": "does",
+          "meaning": "a transition runs an operation",
+          "from": {
+            "entity": "logic.state"
+          },
+          "to": {
+            "entity": [
+              "structure.members.method",
+              "structure.members.operation"
+            ]
+          }
+        },
+        {
+          "name": "consumes",
+          "base": "consumes",
+          "meaning": "a box depends on an interface another box offers (@consumes)",
+          "from": {
+            "entity": [
+              "structure.package",
+              "structure.module",
+              "structure.class"
+            ]
+          },
+          "to": {
+            "entity": "structure.interface"
+          }
+        },
+        {
+          "name": "sends",
+          "base": "sends",
+          "meaning": "in a scenario written between them, one participant sends a message to another",
+          "from": {
+            "entity": [
+              "structure.package",
+              "structure.module",
+              "structure.interface",
+              "structure.class"
+            ]
+          },
+          "to": {
+            "entity": [
+              "structure.package",
+              "structure.module",
+              "structure.interface",
+              "structure.class",
+              "structure.enum",
+              "structure.function"
+            ]
+          }
+        },
+        {
+          "name": "refers",
+          "base": "refers",
+          "meaning": "an annotation the language gives no meaning to",
+          "from": {
+            "entity": "*"
+          },
+          "to": {
+            "entity": "*"
+          }
+        },
+        {
+          "name": "shows",
+          "base": "shows",
+          "meaning": "a step of a walkthrough shows a diagram",
+          "from": {
+            "entity": "views.step"
+          },
+          "to": {
+            "entity": "views.diagram"
+          }
+        },
+        {
+          "name": "focuses",
+          "base": "focuses",
+          "meaning": "a step of a walkthrough is about an entity: framed, the rest dimmed",
+          "from": {
+            "entity": "views.step"
+          },
+          "to": {
+            "entity": "*"
+          }
+        },
+        {
+          "name": "highlights",
+          "base": "highlights",
+          "meaning": "a step of a walkthrough marks an entity it talks to",
+          "from": {
+            "entity": "views.step"
+          },
+          "to": {
+            "entity": "*"
+          }
+        },
+        {
+          "name": "points-at",
+          "base": "points-at",
+          "meaning": "a step of a walkthrough anchors its callout to an entity",
+          "from": {
+            "entity": "views.step"
+          },
+          "to": {
+            "entity": "*"
+          }
+        }
+      ],
+      "severities": [
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        },
+        {
+          "name": "coverage",
+          "fails": false,
+          "kept_apart": true,
+          "editor": "information"
+        }
+      ],
+      "types": [
+        {
+          "name": "name",
+          "base": "text"
+        },
+        {
+          "name": "names",
+          "base": "list<text>"
+        },
+        {
+          "name": "type",
+          "base": "text"
+        },
+        {
+          "name": "params",
+          "base": "list<text>"
+        },
+        {
+          "name": "number",
+          "base": "int"
+        },
+        {
+          "name": "status",
+          "base": "text"
+        },
+        {
+          "name": "patterns",
+          "base": "list<text>"
+        },
+        {
+          "name": "records",
+          "base": "list<map<text, text>>"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

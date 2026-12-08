@@ -1,0 +1,26 @@
+// check forms for driftspec's codes (DS-GEN2, PROVISIONAL: SYNTAX-PENDING.md 21-23)
+domain driftspec {
+  entity class : static {
+    ref inherits -> class [0..*] : depends  inverse derived-by
+  }
+  entity usecase : static {
+    ref specialises -> usecase [0..*] : depends  inverse specialised-by
+  }
+  entity operation : static {
+    ref realises -> usecase [0..*] : depends  inverse realised-by
+  }
+
+  // driftspec StructureCheck::checkCycles: each cycle once, its path from where the walk enters it
+  check E-INHERITANCE-CYCLE : error {
+    for cycle c in inherits of class
+    values { path: join(c, " derives from ") }
+    message "a cycle: {path}"
+  }
+
+  // driftspec UseCaseContracts: realised by no operation, nor is any use case that specialises it (at any depth)
+  check W-USECASE-UNREALISED : coverage {
+    for usecase u
+    always not empty(u.realised-by) or any(s in closure(u.specialised-by) where not empty(s.realised-by))
+    message "{u} is realised by no interface operation, nor is any use case that specialises it"
+  }
+}

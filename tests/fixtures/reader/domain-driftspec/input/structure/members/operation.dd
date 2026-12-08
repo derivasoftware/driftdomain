@@ -1,0 +1,18 @@
+domain driftspec {
+  module structure {
+    module members {
+      entity operation : common.callable "an operation an interface offers" {
+        attribute params: params = [] syntax "the parameters, name: type"  // name: type
+        attribute returns: type? syntax "what it gives back"
+        attribute fails: names = [] syntax "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)"  // "fails nothing" promises none
+        attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled (DS-188)"
+        attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"  // escape.*
+        attribute command: text? "how it is invoked"
+        attribute stdout: text? "what it writes out"
+        attribute stderr: text? "what it writes as errors"
+        attribute exit: map<text, name> = {} "the scenario each exit code stands for"  // exit *: the scenario each exit code stands for
+        ref realises -> artefacts.usecase [0..1] : depends  inverse realised-by
+      }
+    }
+  }
+}

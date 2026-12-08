@@ -1,0 +1,11 @@
+domain driftspec {
+  module artefacts {
+    // an artefact by category, not by isArtefact(): no lifecycle, none of the artefact fields
+    entity outcome : logic "one way a use case ends: default when it goes well, a named scenario when it does not" {
+      trait common.classifier-user
+      attribute text: text? "what is obtained, in a line"
+      attribute returns: type? syntax "what it gives back when not what the use case returns"
+      attribute fails: name? syntax "the failure it is the end of: one escaping the use case's scenario ends in this outcome (DS-467)"
+    }
+  }
+}

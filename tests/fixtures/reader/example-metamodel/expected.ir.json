@@ -1,0 +1,225 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [
+        {
+          "name": "status",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ],
+          "family": "status"
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "structure.package",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "structure"
+          ],
+          "top": true,
+          "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "what the package is",
+              "rules": []
+            },
+            {
+              "name": "owner",
+              "type": "name",
+              "optional": true,
+              "identity": true,
+              "meaning": "who answers for it",
+              "rules": []
+            },
+            {
+              "name": "stereotypes",
+              "type": "set<text>",
+              "optional": false,
+              "source": "derived",
+              "meaning": "what the checker derives",
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "operation",
+              "type": "name",
+              "optional": true,
+              "source": "syntax",
+              "meaning": "the name of its contract",
+              "rules": []
+            },
+            {
+              "name": "exit",
+              "type": "map<text, text>",
+              "optional": false,
+              "source": "syntax",
+              "meaning": "how each failure leaves",
+              "default": {},
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "packages",
+              "target": "structure.package",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "holder",
+              "meaning": "the packages it holds",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.verification",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "how a requirement or a constraint is proved",
+          "attributes": [],
+          "refs": [
+            {
+              "name": "verifies",
+              "target": [
+                "artefacts.requirement",
+                "artefacts.constraint"
+              ],
+              "min": 1,
+              "max": null,
+              "base": "traces",
+              "inverse": "verified-by",
+              "rules": []
+            },
+            {
+              "name": "about",
+              "target": "*",
+              "min": 0,
+              "max": null,
+              "base": "about",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "artefacts.requirement",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "what the system or a module promises",
+          "attributes": [
+            {
+              "name": "parent",
+              "type": "name",
+              "optional": true,
+              "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "artefacts.constraint",
+          "parent": "static",
+          "traits": [],
+          "module": [
+            "artefacts"
+          ],
+          "meaning": "a requirement every instance of what it binds obeys",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [],
+      "words": {},
+      "notation": {},
+      "palette": {},
+      "relations": [
+        {
+          "name": "contains",
+          "base": "contains",
+          "meaning": "the parent holds the child"
+        },
+        {
+          "name": "refers",
+          "base": "refers",
+          "meaning": "a link the language gives no meaning to",
+          "from": {
+            "entity": "*"
+          },
+          "to": {
+            "entity": "*"
+          }
+        }
+      ],
+      "types": [
+        {
+          "name": "name",
+          "base": "text"
+        },
+        {
+          "name": "names",
+          "base": "list<text>"
+        },
+        {
+          "name": "status",
+          "base": "text"
+        }
+      ],
+      "codes": [
+        {
+          "code": "E-SYNTAX",
+          "severity": "error",
+          "meaning": "the text does not parse",
+          "fix": "correct the text at the position given"
+        },
+        {
+          "code": "W-REQ-NO-VERIFICATION",
+          "severity": "coverage",
+          "meaning": "an approved requirement nothing verifies"
+        }
+      ],
+      "severities": [
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        },
+        {
+          "name": "coverage",
+          "fails": false,
+          "kept_apart": true,
+          "editor": "information"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

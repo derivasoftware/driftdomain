@@ -26,3 +26,20 @@ model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth o
 1M create/read/copy/dump rounds.
 
 First consumer: ~/code/parcels-cpp. Spike, 2026-10-26: local only.
+
+## The metadomain on driftcore (DS-598)
+
+Beside the generator, a C++ library and CLI read the metadomain's `.dd` files through driftcore:
+
+- `grammar/`: the `.dd` tree-sitter grammar, copied unchanged from the PoC (`spike/dd-poc-syntax`, `syntax/grammar`).
+- `drift::dd::DdLanguage`: that grammar as a driftcore `parse::Language`.
+- `drift::dd::Reader`: a domain's `.dd` files read into one dd-ir/0 document, the PoC's reader (`dd_read.py domain`) in
+  C++, the same document byte for byte.
+- `dd read FILE.dd|DIR ...`: the document on stdout.
+
+```bash
+cmake -S . -B build && cmake --build build && (cd build && ctest)
+```
+
+driftcore comes through `cmake/fleet.cmake` at its public pin; `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>` builds
+against a local copy.

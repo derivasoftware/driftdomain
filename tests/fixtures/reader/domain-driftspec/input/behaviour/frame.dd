@@ -1,0 +1,11 @@
+domain driftspec {
+  module behaviour {
+    entity frame : dynamic "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers" {
+      trait sequenced
+      attribute kind: frame-kind? syntax "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt"
+      attribute condition: text? syntax "its guard, as prose"
+      attribute failure: name? syntax "the failure a handler handles: on <Failure>"
+      attribute scenario: name? syntax "the scenario a loop, an opt or a branch names"
+    }
+  }
+}

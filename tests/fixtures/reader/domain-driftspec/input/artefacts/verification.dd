@@ -1,0 +1,29 @@
+domain driftspec {
+  module artefacts {
+    entity verification : common.artefact "how a requirement or a constraint is proved" {
+      attribute method: method? "test, review, analysis or inspection"  // closed
+      attribute tests: names = [] "the tests that prove it, file::test"  // file::test
+      attribute test: text? "one test that proves it"
+      attribute evidence: text? "what was observed"
+      attribute level: level? "unit, integration or system"  // closed
+      attribute precondition: text? "the state before"
+      attribute postcondition: text? "the state after"
+      attribute extension: bool = false
+      ref verifies -> artefacts.requirement | artefacts.constraint [0..*] : traces  inverse verified-by
+    }
+
+    check W-VER-NO-TEST : coverage {
+      for verification v where v.method == test
+      never empty(v.tests) and not written(v.test)
+      message "{v} verifies by test but names no tests"
+    }
+
+    notation {
+      verification: capsule  badge "VER"
+    }
+
+    palette {
+      verification: c-seq
+    }
+  }
+}

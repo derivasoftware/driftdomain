@@ -1,0 +1,18 @@
+theme THEME-00001-1 {
+  title: "The desk shall keep the warehouse's stock true"
+  status: SENT
+  size: QM
+}
+
+requirement REQ-00014-3 {
+  title: "The desk shall refuse an item the warehouse does not hold"
+  status: SENT
+  size: QM
+  @refines THEME-00001-1
+}
+
+verification VER-00009-1 {
+  method: test
+  tests: ["tests/unit/test_desk.py::TestDesk::test_refuses"]
+  @verifies REQ-00014-3
+}

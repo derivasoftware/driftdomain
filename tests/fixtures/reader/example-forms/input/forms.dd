@@ -1,0 +1,52 @@
+// the census's check forms, batch 1 (DS-GEN2, PROVISIONAL: SYNTAX-PENDING.md 24-30)
+domain driftspec {
+  entity usecase : static {
+    attribute fails: list<text> = []
+  }
+  entity outcome : static {
+    attribute failure: text?
+    ref of -> usecase [1] : about
+  }
+  entity requirement : static {
+    ref refines -> requirement [0..*] : traces  inverse refined-by
+  }
+  entity class : static {
+    attribute stereotypes: list<text> = []
+    ref satisfies -> requirement [0..*] : traces  inverse satisfied-by
+  }
+  entity operation : static {
+    attribute params: list<text> = []
+    ref of -> class [1] : about  inverse operations
+  }
+  entity message : static {
+    attribute args: list<text> = []
+    ref calls -> operation [1] : about
+  }
+
+  rename E-ATTR-TYPE as W-FIELD-VALUE : warning
+
+  // a value among a list's values
+  check W-OUTCOME-FAILURE-UNKNOWN : warning {
+    for outcome o, u in o.of where written(o.failure)
+    always o.failure in u.fails
+    message "{o} names the failure {o.failure}, which {u} does not declare"
+  }
+
+  // recursive: satisfied, or refined and every refinement realised
+  predicate realised(requirement r) :
+    not empty(r.satisfied-by) or (not empty(r.refined-by) and all(c in r.refined-by where realised(c)))
+
+  check W-REQ-UNREALISED : coverage {
+    for requirement r
+    always realised(r)
+    message "{r} is realised by no design"
+  }
+
+  // a word by number, and the finding at the operation, not the message
+  check E-MSG-ARITY : error {
+    for message m, o in m.calls where count(m.args) != count(o.params)
+    values { n: count(o.params), word: plural(count(o.params), "parameter", "parameters"), k: kind(o) }
+    report at o
+    message "{k} {o} takes {n} {word}: write {{ ... }} with them"
+  }
+}
