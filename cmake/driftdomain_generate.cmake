@@ -1,0 +1,85 @@
+# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>])
+#
+# A domain's C++, generated at build time and built: the static library <target> (a struct per entity, an enum class
+# per enum, the store with a relation table per ref, the free checks, every rule and check of the domain) and the
+# command <target>_check, which prints the findings document of an instance document. Given .dd files, the domain is
+# read by the dd command first (the target `dd` when built alongside, else DRIFTDOMAIN_DD); given an IR, it is used
+# as it is. The generator is Python (python -m driftdomain.ir, standard library only). Each file opens naming the
+# generator, the domain (its paths under the project) and REVISION when given; it is formatted by clang-format when
+# DRIFTDOMAIN_CLANG_FORMAT names one (found on the PATH by default), in driftdomain's style.
+set(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "")
+set(DRIFTDOMAIN_DD "" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+find_program(DRIFTDOMAIN_CLANG_FORMAT clang-format)
+
+function(driftdomain_generate target)
+  cmake_parse_arguments(GEN "" "IR;REVISION" "DD" ${ARGN})
+  set(gen "${CMAKE_CURRENT_BINARY_DIR}/${target}_generated")
+  set(source "")
+  foreach(path ${GEN_DD} ${GEN_IR})
+    file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}" "${path}")
+    list(APPEND source "${relative}")
+  endforeach()
+  string(REPLACE ";" " " source "${source}")
+  set(options --source "${source}")
+  if(GEN_REVISION)
+    list(APPEND options --revision "${GEN_REVISION}")
+  endif()
+  if(DRIFTDOMAIN_CLANG_FORMAT)
+    list(APPEND options --clang-format "${DRIFTDOMAIN_CLANG_FORMAT}")
+  endif()
+  if(GEN_DD)
+    set(ir "${gen}/domain.ir.json")
+    if(TARGET dd)
+      set(dd_command "$<TARGET_FILE:dd>")
+    else()
+      set(dd_command "${DRIFTDOMAIN_DD}")
+    endif()
+    set(dd_files "")
+    foreach(path ${GEN_DD})
+      if(IS_DIRECTORY "${path}")
+        file(GLOB_RECURSE found CONFIGURE_DEPENDS "${path}/*.dd")
+        list(APPEND dd_files ${found})
+      else()
+        list(APPEND dd_files "${path}")
+      endif()
+    endforeach()
+    add_custom_command(
+      OUTPUT "${ir}"
+      COMMAND ${CMAKE_COMMAND} "-DDD=${dd_command}" "-DPATHS=${GEN_DD}" "-DOUT=${ir}" -P
+              "${DRIFTDOMAIN_ROOT}/cmake/driftdomain_read.cmake"
+      DEPENDS ${dd_files} "${DRIFTDOMAIN_ROOT}/cmake/driftdomain_read.cmake" $<$<TARGET_EXISTS:dd>:dd>
+      COMMENT "driftdomain: reading ${target}'s domain"
+      VERBATIM)
+  elseif(GEN_IR)
+    set(ir "${GEN_IR}")
+  else()
+    message(FATAL_ERROR "driftdomain_generate(${target}): give DD <files> or IR <file>")
+  endif()
+
+  file(GLOB generator_files "${DRIFTDOMAIN_ROOT}/src/driftdomain/ir/*.py")
+  set(stamp "${gen}/generated.stamp")
+  # the stamp is the output: the generator leaves a file whose text is the same untouched, so nothing it did not
+  # change is compiled again, and the command still runs once per change of its inputs
+  add_custom_command(
+    OUTPUT "${stamp}"
+    BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp" "${gen}/dd_runtime.hpp"
+    COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${DRIFTDOMAIN_ROOT}/src" "${Python3_EXECUTABLE}" -m driftdomain.ir
+            "${ir}" --out "${gen}" ${options}
+    COMMAND ${CMAKE_COMMAND} -E touch "${stamp}"
+    DEPENDS "${ir}" ${generator_files} "${DRIFTDOMAIN_ROOT}/src/driftdomain/ir/runtime.hpp" "${DRIFTDOMAIN_ROOT}/.clang-format"
+    COMMENT "driftdomain: generating ${target}"
+    VERBATIM)
+  add_custom_target(${target}_generate DEPENDS "${stamp}")
+
+  add_library(${target} STATIC "${gen}/dd_store.cpp")
+  add_dependencies(${target} ${target}_generate)
+  target_include_directories(${target} PUBLIC "${gen}" "${gen}/include")
+  target_link_libraries(${target} PUBLIC nlohmann_json::nlohmann_json)
+  # the generated structs default their == (C++20), whatever the standard of the project around them
+  set_target_properties(${target} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+
+  add_executable(${target}_check "${gen}/dd_check.cpp")
+  target_link_libraries(${target}_check PRIVATE ${target})
+  set_target_properties(${target}_check PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+endfunction()

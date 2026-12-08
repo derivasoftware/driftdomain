@@ -1,0 +1,290 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "layers": [],
+  "domains": [
+    {
+      "name": "t",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "item",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "status",
+              "type": "text",
+              "optional": false,
+              "default": "OPEN",
+              "rules": []
+            },
+            {
+              "name": "tags",
+              "type": "set<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "parents",
+              "target": "item",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-WRITTEN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "status"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{a} writes status {a.status}"
+        },
+        {
+          "code": "W-SHARE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            },
+            {
+              "var": "b",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "intersects",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "tags"
+                  ]
+                },
+                {
+                  "path": [
+                    "b",
+                    "tags"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{a} and {b} share a tag",
+          "where": {
+            "op": "<",
+            "l": {
+              "path": [
+                "a",
+                "name"
+              ]
+            },
+            "r": {
+              "path": [
+                "b",
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "code": "W-SHARE-REF",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            },
+            {
+              "var": "b",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "intersects",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "parents"
+                  ]
+                },
+                {
+                  "path": [
+                    "b",
+                    "parents"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{a} and {b} share a parent",
+          "where": {
+            "op": "<",
+            "l": {
+              "path": [
+                "a",
+                "name"
+              ]
+            },
+            "r": {
+              "path": [
+                "b",
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "code": "W-DUP",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            },
+            {
+              "var": "b",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "call": "base",
+                "args": [
+                  {
+                    "path": [
+                      "a"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "call": "base",
+                "args": [
+                  {
+                    "path": [
+                      "b",
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{a} and {b} are revisions of one base",
+          "where": {
+            "op": "<",
+            "l": {
+              "path": [
+                "a",
+                "name"
+              ]
+            },
+            "r": {
+              "path": [
+                "b",
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "code": "W-REV",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": ">",
+              "l": {
+                "call": "revision",
+                "args": [
+                  {
+                    "path": [
+                      "a",
+                      "name"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "lit": 1
+              }
+            }
+          },
+          "message": "{a} is a later revision"
+        },
+        {
+          "code": "W-WRITTEN-REF",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "a",
+              "entity": "item"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "parents"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{a} writes parents ({a.parents} resolved)"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ]
+}

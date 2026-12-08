@@ -1,0 +1,104 @@
+{
+  "findings": [
+    {
+      "code": "W-DUP",
+      "severity": "warning",
+      "subject": "t:X-00001-1",
+      "message": "X-00001-1 and X-00001-2 are revisions of one base",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-SHARE",
+      "severity": "warning",
+      "subject": "t:X-00001-1",
+      "message": "X-00001-1 and X-00002-1 share a tag",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-SHARE-REF",
+      "severity": "warning",
+      "subject": "t:X-00001-1",
+      "message": "X-00001-1 and X-00001-2 share a parent",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-WRITTEN",
+      "severity": "warning",
+      "subject": "t:X-00001-1",
+      "message": "X-00001-1 writes status OPEN",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-WRITTEN-REF",
+      "severity": "warning",
+      "subject": "t:X-00001-1",
+      "message": "X-00001-1 writes parents (P resolved)",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-REV",
+      "severity": "warning",
+      "subject": "t:X-00001-2",
+      "message": "X-00001-2 is a later revision",
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "code": "W-WRITTEN-REF",
+      "severity": "warning",
+      "subject": "t:X-00001-2",
+      "message": "X-00001-2 writes parents (P resolved)",
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "code": "W-WRITTEN",
+      "severity": "warning",
+      "subject": "t:X-00003-x",
+      "message": "X-00003-x writes status SENT",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "t:X-00004-1",
+      "message": "X-00004-1.parents names NOPE, which nothing loaded declares",
+      "location": {
+        "file": "case.dd",
+        "line": 6
+      }
+    },
+    {
+      "code": "W-WRITTEN-REF",
+      "severity": "warning",
+      "subject": "t:X-00004-1",
+      "message": "X-00004-1 writes parents ( resolved)",
+      "location": {
+        "file": "case.dd",
+        "line": 6
+      }
+    }
+  ]
+}
