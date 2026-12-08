@@ -4,7 +4,8 @@ domain driftspec {
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute title: text? "what it names, in one sentence"
-      attribute if: text? syntax "the cases in which it holds: literals over the model, one line each"  // one case a line
+      attribute parameters: names = [] syntax(parameters) "what it takes, in order"
+      attribute if: text? syntax(if) "the cases in which it holds: literals over the model, one line each"  // one case a line
       attribute rationale: text? "why it is so"
     }
 

@@ -26,7 +26,10 @@ const std::vector<std::pair<std::string, std::string>>& Codes::core() {
   static const std::vector<std::pair<std::string, std::string>> kCore = {
       {"E-KIND-UNKNOWN", "error"}, {"E-NAME-PATTERN", "error"}, {"E-ATTR-UNKNOWN", "error"}, {"E-ATTR-TYPE", "error"},  {"E-ATTR-MISSING", "error"},
       {"E-MULTIPLICITY", "error"}, {"N-REF-OPEN", "note"},      {"E-REF-KIND", "error"},     {"E-TRANSITION", "error"},
-      {"E-REF-UNPINNED", "error"}, {"W-REVISION-DRIFT", "warning"}};
+      {"E-REF-UNPINNED", "error"}, {"W-REVISION-DRIFT", "warning"},
+      // the rule language's (DS-960)
+      {"E-SYNTAX", "error"}, {"E-RULE-UNKNOWN", "error"}, {"E-RULE-ARITY", "error"}, {"E-RULE-UNSAFE", "error"},
+      {"E-RULE-PATTERN", "error"}, {"E-RULE-RESERVED", "error"}, {"W-RULE-NEVER-MATCHES", "warning"}};
   return kCore;
 }
 

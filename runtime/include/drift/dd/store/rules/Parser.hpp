@@ -110,6 +110,7 @@ class Parser {
     }
     for (const std::string& p : t.packages) t.text += p + "@";
     for (std::size_t k = 0; k < t.parts.size(); ++k) t.text += (k ? "::" : "") + t.parts[k];
+    t.variable = t.bare();  // a bare name is a variable; an entity is always written qualified (ds's FormulaBinder)
     return t;
   }
 
@@ -140,6 +141,7 @@ class Parser {
   Term propertyTerm() {
     Term t;
     t.form = Term::Form::Property;
+    t.variable = true;
     t.column = at().column;
     t.member = name();
     expect("(");
@@ -152,6 +154,7 @@ class Parser {
   Term fieldTerm() {
     Term t;
     t.form = Term::Form::Field;
+    t.variable = true;
     t.column = at().column;
     t.of = name();
     expect(".");

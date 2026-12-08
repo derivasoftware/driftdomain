@@ -72,8 +72,9 @@ file(GLOB driftdomain_dd_SOURCES CONFIGURE_DEPENDS "src/dd/*.cpp")
 add_library(driftdomain_dd STATIC ${driftdomain_dd_SOURCES})
 add_library(driftdomain::dd ALIAS driftdomain_dd)
 target_include_directories(driftdomain_dd PUBLIC include)
-# the engine judges a name as the generated store does: one store::Values for both (DS-962)
-target_include_directories(driftdomain_dd PRIVATE runtime/include)
+# the engine judges a name as the generated store does: one store::Values for both (DS-962); it reads the rules a
+# document writes with the generated store's reader too, store::rules (DS-960), which its headers name
+target_include_directories(driftdomain_dd PUBLIC runtime/include)
 target_link_libraries(driftdomain_dd PUBLIC driftdomain_grammar nlohmann_json::nlohmann_json driftcore::driftcore)
 
 add_executable(dd tools/dd/main.cpp)

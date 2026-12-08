@@ -31,7 +31,8 @@ class Tree {
   static std::string of(const Literal& l) {
     switch (l.form) {
       case Literal::Form::Relation: return "(relation_atom " + of(l.terms[0]) + " (name) " + of(l.terms[1]) + ")";
-      case Literal::Form::Kind: return "(kind_atom " + of(l.terms[0]) + " (name))";
+      case Literal::Form::Kind:
+      case Literal::Form::Flag: return "(kind_atom " + of(l.terms[0]) + " (name))";
       case Literal::Form::In: return "(in_atom " + of(l.terms[0]) + " " + of(l.terms[1]) + ")";
       case Literal::Form::Compare: return "(compare_atom " + of(l.terms[0]) + " " + of(l.terms[1]) + ")";
       case Literal::Form::Arg: return "(arg_atom " + of(l.terms[0]) + " (name) " + of(l.terms[1]) + ")";

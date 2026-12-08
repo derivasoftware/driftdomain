@@ -70,10 +70,13 @@ module.exports = grammar({
     revision_rule: $ => seq('revision', field('pattern', $.string)),
 
     // PROVISIONAL: who sets it (`syntax`, `derived`; written when neither), `identity`, `held` (an instance that writes
-    // none holds its container's, up the containment tree, DS-962), and its meaning
+    // none holds its container's, up the containment tree, DS-962), and its meaning. `syntax(<clause>)`: the text is the rule
+    // language's, read as that clause of a rule or a definition (for, where, holds, never, if; a definition's parameters; DS-960)
     attribute: $ => seq('attribute', field('name', $.name), ':', field('type', $.type),
       optional(seq('=', field('default', choice($._literal, $.list, $.map)))),
-      repeat(field('modifier', choice('syntax', 'derived', 'identity', 'held'))), optional(field('meaning', $.doc)),
+      repeat(choice(field('modifier', choice('derived', 'identity', 'held')),
+        seq(field('modifier', 'syntax'), optional(seq('(', field('clause', $.name), ')'))))),
+      optional(field('meaning', $.doc)),
       optional($.rule_block)),
     type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
       optional(field('optional', '?'))),

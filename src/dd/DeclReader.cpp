@@ -66,6 +66,7 @@ AttributeDecl DeclReader::attribute(const Json& written, int trait, int domain, 
   decl.type = TypeParser(model_).parse(JsonFields::member(written, "type", where + " attribute " + decl.name), trait, domain);
   decl.optional = written.value("optional", false);
   decl.held = written.value("held", false);
+  decl.clause = written.value("clause", std::string());  // syntax(<clause>): the rule language's (DS-960)
   if (written.contains("default")) {
     decl.hasDefault = true;
     decl.fallback = written.at("default");

@@ -238,6 +238,7 @@ package driftdomain@drift {
       + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>, self: bool) -> Expressions
       - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
+      - clause(tree: SyntaxTree, node: TSNode) -> std::string
       - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>
       - ref(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - transitions(tree: SyntaxTree, node: TSNode) -> Json

@@ -5,10 +5,10 @@ domain driftspec {
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute title: text? "what it states, in one sentence"
-      attribute for: text? syntax "what it speaks about: for <kind> <variable> [in <box>], ..."
-      attribute where: text? syntax "which of them: literals over the model"
-      attribute holds: text? syntax "what holds for each of them: literals over the model"
-      attribute never: text? syntax "what must never happen, instead of holds: literals over the model"
+      attribute for: text? syntax(for) "what it speaks about: for <kind> <variable> [in <box>], ..."
+      attribute where: text? syntax(where) "which of them: literals over the model"
+      attribute holds: text? syntax(holds) "what holds for each of them: literals over the model"
+      attribute never: text? syntax(never) "what must never happen, instead of holds: literals over the model"
       attribute verified-by: names = [] "the tests that prove a rule the model cannot evaluate"
       attribute rationale: text? "why it is so"
     }

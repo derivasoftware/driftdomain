@@ -6,6 +6,7 @@
 #include "drift/dd/InstanceLoader.hpp"
 #include "drift/dd/IrLoader.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/RuleLanguage.hpp"
 #include "drift/dd/RuleRunner.hpp"
 
 namespace drift {
@@ -30,6 +31,7 @@ std::vector<Reported> Engine::run() {
   FreeChecks(model_, workspace_, *findings_).run();
   HeldValues(model_, workspace_).run();  // after the written values and the relations, before any rule reads one
   RuleRunner(workspace_, *findings_, inProgress_).run();
+  RuleLanguage(workspace_, *findings_).run();  // the rules and definitions the document writes (DS-960)
   CheckRunner(workspace_, *findings_, inProgress_).run();
   return findings_->sorted();
 }

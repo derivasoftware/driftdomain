@@ -3,6 +3,7 @@
 #include "ParsedDd.hpp"
 #include "drift/dd/KindReader.hpp"
 #include "drift/dd/Names.hpp"
+#include "drift/dd/ReadError.hpp"
 
 using drift::dd::Json;
 using drift::dd::KindReader;
@@ -54,4 +55,24 @@ TEST(TestKindReader, WritesAnAbstractEntityAsAbstract) {
   const Json box = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
   EXPECT_EQ(box.value("abstract", false), true);
   EXPECT_EQ(box["parent"], "static");
+}
+
+/// `syntax(<clause>)` writes the clause of the rule language the attribute's text is read as (DS-960); a bare `syntax`
+/// writes none; a name that is no clause does not read.
+TEST(TestKindReader, WritesTheProductionASyntaxAttributeIsReadAs) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  entity r {\n    attribute for: text? syntax(for)\n    attribute o: text? syntax\n  }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const Json entity = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
+  EXPECT_EQ(entity["attributes"][0]["source"], "syntax");
+  EXPECT_EQ(entity["attributes"][0]["clause"], "for");
+  EXPECT_FALSE(entity["attributes"][1].contains("clause"));
+  ParsedDd bad;
+  const std::vector<drift::dd::SyntaxTree> wrong =
+      bad.trees({{"a.dd", "domain d {\n  entity r {\n    attribute for: text? syntax(sentences)\n  }\n}\n"}});
+  const Names wrongNames(wrong);
+  const KindReader wrongKinds(wrongNames);
+  EXPECT_THROW(wrongKinds.entity(wrong[0], ParsedDd::first(wrong[0].root(), "entity"), Scope("d", {})), drift::dd::ReadError);
 }

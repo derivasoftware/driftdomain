@@ -2,6 +2,8 @@
 
 #include <set>
 
+#include "drift/dd/ReadError.hpp"
+
 namespace drift {
 namespace dd {
 
@@ -96,12 +98,23 @@ Json KindReader::attribute(const SyntaxTree& tree, TSNode node, const Scope& sco
   for (const TSNode m : SyntaxTree::fields(node, "modifier")) modifiers.insert(tree.text(m));
   if (modifiers.count("syntax") || modifiers.count("derived"))
     out["source"] = modifiers.count("syntax") ? "syntax" : "derived";  // PROVISIONAL; absent: written
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "clause"))) out["clause"] = clause(tree, node);
   if (modifiers.count("identity")) out["identity"] = true;
   if (modifiers.count("held")) out["held"] = true;  // PROVISIONAL (DS-962): absent: not held
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "default"))) out["default"] = defaultOf(tree, SyntaxTree::field(node, "default"));
   out["rules"] = rulesOf(tree, node, scope, name);
   return out;
+}
+
+// `syntax(<clause>)`: the clause of the rule language its text is read as (DS-960); a name that is none does not read
+std::string KindReader::clause(const SyntaxTree& tree, TSNode node) const {
+  static const std::set<std::string> kProductions = {"for", "where", "holds", "never", "if", "parameters"};
+  const TSNode named = SyntaxTree::field(node, "clause");
+  const std::string written = tree.text(named);
+  if (!kProductions.count(written))
+    throw ReadError(tree.place(named) + ": syntax(" + written + ") names no clause of the rule language: for, where, holds, never, if or parameters");
+  return written;
 }
 
 // `= []` or `= [a, b]`: a collection's, its members literals; `= {}` or `= { a: 1 }`: a map's; else one literal

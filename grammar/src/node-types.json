@@ -502,6 +502,16 @@
     "type": "attribute",
     "named": true,
     "fields": {
+      "clause": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      },
       "default": {
         "multiple": false,
         "required": false,
