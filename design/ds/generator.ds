@@ -281,10 +281,11 @@ package driftdomain@driftdomain {
     verification VER-00953-1 {
       status: draft
       @requirement REQ-00953-1
-      title: An integration test confirms the store generated from the abstract fixture finds the engine's findings on an instance of the derived kind and refuses one of the abstract kind with the engine's message
+      title: Integration tests confirm the store generated from the abstract fixture finds the engine's findings on an instance of the derived kind, refuses one of the abstract kind with the engine's message, and its dd_check exits 2 on it
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt
+        tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
     }
 
     requirement REQ-00942-1 {
