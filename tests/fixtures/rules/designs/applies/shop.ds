@@ -1,0 +1,22 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+  }
+
+  module store {
+    class Order {
+    }
+    class Cart : Order {
+    }
+
+    definition derived-from(a, b) {
+      if a inherits b
+    }
+    rule bases-are-classes {
+      @requirement REQ-00001-1
+      for class c
+      where c inherits d
+      holds derived-from(c, d)
+    }
+  }
+}

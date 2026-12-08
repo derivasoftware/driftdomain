@@ -34,6 +34,7 @@ class Evaluation {
   /// E-RULE-BROKEN for each subject that breaks the rule, into `out`.
   void evaluate(const Formula& rule, std::vector<RuleFinding>& out) {
     if (rule.claims.size() != 1) return;  // W-RULE-NO-CLAIM says so
+    if (applies(rule.where) || applies(rule.claims.front())) return;  // definitions are evaluated in phase 3
     const Variables variables(rule);
     const auto order = [&variables](const Bindings& a, const Bindings& b) { return variables.before(a, b); };
     std::map<Bindings, Bindings, decltype(order)> breaking(order);
@@ -104,6 +105,14 @@ class Evaluation {
     }
     if (broken > kReportsPerRule)
       out.push_back({"E-RULE-BROKEN", rule.id, rule.id + " is broken " + std::to_string(broken - kReportsPerRule) + " more times"});
+  }
+
+  /// Whether a body applies a definition, negated or not: until definitions are evaluated (phase 3) it would answer
+  /// nothing from it, so a rule that does is not evaluated rather than told broken (or kept) on every binding.
+  static bool applies(const std::vector<Literal>& body) {
+    for (const Literal& l : body)
+      if (l.form == Literal::Form::Call) return true;
+    return false;
   }
 
   static std::string describe(const std::vector<std::pair<std::string, std::string>>& bindings) {

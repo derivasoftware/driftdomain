@@ -105,6 +105,16 @@ TEST(TestEvaluation, ToldEachSubjectThatBreaksARuleAsDsTellsIt) {
   EXPECT_EQ(out[1].subject, "p@m::used");
 }
 
+TEST(TestEvaluation, LeavesARuleThatAppliesADefinitionUntilDefinitionsAreEvaluated) {
+  FakeFacts facts;
+  const Resolver resolver(facts);
+  std::vector<RuleFinding> out;
+  Evaluation evaluation(facts, resolver);
+  evaluation.evaluate(bound(facts, "p@m::holds", {{"for", "class c"}, {"holds", "reaches(c, d)"}}), out);
+  evaluation.evaluate(bound(facts, "p@m::not", {{"for", "class c"}, {"where", "c uses d"}, {"never", "not reaches(c, d)"}}), out);
+  EXPECT_TRUE(out.empty());
+}
+
 TEST(TestEvaluation, TellsTenAndThenHowManyMore) {
   FakeFacts facts;
   for (int i = 0; i < 12; ++i) facts.entities["p@m::K" + std::to_string(10 + i)] = "class";

@@ -100,6 +100,5 @@ TEST(TestRuleLanguage, ReportsWhatTheRuleLanguageFindsAboutEachRule) {
     if (r.finding.code.rfind("E-RULE", 0) == 0) said.push_back(r.finding.code + " " + r.finding.subject + " " + r.finding.message);
   EXPECT_EQ(said, (std::vector<std::string>{
                       "E-RULE-ARITY d:p@m::s p@m::s applies p@m::reaches to 1 arguments; it takes 2",
-                      "E-RULE-BROKEN d:p@m::r p@m::r is broken for q = REQ-00001-1",
                       "E-RULE-UNKNOWN d:p@m::s p@m::s names the relation 'likes', which the metamodel does not declare"}));
 }
