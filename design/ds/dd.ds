@@ -153,6 +153,7 @@ package driftdomain@drift {
       - call(node: TSNode) -> Json
       - member(node: TSNode) -> Json
       - quantifier(node: TSNode) -> Json        // its where sees its variable
+      - first(node: TSNode) -> Json { @requirement REQ-00944-1 }   // the quantifier with a variable, else the call first(x)
       - list(node: TSNode) -> Json
       - parenthesized(node: TSNode) -> Json
       - literal(node: TSNode) -> Json
@@ -780,6 +781,9 @@ package driftdomain@drift {
       - intersects(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - baseOrRevision(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - spelling(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - split(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
+      - unique(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
+      - choice(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
       - folder(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
       - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
@@ -909,6 +913,7 @@ package driftdomain@drift {
       - refTargets(instance: int, ref: std::string) -> std::vector<Value>
       - all(expr: Json) -> Value
       - anyIn(expr: Json) -> Value
+      - firstIn(expr: Json) -> Value { @requirement REQ-00944-1 }
       - anyOf(expr: Json) -> Value
       - operation(expr: Json) -> Value
       - among(l: Value, r: Value) -> Value
@@ -945,6 +950,9 @@ package driftdomain@drift {
       - intersects(args: Json) -> Value
       - baseOrRevision(args: Json) -> Value
       - spelling(args: Json) -> Value
+      - split(args: Json) -> Value { @requirement REQ-00944-1 }
+      - unique(args: Json) -> Value { @requirement REQ-00944-1 }
+      - choice(args: Json) -> Value { @requirement REQ-00944-1 }   // only the side taken is evaluated
       - resolved(args: Json) -> Value
       - key(args: Json) -> Value
       - firstOrRest(args: Json) -> Value
@@ -1053,6 +1061,25 @@ package driftdomain@drift {
         deep as the boxes and a wide tree: about 1,700 instructions per box, doubling with the boxes, the same at
         any depth.
       tags: dd, engine, containment
+    }
+
+    requirement REQ-00944-1 {
+      status: draft
+      title: The expression language shall give the first member of a collection that passes a condition, a text split at a separator, a list's members once, one of two values by a condition evaluating only that one, and an enum's values in the order declared
+      text:
+        first(k in c where e) walks the collection c in its order and gives the first member for which e holds,
+        stopping there; it is absent when none does, so a check that reads it gives no finding. first(x) with no
+        variable stays the call it was, and over a list of values gives its first value. split(x, sep) is the text x
+        cut at each sep, each part without the spaces around it, the empty parts dropped. unique(l) is the list l
+        with each member once, sorted. if(c, a, b) is a when c holds and b otherwise, a and b of one type; the side
+        not taken is never evaluated, so an absent value read there skips nothing. members(e) is the values of the
+        enum e of the check's domain, in the order declared, resolved once when the domain is loaded; a name that is
+        no enum is refused then. The engine and the generated store give each alike.
+      rationale:
+        DS-973: W-LANGUAGE-UNKNOWN in the driftspec domain judges a language as ds does, in one check, with the
+        well-known languages written once (the enum language): the first of them a written name is one edit from,
+        in that enum's order, is the one the message names. Each form is general, none about languages.
+      tags: dd, expressions, generator
     }
 
     verification VER-00940-1 {

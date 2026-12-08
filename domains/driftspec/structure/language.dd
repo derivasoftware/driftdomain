@@ -1,5 +1,13 @@
 domain driftspec {
   module structure {
-    enum language { cpp, c, python, typescript, lua }        // what W-LANGUAGE-UNKNOWN takes: language is an open name in the table
+    // the languages a design names often, in ds's order: the five parcels reads first, then the others. Any well-formed name
+    // may be said; one a letter off one of these (three letters or more) is taken for its misspelling, the first in this order
+    enum language {
+      cpp, c, python, typescript, lua, javascript, go, rust,
+      java, kotlin, swift, csharp, erlang, elixir, prolog, haskell,
+      ocaml, scala, ruby, perl, php, fortran, cobol, ada,
+      zig, julia, sql, bash, shell, dart, lisp, scheme,
+      clojure, matlab, verilog, vhdl, objc, fsharp, nim, crystal
+    }
   }
 }

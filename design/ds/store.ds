@@ -128,6 +128,8 @@ package driftdomain@drift {
         + static revisionOf(t: std::string) -> std::int64_t fails Skip
         + static stem(t: std::string) -> std::string { @requirement REQ-00941-1 }
         + static oneEditApart(a: std::string, b: std::string) -> bool { @requirement REQ-00941-1 }
+        + static split(t: std::string, sep: std::string) -> std::vector<std::string> { @requirement REQ-00944-1 }
+        + static unique(xs: std::vector<T>) -> std::vector<T> { @requirement REQ-00944-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
