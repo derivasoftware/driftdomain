@@ -111,6 +111,14 @@ class Values {
     return out;
   }
 
+  /// join(list, separator): the members with the separator between each two, as the engine's Calls::join (an empty
+  /// member keeps its separators).
+  static std::string join(const std::vector<std::string>& xs, const std::string& separator) {
+    std::string out;
+    for (std::size_t k = 0; k < xs.size(); ++k) out += (k ? separator : "") + xs[k];
+    return out;
+  }
+
   /// A message template filled: {key} replaced by what `value` gives for key.
   template <class F>
   static std::string fill(const std::string& text, F value) {

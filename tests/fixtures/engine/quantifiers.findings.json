@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "code": "N-HEAVIER",
+      "severity": "note",
+      "subject": "quant:A",
+      "message": "A is outweighed"
+    },
+    {
+      "code": "N-HEAVIER",
+      "severity": "note",
+      "subject": "quant:C",
+      "message": "C is outweighed"
+    },
+    {
+      "code": "N-HEAVIER",
+      "severity": "note",
+      "subject": "quant:D",
+      "message": "D is outweighed"
+    },
+    {
+      "code": "N-PLAIN-TAGS",
+      "severity": "note",
+      "subject": "quant:A",
+      "message": "A has only known tags"
+    },
+    {
+      "code": "N-PLAIN-TAGS",
+      "severity": "note",
+      "subject": "quant:B",
+      "message": "B has only known tags"
+    },
+    {
+      "code": "W-NEEDS-LIGHT",
+      "severity": "warning",
+      "subject": "quant:B",
+      "message": "B needs only light parts: A + D"
+    },
+    {
+      "code": "W-NEEDS-LIGHT",
+      "severity": "warning",
+      "subject": "quant:E",
+      "message": "E needs only light parts: D"
+    },
+    {
+      "code": "W-TAGGED-OLD",
+      "severity": "warning",
+      "subject": "quant:B",
+      "message": "B is tagged old among old/big"
+    },
+    {
+      "code": "W-TAGGED-OLD",
+      "severity": "warning",
+      "subject": "quant:E",
+      "message": "E is tagged old among old/"
+    }
+  ]
+}

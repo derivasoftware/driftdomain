@@ -121,6 +121,7 @@ package driftdomain@driftdomain {
         + no_cycle(args: list, env: dict, domain: str)
         + stem(args: list, env: dict, domain: str)
         + one_edit_apart(args: list, env: dict, domain: str)
+        + join(args: list, env: dict, domain: str)
       }
     }
     module checks {
@@ -131,6 +132,7 @@ package driftdomain@driftdomain {
         + check(domain: str, c: dict, index: int) -> str
         + ok(var: str, kind: str) -> str
         + loop(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], indent: str, prelude: list[str]) -> str
+        + element(domain: str, b: dict, env: dict, indent: str) -> tuple[str, str]
         + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + finding(domain: str, c: dict, env: dict, indent: str) -> str
       }
@@ -160,6 +162,7 @@ package driftdomain@driftdomain {
         + refs model: Model
         + refs members: Members
         + calls: Calls
+        + quantifiers: Quantifiers
         + texts: dict
         + expr(e: dict, env: dict, domain: str) -> tuple[str, tuple]
         + static literal(v: object) -> tuple[str, tuple]
@@ -169,6 +172,7 @@ package driftdomain@driftdomain {
         + static walk(path: list[str], env: dict) -> tuple[str, str, list[str]]
         + path(path: list[str], env: dict) -> tuple[str, tuple]
         + step(idc: str, kind: str, step: str) -> tuple[str, tuple]
+        + union_step(idc: str, kinds: str, step: str) -> tuple[str, tuple]
         + attribute_type(a: Attribute) -> tuple
         + text_of(code: str, t: tuple, domain: str) -> str
         - static _enum_text(code: str, t: tuple, domain: str) -> str
@@ -176,6 +180,17 @@ package driftdomain@driftdomain {
         + static keys(template: str) -> list[str]
         + message(template: str, env: dict, domain: str, extra: dict[str, str]) -> str
         + key_text(key: str, env: dict, domain: str, extra: dict[str, str]) -> str
+      }
+    }
+    module quantifiers {
+      class Quantifiers {                  // any and all as one loop over a kind, a ref's instances or a list's values
+        @requirement REQ-00903-1
+        + refs x: Expressions
+        + made: int
+        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + loop(e: dict, env: dict, domain: str, var: str) -> tuple[str, object]
+        + element(list_type: str) -> tuple
+        + static element_name(list_type: str) -> str
       }
     }
     module formatter {

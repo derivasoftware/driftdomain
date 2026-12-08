@@ -132,6 +132,7 @@ package driftdomain@drift {
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
+        + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
       }
     }

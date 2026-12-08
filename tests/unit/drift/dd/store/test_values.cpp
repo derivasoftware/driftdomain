@@ -56,3 +56,9 @@ TEST(TestValues, TwoNamesAreOneEditApartByOneInsertionDeletionSubstitutionOrSwap
   EXPECT_FALSE(Values::oneEditApart("rust", "ruby"));     // two edits
   EXPECT_FALSE(Values::oneEditApart("c", "cpp"));         // two insertions
 }
+
+TEST(TestValues, AJoinPutsTheSeparatorBetweenEachTwoMembersEvenEmptyOnes) {
+  EXPECT_EQ(Values::join({"a", "b", "c"}, " | "), "a | b | c");
+  EXPECT_EQ(Values::join({"", "b"}, ","), ",b");
+  EXPECT_EQ(Values::join({}, ","), "");
+}

@@ -116,8 +116,10 @@ driftdomain_generate(generated_held IR "${engine_fixtures}/held.ir.json")
 # refs-union: a ref to several kinds, to any kind (*) and to a kind of a domain not loaded, resolved as the engine
 # resolves them (DS-956), its checks binding an element of a ref and reading a member through two kinds (DS-964)
 driftdomain_generate(generated_refs_union IR "${engine_fixtures}/refs-union.ir.json")
+# quantifiers: any and all over a kind, a ref's instances and a list's values, and join (DS-964)
+driftdomain_generate(generated_quantifiers IR "${engine_fixtures}/quantifiers.ir.json")
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
-foreach(domain parcels calls held parcels_dd refs_union)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers)
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
   target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
   set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
@@ -127,6 +129,7 @@ target_compile_definitions(test_generated_parcels PRIVATE DD_GENERATED_FIXTURES=
 target_compile_definitions(test_generated_calls PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="calls")
 target_compile_definitions(test_generated_held PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="held")
 target_compile_definitions(test_generated_refs_union PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="refs-union")
+target_compile_definitions(test_generated_quantifiers PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="quantifiers")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
                                                            DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")
 # the generated command, over the runtime, prints the engine's document

@@ -47,3 +47,15 @@ class TestCalls:
             code, _ = x.calls.call({"call": "no-cycle", "args": [{"path": ["uses"]}]}, ENV, "t")
         assert code == "no_cycle_rel_t_item_uses(id)"
         assert x.members.decls == ["bool no_cycle_rel_t_item_uses(int start) const;"]
+
+
+class TestCallsJoin:
+    def test_join_puts_the_separator_between_a_lists_texts_or_a_refs_names(self, model):
+        x = Expressions(model, Members(model))
+        env = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+        code, typ = x.calls.call({"call": "join", "args": [{"path": ["v", "tags"]}, {"lit": "/"}]}, env, "t")
+        assert (code, typ) == ('drift::dd::store::Values::join(get_t_item_tags(v_v), std::string("/"))', ("text",))
+        code, _ = x.calls.call({"call": "join", "args": [{"path": ["v", "uses"]}, {"lit": " + "}]}, env, "t")
+        assert "for (int t_ : rel_t_item_uses.targets(v_v))" in code and "at(t_).name" in code
+        with pytest.raises(ValueError, match="join takes a ref's instances or a list of texts, not a text"):
+            x.calls.call({"call": "join", "args": [{"path": ["v", "note"]}, {"lit": ","}]}, env, "t")

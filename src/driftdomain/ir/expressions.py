@@ -21,10 +21,12 @@ class Expressions:
 
     def __init__(self, model: Model, members: Members):
         from driftdomain.ir.calls import Calls
+        from driftdomain.ir.quantifiers import Quantifiers
 
         self.model: Model = model
         self.members: Members = members
         self.calls: Calls = Calls(self)
+        self.quantifiers: Quantifiers = Quantifiers(self)
         self.texts = {"enum": self._enum_text, "int": lambda c, t, d: f"std::to_string({c})",
                       "float": lambda c, t, d: f"drift::dd::store::StoreBase::number({c})",
                       "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
@@ -41,6 +43,8 @@ class Expressions:
             return self.path(e["path"], env)
         if "call" in e:
             return self.calls.call(e, env, domain)
+        if "quant" in e:
+            return self.quantifiers.quantifier(e, env, domain)
         return self.operation(e, env, domain)
 
     @staticmethod
@@ -106,6 +110,10 @@ class Expressions:
     def path(self, path: list[str], env: dict) -> tuple[str, tuple]:
         """An entity, or one step from it: its name, an attribute, a ref's targets or an inverse's sources."""
         idc, kind, rest = self.walk(path, env)
+        if isinstance(kind, tuple):  # a quantifier's variable over a list's values
+            if rest:
+                raise ValueError(f"{path[0]} is a value: it has no {rest[0]}")
+            return idc, kind
         if not rest:
             return idc, ("entity", kind)
         if len(rest) > 1:

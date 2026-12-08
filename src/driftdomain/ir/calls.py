@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.quantifiers import Quantifiers
 
 
 class Calls:
@@ -15,7 +16,7 @@ class Calls:
             "empty": self.empty, "count": self.count, "matches": self.matches, "changed": self.changed,
             "written": self.written, "intersects": self.intersects, "base": self.base, "revision": self.revision,
             "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
-            "one-edit-apart": self.one_edit_apart,
+            "one-edit-apart": self.one_edit_apart, "join": self.join,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -71,6 +72,18 @@ class Calls:
         a = self._name_text("one-edit-apart", args[:1], env, domain)
         b = self._name_text("one-edit-apart", args[1:2], env, domain)
         return f"drift::dd::store::Values::oneEditApart({a}, {b})", ("bool",)
+
+    def join(self, args: list, env: dict, domain: str):
+        """join(collection, separator): a list of texts' members, or a ref's instances' names, the separator between
+        each two (the engine's Calls::join)."""
+        c, t = self.x.expr(args[0], env, domain)
+        sep = self._arg(args, 1, env, domain)
+        if t[0] == "set":
+            return (f"[&]() {{ std::string o; bool first = true; for (int t_ : {c}) {{ o += (first ? std::string() : "
+                    f"std::string({sep})) + at(t_).name; first = false; }} return o; }}()"), ("text",)
+        if t[0] == "list" and Quantifiers.element_name(t[1]) == "text":
+            return f"drift::dd::store::Values::join({c}, {sep})", ("text",)
+        raise ValueError(f"join takes a ref's instances or a list of texts, not a {t[1] if t[0] == 'list' else t[0]}")
 
     def changed_keys(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
