@@ -93,6 +93,11 @@ if(DRIFTDOMAIN_WHEEL)
   install(DIRECTORY domains mappings DESTINATION driftdomain COMPONENT wheel)
   install(FILES .clang-format DESTINATION driftdomain RENAME clang-format COMPONENT wheel)
   install(FILES "${CMAKE_BINARY_DIR}/BUILD_INFO" DESTINATION driftdomain COMPONENT wheel)
+  # the generated store's runtime (drift::dd::store, header only) and the JSON library it includes, so a store
+  # generated from the installed wheel compiles with no checkout (DS-981)
+  install(DIRECTORY runtime/include/drift DESTINATION driftdomain/runtime/include COMPONENT wheel)
+  install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
+          DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
 endif()
 
 enable_testing()
