@@ -462,6 +462,32 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
     }
 
+    requirement REQ-00951-1 {
+      status: draft
+      title: The generator shall write first(k in c where e), split, unique, if and members(enum) as C++ that gives what the engine gives, if as a choice whose untaken side never runs
+      text:
+        first(k in c where e) is one loop, as any's, that gives the first member whose where holds (an instance over a
+        kind) and throws Skip when none does, so the binding gives no finding. split and unique call
+        drift::dd::store::Values::split and ::unique, the statics the engine calls too. if(c, a, b) is C++'s
+        (c ? a : b), so the side not taken is never evaluated and an absent value read there cannot skip the binding;
+        a condition that is no bool, or two sides of different types, are refused. members(e) is the values of the
+        domain's enum e in the order declared, a list made once; a name that is no enum of the domain is refused.
+      rationale:
+        DS-973, the generator's side of REQ-00944-1 (first where), 00945-1 (split), 00947-1 (unique), 00949-1 (if) and
+        00950-1 (members). The forms are written in DS-964 part 2 (driftdomain !18); this holds them, by a golden over
+        tests/fixtures/engine/forms (one check per form), to the engine's findings byte for byte.
+      tags: dd, generator
+    }
+
+    verification VER-00951-1 {
+      status: draft
+      @requirement REQ-00951-1
+      title: An integration test confirms the store generated from the forms fixture, one check per form, finds what the engine finds there byte for byte, an absent value dropping the finding in both
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_expression_forms.cpp::TestGeneratedExpressionForms.EachFormGeneratedFindsWhatTheEngineFindsByteForByte
+    }
+
     requirement REQ-00942-1 {
       status: draft
       title: The generated store shall give every instance the value of a held attribute the engine gives it, filled once after its refs are resolved
