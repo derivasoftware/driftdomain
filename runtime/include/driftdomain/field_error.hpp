@@ -1,5 +1,6 @@
 // driftdomain: a field that does not validate. Pure C++: the generated model uses it with no Python.
-#pragma once
+#ifndef DRIFTDOMAIN_FIELD_ERROR_HPP
+#define DRIFTDOMAIN_FIELD_ERROR_HPP
 
 #include <string>
 
@@ -12,3 +13,5 @@ struct FieldError {
 };
 
 }  // namespace dd
+
+#endif  // DRIFTDOMAIN_FIELD_ERROR_HPP

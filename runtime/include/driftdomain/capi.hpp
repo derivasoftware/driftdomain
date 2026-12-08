@@ -1,8 +1,10 @@
 // driftdomain runtime for the CPython C API backend: what every generated module shares.
 // No binding library: the generator writes the C API calls, this header gives them a floor.
-#pragma once
+#ifndef DRIFTDOMAIN_CAPI_HPP
+#define DRIFTDOMAIN_CAPI_HPP
 
-#define PY_SSIZE_T_CLEAN
+// PY_SSIZE_T_CLEAN, which must come before Python.h, is the build's: cmake/driftdomain.cmake defines it on
+// every module of this backend, so the header declares no macro of its own.
 #include <Python.h>
 
 #include <cstdint>
@@ -158,3 +160,5 @@ inline PyObject* py_bool(bool b) { return Py_NewRef(b ? Py_True : Py_False); }
 inline void hash_mix(std::size_t& h, std::size_t v) { h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2); }
 
 }  // namespace dd
+
+#endif  // DRIFTDOMAIN_CAPI_HPP
