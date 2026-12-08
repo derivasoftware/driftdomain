@@ -17,6 +17,12 @@ struct Relation {
   std::vector<std::pair<int, int>> rows;
   std::unordered_map<int, std::vector<int>> forward;
   std::unordered_map<int, std::vector<int>> backward;
+  /// Room for `n` instances on each side, so loading rehashes neither index.
+  void reserve(std::size_t n) {
+    rows.reserve(n);
+    forward.reserve(n);
+    backward.reserve(n);
+  }
   void add(int from, int to) {
     rows.emplace_back(from, to);
     forward[from].push_back(to);

@@ -18,7 +18,7 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["code"] = tree.text(SyntaxTree::field(node, "code"));
   out["severity"] = tree.text(SyntaxTree::field(node, "severity"));
   out["for"] = bindings;
-  tail(tree, node, kinds_.expressions(tree, scope, bound), out);
+  tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
   return out;
 }
 
@@ -32,7 +32,7 @@ Json CheckReader::predicate(const SyntaxTree& tree, TSNode node, const Scope& sc
   Json out = Json::object();
   out["name"] = tree.text(SyntaxTree::field(node, "name"));
   out["params"] = params;
-  out["expr"] = kinds_.expressions(tree, scope, bound).of(SyntaxTree::field(node, "expression"));
+  out["expr"] = kinds_.expressions(tree, scope, bound, false).of(SyntaxTree::field(node, "expression"));
   return out;
 }
 
@@ -50,7 +50,7 @@ Json CheckReader::binding(const SyntaxTree& tree, TSNode node, const Scope& scop
     out["cycles"] = Json::object({{"entity", kindOf(tree, node, scope)}, {"ref", tree.text(SyntaxTree::field(node, "ref"))}});
   } else if (t == "element_binding") {  // its collection reads the variables bound before it
     out["var"] = tree.text(SyntaxTree::field(node, "variable"));
-    out["in"] = kinds_.expressions(tree, scope, before).of(SyntaxTree::field(node, "collection"));
+    out["in"] = kinds_.expressions(tree, scope, before, false).of(SyntaxTree::field(node, "collection"));
   } else {
     return Json();
   }
@@ -69,7 +69,7 @@ Json CheckReader::groups(const SyntaxTree& tree, TSNode node, const Scope& scope
   Json out = Json::object();
   out["entity"] = kindOf(tree, node, scope);
   out["member"] = member;
-  out["by"] = kinds_.expressions(tree, scope, bound).of(SyntaxTree::field(node, "key"));
+  out["by"] = kinds_.expressions(tree, scope, bound, false).of(SyntaxTree::field(node, "key"));
   return out;
 }
 

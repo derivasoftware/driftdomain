@@ -123,7 +123,7 @@ class Checks:
         and give the lookup of the bound side; None when no equality ties it, or its key has no C++ map type."""
         join = self.joins.hash_join(b["var"], c, [x for x in env if x], names)
         if not join:
-            return None
+            return self.shared(domain, c, index, b, env, names, prelude)
         mine, other = join
         kind = self.x.model.qualify(domain, b["entity"])
         var = f"v_{Names.ident(b['var'])}"
@@ -139,6 +139,32 @@ class Checks:
                        f"catch (const drift::dd::store::Skip&) {{}}\n  }}")
         return (f"[&]() -> const std::vector<int>& {{ static const std::vector<int> kNone; try {{ auto it = {idx}.find({ocode}); "
                 f"return it == {idx}.end() ? kNone : it->second; }} catch (const drift::dd::store::Skip&) {{ return kNone; }} }}()")
+
+    def shared(self, domain: str, c: dict, index: int, b: dict, env: dict, names: set[str],
+               prelude: list[str]) -> str | None:
+        """intersects(this variable's list, the bound side's): index each instance under every value of its list once
+        (added to the prelude), and walk the union of the bound side's values' buckets, sorted, each once."""
+        join = self.joins.shared_join(b["var"], c, [x for x in env if x], names)
+        if not join:
+            return None
+        mine, other = join
+        kind = self.x.model.qualify(domain, b["entity"])
+        var = f"v_{Names.ident(b['var'])}"
+        kcode, ktype = self.x.expr(mine, {b["var"]: (var, kind), "": (var, kind)}, domain)
+        ocode, otype = self.x.expr(other, env, domain)
+        element = "int" if ktype[0] == "set" else self.KEY_TYPES.get(
+            self.x.quantifiers.element(ktype[1])[0]) if ktype[0] == "list" else None
+        if not element or ktype[0] != otype[0]:
+            return None
+        idx = f"idx_{index}_{Names.ident(b['var'])}"
+        each = kcode if str(ktype[1]).startswith("set<") else f"drift::dd::store::Values::unique({kcode})"  # once each
+        prelude.append(f"  std::map<{element}, std::vector<int>> {idx};\n"
+                       f"  for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) {{\n"
+                       f"    if (!({self.ok(var, kind)})) continue;\n    try {{ for (const auto& k : {each}) "
+                       f"{idx}[k].push_back({var}); }} catch (const drift::dd::store::Skip&) {{}}\n  }}")
+        return (f"[&]() {{ std::vector<int> out; try {{ for (const auto& k : {ocode}) {{ auto it = {idx}.find(k); "
+                f"if (it != {idx}.end()) out.insert(out.end(), it->second.begin(), it->second.end()); }} }} "
+                f"catch (const drift::dd::store::Skip&) {{}} return drift::dd::store::Values::unique(std::move(out)); }}()")
 
     def finding(self, domain: str, c: dict, env: dict, indent: str) -> str:
         """Where, the assertion, and the finding when both hold."""

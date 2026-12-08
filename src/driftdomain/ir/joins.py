@@ -84,6 +84,19 @@ class Joins:
             out |= Joins.vars_of(v, names)
         return out
 
+    def shared_join(self, var: str, c: dict, bound: list[str], names: set[str]):
+        """(var's collection, the bound variables' collection) when `intersects` of the two is a conjunct of `where`:
+        a member of var's kind that shares nothing with the other fails it, so the whole where. None otherwise."""
+        for e in self.conjuncts(c.get("where")):
+            if e.get("call") != "intersects" or len(e.get("args", [])) != 2:
+                continue
+            l, r = e["args"]
+            for mine, other in ((l, r), (r, l)):
+                theirs = self.vars_of(other, names)
+                if self.vars_of(mine, names) == {var} and theirs and theirs <= set(bound):
+                    return mine, other
+        return None
+
     def hash_join(self, var: str, c: dict, bound: list[str], names: set[str]):
         """(key expression of var, key expression of the bound variables) when an equality ties them: in `where`, or
         in a `never` assertion (a binding where it fails gives no finding either way). None otherwise."""

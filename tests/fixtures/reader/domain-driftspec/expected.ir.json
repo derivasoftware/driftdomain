@@ -2549,9 +2549,7 @@
               ]
             },
             "r": {
-              "path": [
-                "test"
-              ]
+              "enum": "test"
             }
           },
           "assert": {

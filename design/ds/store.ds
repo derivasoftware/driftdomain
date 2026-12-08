@@ -101,6 +101,7 @@ package driftdomain@drift {
         + many rows: std::vector<std::pair<int, int>>
         + forward: std::unordered_map<int, std::vector<int>>
         + backward: std::unordered_map<int, std::vector<int>>
+        + reserve(n: std::size_t) -> void
         + add(from: int, to: int) -> void
         + settle() -> void
         + targets(from: int) -> std::vector<int>

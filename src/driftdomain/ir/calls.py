@@ -21,7 +21,8 @@ class Calls:
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
             "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
-            "reachable": self.reachable,
+            "reachable": self.reachable, "split": self.split, "unique": self.unique, "if": self.choice,
+            "members": self.members,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -48,8 +49,16 @@ class Calls:
         return f"static_cast<int>({self._members(args, env, domain)[0]}.size())", ("int",)
 
     def matches(self, args: list, env: dict, domain: str):
-        c, rx = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
-        return f"std::regex_search({c}, std::regex({rx}))", ("bool",)
+        """matches(x, rx): a text or an enum's value as it is; any other value as its JSON (Calls::matches)."""
+        c, t = self.x.expr(args[0], env, domain)
+        if t[0] in ("int", "float", "bool"):
+            c = f"drift::dd::store::Ojson({c}).dump()"
+        rx = self._arg(args, 1, env, domain)
+        if "lit" in args[1]:  # the engine takes a literal only: compiled once, not at every match
+            rx = f"[]() -> const std::regex& {{ static const std::regex r({rx}); return r; }}()"
+        else:
+            rx = f"std::regex({rx})"
+        return f"std::regex_search({c}, {rx})", ("bool",)
 
     def changed(self, args: list, env: dict, domain: str):
         idc, _, rest = self.x.walk(args[0]["path"], env)
@@ -172,6 +181,38 @@ class Calls:
         if t[0] != "list":
             raise ValueError(f"{fn} takes a list, not a {t[0]}")
         return code, t
+
+    def split(self, args: list, env: dict, domain: str):
+        """split(x, sep): a text (or a name) cut at sep, each part trimmed, the empty ones dropped (Calls::split)."""
+        sep, _ = self.x.expr(args[1], env, domain)
+        return (f"drift::dd::store::Values::split({self._name_text('split', args[:1], env, domain)}, {sep})",
+                ("list", "list<text>"))
+
+    def unique(self, args: list, env: dict, domain: str):
+        """unique(list): each value once, sorted (Calls::unique)."""
+        code, t = self._list(args, env, domain, "unique")
+        return f"drift::dd::store::Values::unique({code})", t
+
+    def choice(self, args: list, env: dict, domain: str):
+        """if(c, a, b): a when c holds, else b; only the side chosen is evaluated (Calls::choice)."""
+        c, ct = self.x.expr(args[0], env, domain)
+        if ct != ("bool",):
+            raise ValueError("if takes a condition first")
+        a, at = self.x.expr(args[1], env, domain)
+        b, bt = self.x.expr(args[2], env, domain)
+        if at != bt:
+            raise ValueError(f"if gives a {at[0]} on one side and a {bt[0]} on the other")
+        return f"(({c}) ? {a} : {b})", at
+
+    def members(self, args: list, env: dict, domain: str):
+        """members(e): the enum's values in their order, as a list of texts made once (CheckLoader: a literal)."""
+        path = args[0].get("path", []) if len(args) == 1 and isinstance(args[0], dict) else []
+        e = self.x.model.enums.get((domain, path[0])) if len(path) == 1 else None
+        if not e:
+            raise ValueError(f"members takes the name of an enum of {domain}")
+        values, _ = self.x.literal(list(e.values))
+        return f"[]() -> const std::vector<std::string>& {{ static const std::vector<std::string> v = {values}; return v; }}()", (
+            "list", "list<text>")
 
     def first(self, args: list, env: dict, domain: str):
         """first(list): its first value, absent when it is empty (Calls::firstOrRest); a group's first member."""

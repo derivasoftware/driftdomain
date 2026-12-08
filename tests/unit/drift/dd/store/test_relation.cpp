@@ -43,3 +43,11 @@ TEST(TestRelation, TheInverseOfARefSeveralRelationsShareReadsThemAllSortedEachOn
   EXPECT_EQ(Relation::targets_of({&classes, &modules}, 4), (std::vector<int>{1}));
   EXPECT_TRUE(Relation::sources_of({&classes, &modules}, 9).empty());
 }
+
+TEST(TestRelation, ReservedItHoldsWhatItIsGivenAsBefore) {
+  Relation r;
+  r.reserve(64);
+  r.add(1, 2);
+  EXPECT_EQ(r.targets(1), (std::vector<int>{2}));
+  EXPECT_GE(r.forward.bucket_count(), 64u);
+}

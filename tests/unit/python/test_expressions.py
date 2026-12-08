@@ -114,3 +114,18 @@ class TestExpressionsRecords:
         head, kind = Expressions(model, Members(model)).elements({"path": ["t", "literals"]}, self.ENV, "t", "v_l")
         assert head == 'for (const drift::dd::store::Ojson& v_l : drift::dd::store::Values::items(drift::dd::store::Values::field(v_t, "literals")))'
         assert kind == ("json",)
+
+
+class TestExpressionsDescendants:
+    def test_an_attribute_only_a_derived_kind_declares_is_read_by_the_instances_kind_and_absent_otherwise(self, small):
+        from driftdomain.ir.model import Model
+
+        small["domains"][0]["entities"][1]["attributes"] = [{"name": "code", "type": "text", "optional": True, "rules": []}]
+        model = Model(small)
+        code, typ = Expressions(model, Members(model)).expr({"path": ["i", "code"]}, ENV, "t")
+        assert typ == ("text",)
+        assert code == "(at(v_i).kind == 1 ? get_t_special_code(v_i) : throw drift::dd::store::Skip{})"
+
+    def test_an_attribute_no_derived_kind_declares_is_refused(self, x):
+        with pytest.raises(ValueError, match="t:item has no attribute or ref nothing"):
+            x.expr({"path": ["i", "nothing"]}, ENV, "t")

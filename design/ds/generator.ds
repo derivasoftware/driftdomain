@@ -32,10 +32,43 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-00903-1
       title: Integration tests confirm the libraries generated from the engine's parcels and calls IRs and from the parcels domain's .dd files give the engine's findings byte for byte
-      text: DS-966. The engine's fixtures (tests/fixtures/engine, part 3): its cases over the parcels and calls IRs, and the parcels proof (proof/), over the parcels domain read by dd from tests/fixtures/reader/domain-parcels.
+      text:
+        DS-966. The engine's fixtures (tests/fixtures/engine, part 3): its cases over the parcels and calls IRs, and
+        the parcels proof (proof/), over the parcels domain read by dd from tests/fixtures/reader/domain-parcels. DS-964:
+        every case the engine holds itself to, each generated from its own IR (held, refs-union, quantifiers,
+        bindings, history, trait-refs, groups, cycles-closure, forms, type-families, records, revisions, abstract);
+        the driftspec sketch (DS-953) read by dd from its .dd over its project and its broken copy; and the whole
+        driftspec domain, read from domains/driftspec, over the boxes of language/.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
+    }
+
+    requirement REQ-00912-1 {
+      status: draft
+      title: The generated command shall execute no more instructions than dd check over the same instance document, and grow linearly with it
+      text:
+        Over an instance document, <target>_check executes no more user-space instructions than dd check given
+        the same domain and document, counted with the commands' start; and when the document doubles, its count
+        grows less than 2^1.5 times, the generic complexity recogniser's bound for a superlinear site. An any over
+        a kind whose where ties a member's value to something outside it (same(o.f, P) or o.f == P in an and)
+        walks only the members of P's bucket, from an index of o.f built at its first use; load sizes every
+        container once before it fills them.
+      rationale:
+        DS-953's rule for generated code: what the generator writes replaces the engine in a tool, so it costs
+        no more than the engine and has no superlinear site the engine's evaluation does not force. W-CREW-IN-
+        TESTS compared each verification's tests with every other's, quadratic in the verifications.
+      tags: dd, generator, performance
+    }
+
+    verification VER-00912-1 {
+      status: draft
+      @requirement REQ-00912-1
+      title: An integration test confirms the generated commands of the bindings case and the driftspec sketch cost no more than dd check at two sizes and grow linearly
+      text: DS-964. The case's instance document copied 25 and 50 times, names renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. Skips naming why where nothing counts.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
     requirement REQ-00905-1 {
@@ -132,6 +165,10 @@ package driftdomain@driftdomain {
         + kind(args: list, env: dict, domain: str)
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
+        + split(args: list, env: dict, domain: str)
+        + unique(args: list, env: dict, domain: str)
+        + choice(args: list, env: dict, domain: str)
+        + members(args: list, env: dict, domain: str)
         + first(args: list, env: dict, domain: str)
         + rest(args: list, env: dict, domain: str)
         - _members(args: list, env: dict, domain: str) -> tuple[str, tuple]
@@ -155,6 +192,7 @@ package driftdomain@driftdomain {
         + group_key(by: dict, env: dict, domain: str) -> str
         + subject(c: dict, env: dict, domain: str) -> str
         + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
+        + shared(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + finding(domain: str, c: dict, env: dict, indent: str) -> str
       }
     }
@@ -201,6 +239,7 @@ package driftdomain@driftdomain {
         + path(path: list[str], env: dict) -> tuple[str, tuple]
         + step(idc: str, kind: str, step: str) -> tuple[str, tuple]
         + static across(refs: list, side: str, idc: str) -> str
+        + descendant_step(idc: str, kind: str, step: str) -> tuple[str, tuple]
         + union_step(idc: str, kinds: str, step: str) -> tuple[str, tuple]
         + elements(collection: dict, env: dict, domain: str, var: str) -> tuple[str, object]
         + sure(idc: str) -> str
@@ -218,10 +257,22 @@ package driftdomain@driftdomain {
         @requirement REQ-00903-1
         + refs x: Expressions
         + made: int
+        + owns keyed: KeyedAny
         + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple]
         + loop(e: dict, env: dict, domain: str, var: str) -> tuple[str, object]
+        + ok(var: str, kind: str) -> str
         + element(list_type: str) -> tuple
         + static element_name(list_type: str) -> str
+      }
+    }
+    module keyed_any {
+      class KeyedAny {                     // an any over a kind walked through an index of the member its where ties
+        @requirement REQ-00912-1
+        + refs x: Expressions
+        + head(e: dict, env: dict, domain: str, var: str, kind: str, ok: str) -> str | None
+        + static tie(term: dict, var: str) -> tuple[str, dict, bool] | None
+        + key_type(kt: tuple, pt: tuple, same: bool) -> str | None
+        + index(kind: str, step: str, same: bool, ktype: str, key: str, ok: str) -> str
       }
     }
     module formatter {
@@ -273,6 +324,7 @@ package driftdomain@driftdomain {
         - _forward(kind: str, step: str, idc: str) -> str | None
         - _sources_of(var: str, step: str, idc: str) -> str | None
         + static vars_of(e: object, names: set[str]) -> set[str]
+        + shared_join(var: str, c: dict, bound: list[str], names: set[str])
         + hash_join(var: str, c: dict, bound: list[str], names: set[str])
       }
     }
@@ -492,6 +544,7 @@ package driftdomain@driftdomain {
         + checks: Checks
         + held: Held { @requirement REQ-00942-1 }
         + files() -> dict[str, str]
+        + reserve() -> str
         - _per_kind(line: str) -> list[str]
         + header() -> str
         + load_case(k: Kind) -> str { @requirement REQ-00953-1 }   // an abstract kind's case refuses its instance

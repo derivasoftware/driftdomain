@@ -30,6 +30,27 @@ class TestChecks:
         text = Checks(Expressions(model, Members(model))).check("t", c, 2)
         assert "std::map<std::string, std::vector<int>> idx_2_b;" in text
 
+    def test_a_tie_by_shared_values_indexes_the_variable_under_each_and_walks_the_union_of_buckets(self, model):
+        shared = {"call": "intersects", "args": [{"path": ["a", "tags"]}, {"path": ["b", "tags"]}]}
+        c = {"code": "W-SHARED", "severity": "warning", "for": [{"var": "a", "entity": "item"}, {"var": "b", "entity": "item"}],
+             "where": {"op": "and", "l": {"call": "written", "args": [{"path": ["a", "note"]}]}, "r": shared},
+             "assert": {"mode": "always", "expr": {"lit": True}}, "message": "{a} {b}"}
+        text = Checks(Expressions(model, Members(model))).check("t", c, 4)
+        assert "std::map<std::string, std::vector<int>> idx_4_b;" in text
+        assert "try { for (const auto& k : drift::dd::store::Values::unique(get_t_item_tags(v_b))) idx_4_b[k].push_back(v_b); }" in text
+        assert ("for (int v_b : [&]() { std::vector<int> out; try { for (const auto& k : get_t_item_tags(v_a)) { "
+                "auto it = idx_4_b.find(k); if (it != idx_4_b.end()) out.insert(out.end(), it->second.begin(), "
+                "it->second.end()); } } catch (const drift::dd::store::Skip&) {} "
+                "return drift::dd::store::Values::unique(std::move(out)); }()) {") in text
+
+    def test_a_shared_values_tie_inside_an_or_scans_the_kind(self, model):
+        shared = {"call": "intersects", "args": [{"path": ["a", "tags"]}, {"path": ["b", "tags"]}]}
+        c = {"code": "W-SHARED", "severity": "warning", "for": [{"var": "a", "entity": "item"}, {"var": "b", "entity": "item"}],
+             "where": {"op": "or", "l": {"call": "written", "args": [{"path": ["a", "note"]}]}, "r": shared},
+             "assert": {"mode": "always", "expr": {"lit": True}}, "message": "{a} {b}"}
+        text = Checks(Expressions(model, Members(model))).check("t", c, 5)
+        assert "idx_5_b" not in text and "for (int v_b = 0; v_b < static_cast<int>(instances.size()); ++v_b) {" in text
+
     def test_an_element_binding_walks_the_names_the_bound_variables_ref_writes(self, model):
         c = {"code": "N-USES", "severity": "note", "for": [{"var": "a", "entity": "item"}, {"var": "b", "in": {"path": ["a", "uses"]}}],
              "message": "{a} uses {b}"}

@@ -46,11 +46,19 @@ class TestQuantifiers:
             q.quantifier({"quant": "any", "in": {"path": ["v", "tags"]}, "var": "t", "where": {"path": ["t", "size"]}}, ENV, "t")
         with pytest.raises(ValueError, match="a binding ranges over a ref or a list, not a text"):
             q.quantifier({"quant": "any", "in": {"path": ["v", "note"]}, "var": "t"}, ENV, "t")
-        with pytest.raises(ValueError, match="no quantifier first"):
-            q.quantifier({"quant": "first", "entity": "item", "var": "o"}, ENV, "t")
+        with pytest.raises(ValueError, match="no quantifier most"):
+            q.quantifier({"quant": "most", "entity": "item", "var": "o"}, ENV, "t")
 
     def test_a_list_of_records_binds_each_as_written_and_a_list_of_records_fields_is_refused_by_name(self, q):
         assert Quantifiers.element_name("list<text>") == "text" and Quantifiers.element_name("names") == ""
         assert q.element("list<map<text, text>>") == ("json",)
         with pytest.raises(ValueError, match="list of primitives only"):
             q.element("list<quantity<m>>")
+
+    def test_first_gives_the_first_member_whose_where_holds_and_is_absent_when_none_does(self, q):
+        code, typ = q.quantifier({"quant": "first", "in": {"path": ["v", "tags"]}, "var": "k",
+                                  "where": {"op": "!=", "l": {"path": ["k"]}, "r": {"lit": ""}}}, ENV, "t")
+        assert typ == ("text",)
+        assert code.startswith("[&]() { for (const auto& q1_k : get_t_item_tags(v_v))")
+        assert code.endswith('{ try { if ((q1_k != std::string(""))) return q1_k; } catch (const drift::dd::store::Skip&) {} } '
+                             "throw drift::dd::store::Skip{}; }()")

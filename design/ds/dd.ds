@@ -199,7 +199,7 @@ package driftdomain@drift {
       - names_: Names
       - scope_: Scope
       - many paths_: std::set<std::string>   // a bare word read as a path, not an enum value
-      + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>)
+      + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>, self: bool)
       + of(node: TSNode) -> Json fails ReadError    // by the node's type, one member each
       - logical(node: TSNode) -> Json
       - negation(node: TSNode) -> Json
@@ -235,7 +235,7 @@ package driftdomain@drift {
       + enumeration(tree: SyntaxTree, node: TSNode) -> Json
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
       + typeText(tree: SyntaxTree, node: TSNode) -> std::string
-      + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>) -> Expressions
+      + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>, self: bool) -> Expressions
       - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
       - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>

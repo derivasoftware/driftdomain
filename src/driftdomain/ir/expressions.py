@@ -197,7 +197,23 @@ class Expressions:
         if invs:
             owners = "|".join(dict.fromkeys(r.owner for r in invs))
             return self.across(invs, "sources", idc), ("set", owners)
-        raise ValueError(f"{kind} has no attribute or ref {step}")
+        return self.descendant_step(idc, kind, step)
+
+    def descendant_step(self, idc: str, kind: str, step: str) -> tuple[str, tuple]:
+        """An attribute the kind does not declare but kinds derived from it do: each one's getter, chosen by the
+        instance's kind; an instance of a kind that declares none reads it as absent (Evaluator::attributeValue)."""
+        branches, typ = [], None
+        for k in self.model.concrete(kind):
+            a = self.model.attribute(k.qname, step)
+            if not a:
+                continue
+            if typ and self.attribute_type(a) != typ:
+                raise ValueError(f"{kind} reads {step}, which the kinds derived from it type apart")
+            typ = self.attribute_type(a)
+            branches.append(f"at({idc}).kind == {self.members.kind_index(k)} ? {self.members.getter(k, a)}({idc}) : ")
+        if not branches:
+            raise ValueError(f"{kind} has no attribute or ref {step}")
+        return f"({''.join(branches)}throw drift::dd::store::Skip{{}})", typ
 
     @staticmethod
     def across(refs: list, side: str, idc: str) -> str:

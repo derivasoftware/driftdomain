@@ -143,13 +143,17 @@ driftdomain_generate(generated_type_families IR "${engine_fixtures}/type-familie
 driftdomain_generate(generated_records IR "${engine_fixtures}/records.ir.json")
 # revisions: names that carry a revision, E-REF-UNPINNED and W-REVISION-DRIFT (DS-961, DS-964)
 driftdomain_generate(generated_revisions IR "${engine_fixtures}/revisions.ir.json")
+# the whole driftspec domain, generated from domains/driftspec at build time, held to the engine over language/ (the
+# boxes w2:p3's DS-973 golden holds the engine to, word for word with ds check) (DS-964)
+file(GLOB_RECURSE driftspec_domain_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/domains/driftspec/*.dd")
+driftdomain_generate(generated_driftspec DD ${driftspec_domain_dd})
 # the driftspec sketch (DS-953's driftspec-domain/domain, as the reader example example-sketch): generated from its
 # .dd at build time, held to the engine over the sketch's project/ and broken/ (DS-964)
 file(GLOB sketch_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input/*.dd")
 driftdomain_generate(generated_sketch_project DD ${sketch_dd})
 driftdomain_generate(generated_sketch_broken DD ${sketch_dd})
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
-foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure forms type_families records revisions sketch_project sketch_broken)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure forms type_families records revisions sketch_project sketch_broken driftspec)
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
   target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
   set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
@@ -169,6 +173,7 @@ target_compile_definitions(test_generated_forms PRIVATE DD_GENERATED_FIXTURES="$
 target_compile_definitions(test_generated_type_families PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="type-families")
 target_compile_definitions(test_generated_records PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="records")
 target_compile_definitions(test_generated_revisions PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="revisions")
+target_compile_definitions(test_generated_driftspec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/language" DD_GENERATED_IR="*")
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
@@ -235,3 +240,17 @@ if(PRUEBA_INCLUDE_DIR)
 endif()
 target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
+
+# What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
+add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
+add_dependencies(test_generated_cost dd generated_bindings_check generated_sketch_project_check)
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_generated_cost PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_generated_cost PRIVATE
+  DD_ENGINE_FIXTURES="${engine_fixtures}" DD_COMMAND="$<TARGET_FILE:dd>"
+  DD_BINDINGS_IR="${engine_fixtures}/bindings.ir.json" DD_BINDINGS_CHECK="$<TARGET_FILE:generated_bindings_check>"
+  DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
+  DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>")
+add_test(NAME test_generated_cost COMMAND test_generated_cost)

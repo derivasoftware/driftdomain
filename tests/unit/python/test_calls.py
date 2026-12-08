@@ -160,3 +160,39 @@ class TestCallsPredicate:
             forms.calls.call({"call": "realised", "args": [{"lit": "x"}]}, env, "driftspec")
         with pytest.raises(ValueError, match="realised takes 1 instances, called with 0"):
             forms.calls.call({"call": "realised", "args": []}, env, "driftspec")
+
+
+class TestCallsOfDs973:
+    def test_split_cuts_a_text_or_a_name_and_unique_keeps_each_value_once(self, x):
+        code, typ = x.expr({"call": "unique", "args": [{"call": "split", "args": [{"path": ["note"]}, {"lit": ","}]}]}, ENV, "t")
+        assert code == 'drift::dd::store::Values::unique(drift::dd::store::Values::split(get_t_item_note(id), std::string(",")))'
+        assert typ == ("list", "list<text>")
+
+    def test_if_evaluates_only_the_side_chosen_and_both_sides_are_of_one_type(self, x):
+        code, typ = x.expr({"call": "if", "args": [{"call": "written", "args": [{"path": ["note"]}]}, {"path": ["note"]},
+                                                   {"lit": "none"}]}, ENV, "t")
+        assert code == '((at(id).keys.count("note") > 0) ? get_t_item_note(id) : std::string("none"))' and typ == ("text",)
+        with pytest.raises(ValueError, match="if gives a text on one side and a int on the other"):
+            x.expr({"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"lit": 1}]}, ENV, "t")
+        with pytest.raises(ValueError, match="if takes a condition first"):
+            x.expr({"call": "if", "args": [{"lit": "no"}, {"lit": "a"}, {"lit": "b"}]}, ENV, "t")
+
+    def test_members_of_an_enum_are_its_values_in_order_made_once(self, x):
+        code, typ = x.expr({"call": "members", "args": [{"path": ["status"]}]}, ENV, "t")
+        assert code == ('[]() -> const std::vector<std::string>& { static const std::vector<std::string> v = '
+                        'std::vector<std::string>{std::string("draft"), std::string("approved")}; return v; }()')
+        assert typ == ("list", "list<text>")
+        with pytest.raises(ValueError, match="members takes the name of an enum of t"):
+            x.expr({"call": "members", "args": [{"path": ["item"]}]}, ENV, "t")
+
+
+class TestCallsMatches:
+    def test_a_number_matches_as_its_json_as_the_engine_dumps_it(self, small):
+        from driftdomain.ir.model import Model
+
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "depth", "type": "int", "optional": True, "rules": []})
+        model = Model(small)
+        code, _ = Expressions(model, Members(model)).expr(
+            {"call": "matches", "args": [{"path": ["depth"]}, {"lit": "^[0-9]+$"}]}, ENV, "t")
+        assert code == ('std::regex_search(drift::dd::store::Ojson(get_t_item_depth(id)).dump(), '
+                        '[]() -> const std::regex& { static const std::regex r(std::string("^[0-9]+$")); return r; }())')

@@ -12,11 +12,14 @@ class Quantifiers:
     member whose where holds; `all` fails at the first whose where does not. A where that reads an absent value does
     not hold, for either (Evaluator::passes); a collection that reads one makes the whole expression absent."""
 
-    QUANTIFIERS = ("any", "all")
+    QUANTIFIERS = ("any", "all", "first")
 
     def __init__(self, expressions: Expressions):
         self.x: Expressions = expressions
         self.made = 0  # each quantifier's variable is its own, so one nested in another never shadows it
+        from driftdomain.ir.keyed_any import KeyedAny
+
+        self.keyed: KeyedAny = KeyedAny(expressions)
 
     def quantifier(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """The quantifier's C++ (a bool) and its type."""
@@ -25,9 +28,15 @@ class Quantifiers:
         self.made += 1
         var = f"q{self.made}_{Names.ident(e['var'])}"
         loop, kind = self.loop(e, env, domain, var)
+        if e["quant"] == "any" and "in" not in e:  # through an index when the where ties o to what is outside
+            loop = self.keyed.head(e, env, domain, var, kind, self.ok(var, kind)) or loop
         inner = dict(env)
         inner[e["var"]] = (var, kind)
         where = self.x.expr(e["where"], inner, domain)[0] if "where" in e else "true"
+        if e["quant"] == "first":  # the first member whose where holds, absent when none does (Evaluator::firstIn)
+            got = ("entity", kind) if isinstance(kind, str) else kind
+            return (f"[&]() {{ {loop} {{ try {{ if ({where}) return {var}; }} catch (const drift::dd::store::Skip&) {{}} }} "
+                    f"throw drift::dd::store::Skip{{}}; }}()"), got
         if e["quant"] == "any":
             body, end = f"try {{ if ({where}) return true; }} catch (const drift::dd::store::Skip&) {{}}", "return false;"
         else:
@@ -39,9 +48,12 @@ class Quantifiers:
         """The loop's head and what its variable is: a kind (an instance id) or a value's type."""
         if "in" not in e:
             kind = self.x.model.qualify(domain, e["entity"])
-            ok = " || ".join(f"at({var}).kind == {self.x.members.kind_index(k)}" for k in self.x.model.concrete(kind)) or "false"
-            return f"for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) if ({ok})", kind
+            return f"for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) if ({self.ok(var, kind)})", kind
         return self.x.elements(e["in"], env, domain, var)
+
+    def ok(self, var: str, kind: str) -> str:
+        """C++ that holds when instance `var` is of the kind or descends from it."""
+        return " || ".join(f"at({var}).kind == {self.x.members.kind_index(k)}" for k in self.x.model.concrete(kind)) or "false"
 
     def element(self, list_type: str) -> tuple:
         """The type of a list's members: a primitive's; a list of records is refused."""

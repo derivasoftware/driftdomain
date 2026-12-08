@@ -7,8 +7,9 @@
 namespace drift {
 namespace dd {
 
-Expressions::Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound)
-    : tree_(tree), names_(names), scope_(scope), paths_(names.paths()) {
+Expressions::Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound,
+                         bool self)
+    : tree_(tree), names_(names), scope_(scope), paths_(self ? names.paths() : std::set<std::string>{"name"}) {
   paths_.insert(bound.begin(), bound.end());
 }
 

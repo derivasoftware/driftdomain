@@ -39,3 +39,12 @@ class TestStoreRenames:
         files = Generator(model, "forms.ir.json").files()
         source = next(v for k, v in files.items() if k.endswith("dd_store.cpp"))
         assert 'renames = {{{"driftspec", "E-ATTR-TYPE"}, {"W-FIELD-VALUE", "warning"}}};' in source
+
+
+class TestStoreReserve:
+    def test_load_sizes_every_container_once_before_the_document_loads(self, model):
+        source = Store(model).files()["dd_store.cpp"]
+        sized = source.index("  instances.reserve(all.size());")
+        assert sized < source.index('  for (const auto& j : doc.at("instances")) {')
+        assert "    t_t_item.reserve(per[0]);" in source and "    t_t_special.reserve(per[1]);" in source
+        assert "  rel_t_item_uses.reserve(all.size());" in source
