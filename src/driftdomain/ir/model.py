@@ -118,10 +118,9 @@ class Model:
                 k.own_rules.append(self._rule(r, label, k.domain))
 
     def _ref_into(self, k: Kind, r: dict) -> None:
-        if r["target"] == "*":  # DS-956: the engine reads it; the generator's side is still to come
-            raise ValueError(f"ref {k.qname}.{r['name']} names any kind (*), which the generator does not translate yet")
         target = r["target"] if isinstance(r["target"], str) else "|".join(r["target"])
-        target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
+        if target != "*":  # * names any kind (DS-956), qualified by nothing
+            target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])
         k.own_refs.append(Ref(r["name"], target, int(r["min"]), most, r["base"], r.get("inverse"), k.qname))
         for rr in r.get("rules", []):
@@ -181,7 +180,10 @@ class Model:
         return False
 
     def concrete(self, ancestor: str) -> list[Kind]:
-        """Every kind that is the ancestor or descends from it; a ref's target may name several, joined by |."""
+        """Every kind that is the ancestor or descends from it; a ref's target may name several, joined by |, or any
+        kind (*)."""
+        if ancestor == "*":
+            return list(self.order)
         targets = [a.strip() for a in ancestor.split("|")]
         return [k for k in self.order if any(self.descends(k.qname, a) for a in targets)]
 
