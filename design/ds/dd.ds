@@ -42,7 +42,35 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
-    requirement REQ-00911-1 {
+requirement REQ-00946-1 {
+      status: draft
+      title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
+      text:
+        A box (the abstract kind package and module derive from; no instance is one) that writes language has it cut
+        at commas, each part once. Two parts or more give "<box> says two languages (<written>): one box, one
+        language". Else the part is judged: one that is no lowercase word gives "<box> is written in '<x>', which is
+        no language's name: write it as one lowercase word, such as go, erlang or c++"; one whose stem (without a
+        trailing version) has three letters or more, is none of the well-known languages and is one edit from one of
+        three letters or more gives "<box> is written in '<x>', which looks like a misspelling of <k>", k the first
+        such in the enum language's order. Anything else gives nothing, and a value a box holds from its container is
+        never judged. The well-known languages are ds's 40, written once, as the enum language.
+      rationale:
+        DS-973, split from DS-962 at review: the check ds makes in Derivation::fillLanguages, as one code in one
+        check (code-f3), its list written once. box is domain-side only, as common.artefact is: ds has no such kind.
+      tags: dd, driftspec, domain
+    }
+
+    verification VER-00946-1 {
+      status: draft
+      @requirement REQ-00946-1
+      title: An integration test confirms the same boxes through ds check and through dd check on the driftspec domain give the same W-LANGUAGE-UNKNOWN findings, at the same lines, word for word
+      text: tests/fixtures/engine/language: shop.ds is the case for ds; language.instances.json the same boxes for dd.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+        requirement REQ-00911-1 {
       status: draft
       title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
       text:
@@ -1080,6 +1108,15 @@ package driftdomain@drift {
         well-known languages written once (the enum language): the first of them a written name is one edit from,
         in that enum's order, is the one the message names. Each form is general, none about languages.
       tags: dd, expressions, generator
+    }
+
+    verification VER-00944-1 {
+      status: draft
+      @requirement REQ-00944-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads a split text made unique, its first value, a choice by a condition whose untaken side reads an absent value, and the first member of an enum's values that passes, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
     }
 
     verification VER-00940-1 {

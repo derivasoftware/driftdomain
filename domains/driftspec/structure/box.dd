@@ -1,7 +1,9 @@
-// what a package and a module both hold and expose
+// what a package and a module both are: a box that holds and exposes, written in one language. No instance is a box
+// itself (as none is a common.artefact): it is the kind a check over both binds to, here only, not in ds's kinds
 domain driftspec {
   module structure {
-    trait box {
+    entity box : common.structure {
+      attribute language: name? held "what its code is written in, one lowercase word; held by what holds it unless it says otherwise"
       ref modules -> module [0..*] : contains  inverse holder
       ref usecases -> artefacts.usecase [0..*] : contains  inverse holder
       ref interfaces -> interface [0..*] : contains  inverse holder

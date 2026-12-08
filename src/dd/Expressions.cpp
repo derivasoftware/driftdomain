@@ -64,6 +64,9 @@ Json Expressions::call(TSNode node) const {
   Json args = Json::array();
   for (const TSNode arg : SyntaxTree::kids(node))
     if (!ts_node_eq(arg, function)) args.push_back(of(arg));
+  // members(e): e is an enum, named as an attribute's type names it, from the module the check is in (DS-973)
+  if (tree_.text(function) == "members" && args.size() == 1 && args[0].contains("path") && args[0].at("path").size() == 1)
+    args[0]["path"][0] = names_.resolve(args[0].at("path")[0].get<std::string>(), "enum", scope_);
   return Json::object({{"call", tree_.text(function)}, {"args", args}});
 }
 

@@ -165,6 +165,14 @@ TEST(TestIrLoader, HoldsAHeldAttributeByAContainsRefNamingItsKindAmongOthersOrAn
   EXPECT_THROW(IrLoader(neither).load(domain(R"(["other", "crate"])")), LoadError);
 }
 
+// declared on an abstract parent, a held attribute is held by a ref to a kind derived from it (driftspec's box, DS-973)
+TEST(TestIrLoader, HoldsAHeldAttributeOfAnAbstractParentByAContainsRefToAKindDerivedFromIt) {
+  Model model;
+  EXPECT_NO_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+      {"name": "box", "parent": "static", "attributes": [{"name": "language", "type": "text", "optional": true, "held": true}]},
+      {"name": "module", "parent": "box", "refs": [{"name": "modules", "target": "module", "min": 0, "max": null, "base": "contains"}]}]}]})")));
+}
+
 TEST(TestIrLoader, AddsALayersRelationToItsFromEntityAndItsDescendants) {
   Model model;
   IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [

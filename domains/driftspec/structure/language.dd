@@ -9,5 +9,25 @@ domain driftspec {
       zig, julia, sql, bash, shell, dart, lisp, scheme,
       clojure, matlab, verilog, vhdl, objc, fsharp, nim, crystal
     }
+
+    // as ds's Derivation::fillLanguages: what a box writes, cut at commas, each part once; two parts or more are two
+    // languages; else the part is judged: no lowercase word is no language's name; a stem of three letters or more that
+    // is no well-known name and is one edit from one of three letters or more is its misspelling (the first, in the
+    // enum's order). A value held from a container is not judged. near is absent when nothing is near: no finding
+    check W-LANGUAGE-UNKNOWN : warning {
+      for box b
+      where written(b.language)
+      values {
+        head: if(count(unique(split(b.language, ","))) > 1, "says two languages (", "is written in '"),
+        shown: if(count(unique(split(b.language, ","))) > 1, b.language, first(unique(split(b.language, ",")))),
+        tail: if(count(unique(split(b.language, ","))) > 1, "): one box, one language",
+              if(first(unique(split(b.language, ","))) matches "^[a-z][a-z0-9+#._-]*$", "', which looks like a misspelling of ",
+                 "', which is no language's name: write it as one lowercase word, such as go, erlang or c++")),
+        near: if(count(unique(split(b.language, ","))) > 1 or not (first(unique(split(b.language, ","))) matches "^[a-z][a-z0-9+#._-]*$"), "",
+              first(k in members(language) where stem(first(unique(split(b.language, ",")))) matches "^.{3,}$" and not (stem(first(unique(split(b.language, ",")))) in members(language))
+                    and k matches "^.{3,}$" and one-edit-apart(stem(first(unique(split(b.language, ",")))), k)))
+      }
+      message "{b} {head}{shown}{tail}{near}"
+    }
   }
 }

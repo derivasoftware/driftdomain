@@ -49,3 +49,18 @@ TEST(TestExpressions, WritesFirstAsAQuantifierWithAVariableAndAsACallWithout) {
   EXPECT_EQ(exprs.of(SyntaxTree::field(check, "condition")).dump(),
             R"({"op":"==","l":{"quant":"first","in":{"path":["x","tags"]},"var":"t","where":{"op":"!=","l":{"path":["t"]},"r":{"lit":"b"}}},"r":{"lit":"a"}})");
 }
+
+/// members(e) names its enum as an attribute's type does: from the module the expression is in (DS-973).
+TEST(TestExpressions, NamesAnEnumInMembersFromTheModuleItIsIn) {
+  ParsedDd parsed;
+  const std::vector<SyntaxTree> trees = parsed.trees(
+      {{"a.dd",
+        "domain d {\n  module m {\n    enum language { go, cpp }\n    entity r {\n      attribute l: text\n    }\n"
+        "    check C : error {\n      for r x\n      where x.l in members(language)\n    }\n  }\n}\n"}});
+  const Names names(trees);
+  const Scope scope("d", {"m"});
+  const Expressions exprs(trees[0], names, scope, {"x"});
+  const TSNode check = ParsedDd::first(trees[0].root(), "check");
+  EXPECT_EQ(exprs.of(SyntaxTree::field(check, "where")).dump(),
+            R"({"op":"in","l":{"path":["x","l"]},"r":{"call":"members","args":[{"path":["m.language"]}]}})");
+}

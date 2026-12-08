@@ -1,0 +1,39 @@
+package shop {
+  module ok {
+    language: cpp
+  }
+  module twice {
+    language: cpp
+  }
+  module twice {
+    language: python
+  }
+  module same {
+    language: cpp
+  }
+  module same {
+    language: cpp
+  }
+  module spaced {
+    language: Visual Basic
+  }
+  module typo {
+    language: pyhton
+    module inner { }
+  }
+  module rusy {
+    language: rusy
+  }
+  module versioned {
+    language: cpp17
+  }
+  module short {
+    language: gp
+  }
+  module other {
+    language: elm
+  }
+  module old {
+    language: cobl3
+  }
+}
