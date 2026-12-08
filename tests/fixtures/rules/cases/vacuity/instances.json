@@ -1,0 +1,61 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "status": "approved",
+        "title": "The store shall keep its orders"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::Order"
+        ],
+        "rules": [
+          "driftspec:shop@store::never-matches"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Order",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::never-matches",
+      "attributes": {
+        "for": "requirement r",
+        "never": "r inherits x"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    }
+  ]
+}

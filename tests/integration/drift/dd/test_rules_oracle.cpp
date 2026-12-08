@@ -1,0 +1,69 @@
+// The rules and definitions a document writes, held to ds (DS-960): each case of tests/fixtures/rules/cases is a ds
+// design (tests/fixtures/rules/designs) exported by ds and written as an instance document of the driftspec domain, with
+// ds's findings of the rule language beside it (tools/rule_fixtures.py case). dd check of that document over
+// domains/driftspec gives the same findings of the rule language, code, subject and message, word for word: dd's subject
+// is the instance's, driftspec:<id>, ds's the id.
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "drift/dd/Commands.hpp"
+
+namespace fs = std::filesystem;
+using Said = std::tuple<std::string, std::string, std::string>;  // code, subject, message
+
+class TestRulesOracle : public ::testing::TestWithParam<std::string> {
+ public:
+  static std::vector<std::string> cases() {
+    std::vector<std::string> out;
+    for (const auto& entry : fs::directory_iterator(fs::path(DD_RULES_FIXTURES) / "cases")) out.push_back(entry.path().filename().string());
+    std::sort(out.begin(), out.end());
+    return out;
+  }
+
+  static std::set<Said> ds(const fs::path& file) {
+    std::ifstream in(file);
+    std::set<Said> out;
+    for (const auto& f : nlohmann::json::parse(in)) out.insert(Said(f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>()));
+    return out;
+  }
+
+  static std::set<Said> dd(const std::string& written) {
+    static const std::set<std::string> kCodes = {"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN",
+                                                 "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES"};
+    std::set<Said> out;
+    const nlohmann::json document = nlohmann::json::parse(written);
+    for (const auto& f : document["findings"])
+      if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), f["message"].get<std::string>()));
+    return out;
+  }
+};
+
+TEST_P(TestRulesOracle, ChecksTheRulesADocumentWritesAsDsChecksThem) {
+  const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / GetParam();
+  std::ostringstream out, err;
+  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, out, err);
+  ASSERT_TRUE(err.str().empty()) << err.str();
+  EXPECT_EQ(dd(out.str()), ds(dir / "findings.json")) << out.str();
+}
+
+INSTANTIATE_TEST_SUITE_P(Cases, TestRulesOracle, ::testing::ValuesIn(TestRulesOracle::cases()),
+                         [](const ::testing::TestParamInfo<std::string>& info) { return info.param; });
+
+/// Every case says something: the oracle holds each finding form of the rule language at least once.
+TEST(TestRulesOracleCases, CoverEveryFindingOfTheRuleLanguage) {
+  std::set<std::string> said;
+  for (const std::string& c : TestRulesOracle::cases())
+    for (const auto& f : TestRulesOracle::ds(fs::path(DD_RULES_FIXTURES) / "cases" / c / "findings.json")) said.insert(std::get<0>(f));
+  EXPECT_EQ(said, (std::set<std::string>{"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED",
+                                         "W-RULE-NEVER-MATCHES"}));
+}

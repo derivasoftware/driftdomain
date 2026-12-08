@@ -1,0 +1,22 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+    status: approved
+  }
+
+  module store {
+    class Order {
+    }
+
+    rule broken-pattern {
+      @requirement REQ-00001-1
+      for class c
+      holds name(c) matches "[A-"
+    }
+    rule unquoted-pattern {
+      @requirement REQ-00001-1
+      for class c
+      holds name(c) matches 3
+    }
+  }
+}

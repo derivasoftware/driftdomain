@@ -1,0 +1,7 @@
+[
+  {
+    "code": "W-RULE-NEVER-MATCHES",
+    "subject": "shop@store::never-matches",
+    "message": "shop@store::never-matches writes 'r inherits x', and inherits never leaves requirement (r): the literal matches nothing"
+  }
+]

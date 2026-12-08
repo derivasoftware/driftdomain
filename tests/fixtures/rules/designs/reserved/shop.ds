@@ -1,0 +1,10 @@
+package shop {
+  module store {
+    class Order {
+    }
+
+    definition kind(a, b) {
+      if a inherits b
+    }
+  }
+}

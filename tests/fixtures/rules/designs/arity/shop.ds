@@ -1,0 +1,25 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+    status: approved
+  }
+
+  module store {
+    class Order {
+    }
+
+    definition parent-of(a, b) {
+      if a inherits b
+    }
+    rule applies-wrong {
+      @requirement REQ-00001-1
+      for class c
+      never parent-of(c)
+    }
+    rule applies-right {
+      @requirement REQ-00001-1
+      for class c
+      never parent-of(c, d), parent-of(d, c)
+    }
+  }
+}

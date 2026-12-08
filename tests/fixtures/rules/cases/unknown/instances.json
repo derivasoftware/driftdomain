@@ -1,0 +1,145 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "status": "approved",
+        "title": "The store shall keep its orders"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::Order",
+          "driftspec:shop@store::Cart"
+        ],
+        "rules": [
+          "driftspec:shop@store::knows-nothing-odd",
+          "driftspec:shop@store::ranges-wrong",
+          "driftspec:shop@store::names-nothing",
+          "driftspec:shop@store::applies-nothing",
+          "driftspec:shop@store::reads-odd"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Cart",
+      "attributes": {
+        "bases": "Order"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Order"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Order",
+      "attributes": {},
+      "refs": {
+        "methods": [
+          "driftspec:shop@store::Order::total"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "shop@store::Order::total",
+      "attributes": {
+        "params": "",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::applies-nothing",
+      "attributes": {
+        "for": "class c",
+        "holds": "reaches(c, d)"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::knows-nothing-odd",
+      "attributes": {
+        "for": "class c",
+        "holds": "c likes d",
+        "title": "Each class relates only to what exists"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::names-nothing",
+      "attributes": {
+        "for": "class c",
+        "never": "c inherits shop@store::Basket, c satisfies REQ-00009-1, c is gadget"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::ranges-wrong",
+      "attributes": {
+        "for": "widget w in shop@nowhere",
+        "holds": "w inherits x"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::reads-odd",
+      "attributes": {
+        "for": "requirement r",
+        "never": "r.statsu = \"x\", r.status = \"final\", kind(r) = \"klass\""
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    }
+  ]
+}
