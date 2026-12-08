@@ -1,0 +1,34 @@
+# driftdomain as a wheel (DS-979): the dd command (the reader of a domain's .dd files, C++), the Python generators
+# (python -m driftdomain.ir, python -m driftdomain.ir.dsgenerator) and the domains and mappings they read, in one
+# linux x86_64 wheel published to this project's registry on every merge to main. Its version is version.json's, the
+# one the version-bump gate reads; the wheel stamps it and the git sha it was built from in driftdomain/BUILD_INFO.
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "driftdomain"
+dynamic = ["version"]
+description = "driftdomain: domains written as .dd, read by dd, generated as C++"
+readme = "README.md"
+authors = [{ name = "ARGOSQA SLU (deriva)" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+# named driftdomain, not dd: a dd script would shadow coreutils' dd in every venv it is installed in
+driftdomain = "driftdomain.installed:Installed.run"
+
+[tool.scikit-build]
+cmake.build-type = "Release"
+cmake.define = { DRIFTDOMAIN_WHEEL = "ON" }
+build.targets = ["dd"]  # the command only: the tests and the generated libraries are the build's, not the wheel's
+install.components = ["wheel"]
+wheel.packages = ["src/driftdomain"]
+wheel.py-api = "py3"  # no extension: one wheel per platform for every Python
+wheel.license-files = ["THIRD_PARTY_NOTICES.md"]
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "version.json"
+regex = '"version":\s*"(?P<value>[^"]+)"'

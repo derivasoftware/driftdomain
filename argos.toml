@@ -27,4 +27,4 @@ cpp = ["runtime", "src/dd", "include"]
 
 [tests]
 gtest = ["tests/unit/drift", "tests/integration/drift"]
-pytest = ["tests/unit/python"]
+pytest = ["tests/unit/python", "tests/integration/python"]
