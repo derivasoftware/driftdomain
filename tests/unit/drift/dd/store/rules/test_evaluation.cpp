@@ -115,6 +115,14 @@ TEST(TestEvaluation, LeavesARuleThatAppliesADefinitionUntilDefinitionsAreEvaluat
   EXPECT_TRUE(out.empty());
 }
 
+TEST(TestEvaluation, LeavesARuleThatWritesArgUnevaluated) {
+  FakeFacts facts;
+  const Resolver resolver(facts);
+  std::vector<RuleFinding> out;
+  Evaluation(facts, resolver).evaluate(bound(facts, "p@m::args", {{"for", "class c"}, {"holds", "arg(c, msg, v)"}}), out);
+  EXPECT_TRUE(out.empty());
+}
+
 TEST(TestEvaluation, TellsTenAndThenHowManyMore) {
   FakeFacts facts;
   for (int i = 0; i < 12; ++i) facts.entities["p@m::K" + std::to_string(10 + i)] = "class";

@@ -176,9 +176,10 @@ package driftdomain@drift {
         written true, in up and down what holds what. Each breach is E-RULE-BROKEN at the rule: "<rule> is broken
         for <subject>", and for a never ": <what its first answer binds beyond>", the subjects in the order of
         their (variable, text) pairs; ten, then "<rule> is broken <n> more times". A rule whose where or claim
-        applies a definition is not evaluated until definitions are (phase 3).
+        applies a definition is not evaluated until definitions are (phase 3), nor one that writes arg() (a
+        sequence's calls are no facts of an instance document yet).
         Where dd differs from ds: a relation word may be a ref's inverse (ds has none); an artefact is in no box
-        but what contains it (ds also puts it in the box it is written in); arg() answers nothing.
+        but what contains it (ds also puts it in the box it is written in).
       tags: dd, rules, driftspec
     }
 

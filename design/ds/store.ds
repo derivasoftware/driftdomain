@@ -411,7 +411,7 @@ package driftdomain@drift {
           - walked(rule: Formula, r: Range) -> std::vector<std::string>
           - holds(box: std::string, inner: std::string) -> bool
           - tell(rule: Formula, variables: Variables, breaking: Breaking, out: std::vector<RuleFinding>) -> void
-          - static applies(body: std::vector<Literal>) -> bool
+          - static unanswered(body: std::vector<Literal>) -> bool
           - static describe(bindings: std::vector<std::pair<std::string, std::string>>) -> std::string
           - kReportsPerRule: std::size_t
           - facts_: Facts

@@ -1,0 +1,23 @@
+package p {
+  requirement REQ-00001-1: A message shall fit in a frame
+  module m {
+    class Link {
+      + send(msg: int, tag: string) -> bool {
+        rule passes-a-message {
+          @requirement REQ-00001-1
+          for message k
+          where k calls p@m::Link::send
+          holds arg(k, msg, v)
+        }
+      }
+    }
+    class Client {
+      - refs link: Link
+      + run(n: int) -> none
+    }
+    sequence Client::run {
+      -> link.send(50, "a")
+      -> link.send(150, "b")
+    }
+  }
+}
