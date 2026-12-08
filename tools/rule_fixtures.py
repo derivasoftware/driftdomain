@@ -12,7 +12,8 @@
                                                      ds already parsed)
 
 An entity of the export is an instance of the domain's kind of its short name, named by its id; its fields are the
-attributes that kind declares, typed as it declares them (a names field split at its commas); a relation is the ref of
+attributes that kind declares, typed as it declares them (a names field split at its commas), each flag a bool attribute
+of its name written true; a relation is the ref of
 that name the kind has, `contains` the ref whose base is contains that reaches the held entity's kind. A ref's target
 is written domain-qualified (driftspec:p@m::C), as a ds id holds a `:`. What has no place in the domain is left out
 and counted on stderr.
@@ -23,7 +24,8 @@ import shutil
 import subprocess
 import sys
 
-CODES = ("E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES")
+CODES = ("E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES",
+         "E-RULE-BROKEN")
 CORPUS = ("logic.txt", "details.txt")
 
 
@@ -105,6 +107,11 @@ class RuleFixtures:
                     attributes[field] = self.value(declared[field], text)
                 else:
                     self.skip(f"field {field}")
+            for flag in e.get("flags", []):  # a flag is a bool attribute the kind declares, written true
+                if declared.get(flag, {}).get("type") == "bool":
+                    attributes[flag] = True
+                else:
+                    self.skip(f"flag {flag}")
             out.append({"kind": f"{self.domain}:{kind}", "name": e["id"], "attributes": attributes, "refs": {}})
         by_name = {i["name"]: i for i in out}
         for r in export["relations"]:

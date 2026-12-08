@@ -1,0 +1,142 @@
+[
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::approved",
+    "message": "shop@store::approved is broken for r = REQ-00002-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::titled",
+    "message": "shop@store::titled is broken for r = REQ-00002-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::approved",
+    "message": "shop@store::approved is broken for r = REQ-00003-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::not-draft",
+    "message": "shop@store::not-draft is broken for r = REQ-00003-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::no-deep-bases",
+    "message": "shop@store::no-deep-bases is broken for c = shop@store::Basket: d = shop@store::Cart, e = shop@store::Order"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::capitalised",
+    "message": "shop@store::capitalised is broken for c = shop@store::lower"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken 2 more times"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken 4 more times"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part01"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part01"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part02"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part02"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part03"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part03"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part04"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part04"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part05"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part05"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part06"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part06"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part07"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part07"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part08"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part08"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part09"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part09"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::has-a-base",
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part10"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::in-the-store",
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part10"
+  }
+]

@@ -67,6 +67,31 @@ TEST(TestRuleFacts, GivesTheDomainsWordsAndTheInstances) {
   EXPECT_EQ(RuleFacts::shortName("m.req"), "req");
 }
 
+TEST(TestRuleFacts, GivesWhatARuleIsEvaluatedOverInTheOrderWritten) {
+  LoadedDomain loaded(domain(), instances());
+  const RuleFacts facts(loaded.workspace);
+  EXPECT_EQ(facts.members("rule"), (std::vector<std::string>{"p@m::r", "p@m::s"}));
+  EXPECT_EQ(facts.targets("rules", "p@m"), (std::vector<std::string>{"p@m::r", "p@m::s"}));
+  EXPECT_EQ(facts.targets("contains", "p@m"), (std::vector<std::string>{"p@m::r", "p@m::s", "p@m::reaches"}));
+  EXPECT_EQ(facts.sources("holder", "p@m"), (std::vector<std::string>{"p@m::r", "p@m::s"}));
+  EXPECT_EQ(facts.holdersOf("rules"), (std::vector<std::string>{"p@m"}));
+  EXPECT_EQ(facts.parentOf("p@m::reaches"), "p@m");
+  EXPECT_EQ(facts.parentOf("p@m"), "");
+  EXPECT_EQ(facts.children("p@m").size(), 3u);
+  EXPECT_EQ(facts.fieldOf("p@m::reaches", "parameters"), "a, b");
+  EXPECT_EQ(facts.fieldOf("REQ-00001-1", "status"), "draft");
+  EXPECT_EQ(facts.fieldOf("REQ-00001-1", "absent"), "");
+  EXPECT_EQ(facts.fieldOf("p@m::r", "name"), "r");
+  EXPECT_EQ(facts.propertyOf("p@m::r", "kind"), "rule");
+  EXPECT_EQ(facts.propertyOf("p@m::r", "id"), "p@m::r");
+  EXPECT_EQ(facts.propertyOf("nothing", "id"), "");
+  EXPECT_TRUE(facts.flagged("REQ-00001-1", "flaky"));
+  EXPECT_FALSE(facts.flagged("p@m::r", "flaky"));
+  EXPECT_EQ(RuleFacts::entityName("shop@store::Cart"), "Cart");
+  EXPECT_EQ(RuleFacts::entityName("shop@store"), "store");
+  EXPECT_EQ(RuleFacts::entityName("shop"), "shop");
+}
+
 TEST(TestRuleLanguage, ReportsWhatTheRuleLanguageFindsAboutEachRule) {
   LoadedDomain loaded(domain(), instances());
   RuleLanguage(loaded.workspace, *loaded.findings).run();
@@ -75,5 +100,6 @@ TEST(TestRuleLanguage, ReportsWhatTheRuleLanguageFindsAboutEachRule) {
     if (r.finding.code.rfind("E-RULE", 0) == 0) said.push_back(r.finding.code + " " + r.finding.subject + " " + r.finding.message);
   EXPECT_EQ(said, (std::vector<std::string>{
                       "E-RULE-ARITY d:p@m::s p@m::s applies p@m::reaches to 1 arguments; it takes 2",
+                      "E-RULE-BROKEN d:p@m::r p@m::r is broken for q = REQ-00001-1",
                       "E-RULE-UNKNOWN d:p@m::s p@m::s names the relation 'likes', which the metamodel does not declare"}));
 }

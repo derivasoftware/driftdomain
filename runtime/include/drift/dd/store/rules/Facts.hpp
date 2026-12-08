@@ -44,6 +44,27 @@ class Facts {
   virtual bool written(const std::string& field, const std::string& value) const = 0;
   /// Every field an entity writes.
   virtual std::set<std::string> writtenFields() const = 0;
+
+  // What a rule is evaluated over (DS-960, phase 2), as ds's check::Facts gives it.
+  /// The declared entities of a kind, by its short name, in the order of their names.
+  virtual std::vector<std::string> members(const std::string& kind) const = 0;
+  /// Each target of `from` by a relation, in the order the document writes them.
+  virtual std::vector<std::string> targets(const std::string& relation, const std::string& from) const = 0;
+  /// Each source that reaches `to` by a relation, in the order the document writes them.
+  virtual std::vector<std::string> sources(const std::string& relation, const std::string& to) const = 0;
+  /// Every entity that is a source of the relation, in the order of their names.
+  virtual std::vector<std::string> holdersOf(const std::string& relation) const = 0;
+  /// What holds an entity (a ref whose base is contains reaches it); "" when nothing does.
+  virtual std::string parentOf(const std::string& id) const = 0;
+  /// What an entity holds, in the order written.
+  virtual std::vector<std::string> children(const std::string& id) const = 0;
+  /// A field of an entity as ds reads it: its name, its id, or the text of an attribute it writes (a list's members
+  /// joined by ", "); "" when it writes none.
+  virtual std::string fieldOf(const std::string& id, const std::string& field) const = 0;
+  /// What an entity is, as name(x), id(x), kind(x) read it; "" when no entity has that id.
+  virtual std::string propertyOf(const std::string& id, const std::string& property) const = 0;
+  /// Whether an entity carries a flag: a bool attribute it writes true.
+  virtual bool flagged(const std::string& id, const std::string& flag) const = 0;
 };
 
 }  // namespace rules

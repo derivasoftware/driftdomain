@@ -29,6 +29,7 @@ class Workspace {
   /// Every instance's effective values cleared and a relation table made empty for every ref of the model.
   void reset();
   Relation& relation(int ref) { return relations_[static_cast<std::size_t>(ref)]; }
+  const Relation& relation(int ref) const { return relations_[static_cast<std::size_t>(ref)]; }
   /// What a ref of the instance reaches, or the instances whose ref the name is the inverse of; sorted, each once.
   std::vector<int> navigate(int instance, const std::string& ref) const;
   /// The instance that holds `instance` through a ref whose base is `contains` (holder to held, as ds's contains),

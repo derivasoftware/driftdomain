@@ -334,6 +334,89 @@ package driftdomain@drift {
           + written(field: std::string) -> bool
           + written(field: std::string, value: std::string) -> bool
           + writtenFields() -> std::set<std::string>
+          + members(kind: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + targets(relation: std::string, from: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + sources(relation: std::string, to: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + holdersOf(relation: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + parentOf(id: std::string) -> std::string { @requirement REQ-00916-1 }
+          + children(id: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + fieldOf(id: std::string, field: std::string) -> std::string { @requirement REQ-00916-1 }
+          + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
+          + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
+        }
+        class Texts {                      // every text a binding points at, kept once (DS-960 phase 2)
+          @requirement REQ-00916-1
+          + text(text: std::string) -> const std::string*
+          - kept_: std::unordered_set<std::string>
+        }
+        class Variables {                  // a formula's variables, a slot each, in the order of their names
+          @requirement REQ-00916-1
+          + Variables(formula: Formula)
+          + size() -> std::size_t
+          + slotOf(name: std::string) -> int
+          + before(a: Bindings, b: Bindings) -> bool
+          + pairs(bindings: Bindings) -> std::vector<std::pair<std::string, std::string>>
+          - collect(body: std::vector<Literal>) -> void
+          - many names_: std::vector<std::string>
+        }
+        class Solver {                     // a body's answers over the facts, in ds's order
+          @requirement REQ-00916-1
+          + Solver(facts: Facts, resolver: Resolver, texts: Texts)
+          + solve(owner: std::string, body: std::vector<Literal>, variables: Variables, bindings: Bindings, first: bool) -> std::vector<Bindings>
+          + static number(text: std::string, out: double) -> bool
+          + static asCompared(field: std::string) -> std::string
+          + static compares(l: Literal) -> bool
+          - compiled(owner: std::string, body: std::vector<Literal>, variables: Variables) -> CompiledBody
+          - static pattern(written: std::string) -> std::regex
+          - from(s: Search) -> bool
+          - next(s: Search) -> int
+          - static known(t: Term, slot: int, b: Bindings) -> std::size_t
+          - static ready(l: Literal, slots: std::vector<int>, b: Bindings) -> bool
+          - value(t: Term, slot: int, constant: const std::string*, b: Bindings) -> const std::string*
+          - unify(t: Term, slot: int, constant: const std::string*, entity: const std::string*, b: Bindings) -> bool
+          - offer(s: Search, at: std::size_t, given: std::vector<std::pair<std::size_t, const std::string*>>, next: Next) -> bool
+          - term(s: Search, at: std::size_t, i: std::size_t) -> const std::string*
+          - answers(s: Search, at: std::size_t, next: Next) -> bool
+          - relation(s: Search, at: std::size_t, next: Next) -> bool
+          - kind(s: Search, at: std::size_t, next: Next) -> bool
+          - in(s: Search, at: std::size_t, next: Next) -> bool
+          - compare(s: Search, at: std::size_t, next: Next) -> bool
+          - static holds(op: std::string, a: std::string, z: std::string) -> bool
+          - facts_: Facts
+          - resolver_: Resolver
+          - texts_: Texts
+          - compiled_: std::map<const void*, CompiledBody>
+        }
+        class CompiledBody {               // a body's terms read once for the solver
+          @requirement REQ-00916-1
+          + many slots: std::vector<std::vector<int>>
+          + many constants: std::vector<std::vector<const std::string*>>
+          + many patterns: std::vector<std::regex>
+          + many patterned: std::vector<bool>
+        }
+        class Search {                     // one solve under way
+          @requirement REQ-00916-1
+          + many body: std::vector<Literal>
+          + compiled: CompiledBody
+          + many done: std::vector<bool>
+          + many bindings: std::vector<const std::string*>
+          + first: bool
+          + many out: std::vector<std::vector<const std::string*>>
+        }
+        class Evaluation {                 // a rule over the facts: E-RULE-BROKEN as ds tells it
+          @requirement REQ-00916-1
+          + Evaluation(facts: Facts, resolver: Resolver)
+          + evaluate(rule: Formula, out: std::vector<RuleFinding>) -> void
+          - walk(rule: Formula, variables: Variables, i: std::size_t, b: Bindings, tryClaim: std::function<void(Bindings)>) -> void
+          - walked(rule: Formula, r: Range) -> std::vector<std::string>
+          - holds(box: std::string, inner: std::string) -> bool
+          - tell(rule: Formula, variables: Variables, breaking: Breaking, out: std::vector<RuleFinding>) -> void
+          - static describe(bindings: std::vector<std::pair<std::string, std::string>>) -> std::string
+          - kReportsPerRule: std::size_t
+          - facts_: Facts
+          - resolver_: Resolver
+          - texts_: Texts
+          - solver_: Solver
         }
         class Names {                      // the rule language's names: qualified, artefacts, scopes
           @requirement REQ-00915-1

@@ -29,7 +29,7 @@ const std::vector<std::pair<std::string, std::string>>& Codes::core() {
       {"E-REF-UNPINNED", "error"}, {"W-REVISION-DRIFT", "warning"},
       // the rule language's (DS-960)
       {"E-SYNTAX", "error"}, {"E-RULE-UNKNOWN", "error"}, {"E-RULE-ARITY", "error"}, {"E-RULE-UNSAFE", "error"},
-      {"E-RULE-PATTERN", "error"}, {"E-RULE-RESERVED", "error"}, {"W-RULE-NEVER-MATCHES", "warning"}};
+      {"E-RULE-PATTERN", "error"}, {"E-RULE-RESERVED", "error"}, {"W-RULE-NEVER-MATCHES", "warning"}, {"E-RULE-BROKEN", "error"}};
   return kCore;
 }
 

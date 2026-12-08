@@ -1,0 +1,42 @@
+[
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::no-chains",
+    "message": "shop@store::no-chains is broken for a = REQ-00004-1, b = REQ-00003-1, r = REQ-00001-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::no-chains",
+    "message": "shop@store::no-chains is broken for a = REQ-00004-1, b = REQ-00003-1, r = REQ-00002-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::leaves",
+    "message": "shop@store::leaves is broken for r = REQ-00003-1: q = REQ-00002-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::leaves",
+    "message": "shop@store::leaves is broken for r = REQ-00004-1: q = REQ-00003-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::abstract-members",
+    "message": "shop@store::abstract-members is broken for c = shop@store::APricing: m = shop@store::APricing::price"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::abstract-members",
+    "message": "shop@store::abstract-members is broken for c = shop@store::Pricing: m = shop@store::Pricing::rate"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::abstract-named-a",
+    "message": "shop@store::abstract-named-a is broken for c = shop@store::Pricing, m = shop@store::Pricing::rate"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::abstract-named-a",
+    "message": "shop@store::abstract-named-a is broken for c = shop@store::Pricing, m = shop@store::Pricing::tax"
+  }
+]

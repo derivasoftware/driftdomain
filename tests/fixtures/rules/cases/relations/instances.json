@@ -1,0 +1,211 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "title": "The store shall keep its orders"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00002-1",
+      "attributes": {
+        "title": "The store shall keep its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00003-1",
+      "attributes": {
+        "title": "The store shall price its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ],
+        "refines": [
+          "driftspec:REQ-00002-1",
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00004-1",
+      "attributes": {
+        "title": "The store shall total its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ],
+        "refines": [
+          "driftspec:REQ-00003-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::APricing",
+          "driftspec:shop@store::Pricing"
+        ],
+        "rules": [
+          "driftspec:shop@store::leaves",
+          "driftspec:shop@store::no-chains",
+          "driftspec:shop@store::abstract-named-a",
+          "driftspec:shop@store::abstract-members"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::APricing",
+      "attributes": {
+        "stereotypes": "abstract"
+      },
+      "refs": {
+        "methods": [
+          "driftspec:shop@store::APricing::price",
+          "driftspec:shop@store::APricing::currency"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "shop@store::APricing::currency",
+      "attributes": {
+        "params": "",
+        "returns": "string",
+        "visibility": "+"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "shop@store::APricing::price",
+      "attributes": {
+        "params": "item: string",
+        "returns": "int",
+        "visibility": "+",
+        "abstract": true
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Pricing",
+      "attributes": {
+        "stereotypes": "abstract"
+      },
+      "refs": {
+        "methods": [
+          "driftspec:shop@store::Pricing::rate",
+          "driftspec:shop@store::Pricing::tax"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "shop@store::Pricing::rate",
+      "attributes": {
+        "params": "",
+        "returns": "int",
+        "visibility": "+",
+        "abstract": true
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "shop@store::Pricing::tax",
+      "attributes": {
+        "params": "",
+        "returns": "int",
+        "visibility": "+",
+        "abstract": true
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::abstract-members",
+      "attributes": {
+        "for": "class c",
+        "never": "m in c, m is abstract"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::abstract-named-a",
+      "attributes": {
+        "for": "class c in shop@store",
+        "holds": "name(c) matches \"^A[A-Z]\"",
+        "where": "m in c, m is abstract"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::leaves",
+      "attributes": {
+        "for": "requirement r",
+        "never": "r refines q"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::no-chains",
+      "attributes": {
+        "for": "requirement r",
+        "never": "a refines b",
+        "where": "a refines b, b refines r"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    }
+  ]
+}

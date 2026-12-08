@@ -1,0 +1,51 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+  }
+  requirement REQ-00002-1 {
+    title: The store shall keep its carts
+  }
+  requirement REQ-00003-1 {
+    title: The store shall price its carts
+    @refines REQ-00002-1
+    @refines REQ-00001-1
+  }
+  requirement REQ-00004-1 {
+    title: The store shall total its carts
+    @refines REQ-00003-1
+  }
+
+  module store {
+    class APricing {
+      + abstract price(item: string) -> int
+      + currency() -> string
+    }
+    class Pricing {
+      + abstract rate() -> int
+      + abstract tax() -> int
+    }
+
+    rule leaves {
+      @requirement REQ-00001-1
+      for requirement r
+      never r refines q
+    }
+    rule no-chains {
+      @requirement REQ-00001-1
+      for requirement r
+      where a refines b, b refines r
+      never a refines b
+    }
+    rule abstract-named-a {
+      @requirement REQ-00001-1
+      for class c in shop@store
+      where m in c, m is abstract
+      holds name(c) matches "^A[A-Z]"
+    }
+    rule abstract-members {
+      @requirement REQ-00001-1
+      for class c
+      never m in c, m is abstract
+    }
+  }
+}
