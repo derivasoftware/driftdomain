@@ -82,6 +82,8 @@ PYTHONPATH=src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only art
 ```
 
 It writes `src/ds/model/MetamodelArtefacts.cpp` (`Metamodel::artefact()` and `Metamodel::appendArtefacts(k)`), and
-`include/drift/ds/check/ArtefactChecks.hpp` with `src/ds/check/ArtefactChecks.cpp`: one static member per code over a
-`const Context&`. `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
+`include/drift/ds/check/ArtefactChecks.hpp` with `src/ds/check/ArtefactChecks.cpp`: `ArtefactChecks::run(context, out)`
+walks the model once and hands each entity to its kind's checks, one private member per code. The generated code
+must cost no more instructions than the hand-written code it replaces, and its loops must not grow faster than
+linearly (DS-953's rule). `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
 them, and `test_ds_artefacts` holds them to those files.

@@ -1,33 +1,43 @@
-"""DsExpressions: a check's expressions as C++ over ds's model (DS-968)."""
+"""DsExpressions: a check's expressions as C++ over ds's model, for one entity (DS-968)."""
 from __future__ import annotations
 
 import json
 
 from driftdomain.ir.dsdomain import DsDomain
+from driftdomain.ir.names import Names
 
 
 class DsExpressions:
-    """A check's expressions over ds's model, one binding at a time: a field is read once before the check (absent
-    and with no default, the binding is skipped: IR.md decision 5), a ref or an inverse is a set of ids collected
-    once per check from the index (`ofKind`), and anything else is refused, naming the form. `reads` and `sets`
-    gather what the expressions need, for DsChecks to write ahead of them."""
+    """A check's expressions over one entity of ds's model, written to cost no more than ds's own: a field is read
+    once, by reference, through a key made once (a function-local static), and absent with no default it skips the
+    binding (IR.md decision 5); a literal compares as a C string; a ref or an inverse is a set of the ids it
+    reaches, views into the model's own relations in a hash set, made once per walk (`visitOfKind`, nothing copied). Anything
+    else is refused, naming the form. `reads` (in the order first read), `keys` and `sets` gather what the
+    expressions need, for DsChecks to write ahead of them."""
 
     def __init__(self, domain: DsDomain, env: dict):
         self.domain: DsDomain = domain
         self.env: dict = env  # variable -> entity
-        self.reads: dict = {}  # C++ name -> (variable, field, default text or None)
+        self.reads: dict = {}  # C++ name -> (variable, key constant, default constant or None)
+        self.keys: dict = {}  # C++ constant -> its text
         self.sets: dict = {}  # C++ name -> (relation kind, the end it collects: from or to)
 
     @staticmethod
     def q(text: str) -> str:
         return json.dumps(text, ensure_ascii=False)
 
+    def key(self, text: str) -> str:
+        """The constant holding `text`, made once."""
+        name = "k" + Names.pascal(text if text else "empty")
+        self.keys[name] = text
+        return name
+
     def expr(self, e: dict) -> str:
-        """The C++ bool or text of `e`."""
+        """The C++ bool, text or C string of `e`."""
         if "lit" in e:
             return self.literal(e["lit"])
         if "enum" in e:
-            return f"std::string({self.q(e['enum'])})"
+            return self.q(e["enum"])
         if "path" in e:
             return self.path(e["path"])
         if "call" in e:
@@ -37,7 +47,7 @@ class DsExpressions:
     def literal(self, value: object) -> str:
         if isinstance(value, bool):
             return "true" if value else "false"
-        return f"std::string({self.q(str(value))})"
+        return self.q(str(value))
 
     def operation(self, e: dict) -> str:
         op = e.get("op")
@@ -46,14 +56,19 @@ class DsExpressions:
         if op in ("and", "or"):
             return f"({self.expr(e['l'])} {'&&' if op == 'and' else '||'} {self.expr(e['r'])})"
         if op in ("==", "!="):
-            return f"({self.expr(e['l'])} {op} {self.expr(e['r'])})"
+            left, right = self.expr(e["l"]), self.expr(e["r"])
+            if left.startswith('"') and right.startswith('"'):
+                raise ValueError(f"ds checks have no form comparing two literals ({left} {op} {right})")
+            if left.startswith('"'):
+                left, right = right, left  # the text on the left: std::string == const char*
+            return f"({left} {op} {right})"
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
 
     def path(self, path: list) -> str:
         """A variable's id, one of its fields, or a bare word: an enum value written where a value goes."""
         if path[0] not in self.env:
             if len(path) == 1:
-                return f"std::string({self.q(path[0])})"
+                return self.q(path[0])
             raise ValueError(f"ds checks have no path {'.'.join(path)}")
         if len(path) == 1:
             return f"{path[0]}.id"
@@ -67,24 +82,25 @@ class DsExpressions:
         a = self.domain.member(self.env[var], "attributes", step)
         if a is None:
             raise ValueError(f"{self.env[var]} has no attribute {step}")
-        default = a.get("default")
-        text = None if "default" not in a else ("" if isinstance(default, (list, dict)) else str(default).lower()
-                                                   if isinstance(default, bool) else str(default))
+        default = None
+        if "default" in a:
+            d = a["default"]
+            default = self.key("" if isinstance(d, (list, dict)) else str(d).lower() if isinstance(d, bool) else str(d))
         name = f"{var}_{step.replace('-', '_')}"
-        self.reads[name] = (var, step, text)
+        self.reads.setdefault(name, (var, self.key(step), default))
         return name
 
     def related(self, var: str, step: str) -> str | None:
-        """The set of ids `var` reaches by the ref `step`, or that reach it when `step` is an inverse; None when it
-        is neither."""
+        """The set of ids `var`'s ref `step` leaves from, or that its inverse `step` reaches; None when neither."""
         entity = self.env[var]
         if self.domain.member(entity, "refs", step):
-            name, kind, end = f"{step.replace('-', '_')}_from", step, "from"
+            kind, end = step, "from"
         else:
             ref = self.domain.inverse(entity, step)
             if ref is None:
                 return None
-            name, kind, end = f"{ref['name'].replace('-', '_')}_to", ref["name"], "to"
+            kind, end = ref["name"], "to"
+        name = f"{kind.replace('-', '_')}_{end}"
         self.sets[name] = (kind, end)
         return name
 
@@ -97,7 +113,7 @@ class DsExpressions:
         if related is not None:
             return f"({related}.count({var}.id) {'==' if fn == 'empty' else '!='} 0)"
         if fn == "written":
-            return f"({var}.fields.count({self.q(step)}) > 0)"
+            return f"({var}.fields.find({self.key(step)}) != {var}.fields.end())"
         return f"{self.field(var, step)}.empty()"
 
     def message(self, template: str) -> str:

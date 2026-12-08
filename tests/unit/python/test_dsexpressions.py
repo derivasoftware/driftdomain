@@ -11,22 +11,28 @@ def x(ds_domain):
 
 
 class TestDsExpressions:
-    def test_a_field_is_read_once_with_its_default_when_it_has_one(self, x):
+    def test_a_field_is_read_once_through_a_key_made_once_with_its_default_when_it_has_one(self, x):
         assert x.expr({"path": ["v", "tests"]}) == "v_tests"
         assert x.expr({"path": ["v", "method"]}) == "v_method"
-        assert x.reads == {"v_tests": ("v", "tests", ""), "v_method": ("v", "method", None)}
+        assert x.expr({"path": ["v", "tests"]}) == "v_tests"
+        assert x.reads == {"v_tests": ("v", "kTests", "kEmpty"), "v_method": ("v", "kMethod", None)}
+        assert x.keys == {"kTests": "tests", "kEmpty": "", "kMethod": "method"}
 
-    def test_a_bare_word_or_an_enum_is_a_text(self, x):
-        assert x.expr({"op": "==", "l": {"path": ["v", "method"]}, "r": {"path": ["test"]}}) == '(v_method == std::string("test"))'
-        assert x.expr({"enum": "approved"}) == 'std::string("approved")'
+    def test_a_literal_compares_as_a_c_string_on_the_right(self, x):
+        assert x.expr({"op": "==", "l": {"path": ["v", "method"]}, "r": {"path": ["test"]}}) == '(v_method == "test")'
+        assert x.expr({"op": "!=", "l": {"enum": "approved"}, "r": {"path": ["r", "status"]}}) == '(r_status != "approved")'
 
-    def test_an_inverse_is_a_set_collected_from_the_index(self, x):
+    def test_two_literals_compared_are_refused(self, x):
+        with pytest.raises(ValueError, match="comparing two literals"):
+            x.expr({"op": "==", "l": {"lit": "a"}, "r": {"enum": "b"}})
+
+    def test_an_inverse_or_a_ref_is_a_hash_set_of_views(self, x):
         assert x.expr({"call": "empty", "args": [{"path": ["r", "verified-by"]}]}) == "(verifies_to.count(r.id) == 0)"
         assert x.expr({"call": "written", "args": [{"path": ["v", "verifies"]}]}) == "(verifies_from.count(v.id) != 0)"
         assert x.sets == {"verifies_to": ("verifies", "to"), "verifies_from": ("verifies", "from")}
 
-    def test_written_reads_whether_the_field_is_there(self, x):
-        assert x.expr({"call": "written", "args": [{"path": ["v", "method"]}]}) == '(v.fields.count("method") > 0)'
+    def test_written_finds_the_field_without_copying_its_key(self, x):
+        assert x.expr({"call": "written", "args": [{"path": ["v", "method"]}]}) == "(v.fields.find(kMethod) != v.fields.end())"
 
     def test_a_form_ds_checks_lack_is_refused(self, x):
         with pytest.raises(ValueError, match="ds checks have no call no-cycle"):

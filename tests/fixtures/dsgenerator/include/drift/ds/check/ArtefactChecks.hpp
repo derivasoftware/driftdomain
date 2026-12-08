@@ -2,22 +2,29 @@
 #ifndef DRIFTSPEC_CHECK_ARTEFACTCHECKS_HPP
 #define DRIFTSPEC_CHECK_ARTEFACTCHECKS_HPP
 
+#include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #include "drift/core/finding/Finding.hpp"
 #include "drift/ds/check/Context.hpp"
+#include "drift/ds/model/Index.hpp"
+#include "drift/ds/model/Model.hpp"
 
 namespace drift {
 namespace ds {
 namespace check {
 
-/// Checks generated from the driftspec domain's .dd, one member per code.
+/// Checks generated from the driftspec domain's .dd: every code asked, in one walk of the model.
 class ArtefactChecks {
  public:
+  static void run(const Context& context, std::vector<drift::core::finding::Finding>& out);
+
+ private:
   /// W-REQ-NO-VERIFICATION
-  static void reqNoVerification(const Context& context, std::vector<drift::core::finding::Finding>& out);
+  static void reqNoVerification(const Context& context, const std::unordered_set<std::string_view>& verifies_to, const model::Entity& r, std::vector<drift::core::finding::Finding>& out);
   /// W-VER-NO-TEST
-  static void verNoTest(const Context& context, std::vector<drift::core::finding::Finding>& out);
+  static void verNoTest(const Context& context, const model::Entity& v, std::vector<drift::core::finding::Finding>& out);
 };
 
 }  // namespace check

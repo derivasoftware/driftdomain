@@ -1,22 +1,26 @@
-"""DsChecks: a module's checks as one class of ds's checker (DS-968)."""
+"""DsChecks: a module's checks as one class of ds's checker, in one walk of the model (DS-968)."""
 from __future__ import annotations
 
 import json
 
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.dsexpressions import DsExpressions
+from driftdomain.ir.names import Names
 
 
 class DsChecks:
-    """The checks of the codes asked, as static members of one class in drift::ds::check, each
-    `void <member>(const Context& context, std::vector<drift::core::finding::Finding>& out)`: it walks
-    `context.model().entities()` (an expected entity is none), keeps its kind's, and reports each binding the check
-    breaks with `context.metamodel().finding(Code, message, location, subject)`. A code is named as a member by its
-    words after the severity: W-REQ-NO-VERIFICATION is reqNoVerification. A code the domain has no check for, or
-    whose check the generator cannot translate, is refused."""
+    """The checks of the codes asked as one class in drift::ds::check. Its one public member,
+    `run(const Context& context, std::vector<drift::core::finding::Finding>& out)`, walks `context.model().entities()`
+    once (an expected entity is none) and hands each entity to the checks of its kind; each check is a private
+    static member over that one entity, named by its code's words after the severity (W-REQ-NO-VERIFICATION is
+    reqNoVerification), reporting with `context.metamodel().finding(Code, message, location, subject)`. A field
+    the `where` does not read is read after it holds; the ids a check reads through a ref are gathered once, before
+    the walk, as views into the model's own relations (nothing copied) in a hash set reserved to their count, so
+    each lookup is constant and nothing grows faster than the model. A code the domain has no check for, or whose check the
+    generator cannot translate, is refused."""
 
     FINDING = "std::vector<drift::core::finding::Finding>& out"
-    TAKEN = {"context", "out", "model", "entry"}  # the names a generated member declares around its binding
+    TAKEN = {"context", "index", "out", "model", "entry", "e", "relation"}  # the names the generated members declare themselves
 
     def __init__(self, domain: DsDomain, name: str):
         self.domain: DsDomain = domain
@@ -36,6 +40,8 @@ class DsChecks:
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
+        if self.domain.kind(c["for"][0]["entity"]) is None:
+            raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds")
         return c
 
     @staticmethod
@@ -49,46 +55,78 @@ class DsChecks:
         return cond if cond.startswith("(") else f"({cond})"
 
     @staticmethod
-    def read(name: str, var: str, step: str, default: str | None) -> str:
+    def read(name: str, var: str, key: str, default: str | None) -> str:
         at = f"{name}_at"
-        line = f"    const auto {at} = {var}.fields.find({json.dumps(step)});\n"
+        line = f"  const auto {at} = {var}.fields.find({key});\n"
         if default is None:
-            return line + f"    if ({at} == {var}.fields.end()) continue;  // absent: the binding is skipped\n" \
-                          f"    const std::string& {name} = {at}->second;\n"
-        return line + f"    const std::string {name} = {at} == {var}.fields.end() ? std::string({json.dumps(default)}) : {at}->second;\n"
+            return line + f"  if ({at} == {var}.fields.end()) return;  // absent: the binding is skipped\n" \
+                          f"  const std::string& {name} = {at}->second;\n"
+        return line + f"  const std::string& {name} = {at} == {var}.fields.end() ? {default} : {at}->second;\n"
 
-    def function(self, code: str) -> str:
+    SET = "const std::unordered_set<std::string_view>&"
+
+    def parameters(self, var: str, sets: list[str]) -> str:
+        held = "".join(f"{self.SET} {name}, " for name in sets)
+        return f"const Context& context, {held}const model::Entity& {var}, {self.FINDING}"
+
+    def function(self, code: str) -> tuple[str, str, dict]:
+        """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         c = self.check_of(code)
-        var, entity = c["for"][0]["var"], c["for"][0]["entity"]
-        kind = self.domain.kind(entity)
-        if kind is None:
-            raise ValueError(f"{code} is over {entity}, which is no kind of ds")
-        x = DsExpressions(self.domain, {var: entity})
-        where = x.expr(c["where"]) if c.get("where") else "true"
+        var = c["for"][0]["var"]
+        x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
+        where = x.expr(c["where"]) if c.get("where") else None
+        first = dict(x.reads)
         cond = x.expr(c["assert"]["expr"])
         broken = cond if c["assert"]["mode"] == "never" else f"!({cond})"
         message = x.message(c["message"])
-        sets = "".join(f"  std::set<std::string> {n};\n  for (const auto& r : model.index().ofKind({json.dumps(k)})) {n}.insert(r.{end});\n"
-                       for n, (k, end) in x.sets.items())
-        reads = "".join(self.read(n, *r) for n, r in x.reads.items())
-        return (f"// {code}\nvoid {self.name}::{self.member(code)}(const Context& context, {self.FINDING}) {{\n"
-                f"  const model::Model& model = context.model();\n{sets}"
-                f"  for (const auto& entry : model.entities()) {{\n    const model::Entity& {var} = entry.second;\n"
-                f"    if ({var}.expected || {var}.kind != model::Kind::{kind}) continue;\n{reads}"
-                f"    if (!{self.bare(where)}) continue;\n"
-                f"    if {self.bare(broken)}\n      out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, {message}, "
-                f"{var}.location, {var}.id));\n  }}\n}}\n")
+        later = {n: r for n, r in x.reads.items() if n not in first}
+        body = "".join(f"  static const std::string {k}({json.dumps(t)});\n" for k, t in sorted(x.keys.items()))
+        body += "".join(self.read(n, *r) for n, r in first.items())
+        body += f"  if (!{self.bare(where)}) return;\n" if where else ""
+        body += "".join(self.read(n, *r) for n, r in later.items())
+        body += (f"  if {self.bare(broken)}\n    out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
+                 f"{message}, {var}.location, {var}.id));\n")
+        params = self.parameters(var, sorted(x.sets))
+        return (f"  /// {code}\n  static void {self.member(code)}({params});\n",
+                f"// {code}\nvoid {self.name}::{self.member(code)}({params}) {{\n{body}}}\n", x.sets)
+
+    def run(self, codes: list[str], sets_of: dict) -> str:
+        """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the
+        order the codes are asked."""
+        by_kind: dict = {}
+        for code in codes:
+            by_kind.setdefault(self.domain.kind(self.check_of(code)["for"][0]["entity"]), []).append(code)
+        cases = "".join(f"      case model::Kind::{kind}:\n" + "".join(
+            f"        {self.member(code)}(context, {''.join(n + ', ' for n in sorted(sets_of[code]))}e, out);\n" for code in cs)
+            + "        break;\n" for kind, cs in by_kind.items())
+        sets = {n: v for code in codes for n, v in sets_of[code].items()}
+        kinds = "".join(f"  static const std::string k{Names.pascal(kind)}({json.dumps(kind)});\n"
+                        for kind in sorted({kind for kind, _ in sets.values()}))
+        made = kinds + "".join(
+            f"  std::unordered_set<std::string_view> {n};\n  std::size_t {n}_count = 0;\n"
+            f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}_count](const model::Relation&) {{ ++{n}_count; }});\n"
+            f"  {n}.reserve({n}_count);  // made once, never rehashed\n"
+            f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}](const model::Relation& relation) {{ {n}.insert(relation.{end}); }});\n"
+            for n, (kind, end) in sorted(sets.items()))
+        index = "  const model::Index index = model.index();\n" if sets else ""
+        return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
+                f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
+                f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
 
     def header(self, codes: list[str], path: str) -> str:
         guard = path.replace("drift/ds/", "driftspec/", 1).upper().replace("/", "_").replace(".", "_")  # ds's own guards
-        members = "".join(f"  /// {code}\n  static void {self.member(code)}(const Context& context, {self.FINDING});\n" for code in codes)
-        return (f"#ifndef {guard}\n#define {guard}\n\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
-                f"#include \"drift/ds/check/Context.hpp\"\n\nnamespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
-                f"/// Checks generated from the driftspec domain's .dd, one member per code.\nclass {self.name} {{\n public:\n"
+        members = "".join(self.function(code)[0] for code in codes)
+        return (f"#ifndef {guard}\n#define {guard}\n\n#include <string_view>\n#include <unordered_set>\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
+                f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
+                f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
+                f"/// Checks generated from the driftspec domain's .dd: every code asked, in one walk of the model.\n"
+                f"class {self.name} {{\n public:\n  static void run(const Context& context, {self.FINDING});\n\n private:\n"
                 f"{members}}};\n\n}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n\n#endif  // {guard}\n")
 
     def source(self, codes: list[str], header: str) -> str:
-        functions = "\n".join(self.function(code) for code in codes)
-        return (f"#include \"{header}\"\n\n#include <set>\n#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
-                f"namespace drift {{\nnamespace ds {{\n"
-                f"namespace check {{\n\n{functions}\n}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")
+        made = {code: self.function(code) for code in codes}
+        functions = "\n".join(definition for _, definition, _ in made.values())
+        run = self.run(codes, {code: sets for code, (_, _, sets) in made.items()})
+        return (f"#include \"{header}\"\n\n#include <cstddef>\n#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
+                f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
+                f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")

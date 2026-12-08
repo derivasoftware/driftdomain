@@ -49,12 +49,17 @@ package driftdomain@driftdomain {
         Metamodel::append<Module>(k), the module's kinds as KindSpec rows in identity order, each with its
         meaning, its fields through ds's builders (a closed enum, a map as a family, its source), its flags (its
         bool attributes) and its parents as a literal list. For the codes asked it writes the class
-        (--class) in include/drift/ds/check and src/ds/check: one static member per code over a const
-        Context&, walking the model's entities of the check's kind, skipping a binding that reads an absent
-        field, collecting a ref's or an inverse's ids once from the index, and reporting through
-        context.metamodel().finding with the check's message. A code with no check, or a form ds's model
-        cannot say, is refused naming it. Each file opens naming driftdomain's version, the generator, the
-        domain and its revision, and is formatted by clang-format in the style given.
+        (--class) in include/drift/ds/check and src/ds/check: its one public member, run over a const
+        Context&, walks the model's entities once and hands each to the checks of its kind, one private
+        member per code. A check reads a field once, by reference, through a key made once, and skips a
+        binding that reads an absent field with no default; it compares a literal as a C string; it reads a
+        ref's or an inverse's ids from sorted views into the model's own relations, gathered once before the
+        walk. It reports through context.metamodel().finding with the check's message. A code with no check,
+        or a form ds's model cannot say, is refused naming it. Built into ds in place of the hand-written
+        code, it costs no more instructions at the places it replaces, and its loops grow linearly with the
+        model (the generic complexity recogniser, two sizes, no site at an exponent of 1.5 or more). Each
+        file opens naming driftdomain's version, the generator, the domain and its revision, and is
+        formatted by clang-format in the style given.
       rationale:
         DS-953 and DS-965: ds compiles against code generated from driftspec.dd, artefacts first. The domain
         moves into driftdomain beside the generator (domains/driftspec, from spike/dd-poc-domains 8416ef4),
@@ -393,8 +398,10 @@ package driftdomain@driftdomain {
         + refs domain: DsDomain
         + env: dict
         + reads: dict
+        + keys: dict
         + sets: dict
         + static q(text: str) -> str
+        + key(text: str) -> str
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
@@ -413,8 +420,10 @@ package driftdomain@driftdomain {
         + static member(code: str) -> str
         + check_of(code: str) -> dict
         + static bare(cond: str) -> str
-        + static read(name: str, var: str, step: str, default: str | None) -> str
-        + function(code: str) -> str
+        + static read(name: str, var: str, key: str, default: str | None) -> str
+        + parameters(var: str, sets: list[str]) -> str
+        + function(code: str) -> tuple[str, str, dict]
+        + run(codes: list[str], sets_of: dict) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
       }
