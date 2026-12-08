@@ -1,0 +1,64 @@
+{
+  "binding": "driftspec's tree-sitter syntax -> the driftspec domain (DS-GEN, Owner: how the syntax writes the domain is the syntax's, never the .dd's). Read by driftdomain-domains tools/driftspec_section.py.",
+  "spellings": {
+    "structure.members.operation.exit": "exit *"
+  },
+  "annotations": [
+    {
+      "group": "known",
+      "name": "@requirement",
+      "relation": "satisfies",
+      "target": "artefacts.requirement",
+      "on_verification": "verifies",
+      "meaning": "the entity answers to the requirement; on a verification, verifies it"
+    },
+    {
+      "group": "known",
+      "name": "@constraint",
+      "relation": "constrained-by",
+      "target": "artefacts.constraint",
+      "on_verification": "verifies",
+      "meaning": "the entity obeys the constraint; on a verification, verifies it"
+    },
+    {
+      "group": "known",
+      "name": "@refines",
+      "relation": "refines",
+      "target": "artefacts.requirement",
+      "meaning": "the requirement details the one named (nesting says the same)"
+    },
+    {
+      "group": "known",
+      "name": "@interface",
+      "relation": "realises",
+      "target": "structure.interface",
+      "meaning": "the class or verification carries out the interface"
+    },
+    {
+      "group": "known",
+      "name": "@consumes",
+      "relation": "consumes",
+      "target": "structure.interface",
+      "meaning": "the package, module or class depends on an interface another box offers"
+    },
+    {
+      "group": "known",
+      "name": "@verification",
+      "relation": "exercised-by",
+      "target": "artefacts.verification",
+      "meaning": "the sequence is run by the verification"
+    },
+    {
+      "group": "other",
+      "name": "@<any other word>",
+      "relation": "refers",
+      "meaning": "kept as a link the language gives no meaning to, and reported (W-ANNOTATION-UNKNOWN)"
+    },
+    {
+      "group": "more",
+      "name": ": <UC ID> after an operation",
+      "relation": "realises",
+      "meaning": "not an annotation: an interface operation realises the use case it names"
+    }
+  ]
+}

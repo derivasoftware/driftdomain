@@ -1,0 +1,39 @@
+domain driftspec {
+  module artefacts {
+    // artefacts -> logic + lifecycle
+    entity requirement : common.artefact "what the system or a module promises" {
+      trait holds-artefacts
+      trait holds-verifications
+      attribute parent: name? "ignored: nesting or @refines say it (W-PARENT-IGNORED)"  // ignored (W-PARENT-IGNORED)
+      attribute extension: bool = false
+      ref refines -> requirement [0..*] : traces  inverse refined-by
+    }
+
+    check W-PARENT-IGNORED : warning {
+      for requirement r
+      never written(r.parent)
+      message "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    }
+
+    check E-REFINES-CYCLE : error {
+      for requirement r
+      always no-cycle(r.refines)
+      message "{r} refines itself through a cycle: a requirement cannot detail itself."
+    }
+
+    // checks: three of its rules
+    check W-REQ-NO-VERIFICATION : coverage {
+      for requirement r where r.status == approved
+      never empty(r.verified-by)
+      message "{r} is approved and nothing verifies it"
+    }
+
+    notation {
+      requirement: card  badge "REQ"
+    }
+
+    palette {
+      requirement: c-req
+    }
+  }
+}

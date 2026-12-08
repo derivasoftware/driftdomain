@@ -1,0 +1,18 @@
+domain driftspec {
+  module behaviour {
+    // behaviour -> dynamic
+    entity sequence : dynamic "the behaviour of an operation, a function or a class, as messages in order" {
+      trait sequenced
+      trait common.classifier-user
+      trait artefacts.traceable
+      trait artefacts.constrainable
+      attribute subject: name? syntax "whose behaviour it is"
+      attribute scenario: name? syntax "the scenario, when written apart"
+      attribute local: map<text, type> = {} syntax "a local and its type"  // local.*
+      ref behaviour-of -> structure.class | structure.function | structure.members.method | structure.members.operation | structure.interface | structure.package | structure.module | artefacts.usecase [1..1] : of  inverse behaviour                  // Cl,F,Me,Op,I,P,M or a use case
+      ref exercised-by -> artefacts.verification [0..*] : traces  inverse exercises
+      ref couples-transient -> structure.class | structure.enum | structure.function | structure.interface [0..*] : depends  inverse touched-by        // Cl, E, F, I
+      ref couples-structural -> common.classifier [0..*] : depends  inverse reached-by
+    }
+  }
+}

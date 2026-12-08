@@ -1,0 +1,5 @@
+domain driftspec {
+  module views {
+    enum compartment { fields, methods }
+  }
+}

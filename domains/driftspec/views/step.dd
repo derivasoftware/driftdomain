@@ -1,0 +1,26 @@
+domain driftspec {
+  module views {
+    entity step : view "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says" {
+      attribute show: name? "the diagram it shows, or DIAGRAM / scenario"  // the diagram, or DIAGRAM / scenario
+      attribute scenario: name? syntax "the scenario of the diagram's behaviour it shows, read from show:"
+      attribute focus: names = [] "what it is about: framed, and the rest dimmed"
+      attribute highlight: names = [] "what it talks to: marked, nothing dimmed"
+      attribute at: name? "what its callout points at; docked beside the drawing without it"
+      attribute text: text? "what it says, a sentence or two"
+      ref shows -> diagram [0..1] : shows  inverse shown-by
+      ref focuses -> * [0..*] : shows  inverse focused-by                   // any entity
+      ref highlights -> * [0..*] : shows  inverse highlighted-by            // any entity
+      ref points-at -> * [0..1] : shows  inverse pointed-at-by              // any entity
+    }
+
+    check W-WALK-EMPTY : warning {
+      for step s
+      never not written(s.shows) or not written(s.text)
+      message "{s} shows no diagram or says nothing."
+    }
+
+    words {
+      step: "walkthrough step"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+// the families of Metamodel.cpp's FieldType: what a field holds, read as text (base: how the engine reads it)
+domain driftspec {
+  type name : text
+  type names : list<text>
+  type type : text
+  type params : list<text>
+  type number : int
+  type status : text
+  type patterns : list<text>
+  type records : list<map<text, text>>
+}

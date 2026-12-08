@@ -1,0 +1,8 @@
+// what holds verifications: a requirement, a package, a module
+domain driftspec {
+  module artefacts {
+    trait holds-verifications {
+      ref verifications -> verification [0..*] : contains  inverse holder
+    }
+  }
+}

@@ -1,0 +1,16 @@
+domain driftspec {
+  module structure {
+    entity function : common.callable "a free function of a module" {
+      trait artefacts.holds-artefacts
+      trait logic.holds-rules
+      attribute params: params = [] syntax "the parameters, name: type"
+      attribute returns: type? syntax "what it gives back"
+      attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
+      attribute note: text? "a remark kept with the declaration"
+      attribute fails: names = [] syntax "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)"
+      attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled (DS-188)"
+      attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"
+      attribute template: names = [] syntax "its own template parameters"
+    }
+  }
+}

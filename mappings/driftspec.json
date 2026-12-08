@@ -1,0 +1,60 @@
+{
+ "about": "DriftSpec's generator-side orders (Owner, 2026-11-28: moved out of the .dd). identity: the Kind enumerators' order, the kinds' identities, append only; parents: a kind's parents in the order its table lists them, where that is not the containment's own order. C++ names (the generator's side).",
+ "identity": [
+  "Package",
+  "Module",
+  "Requirement",
+  "Verification",
+  "Interface",
+  "Operation",
+  "View",
+  "Constraint",
+  "Class",
+  "Enum",
+  "Function",
+  "Method",
+  "Attribute",
+  "Operator",
+  "Sequence",
+  "Message",
+  "Frame",
+  "State",
+  "Diagram",
+  "UseCase",
+  "Outcome",
+  "Rule",
+  "Definition",
+  "Step"
+ ],
+ "parents": {
+  "Requirement": [
+   "Package",
+   "Module",
+   "Requirement",
+   "Class",
+   "Method",
+   "Attribute",
+   "Function",
+   "Operator"
+  ],
+  "Constraint": [
+   "Package",
+   "Module",
+   "Requirement",
+   "Class",
+   "Method",
+   "Attribute",
+   "Function",
+   "Operator"
+  ],
+  "Rule": [
+   "Package",
+   "Module",
+   "Class",
+   "Method",
+   "Attribute",
+   "Function",
+   "Operator"
+  ]
+ }
+}

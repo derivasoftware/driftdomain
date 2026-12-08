@@ -1,0 +1,34 @@
+// driftspec workspace: DriftSpec's metamodel as a domain, one file per entity, enum and trait.
+//
+// Read from driftspec origin/main: src/ds/model/Metamodel.cpp (kinds, fields, flags, parents, relations), Codes.cpp
+// through `ds manual codes`, and src/ds/theme/Theme.cpp for the palette (k-* for kinds, c-* for an artefact's line).
+// Each kind sits on the base its category gives (Metamodel::categoryOf): structure -> static, behaviour -> dynamic,
+// logic -> logic, view -> view, and the artefacts -> logic with trait lifecycle (BASE-KINDS.md, "DriftSpec's
+// mapping").
+//
+// Modules: common (the lifecycle, the abstract stand-ins, what ds reports), structure with structure.members
+// (operation, method, attribute, operator), artefacts, behaviour, logic, views. Each file declares its domain and
+// module; the folders only mirror the modules. An entity's checks sit in its file (a check over several entities
+// goes with the one its `for` binds first), and so do its words, notation and palette entries; a relation's
+// notation sits with the entity that declares the ref. An enum lives in the module that uses it: the reader does
+// not yet read a qualified enum type (`common.method`) as an enum (FINDINGS.md), and a bare name is searched
+// outwards only. A generic argument is written through its modules (`set<views.extra>`): the reader keeps it as
+// written.
+//
+// Read in this order (the order of entities and checks is meaning): common, structure, structure.members,
+// artefacts, behaviour, logic, views; in each, its enums and traits, then its entities as the metamodel lists them.
+//
+// A ref several kinds declare alike is declared once, on a trait the kinds take (traceable, constrainable,
+// holds-artefacts, holds-verifications, holds-rules, holds-definitions, box, consumer, sequenced, classifier-user).
+//
+// What the metamodel says and how the .dd says it (forms in SYNTAX-PENDING.md, provisional):
+// - a kind's, field's and relation's meaning: the string after its declaration; `top` after a kind's base;
+// - who sets a field: `syntax` or `derived` after its type (absent: written); `identity` where a rename carries it;
+// - FieldType families: the domain's `type` declarations (common/types.dd); a wildcard field (escape.*, bound.*,
+//   local.*, exit *) is a map whose value type is its family;
+// - a relation to one of several kinds: a union `-> a | b`, in DriftSpec's `to` order; to any kind: `-> *`;
+//   refers (any -> any) is a domain relation (common/relations.dd);
+// - the code catalogue: `code` lines in Codes.cpp's order (common/code.dd); a check's severity equals its code's.
+// - a closed field's family: `enum status : status`; the base relation contains: a domain relation with no ends.
+// Abstract parents kept as taxonomy: artefact (Metamodel::artefact(), a real shared field set), structure,
+// classifier and callable.

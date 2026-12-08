@@ -1,0 +1,8 @@
+// what holds rules: a box, a class and its members, a function
+domain driftspec {
+  module logic {
+    trait holds-rules {
+      ref rules -> rule [0..*] : contains  inverse holder
+    }
+  }
+}
