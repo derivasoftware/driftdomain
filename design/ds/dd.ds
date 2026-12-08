@@ -1,7 +1,9 @@
-// LLD of the dd namespace (drift::dd, DS-598): the metadomain's .dd files read through driftcore into dd-ir/0. The PoC's
-// grammar (spike/dd-poc-syntax, syntax/grammar) handed to driftcore's parser, and the PoC's reader (syntax/reader/
-// dd_read.py) in C++, its document key for key and in its order, so the engine and the generator read from it what
-// they read from the Python reader. October's generator (src/driftdomain, Python) and its runtime stay apart.
+// LLD of the dd namespace (drift::dd, DS-598): the metadomain's .dd files read through driftcore into dd-ir/0, and
+// instances checked against it. The PoC's grammar (spike/dd-poc-syntax, syntax/grammar) handed to driftcore's parser,
+// and the PoC's reader (syntax/reader/dd_read.py) in C++, its document key for key and in its order, so the engine
+// and the generator read from it what they read from the Python reader. The PoC's engine (spike/dd-engine) moved
+// behind it, one class per file, its findings made by driftcore's catalogue of codes that are data. October's
+// generator (src/driftdomain, Python) and its runtime stay apart.
 
 package driftdomain@drift {
   module dd {                              // drift::dd: one child namespace per tool, the family's rule
@@ -218,6 +220,663 @@ package driftdomain@drift {
       - static merge(whole: Json, part: Json) -> void
       - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
       - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json
+    }
+
+    requirement REQ-00902-1 {
+      status: draft
+      title: The metadomain shall check instances against a dd-ir/0 domain document loaded at run time, giving the findings the PoC's engine gives byte for byte, each made by driftcore's catalogue of the codes the domain declares
+      text:
+        The domain document is read from its .dd files, or given as dd-ir/0 JSON; the instances are a dd-ir/0
+        instance document. The engine checks every instance as the PoC's engine (spike/dd-engine) does: the free
+        checks every domain has (its kind known, its name of its kind's pattern, each attribute declared, of its
+        type, defaulted or missing, each ref within its multiplicity and naming instances of its target, each
+        move of its history allowed), every rule of its kind and its traits, and the domain's checks over their
+        bindings, with their predicates, groups and cycles. Each finding is made by driftcore's catalogue whose
+        codes are data (finding::CodeId): one row per printed code (the core checks', each rule's, each check's
+        and each rename's), over a severity table of every severity the domain names, an error the one that
+        fails. A code a domain renames is printed as renamed. The findings are written sorted, those with no
+        place first, each once, as {"findings": [...]} indented by two, a newline at the end. A document that
+        breaks the contract is refused, saying where; so is a domain that prints one code with two severities.
+      rationale:
+        METADOMAIN-2 decision 8: the data loaded at run time is the truth. The PoC proved the engine on its
+        own goldens and the parcels proof; moving it onto driftcore without changing a byte lets the same
+        harness (prove.sh ENGINE) and goldens hold, and its findings come out of the one catalogue the family
+        makes findings with. A catalogue row is one printed code with one severity, so a code printed with two
+        is a domain's error, refused when the catalogue is made rather than printed two ways.
+      tags: architecture, dd, driftcore
+    }
+
+    verification VER-00902-1 {
+      status: draft
+      @requirement REQ-00902-1
+      title: Integration tests confirm the engine gives every PoC engine golden and the parcels proof byte for byte, from a domain document and from its .dd files, and refuses the PoC's rejects and a code printed with two severities
+      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
+        tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineRefuses.ADocumentThatBreaksTheContract
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksADomainReadFromItsDdFilesAsThePocsEngine
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksADomainDocumentAsThePocsEngine
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.ACodePrintedWithTwoSeverities
+    }
+
+    class LoadError : std::runtime_error {   // What stops the engine loading
+      @requirement REQ-00902-1
+    }
+
+    class Enumeration {                      // An enum of a domain or a trait, as the engine holds it.
+      @requirement REQ-00902-1
+      + name: std::string
+      + many values: std::vector<std::string>   // in the order declared, which is the order they compare in
+      + indexOf(value: std::string) -> int
+    }
+
+    class FieldType {                        // The type of an attribute
+      @requirement REQ-00902-1
+      + form: Form
+      + primitive: std::string   // text, int, float, bool, date or duration (Primitive)
+      + enumeration: int   // the enum's id (Enumeration)
+      + text: std::string   // the type as the IR writes it, a type family read as its base: list<text>, size
+      + element: std::string   // a list's or set's element, a map's value; empty for a list of records
+    }
+
+    class AttributeDecl {                    // An attribute an entity or a trait declares.
+      @requirement REQ-00902-1
+      + name: std::string
+      + type: FieldType
+      + optional: bool
+      + hasDefault: bool
+      + fallback: Json   // the default, when it has one
+    }
+
+    class RefDecl {                          // A ref an entity, a trait or a layer declares
+      @requirement REQ-00902-1
+      + id: int   // its relation table's place
+      + name: std::string
+      + targetText: std::string   // the target, qualified (domain:entity)
+      + target: int   // the target kind's id; -1 when its domain is not loaded (an open target)
+      + targetDomain: int   // where a bare instance name it writes resolves
+      + min: int
+      + max: int   // -1: no bound (*)
+      + base: std::string
+      + inverse: std::string   // empty: none
+    }
+
+    class RuleDecl {                         // A rule an entity or a trait declares, on itself or on one of its attributes or refs.
+      @requirement REQ-00902-1
+      + id: int
+      + name: std::string
+      + code: std::string   // empty: made from its severity, its owner and its name
+      + severity: std::string
+      + message: std::string
+      + hasMessage: bool
+      + expr: Json
+      + owner: std::string   // the entity or trait that declares it, by its bare name
+      + domain: int   // the domain whose names it writes bare; -1: the instance's
+      + scopeKind: int   // the entity it is written in: its paths read that entity's attributes
+      + scopeTrait: int   // or the trait
+    }
+
+    class Transitions {                      // The moves an enum-valued attribute may make from one version of an instance to the next.
+      @requirement REQ-00902-1
+      + attribute: std::string
+      + many edges: std::set<std::pair<std::string, std::string>>   // (from, to) a value may move along
+    }
+
+    class TraitDecl {                        // A trait
+      @requirement REQ-00902-1
+      + name: std::string
+      + domain: int   // -1: written outside any domain
+      + many enums: std::vector<int>
+      + many attributes: std::vector<AttributeDecl>
+      + many transitions: std::vector<Transitions>
+      + many rules: std::vector<int>   // rule ids: its own and its attributes' and refs'
+      + many refs: std::vector<int>   // ref ids: one relation table per trait ref, whichever kinds use the trait
+    }
+
+    class KindDecl {                         // An entity of a domain, with everything it has from its parent and its traits once merged.
+      @requirement REQ-00902-1
+      + qualified: std::string   // domain:name
+      + name: std::string
+      + domain: int
+      + parent: int   // the parent kind's id; -1 when its parent is a core base
+      + base: std::string   // the core base it descends from: static, dynamic, logic, view or finding
+      + source: Json   // the entity as the IR writes it
+      + merged: bool   // its parent's, its traits' and its own declarations are gathered
+      + pattern: std::optional<std::string>
+      + many attributes: std::vector<AttributeDecl>
+      + many refs: std::vector<int>   // ref ids
+      + many rules: std::vector<int>   // rule ids, each once
+      + many transitions: std::vector<Transitions>
+    }
+
+    class CheckDecl {                        // A domain's check
+      @requirement REQ-00902-1
+      + code: std::string
+      + severity: std::string
+      + message: std::string
+      + domain: int
+      + many vars: std::vector<std::pair<std::string, int>>   // (variable, kind id); -1 for an element, group or cycle binding
+      + many ins: std::vector<Json>   // per variable: what it ranges over; null for a kind's instances
+      + hasWhere: bool
+      + where: Json
+      + hasAssert: bool   // false: every binding that passes where is a finding
+      + never: bool
+      + expr: Json
+      + many values: std::vector<std::pair<std::string, Json>>   // values { name: expr }: what the message reads as {name}
+      + hasSubject: bool   // report at E: the finding's subject, or a ref's owner
+      + subject: Json
+    }
+
+    class PredicateDecl {                    // A domain's predicate, callable in its checks; a call back into itself reads as false.
+      @requirement REQ-00902-1
+      + name: std::string
+      + many params: std::vector<std::pair<std::string, int>>   // (variable, kind id)
+      + expr: Json
+    }
+
+    class DomainDecl {                       // A loaded domain
+      @requirement REQ-00902-1
+      + name: std::string
+      + renames: std::map<std::string, std::pair<std::string, std::string>>   // core code -> (its code, its severity)
+      + types: std::map<std::string, std::string>   // a field type family -> its base type
+      + many enums: std::vector<int>
+      + many traits: std::vector<int>
+    }
+
+    class Relation {                         // One ref's relation table
+      @requirement REQ-00902-1
+      + add(from: int, to: int) -> void
+      + pairs() -> std::vector<std::pair<int, int>>
+      + forward(from: int) -> std::vector<int>
+      + backward(to: int) -> std::vector<int>
+      - many pairs_: std::vector<std::pair<int, int>>
+      - forward_: std::unordered_map<int, std::vector<int>>
+      - backward_: std::unordered_map<int, std::vector<int>>
+    }
+
+    class Instance {                         // An instance of the workspace, as written and with its effective values.
+      @requirement REQ-00902-1
+      + kind: int   // -1: of a kind no loaded domain declares
+      + kindText: std::string
+      + name: std::string
+      + qualified: std::string   // domain:name
+      + domain: int
+      + attributes: Json
+      + refs: Json
+      + history: Json
+      + located: bool
+      + location: drift::core::finding::Location
+      + values: std::map<std::string, Json>   // the attributes written and well typed, or defaulted
+    }
+
+    class Absent {                           // Thrown when an expression reads an absent optional
+      @requirement REQ-00902-1
+    }
+
+    class Value {                            // What an expression gives.
+      @requirement REQ-00902-1
+      + form: Form
+      + truth: bool
+      + number: double
+      + text: std::string   // a text, an enum value's name or an enum literal
+      + enumeration: int   // an enum value's enum
+      + index: int   // an enum value's place
+      + entity: int   // an instance id
+      + many set: std::vector<int>   // instance ids, sorted, each once
+      + many seq: std::vector<int>   // instance ids in order: a group's members
+      + raw: Json   // as written: a number, a list, a record
+      + static boolean(truth: bool) -> Value
+      + static ofEntity(instance: int) -> Value
+      + static ofSet(instances: std::vector<int>) -> Value
+      + static ofText(text: std::string) -> Value
+      + static ofList(items: Json) -> Value
+      + static ofNumber(number: double, raw: Json) -> Value
+      + static literal(written: Json) -> Value
+      + holds() -> bool
+      + static textOf(written: Json) -> std::string
+    }
+
+    class Model {                            // A loaded dd-ir/0 domain document
+      @requirement REQ-00902-1
+      + static isBase(name: std::string) -> bool
+      + static qualify(written: std::string, domain: std::string) -> std::string
+      + internDomain(name: std::string) -> int
+      + domainId(name: std::string) -> int
+      + domain(id: int) -> DomainDecl
+      + domainCount() -> int
+      + addEnum(enumeration: Enumeration) -> int
+      + enumAt(id: int) -> Enumeration
+      + addTrait(trait: TraitDecl) -> int
+      + trait(id: int) -> TraitDecl
+      + addKind(kind: KindDecl) -> int
+      + kind(id: int) -> KindDecl
+      + kindCount() -> int
+      + kindId(qualified: std::string) -> int
+      + addRef(ref: RefDecl) -> int
+      + ref(id: int) -> RefDecl
+      + refs() -> std::vector<RefDecl>
+      + addRule(rule: RuleDecl) -> int
+      + rule(id: int) -> RuleDecl
+      + rules() -> std::vector<RuleDecl>
+      + addCheck(check: CheckDecl) -> void
+      + checks() -> std::vector<CheckDecl>
+      + addPredicate(predicate: PredicateDecl) -> void
+      + predicate(name: std::string) -> PredicateDecl
+      + predicates() -> std::map<std::string, PredicateDecl>
+      + findKind(written: std::string, domain: int) -> int
+      + findTrait(written: std::string, domain: int) -> int
+      + findEnum(name: std::string, trait: int, domain: int) -> int
+      + isA(kind: int, ancestor: int) -> bool
+      + attributeOf(kind: int, name: std::string) -> AttributeDecl
+      + refOf(kind: int, name: std::string) -> RefDecl
+      + hasInverse(kind: int, name: std::string) -> bool
+      - traitIn(traits: std::vector<int>, name: std::string) -> int
+      - enumIn(enums: std::vector<int>, name: std::string) -> int
+      - many domains_: std::vector<DomainDecl>
+      - domainIds_: std::unordered_map<std::string, int>
+      - many enums_: std::vector<Enumeration>
+      - many traits_: std::vector<TraitDecl>
+      - many globalTraits_: std::vector<int>
+      - many kinds_: std::vector<KindDecl>
+      - kindIds_: std::unordered_map<std::string, int>
+      - many refs_: std::vector<RefDecl>
+      - many rules_: std::vector<RuleDecl>
+      - many checks_: std::vector<CheckDecl>
+      - predicates_: std::map<std::string, PredicateDecl>
+    }
+
+    class JsonFields {                       // The fields of an IR object as the contract wants them, each refused with a LoadError that says where
+      @requirement REQ-00902-1
+      + static member(object: Json, key: char*, where: std::string) -> Json
+      + static text(object: Json, key: char*, where: std::string) -> std::string
+      + static array(object: Json, key: char*, where: std::string) -> Json
+      + static optionalArray(object: Json, key: char*, where: std::string) -> Json
+      + static isSeverity(name: std::string) -> bool
+      + static isPrimitive(name: std::string) -> bool
+    }
+
+    class TypeParser {                       // An attribute's type as the IR writes it, read against the model
+      @requirement REQ-00902-1
+      + TypeParser(model: Model)
+      + parse(written: Json, trait: int, domain: int) -> FieldType
+      - enumeration(written: Json, trait: int, domain: int) -> FieldType
+      - base(text: std::string, domain: int) -> std::string
+      - static collection(type: FieldType) -> FieldType
+      - static map(type: FieldType) -> FieldType
+      - static trimmed(text: std::string) -> std::string
+      - model_: Model
+    }
+
+    class DeclReader {                       // The declarations an entity and a trait share, read from the IR into the model
+      @requirement REQ-00902-1
+      + DeclReader(model: Model)
+      + trait(written: Json, domain: int) -> void
+      + attribute(written: Json, trait: int, domain: int, where: std::string) -> AttributeDecl
+      + ref(written: Json, target: std::string, where: std::string) -> RefDecl
+      + rule(written: Json, owner: std::string, domain: int) -> int
+      + rules(written: Json, owner: std::string, domain: int, where: std::string, ids: std::vector<int>) -> void
+      - enums(written: Json, trait: int, where: std::string) -> void
+      - transitions(written: Json, trait: int, where: std::string) -> void
+      - traitRefs(written: Json, trait: int, domain: int, rules: std::vector<int>) -> void
+      - model_: Model
+    }
+
+    class KindMerger {                       // An entity's declarations gathered once every kind is registered
+      @requirement REQ-00902-1
+      + KindMerger(model: Model)
+      + merge(kind: int) -> void
+      - inherit(kind: int) -> void
+      - traits(kind: int, where: std::string) -> void
+      - attributes(kind: int, where: std::string, rules: std::vector<int>) -> void
+      - refs(kind: int, where: std::string, rules: std::vector<int>) -> void
+      - putAttribute(kind: int, attribute: AttributeDecl) -> void
+      - putRule(kind: int, rule: int) -> void
+      - model_: Model
+      - decls_: DeclReader
+    }
+
+    class CheckLoader {                      // A domain's renames, predicates and checks read into the model, once every kind is merged
+      @requirement REQ-00902-1
+      + CheckLoader(model: Model)
+      + load(domain: Json, id: int) -> void
+      + resolveQuantifiers(expr: Json, domain: int, where: std::string) -> void
+      - predicate(written: Json, domain: int) -> void
+      - check(written: Json, domain: int) -> void
+      - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
+      - overKind(written: Json, key: char*, domain: int, where: std::string) -> Json
+      - assertion(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
+      - values(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
+      - model_: Model
+    }
+
+    class IrLoader {                         // A dd-ir/0 domain document loaded into a model, in passes
+      @requirement REQ-00902-1
+      + IrLoader(model: Model)
+      + load(ir: Json) -> void
+      - domain(written: Json) -> void
+      - entities(written: Json, domain: int, where: std::string) -> void
+      - descend() -> void
+      - bases() -> void
+      - layer(written: Json) -> void
+      - model_: Model
+    }
+
+    class StaticType {                       // What the loader knows of an expression's type
+      @requirement REQ-00902-1
+      + kEnumLiteral: int   // with Unknown: an enum value, read against the other side
+      + form: Form
+      + enumeration: int   // an enum-valued attribute's enum
+    }
+
+    class TypingScope {                      // Where an expression is typed
+      @requirement REQ-00902-1
+      + kind: int
+      + many attributes: std::vector<AttributeDecl>
+      + many vars: std::vector<std::pair<std::string, int>>
+    }
+
+    class ExpressionTyper {                  // The static typing of a loaded model's expressions
+      @requirement REQ-00902-1
+      + ExpressionTyper(model: Model)
+      + checkModel() -> void
+      + typeOf(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      + model() -> Model
+      - checkRules() -> void
+      - checkChecks() -> void
+      - static literal(expr: Json, where: std::string) -> StaticType
+      - path(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string) -> StaticType
+      - static attributeType(attribute: AttributeDecl) -> StaticType
+      - quantifier(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - operation(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - enumValue(side: StaticType, other: Json, where: std::string) -> void
+      - model_: Model
+    }
+
+    class CallTyper {                        // A call typed by its name
+      @requirement REQ-00902-1
+      + CallTyper(typer: ExpressionTyper)
+      + typeOf(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - predicate(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - resolvedOrUnknown(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - key(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - firstOrRest(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - reachable(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - namesKindPlural(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - closure(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - join(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - changedKeys(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - same(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - targets(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - countLike(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - matches(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - written(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - intersects(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - baseOrRevision(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - folder(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
+      - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
+      - static name(expr: Json) -> std::string
+      - typer_: ExpressionTyper
+    }
+
+    class Workspace {                        // the instances on a model, a relation table per ref, navigation
+      @requirement REQ-00902-1
+      + Workspace(model: Model)
+      + add(instance: Instance) -> int
+      + instance(id: int) -> Instance
+      + count() -> int
+      + idOf(qualified: std::string) -> int
+      + reset() -> void
+      + relation(ref: int) -> Relation
+      + navigate(instance: int, ref: std::string) -> std::vector<int>
+      + display(instance: int, domain: int) -> std::string
+      + model() -> Model
+      - inverse(instance: int, name: std::string, out: std::vector<int>) -> void
+      - model_: Model
+      - many instances_: std::vector<Instance>
+      - ids_: std::unordered_map<std::string, int>
+      - many relations_: std::vector<Relation>
+    }
+
+    class InstanceLoader {                   // A dd-ir/0 instance document loaded into a workspace
+      @requirement REQ-00902-1
+      + InstanceLoader(model: Model, workspace: Workspace)
+      + load(document: Json) -> void
+      - instance(written: Json) -> Instance
+      - static refs(instance: Instance) -> void
+      - static location(written: Json, instance: Instance) -> void
+      - model_: Model
+      - workspace_: Workspace
+    }
+
+    class ValueCheck {                       // Whether a written value is of an attribute's type
+      @requirement REQ-00902-1
+      + static fits(model: Model, type: FieldType, value: Json) -> bool
+      + static primitive(name: std::string, value: Json) -> bool
+      - static collection(type: FieldType, value: Json) -> bool
+      - static map(type: FieldType, value: Json) -> bool
+    }
+
+    class FreeChecks {                       // The checks every domain has without writing them, over each instance
+      @requirement REQ-00902-1
+      + FreeChecks(model: Model, workspace: Workspace, findings: Findings)
+      + run() -> void
+      - instance(id: int) -> void
+      - attributes(instance: Instance, kind: KindDecl) -> void
+      - defaults(instance: Instance, kind: KindDecl) -> void
+      - refs(id: int, kind: KindDecl) -> void
+      - targets(id: int, ref: RefDecl, written: Json) -> void
+      - transitions(instance: Instance, kind: KindDecl) -> void
+      - model_: Model
+      - workspace_: Workspace
+      - findings_: Findings
+    }
+
+    class Codes {                            // The codes a loaded model can report, as driftcore's catalogue of codes that are data (DS-598)
+      @requirement REQ-00902-1
+      + Codes(model: Model)
+      + static core() -> std::vector<std::pair<std::string, std::string>>
+      + static ofRule(rule: RuleDecl) -> std::string
+      + of(code: std::string) -> drift::core::finding::CodeId
+      + catalogue() -> Catalogue
+      - add(code: std::string, severity: std::string) -> void
+      - severity(name: std::string) -> drift::core::finding::SeverityId
+      - static severityRow(name: std::string) -> drift::core::finding::SeverityRow
+      - static upper(text: std::string) -> std::string
+      - many rows_: std::vector<Row>
+      - many severities_: std::vector<drift::core::finding::SeverityRow>
+      - owns catalogue_: std::unique_ptr<Catalogue>
+    }
+
+    class Reported {                         // A finding the engine reports, made by the catalogue, and whether it has a place
+      @requirement REQ-00902-1
+      + finding: drift::core::finding::Finding
+      + located: bool
+    }
+
+    class Findings {                         // The findings of one run, each made by the catalogue from its code
+      @requirement REQ-00902-1
+      + Findings(model: Model, codes: Codes)
+      + emit(code: std::string, about: Instance, message: std::string) -> void
+      + emitFree(code: std::string, message: std::string) -> void
+      + clear() -> void
+      + sorted() -> std::vector<Reported>
+      + written(findings: std::vector<Reported>) -> std::string
+      - before(a: Reported, b: Reported) -> bool
+      - same(a: Reported, b: Reported) -> bool
+      - severityName(reported: Reported) -> std::string
+      - model_: Model
+      - codes_: Codes
+      - many reported_: std::vector<Reported>
+    }
+
+    class Evaluator {                        // An expression evaluated over the workspace
+      @requirement REQ-00902-1
+      + Evaluator(workspace: Workspace, inProgress: std::set<std::string>)
+      + with(var: std::string, member: Value) -> Evaluator
+      + withInstance(var: std::string, instance: int) -> Evaluator
+      + eval(expr: Json) -> Value
+      + elements(expr: Json) -> std::vector<Value>
+      + attributeValue(instance: int, member: std::string) -> Value
+      + locate(path: Json) -> std::pair<int, std::string>
+      + path(path: Json) -> Value
+      + var(name: std::string) -> int
+      + val(name: std::string) -> Value
+      + text(value: Value, domain: int) -> std::string
+      + workspace() -> Workspace
+      + inProgress() -> std::set<std::string>
+      + self: int
+      + many vars: std::vector<std::pair<std::string, int>>
+      + many vals: std::vector<std::pair<std::string, Value>>
+      - refTargets(instance: int, ref: std::string) -> std::vector<Value>
+      - all(expr: Json) -> Value
+      - anyIn(expr: Json) -> Value
+      - anyOf(expr: Json) -> Value
+      - operation(expr: Json) -> Value
+      - among(l: Value, r: Value) -> Value
+      - static passes(inner: Evaluator, expr: Json) -> bool
+      - elementMember(bound: Value, path: Json) -> Value
+      - enumValue(attribute: AttributeDecl, written: Json) -> Value
+      - workspace_: Workspace
+      - inProgress_: std::set<std::string>   // shared by every evaluator of a run
+    }
+
+    class Comparison {                       // Two values compared
+      @requirement REQ-00902-1
+      + Comparison(model: Model)
+      + compare(op: std::string, l: Value, r: Value) -> bool
+      + order(l: Value, r: Value) -> int
+      + static memberOf(set: Value, entity: Value) -> bool
+      - equal(l: Value, r: Value) -> bool
+      - enumOrder(l: Value, r: Value) -> int
+      - indexIn(value: Value, other: Value) -> int
+      - static three(a: T, b: T) -> int   // -1, 0 or 1
+      - model_: Model
+    }
+
+    class Calls {                            // A call evaluated
+      @requirement REQ-00902-1
+      + Calls(evaluator: Evaluator)
+      + call(expr: Json) -> Value
+      - predicate(args: Json) -> Value
+      - emptyOrCount(args: Json) -> Value
+      - matches(args: Json) -> Value
+      - changed(args: Json) -> Value
+      - noCycle(args: Json) -> Value
+      - written(args: Json) -> Value
+      - intersects(args: Json) -> Value
+      - baseOrRevision(args: Json) -> Value
+      - resolved(args: Json) -> Value
+      - key(args: Json) -> Value
+      - firstOrRest(args: Json) -> Value
+      - reachable(args: Json) -> Value
+      - names(args: Json) -> Value
+      - kind(args: Json) -> Value
+      - plural(args: Json) -> Value
+      - closure(args: Json) -> Value
+      - join(args: Json) -> Value
+      - changedKeys(args: Json) -> Value
+      - same(args: Json) -> Value
+      - targets(args: Json) -> Value
+      - unknown(args: Json) -> Value
+      - folder(args: Json) -> Value
+      - static members(value: Value) -> std::set<std::string>
+      - reached(from: int, ref: std::string) -> std::set<int>
+      - nameOrText(value: Value) -> std::string
+      - ev_: Evaluator
+      - name_: std::string
+    }
+
+    class Template {                         // A message template filled by an evaluator's bindings
+      @requirement REQ-00902-1
+      + Template(evaluator: Evaluator)
+      + fill(written: std::string, domain: int, subject: int) -> std::string
+      + static plain(text: std::string) -> std::string
+      - placeholder(key: std::string, domain: int, subject: int, out: std::string) -> bool
+      - bare(key: std::string, domain: int, subject: int, out: std::string) -> bool
+      - selfMember(key: std::string) -> bool
+      - ev_: Evaluator
+    }
+
+    class Groups {                           // Each group of a kind's instances by a key (an expression over the member variable)
+      @requirement REQ-00902-1
+      + Groups(workspace: Workspace, inProgress: std::set<std::string>)
+      + of(groups: Json) -> std::vector<Value>
+      - keyOf(by: Json, member: std::string, instance: int, key: std::string) -> bool
+      - workspace_: Workspace
+      - inProgress_: std::set<std::string>   // shared by every evaluator of a run
+    }
+
+    class Cycles {                           // Each cycle of a ref over a kind and its descendants, found as driftspec's StructureCheck walks
+      @requirement REQ-00902-1
+      + Cycles(workspace: Workspace)
+      + of(cycles: Json) -> std::vector<Value>
+      - edges(kind: int, ref: std::string) -> void
+      - walk(node: std::string) -> void
+      - found(to: std::string) -> void
+      - workspace_: Workspace
+      - next_: std::map<std::string, std::vector<int>>   // by name, as driftspec's std::map by id
+      - idOf_: std::map<std::string, int>
+      - many out_: std::vector<Value>
+      - many reported_: std::set<std::string>
+      - many done_: std::set<std::string>
+      - many onPath_: std::set<std::string>
+      - many path_: std::vector<std::string>
+    }
+
+    class RuleRunner {                       // Every rule of each instance's kind evaluated with the instance as context
+      @requirement REQ-00902-1
+      + RuleRunner(workspace: Workspace, findings: Findings, inProgress: std::set<std::string>)
+      + run() -> void
+      - rule(instance: int, rule: RuleDecl) -> void
+      - workspace_: Workspace
+      - findings_: Findings
+      - inProgress_: std::set<std::string>   // shared by every evaluator of a run
+    }
+
+    class CheckRunner {                      // each domain check over every binding of its variables
+      @requirement REQ-00902-1
+      + CheckRunner(workspace: Workspace, findings: Findings, inProgress: std::set<std::string>)
+      + run() -> void
+      - bind(n: std::size_t) -> void
+      - bindOver(n: std::size_t, members: std::vector<Value>) -> void
+      - evaluator(upto: std::size_t) -> Evaluator
+      - finding() -> void
+      - reports(ev: Evaluator) -> bool
+      - subject(ev: Evaluator) -> int
+      - workspace_: Workspace
+      - findings_: Findings
+      - inProgress_: std::set<std::string>   // shared by every evaluator of a run
+      - check_: CheckDecl
+      - many instances_: std::vector<std::vector<int>>
+      - many pick_: std::vector<int>
+      - many element_: std::vector<Value>
+    }
+
+    class Engine {                           // The metadomain's engine, moved from the PoC (spike/dd-engine)
+      @requirement REQ-00902-1
+      + Engine()
+      + loadIr(ir: Json) -> void
+      + loadInstances(document: Json) -> void
+      + run() -> std::vector<Reported>
+      + written(findings: std::vector<Reported>) -> std::string
+      + model() -> Model
+      - model_: Model
+      - workspace_: Workspace
+      - owns codes_: std::unique_ptr<Codes>
+      - owns findings_: std::unique_ptr<Findings>
+      - many inProgress_: std::set<std::string>
+    }
+
+    class Commands {                         // The dd CLI's commands
+      @requirement REQ-00902-1
+      + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      - static domain(named: std::vector<std::string>) -> Json
+      - static json(path: std::string) -> Json
     }
   }
 }
