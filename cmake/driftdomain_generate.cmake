@@ -63,18 +63,18 @@ function(driftdomain_generate target)
   # change is compiled again, and the command still runs once per change of its inputs
   add_custom_command(
     OUTPUT "${stamp}"
-    BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp" "${gen}/dd_runtime.hpp"
+    BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp"
     COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${DRIFTDOMAIN_ROOT}/src" "${Python3_EXECUTABLE}" -m driftdomain.ir
             "${ir}" --out "${gen}" ${options}
     COMMAND ${CMAKE_COMMAND} -E touch "${stamp}"
-    DEPENDS "${ir}" ${generator_files} "${DRIFTDOMAIN_ROOT}/src/driftdomain/ir/runtime.hpp" "${DRIFTDOMAIN_ROOT}/.clang-format"
+    DEPENDS "${ir}" ${generator_files} "${DRIFTDOMAIN_ROOT}/.clang-format"
     COMMENT "driftdomain: generating ${target}"
     VERBATIM)
   add_custom_target(${target}_generate DEPENDS "${stamp}")
 
   add_library(${target} STATIC "${gen}/dd_store.cpp")
   add_dependencies(${target} ${target}_generate)
-  target_include_directories(${target} PUBLIC "${gen}" "${gen}/include")
+  target_include_directories(${target} PUBLIC "${gen}" "${gen}/include" "${DRIFTDOMAIN_ROOT}/runtime/include")
   target_link_libraries(${target} PUBLIC nlohmann_json::nlohmann_json)
   # the generated structs default their == (C++20), whatever the standard of the project around them
   set_target_properties(${target} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)

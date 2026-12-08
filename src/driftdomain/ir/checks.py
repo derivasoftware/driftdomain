@@ -72,9 +72,9 @@ class Checks:
         prelude.append(f"  std::map<{ctype}, std::vector<int>> {idx};\n"
                        f"  for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) {{\n"
                        f"    if (!({self.ok(var, kind)})) continue;\n    try {{ {idx}[{kcode}].push_back({var}); }} "
-                       f"catch (const dd::Skip&) {{}}\n  }}")
+                       f"catch (const drift::dd::store::Skip&) {{}}\n  }}")
         return (f"[&]() -> const std::vector<int>& {{ static const std::vector<int> kNone; try {{ auto it = {idx}.find({ocode}); "
-                f"return it == {idx}.end() ? kNone : it->second; }} catch (const dd::Skip&) {{ return kNone; }} }}()")
+                f"return it == {idx}.end() ? kNone : it->second; }} catch (const drift::dd::store::Skip&) {{ return kNone; }} }}()")
 
     def finding(self, domain: str, c: dict, env: dict, indent: str) -> str:
         """Where, the assertion, and the finding when both hold."""
@@ -86,4 +86,4 @@ class Checks:
         subject = env[c["for"][0]["var"]][0]
         return (f"{indent}try {{\n{indent}  const bool w = {where};\n{indent}  const bool b = {broken};  "
                 f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) report({json.dumps(c['code'])}, "
-                f"{json.dumps(c['severity'])}, {subject}, {msg});\n{indent}}} catch (const dd::Skip&) {{\n{indent}}}")
+                f"{json.dumps(c['severity'])}, {subject}, {msg});\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")

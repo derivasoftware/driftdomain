@@ -31,6 +31,7 @@ package driftdomain@driftdomain {
     verification VER-00903-1 {
       status: draft
       @requirement REQ-00903-1
+      @requirement REQ-00904-1
       title: Integration tests confirm the libraries generated from the engine's parcels and calls IRs and from the parcels domain's .dd files give the engine's findings byte for byte
       text: DS-966. The engine's fixtures (tests/fixtures/engine, part 3): its cases over the parcels and calls IRs, and the parcels proof (proof/), over the parcels domain read by dd from tests/fixtures/reader/domain-parcels.
       method: test
@@ -145,6 +146,7 @@ package driftdomain@driftdomain {
         + header() -> str
         + files() -> dict[str, str]
         + write(out: Path) -> list[Path]
+        + static relative(source: str) -> str  // its paths relative to the root, or by their file
         + static main(argv: list[str] | None) -> int
       }
     }

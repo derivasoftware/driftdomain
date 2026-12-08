@@ -1,0 +1,36 @@
+#ifndef DRIFTDOMAIN_DD_STORE_INSTANCE_HPP
+#define DRIFTDOMAIN_DD_STORE_INSTANCE_HPP
+
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "drift/dd/store/Ojson.hpp"
+
+namespace drift {
+namespace dd {
+namespace store {
+
+/// One instance as the store knows it whatever its kind: where its typed value lives and what was written.
+struct Instance {
+  int kind = -1;          ///< the generated kind id, -1 when no loaded domain declares it
+  std::size_t index = 0;  ///< its place in its kind's typed table
+  std::string domain;     ///< its domain
+  std::string name;       ///< its bare name
+  std::string file;
+  std::int64_t line = 0;
+  bool located = false;
+  std::set<std::string> present;                            ///< the attributes it has a value for (written, or by default)
+  std::vector<Ojson> history;                               ///< its past versions, oldest first
+  std::map<std::string, std::vector<std::string>> written;  ///< the names each ref writes, until the store resolves them
+  std::set<std::string> keys;  ///< every attribute key it writes (any value) and every ref it writes a target for: written()
+  std::string qname() const { return domain + ":" + name; }
+};
+
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_INSTANCE_HPP

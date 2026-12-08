@@ -1,0 +1,110 @@
+#ifndef DRIFTDOMAIN_DD_STORE_VALUES_HPP
+#define DRIFTDOMAIN_DD_STORE_VALUES_HPP
+
+#include <algorithm>
+#include <cstdint>
+#include <iterator>
+#include <map>
+#include <set>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+#include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Skip.hpp"
+
+namespace drift {
+namespace dd {
+namespace store {
+
+/// The calls a generated check makes on values: a name's base and revision, whether two collections meet, the keys two
+/// maps differ on, and a message's text.
+class Values {
+ public:
+  /// base(x): the text up to its last '-' when what follows is one or more digits, else the whole text.
+  static std::string baseOf(const std::string& t) {
+    const auto dash = t.rfind('-');
+    if (dash == std::string::npos || dash + 1 == t.size()) return t;
+    for (std::size_t i = dash + 1; i < t.size(); ++i)
+      if (t[i] < '0' || t[i] > '9') return t;
+    return t.substr(0, dash);
+  }
+
+  /// revision(x): that trailing number; none (the read is absent: Skip) when the text has no such tail.
+  static std::int64_t revisionOf(const std::string& t) {
+    if (baseOf(t) == t) throw Skip{};
+    return std::stoll(t.substr(t.rfind('-') + 1));
+  }
+
+  /// intersects(a, b) on two sets of entities: they share an id.
+  static bool intersects(const std::vector<int>& a, const std::vector<int>& b) {
+    for (int x : a)
+      if (std::find(b.begin(), b.end(), x) != b.end()) return true;
+    return false;
+  }
+  /// intersects(a, b) on two collections of values: they share a member, compared by its JSON.
+  template <class A, class B>
+  static bool intersects(const A& a, const B& b) {
+    using X = std::decay_t<decltype(*std::begin(a))>;
+    using Y = std::decay_t<decltype(*std::begin(b))>;
+    if constexpr (std::is_same_v<X, Y>) {
+      // the same type on both sides: compared directly (their JSON would be equal exactly when they are)
+      for (const auto& x : a)
+        for (const auto& y : b)
+          if (x == y) return true;
+      return false;
+    } else {
+      for (const auto& x : a)
+        for (const auto& y : b)
+          if (Ojson(x) == Ojson(y)) return true;
+      return false;
+    }
+  }
+
+  /// changed-keys(a, b, except): the keys whose values differ between two maps (a key on one side only counts), sorted,
+  /// the excepted ones left out.
+  static std::vector<std::string> changedKeys(const std::map<std::string, std::string>& a, const std::map<std::string, std::string>& b,
+                                              const std::vector<std::string>& except) {
+    std::set<std::string> keys;
+    for (const auto& [k, v] : a) keys.insert(k);
+    for (const auto& [k, v] : b) keys.insert(k);
+    std::vector<std::string> out;
+    for (const auto& k : keys) {
+      if (std::find(except.begin(), except.end(), k) != except.end()) continue;
+      auto x = a.find(k), y = b.find(k);
+      if (x == a.end() || y == b.end() || x->second != y->second) out.push_back(k);
+    }
+    return out;
+  }
+
+  /// A list's text in a message: its members joined by ", ".
+  static std::string joined(const std::vector<std::string>& xs) {
+    std::string out;
+    for (const auto& x : xs) out += (out.empty() ? "" : ", ") + x;
+    return out;
+  }
+
+  /// A message template filled: {key} replaced by what `value` gives for key.
+  template <class F>
+  static std::string fill(const std::string& text, F value) {
+    std::string out;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+      if (text[i] == '{') {
+        const std::size_t end = text.find('}', i);
+        if (end != std::string::npos) {
+          out += value(text.substr(i + 1, end - i - 1));
+          i = end;
+          continue;
+        }
+      }
+      out += text[i];
+    }
+    return out;
+  }
+};
+
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_VALUES_HPP

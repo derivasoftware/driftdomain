@@ -19,6 +19,11 @@ class TestGenerator:
     def test_without_a_revision_the_header_names_the_domain_alone(self, model):
         assert Generator(model, "t.ir.json").header().endswith("from t.ir.json. Do not edit: regenerate.\n")
 
+    def test_an_absolute_path_is_written_relative_to_the_root_or_by_its_name(self, model, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        header = Generator(model, f"{tmp_path}/domains/t/a.dd /elsewhere/t.ir.json rel/b.dd").header()
+        assert "from domains/t/a.dd t.ir.json rel/b.dd." in header and str(tmp_path) not in header
+
     def test_each_file_goes_through_the_formatter(self, model):
         class Upper(Formatter):
             def format(self, text, name):
@@ -32,7 +37,7 @@ class TestGenerator:
         store = tmp_path / "dd_store.cpp"
         os.utime(store, (1, 1))
         written = g.write(tmp_path)
-        assert store.stat().st_mtime == 1 and tmp_path / "dd_runtime.hpp" in written
+        assert store.stat().st_mtime == 1 and store in written and not (tmp_path / "dd_runtime.hpp").exists()
 
     def test_main_writes_the_files_of_an_ir_document(self, small, tmp_path, capsys):
         ir = tmp_path / "t.ir.json"

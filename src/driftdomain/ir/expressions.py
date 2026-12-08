@@ -26,10 +26,10 @@ class Expressions:
         self.members: Members = members
         self.calls: Calls = Calls(self)
         self.texts = {"enum": self._enum_text, "int": lambda c, t, d: f"std::to_string({c})",
-                      "float": lambda c, t, d: f"dd::StoreBase::number({c})",
+                      "float": lambda c, t, d: f"drift::dd::store::StoreBase::number({c})",
                       "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
                       "entity": self._shown, "set": self._shown, "text": lambda c, t, d: c,
-                      "list": lambda c, t, d: f"dd::joined({c})"}
+                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})"}
 
     def expr(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """C++ code for an expression and its type."""
@@ -91,7 +91,7 @@ class Expressions:
     def _set_compare(op: str, l: str, r: str, right: str) -> tuple[str, tuple]:
         if right == "entity" and op not in ("==", "!="):
             raise ValueError("a set is only compared by == or !=")
-        c = f"dd::StoreBase::contains({l}, {r})" if right == "entity" else f"dd::StoreBase::same({l}, {r})"
+        c = f"drift::dd::store::StoreBase::contains({l}, {r})" if right == "entity" else f"drift::dd::store::StoreBase::same({l}, {r})"
         return (c if op == "==" else f"(!{c})"), ("bool",)
 
     @staticmethod
@@ -168,10 +168,10 @@ class Expressions:
         branches = []
         for key in self.keys(template):
             val = self.key_text(key, env, domain, extra)
-            branches.append(f"if (k == {json.dumps(key)}) {{ try {{ return {val}; }} catch (const dd::Skip&) "
+            branches.append(f"if (k == {json.dumps(key)}) {{ try {{ return {val}; }} catch (const drift::dd::store::Skip&) "
                             f"{{ return std::string(); }} }}")
         body = " ".join(branches)
-        return (f"dd::fill({Names.string(template)}, [&](const std::string& k) -> std::string {{ {body} "
+        return (f"drift::dd::store::Values::fill({Names.string(template)}, [&](const std::string& k) -> std::string {{ {body} "
                 f"return \"{{\" + k + \"}}\"; }})")
 
     def key_text(self, key: str, env: dict, domain: str, extra: dict[str, str]) -> str:

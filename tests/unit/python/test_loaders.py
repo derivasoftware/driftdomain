@@ -13,7 +13,7 @@ def loaders(model):
 class TestLoaders:
     def test_a_loader_parses_each_attribute_and_reports_what_breaks_its_type(self, model):
         text = loaders(model).loader(model.kinds["t:item"])
-        assert "void Store::load_t_item(int id, const dd::ojson& j) {" in text
+        assert "void Store::load_t_item(int id, const drift::dd::store::Ojson& j) {" in text
         assert '" is not a " + std::string("status")' in text
         assert '  else in.present.insert("status");' in text  # a default counts as present
         assert "E-ATTR-UNKNOWN" in text and "E-NAME-PATTERN" not in text

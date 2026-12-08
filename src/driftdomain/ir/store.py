@@ -46,26 +46,30 @@ class Store:
         m = self.model
         includes = "\n".join(f'#include "{Names.ident(k.domain)}/{Names.pascal(k.name)}.hpp"' for k in m.order)
         tables = "\n".join(f"  std::vector<{k.cpp}> {self.members.table(k)};" for k in m.order)
-        relations = "\n".join(f"  dd::Relation {r.table};" for k in m.order for r in k.own_refs)
+        relations = "\n".join(f"  drift::dd::store::Relation {r.table};" for k in m.order for r in k.own_refs)
         decls = "\n".join(
-            self._per_kind("  void load_{k}(int id, const dd::ojson& j);") + self._per_kind("  void resolve_{k}(int id);")
+            self._per_kind("  void load_{k}(int id, const drift::dd::store::Ojson& j);") + self._per_kind("  void resolve_{k}(int id);")
             + self._per_kind("  void rules_{k}(int id);") + [f"  void check_{i}();" for i in range(len(m.checks))]
             + ["  " + d for d in self.members.decls])
         return f"""// the store of {', '.join(m.domains)}
 #ifndef DD_GENERATED_STORE_HPP
 #define DD_GENERATED_STORE_HPP
 
-#include "dd_runtime.hpp"
+#include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Relation.hpp"
+#include "drift/dd/store/Skip.hpp"
+#include "drift/dd/store/StoreBase.hpp"
+#include "drift/dd/store/Values.hpp"
 {includes}
 
 namespace dd_generated {{
 
-using dd::Instance;
+using drift::dd::store::Instance;
 
-class Store : public dd::StoreBase {{
+class Store : public drift::dd::store::StoreBase {{
  public:
   /// Every instance of the document, each interned to its id in load order, its refs resolved.
-  void load(const dd::ojson& doc);
+  void load(const drift::dd::store::Ojson& doc);
   /// The free checks were made while loading; this adds every rule and every check of the domains.
   void check();
 
@@ -104,7 +108,7 @@ namespace dd_generated {{
 
 {self.parsers.code()}
 
-void Store::load(const dd::ojson& doc) {{
+void Store::load(const drift::dd::store::Ojson& doc) {{
   static const std::map<std::string, int> kKinds{{
 {kinds}
   }};

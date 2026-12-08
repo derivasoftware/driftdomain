@@ -65,4 +65,5 @@ target_link_libraries(my_tool PRIVATE my_domain)          # and my_domain_check 
 Each generated file opens naming driftdomain's version, the generator, the domain and its revision (`REVISION`), and is
 formatted with clang-format when `DRIFTDOMAIN_CLANG_FORMAT` names one (found on the PATH; driftdomain's
 `.clang-format`). `tests/integration/drift/dd/generated` holds the generated code to the PoC engine's findings, byte
-for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`).
+for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`). The generated code compiles
+against `drift::dd::store`, its runtime, header only in `runtime/include` (on the library's include path).

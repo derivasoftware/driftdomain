@@ -43,7 +43,7 @@ class TestGeneratedGoldens : public ::testing::TestWithParam<std::string> {
 TEST_P(TestGeneratedGoldens, TheGeneratedStoreFindsWhatTheEngineFinds) {
   const fs::path dir(DD_GENERATED_FIXTURES);
   dd_generated::Store store;
-  store.load(dd::ojson::parse(text(dir / (GetParam() + ".instances.json"))));
+  store.load(drift::dd::store::Ojson::parse(text(dir / (GetParam() + ".instances.json"))));
   store.check();
 #ifdef DD_GENERATED_GOLDEN
   const std::string golden = DD_GENERATED_GOLDEN;

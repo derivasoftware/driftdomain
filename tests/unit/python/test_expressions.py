@@ -25,7 +25,7 @@ class TestExpressions:
 
     def test_an_entity_in_a_set_is_a_containment(self, x):
         code, _ = x.expr({"op": "==", "l": {"path": ["i"]}, "r": {"path": ["uses"]}}, ENV, "t")
-        assert code == "dd::StoreBase::contains(rel_t_item_uses.targets(id), v_i)"
+        assert code == "drift::dd::store::StoreBase::contains(rel_t_item_uses.targets(id), v_i)"
 
     def test_a_set_is_compared_only_for_equality_with_an_entity(self, x):
         with pytest.raises(ValueError, match="a set is only compared by == or !="):

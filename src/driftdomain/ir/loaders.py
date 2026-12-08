@@ -25,10 +25,10 @@ class Loaders:
     # ---- load ------------------------------------------------------------------------------------------------------
     def loader(self, k: Kind) -> str:
         """load_<k>: the instance's attributes parsed into its struct, its refs kept as written, its free checks."""
-        lines = [f"void Store::load_{k.id[2:]}(int id, const dd::ojson& j) {{",
+        lines = [f"void Store::load_{k.id[2:]}(int id, const drift::dd::store::Ojson& j) {{",
                  f"  {k.cpp}& o = {self.x.members.table(k)}.back();", "  Instance& in = instances[static_cast<std::size_t>(id)];",
-                 "  o.name = in.name;", '  const dd::ojson attrs = j.contains("attributes") ? j["attributes"] : dd::ojson::object();',
-                 '  const dd::ojson refs = j.contains("refs") ? j["refs"] : dd::ojson::object();']
+                 "  o.name = in.name;", '  const drift::dd::store::Ojson attrs = j.contains("attributes") ? j["attributes"] : drift::dd::store::Ojson::object();',
+                 '  const drift::dd::store::Ojson refs = j.contains("refs") ? j["refs"] : drift::dd::store::Ojson::object();']
         attrs = self.x.model.attributes(k)
         refs = self.x.model.refs(k)
         for a in attrs:
@@ -127,6 +127,6 @@ class Loaders:
             cond, _ = self.x.expr(r.expr, env, r.domain)
             msg = self.x.message(r.message or "{name} breaks {rule}", env, r.domain, {"rule": Names.string(r.label)})
             lines.append(f"  try {{\n    if (!({cond})) report({json.dumps(r.code)}, {json.dumps(r.severity)}, id, {msg});\n"
-                         f"  }} catch (const dd::Skip&) {{\n  }}")
+                         f"  }} catch (const drift::dd::store::Skip&) {{\n  }}")
         lines.append("}")
         return "\n".join(lines)

@@ -15,7 +15,7 @@ class TestMembers:
         item = model.kinds["t:item"]
         name = m.getter(item, model.attribute("t:item", "note"))
         assert name == "get_t_item_note"
-        assert "throw dd::Skip{};" in m.helpers[0] and "return *o->note;" in m.helpers[0]
+        assert "throw drift::dd::store::Skip{};" in m.helpers[0] and "return *o->note;" in m.helpers[0]
 
     def test_an_accessor_sees_every_kind_that_descends(self, model):
         name, body, decl = Members(model).accessor(model.kinds["t:item"])

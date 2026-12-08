@@ -34,7 +34,7 @@ class Parsers:
             return self.parsers[key][0]
         body = self._enum_body(a) if a.enum else self._body(str(a.type))  # an element's function first
         name = f"parse_{len(self.parsers)}"
-        self.parsers[key] = (name, f"static bool {name}(const dd::ojson& j, {CppTypes.value(a)}& out) {{\n{body}\n}}")
+        self.parsers[key] = (name, f"static bool {name}(const drift::dd::store::Ojson& j, {CppTypes.value(a)}& out) {{\n{body}\n}}")
         return name
 
     def _of(self, t: str) -> str:

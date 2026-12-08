@@ -49,7 +49,7 @@ class Calls:
 
     def intersects(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
-        return f"dd::intersects({a}, {b})", ("bool",)
+        return f"drift::dd::store::Values::intersects({a}, {b})", ("bool",)
 
     def _name_text(self, fn: str, args: list, env: dict, domain: str) -> str:
         c, t = self.x.expr(args[0], env, domain)
@@ -58,15 +58,15 @@ class Calls:
         return f"at({c}).name" if t[0] == "entity" else c
 
     def base(self, args: list, env: dict, domain: str):
-        return f"dd::base_of({self._name_text('base', args, env, domain)})", ("text",)
+        return f"drift::dd::store::Values::baseOf({self._name_text('base', args, env, domain)})", ("text",)
 
     def revision(self, args: list, env: dict, domain: str):
-        return f"dd::revision_of({self._name_text('revision', args, env, domain)})", ("int",)
+        return f"drift::dd::store::Values::revisionOf({self._name_text('revision', args, env, domain)})", ("int",)
 
     def changed_keys(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
         ex = self._arg(args, 2, env, domain) if len(args) > 2 else "std::vector<std::string>{}"
-        return f"dd::changed_keys({a}, {b}, {ex})", ("list", "list<text>")
+        return f"drift::dd::store::Values::changedKeys({a}, {b}, {ex})", ("list", "list<text>")
 
     def no_cycle(self, args: list, env: dict, domain: str):
         idc, kind, rest = self.x.walk(args[0]["path"], env)

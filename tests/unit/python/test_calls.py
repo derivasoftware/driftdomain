@@ -30,7 +30,7 @@ class TestCalls:
             x.calls.call({"call": "written", "args": [{"path": []}]}, ENV, "t")
 
     def test_base_reads_a_text_or_an_entity_only(self, x):
-        assert x.calls.call({"call": "base", "args": [{"path": []}]}, ENV, "t") == ("dd::base_of(at(id).name)", ("text",))
+        assert x.calls.call({"call": "base", "args": [{"path": []}]}, ENV, "t") == ("drift::dd::store::Values::baseOf(at(id).name)", ("text",))
         with pytest.raises(ValueError, match="revision takes a text or an entity"):
             x.calls.call({"call": "revision", "args": [{"lit": 1}]}, ENV, "t")
 

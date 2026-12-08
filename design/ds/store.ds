@@ -1,0 +1,100 @@
+// LLD of drift::dd::store (DS-966): the runtime every generated store compiles against, header only, in
+// runtime/include. What the generator writes for a domain (its structs, its Store, its checks) derives from StoreBase
+// and calls Values; the rest is the store's data. One class per header, its helpers as its members.
+
+package driftdomain@drift {
+  module dd {
+    module store {                         // drift::dd::store
+
+      requirement REQ-00904-1 {
+        status: draft
+        title: The generated code's store runtime shall give every generated store its instances interned in load order, its relation tables both ways, the findings document byte for byte and the calls its checks make on values
+        text:
+          drift::dd::store, header only in runtime/include, is what driftdomain_generate puts on every generated
+          library's include path. StoreBase holds the instances by id in the order loaded and by qualified name,
+          writes a name bare in its own domain and qualified elsewhere, keeps each version of an instance's
+          history and says whether a key changed between the last two, and writes the findings document sorted
+          (unlocated first, then by file, line, code, subject and message), each finding once, indented by two,
+          with one trailing newline. A Relation holds a ref's pairs and reaches its targets and sources. Values
+          gives a name's base and revision, whether two collections share a member, the keys two maps differ on,
+          and a message filled from its template. Reading an absent value throws Skip, which skips that binding.
+        rationale:
+          The runtime was one header copied beside the generated code, with free functions and undrawn types;
+          as classes in drift::dd it is drawn and checked by argos like the rest of driftdomain, and every
+          generated library compiles against the same one.
+        tags: architecture, dd, generator
+      }
+
+      class Skip {                         // thrown when an expression reads an absent value: that binding is skipped
+        @requirement REQ-00904-1
+      }
+
+      class StoreFinding <<==>> {           // a finding in the IR's form, ordered as the document lists them
+        @requirement REQ-00904-1
+        + code: std::string
+        + severity: std::string
+        + subject: std::string
+        + message: std::string
+        + file: std::string
+        + line: std::int64_t
+        + located: bool
+        + static before(a: StoreFinding, b: StoreFinding) -> bool  // unlocated first, then file, line, code, subject, message
+        operator ==(o: StoreFinding) -> bool
+      }
+
+      class Instance {                     // one instance whatever its kind: where its typed value lives, what was written
+        @requirement REQ-00904-1
+        + kind: int                        // -1: of no loaded kind
+        + index: std::size_t
+        + domain: std::string
+        + name: std::string
+        + file: std::string
+        + line: std::int64_t
+        + located: bool
+        + many present: std::set<std::string>
+        + many history: std::vector<Ojson>
+        + written: std::map<std::string, std::vector<std::string>>
+        + many keys: std::set<std::string>
+        + qname() -> std::string
+      }
+
+      class Relation {                     // a ref's pairs (from, to), indexed both ways
+        @requirement REQ-00904-1
+        + many rows: std::vector<std::pair<int, int>>
+        + forward: std::unordered_map<int, std::vector<int>>
+        + backward: std::unordered_map<int, std::vector<int>>
+        + add(from: int, to: int) -> void
+        + targets(from: int) -> std::vector<int>
+        + sources(to: int) -> std::vector<int>
+      }
+
+      class StoreBase {                    // what every generated Store shares: instances, findings, the document
+        @requirement REQ-00904-1
+        + many instances: std::vector<Instance>
+        + byName: std::unordered_map<std::string, int>
+        + many findings: std::vector<StoreFinding>
+        + many check_times: std::vector<std::pair<std::string, double>>
+        + at(id: int) -> Instance
+        + shown(id: int, domain: std::string) -> std::string
+        + shown(ids: std::vector<int>, domain: std::string) -> std::string
+        + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
+        + changed(id: int, key: std::string) -> bool
+        + static contains(set: std::vector<int>, id: int) -> bool
+        + static same(a: std::vector<int>, b: std::vector<int>) -> bool
+        + document() -> std::string        // sorted, each once, indented by two, a newline at the end
+        + static number(v: double) -> std::string
+      }
+
+      class Values {                       // the calls a generated check makes on values
+        @requirement REQ-00904-1
+        + static baseOf(t: std::string) -> std::string
+        + static revisionOf(t: std::string) -> std::int64_t fails Skip
+        + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
+        + static intersects(a: A, b: B) -> bool
+        + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
+        + static joined(xs: std::vector<std::string>) -> std::string
+        + static fill(text: std::string, value: F) -> std::string
+      }
+    }
+  }
+}

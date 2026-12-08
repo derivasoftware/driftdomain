@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 from driftdomain.ir.formatter import Formatter
@@ -15,7 +14,8 @@ from driftdomain.ir.store import Store
 class Generator:
     """include/<domain>/*.hpp (an enum class per enum, a struct per entity), the store (dd_store.hpp, dd_store.cpp:
     interned instances, relation tables both ways, the free checks, every rule and check), dd_check.cpp (the command
-    that loads an instance document and prints its findings) and dd_runtime.hpp, the runtime they share."""
+    that loads an instance document and prints its findings). They compile against the runtime they share, drift::dd::store
+    (driftdomain's runtime/include), which driftdomain_generate puts on the library's include path."""
 
     HERE = Path(__file__).resolve().parent
     MAIN = """// dd_check <instances.json> prints the findings document
@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
   std::stringstream text;
   text << in.rdbuf();
   dd_generated::Store store;
-  store.load(dd::ojson::parse(text.str()));
+  store.load(drift::dd::store::Ojson::parse(text.str()));
   store.check();
   std::cout << store.document();
   return 0;
@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
 
     def __init__(self, model: Model, source: str, revision: str | None = None, formatter: Formatter | None = None):
         self.model: Model = model
-        self.source: str = source  # the domain as the build names it: its .dd files or its IR
+        self.source: str = self.relative(source)  # the domain as the build names it: its .dd files or its IR
         self.revision: str | None = revision  # the revision of the repository that holds the domain, when given
         self.formatter: Formatter = formatter or Formatter(None, None)
 
@@ -79,10 +79,19 @@ int main(int argc, char** argv) {
             if not p.exists() or p.read_text(encoding="utf-8") != text:
                 p.write_text(text, encoding="utf-8")
             written.append(p)
-        runtime = out / "dd_runtime.hpp"
-        if not runtime.exists() or runtime.read_bytes() != (self.HERE / "runtime.hpp").read_bytes():
-            shutil.copyfile(self.HERE / "runtime.hpp", runtime)
-        return written + [runtime]
+        return written
+
+    @staticmethod
+    def relative(source: str) -> str:
+        """The paths a source names, as the header writes them: relative to the folder the generator runs in (the
+        domain's root), so no output depends on the machine; an absolute path outside it is named by its file."""
+        parts = []
+        for part in source.split(" "):
+            path = Path(part)
+            if path.is_absolute():
+                path = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else Path(path.name)
+            parts.append(path.as_posix())
+        return " ".join(parts)
 
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
