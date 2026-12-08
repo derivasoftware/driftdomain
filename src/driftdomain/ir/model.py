@@ -71,6 +71,10 @@ class Model:
         raise ValueError(f"enum {name} is declared nowhere in {domain}")
 
     def _attribute(self, domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute:
+        if a.get("held"):
+            # the engine holds it down the containment tree (DS-962); the generated store does not yet, and must not
+            # read it as a plain attribute, which would miss every held value
+            raise ValueError(f"{owner}: {a['name']} is held, which the generator does not translate yet (DS-962)")
         t = a["type"]
         enum = self._enum(domain, t["enum"], trait_enums) if isinstance(t, dict) else None
         return Attribute(a["name"], t, bool(a.get("optional")), a.get("default"), "default" in a, enum, owner)

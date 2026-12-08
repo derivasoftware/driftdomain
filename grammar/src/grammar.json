@@ -922,6 +922,10 @@
                 {
                   "type": "STRING",
                   "value": "identity"
+                },
+                {
+                  "type": "STRING",
+                  "value": "held"
                 }
               ]
             }

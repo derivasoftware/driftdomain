@@ -19,10 +19,24 @@ void IrLoader::load(const Json& ir) {
   bases();
   KindMerger merger(model_);
   for (int k = 0; k < model_.kindCount(); ++k) merger.merge(k);
+  heldHaveATree();
   for (const Json& l : JsonFields::optionalArray(ir, "layers", "document")) layer(l);
   CheckLoader checks(model_);
   for (const Json& d : domains) checks.load(d, model_.domainId(d.at("name").get<std::string>()));
   ExpressionTyper(model_).checkModel();
+}
+
+// a held attribute is held down a containment tree: some ref whose base is contains must hold its kind (DS-962)
+void IrLoader::heldHaveATree() const {
+  for (int k = 0; k < model_.kindCount(); ++k) {
+    const KindDecl& kind = model_.kind(k);
+    for (const AttributeDecl& a : kind.attributes) {
+      if (!a.held) continue;
+      bool held = false;
+      for (const RefDecl& r : model_.refs()) held = held || (r.base == "contains" && r.target >= 0 && model_.isA(k, r.target));
+      if (!held) throw LoadError(kind.qualified + ": " + a.name + " is held, and no ref whose base is contains holds a " + kind.name);
+    }
+  }
 }
 
 void IrLoader::domain(const Json& written) {

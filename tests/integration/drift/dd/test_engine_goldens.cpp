@@ -60,7 +60,7 @@ TEST_P(TestEngineRefuses, ADocumentThatBreaksTheContract) {
                drift::dd::LoadError);
 }
 
-INSTANTIATE_TEST_SUITE_P(Rejects, TestEngineRefuses, ::testing::Values("enum-value", "no-entities", "set-ordered", "unknown-parent"),
+INSTANTIATE_TEST_SUITE_P(Rejects, TestEngineRefuses, ::testing::Values("enum-value", "held-no-tree", "no-entities", "set-ordered", "unknown-parent"),
                          [](const ::testing::TestParamInfo<std::string>& info) {
                            std::string name = info.param;
                            std::replace(name.begin(), name.end(), '-', '_');

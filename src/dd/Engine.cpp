@@ -2,6 +2,7 @@
 
 #include "drift/dd/CheckRunner.hpp"
 #include "drift/dd/FreeChecks.hpp"
+#include "drift/dd/HeldValues.hpp"
 #include "drift/dd/InstanceLoader.hpp"
 #include "drift/dd/IrLoader.hpp"
 #include "drift/dd/LoadError.hpp"
@@ -27,6 +28,7 @@ std::vector<Reported> Engine::run() {
   workspace_.reset();
   inProgress_.clear();
   FreeChecks(model_, workspace_, *findings_).run();
+  HeldValues(model_, workspace_).run();  // after the written values and the relations, before any rule reads one
   RuleRunner(workspace_, *findings_, inProgress_).run();
   CheckRunner(workspace_, *findings_, inProgress_).run();
   return findings_->sorted();

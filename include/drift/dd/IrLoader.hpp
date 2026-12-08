@@ -26,6 +26,8 @@ class IrLoader {
   void descend();
   /// Each kind's core base, its parents' cycle refused.
   void bases();
+  /// Every held attribute's kind is held by some ref whose base is contains; a LoadError names the first that is not.
+  void heldHaveATree() const;
   void layer(const Json& written);
 
   Model& model_;

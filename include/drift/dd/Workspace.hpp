@@ -30,6 +30,9 @@ class Workspace {
   Relation& relation(int ref) { return relations_[static_cast<std::size_t>(ref)]; }
   /// What a ref of the instance reaches, or the instances whose ref the name is the inverse of; sorted, each once.
   std::vector<int> navigate(int instance, const std::string& ref) const;
+  /// The instance that holds `instance` through a ref whose base is `contains` (holder to held, as ds's contains),
+  /// the first in load order when several do; -1 when none does (DS-962).
+  int containerOf(int instance) const;
   /// An instance as a message names it: by its name in its own domain, else qualified.
   std::string display(int instance, int domain) const;
   const Model& model() const { return model_; }

@@ -286,6 +286,7 @@ package driftdomain@drift {
       + type: FieldType
       + optional: bool
       + hasDefault: bool
+      + held: bool       // an instance that writes none holds its container's, up the containment tree (DS-962)
       + fallback: Json   // the default, when it has one
     }
 
@@ -558,6 +559,9 @@ package driftdomain@drift {
       - entities(written: Json, domain: int, where: std::string) -> void
       - descend() -> void
       - bases() -> void
+      - heldHaveATree() -> void {                   // a held attribute's kind is held by some ref whose base is contains
+        @requirement REQ-00940-1
+      }
       - layer(written: Json) -> void
       - model_: Model
     }
@@ -632,6 +636,9 @@ package driftdomain@drift {
       + relation(ref: int) -> Relation
       + navigate(instance: int, ref: std::string) -> std::vector<int>
       + display(instance: int, domain: int) -> std::string
+      + containerOf(instance: int) -> int {          // its holder through a contains ref, the first in load order; -1 when none
+        @requirement REQ-00940-1
+      }
       + model() -> Model
       - inverse(instance: int, name: std::string, out: std::vector<int>) -> void
       - model_: Model
@@ -855,6 +862,54 @@ package driftdomain@drift {
       - many instances_: std::vector<std::vector<int>>
       - many pick_: std::vector<int>
       - many element_: std::vector<Value>
+    }
+
+    requirement REQ-00940-1 {
+      status: draft
+      title: The engine shall give an instance that writes no value of a held attribute the value its nearest container writes, up the containment tree, in one pass linear in the instances
+      text:
+        An attribute marked held (`attribute language: text? held`, the IR's "held": true) is held down the
+        containment tree: the refs whose base is contains, from the holder to what it holds, as ds's contains. An
+        instance that writes the attribute keeps its own value; one that writes none takes the value of the nearest
+        instance above it that writes one, over its default. Only a container whose kind declares the attribute, of
+        the same name and type, gives its value: one that does not declare it, or declares another type under that
+        name, is passed through, never copied from by name alone; a cycle above it, or nothing written above it, leaves
+        its own default or nothing. A check's path (x.language) reads the held value; written(x.language) stays true
+        only of what the instance writes itself. The values are settled once per run, after the written values and
+        the relations and before any rule, each instance once per held attribute, so the pass costs the same per
+        instance at any depth. A domain whose held attribute no contains ref can hold is refused when it is loaded.
+      rationale:
+        DS-962, the Owner 2026-12-08 ("extiende drift domain para cubrir todas las carencias"): driftspec's language
+        is held by the box that holds it unless it says otherwise (Derivation::fillLanguages), which .dd could not
+        say (gap 3 of the driftspec domain). Measured with prueba.instructions, 5,000 to 40,000 boxes, a chain as
+        deep as the boxes and a wide tree: about 1,700 instructions per box, doubling with the boxes, the same at
+        any depth.
+      tags: dd, engine, containment
+    }
+
+    verification VER-00940-1 {
+      status: draft
+      @requirement REQ-00940-1
+      title: Integration tests confirm a held value reaches two levels down, a box that writes its own keeps it, written() sees only what a box writes, a cycle and a lone box hold nothing, a container of another type or none is passed through, and a held attribute with no containment is refused
+      method: test
+      tests:
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.WrittenSeesOnlyWhatABoxWritesItself
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AHeldAttributeNothingContainsIsRefusedWhenLoaded
+    }
+
+    class HeldValues {                       // The values of held attributes, settled once per run up the containment tree
+      @requirement REQ-00940-1
+      + HeldValues(model: Model, workspace: Workspace)
+      + run() -> void
+      - kUnsettled: int   // an instance not asked yet
+      - kAsking: int      // on the way up: met again, a cycle
+      - writer(id: int, held: AttributeDecl, settled: std::vector<int>, container: std::vector<int>) -> int   // the nearest writer up, itself included; -1 when none
+      - writes(id: int, held: AttributeDecl) -> bool   // its kind declares it, same name and type, and it writes it, well typed
+      - model_: Model
+      - workspace_: Workspace
     }
 
     class Engine {                           // The metadomain's engine, moved from the PoC (spike/dd-engine)
