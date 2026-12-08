@@ -33,6 +33,9 @@ class Calls {
   Value intersects(const Json& args);
   Value baseOrRevision(const Json& args);
   Value spelling(const Json& args);
+  Value split(const Json& args);
+  Value unique(const Json& args);
+  Value choice(const Json& args);
   Value resolved(const Json& args);
   Value key(const Json& args);
   Value firstOrRest(const Json& args);

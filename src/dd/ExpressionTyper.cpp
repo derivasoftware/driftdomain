@@ -173,6 +173,8 @@ StaticType ExpressionTyper::quantifier(const Json& expr, const TypingScope& scop
   inner.vars = &vars;
   if (bound >= 0) inner.through = &through;
   if (expr.contains("where")) typeOf(expr.at("where"), inner, where);
+  if (expr.at("quant") == "first")  // a member: an entity of a set, else a value of a list
+    return {typeOf(expr.at("in"), scope, where).form == StaticType::Form::Set ? StaticType::Form::Entity : StaticType::Form::Unknown};
   return {StaticType::Form::Bool};
 }
 

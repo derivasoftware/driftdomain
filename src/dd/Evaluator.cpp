@@ -75,6 +75,7 @@ Value Evaluator::eval(const Json& expr) {
   }
   if (expr.contains("path")) return path(expr.at("path"));
   if (expr.contains("quant") && expr.at("quant") == "all") return all(expr);
+  if (expr.contains("quant") && expr.at("quant") == "first") return firstIn(expr);
   if (expr.contains("quant") && expr.contains("in")) return anyIn(expr);
   if (expr.contains("quant")) return anyOf(expr);
   if (expr.contains("call")) return Calls(*this).call(expr);
@@ -115,6 +116,16 @@ Value Evaluator::anyIn(const Json& expr) {
     if (passes(inner, expr)) return Value::boolean(true);
   }
   return Value::boolean(false);
+}
+
+// first over a collection: the first member that passes where, in the collection's order; absent when none (DS-973)
+Value Evaluator::firstIn(const Json& expr) {
+  const std::string var = expr.at("var").get<std::string>();
+  for (const Value& m : elements(expr.at("in"))) {
+    Evaluator inner = with(var, m);
+    if (passes(inner, expr)) return m;
+  }
+  throw Absent{};
 }
 
 // any: some instance of the kind passes where (one that reads an absent: does not)

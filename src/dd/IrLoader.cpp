@@ -27,14 +27,18 @@ void IrLoader::load(const Json& ir) {
 }
 
 // a held attribute is held down a containment tree: some ref whose base is contains must hold its kind, as one of its
-// named kinds or a descendant, or as any kind (DS-962, DS-956)
+// named kinds or a descendant, or as any kind; or hold a kind derived from it, when it is declared on an abstract
+// parent (driftspec's box, DS-973) (DS-962, DS-956)
 void IrLoader::heldHaveATree() const {
   for (int k = 0; k < model_.kindCount(); ++k) {
     const KindDecl& kind = model_.kind(k);
     for (const AttributeDecl& a : kind.attributes) {
       if (!a.held) continue;
       bool held = false;
-      for (const RefDecl& r : model_.refs()) held = held || (r.base == "contains" && (r.anyKind || model_.targets(r, k)));
+      for (const RefDecl& r : model_.refs()) {
+        if (r.base != "contains") continue;
+        for (int d = 0; d < model_.kindCount() && !held; ++d) held = model_.isA(d, k) && (r.anyKind || model_.targets(r, d));
+      }
       if (!held) throw LoadError(kind.qualified + ": " + a.name + " is held, and no ref whose base is contains holds a " + kind.name);
     }
   }

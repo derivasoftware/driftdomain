@@ -56,3 +56,13 @@ TEST(TestValues, TwoNamesAreOneEditApartByOneInsertionDeletionSubstitutionOrSwap
   EXPECT_FALSE(Values::oneEditApart("rust", "ruby"));     // two edits
   EXPECT_FALSE(Values::oneEditApart("c", "cpp"));         // two insertions
 }
+
+TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
+  EXPECT_EQ(Values::split(" cpp, python ,,  ", ","), (std::vector<std::string>{"cpp", "python"}));
+  EXPECT_EQ(Values::split("go", ","), (std::vector<std::string>{"go"}));
+  EXPECT_TRUE(Values::split(" ", ",").empty());
+}
+
+TEST(TestValues, UniqueKeepsEachMemberOnceSorted) {
+  EXPECT_EQ(Values::unique(std::vector<std::string>{"python", "cpp", "python"}), (std::vector<std::string>{"cpp", "python"}));
+}

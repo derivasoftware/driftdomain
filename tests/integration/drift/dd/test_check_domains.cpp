@@ -54,6 +54,22 @@ TEST_F(TestCheckDomains, LoadsTheDriftspecDomainItKeeps) {
   EXPECT_EQ(err.str(), "");
 }
 
+// W-LANGUAGE-UNKNOWN in the driftspec domain judges a box's language as ds does (DS-973): language/shop.ds through
+// ds check gave these findings, the same boxes as instances through dd check give them word for word: two languages,
+// no language's name, three misspellings each of the first near name in the enum's order; nothing for one language
+// said twice, a version after a known name, a stem under three letters, a name near nothing, or a held value
+class TestLanguageCheck : public TestCheckDomains {};
+
+TEST_F(TestLanguageCheck, JudgesABoxsWrittenLanguageAsDsWordForWord) {
+  const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "language";
+  std::ostringstream out;
+  std::ostringstream err;
+  const int code = drift::dd::Commands::run(
+      {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "language.instances.json").string()}, out, err);
+  EXPECT_EQ(code, 0) << err.str();
+  EXPECT_EQ(out.str(), text(dir / "language.findings.json"));
+}
+
 class TestCheckDomainsRefuses : public TestCheckDomains {};
 
 TEST_F(TestCheckDomainsRefuses, ACodePrintedWithTwoSeverities) {

@@ -1053,8 +1053,7 @@ domain d {
           (name)))
       (value_entry
         (key)
-        (call
-          (name)
+        (first
           (name)))
       (name))))
 
@@ -1124,3 +1123,54 @@ domain d {
         (type
           (name))
         (number)))))
+
+========================================================================
+The first member that passes, and a choice (DS-973)
+========================================================================
+
+domain d {
+  check W-NEAR : warning {
+    for box b
+    never false
+    values { k: first(n in members(language) where one-edit-apart(stem(b.language), n)), w: if(empty(b.tags), "none", "some") }
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (boolean)
+      (value_entry
+        (key)
+        (first
+          (name)
+          (call
+            (name)
+            (name))
+          (call
+            (name)
+            (call
+              (name)
+              (member
+                (name)
+                (name)))
+            (name))))
+      (value_entry
+        (key)
+        (call
+          (name)
+          (call
+            (name)
+            (member
+              (name)
+              (name)))
+          (string)
+          (string))))))

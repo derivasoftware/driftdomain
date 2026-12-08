@@ -23,6 +23,7 @@ Json Expressions::of(TSNode node) const {
                                                      {"member", &Expressions::member},
                                                      {"any", &Expressions::quantifier},
                                                      {"all", &Expressions::quantifier},
+                                                     {"first", &Expressions::first},
                                                      {"list", &Expressions::list},
                                                      {"parenthesized", &Expressions::parenthesized},
                                                      {"string", &Expressions::literal},
@@ -50,11 +51,22 @@ Json Expressions::comparison(TSNode node) const {
   return Json::object({{"op", op}, {"l", left}, {"r", right}});
 }
 
+// first(k in c where e), the quantifier (DS-973); first(x), the call it always was
+Json Expressions::first(TSNode node) const {
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "variable"))) return quantifier(node);
+  Json args = Json::array();
+  for (const TSNode arg : SyntaxTree::kids(node)) args.push_back(of(arg));
+  return Json::object({{"call", "first"}, {"args", args}});
+}
+
 Json Expressions::call(TSNode node) const {
   const TSNode function = SyntaxTree::field(node, "function");
   Json args = Json::array();
   for (const TSNode arg : SyntaxTree::kids(node))
     if (!ts_node_eq(arg, function)) args.push_back(of(arg));
+  // members(e): e is an enum, named as an attribute's type names it, from the module the check is in (DS-973)
+  if (tree_.text(function) == "members" && args.size() == 1 && args[0].contains("path") && args[0].at("path").size() == 1)
+    args[0]["path"][0] = names_.resolve(args[0].at("path")[0].get<std::string>(), "enum", scope_);
   return Json::object({{"call", tree_.text(function)}, {"args", args}});
 }
 
