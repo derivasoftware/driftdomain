@@ -1,0 +1,74 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "shop",
+      "uses": [],
+      "enums": [
+        {
+          "name": "catalogue.mark",
+          "values": [
+            "fragile",
+            "heavy",
+            "cold"
+          ]
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "order",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "exit",
+              "type": "map<text, name>",
+              "optional": false,
+              "default": {},
+              "rules": []
+            },
+            {
+              "name": "sizes",
+              "type": "map<name, count>",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "tags",
+              "type": "list<name>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "marks",
+              "type": "set<catalogue.mark>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [],
+      "words": {},
+      "notation": {},
+      "palette": {},
+      "types": [
+        {
+          "name": "name",
+          "base": "text"
+        },
+        {
+          "name": "count",
+          "base": "int"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

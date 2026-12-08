@@ -26,6 +26,17 @@ TEST(TestValueCheck, ChecksACollectionOverItsElement) {
   EXPECT_FALSE(ValueCheck::fits(model, map, Json::object({{"k", 1}})));
 }
 
+TEST(TestValueCheck, ChecksACollectionOverAnEnumByItsValues) {
+  Model model;
+  FieldType set;
+  set.form = FieldType::Form::Set;
+  set.element = "status";
+  set.enumeration = model.addEnum({"status", {"draft", "approved"}});
+  EXPECT_TRUE(ValueCheck::fits(model, set, Json::array({"draft", "approved"})));
+  EXPECT_FALSE(ValueCheck::fits(model, set, Json::array({"draft", "gone"})));
+  EXPECT_FALSE(ValueCheck::fits(model, set, Json::array({1})));
+}
+
 class TestFreeChecks : public ::testing::Test {
  protected:
   static std::string codes(const std::string& instances) {

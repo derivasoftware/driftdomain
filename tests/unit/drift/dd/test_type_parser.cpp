@@ -33,10 +33,32 @@ TEST_F(TestTypeParser, ReadsATypeFamilyAsItsBase) {
   EXPECT_EQ(t.text, "text");
 }
 
+TEST_F(TestTypeParser, ReadsATypeFamilyInsideAMapOrACollectionAsItsBase) {
+  const FieldType m = parse("map<size, size>");
+  EXPECT_EQ(m.form, FieldType::Form::Map);
+  EXPECT_EQ(m.element, "text");
+  EXPECT_EQ(m.text, "map<text, text>");
+  const FieldType l = parse("list<size>");
+  EXPECT_EQ(l.element, "text");
+  EXPECT_EQ(l.text, "list<text>");
+  EXPECT_EQ(parse("set<size>").text, "set<text>");
+  EXPECT_EQ(parse("map<text,int>").text, "map<text,int>");  // no family: the text as written
+}
+
+TEST_F(TestTypeParser, ReadsAListOrSetOverAnEnum) {
+  const FieldType s = parse("set<status>");
+  EXPECT_EQ(s.form, FieldType::Form::Set);
+  EXPECT_EQ(s.enumeration, 0);
+  EXPECT_EQ(s.element, "status");
+  EXPECT_EQ(parse("list<status>").enumeration, 0);
+  EXPECT_EQ(parse("list<text>").enumeration, -1);
+}
+
 TEST_F(TestTypeParser, RefusesATypeItDoesNotKnow) {
   EXPECT_THROW(parse("money"), LoadError);
   EXPECT_THROW(parse(Json::parse(R"({"enum": "none"})")), LoadError);
   EXPECT_THROW(parse("list<req>"), LoadError);
   EXPECT_THROW(parse("map<text, list<int>>"), LoadError);
+  EXPECT_THROW(parse("map<text, money>"), LoadError);  // neither a primitive nor a family
   EXPECT_THROW(parse(Json(3)), LoadError);
 }

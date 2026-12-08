@@ -18,6 +18,10 @@ class TestCppTypes:
         with pytest.raises(ValueError, match="no C\\+\\+ type for names"):
             CppTypes.element("names")
 
+    def test_a_family_inside_a_map_is_refused_naming_where_the_engine_reads_it(self):
+        with pytest.raises(ValueError, match="no C\\+\\+ type for name: .* read by the engine since DS-971, not yet by the generator"):
+            CppTypes.element("map<text, name>")
+
     def test_an_optional_member_without_default_is_optional(self):
         a = Attribute("note", "text", True, None, False, None, "t:item")
         assert CppTypes.member(a) == "std::optional<std::string>"

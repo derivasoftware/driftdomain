@@ -297,6 +297,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAnInverseOnARefToAnyKind
     }
 
+    requirement REQ-00922-1 {
+      status: draft
+      title: The metadomain shall read a domain's type families inside a map or a collection as their base types, and take a list or set over an enum
+      text:
+        A type family (type name : text) is read as its base wherever a type is written: a whole attribute type, a
+        map's key and value, and a list's or set's element, so map<text, name> loads and is checked as
+        map<text, text>; the type's text says the bases when a family was read. A list or set may be over an enum
+        of the domain or its trait (set<structure.stereotype>): each member is one of its values. A map's key and
+        value read as anything else than a primitive are refused at load, as before.
+      rationale:
+        DS-953: the driftspec domain writes map<text, name>, map<text, type> and sets of its enums, and the engine
+        refused them at load, so domains/driftspec never loaded in it. The family is a type's name for its base,
+        so it means the same inside a map or a list as on its own.
+      tags: dd, types
+    }
+
+    verification VER-00922-1 {
+      status: draft
+      @requirement REQ-00922-1
+      title: Integration tests confirm families inside maps and collections and a set over an enum are read from the .dd files and their values checked against the bases and the enum's values
+      text: DS-971. tests/fixtures/reader/example-type-families and tests/fixtures/engine/type-families: map<text, name>, map<name, count>, list<name> and set<catalogue.mark>, one instance whose values fit and one whose every value is refused.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_type_families.cpp::TestTypeFamilies.ReadsFamiliesInsideMapsAndCollectionsFromTheDdFiles
+        tests/integration/drift/dd/test_type_families.cpp::TestTypeFamilies.ChecksMapAndCollectionValuesAgainstTheBasesAndAnEnumsValues
+    }
+
     class LoadError : std::runtime_error {   // What stops the engine loading
       @requirement REQ-00902-1
     }
@@ -312,7 +339,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + form: Form
       + primitive: std::string   // text, int, float, bool, date or duration (Primitive)
-      + enumeration: int   // the enum's id (Enumeration)
+      + enumeration: int   // the enum's id (Enumeration), or a list's or set's over an enum
       + text: std::string   // the type as the IR writes it, a type family read as its base: list<text>, size
       + element: std::string   // a list's or set's element, a map's value; empty for a list of records
     }
@@ -551,12 +578,13 @@ package driftdomain@drift {
 
     class TypeParser {                       // An attribute's type as the IR writes it, read against the model
       @requirement REQ-00902-1
+      @requirement REQ-00922-1
       + TypeParser(model: Model)
       + parse(written: Json, trait: int, domain: int) -> FieldType
       - enumeration(written: Json, trait: int, domain: int) -> FieldType
       - base(text: std::string, domain: int) -> std::string
-      - static collection(type: FieldType) -> FieldType
-      - static map(type: FieldType) -> FieldType
+      - collection(type: FieldType, trait: int, domain: int) -> FieldType   // families read as their base; an enum's members
+      - map(type: FieldType, domain: int) -> FieldType   // key and value read through the domain's families
       - static trimmed(text: std::string) -> std::string
       - model_: Model
     }
@@ -716,9 +744,10 @@ package driftdomain@drift {
 
     class ValueCheck {                       // Whether a written value is of an attribute's type
       @requirement REQ-00902-1
+      @requirement REQ-00922-1
       + static fits(model: Model, type: FieldType, value: Json) -> bool
       + static primitive(name: std::string, value: Json) -> bool
-      - static collection(type: FieldType, value: Json) -> bool
+      - static collection(model: Model, type: FieldType, value: Json) -> bool   // over an enum: each member one of its values
       - static map(type: FieldType, value: Json) -> bool
     }
 

@@ -12,7 +12,7 @@ struct FieldType {
 
   Form form = Form::Primitive;
   std::string primitive;  ///< text, int, float, bool, date or duration (Primitive)
-  int enumeration = -1;   ///< the enum's id (Enumeration)
+  int enumeration = -1;   ///< the enum's id (Enumeration), or a list's or set's over an enum (DS-971)
   std::string text;       ///< the type as the IR writes it, a type family read as its base: list<text>, size
   std::string element;    ///< a list's or set's element, a map's value; empty for a list of records
 };
