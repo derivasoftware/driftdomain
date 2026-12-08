@@ -1,0 +1,35 @@
+from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.loaders import Loaders
+from driftdomain.ir.members import Members
+from driftdomain.ir.parsers import Parsers
+
+__covers__ = (Loaders,)
+
+
+def loaders(model):
+    return Loaders(Expressions(model, Members(model)), Parsers())
+
+
+class TestLoaders:
+    def test_a_loader_parses_each_attribute_and_reports_what_breaks_its_type(self, model):
+        text = loaders(model).loader(model.kinds["t:item"])
+        assert "void Store::load_t_item(int id, const drift::dd::store::Ojson& j) {" in text
+        assert '" is not a " + std::string("status")' in text
+        assert '  else in.present.insert("status");' in text  # a default counts as present
+        assert "E-ATTR-UNKNOWN" in text and "E-NAME-PATTERN" not in text
+
+    def test_a_kind_with_a_pattern_checks_its_names(self, model):
+        assert 'static const std::regex kPattern(std::string("^S-"));' in loaders(model).loader(model.kinds["t:special"])
+
+    def test_a_resolver_checks_each_refs_multiplicity_and_target(self, model):
+        text = loaders(model).resolver(model.kinds["t:item"])
+        assert "outside [0..*]" in text and "N-REF-OPEN" in text and "E-REF-KIND" in text
+        assert "rel_t_item_uses.add(id, to);" in text
+
+    def test_transitions_report_a_move_they_do_not_allow(self):
+        text = Loaders.transition_lines("status", {("draft", "approved")})
+        assert '{{"draft", "approved"}}' in text and "E-TRANSITION" in text
+
+    def test_rules_report_when_they_do_not_hold(self, model):
+        text = loaders(model).rules_of(model.kinds["t:item"])
+        assert 'if (!(at(id).keys.count("note") > 0)) report("W-ITEM-NOTED", "warning", id,' in text

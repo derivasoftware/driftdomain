@@ -1,0 +1,29 @@
+import pytest
+
+from driftdomain.ir.attribute import Attribute
+from driftdomain.ir.cpp_types import CppTypes
+from driftdomain.ir.enumeration import Enumeration
+
+__covers__ = (CppTypes,)
+
+
+class TestCppTypes:
+    def test_types_map_to_their_cpp_containers(self):
+        assert CppTypes.element("list<text>") == "std::vector<std::string>"
+        assert CppTypes.element("set<int>") == "std::set<std::int64_t>"
+        assert CppTypes.element("map<text, float>") == "std::map<std::string, double>"
+        assert CppTypes.element("quantity<s>") == "double"
+
+    def test_a_type_with_no_cpp_form_is_refused(self):
+        with pytest.raises(ValueError, match="no C\\+\\+ type for names"):
+            CppTypes.element("names")
+
+    def test_an_optional_member_without_default_is_optional(self):
+        a = Attribute("note", "text", True, None, False, None, "t:item")
+        assert CppTypes.member(a) == "std::optional<std::string>"
+
+    def test_defaults_become_initializers(self):
+        status = Enumeration("t", "status", ["draft", "approved"])
+        assert CppTypes.initializer(Attribute("s", {"enum": "status"}, False, "draft", True, status, ""), "draft") == "Status::draft"
+        assert CppTypes.initializer(Attribute("b", "bool", False, True, True, None, ""), True) == "true"
+        assert CppTypes.initializer(Attribute("l", "list<text>", False, ["a"], True, None, ""), ["a"]) == '{"a"}'

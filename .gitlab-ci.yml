@@ -19,7 +19,22 @@ variables:
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
 # gate installs it, as driftcore's does.
 argos-diagnose:
-  needs: [cpp-test]
+  needs: [cpp-test, python]
   script:
     - pip install --no-deps -r ci/argos-plugins.txt  # the plugin and the reader, pinned (DS-645)
     - !reference [.argos-diagnose-gate, script]
+
+# The domain generator's unit tests (DS-966): Python, the standard library only, driven by pytest, as driftspec's
+# python job runs its own.
+python:
+  extends: [.on-mr]
+  stage: test
+  script:
+    - python3 -m venv .python && . .python/bin/activate
+    - pip install -q pytest
+    - python -m pytest -q -p no:cacheprovider tests/unit/python --junitxml=python.junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: python.junit.xml
+    expire_in: 1 week

@@ -1,0 +1,321 @@
+// The domain generator (DS-966): a dd-ir/0 domain as typed C++, its store and its checks, moved from
+// spike/dd-poc-generator into driftdomain. Python (python -m driftdomain.ir), the standard library only; built into
+// a library by cmake/driftdomain_generate.cmake. One class per module: the records of the model (Enumeration, Rule,
+// Attribute, Ref, Kind) and Model; the writers of the C++ (Headers, Store and its parts); Generator, the command.
+
+package driftdomain@driftdomain {
+  language: python
+
+  module ir {                                // driftdomain.ir
+
+    requirement REQ-00903-1 {
+      status: draft
+      title: The generator shall build, from a domain's .dd files or its dd-ir/0 document, a C++ library whose findings over an instance document are the ones the PoC's engine gives, byte for byte
+      text:
+        driftdomain_generate(<target> DD <files>|IR <file>) reads the domain with dd when given its .dd files,
+        generates its C++ at build time (python -m driftdomain.ir: a struct per entity, an enum class per enum,
+        a store with a relation table per ref, the free checks, every rule and every check of the domain) and
+        builds it as the static library <target> and the command <target>_check. Loaded with an instance
+        document and checked, the store writes the findings document the PoC's engine writes for it. Each
+        generated file opens naming driftdomain's version, the generator, the domain and its revision when
+        given, and is formatted by clang-format when the build names one. A form of the IR the generator does
+        not translate is refused with what it is.
+      rationale:
+        DS-953: domains are written as .dd and a tool compiles against the code generated from them, so nobody
+        writes a domain's types and checks by hand. The generator proved this in its spike against the PoC's
+        engine goldens; in driftdomain, beside the reader and the engine, the build regenerates from the domain
+        and CI holds the generated code to the same goldens.
+      tags: architecture, dd, generator
+    }
+
+    verification VER-00903-1 {
+      status: draft
+      @requirement REQ-00903-1
+      title: Integration tests confirm the libraries generated from the engine's parcels and calls IRs and from the parcels domain's .dd files give the engine's findings byte for byte
+      text: DS-966. The engine's fixtures (tests/fixtures/engine, part 3): its cases over the parcels and calls IRs, and the parcels proof (proof/), over the parcels domain read by dd from tests/fixtures/reader/domain-parcels.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
+    }
+
+    module attribute {
+      class Attribute {
+        @requirement REQ-00903-1
+        + name: str
+        + type: object
+        + optional: bool
+        + default: object
+        + has_default: bool
+        + enum: Enumeration | None
+        + owner: str
+        + type_text() -> str  // property
+      }
+    }
+    module calls {
+      class Calls {
+        @requirement REQ-00903-1
+        + refs x: Expressions
+        + table: dict
+        + call(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        - _arg(args: list, i: int, env: dict, domain: str) -> str
+        + empty(args: list, env: dict, domain: str)
+        + count(args: list, env: dict, domain: str)
+        + matches(args: list, env: dict, domain: str)
+        + changed(args: list, env: dict, domain: str)
+        + written(args: list, env: dict, domain: str)
+        + intersects(args: list, env: dict, domain: str)
+        - _name_text(fn: str, args: list, env: dict, domain: str) -> str
+        + base(args: list, env: dict, domain: str)
+        + revision(args: list, env: dict, domain: str)
+        + changed_keys(args: list, env: dict, domain: str)
+        + no_cycle(args: list, env: dict, domain: str)
+      }
+    }
+    module checks {
+      class Checks {
+        @requirement REQ-00903-1
+        + refs x: Expressions
+        + joins: Joins
+        + check(domain: str, c: dict, index: int) -> str
+        + ok(var: str, kind: str) -> str
+        + loop(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], indent: str, prelude: list[str]) -> str
+        + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
+        + finding(domain: str, c: dict, env: dict, indent: str) -> str
+      }
+    }
+    module cpp_types {
+      class CppTypes {
+        @requirement REQ-00903-1
+        + static element(text: str) -> str
+        + static value(a: Attribute) -> str
+        + static header(a: Attribute) -> str
+        + static member(a: Attribute) -> str
+        + static initializer(a: Attribute, value: object) -> str
+      }
+    }
+    module enumeration {
+      class Enumeration {
+        @requirement REQ-00903-1
+        + domain: str
+        + name: str
+        + values: list[str]
+        + cpp() -> str  // property
+      }
+    }
+    module expressions {
+      class Expressions {
+        @requirement REQ-00903-1
+        + refs model: Model
+        + refs members: Members
+        + calls: Calls
+        + texts: dict
+        + expr(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + static literal(v: object) -> tuple[str, tuple]
+        + operation(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + compare(op: str, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]
+        - static _set_compare(op: str, l: str, r: str, right: str) -> tuple[str, tuple]
+        + static walk(path: list[str], env: dict) -> tuple[str, str, list[str]]
+        + path(path: list[str], env: dict) -> tuple[str, tuple]
+        + step(idc: str, kind: str, step: str) -> tuple[str, tuple]
+        + attribute_type(a: Attribute) -> tuple
+        + text_of(code: str, t: tuple, domain: str) -> str
+        - static _enum_text(code: str, t: tuple, domain: str) -> str
+        - static _shown(code: str, t: tuple, domain: str) -> str
+        + static keys(template: str) -> list[str]
+        + message(template: str, env: dict, domain: str, extra: dict[str, str]) -> str
+        + key_text(key: str, env: dict, domain: str, extra: dict[str, str]) -> str
+      }
+    }
+    module formatter {
+      class Formatter {
+        @requirement REQ-00903-1
+        + binary: str | None
+        + style_file: Path | None
+        + format(text: str, name: str) -> str
+      }
+    }
+    module generator {
+      class Generator {
+        @requirement REQ-00903-1
+        + refs model: Model
+        + source: str
+        + revision: str | None
+        + refs formatter: Formatter
+        + static version() -> str
+        + header() -> str
+        + files() -> dict[str, str]
+        + write(out: Path) -> list[Path]
+        + static relative(source: str) -> str  // its paths relative to the root, or by their file
+        + static main(argv: list[str] | None) -> int
+      }
+    }
+    module headers {
+      class Headers {
+        @requirement REQ-00903-1
+        + refs model: Model
+        + files() -> dict[str, str]
+        + static path(domain: str, name: str) -> str
+        + static enum_header(e: Enumeration) -> str
+        + entity_header(k: Kind) -> str
+        + includes(a: Attribute) -> set[str]
+      }
+    }
+    module joins {
+      class Joins {
+        @requirement REQ-00903-1
+        + refs x: Expressions
+        + pending: dict[str, str]
+        + static conjuncts(e: dict | None) -> list[dict]
+        - static _equal_paths(e: dict) -> bool
+        + walk_by_index(var: str, where: dict | None, env: dict) -> str | None
+        - _tie(var: str, a: list[str], b: list[str], env: dict)
+        - _tie_forward(var: str, a: list[str], b: list[str], env: dict) -> str | None
+        - _tie_backward(var: str, a: list[str], b: list[str], env: dict)
+        - _forward(kind: str, step: str, idc: str) -> str | None
+        - _sources_of(var: str, step: str, idc: str) -> str | None
+        + static vars_of(e: object, names: set[str]) -> set[str]
+        + hash_join(var: str, c: dict, bound: list[str], names: set[str])
+      }
+    }
+    module kind {
+      class Kind {
+        @requirement REQ-00903-1
+        + qname: str
+        + domain: str
+        + name: str
+        + parent: str | None
+        + name_pattern: str | None
+        + own_attributes: list[Attribute]
+        + own_refs: list[Ref]
+        + own_rules: list[Rule]
+        + transitions: list[tuple[str, set]]
+        + enums: list[Enumeration]
+        + cpp() -> str  // property
+        + id() -> str  // property
+      }
+    }
+    module loaders {
+      class Loaders {
+        @requirement REQ-00903-1
+        + refs x: Expressions
+        + refs parsers: Parsers
+        + loader(k: Kind) -> str
+        + attribute_lines(a: Attribute) -> list[str]
+        + pattern_lines(k: Kind) -> list[str]
+        + resolver(k: Kind) -> str
+        + ref_lines(r: Ref) -> list[str]
+        + static transition_lines(attr: str, edges: set) -> str
+        + rules_of(k: Kind) -> str
+      }
+    }
+    module members {
+      class Members {
+        @requirement REQ-00903-1
+        + refs model: Model
+        + helpers: list[str]
+        + decls: list[str]
+        + table(k: Kind) -> str
+        + kind_index(k: Kind) -> int
+        + add(name: str, body: str, decl: str) -> str
+        + accessor(k: Kind) -> tuple[str, str, str]
+        + getter(k: Kind, a: Attribute) -> str
+      }
+    }
+    module model {
+      class Model {
+        @requirement REQ-00903-1
+        + doc: dict
+        + traits: dict[str, dict]
+        + enums: dict[tuple[str, str], Enumeration]
+        + kinds: dict[str, Kind]
+        + checks: list[tuple[str, dict]]
+        + domains: list[str]
+        + order: list[Kind]
+        + static read(path: Path) -> Model
+        - _read_domains(domains: list[dict]) -> None
+        - _read_layer(layer: dict) -> None
+        + qualify(domain: str, name: str) -> str
+        - _enum(domain: str, name: str, trait_enums: dict[str, Enumeration]) -> Enumeration
+        - _attribute(domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute
+        - _rule(r: dict, label_owner: str, domain: str) -> Rule
+        - _kind(domain: str, e: dict) -> None
+        - _trait_into(k: Kind, tname: str) -> None
+        - _attributes_into(k: Kind, attributes: list[dict], label: str, tenums: dict[str, Enumeration]) -> None
+        - _ref_into(k: Kind, r: dict) -> None
+        - _order() -> list[Kind]
+        + chain(kind: Kind) -> list[Kind]
+        + attributes(kind: Kind) -> list[Attribute]
+        + refs(kind: Kind) -> list[Ref]
+        + rules(kind: Kind) -> list[Rule]
+        + transitions(kind: Kind) -> list[tuple[str, set]]
+        + pattern(kind: Kind) -> str | None
+        + descends(kind: str, ancestor: str) -> bool
+        + concrete(ancestor: str) -> list[Kind]
+        + inverse(kind: str, name: str) -> Ref | None
+        + ref(kind: str, name: str) -> Ref | None
+        + attribute(kind: str, name: str) -> Attribute | None
+      }
+    }
+    module names {
+      class Names {
+        @requirement REQ-00903-1
+        + static pascal(name: str) -> str
+        + static ident(name: str) -> str
+        + static string(text: str) -> str
+      }
+    }
+    module parsers {
+      class Parsers {
+        @requirement REQ-00903-1
+        + parsers: dict[str, tuple[str, str]]
+        + code() -> str
+        + parser(a: Attribute) -> str
+        - _of(t: str) -> str
+        - static _enum_body(a: Attribute) -> str
+        - _body(t: str) -> str
+        - _sequence_body(inner: str, add: str) -> str
+        - _map_body(v: str) -> str
+      }
+    }
+    module ref {
+      class Ref {
+        @requirement REQ-00903-1
+        + name: str
+        + target: str
+        + min: int
+        + max: int | None
+        + base: str
+        + inverse: str | None
+        + owner: str
+        + layer: str | None
+        + table() -> str  // property
+      }
+    }
+    module rule {
+      class Rule {
+        @requirement REQ-00903-1
+        + code: str
+        + severity: str
+        + expr: dict
+        + message: str | None
+        + label: str
+        + domain: str
+      }
+    }
+    module store {
+      class Store {
+        @requirement REQ-00903-1
+        + refs model: Model
+        + members: Members
+        + parsers: Parsers
+        + x: Expressions
+        + loaders: Loaders
+        + checks: Checks
+        + files() -> dict[str, str]
+        - _per_kind(line: str) -> list[str]
+        + header() -> str
+        + source(parts: dict[str, list[str]]) -> str
+      }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+"""The store of a loaded set of domains, as generated C++."""
+from __future__ import annotations
+
+import json
+
+from driftdomain.ir.checks import Checks
+from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.loaders import Loaders
+from driftdomain.ir.members import Members
+from driftdomain.ir.model import Model
+from driftdomain.ir.names import Names
+from driftdomain.ir.parsers import Parsers
+
+
+class Store:
+    """dd_store.hpp and dd_store.cpp: a typed table per entity, the instances interned to ints in load order, a
+    relation table per ref indexed both ways, the core's free checks, every rule and every check of the domains
+    compiled to typed C++ from the IR's expression trees, and the findings document."""
+
+    def __init__(self, model: Model):
+        self.model: Model = model
+        self.members: Members = Members(model)
+        self.parsers: Parsers = Parsers()
+        self.x: Expressions = Expressions(model, self.members)
+        self.loaders: Loaders = Loaders(self.x, self.parsers)
+        self.checks: Checks = Checks(self.x)
+
+    def files(self) -> dict[str, str]:
+        """The store's two files, by name."""
+        m = self.model
+        for name, body, decl in [self.members.accessor(k) for k in m.order]:
+            self.members.add(name, body, decl)
+        parts = {
+            "loaders": [self.loaders.loader(k) for k in m.order],
+            "resolvers": [self.loaders.resolver(k) for k in m.order],
+            "rules": [self.loaders.rules_of(k) for k in m.order],
+            "checks": [self.checks.check(d, c, i) for i, (d, c) in enumerate(m.checks)],
+        }
+        return {"dd_store.hpp": self.header(), "dd_store.cpp": self.source(parts)}
+
+    def _per_kind(self, line: str) -> list[str]:
+        return [line.format(k=k.id[2:], i=self.members.kind_index(k), t=self.members.table(k)) for k in self.model.order]
+
+    def header(self) -> str:
+        """dd_store.hpp: the Store class, its tables, its relations and its members."""
+        m = self.model
+        includes = "\n".join(f'#include "{Names.ident(k.domain)}/{Names.pascal(k.name)}.hpp"' for k in m.order)
+        tables = "\n".join(f"  std::vector<{k.cpp}> {self.members.table(k)};" for k in m.order)
+        relations = "\n".join(f"  drift::dd::store::Relation {r.table};" for k in m.order for r in k.own_refs)
+        decls = "\n".join(
+            self._per_kind("  void load_{k}(int id, const drift::dd::store::Ojson& j);") + self._per_kind("  void resolve_{k}(int id);")
+            + self._per_kind("  void rules_{k}(int id);") + [f"  void check_{i}();" for i in range(len(m.checks))]
+            + ["  " + d for d in self.members.decls])
+        return f"""// the store of {', '.join(m.domains)}
+#ifndef DD_GENERATED_STORE_HPP
+#define DD_GENERATED_STORE_HPP
+
+#include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Relation.hpp"
+#include "drift/dd/store/Skip.hpp"
+#include "drift/dd/store/StoreBase.hpp"
+#include "drift/dd/store/Values.hpp"
+{includes}
+
+namespace dd_generated {{
+
+using drift::dd::store::Instance;
+
+class Store : public drift::dd::store::StoreBase {{
+ public:
+  /// Every instance of the document, each interned to its id in load order, its refs resolved.
+  void load(const drift::dd::store::Ojson& doc);
+  /// The free checks were made while loading; this adds every rule and every check of the domains.
+  void check();
+
+{tables}
+{relations}
+
+ private:
+{decls}
+}};
+
+}}  // namespace dd_generated
+
+#endif  // DD_GENERATED_STORE_HPP
+"""
+
+    def source(self, parts: dict[str, list[str]]) -> str:
+        """dd_store.cpp: the parse functions, load and check, and every member."""
+        m = self.model
+        kinds = "\n".join(f"    {{{json.dumps(k.qname)}, {self.members.kind_index(k)}}}," for k in m.order)
+        dispatch = "\n".join(self._per_kind(
+            "      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{k}(id, j); break;"))
+        resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
+        rule_dispatch = "\n".join(self._per_kind("      case {i}: rules_{k}(id); break;"))
+        calls = "\n".join(f"  {{ const auto t = std::chrono::steady_clock::now(); check_{i}(); "
+                          f"check_times.emplace_back({json.dumps(c['code'])}, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); }}"
+                          for i, (_, c) in enumerate(m.checks))
+        members = "\n\n".join("\n".join(parts[p]) for p in ("loaders", "resolvers", "rules", "checks"))
+        return f"""// the store of {', '.join(m.domains)}
+#include "dd_store.hpp"
+
+#include <chrono>
+#include <regex>
+#include <set>
+
+namespace dd_generated {{
+
+{self.parsers.code()}
+
+void Store::load(const drift::dd::store::Ojson& doc) {{
+  static const std::map<std::string, int> kKinds{{
+{kinds}
+  }};
+  for (const auto& j : doc.at("instances")) {{
+    Instance in;
+    const std::string kind = j.value("kind", "");
+    in.name = j.value("name", "");
+    in.domain = kind.substr(0, kind.find(':'));
+    if (j.contains("location")) {{
+      in.file = j["location"].value("file", "");
+      in.line = j["location"].value("line", 0L);
+      in.located = true;
+    }}
+    if (j.contains("history") && j["history"].is_array()) for (const auto& h : j["history"]) in.history.push_back(h);
+    auto k = kKinds.find(kind);
+    in.kind = k == kKinds.end() ? -1 : k->second;
+    const int id = static_cast<int>(instances.size());
+    instances.push_back(in);
+    byName.emplace(instances.back().qname(), id);
+    switch (in.kind) {{
+{dispatch}
+      default: report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
+    }}
+  }}
+  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
+    Instance& in = instances[static_cast<std::size_t>(id)];
+    switch (in.kind) {{
+{resolve}
+      default: break;
+    }}
+  }}
+}}
+
+void Store::check() {{
+  const auto rules_start = std::chrono::steady_clock::now();
+  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
+    switch (at(id).kind) {{
+{rule_dispatch}
+      default: break;
+    }}
+  }}
+  check_times.emplace_back("rules", std::chrono::duration<double>(std::chrono::steady_clock::now() - rules_start).count());
+{calls}
+}}
+
+{chr(10).join(self.members.helpers)}
+
+{members}
+
+}}  // namespace dd_generated
+"""

@@ -1,0 +1,184 @@
+"""An IR expression as typed C++ over the generated store."""
+from __future__ import annotations
+
+import json
+
+from driftdomain.ir.attribute import Attribute
+from driftdomain.ir.members import Members
+from driftdomain.ir.model import Model
+from driftdomain.ir.names import Names
+
+
+class Expressions:
+    """C++ for an expression and its type. An environment maps a variable to (its C++ id expression, its qualified
+    kind); a rule's own instance is the variable ''. A type is a tuple: ("bool",), ("int",), ("float",), ("text",),
+    ("enumlit",), ("enum", Enumeration), ("entity", kind), ("set", kind), ("list", type text)."""
+
+    PRIMITIVE_TYPES = {"text": "text", "date": "text", "duration": "text", "int": "int", "float": "float",
+                       "bool": "bool"}
+    COMBINE = {"and": "l && r", "or": "l || r", "implies": "!l || r"}
+    MIRROR = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+
+    def __init__(self, model: Model, members: Members):
+        from driftdomain.ir.calls import Calls
+
+        self.model: Model = model
+        self.members: Members = members
+        self.calls: Calls = Calls(self)
+        self.texts = {"enum": self._enum_text, "int": lambda c, t, d: f"std::to_string({c})",
+                      "float": lambda c, t, d: f"drift::dd::store::StoreBase::number({c})",
+                      "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
+                      "entity": self._shown, "set": self._shown, "text": lambda c, t, d: c,
+                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})"}
+
+    def expr(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """C++ code for an expression and its type."""
+        if "lit" in e:
+            return self.literal(e["lit"])
+        if "enum" in e:
+            return e["enum"], ("enumlit",)
+        if "path" in e:
+            return self.path(e["path"], env)
+        if "call" in e:
+            return self.calls.call(e, env, domain)
+        return self.operation(e, env, domain)
+
+    @staticmethod
+    def literal(v: object) -> tuple[str, tuple]:
+        """A literal as written: a bool, a number, a list of texts or a text."""
+        if isinstance(v, bool):
+            return ("true" if v else "false"), ("bool",)
+        if isinstance(v, int):
+            return str(v), ("int",)
+        if isinstance(v, float):
+            return repr(v), ("float",)
+        if isinstance(v, list):
+            return "std::vector<std::string>{" + ", ".join(Names.string(x) for x in v) + "}", ("list", "list<text>")
+        return Names.string(v), ("text",)
+
+    def operation(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """not, and, or, implies, or a comparison."""
+        op = e["op"]
+        if op == "not":
+            c, _ = self.expr(e["e"], env, domain)
+            return f"(!({c}))", ("bool",)
+        if op in self.COMBINE:
+            l, _ = self.expr(e["l"], env, domain)
+            r, _ = self.expr(e["r"], env, domain)
+            # eager, as the engine (IR.md, engine decision 1): both sides are evaluated, so an absent read on
+            # either skips the binding even when the other side would already decide
+            return f"([&] {{ const bool l = {l}; const bool r = {r}; return {self.COMBINE[op]}; }}())", ("bool",)
+        return self.compare(op, e["l"], e["r"], env, domain)
+
+    def compare(self, op: str, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """A comparison: an enum value with an enum literal, a set with an entity or a set, or two values."""
+        l, lt = self.expr(le, env, domain)
+        r, rt = self.expr(re_, env, domain)
+        if (lt[0], rt[0]) == ("enumlit", "enum"):
+            l, lt, r, rt = r, rt, l, lt
+            op = self.MIRROR.get(op, op)
+        if rt[0] == "enumlit":
+            if lt[0] != "enum":
+                raise ValueError("an enum value compared with something that is no enum")
+            r = f"{lt[1].cpp}::{Names.ident(r)}"
+        if (lt[0], rt[0]) == ("entity", "set"):
+            l, lt, r, rt = r, rt, l, lt
+        if lt[0] == "set" and rt[0] in ("entity", "set"):
+            return self._set_compare(op, l, r, rt[0])
+        return f"({l} {op} {r})", ("bool",)
+
+    @staticmethod
+    def _set_compare(op: str, l: str, r: str, right: str) -> tuple[str, tuple]:
+        if right == "entity" and op not in ("==", "!="):
+            raise ValueError("a set is only compared by == or !=")
+        c = f"drift::dd::store::StoreBase::contains({l}, {r})" if right == "entity" else f"drift::dd::store::StoreBase::same({l}, {r})"
+        return (c if op == "==" else f"(!{c})"), ("bool",)
+
+    @staticmethod
+    def walk(path: list[str], env: dict) -> tuple[str, str, list[str]]:
+        """(id code, kind) of the entity the path starts from, and the steps left."""
+        if path and path[0] in env and path[0] != "":
+            idc, kind = env[path[0]]
+            return idc, kind, path[1:]
+        idc, kind = env[""]
+        return idc, kind, path
+
+    def path(self, path: list[str], env: dict) -> tuple[str, tuple]:
+        """An entity, or one step from it: its name, an attribute, a ref's targets or an inverse's sources."""
+        idc, kind, rest = self.walk(path, env)
+        if not rest:
+            return idc, ("entity", kind)
+        if len(rest) > 1:
+            raise ValueError(f"a path goes one step from an entity: {'.'.join(path)}")
+        return self.step(idc, kind, rest[0])
+
+    def step(self, idc: str, kind: str, step: str) -> tuple[str, tuple]:
+        """One step from the entity `idc` of `kind`."""
+        if step == "name":
+            return f"at({idc}).name", ("text",)
+        a = self.model.attribute(kind, step)
+        if a:
+            name = self.members.getter(self.model.kinds[kind], a)
+            return f"{name}({idc})", self.attribute_type(a)
+        r = self.model.ref(kind, step)
+        if r:
+            return f"{r.table}.targets({idc})", ("set", r.target)
+        inv = self.model.inverse(kind, step)
+        if inv:
+            return f"{inv.table}.sources({idc})", ("set", inv.owner)
+        raise ValueError(f"{kind} has no attribute or ref {step}")
+
+    def attribute_type(self, a: Attribute) -> tuple:
+        """The type an attribute's value has in an expression."""
+        if a.enum:
+            return ("enum", a.enum)
+        if str(a.type).startswith(("list<", "set<", "map<")):
+            return ("list", str(a.type))
+        return (self.PRIMITIVE_TYPES.get(str(a.type), "float"),)
+
+    # ---- message templates -------------------------------------------------------------------------------------------
+    def text_of(self, code: str, t: tuple, domain: str) -> str:
+        """C++ for the text a message writes of a value."""
+        if t[0] not in self.texts:
+            raise ValueError(f"a message cannot write a {t[0]}")
+        return self.texts[t[0]](code, t, domain)
+
+    @staticmethod
+    def _enum_text(code: str, t: tuple, domain: str) -> str:
+        names = "{" + ", ".join(json.dumps(v) for v in t[1].values) + "}"
+        return f"std::vector<std::string>{names}[static_cast<std::size_t>({code})]"
+
+    @staticmethod
+    def _shown(code: str, t: tuple, domain: str) -> str:
+        return f"shown({code}, {json.dumps(domain)})"
+
+    @staticmethod
+    def keys(template: str) -> list[str]:
+        """The {keys} a message template reads, each once, in order."""
+        keys = []
+        i = 0
+        while (i := template.find("{", i)) >= 0:
+            j = template.find("}", i)
+            keys.append(template[i + 1:j])
+            i = j + 1
+        return list(dict.fromkeys(keys))
+
+    def message(self, template: str, env: dict, domain: str, extra: dict[str, str]) -> str:
+        """A lambda filling the template's keys at run time."""
+        branches = []
+        for key in self.keys(template):
+            val = self.key_text(key, env, domain, extra)
+            branches.append(f"if (k == {json.dumps(key)}) {{ try {{ return {val}; }} catch (const drift::dd::store::Skip&) "
+                            f"{{ return std::string(); }} }}")
+        body = " ".join(branches)
+        return (f"drift::dd::store::Values::fill({Names.string(template)}, [&](const std::string& k) -> std::string {{ {body} "
+                f"return \"{{\" + k + \"}}\"; }})")
+
+    def key_text(self, key: str, env: dict, domain: str, extra: dict[str, str]) -> str:
+        """C++ for the text one key of a message writes."""
+        if key in extra:
+            return extra[key]
+        if key == "name":
+            return f"shown({env[''][0]}, {json.dumps(domain)})"
+        code, t = self.path(key.split("."), env)
+        return self.text_of(code, t, domain)

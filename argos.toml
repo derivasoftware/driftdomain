@@ -17,7 +17,8 @@ driftspec = ["design"]
 [design]
 driftspec = ["design"]
 
-# The generator is Python (src/driftdomain); the runtime it links into every
+# The generators are Python (src/driftdomain: October's, and the domain generator in src/driftdomain/ir); the
+# runtime October's links into every
 # generated module is C++ (runtime/include, runtime/src_capi.cpp). The
 # metadomain's reader on driftcore is C++ too (src/dd, include/drift/dd).
 [sources]
@@ -25,4 +26,5 @@ python = ["src"]
 cpp = ["runtime", "src/dd", "include"]
 
 [tests]
-gtest = ["tests"]
+gtest = ["tests/unit/drift", "tests/integration/drift"]
+pytest = ["tests/unit/python"]

@@ -1,0 +1,41 @@
+#include <gtest/gtest.h>
+
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "drift/dd/store/Skip.hpp"
+#include "drift/dd/store/Values.hpp"
+
+using drift::dd::store::Skip;
+using drift::dd::store::Values;
+
+TEST(TestValues, ABaseIsTheTextBeforeANumberedTail) {
+  EXPECT_EQ(Values::baseOf("REQ-00001-2"), "REQ-00001");
+  EXPECT_EQ(Values::baseOf("name-x"), "name-x");
+  EXPECT_EQ(Values::baseOf("trailing-"), "trailing-");
+}
+
+TEST(TestValues, ARevisionIsTheNumberedTailAndAbsentWithoutOne) {
+  EXPECT_EQ(Values::revisionOf("REQ-00001-12"), 12);
+  EXPECT_THROW(Values::revisionOf("plain"), Skip);
+}
+
+TEST(TestValues, TwoCollectionsIntersectWhenTheyShareAMember) {
+  EXPECT_TRUE(Values::intersects(std::vector<int>{1, 2}, std::vector<int>{2, 3}));
+  EXPECT_FALSE(Values::intersects(std::vector<int>{1}, std::vector<int>{3}));
+  EXPECT_TRUE(Values::intersects(std::vector<std::string>{"a"}, std::set<std::string>{"a"}));
+  EXPECT_TRUE(Values::intersects(std::vector<std::int64_t>{2}, std::vector<double>{2.0}));  // by their JSON
+}
+
+TEST(TestValues, ChangedKeysAreTheKeysThatDifferSortedAndNotExcepted) {
+  const std::map<std::string, std::string> a{{"x", "1"}, {"y", "2"}, {"z", "3"}};
+  const std::map<std::string, std::string> b{{"x", "1"}, {"y", "9"}, {"w", "0"}};
+  EXPECT_EQ(Values::changedKeys(a, b, {"z"}), (std::vector<std::string>{"w", "y"}));
+}
+
+TEST(TestValues, AMessageFillsEachKeyAndJoinsAList) {
+  EXPECT_EQ(Values::joined({"a", "b"}), "a, b");
+  EXPECT_EQ(Values::fill("{a} and {b} {", [](const std::string& k) { return "<" + k + ">"; }), "<a> and <b> {");
+}

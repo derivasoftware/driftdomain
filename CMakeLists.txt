@@ -89,3 +89,41 @@ foreach(test_source ${driftdomain_TESTS})
                                                     DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+# the generated code's runtime (drift::dd::store, header only): a test binary per test file, as above
+file(GLOB driftdomain_store_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/store/test_*.cpp")
+foreach(test_source ${driftdomain_store_TESTS})
+  get_filename_component(test_name ${test_source} NAME_WE)
+  set(test_name "test_store_${test_name}")
+  string(REPLACE "test_store_test_" "test_store_" test_name "${test_name}")
+  add_executable(${test_name} ${test_source})
+  target_include_directories(${test_name} PRIVATE runtime/include)
+  target_link_libraries(${test_name} PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+  add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()
+
+# The domain generator (DS-966): a domain's C++ generated at build time, held to the engine's findings. One library
+# and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain read
+# from its .dd by dd, over the parcels proof.
+include(driftdomain_generate)
+set(engine_fixtures "${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
+driftdomain_generate(generated_parcels IR "${engine_fixtures}/parcels.ir.json")
+driftdomain_generate(generated_calls IR "${engine_fixtures}/calls.ir.json")
+driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
+foreach(domain parcels calls parcels_dd)
+  add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
+  target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
+  set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+  add_test(NAME test_generated_${domain} COMMAND test_generated_${domain})
+endforeach()
+target_compile_definitions(test_generated_parcels PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="parcels")
+target_compile_definitions(test_generated_calls PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="calls")
+target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
+                                                           DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")
+# the generated command, over the runtime, prints the engine's document
+add_executable(test_generated_command tests/integration/drift/dd/generated/test_generated_command.cpp)
+target_link_libraries(test_generated_command PRIVATE GTest::gtest_main)
+add_dependencies(test_generated_command generated_parcels_dd_check)
+target_compile_definitions(test_generated_command PRIVATE DD_GENERATED_CHECK="$<TARGET_FILE:generated_parcels_dd_check>"
+                                                          DD_GENERATED_PROOF="${engine_fixtures}/proof")
+add_test(NAME test_generated_command COMMAND test_generated_command)
