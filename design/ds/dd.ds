@@ -124,7 +124,7 @@ package driftdomain@drift {
 
     requirement REQ-00915-1 {
       status: draft
-      title: dd check shall read the rules and definitions an instance document writes and give, before it evaluates any, the findings ds gives for them, word for word
+      title: dd check shall read the rules and definitions an instance document writes and give, before it evaluates any, the findings ds gives for them, with ds's codes and messages, save where its words are the domain's
       text:
         An instance of a kind whose attributes the domain marks syntax(<clause>) is a rule when its kind has a
         for, a definition when it has an if. Its clauses are read as ds's grammar reads them (grammar.js
@@ -137,6 +137,10 @@ package driftdomain@drift {
         W-RULE-NEVER-MATCHES, with ds's messages. The language's words are the domain's: a kind by its short
         name, a relation by a ref's name or its inverse's, contains for every ref whose base is contains, a flag
         a bool attribute, a field an attribute.
+        Where dd differs from ds, and only there: a bare name in a rule is a variable unless it names a top
+        entity, found as written; an artefact is an entity with an id-shaped name, not any entity of an artefact
+        kind; a word ds derives in steps dd does not take yet (DS-959) is E-RULE-UNKNOWN; a ref target holding a
+        `:` is named domain-qualified (driftspec:p@m::C) until names go by path (DS-957).
       rationale:
         Gap 6 of the driftspec domain: a ds rule is data the design writes, a .dd check is fixed in the domain.
         The reader and the validator live in the store runtime, header only, so the engine and every generated
@@ -149,7 +153,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00915-1
       title: Integration tests confirm dd check gives ds's findings of the rule language for each case made from a ds design, and the rule reader reads ds's grammar corpus and fuzzed clauses as ds does
-      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.31 (driftspec !649: a definition's parameters) into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks the installed ds and skips saying so where none is.
+      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.31 (driftspec !649: a definition's parameters) into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks ds (DD_RULE_FUZZ_DS, else the one on the PATH; CI installs ds at DS_REVISION, .gitlab-ci.yml) and skips saying so where none is.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
@@ -176,10 +180,11 @@ package driftdomain@drift {
     verification VER-00913-1 {
       status: draft
       @requirement REQ-00913-1
-      title: An integration test confirms the driftspec domain read from its .dd files writes the clause of each attribute of its rules and definitions
+      title: Integration tests confirm the driftspec domain read from its .dd files writes the clause of each attribute of its rules and definitions, and a domain naming no clause does not read
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRuleClauses.TheDriftspecDomainMarksTheClausesOfItsRulesAndDefinitions
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRuleClauses.ADomainThatNamesNoClauseDoesNotRead
     }
 
     class ReadError : std::runtime_error {   // every place a read stops, one per line

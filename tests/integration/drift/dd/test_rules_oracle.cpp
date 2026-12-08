@@ -83,3 +83,18 @@ TEST(TestRuleClauses, TheDriftspecDomainMarksTheClausesOfItsRulesAndDefinitions)
                          {"logic.definition", {{"if", "if"}, {"parameters", "parameters"}}},
                          {"logic.rule", {{"for", "for"}, {"holds", "holds"}, {"never", "never"}, {"where", "where"}}}}));
 }
+
+/// A domain that names no clause of the rule language in syntax(<clause>) does not read: dd read says where and which
+/// names it takes, and writes no document (DS-960).
+TEST(TestRuleClauses, ADomainThatNamesNoClauseDoesNotRead) {
+  const fs::path dir = fs::path(::testing::TempDir()) / "dd-no-clause";
+  fs::create_directories(dir);
+  std::ofstream(dir / "d.dd") << "domain d {\n  entity rule {\n    attribute holds: text? syntax(sentences)\n  }\n}\n";
+  std::ostringstream ir, err;
+  EXPECT_NE(drift::dd::Commands::run({"read", dir.string()}, ir, err), 0);
+  EXPECT_TRUE(ir.str().empty());
+  EXPECT_NE(err.str().find("d.dd:3:"), std::string::npos) << err.str();
+  EXPECT_NE(err.str().find("syntax(sentences) names no clause of the rule language: for, where, holds, never, if or parameters"),
+            std::string::npos)
+      << err.str();
+}

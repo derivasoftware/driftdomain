@@ -16,6 +16,10 @@ variables:
   VERSION_MANIFEST: version.json
   # prueba's version whose instruction counter the generated checks' cost test uses (.prueba below, DDEV-1655)
   PRUEBA_VERSION: "0.0.58"
+  # the ds the rule reader is held to by fuzzing (DS-960): the revision that exported tests/fixtures/rules/cases
+  # (driftspec !649, 0.3.31), installed from source through FLEET_GIT as driftspec's regenerate job installs
+  # driftdomain (DS-970). Once that ds is in the group's PyPI index, the install is driftspec==<version> from there.
+  DS_REVISION: "2e3a70ee172dec6dad4fbfca5da136990dce5338"
 
 # prueba, the fleet's test harness, at a pinned version, as driftcore's CI installs it: its instruction counter gives
 # the generated checks' cost (DS-968). A runner that cannot count, or a prueba that cannot be installed, leaves that
@@ -32,10 +36,22 @@ variables:
         echo "costs: prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
       fi
 
-# the build reads PRUEBA_INCLUDE_DIR from the environment: before_script runs in the script's shell
+# ds at DS_REVISION, whose ds the fuzz test of the rule reader asks (DD_RULE_FUZZ_DS): it must install, so the test
+# runs in CI instead of skipping. CI_COMMIT_SHA is driftdomain's: it is unset for the build, so ds stamps its own.
+.ds:
+  script:
+    - |
+      python3 -m venv .ds
+      env -u CI_COMMIT_SHA .ds/bin/pip install -q --no-deps "driftspec @ git+${FLEET_GIT}/driftspec.git@${DS_REVISION}"
+      export DD_RULE_FUZZ_DS="$PWD/.ds/bin/ds"
+      echo "rules: $("$DD_RULE_FUZZ_DS" --version) at $DS_REVISION holds the rule reader by fuzzing"
+
+# the build reads PRUEBA_INCLUDE_DIR and the tests DD_RULE_FUZZ_DS from the environment: before_script runs in the
+# script's shell
 cpp-test:
   before_script:
     - !reference [.prueba, script]
+    - !reference [.ds, script]
 
 # the argos diagnose gate: errors fail, warnings are printed; it reads the build's tests, so it waits for them.
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
