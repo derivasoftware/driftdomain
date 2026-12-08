@@ -674,14 +674,16 @@ package driftdomain@drift {
       - findings_: Findings
     }
 
-    class Codes {                            // The codes a loaded model can report, as driftcore's catalogue of codes that are data (DS-598)
+    class Codes {                            // the codes a domain can report as driftcore's Catalogue<CodeId>: one row per printed code
       @requirement REQ-00902-1
-      + Codes(model: Model)
+      // a code printed with two severities (a check, a rule or a rename and another) is refused with a LoadError
+      // when the catalogue is made: a row has one severity. The PoC printed it both ways; no golden does it.
+      + Codes(model: Model) fails LoadError
       + static core() -> std::vector<std::pair<std::string, std::string>>
       + static ofRule(rule: RuleDecl) -> std::string
       + of(code: std::string) -> drift::core::finding::CodeId
       + catalogue() -> Catalogue
-      - add(code: std::string, severity: std::string) -> void
+      - add(code: std::string, severity: std::string) -> void fails LoadError   // a code it holds at another severity
       - severity(name: std::string) -> drift::core::finding::SeverityId
       - static severityRow(name: std::string) -> drift::core::finding::SeverityRow
       - static upper(text: std::string) -> std::string
