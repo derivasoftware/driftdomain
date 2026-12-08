@@ -36,31 +36,31 @@ std::set<std::string> subjects(const std::string& code) {
   return out;
 }
 
-TEST(TestHeldValues, AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt) {
+TEST(TestHeldGoldens, AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt) {
   const std::set<std::string> held = subjects("W-HELD-IN");
   EXPECT_TRUE(held.count("mid") && held.count("leaf"));            // one and two levels under top's cobol
   EXPECT_TRUE(held.count("child") && held.count("grandchild"));    // child's own cobol over other's go, and under it
   EXPECT_FALSE(held.count("other"));                               // go, its own
 }
 
-TEST(TestHeldValues, WrittenSeesOnlyWhatABoxWritesItself) {
+TEST(TestHeldGoldens, WrittenSeesOnlyWhatABoxWritesItself) {
   EXPECT_EQ(subjects("W-WRITES-IN"), (std::set<std::string>{"top", "child", "outer"}));
 }
 
-TEST(TestHeldValues, ACycleAndALoneBoxHoldNothing) {
+TEST(TestHeldGoldens, ACycleAndALoneBoxHoldNothing) {
   const std::set<std::string> held = subjects("W-HELD-IN");
   for (const char* none : {"loopa", "loopb", "lone"}) EXPECT_FALSE(held.count(none)) << none;
   EXPECT_EQ(held, (std::set<std::string>{"top", "mid", "leaf", "child", "grandchild", "outer", "inner", "crated"}));
 }
 
-TEST(TestHeldValues, AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough) {
+TEST(TestHeldGoldens, AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough) {
   // r1 writes language 7, an int: inner holds outer's cobol through it, never the 7 by name alone; c1 writes none
   const std::set<std::string> held = subjects("W-HELD-IN");
   EXPECT_TRUE(held.count("inner"));
   EXPECT_TRUE(held.count("crated"));
 }
 
-TEST(TestHeldValues, AHeldAttributeNothingContainsIsRefusedWhenLoaded) {
+TEST(TestHeldGoldens, AHeldAttributeNothingContainsIsRefusedWhenLoaded) {
   drift::dd::Engine engine;
   try {
     engine.loadIr(json("reject/held-no-tree.ir.json"));

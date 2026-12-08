@@ -893,11 +893,15 @@ package driftdomain@drift {
       title: Integration tests confirm a held value reaches two levels down, a box that writes its own keeps it, written() sees only what a box writes, a cycle and a lone box hold nothing, a container of another type or none is passed through, and a held attribute with no containment is refused
       method: test
       tests:
-        tests/integration/drift/dd/test_held_values.cpp::TestHeldValues.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
-        tests/integration/drift/dd/test_held_values.cpp::TestHeldValues.WrittenSeesOnlyWhatABoxWritesItself
-        tests/integration/drift/dd/test_held_values.cpp::TestHeldValues.ACycleAndALoneBoxHoldNothing
-        tests/integration/drift/dd/test_held_values.cpp::TestHeldValues.AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough
-        tests/integration/drift/dd/test_held_values.cpp::TestHeldValues.AHeldAttributeNothingContainsIsRefusedWhenLoaded
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.WrittenSeesOnlyWhatABoxWritesItself
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AHeldAttributeNothingContainsIsRefusedWhenLoaded
+        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.AnInstanceThatWritesNoneHoldsItsNearestWritersValue
+        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.AContainerOfAnotherTypeIsPassedThrough
+        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.TheHeldValueIsNotWritten
+        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.ACycleBelowAWriterHoldsItsValueAndALoneInstanceHoldsNone
     }
 
     class HeldValues {                       // The values of held attributes, settled once per run up the containment tree
