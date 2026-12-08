@@ -1,6 +1,7 @@
 // driftdomain: what every generated binding shares — Pydantic's lax reading of Python values,
 // its ValidationError, parcels-style Python enums, and the per-instance cache of Python values.
-#pragma once
+#ifndef DRIFTDOMAIN_PYTHON_HPP
+#define DRIFTDOMAIN_PYTHON_HPP
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/string.h>
@@ -149,3 +150,5 @@ inline nb::dict private_dict(nb::handle self, const char* name) {
 inline void hash_mix(std::size_t& h, std::size_t v) { h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2); }
 
 }  // namespace dd
+
+#endif  // DRIFTDOMAIN_PYTHON_HPP
