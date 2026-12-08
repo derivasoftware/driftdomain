@@ -59,6 +59,7 @@ namespace {
 Model threeKinds() {
   Model model;
   model.internDomain("d");
+  model.internDomain("e");  // never given kinds: a named kind of e is open
   for (const char* name : {"a", "b", "c"}) {
     KindDecl kind;
     kind.qualified = std::string("d:") + name;
@@ -76,6 +77,7 @@ RefDecl naming(const std::vector<int>& kinds) {
     if (!ref.targets.empty()) ref.targetText += '|';
     RefTarget t;
     t.kind = kind;
+    t.domain = kind < 0 ? 1 : 0;
     t.from = ref.targetText.size();
     ref.targetText += kind < 0 ? std::string("e:open") : std::string("d:") + "abc"[kind];
     t.size = ref.targetText.size() - t.from;
@@ -88,19 +90,28 @@ RefDecl naming(const std::vector<int>& kinds) {
 TEST(TestModel, AcceptsAnInstanceOfAnyKindARefNames) {
   const Model model = threeKinds();
   const RefDecl ac = naming({0, 2});
-  EXPECT_TRUE(model.accepts(ac, 0));
-  EXPECT_TRUE(model.accepts(ac, 1));  // b descends from a
-  EXPECT_TRUE(model.accepts(ac, 2));
-  EXPECT_FALSE(model.accepts(naming({2}), 0));
-  EXPECT_FALSE(model.accepts(ac, -1));  // an instance of no loaded kind
+  EXPECT_TRUE(model.accepts(ac, 0, "d:a"));
+  EXPECT_TRUE(model.accepts(ac, 1, "d:b"));  // b descends from a
+  EXPECT_TRUE(model.accepts(ac, 2, "d:c"));
+  EXPECT_FALSE(model.accepts(naming({2}), 0, "d:a"));
+  EXPECT_FALSE(model.accepts(ac, -1, "d:x"));  // an instance of no loaded kind
 }
 
-TEST(TestModel, AcceptsAnyInstanceForAnyKindOrAnOpenKind) {
+TEST(TestModel, AcceptsAnyInstanceForAnyKind) {
   const Model model = threeKinds();
   RefDecl any;
   any.anyKind = true;
-  EXPECT_TRUE(model.accepts(any, 2));
-  EXPECT_TRUE(model.accepts(naming({2, -1}), 0));  // one named kind's domain is not loaded: nothing can refuse
+  EXPECT_TRUE(model.accepts(any, 2, "d:c"));
+  EXPECT_TRUE(model.accepts(any, -1, "z:x"));
+}
+
+TEST(TestModel, LetsAnOpenNamedKindAnswerOnlyForItsOwnDomainsUnloadedKinds) {
+  const Model model = threeKinds();
+  const RefDecl open = naming({2, -1});  // d:c | e:open, e not loaded
+  EXPECT_TRUE(model.accepts(open, -1, "e:thing"));
+  EXPECT_FALSE(model.accepts(open, 0, "d:a"));     // a loaded kind is known not to be e's
+  EXPECT_FALSE(model.accepts(open, -1, "z:thing"));  // another domain's
+  EXPECT_FALSE(model.accepts(open, -1, "ex:thing"));  // a domain whose name only starts the same
 }
 
 TEST(TestModel, SaysWhetherAKindIsANamedKindOrDescendsFromOne) {
@@ -123,19 +134,21 @@ TEST(TestModel, ResolvesOnlyTheNamedKindsNotYetFound) {
   EXPECT_EQ(ref.targets[2].kind, -1);
 }
 
-TEST(TestModel, GivesAVariableBoundOverAUnionRefACodeForThatRef) {
+TEST(TestModel, SaysWhichRefAVariableRangesThroughWhenItNamesSeveralKindsOrAny) {
   Model model = threeKinds();
   RefDecl one = naming({2});
   one.name = "one";
   RefDecl two = naming({0, 2});
   two.name = "two";
-  model.kind(2).refs = {model.addRef(one), model.addRef(two)};
-  EXPECT_EQ(model.boundOver(2, "one"), -1);  // one kind: an element, as before
-  const int code = model.boundOver(2, "two");
-  ASSERT_LT(code, -1);
-  ASSERT_NE(model.unionRef(code), nullptr);
-  EXPECT_EQ(model.unionRef(code)->name, "two");
-  EXPECT_EQ(model.boundOver(-1, "two"), -1);
-  EXPECT_EQ(model.unionRef(-1), nullptr);
-  EXPECT_EQ(model.unionRef(0), nullptr);
+  RefDecl any;
+  any.name = "any";
+  any.anyKind = true;
+  model.kind(2).refs = {model.addRef(one), model.addRef(two), model.addRef(any)};
+  const std::vector<std::pair<std::string, int>> vars = {{"x", 2}, {"e", -1}};
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["x", "one"]})"), vars), -1);  // one kind: an element, as before
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["x", "two"]})"), vars), model.refOf(2, "two")->id);
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["x", "any"]})"), vars), model.refOf(2, "any")->id);
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["e", "two"]})"), vars), -1);  // an element has no refs
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["y", "two"]})"), vars), -1);
+  EXPECT_EQ(model.throughRef(Json::parse(R"({"call": "f"})"), vars), -1);
 }

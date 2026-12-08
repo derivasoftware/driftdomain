@@ -119,11 +119,19 @@ bool Model::isA(int kind, int ancestor) const {
   return false;
 }
 
-bool Model::accepts(const RefDecl& ref, int kind) const {
+bool Model::accepts(const RefDecl& ref, int kind, const std::string& kindText) const {
   if (ref.anyKind) return true;
-  for (const RefTarget& t : ref.targets)
-    if (t.kind < 0) return true;  // an open kind: nothing loaded can refuse it
-  return kind >= 0 && targets(ref, kind);
+  for (const RefTarget& t : ref.targets) {
+    if (t.kind >= 0) {
+      if (kind >= 0 && isA(kind, t.kind)) return true;
+      continue;
+    }
+    // open: nothing loaded says what descends from it, so it takes an unloaded kind of its own domain
+    const std::string& domain = this->domain(t.domain).name;
+    if (kind < 0 && kindText.size() > domain.size() && kindText[domain.size()] == ':' && kindText.compare(0, domain.size(), domain) == 0)
+      return true;
+  }
+  return false;
 }
 
 bool Model::targets(const RefDecl& ref, int kind) const {
@@ -137,14 +145,17 @@ void Model::resolveTargets(RefDecl& ref, int domain) const {
     if (ref.targets[k].kind < 0) ref.targets[k].kind = findKind(ref.kindText(k), domain);
 }
 
-int Model::boundOver(int kind, const std::string& refName) const {
-  if (kind < 0) return -1;
-  const RefDecl* r = refOf(kind, refName);
-  return r && r->targets.size() > 1 ? -2 - r->id : -1;
-}
-
-const RefDecl* Model::unionRef(int kind) const {
-  return kind < -1 ? &refs_[static_cast<std::size_t>(-2 - kind)] : nullptr;
+int Model::throughRef(const Json& in, const std::vector<std::pair<std::string, int>>& vars) const {
+  if (!in.is_object() || !in.contains("path")) return -1;
+  const Json& p = in.at("path");
+  if (!p.is_array() || p.size() != 2 || !p[0].is_string() || !p[1].is_string()) return -1;
+  for (const auto& var : vars) {
+    if (var.first != p[0].get_ref<const std::string&>()) continue;
+    if (var.second < 0) return -1;
+    const RefDecl* r = refOf(var.second, p[1].get_ref<const std::string&>());
+    return r && (r->anyKind || r->targets.size() > 1) ? r->id : -1;
+  }
+  return -1;
 }
 
 const AttributeDecl* Model::attributeOf(int kind, const std::string& name) const {

@@ -11,11 +11,12 @@ namespace drift {
 namespace dd {
 
 /// Where an expression is typed: a rule written in an entity, or in a trait (its attributes), or a check or
-/// predicate (its variables, each with its kind; -1 for an element).
+/// predicate (its variables, each with its kind; -1 for an element; and the ref an element ranges through, DS-956).
 struct TypingScope {
   int kind = -1;
   const std::vector<AttributeDecl>* attributes = nullptr;
   const std::vector<std::pair<std::string, int>>* vars = nullptr;
+  const std::vector<int>* through = nullptr;  ///< per variable, the ref it ranges through (CheckDecl::through); none: -1 for all
 };
 
 }  // namespace dd

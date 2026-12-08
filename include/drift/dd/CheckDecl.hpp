@@ -16,6 +16,7 @@ struct CheckDecl {
   std::string message;
   int domain = -1;
   std::vector<std::pair<std::string, int>> vars;  ///< (variable, kind id); -1 for an element, group or cycle binding
+  std::vector<int> through;  ///< per variable: the ref it ranges through when that ref names several kinds or any; -1 otherwise
   std::vector<Json> ins;                          ///< per variable: what it ranges over; null for a kind's instances
   bool hasWhere = false;
   Json where;

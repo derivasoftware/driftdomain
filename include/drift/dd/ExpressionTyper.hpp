@@ -31,8 +31,8 @@ class ExpressionTyper {
   StaticType path(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType member(const TypingScope& scope, int kind, const std::vector<AttributeDecl>* attributes, const std::string& name,
                     const std::string& where) const;
-  StaticType unionMember(const RefDecl& ref, const std::string& name, const std::string& where) const;
-  int boundKind(const Json& in, const TypingScope& scope) const;
+  StaticType throughMember(const RefDecl& ref, const std::string& name, const std::string& where) const;
+  std::string typeName(const StaticType& type) const;
   static StaticType attributeType(const AttributeDecl& attribute);
   StaticType quantifier(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType operation(const Json& expr, const TypingScope& scope, const std::string& where) const;

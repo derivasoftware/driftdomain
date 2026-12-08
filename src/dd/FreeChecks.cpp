@@ -92,7 +92,7 @@ void FreeChecks::targets(int id, const RefDecl& ref, const Json& written) {
       continue;
     }
     const int toKind = workspace_.instance(to).kind;
-    if (!model_.accepts(ref, toKind)) {
+    if (!model_.accepts(ref, toKind, workspace_.instance(to).kindText)) {
       findings_.emit("E-REF-KIND", in, in.name + "." + ref.name + " names " + name + ", which is no " + ref.targetText);
       continue;
     }

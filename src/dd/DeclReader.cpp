@@ -117,6 +117,8 @@ RefDecl DeclReader::ref(const Json& written, int domain, const std::string& wher
   decl.max = max.is_null() ? -1 : max.get<int>();
   decl.base = JsonFields::text(written, "base", where + " ref " + decl.name);
   if (written.contains("inverse") && !written.at("inverse").is_null()) decl.inverse = JsonFields::text(written, "inverse", where);
+  if (decl.anyKind && !decl.inverse.empty())  // no kind carries it, so nothing could navigate it (DS-956)
+    throw LoadError(where + ": ref " + decl.name + " names any kind, so it has no inverse " + decl.inverse);
   return decl;
 }
 

@@ -57,6 +57,7 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
   const std::string var = JsonFields::text(written, "var", where);
   if (written.contains("groups") || written.contains("cycles")) {
     check.vars.emplace_back(var, -1);
+    check.through.push_back(-1);
     check.ins.push_back(overKind(written, written.contains("groups") ? "groups" : "cycles", domain, where));
     return;
   }
@@ -64,7 +65,8 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
     if (check.vars.empty()) throw LoadError(where + ": the first binding is an entity's");
     Json in = written.at("in");
     resolveQuantifiers(in, domain, where);
-    check.vars.emplace_back(var, boundOver(in, check));
+    check.through.push_back(model_.throughRef(in, check.vars));
+    check.vars.emplace_back(var, -1);
     check.ins.push_back(in);
     return;
   }
@@ -72,17 +74,8 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
   const int kind = model_.findKind(entity, domain);
   if (kind < 0) throw LoadError(where + ": unknown entity " + entity);
   check.vars.emplace_back(var, kind);
+  check.through.push_back(-1);
   check.ins.push_back(nullptr);
-}
-
-// an element binding over v.ref, a ref naming several kinds: its members are read against every named kind (DS-956)
-int CheckLoader::boundOver(const Json& in, const CheckDecl& check) const {
-  if (!in.is_object() || !in.contains("path") || !in.at("path").is_array() || in.at("path").size() != 2) return -1;
-  const Json& p = in.at("path");
-  if (!p[0].is_string() || !p[1].is_string()) return -1;
-  for (const auto& var : check.vars)
-    if (var.first == p[0].get<std::string>()) return model_.boundOver(var.second, p[1].get<std::string>());
-  return -1;
 }
 
 Json CheckLoader::overKind(const Json& written, const char* key, int domain, const std::string& where) const {

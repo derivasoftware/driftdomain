@@ -4,5 +4,7 @@
   {"kind": "shop:tool", "name": "T1", "attributes": {"weight": 3}},
   {"kind": "shop:note", "name": "N1"},
   {"kind": "stock:crate", "name": "C1"},
+  {"kind": "far:thing", "name": "F1"},
+  {"kind": "away:thing", "name": "A1"},
   {"kind": "shop:order", "name": "O1", "refs": {"items": ["P1", "K1", "T1", "N1"], "packed": ["P1", "C1"],
-    "shipped": ["P1", "X9"], "about": ["N1", "stock:C1", "Z1"]}}]}
+    "shipped": ["P1", "X9", "far:F1", "N1", "away:A1"], "about": ["N1", "stock:C1", "Z1"]}}]}

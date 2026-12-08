@@ -264,14 +264,17 @@ package driftdomain@drift {
       status: draft
       title: The metadomain shall check a ref that names several target kinds, or any kind, accepting an instance of any named kind or of a kind descending from one
       text:
-        A ref's target is one kind, several (a | b, each in its own domain when qualified), or any kind (*). An
-        instance a ref writes is accepted when its kind is a named kind or descends from one, any instance for *;
-        a name written bare is looked up in the named kinds' domains in the order they are written (for *, the
-        declaring domain's), and one nothing loaded declares is open (N-REF-OPEN), as for a single kind. A refused
-        instance's E-REF-KIND names every named kind as the generator prints them, qualified and joined by |. An
-        inverse gathers the ref's instances on every named kind. A member read through a ref naming several kinds
-        is one every named kind has, and a check that reads one a named kind lacks is refused at load, naming the
-        kinds that lack it.
+        A ref's target is one kind, several (a | b, each in its own domain when qualified), or any kind (*). Each
+        named kind answers for itself: a loaded one accepts an instance of its kind or of a kind descending from it;
+        an open one (its domain not loaded) accepts an instance of a kind no loaded domain declares in that domain;
+        * accepts any instance. A name written bare is looked up in the named kinds' domains in the order they are
+        written (for *, the declaring domain's), and one nothing loaded declares is open (N-REF-OPEN), as for a
+        single kind. A refused instance's E-REF-KIND names every named kind as the generator prints them, qualified
+        and joined by |. An inverse gathers the ref's instances on every named kind; a ref to any kind has none, and
+        one written is refused at load. A member read through a ref naming several kinds is one every loaded named
+        kind has, of one type: a check that reads one a named kind lacks, or that the named kinds give different
+        types, is refused at load, naming the kinds (and their types). A member read through a ref to any kind is
+        refused at load: there is no kind to read it against.
       rationale:
         DS-953 gap 2: ds lets satisfies come from sixteen kinds and verifies name a requirement or a constraint;
         with one target kind per ref a domain has to invent abstract parents for them. Reading a member only when
@@ -283,12 +286,15 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00920-1
       title: Integration tests confirm a domain with refs naming several kinds and any kind is read from its .dd files, checked to its golden, and refused when a check reads a member a named kind lacks
-      text: DS-956. tests/fixtures/reader/example-refs-union and tests/fixtures/engine/refs-union: a union in one domain, a union across two domains, *, a descendant of a named kind, an inverse over a union, an open target and a refused kind; refused/union-member-missing reads power, tool's alone, through part | tool.
+      text: DS-956. tests/fixtures/reader/example-refs-union and tests/fixtures/engine/refs-union: a union in one domain, a union across two domains, *, a descendant of a named kind, an inverse over a union, an open named kind taking its own domain's unloaded kind and refusing a loaded kind and another domain's, an open target and a refused kind. refused/: union-member-missing reads power, tool's alone, through part | tool; union-member-types reads weight, a number on part and text on tool; any-kind-member reads weight through *; any-kind-inverse writes an inverse on *.
       method: test
       tests:
         tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.ReadsAUnionAndAnyKindFromTheDdFiles
         tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.ChecksRefsNamingSeveralKindsOrAnyKind
         tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAMemberReadThroughAUnionThatANamedKindLacks
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAMemberReadThroughAUnionWhoseKindsTypeItDifferently
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAMemberReadThroughARefToAnyKind
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAnInverseOnARefToAnyKind
     }
 
     class LoadError : std::runtime_error {   // What stops the engine loading
@@ -399,6 +405,7 @@ package driftdomain@drift {
       + message: std::string
       + domain: int
       + many vars: std::vector<std::pair<std::string, int>>   // (variable, kind id); -1 for an element, group or cycle binding
+      + many through: std::vector<int>   // per variable: the ref it ranges through when that ref names several kinds or any; -1 otherwise
       + many ins: std::vector<Json>   // per variable: what it ranges over; null for a kind's instances
       + hasWhere: bool
       + where: Json
@@ -513,11 +520,10 @@ package driftdomain@drift {
       + attributeOf(kind: int, name: std::string) -> AttributeDecl
       + refOf(kind: int, name: std::string) -> RefDecl
       + hasInverse(kind: int, name: std::string) -> bool
-      + accepts(ref: RefDecl, kind: int) -> bool   // any kind for *, every kind while a named kind is open, else a named kind or a descendant
+      + accepts(ref: RefDecl, kind: int, kindText: std::string) -> bool   // each named kind for itself: loaded, its kind or a descendant; open, its domain's unloaded kinds; * any
       + targets(ref: RefDecl, kind: int) -> bool   // a named kind or a descendant, open kinds aside
       + resolveTargets(ref: RefDecl, domain: int) -> void   // the named kinds not yet found, looked up again
-      + boundOver(kind: int, refName: std::string) -> int   // a variable bound over a ref naming several kinds: a code below -1 for it
-      + unionRef(kind: int) -> RefDecl   // the ref such a code names; none for any other kind
+      + throughRef(in: Json, vars: std::vector<std::pair<std::string, int>>) -> int   // the ref an element over v.ref ranges through, when it names several kinds or any
       - traitIn(traits: std::vector<int>, name: std::string) -> int
       - enumIn(enums: std::vector<int>, name: std::string) -> int
       - many domains_: std::vector<DomainDecl>
@@ -593,7 +599,6 @@ package driftdomain@drift {
       - check(written: Json, domain: int) -> void
       - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - overKind(written: Json, key: char*, domain: int, where: std::string) -> Json
-      - boundOver(in: Json, check: CheckDecl) -> int   // an element binding over a ref naming several kinds
       - assertion(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - values(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - model_: Model
@@ -626,6 +631,7 @@ package driftdomain@drift {
       + kind: int
       + many attributes: std::vector<AttributeDecl>
       + many vars: std::vector<std::pair<std::string, int>>
+      + many through: std::vector<int>   // per variable, the ref it ranges through (CheckDecl.through)
     }
 
     class ExpressionTyper {                  // The static typing of a loaded model's expressions
@@ -639,8 +645,8 @@ package driftdomain@drift {
       - static literal(expr: Json, where: std::string) -> StaticType
       - path(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string, where: std::string) -> StaticType
-      - unionMember(ref: RefDecl, name: std::string, where: std::string) -> StaticType fails LoadError   // every named kind's, or refused
-      - boundKind(in: Json, scope: TypingScope) -> int   // a quantifier's variable over a ref naming several kinds
+      - throughMember(ref: RefDecl, name: std::string, where: std::string) -> StaticType fails LoadError   // every loaded named kind's, of one type; none through *
+      - typeName(type: StaticType) -> std::string
       - static attributeType(attribute: AttributeDecl) -> StaticType
       - quantifier(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - operation(expr: Json, scope: TypingScope, where: std::string) -> StaticType

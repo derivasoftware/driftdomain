@@ -78,18 +78,17 @@ class Model {
   int findEnum(const std::string& name, int trait, int domain) const;
   /// Whether `kind` is `ancestor` or descends from it.
   bool isA(int kind, int ancestor) const;
-  /// Whether `ref` takes an instance of `kind`: any kind for `*`, every kind while one named kind is open, else a
-  /// named kind or one descending from it.
-  bool accepts(const RefDecl& ref, int kind) const;
+  /// Whether `ref` takes an instance of `kind` (written `kindText`): any for `*`; else a loaded named kind takes its own
+  /// instances and its descendants', and an open named kind (its domain not loaded) the instances of a kind no loaded
+  /// domain declares in its domain. Each named kind answers for itself (DS-956).
+  bool accepts(const RefDecl& ref, int kind, const std::string& kindText) const;
   /// Whether `kind` is a named kind of `ref` or descends from one (`*` and open kinds aside).
   bool targets(const RefDecl& ref, int kind) const;
   /// Each named kind of `ref` not yet found, looked up again from `domain`.
   void resolveTargets(RefDecl& ref, int domain) const;
-  /// The kind a variable bound over a ref's targets has: -1 (an element) unless the ref names several kinds, then a
-  /// code below -1 that `unionRef` gives the ref back from, so a member read through it is held to every named kind.
-  int boundOver(int kind, const std::string& refName) const;
-  /// The ref a variable's kind from `boundOver` names; nullptr for any other kind.
-  const RefDecl* unionRef(int kind) const;
+  /// The ref a variable ranging over `in` is bound through, when `in` is v.ref, v one of `vars`, and the ref names
+  /// several kinds or any kind: its id, so a member read through the variable is held to them; -1 otherwise.
+  int throughRef(const Json& in, const std::vector<std::pair<std::string, int>>& vars) const;
   /// The attribute `name` of a kind, merged; nullptr when it has none.
   const AttributeDecl* attributeOf(int kind, const std::string& name) const;
   /// The ref `name` of a kind; nullptr when it has none.
