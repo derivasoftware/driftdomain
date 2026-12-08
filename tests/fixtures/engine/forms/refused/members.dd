@@ -1,0 +1,14 @@
+// refused by the generator (REQ-00951-1): see tests/integration/python/test_generator_refusals.py
+domain refused {
+  enum colour { red, green, blue }
+  entity item : static {
+    attribute said: text?
+    attribute n: int = 0
+  }
+
+  check W-X : warning {
+    for item i
+    values { v: join(members(item), "|") }
+    message "{i} {v}"
+  }
+}

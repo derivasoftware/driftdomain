@@ -482,10 +482,12 @@ package driftdomain@driftdomain {
     verification VER-00951-1 {
       status: draft
       @requirement REQ-00951-1
-      title: An integration test confirms the store generated from the forms fixture, one check per form, finds what the engine finds there byte for byte, an absent value dropping the finding in both
+      title: Integration tests confirm the store generated from the forms fixture finds byte for byte the document dd check writes there, which is the golden, and the generator refuses a non-bool if condition, if sides of two types and members of no enum
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_expression_forms.cpp::TestGeneratedExpressionForms.EachFormGeneratedFindsWhatTheEngineFindsByteForByte
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreIsHeldTo
+        tests/integration/python/test_generator_refusals.py::TestGeneratorRefusals::test_each_form_the_generator_cannot_write_is_refused_saying_what
     }
 
     requirement REQ-00942-1 {

@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -51,4 +52,18 @@ TEST_F(TestExpressionForms, IfGivesOneSideAndNeverEvaluatesTheOther) {
 
 TEST_F(TestExpressionForms, MembersGivesAnEnumsValuesInTheOrderDeclared) {
   EXPECT_EQ(messages("W-MEMBERS"), (std::vector<std::string>{"a may be red|green|blue"}));
+}
+
+// the whole document dd check writes over the fixture is forms.findings.json, the golden the generated store is held
+// to (VER-00951-1): an engine change that moves a finding shows here, not as a generated mismatch alone
+TEST_F(TestExpressionForms, TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreIsHeldTo) {
+  const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "forms";
+  std::ostringstream out;
+  std::ostringstream err;
+  ASSERT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "forms.instances.json").string()}, out, err), 0)
+      << err.str();
+  std::ifstream golden(dir / "forms.findings.json", std::ios::binary);
+  std::ostringstream expected;
+  expected << golden.rdbuf();
+  EXPECT_EQ(out.str(), expected.str());
 }
