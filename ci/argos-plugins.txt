@@ -1,0 +1,6 @@
+# The argos plugins and readers the argos-diagnose gate runs with, pinned exactly (DS-645, as driftcore and
+# driftspec pin theirs), so a pipeline gives the same findings for the same code whatever a runner's cached venv
+# holds. This file is the one place to bump them: a bump is a merge request of its own.
+argos-design-driftspec==0.0.60
+# the reader of design/*.ds the plugin runs
+driftspec==0.3.18
