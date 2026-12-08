@@ -100,6 +100,11 @@ class FakeFacts : public drift::dd::store::rules::Facts {
   }
   std::string propertyOf(const std::string& id, const std::string& p) const override { return p == "kind" ? kindOf(id) : id; }
   bool flagged(const std::string& id, const std::string& f) const override { return f == "abstract" && flagged_.count(id); }
+  std::map<std::string, std::vector<std::pair<std::string, std::string>>> args;  // what each call passes
+  std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const override {
+    const auto it = args.find(call);
+    return it == args.end() ? std::vector<std::pair<std::string, std::string>>() : it->second;
+  }
 
  private:
   std::vector<std::string> ends(const std::string& r, const std::string& at, bool forward) const {

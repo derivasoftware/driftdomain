@@ -48,9 +48,7 @@ class Rules {
       if (!validator.validate(f, found_)) invalid_.insert(id);
       vacuity.check(f, found_);
     }
-    Evaluation evaluation(facts, resolver_);  // then every valid rule, over the facts (phase 2)
-    for (const auto& [id, f] : formulas_)
-      if (f.rule && !invalid_.count(id)) evaluation.evaluate(f, found_);
+    Evaluation(facts, resolver_, formulas_).run(invalid_, found_);  // then the definitions and every valid rule
   }
 
   const std::vector<RuleFinding>& findings() const { return found_; }

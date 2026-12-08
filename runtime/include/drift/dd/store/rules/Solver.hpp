@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "drift/dd/store/rules/CompiledBody.hpp"
+#include "drift/dd/store/rules/Extension.hpp"
 #include "drift/dd/store/rules/Facts.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Names.hpp"
@@ -29,7 +30,9 @@ class Solver {
  public:
   using Bindings = Variables::Bindings;
 
-  Solver(const Facts& facts, const Resolver& resolver, Texts& texts) : facts_(facts), resolver_(resolver), texts_(texts) {}
+  /// `derived`: what each definition holds for, by its id, as computed so far.
+  Solver(const Facts& facts, const Resolver& resolver, Texts& texts, const std::map<std::string, Extension>& derived)
+      : facts_(facts), resolver_(resolver), texts_(texts), derived_(derived) {}
 
   /// Every answer of `body`, a body of the formula `owner`, that extends `bindings`; `first` stops at the first.
   std::vector<Bindings> solve(const std::string& owner, const std::vector<Literal>& body, const Variables& variables,
@@ -76,6 +79,7 @@ class Solver {
       const bool matches = l.form == Literal::Form::Compare && l.word == "matches" && l.terms.size() > 1;
       c.patterned.push_back(matches);
       c.patterns.push_back(matches ? pattern(l.terms[1].text) : std::regex());
+      c.calls.push_back(l.form == Literal::Form::Call ? resolver_.resolve(l.word, Names::outer(owner)) : std::string());
     }
     return compiled_.emplace(&body, std::move(c)).first->second;
   }
@@ -201,8 +205,41 @@ class Solver {
         const std::string* a = term(s, at, 0);
         return !(a && facts_.flagged(*a, l.word)) || next();
       }
-      default: return true;  // a definition's answers (phase 3) and arg(): none yet
+      case Literal::Form::Call: return call(s, at, next);
+      default: return arg(s, at, next);
     }
+  }
+
+  // each tuple the definition holds for, in the order of its names, that agrees with what is bound
+  bool call(Search& s, std::size_t at, const Next& next) {
+    const Literal& l = s.body[at];
+    const auto found = derived_.find(s.compiled.calls[at]);
+    if (found == derived_.end()) return true;
+    const Extension& ext = found->second;
+    if (ext.size() > 0 && ext.arity() != l.terms.size()) return true;
+    for (const Extension::Tuple& tuple : ext.rows()) {
+      std::vector<std::pair<std::size_t, const std::string*>> given;
+      for (std::size_t i = 0; i < tuple.size(); ++i) given.push_back({i, texts_.text(tuple[i])});
+      if (!offer(s, at, given, next)) return false;
+    }
+    return true;
+  }
+
+  // arg(k, p, v): the value a call passes to the parameter named, when it is a value as written (a number, a string)
+  bool arg(Search& s, std::size_t at, const Next& next) {
+    const Literal& l = s.body[at];
+    const std::string* a = term(s, at, 0);
+    const std::vector<std::string> calls = a ? std::vector<std::string>{*a} : facts_.members("message");
+    for (const std::string& call : calls)
+      for (const auto& passed : facts_.argsTo(call))
+        if (passed.first == l.word && written(passed.second))
+          if (!offer(s, at, {{0, texts_.text(call)}, {1, texts_.text(passed.second)}}, next)) return false;
+    return true;
+  }
+
+  static bool written(const std::string& text) {
+    double ignored = 0;
+    return number(text, ignored) || (text.size() >= 2 && text.front() == '"' && text.back() == '"');
   }
 
   bool relation(Search& s, std::size_t at, const Next& next) {
@@ -283,6 +320,7 @@ class Solver {
   const Facts& facts_;
   const Resolver& resolver_;
   Texts& texts_;
+  const std::map<std::string, Extension>& derived_;
   std::map<const void*, CompiledBody> compiled_;  ///< by the body's address: the formulas do not move while they are evaluated
 };
 

@@ -25,7 +25,7 @@ import subprocess
 import sys
 
 CODES = ("E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES",
-         "E-RULE-BROKEN")
+         "E-RULE-BROKEN", "E-RULE-UNSTRATIFIED")
 CORPUS = ("logic.txt", "details.txt")
 
 

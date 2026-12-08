@@ -1,0 +1,60 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+  }
+
+  definition derives(a, b) {
+    if a inherits b
+    if a inherits m, derives(m, b)
+  }
+
+  module store {
+    class Order {
+    }
+    class Cart : Order {
+    }
+    class Basket : Cart {
+    }
+    class Loose {
+    }
+
+    definition based(c) {
+      if c inherits d
+    }
+    definition derived(c) {
+      if derives(d, c)
+    }
+    definition root(c) {
+      if c is class, not based(c)
+    }
+    definition leaf(c) {
+      if c is class, not derived(c)
+    }
+    definition odd(a, b) {
+      if a inherits b, not odd(b, a)
+    }
+
+    rule no-deep-chains {
+      @requirement REQ-00001-1
+      for class c
+      never derives(c, d), not c inherits d
+    }
+    rule roots-are-leaves {
+      @requirement REQ-00001-1
+      for class c
+      where root(c)
+      holds leaf(c)
+    }
+    rule derived-from-a-root {
+      @requirement REQ-00001-1
+      for class c
+      where c inherits d
+      holds derives(c, r), root(r)
+    }
+    rule rests-on-odd {
+      @requirement REQ-00001-1
+      for class c
+      holds odd(c, d)
+    }
+  }
+}

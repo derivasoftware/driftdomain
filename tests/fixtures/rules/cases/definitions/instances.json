@@ -1,0 +1,215 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "title": "The store shall keep its orders"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "definitions": [
+          "driftspec:shop@derives"
+        ],
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@derives",
+      "attributes": {
+        "if": "a inherits b; a inherits m, derives(m, b)",
+        "parameters": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::Order",
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Basket",
+          "driftspec:shop@store::Loose"
+        ],
+        "definitions": [
+          "driftspec:shop@store::based",
+          "driftspec:shop@store::derived",
+          "driftspec:shop@store::root",
+          "driftspec:shop@store::leaf",
+          "driftspec:shop@store::odd"
+        ],
+        "rules": [
+          "driftspec:shop@store::no-deep-chains",
+          "driftspec:shop@store::roots-are-leaves",
+          "driftspec:shop@store::derived-from-a-root",
+          "driftspec:shop@store::rests-on-odd"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Basket",
+      "attributes": {
+        "bases": "Cart"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Cart"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Cart",
+      "attributes": {
+        "bases": "Order"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Order"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Loose",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Order",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::based",
+      "attributes": {
+        "if": "c inherits d",
+        "parameters": [
+          "c"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::derived",
+      "attributes": {
+        "if": "derives(d, c)",
+        "parameters": [
+          "c"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::derived-from-a-root",
+      "attributes": {
+        "for": "class c",
+        "holds": "derives(c, r), root(r)",
+        "where": "c inherits d"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::leaf",
+      "attributes": {
+        "if": "c is class, not derived(c)",
+        "parameters": [
+          "c"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::no-deep-chains",
+      "attributes": {
+        "for": "class c",
+        "never": "derives(c, d), not c inherits d"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::odd",
+      "attributes": {
+        "if": "a inherits b, not odd(b, a)",
+        "parameters": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::rests-on-odd",
+      "attributes": {
+        "for": "class c",
+        "holds": "odd(c, d)"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::root",
+      "attributes": {
+        "if": "c is class, not based(c)",
+        "parameters": [
+          "c"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::roots-are-leaves",
+      "attributes": {
+        "for": "class c",
+        "holds": "leaf(c)",
+        "where": "root(c)"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    }
+  ]
+}

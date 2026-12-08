@@ -3,6 +3,7 @@
 
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/dd/store/rules/FieldSpec.hpp"
@@ -65,6 +66,9 @@ class Facts {
   virtual std::string propertyOf(const std::string& id, const std::string& property) const = 0;
   /// Whether an entity carries a flag: a bool attribute it writes true.
   virtual bool flagged(const std::string& id, const std::string& flag) const = 0;
+  /// What a call passes, as arg() reads it (phase 3): each parameter of the first thing it calls, by name, with the
+  /// argument written in its place, in order; none when it calls nothing.
+  virtual std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const = 0;
 };
 
 }  // namespace rules

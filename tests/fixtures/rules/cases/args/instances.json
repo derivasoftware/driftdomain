@@ -155,7 +155,23 @@
       },
       "refs": {
         "rules": [
-          "driftspec:p@m::Link::send::passes-a-message"
+          "driftspec:p@m::Link::send::passes-a-message",
+          "driftspec:p@m::Link::send::in-range",
+          "driftspec:p@m::Link::send::tagged"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "p@m::Link::send::in-range",
+      "attributes": {
+        "for": "message k",
+        "holds": "v > 0, v < 100",
+        "where": "k calls p@m::Link::send, arg(k, msg, v)"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
         ]
       }
     },
@@ -166,6 +182,20 @@
         "for": "message k",
         "holds": "arg(k, msg, v)",
         "where": "k calls p@m::Link::send"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "p@m::Link::send::tagged",
+      "attributes": {
+        "for": "message k",
+        "never": "t = \"b\"",
+        "where": "k calls p@m::Link::send, arg(k, tag, t)"
       },
       "refs": {
         "satisfies": [

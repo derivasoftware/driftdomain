@@ -24,7 +24,7 @@ TEST(TestCodes, HoldsTheCoreCodesAndEachCheckOverItsSeverities) {
   EXPECT_EQ(codes.catalogue().severityOf(gap.severity).name, "coverage");
   EXPECT_FALSE(codes.catalogue().severityOf(gap.severity).fails);
   EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-ATTR-TYPE")).severity).fails);
-  EXPECT_EQ(Codes::core().size(), 19u);  // with E-REF-UNPINNED and W-REVISION-DRIFT (DS-961), the rule language's (DS-960)
+  EXPECT_EQ(Codes::core().size(), 20u);  // with E-REF-UNPINNED and W-REVISION-DRIFT (DS-961), the rule language's (DS-960)
   EXPECT_FALSE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("W-REVISION-DRIFT")).severity).fails);
   EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-REF-UNPINNED")).severity).fails);
 }
