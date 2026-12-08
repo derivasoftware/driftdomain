@@ -1,0 +1,94 @@
+{
+  "findings": [
+    {
+      "code": "W-FIRST-OF-LIST",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a is tagged z first",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-FIRST-WHERE",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a has y as its first tag other than z",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-IF",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a says b, a ,, b",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-MEMBERS",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a may be red|green|blue",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-SPLIT",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a splits into b|a|b",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-UNIQUE",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a says a|b once each",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-FIRST-OF-LIST",
+      "severity": "warning",
+      "subject": "forms:b",
+      "message": "b is tagged z first",
+      "location": {
+        "file": "forms.ds",
+        "line": 2
+      }
+    },
+    {
+      "code": "W-IF",
+      "severity": "warning",
+      "subject": "forms:b",
+      "message": "b says nothing",
+      "location": {
+        "file": "forms.ds",
+        "line": 2
+      }
+    },
+    {
+      "code": "W-IF",
+      "severity": "warning",
+      "subject": "forms:c",
+      "message": "c says nothing",
+      "location": {
+        "file": "forms.ds",
+        "line": 3
+      }
+    }
+  ]
+}
