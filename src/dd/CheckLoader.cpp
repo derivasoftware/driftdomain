@@ -57,7 +57,6 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
   const std::string var = JsonFields::text(written, "var", where);
   if (written.contains("groups") || written.contains("cycles")) {
     check.vars.emplace_back(var, -1);
-    check.through.push_back(-1);
     check.ins.push_back(overKind(written, written.contains("groups") ? "groups" : "cycles", domain, where));
     return;
   }
@@ -65,7 +64,11 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
     if (check.vars.empty()) throw LoadError(where + ": the first binding is an entity's");
     Json in = written.at("in");
     resolveQuantifiers(in, domain, where);
-    check.through.push_back(model_.throughRef(in, check.vars));
+    const int through = model_.throughRef(in, check.vars);
+    if (through >= 0) {  // kept only where a variable ranges through one: every other is -1 past its end
+      check.through.resize(check.vars.size(), -1);
+      check.through.push_back(through);
+    }
     check.vars.emplace_back(var, -1);
     check.ins.push_back(in);
     return;
@@ -74,7 +77,6 @@ void CheckLoader::binding(const Json& written, int domain, const std::string& wh
   const int kind = model_.findKind(entity, domain);
   if (kind < 0) throw LoadError(where + ": unknown entity " + entity);
   check.vars.emplace_back(var, kind);
-  check.through.push_back(-1);
   check.ins.push_back(nullptr);
 }
 

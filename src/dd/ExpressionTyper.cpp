@@ -79,7 +79,7 @@ StaticType ExpressionTyper::path(const Json& expr, const TypingScope& scope, con
       if (var.first != first) continue;
       if (p.size() == 1) return {StaticType::Form::Entity};
       if (p.size() != 2) return {};
-      const int through = scope.through ? (*scope.through)[k] : -1;
+      const int through = scope.through && k < scope.through->size() ? (*scope.through)[k] : -1;
       if (through >= 0) return throughMember(model_.ref(through), p[1].get<std::string>(), where);
       return member(scope, var.second, nullptr, p[1].get<std::string>(), where);
     }
@@ -161,12 +161,17 @@ StaticType ExpressionTyper::quantifier(const Json& expr, const TypingScope& scop
   else if (!expr.contains("_kind"))
     throw LoadError(where + ": any is for checks");
   std::vector<std::pair<std::string, int>> vars = scope.vars ? *scope.vars : std::vector<std::pair<std::string, int>>{};
-  std::vector<int> through = scope.through ? *scope.through : std::vector<int>(vars.size(), -1);
-  through.push_back(expr.contains("in") ? model_.throughRef(expr.at("in"), vars) : -1);
+  const int bound = expr.contains("in") ? model_.throughRef(expr.at("in"), vars) : -1;
+  std::vector<int> through;
+  if (bound >= 0) {  // copied only when this variable ranges through one
+    if (scope.through) through = *scope.through;
+    through.resize(vars.size(), -1);
+    through.push_back(bound);
+  }
   vars.emplace_back(expr.at("var").get<std::string>(), expr.contains("in") ? -1 : expr.at("_kind").get<int>());
   TypingScope inner = scope;
   inner.vars = &vars;
-  inner.through = &through;
+  if (bound >= 0) inner.through = &through;
   if (expr.contains("where")) typeOf(expr.at("where"), inner, where);
   return {StaticType::Form::Bool};
 }

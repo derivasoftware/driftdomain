@@ -132,6 +132,23 @@ TEST(TestIrLoader, RefusesParentsThatFormACycle) {
                LoadError);
 }
 
+TEST(TestIrLoader, HoldsAHeldAttributeByAContainsRefNamingItsKindAmongOthersOrAnyKind) {
+  const auto domain = [](const std::string& target) {
+    return Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+      {"name": "box", "parent": "static", "attributes": [{"name": "language", "type": "text", "optional": true, "held": true}]},
+      {"name": "sub", "parent": "box"},
+      {"name": "other", "parent": "static"},
+      {"name": "crate", "parent": "static",
+       "refs": [{"name": "holds", "target": )" + target + R"(, "min": 0, "max": null, "base": "contains"}]}]}]})");
+  };
+  Model union_;
+  EXPECT_NO_THROW(IrLoader(union_).load(domain(R"(["other", "box"])")));  // sub descends from box
+  Model any;
+  EXPECT_NO_THROW(IrLoader(any).load(domain(R"("*")")));
+  Model neither;
+  EXPECT_THROW(IrLoader(neither).load(domain(R"(["other", "crate"])")), LoadError);
+}
+
 TEST(TestIrLoader, AddsALayersRelationToItsFromEntityAndItsDescendants) {
   Model model;
   IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [

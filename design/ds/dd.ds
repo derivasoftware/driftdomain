@@ -405,7 +405,7 @@ package driftdomain@drift {
       + message: std::string
       + domain: int
       + many vars: std::vector<std::pair<std::string, int>>   // (variable, kind id); -1 for an element, group or cycle binding
-      + many through: std::vector<int>   // per variable: the ref it ranges through when that ref names several kinds or any; -1 otherwise
+      + many through: std::vector<int>   // per variable: the ref it ranges through when that ref names several kinds or any; -1 or past the end otherwise
       + many ins: std::vector<Json>   // per variable: what it ranges over; null for a kind's instances
       + hasWhere: bool
       + where: Json
@@ -631,7 +631,7 @@ package driftdomain@drift {
       + kind: int
       + many attributes: std::vector<AttributeDecl>
       + many vars: std::vector<std::pair<std::string, int>>
-      + many through: std::vector<int>   // per variable, the ref it ranges through (CheckDecl.through)
+      + many through: std::vector<int>   // per variable, the ref it ranges through (CheckDecl.through); -1 or past the end: none
     }
 
     class ExpressionTyper {                  // The static typing of a loaded model's expressions
