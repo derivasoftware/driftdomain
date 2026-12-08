@@ -24,10 +24,14 @@ class Checks:
         loops, closes, prelude = [], [], []
         indent = "  "
         names = {b["var"] for b in c["for"]}
-        self.joins.pending = {b["var"]: self.x.model.qualify(domain, b["entity"]) for b in c["for"]}
+        self.joins.pending = {b["var"]: self.x.model.qualify(domain, b["entity"]) for b in c["for"] if "entity" in b}
         for b in c["for"]:
-            loops.append(self.loop(domain, c, index, b, env, names, indent, prelude))
-            env[b["var"]] = (f"v_{Names.ident(b['var'])}", self.x.model.qualify(domain, b["entity"]))
+            if "in" in b:
+                loop, kind = self.element(domain, b, env, indent)
+            else:
+                loop, kind = self.loop(domain, c, index, b, env, names, indent, prelude), self.x.model.qualify(domain, b["entity"])
+            loops.append(loop)
+            env[b["var"]] = (f"v_{Names.ident(b['var'])}", kind)
             closes.insert(0, f"{indent}}}")
             indent += "  "
         env[""] = env[c["for"][0]["var"]]
@@ -52,6 +56,15 @@ class Checks:
             return f"{indent}for (int {var} : {walk}) {{\n{indent}  if (!({ok})) continue;"
         return (f"{indent}for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) {{\n"
                 f"{indent}  if (!({ok})) continue;")
+
+    def element(self, domain: str, b: dict, env: dict, indent: str) -> tuple[str, str]:
+        """An element binding, `for x in <collection>`: the loop over what a bound variable's ref reaches, and the
+        kinds its elements are (the ref's target). A collection that is not a ref's set of instances is refused."""
+        code, typ = self.x.expr(b["in"], env, domain)
+        if typ[0] != "set":
+            raise ValueError(f"an element binding over {json.dumps(b['in'])[:60]} ({typ[0]}): the generator binds over a ref only")
+        var = f"v_{Names.ident(b['var'])}"
+        return f"{indent}for (int {var} : {code}) {{", typ[1]
 
     def keyed(self, domain: str, c: dict, index: int, b: dict, env: dict, names: set[str],
               prelude: list[str]) -> str | None:
@@ -79,8 +92,11 @@ class Checks:
     def finding(self, domain: str, c: dict, env: dict, indent: str) -> str:
         """Where, the assertion, and the finding when both hold."""
         where = self.x.expr(c["where"], env, domain)[0] if c.get("where") else "true"
-        cond, _ = self.x.expr(c["assert"]["expr"], env, domain)
-        broken = f"({cond})" if c["assert"]["mode"] == "never" else f"!({cond})"
+        if "assert" in c:
+            cond, _ = self.x.expr(c["assert"]["expr"], env, domain)
+            broken = f"({cond})" if c["assert"]["mode"] == "never" else f"!({cond})"
+        else:  # a check with no assertion reports every binding its where takes (the engine's CheckRunner::reports)
+            broken = "true"
         values = {name: self.x.text_of(*self.x.expr(e, env, domain), domain) for name, e in c.get("values", {}).items()}
         msg = self.x.message(c["message"], env, domain, values)
         subject = env[c["for"][0]["var"]][0]

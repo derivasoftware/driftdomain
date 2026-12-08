@@ -1,3 +1,5 @@
+import pytest
+
 from driftdomain.ir.checks import Checks
 from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.members import Members
@@ -27,3 +29,19 @@ class TestChecks:
              "assert": {"mode": "always", "expr": {"lit": True}}, "message": "{a} {b}"}
         text = Checks(Expressions(model, Members(model))).check("t", c, 2)
         assert "std::map<std::string, std::vector<int>> idx_2_b;" in text
+
+    def test_an_element_binding_walks_what_the_bound_variables_ref_reaches(self, model):
+        c = {"code": "N-USES", "severity": "note", "for": [{"var": "a", "entity": "item"}, {"var": "b", "in": {"path": ["a", "uses"]}}],
+             "message": "{a} uses {b}"}
+        text = Checks(Expressions(model, Members(model))).check("t", c, 3)
+        assert "    for (int v_b : rel_t_item_uses.targets(v_a)) {" in text
+
+    def test_an_element_binding_over_what_is_no_ref_is_refused(self, model):
+        c = {"code": "N-TAGS", "severity": "note", "for": [{"var": "a", "entity": "item"}, {"var": "t", "in": {"path": ["a", "tags"]}}],
+             "message": "{a}"}
+        with pytest.raises(ValueError, match=r"\(list\): the generator binds over a ref only"):
+            Checks(Expressions(model, Members(model))).check("t", c, 4)
+
+    def test_a_check_with_no_assertion_reports_every_binding_its_where_takes(self, model):
+        c = {"code": "N-ITEM", "severity": "note", "for": [{"var": "a", "entity": "item"}], "message": "{a}"}
+        assert "const bool b = true;" in Checks(Expressions(model, Members(model))).check("t", c, 5)

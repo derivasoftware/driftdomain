@@ -116,6 +116,8 @@ class Expressions:
         """One step from the entity `idc` of `kind`."""
         if step == "name":
             return f"at({idc}).name", ("text",)
+        if "|" in kind:
+            return self.union_step(idc, kind, step)
         a = self.model.attribute(kind, step)
         if a:
             name = self.members.getter(self.model.kinds[kind], a)
@@ -127,6 +129,23 @@ class Expressions:
         if inv:
             return f"{inv.table}.sources({idc})", ("set", inv.owner)
         raise ValueError(f"{kind} has no attribute or ref {step}")
+
+    def union_step(self, idc: str, kinds: str, step: str) -> tuple[str, tuple]:
+        """An attribute read through a variable of several kinds (DS-956): each kind's own getter, chosen by the
+        instance's kind; the engine has checked at load that every kind types it alike."""
+        branches, typ = [], None
+        for kind in kinds.split("|"):
+            a = self.model.attribute(kind, step)
+            if not a:
+                raise ValueError(f"{kinds} reads {step}, which {kind} does not have: the generator reads an attribute "
+                                 f"through several kinds only")
+            typ = typ or self.attribute_type(a)
+            test = " || ".join(f"at({idc}).kind == {self.members.kind_index(k)}" for k in self.model.concrete(kind))
+            branches.append((test or "false", f"{self.members.getter(self.model.kinds[kind], a)}({idc})"))
+        code = branches[-1][1]
+        for test, read in reversed(branches[:-1]):
+            code = f"(({test}) ? {read} : {code})"
+        return code, typ
 
     def attribute_type(self, a: Attribute) -> tuple:
         """The type an attribute's value has in an expression."""

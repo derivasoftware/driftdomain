@@ -52,3 +52,11 @@ class TestExpressions:
     def test_a_value_a_message_cannot_write_is_refused(self, x):
         with pytest.raises(ValueError, match="a message cannot write a enumlit"):
             x.text_of("x", ("enumlit",), "t")
+
+    def test_an_attribute_read_through_several_kinds_takes_each_kinds_getter(self, x):
+        code, typ = x.step("v_i", "t:special|t:item", "note")
+        assert code == "((at(v_i).kind == 1) ? get_t_special_note(v_i) : get_t_item_note(v_i))" and typ == ("text",)
+
+    def test_an_attribute_one_of_several_kinds_lacks_is_refused(self, x):
+        with pytest.raises(ValueError, match=r"t:item\|t:special reads nothing-here, which t:item does not have"):
+            x.step("v_i", "t:item|t:special", "nothing-here")
