@@ -15,7 +15,8 @@ class Calls:
             "empty": self.empty, "count": self.count, "matches": self.matches, "changed": self.changed,
             "written": self.written, "intersects": self.intersects, "base": self.base, "revision": self.revision,
             "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
-            "one-edit-apart": self.one_edit_apart,
+            "one-edit-apart": self.one_edit_apart, "split": self.split, "unique": self.unique, "if": self.choice,
+            "members": self.members,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -71,6 +72,36 @@ class Calls:
         a = self._name_text("one-edit-apart", args[:1], env, domain)
         b = self._name_text("one-edit-apart", args[1:2], env, domain)
         return f"drift::dd::store::Values::oneEditApart({a}, {b})", ("bool",)
+
+    def split(self, args: list, env: dict, domain: str):
+        """A text cut at a separator, each part trimmed, the empty ones dropped (DS-973)."""
+        sep = self._name_text("split", args[1:2], env, domain)
+        return f"drift::dd::store::Values::split({self._name_text('split', args, env, domain)}, {sep})", ("list", "list<text>")
+
+    def unique(self, args: list, env: dict, domain: str):
+        """Each member once, sorted (DS-973)."""
+        c, t = self.x.expr(args[0], env, domain)
+        if t[0] != "list":
+            raise ValueError("unique takes a list")
+        return f"drift::dd::store::Values::unique({c})", t
+
+    def choice(self, args: list, env: dict, domain: str):
+        """if(c, a, b) as C++'s ?:, so the side not taken never runs and its absent value cannot skip (DS-973)."""
+        c, tc = self.x.expr(args[0], env, domain)
+        if tc[0] != "bool":
+            raise ValueError("if takes a condition first")
+        a, ta = self.x.expr(args[1], env, domain)
+        b, tb = self.x.expr(args[2], env, domain)
+        if ta != tb:
+            raise ValueError(f"if's two sides differ in type: {ta[-1]} and {tb[-1]}")
+        return f"({c} ? {a} : {b})", ta
+
+    def members(self, args: list, env: dict, domain: str):
+        """An enum's values in the order declared, as a list written once in the code (DS-973)."""
+        name = args[0].get("path", [None])[0] if len(args) == 1 and len(args[0].get("path", [])) == 1 else None
+        if (domain, name) not in self.x.model.enums:
+            raise ValueError(f"members takes the name of an enum of {domain}")
+        return self.x.literal(self.x.model.enums[(domain, name)].values)
 
     def changed_keys(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)

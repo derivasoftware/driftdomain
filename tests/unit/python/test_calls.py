@@ -47,3 +47,26 @@ class TestCalls:
             code, _ = x.calls.call({"call": "no-cycle", "args": [{"path": ["uses"]}]}, ENV, "t")
         assert code == "no_cycle_rel_t_item_uses(id)"
         assert x.members.decls == ["bool no_cycle_rel_t_item_uses(int start) const;"]
+
+    def test_split_and_unique_call_the_runtime_values(self, x):
+        said = {"call": "split", "args": [{"path": ["note"]}, {"lit": ","}]}
+        assert x.calls.call(said, ENV, "t") == (
+            'drift::dd::store::Values::split(get_t_item_note(id), std::string(","))', ("list", "list<text>"))
+        assert x.calls.call({"call": "unique", "args": [said]}, ENV, "t")[0].startswith("drift::dd::store::Values::unique(")
+        with pytest.raises(ValueError, match="unique takes a list"):
+            x.calls.call({"call": "unique", "args": [{"lit": 1}]}, ENV, "t")
+
+    def test_if_is_a_choice_that_runs_only_the_side_taken(self, x):
+        assert x.calls.call({"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"path": ["note"]}]}, ENV, "t") == (
+            '(true ? std::string("a") : get_t_item_note(id))', ("text",))
+        with pytest.raises(ValueError, match="if's two sides differ in type: text and int"):
+            x.calls.call({"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"lit": 1}]}, ENV, "t")
+        with pytest.raises(ValueError, match="if takes a condition first"):
+            x.calls.call({"call": "if", "args": [{"lit": 1}, {"lit": "a"}, {"lit": "b"}]}, ENV, "t")
+
+    def test_members_writes_an_enums_values_in_the_order_declared(self, x):
+        assert x.calls.call({"call": "members", "args": [{"path": ["status"]}]}, ENV, "t") == (
+            'std::vector<std::string>{std::string("draft"), std::string("approved")}', ("list", "list<text>"))
+        with pytest.raises(ValueError, match="members takes the name of an enum of t"):
+            x.calls.call({"call": "members", "args": [{"path": ["colour"]}]}, ENV, "t")
+
