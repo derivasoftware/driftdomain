@@ -20,7 +20,7 @@ class Headers:
         """Every header, by its path under the include root."""
         out = {}
         for e in self.model.enums.values():
-            out[self.path(e.domain, e.name)] = self.enum_header(e)
+            out[self.enum_path(e)] = self.enum_header(e)
         for k in self.model.order:
             out[self.path(k.domain, k.name)] = self.entity_header(k)
         return out
@@ -31,12 +31,17 @@ class Headers:
         return f"{Names.ident(domain)}/{Names.pascal(name)}.hpp"
 
     @staticmethod
+    def enum_path(e: Enumeration) -> str:
+        """Where an enum's header goes: by its C++ name, apart from a kind of the same name."""
+        return f"{Names.ident(e.domain)}/{e.type_name}.hpp"
+
+    @staticmethod
     def enum_header(e: Enumeration) -> str:
         """The header of an enum."""
         values = ",\n  ".join(Names.ident(v) for v in e.values)
         ns = Names.ident(e.domain)
         return (f"// enum {e.domain}:{e.name}\n#pragma once\n\n"
-                f"namespace {ns} {{\n\nenum class {Names.pascal(e.name)} {{\n  {values}\n}};\n\n}}  // namespace {ns}\n")
+                f"namespace {ns} {{\n\nenum class {e.type_name} {{\n  {values}\n}};\n\n}}  // namespace {ns}\n")
 
     def entity_header(self, k: Kind) -> str:
         """The header of an entity: its struct, its attributes as members with their defaults."""
@@ -69,5 +74,5 @@ class Headers:
         if "std::map" in t:
             out.add("<map>")
         if a.enum:
-            out.add(f'"{self.path(a.enum.domain, a.enum.name)}"')
+            out.add(f'"{self.enum_path(a.enum)}"')
         return out

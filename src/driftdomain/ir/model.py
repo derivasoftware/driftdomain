@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
+from driftdomain.ir.names import Names
 from driftdomain.ir.ref import Ref
 from driftdomain.ir.rule import Rule
 
@@ -25,11 +27,15 @@ class Model:
         self.enums: dict[tuple[str, str], Enumeration] = {}
         self.kinds: dict[str, Kind] = {}
         self.checks: list[tuple[str, dict]] = []
+        self.predicates: dict[str, tuple[str, dict]] = {}  # by name: its domain and its declaration
+        self.renames: dict[tuple[str, str], tuple[str, str]] = {}  # (domain, core code) -> its own code and severity
+        self.families: dict[tuple[str, str], str] = {}  # a domain's type family: (domain, name) -> the type it names
         self.domains: list[str] = [d["name"] for d in doc["domains"]]
         self._read_domains(doc["domains"])
         for layer in doc.get("layers", []):
             self._read_layer(layer)
         self.order: list[Kind] = self._order()
+        self._apart()
         self._held_one_type()
 
     @staticmethod
@@ -43,6 +49,8 @@ class Model:
             for t in d.get("traits", []):
                 self.traits[t["name"]] = t
         for d in domains:
+            self._read_names(d)
+        for d in domains:
             for e in d.get("enums", []):
                 self.enums[(d["name"], e["name"])] = Enumeration(d["name"], e["name"], list(e["values"]))
         for d in domains:
@@ -50,6 +58,29 @@ class Model:
                 self._kind(d["name"], e)
             for c in d.get("checks", []):
                 self.checks.append((d["name"], c))
+            for p in d.get("predicates", []):
+                self.predicates[p["name"]] = (d["name"], p)
+
+    def _apart(self) -> None:
+        """An enum with the C++ name of a kind of its domain (enum method and entity method) takes another."""
+        taken = {(k.domain, Names.pascal(k.name)) for k in self.kinds.values()}
+        for e in self.enums.values():
+            e.clash = (e.domain, Names.pascal(e.name)) in taken
+
+    def _read_names(self, d: dict) -> None:
+        """A domain's type families and its renames of core findings."""
+        for f in d.get("types", []):
+            self.families[(d["name"], f["name"])] = f["base"]
+        for r in d.get("renames", []):
+            self.renames[(d["name"], r["core"])] = (r["code"], r["severity"])
+
+    def expand(self, domain: str, text: str, depth: int = 0) -> str:
+        """A type text with each of the domain's type families in it replaced by the type it names, at any depth
+        (`names` is `list<text>`, `map<text, name>` is `map<text, text>`), as the engine reads them since DS-971."""
+        if depth > len(self.families):
+            raise ValueError(f"{domain}: the type families in {text} name each other in a circle")
+        return re.sub(r"[A-Za-z_][\w.\-]*", lambda m: self.expand(domain, self.families[(domain, m.group(0))], depth + 1)
+                      if (domain, m.group(0)) in self.families else m.group(0), text)
 
     def _read_layer(self, layer: dict) -> None:
         for rel in layer.get("relations", []):
@@ -72,10 +103,12 @@ class Model:
         raise ValueError(f"enum {name} is declared nowhere in {domain}")
 
     def _attribute(self, domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute:
-        t = a["type"]
+        t = a["type"] if isinstance(a["type"], dict) else self.expand(domain, a["type"])
         enum = self._enum(domain, t["enum"], trait_enums) if isinstance(t, dict) else None
+        inner = {} if enum else {w: self._enum(domain, w, trait_enums) for w in re.findall(r"[A-Za-z_][\w.\-]*", t)
+                                 if w in trait_enums or (domain, w) in self.enums}
         return Attribute(a["name"], t, bool(a.get("optional")), a.get("default"), "default" in a, enum, owner,
-                         bool(a.get("held")))
+                         bool(a.get("held")), inner)
 
     def _rule(self, r: dict, label_owner: str, domain: str) -> Rule:
         name = r.get("name") or "rule"
@@ -85,9 +118,7 @@ class Model:
     def _kind(self, domain: str, e: dict) -> None:
         qname = f"{domain}:{e['name']}"
         parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
-        if e.get("revision"):  # DS-961: the engine reads it; the generator's side is still to come
-            raise ValueError(f"{qname}: its names carry a revision, which the generator does not translate yet (DS-961)")
-        k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"))
+        k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"), e.get("revision"))
         k.abstract = bool(e.get("abstract"))  # DS-974: the generated load refuses an instance of it, as the engine
         for tname in e.get("traits", []):
             self._trait_into(k, tname)
@@ -187,6 +218,14 @@ class Model:
                 return k.name_pattern
         return None
 
+    def revision(self, kind: Kind) -> str | None:
+        """Where a name's revision starts for the kind, its own or inherited (KindMerger), or None: its names carry
+        none."""
+        for k in reversed(self.chain(kind)):
+            if k.revision:
+                return k.revision
+        return None
+
     def descends(self, kind: str, ancestor: str) -> bool:
         """Whether the kind is the ancestor or descends from it."""
         k = self.kinds.get(kind)
@@ -205,12 +244,15 @@ class Model:
         return [k for k in self.order if any(self.descends(k.qname, a) for a in targets)]
 
     def inverse(self, kind: str, name: str) -> Ref | None:
-        """The ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
-        for k in self.order:
-            for r in k.own_refs:
-                if r.inverse == name and any(self.descends(kind, a.strip()) for a in r.target.split("|")):
-                    return r
-        return None
+        """The first ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
+        found = self.inverses(kind, name)
+        return found[0] if found else None
+
+    def inverses(self, kind: str, name: str) -> list[Ref]:
+        """Every ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors: a
+        trait's ref is one per kind that has the trait, and its inverse reads them all (Workspace::inverse)."""
+        return [r for k in self.order for r in k.own_refs
+                if r.inverse == name and any(self.descends(kind, a.strip()) for a in r.target.split("|"))]
 
     def ref(self, kind: str, name: str) -> Ref | None:
         """The kind's ref of that name, or None."""

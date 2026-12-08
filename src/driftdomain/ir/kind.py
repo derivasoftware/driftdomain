@@ -19,6 +19,7 @@ class Kind:
     name: str
     parent: str | None  # qualified kind, or None for a base
     name_pattern: str | None
+    revision: str | None = None  # where a name's revision starts, when its names carry one (DS-961)
     own_attributes: list[Attribute] = field(default_factory=list)  # its own and its traits', in its struct
     own_refs: list[Ref] = field(default_factory=list)
     own_rules: list[Rule] = field(default_factory=list)  # entity, trait, attribute and ref rules declared here

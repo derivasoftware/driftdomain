@@ -57,6 +57,19 @@ TEST(TestValues, TwoNamesAreOneEditApartByOneInsertionDeletionSubstitutionOrSwap
   EXPECT_FALSE(Values::oneEditApart("c", "cpp"));         // two insertions
 }
 
+TEST(TestValues, AJoinPutsTheSeparatorBetweenEachTwoMembersEvenEmptyOnes) {
+  EXPECT_EQ(Values::join({"a", "b", "c"}, " | "), "a | b | c");
+  EXPECT_EQ(Values::join({"", "b"}, ","), ",b");
+  EXPECT_EQ(Values::join({}, ","), "");
+}
+
+TEST(TestValues, TwoListsAreTheSameWhenTheyHoldTheSameValuesInAnyOrderEachOnce) {
+  using drift::dd::store::Values;
+  EXPECT_TRUE(Values::same(std::vector<std::string>{"b", "a", "a"}, std::vector<std::string>{"a", "b"}));
+  EXPECT_FALSE(Values::same(std::vector<std::string>{"a"}, std::vector<std::string>{"a", "c"}));
+  EXPECT_TRUE(Values::same(std::vector<std::string>{}, std::vector<std::string>{}));
+}
+
 TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
   EXPECT_EQ(Values::split(" cpp, python ,,  ", ","), (std::vector<std::string>{"cpp", "python"}));
   EXPECT_EQ(Values::split("go", ","), (std::vector<std::string>{"go"}));
@@ -65,4 +78,55 @@ TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
 
 TEST(TestValues, UniqueKeepsEachMemberOnceSorted) {
   EXPECT_EQ(Values::unique(std::vector<std::string>{"python", "cpp", "python"}), (std::vector<std::string>{"cpp", "python"}));
+}
+
+TEST(TestValues, TheFirstAndTheRestOfAListAndAnEmptyOneReadsAsAbsent) {
+  const std::vector<std::string> xs{"a", "b", "c"};
+  EXPECT_EQ(Values::first(xs), "a");
+  EXPECT_EQ(Values::rest(xs), (std::vector<std::string>{"b", "c"}));
+  EXPECT_THROW(Values::first(std::vector<std::string>{}), drift::dd::store::Skip);
+  EXPECT_THROW(Values::rest(std::vector<std::string>{}), drift::dd::store::Skip);
+}
+
+TEST(TestValues, AMessageWritesABraceForEachDoubledOneAndReadsNoKeyInIt) {
+  const auto key = [](const std::string& k) { return "<" + k + ">"; };
+  EXPECT_EQ(Values::fill("write {{ ... }} with {n}", key), "write { ... } with <n>");
+  EXPECT_EQ(Values::fill("{{a}}", key), "{a}");
+  EXPECT_EQ(Values::plain("a }} b } c"), "a } b } c");
+}
+
+TEST(TestValues, AValueIsAmongAListWhenOneOfItsMembersEqualsIt) {
+  EXPECT_TRUE(Values::among(std::vector<std::string>{"a", "b"}, std::string("b")));
+  EXPECT_FALSE(Values::among(std::vector<std::int64_t>{1, 2}, std::int64_t{3}));
+}
+
+TEST(TestValues, ARecordsFieldIsReadAsWrittenAndAMissingOrNullOneIsAbsent) {
+  const drift::dd::store::Ojson r = drift::dd::store::Ojson::parse(R"({"to": "Open", "n": 2, "none": null, "l": [{"left": "a"}]})");
+  EXPECT_EQ(Values::field(r, "to"), "Open");
+  EXPECT_THROW(Values::field(r, "from"), drift::dd::store::Skip);
+  EXPECT_THROW(Values::field(r, "none"), drift::dd::store::Skip);
+  EXPECT_THROW(Values::field(drift::dd::store::Ojson("text"), "to"), drift::dd::store::Skip);
+  EXPECT_EQ(Values::items(Values::field(r, "l")).size(), 1u);
+  EXPECT_TRUE(Values::items(Values::field(r, "to")).empty());
+  EXPECT_THROW(Values::items(drift::dd::store::Ojson::parse("[1, null]")), drift::dd::store::Skip);
+}
+
+TEST(TestValues, ARecordsValueIsWrittenAndComparedAsTheEngineReadsALiteral) {
+  using drift::dd::store::Ojson;
+  EXPECT_EQ(Values::textOf(Ojson::parse(R"(["a", 2, true])")), "a, 2, true");
+  EXPECT_EQ(Values::textOf(Ojson::parse(R"({"k": "v"})")), R"({"k":"v"})");  // compact, as the engine dumps it
+  EXPECT_TRUE(Values::compare("==", Ojson("ghost"), Ojson(std::string("ghost"))));
+  EXPECT_TRUE(Values::compare("<", Ojson(1), Ojson(2.5)));
+  EXPECT_FALSE(Values::compare("==", Ojson("1"), Ojson(1)));  // in no order
+  EXPECT_TRUE(Values::compare(">", Ojson("1"), Ojson(1)));    // in no order reads as greater, as the engine
+  EXPECT_TRUE(Values::amongJson(std::vector<std::string>{"Open", "Closed"}, Ojson("Closed")));
+  EXPECT_FALSE(Values::amongJson(std::vector<std::string>{"Open"}, Ojson(1)));
+}
+
+TEST(TestValues, ReachableFollowsTheRecordsEdgesFromTheStartSortedEachOnce) {
+  using drift::dd::store::Ojson;
+  const std::vector<Ojson> edges{Ojson::parse(R"({"from": "a", "to": "c"})"), Ojson::parse(R"({"from": "c", "to": "b"})"),
+                                 Ojson::parse(R"({"from": "b", "to": "a"})"), Ojson::parse(R"({"from": "x", "to": 1})")};
+  EXPECT_EQ(Values::reachable("a", edges, "from", "to"), (std::vector<std::string>{"a", "b", "c"}));
+  EXPECT_TRUE(Values::reachable("x", edges, "from", "to").empty());
 }

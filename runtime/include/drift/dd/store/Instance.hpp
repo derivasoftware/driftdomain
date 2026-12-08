@@ -26,6 +26,7 @@ struct Instance {
   std::vector<Ojson> history;                               ///< its past versions, oldest first
   std::map<std::string, std::vector<std::string>> written;  ///< the names each ref writes, until the store resolves them
   std::set<std::string> keys;  ///< every attribute key it writes (any value) and every ref it writes a target for: written()
+  std::vector<std::string> unknown;  ///< the attributes, then the refs, it writes and its kind does not declare: unknown()
   std::string qname() const { return domain + ":" + name; }
 };
 

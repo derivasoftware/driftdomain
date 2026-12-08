@@ -1,0 +1,39 @@
+// quantifiers and join (DS-964): any and all over a kind, a ref's instances and a list's values; a where that reads
+// an absent value holds for neither; join over a ref's instances and a list of texts
+domain quant {
+  entity part : static "a part" {
+    attribute weight: int? "how heavy"
+    attribute tags: list<text> = [] "words about it"
+    ref needs -> part [0..*] : depends  inverse needed-by "the parts it needs"
+  }
+
+  // any over a kind, tied to the bound variable; a part with no weight is never heavier
+  check N-HEAVIER : note {
+    for part p where written(p.weight)
+    always not any(part o where o.weight > p.weight)
+    message "{p} is outweighed"
+  }
+
+  // all over a ref's instances: a needed part with no weight fails it
+  check W-NEEDS-LIGHT : warning {
+    for part p where not empty(p.needs)
+    never all(n in p.needs where n.weight < 5)
+    values { listed: join(p.needs, " + ") }
+    message "{p} needs only light parts: {listed}"
+  }
+
+  // any over a list's values
+  check W-TAGGED-OLD : warning {
+    for part p
+    never any(t in p.tags where t == "old")
+    values { every: join(p.tags, "/") }
+    message "{p} is tagged old among {every}"
+  }
+
+  // all over a literal list
+  check N-PLAIN-TAGS : note {
+    for part p where not empty(p.tags)
+    always not all(t in p.tags where any(k in ["red", "old", "big"] where k == t))
+    message "{p} has only known tags"
+  }
+}

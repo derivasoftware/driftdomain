@@ -31,3 +31,14 @@ class TestCppTypes:
         assert CppTypes.initializer(Attribute("s", {"enum": "status"}, False, "draft", True, status, ""), "draft") == "Status::draft"
         assert CppTypes.initializer(Attribute("b", "bool", False, True, True, None, ""), True) == "true"
         assert CppTypes.initializer(Attribute("l", "list<text>", False, ["a"], True, None, ""), ["a"]) == '{"a"}'
+
+    def test_a_maps_default_is_written_as_its_pairs(self):
+        a = Attribute("exit", "map<text, text>", False, {}, True, None, "t:order")
+        assert CppTypes.initializer(a, {}) == "{}"
+        assert CppTypes.initializer(a, {"a": "b"}) == '{{"a", "b"}}'
+
+    def test_an_enum_inside_a_collection_is_its_values_text(self):
+        mark = Enumeration("shop", "catalogue.mark", ["fragile", "cold"])
+        assert CppTypes.element("set<catalogue.mark>", {"catalogue.mark": mark}) == "std::set<std::string>"
+        a = Attribute("marks", "set<catalogue.mark>", False, None, False, None, "shop:order", inner_enums={"catalogue.mark": mark})
+        assert CppTypes.value(a) == "std::set<std::string>"

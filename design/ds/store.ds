@@ -92,6 +92,7 @@ package driftdomain@drift {
         + many history: std::vector<Ojson>
         + written: std::map<std::string, std::vector<std::string>>
         + many keys: std::set<std::string>
+        + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + qname() -> std::string
       }
 
@@ -100,9 +101,15 @@ package driftdomain@drift {
         + many rows: std::vector<std::pair<int, int>>
         + forward: std::unordered_map<int, std::vector<int>>
         + backward: std::unordered_map<int, std::vector<int>>
+        + reserve(n: std::size_t) -> void
         + add(from: int, to: int) -> void
+        + settle() -> void
         + targets(from: int) -> std::vector<int>
         + sources(to: int) -> std::vector<int>
+        + static targets_of(relations: std::initializer_list<const Relation*>, from: int) -> std::vector<int>
+        + static sources_of(relations: std::initializer_list<const Relation*>, to: int) -> std::vector<int>
+        - static merged(relations: std::initializer_list<const Relation*>, id: int, backward: bool) -> std::vector<int>
+        - static of(index: std::unordered_map<int, std::vector<int>>, id: int) -> std::vector<int>
       }
 
       class StoreBase {                    // what every generated Store shares: instances, findings, the document
@@ -110,16 +117,61 @@ package driftdomain@drift {
         + many instances: std::vector<Instance>
         + byName: std::unordered_map<std::string, int>
         + many findings: std::vector<StoreFinding>
+        + revisions: Revisions
+        + renames: std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>>
         + many check_times: std::vector<std::pair<std::string, double>>
         + at(id: int) -> Instance
         + shown(id: int, domain: std::string) -> std::string
         + shown(ids: std::vector<int>, domain: std::string) -> std::string
         + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
+        + report_free(code: std::string, severity: std::string, message: std::string) -> void
         + changed(id: int, key: std::string) -> bool
+        + folder(id: int) -> std::string fails Skip
+        + wrote(id: int, ref: std::string) -> std::vector<std::string>
+        + named(targets: std::vector<int>, name: std::string) -> int
+        + static entity(id: int) -> int fails Skip
         + static contains(set: std::vector<int>, id: int) -> bool
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
         + document() -> std::string        // sorted, each once, indented by two, a newline at the end
         + static number(v: double) -> std::string
+      }
+
+      class Revisions {                    // the kinds whose names carry a revision, each base's latest loaded (DS-961)
+        @requirement REQ-00904-1
+        - many patterns_: std::vector<std::optional<std::regex>>
+        - many shapes_: std::vector<std::optional<std::regex>>
+        - latest_: std::map<std::string, std::pair<long, int>>
+        + carry(kind: int, shape: std::string, revision: std::string) -> void
+        + carried(kind: int) -> bool
+        + pinned(kind: int, name: std::string) -> std::size_t
+        + index(instances: std::vector<Instance>) -> void
+        + latest(base: std::string, domains: std::initializer_list<const char*>) -> int
+        + static number(revision: std::string) -> long
+        - of(qualifiedBase: std::string) -> int
+      }
+
+      class Group {                        // what a group or cycle binding binds: where it is reported, its members, their names
+        @requirement REQ-00904-1
+        + at: int
+        + many ids: std::vector<int>
+        + many names: std::vector<std::string>
+      }
+
+      class Cycles {                       // the cycles a ref makes, each once, walked as the engine's Cycles
+        @requirement REQ-00904-1
+        - refs store_: StoreBase
+        - next_: std::map<std::string, std::vector<int>>
+        - idOf_: std::map<std::string, int>
+        - many out_: std::vector<Group>
+        - many reported_: std::set<std::string>
+        - many done_: std::set<std::string>
+        - many onPath_: std::set<std::string>
+        - many path_: std::vector<std::string>
+        + Cycles(store: StoreBase)
+        + of(candidates: std::vector<int>, relation: Relation, ref: std::string) -> std::vector<Group>
+        - edges(candidates: std::vector<int>, relation: Relation, ref: std::string) -> void
+        - walk(node: std::string) -> void
+        - found(to: std::string) -> void
       }
 
       class Values {                       // the calls a generated check makes on values
@@ -134,7 +186,21 @@ package driftdomain@drift {
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
+        + static same(a: std::vector<T>, b: std::vector<T>) -> bool
+        + static among(xs: C, x: T) -> bool
+        + static field(record: Ojson, name: std::string) -> Ojson fails Skip
+        + static items(value: Ojson) -> Ojson fails Skip
+        + static textOf(value: Ojson) -> std::string
+        + static compare(op: std::string, l: Ojson, r: Ojson) -> bool
+        + static order(l: Ojson, r: Ojson) -> int
+        + static three(a: T, b: T) -> int
+        + static amongJson(xs: C, x: Ojson) -> bool
+        + static reachable(start: std::string, records: std::vector<Ojson>, from: std::string, to: std::string) -> std::vector<std::string>
+        + static first(xs: std::vector<T>) -> T fails Skip
+        + static rest(xs: std::vector<T>) -> std::vector<T> fails Skip
+        + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
+        + static plain(text: std::string) -> std::string
       }
     }
   }

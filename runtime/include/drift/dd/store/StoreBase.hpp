@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_STORE_STOREBASE_HPP
 
 #include <algorithm>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <unordered_map>
@@ -10,6 +11,8 @@
 
 #include "drift/dd/store/Instance.hpp"
 #include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Revisions.hpp"
+#include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreFinding.hpp"
 
 namespace drift {
@@ -23,6 +26,9 @@ class StoreBase {
   std::vector<Instance> instances;
   std::unordered_map<std::string, int> byName;  ///< qualified name -> id
   std::vector<StoreFinding> findings;
+  /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
+  std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
+  Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
   std::vector<std::pair<std::string, double>> check_times;  ///< seconds each check took, by code, in run order ("rules" first)
 
   const Instance& at(int id) const { return instances[static_cast<std::size_t>(id)]; }
@@ -41,9 +47,21 @@ class StoreBase {
     return out;
   }
 
+  /// A finding about an instance, under its domain's own code and severity when the domain renames it
+  /// (Findings::emit).
   void report(const std::string& code, const std::string& severity, int id, const std::string& message) {
     const Instance& i = at(id);
+    const auto renamed = renames.find({i.domain, code});
+    if (renamed != renames.end()) {
+      findings.push_back({renamed->second.first, renamed->second.second, i.qname(), message, i.file, i.line, i.located});
+      return;
+    }
     findings.push_back({code, severity, i.qname(), message, i.file, i.line, i.located});
+  }
+
+  /// The one finding of a check with no for: no subject, no location.
+  void report_free(const std::string& code, const std::string& severity, const std::string& message) {
+    findings.push_back({code, severity, "", message, "", 0, false});
   }
 
   /// changed(key): the last two versions of the history differ on key.
@@ -55,6 +73,42 @@ class StoreBase {
     const bool ina = a.contains(key), inb = b.contains(key);
     if (ina != inb) return true;
     return ina && a[key] != b[key];
+  }
+
+  /// The names `ref` writes on the instance, as written: an element of a ref is bound by them (Evaluator::refTargets).
+  const std::vector<std::string>& wrote(int id, const std::string& ref) const {
+    static const std::vector<std::string> kNone;
+    const auto it = at(id).written.find(ref);
+    return it == at(id).written.end() ? kNone : it->second;
+  }
+
+  /// The target a written name names, by its name or its qualified name (the last such), or -1 for one that names
+  /// nothing the ref holds: the engine binds it as the text written.
+  int named(const std::vector<int>& targets, const std::string& name) const {
+    int hit = -1;
+    for (int t : targets) {
+      const Instance& i = at(t);
+      const bool qualified = name.size() == i.domain.size() + 1 + i.name.size() && name.compare(0, i.domain.size(), i.domain) == 0 &&
+                             name[i.domain.size()] == ':' && name.compare(i.domain.size() + 1, std::string::npos, i.name) == 0;
+      if (i.name == name || qualified) hit = t;
+    }
+    return hit;
+  }
+
+  /// folder(x): the name of the folder holding the instance's file; one with no location reads as absent.
+  std::string folder(int id) const {
+    const Instance& i = at(id);
+    if (!i.located) throw Skip{};
+    const std::size_t slash = i.file.rfind('/');
+    const std::string dir = slash == std::string::npos ? "" : i.file.substr(0, slash);
+    const std::size_t up = dir.rfind('/');
+    return dir.substr(up == std::string::npos ? 0 : up + 1);
+  }
+
+  /// An instance an expression reads through: an element bound to a name nothing loaded holds reads as absent.
+  static int entity(int id) {
+    if (id < 0) throw Skip{};
+    return id;
   }
 
   static bool contains(const std::vector<int>& set, int id) { return std::find(set.begin(), set.end(), id) != set.end(); }

@@ -18,7 +18,10 @@ namespace dd {
 class Expressions {
  public:
   /// Expressions of `tree` read in `scope`, the variables `bound` besides every attribute and ref name.
-  Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound);
+  /// With `self` (a rule's instance), a bare name is a path when an attribute or ref of the domain is so named; in a
+  /// check there is no instance to read one from, so a bare name is a path only when it is a variable bound.
+  Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound,
+              bool self = true);
 
   Json of(TSNode node) const;
 

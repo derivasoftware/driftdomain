@@ -62,16 +62,16 @@ class Joins:
         r = self.x.model.ref(kind, step)
         if r:
             return f"{r.table}.targets({idc})"
-        inv = self.x.model.inverse(kind, step)
-        return f"{inv.table}.sources({idc})" if inv else None
+        invs = self.x.model.inverses(kind, step)
+        return self.x.across(invs, "sources", idc) if invs else None
 
     def _sources_of(self, var: str, step: str, idc: str) -> str | None:
         kind = self.pending.get(var)
         r = self.x.model.ref(kind, step) if kind else None
         if r:
             return f"{r.table}.sources({idc})"
-        inv = self.x.model.inverse(kind, step) if kind else None
-        return f"{inv.table}.targets({idc})" if inv else None
+        invs = self.x.model.inverses(kind, step) if kind else []
+        return self.x.across(invs, "targets", idc) if invs else None
 
     @staticmethod
     def vars_of(e: object, names: set[str]) -> set[str]:
@@ -83,6 +83,19 @@ class Joins:
         for v in items:
             out |= Joins.vars_of(v, names)
         return out
+
+    def shared_join(self, var: str, c: dict, bound: list[str], names: set[str]):
+        """(var's collection, the bound variables' collection) when `intersects` of the two is a conjunct of `where`:
+        a member of var's kind that shares nothing with the other fails it, so the whole where. None otherwise."""
+        for e in self.conjuncts(c.get("where")):
+            if e.get("call") != "intersects" or len(e.get("args", [])) != 2:
+                continue
+            l, r = e["args"]
+            for mine, other in ((l, r), (r, l)):
+                theirs = self.vars_of(other, names)
+                if self.vars_of(mine, names) == {var} and theirs and theirs <= set(bound):
+                    return mine, other
+        return None
 
     def hash_join(self, var: str, c: dict, bound: list[str], names: set[str]):
         """(key expression of var, key expression of the bound variables) when an equality ties them: in `where`, or

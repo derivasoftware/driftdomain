@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:THEME-00021-1",
+      "message": "THEME-00021-1 is approved and nothing verifies it",
+      "location": {
+        "file": "driftcore.dd",
+        "line": 14
+      }
+    }
+  ]
+}

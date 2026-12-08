@@ -16,8 +16,8 @@ def x(model):
 
 class TestCalls:
     def test_a_call_the_generator_does_not_translate_is_refused(self, x):
-        with pytest.raises(ValueError, match="no function closure"):
-            x.calls.call({"call": "closure", "args": [{"path": ["uses"]}]}, ENV, "t")
+        with pytest.raises(ValueError, match="no function names"):
+            x.calls.call({"call": "names", "args": [{"path": ["uses"]}]}, ENV, "t")
 
     def test_empty_and_count_read_a_collection(self, x):
         assert x.calls.call({"call": "empty", "args": [{"path": ["uses"]}]}, ENV, "t") == (
@@ -47,3 +47,152 @@ class TestCalls:
             code, _ = x.calls.call({"call": "no-cycle", "args": [{"path": ["uses"]}]}, ENV, "t")
         assert code == "no_cycle_rel_t_item_uses(id)"
         assert x.members.decls == ["bool no_cycle_rel_t_item_uses(int start) const;"]
+
+
+class TestCallsJoin:
+    def test_join_puts_the_separator_between_a_lists_texts_or_a_refs_names(self, model):
+        x = Expressions(model, Members(model))
+        env = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+        code, typ = x.calls.call({"call": "join", "args": [{"path": ["v", "tags"]}, {"lit": "/"}]}, env, "t")
+        assert (code, typ) == ('drift::dd::store::Values::join(get_t_item_tags(v_v), std::string("/"))', ("text",))
+        code, _ = x.calls.call({"call": "join", "args": [{"path": ["v", "uses"]}, {"lit": " + "}]}, env, "t")
+        assert "for (int t_ : rel_t_item_uses.targets(v_v))" in code and "at(t_).name" in code
+        with pytest.raises(ValueError, match="join takes a ref's instances or a list of texts, not a text"):
+            x.calls.call({"call": "join", "args": [{"path": ["v", "note"]}, {"lit": ","}]}, env, "t")
+
+
+class TestCallsOfTheEngine:
+    ENV = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+
+    def call(self, model, fn, *args):
+        return Expressions(model, Members(model)).calls.call({"call": fn, "args": list(args)}, self.ENV, "t")
+
+    def test_folder_kind_and_unknown_read_the_instance(self, model):
+        assert self.call(model, "folder", {"path": ["v"]}) == ("folder(v_v)", ("text",))
+        assert self.call(model, "kind", {"path": ["v"]}) == ("kind_name(v_v)", ("text",))
+        assert self.call(model, "unknown", {"path": ["v"]}) == ("at(v_v).unknown", ("list", "list<text>"))
+        with pytest.raises(ValueError, match="folder takes an entity, not a text"):
+            self.call(model, "folder", {"path": ["v", "note"]})
+
+    def test_kind_names_each_kind_without_domain_or_modules(self, model):
+        x = Expressions(model, Members(model))
+        x.calls.call({"call": "kind", "args": [{"path": ["v"]}]}, self.ENV, "t")
+        body = x.members.helpers[-1]
+        assert 'kNames{"item", "special"}' in body and "throw drift::dd::store::Skip{}" in body
+
+    def test_resolved_holds_for_an_instance_and_not_for_a_name_nothing_holds(self, model):
+        x = Expressions(model, Members(model))
+        assert x.calls.call({"call": "resolved", "args": [{"path": ["v"]}]}, self.ENV, "t") == ("true", ("bool",))
+        x.named["v_u"] = "v_u_name"
+        env = dict(self.ENV, u=("v_u", "t:item"))
+        assert x.calls.call({"call": "resolved", "args": [{"path": ["u"]}]}, env, "t") == ("(v_u >= 0)", ("bool",))
+        assert x.calls.call({"call": "resolved", "args": [{"lit": "x"}]}, env, "t")[0] == '(static_cast<void>(std::string("x")), false)'
+
+    def test_same_compares_sets_or_lists_and_targets_gives_a_refs_written_names(self, model):
+        assert self.call(model, "same", {"path": ["v", "tags"]}, {"path": ["v", "tags"]})[0] == \
+            "drift::dd::store::Values::same(get_t_item_tags(v_v), get_t_item_tags(v_v))"
+        assert self.call(model, "same", {"path": ["v", "uses"]}, {"path": ["v", "uses"]})[0].startswith("drift::dd::store::StoreBase::same(")
+        with pytest.raises(ValueError, match="same takes two sets or two lists, not a set and a list"):
+            self.call(model, "same", {"path": ["v", "uses"]}, {"path": ["v", "tags"]})
+        assert self.call(model, "targets", {"path": ["v", "uses"]}) == ('wrote(v_v, "uses")', ("list", "list<text>"))
+        with pytest.raises(ValueError, match="targets takes a path to a ref"):
+            self.call(model, "targets", {"path": ["v", "note"]})
+
+    def test_plural_picks_one_for_one_and_many_otherwise(self, model):
+        code, t = self.call(model, "plural", {"lit": 1}, {"lit": "item"}, {"lit": "items"})
+        assert t == ("text",) and code.startswith("(1 == 1 ? std::string(")
+
+    def test_first_and_rest_of_a_list_read_its_values(self, model):
+        assert self.call(model, "first", {"path": ["v", "tags"]}) == ("drift::dd::store::Values::first(get_t_item_tags(v_v))", ("text",))
+        assert self.call(model, "rest", {"path": ["v", "tags"]}) == \
+            ("drift::dd::store::Values::rest(get_t_item_tags(v_v))", ("list", "list<text>"))
+        with pytest.raises(ValueError, match="first takes a list, not a text"):
+            self.call(model, "first", {"path": ["v", "note"]})
+
+    def test_key_joins_its_arguments_each_ended_by_a_unit_separator(self, model):
+        code, t = self.call(model, "key", {"path": ["v"]}, {"path": ["v", "note"]})
+        assert t == ("text",) and code == '(at(v_v).qname() + "\\x1f" + get_t_item_note(v_v) + "\\x1f")'
+
+    def test_closure_walks_a_ref_at_any_depth_in_a_member_of_its_own(self, model):
+        x = Expressions(model, Members(model))
+        code, t = x.calls.call({"call": "closure", "args": [{"path": ["v", "uses"]}]}, self.ENV, "t")
+        assert (code, t) == ("closure_t_item_uses(v_v)", ("set", "t:item"))
+        body = x.members.helpers[-1]
+        assert "const auto& start = rel_t_item_uses.targets(from);" in body and "for (int m : rel_t_item_uses.targets(n))" in body
+        assert "if (!seen.insert(n).second) continue;" in body
+        with pytest.raises(ValueError, match="closure walks a ref, and t:item's note is a text"):
+            x.calls.call({"call": "closure", "args": [{"path": ["v", "note"]}]}, self.ENV, "t")
+
+    def test_a_groups_first_is_its_first_member_and_its_rest_the_others(self, model):
+        env = dict(self.ENV, g=("v_g", ("group", "t:item")), c=("v_c", ("cycle", "t:item")))
+        x = Expressions(model, Members(model))
+        assert x.calls.call({"call": "first", "args": [{"path": ["g"]}]}, env, "t") == \
+            ("drift::dd::store::Values::first(v_g.ids)", ("entity", "t:item"))
+        assert x.calls.call({"call": "rest", "args": [{"path": ["g"]}]}, env, "t")[1] == ("set", "t:item")
+        assert x.calls.call({"call": "first", "args": [{"path": ["c"]}]}, env, "t") == \
+            ("drift::dd::store::Values::first(v_c.names)", ("text",))
+        assert x.calls.call({"call": "count", "args": [{"path": ["c"]}]}, env, "t")[0] == "static_cast<int>(v_c.names.size())"
+
+
+class TestCallsPredicate:
+    @pytest.fixture
+    def forms(self):
+        import json
+        import pathlib
+
+        from driftdomain.ir.model import Model
+
+        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text()))
+        return Expressions(m, Members(m))
+
+    def test_a_predicate_is_a_member_of_its_own_that_ends_a_call_back_into_itself(self, forms):
+        env = {"r": ("v_r", "driftspec:requirement"), "": ("v_r", "driftspec:requirement")}
+        assert forms.calls.call({"call": "realised", "args": [{"path": ["r"]}]}, env, "driftspec") == ("pred_realised(v_r)", ("bool",))
+        assert forms.members.decls.count("bool pred_realised(int p_r);") == 1
+        body = forms.members.helpers[forms.members.decls.index("bool pred_realised(int p_r);")]
+        assert "if (!busy.insert(key).second) return false;" in body
+        assert "pred_realised(q1_c)" in body  # the recursive call, inside the all over refined-by
+        assert "busy.erase(key);\n    throw;" in body  # an absent value inside is absent to the caller
+
+    def test_a_predicate_called_with_what_is_no_instance_or_with_too_few_is_refused(self, forms):
+        env = {"r": ("v_r", "driftspec:requirement"), "": ("v_r", "driftspec:requirement")}
+        with pytest.raises(ValueError, match="realised takes instances, and is called with a text"):
+            forms.calls.call({"call": "realised", "args": [{"lit": "x"}]}, env, "driftspec")
+        with pytest.raises(ValueError, match="realised takes 1 instances, called with 0"):
+            forms.calls.call({"call": "realised", "args": []}, env, "driftspec")
+
+
+class TestCallsOfDs973:
+    def test_split_cuts_a_text_or_a_name_and_unique_keeps_each_value_once(self, x):
+        code, typ = x.expr({"call": "unique", "args": [{"call": "split", "args": [{"path": ["note"]}, {"lit": ","}]}]}, ENV, "t")
+        assert code == 'drift::dd::store::Values::unique(drift::dd::store::Values::split(get_t_item_note(id), std::string(",")))'
+        assert typ == ("list", "list<text>")
+
+    def test_if_evaluates_only_the_side_chosen_and_both_sides_are_of_one_type(self, x):
+        code, typ = x.expr({"call": "if", "args": [{"call": "written", "args": [{"path": ["note"]}]}, {"path": ["note"]},
+                                                   {"lit": "none"}]}, ENV, "t")
+        assert code == '((at(id).keys.count("note") > 0) ? get_t_item_note(id) : std::string("none"))' and typ == ("text",)
+        with pytest.raises(ValueError, match="if gives a text on one side and a int on the other"):
+            x.expr({"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"lit": 1}]}, ENV, "t")
+        with pytest.raises(ValueError, match="if takes a condition first"):
+            x.expr({"call": "if", "args": [{"lit": "no"}, {"lit": "a"}, {"lit": "b"}]}, ENV, "t")
+
+    def test_members_of_an_enum_are_its_values_in_order_made_once(self, x):
+        code, typ = x.expr({"call": "members", "args": [{"path": ["status"]}]}, ENV, "t")
+        assert code == ('[]() -> const std::vector<std::string>& { static const std::vector<std::string> v = '
+                        'std::vector<std::string>{std::string("draft"), std::string("approved")}; return v; }()')
+        assert typ == ("list", "list<text>")
+        with pytest.raises(ValueError, match="members takes the name of an enum of t"):
+            x.expr({"call": "members", "args": [{"path": ["item"]}]}, ENV, "t")
+
+
+class TestCallsMatches:
+    def test_a_number_matches_as_its_json_as_the_engine_dumps_it(self, small):
+        from driftdomain.ir.model import Model
+
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "depth", "type": "int", "optional": True, "rules": []})
+        model = Model(small)
+        code, _ = Expressions(model, Members(model)).expr(
+            {"call": "matches", "args": [{"path": ["depth"]}, {"lit": "^[0-9]+$"}]}, ENV, "t")
+        assert code == ('std::regex_search(drift::dd::store::Ojson(get_t_item_depth(id)).dump(), '
+                        '[]() -> const std::regex& { static const std::regex r(std::string("^[0-9]+$")); return r; }())')

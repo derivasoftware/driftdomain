@@ -1,0 +1,7 @@
+{"ir": "dd-ir/0", "instances": [
+  {"kind": "quant:part", "name": "A", "attributes": {"weight": 3, "tags": ["red"]}},
+  {"kind": "quant:part", "name": "B", "attributes": {"weight": 9, "tags": ["old", "big"]}, "refs": {"needs": ["A", "D"]}},
+  {"kind": "quant:part", "name": "C", "attributes": {"weight": 4, "tags": ["new", "red"]}, "refs": {"needs": ["A", "E"]}},
+  {"kind": "quant:part", "name": "D", "attributes": {"weight": 1}},
+  {"kind": "quant:part", "name": "E", "attributes": {"tags": ["old", ""]}, "refs": {"needs": ["D"]}},
+  {"kind": "quant:part", "name": "F", "attributes": {"weight": 9}, "refs": {"needs": ["B"]}}]}

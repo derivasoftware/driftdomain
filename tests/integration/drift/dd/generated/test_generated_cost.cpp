@@ -1,0 +1,130 @@
+// What a generated domain's command costs against the engine it replaces (DS-964, DS-953's rule): over an engine
+// case's instance document copied N and 2N times (each copy's names and tags renamed apart, its refs with them), the generated
+// <case>_check gives dd check's findings byte for byte, executes no more instructions than dd check at either size,
+// and grows less than 2^1.5 times when the document doubles, the generic complexity recogniser's bound for a
+// superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), commands and all, never
+// timed; where the machine or the build cannot count, the test skips naming why. A hang guard runs first on every
+// machine: far over what the runs take (about 2 s).
+#include <gtest/gtest.h>
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <regex>
+#include <set>
+#include <string>
+
+#if __has_include(<prueba/Instructions.hpp>)
+#include <prueba/Instructions.hpp>
+#define DD_GENERATED_COST_COUNTER 1
+#endif
+
+namespace fs = std::filesystem;
+using Json = nlohmann::ordered_json;
+
+class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*, 3>> {
+ public:
+  static constexpr double kHangSeconds = 120;
+  static constexpr double kBound = 2.83;  // 2^1.5
+
+  /// One command's output, instructions and why it was not counted (empty when it was).
+  struct Run {
+    std::string out;
+    std::uint64_t instructions = 0;
+    std::string why;
+  };
+
+  /// A name of copy `c`: an id NNN-ddddd-r moved by 1000 per copy, any other name suffixed.
+  static std::string renamed(const std::string& name, int c) {
+    static const std::regex kId("^([A-Z]+)-(\\d{5})-(\\d+)$");
+    std::smatch m;
+    if (c == 0) return name;
+    if (!std::regex_match(name, m, kId)) return name + std::to_string(c);
+    char number[16];
+    std::snprintf(number, sizeof number, "%05d", std::stoi(m[2]) + 1000 * c);
+    return m[1].str() + "-" + number + "-" + m[3].str();
+  }
+
+  /// The case's instance document copied `copies` times, written to `out`.
+  static void scaled(const fs::path& in, int copies, const fs::path& out) {
+    std::ifstream file(in);
+    Json doc = Json::parse(file);
+    std::set<std::string> names;
+    for (const Json& i : doc["instances"]) names.insert(i["name"].get<std::string>());
+    Json all = Json::array();
+    for (int c = 0; c < copies; ++c) {
+      for (Json i : doc["instances"]) {
+        i["name"] = renamed(i["name"].get<std::string>(), c);
+        if (i.contains("refs"))
+          for (auto& [ref, targets] : i["refs"].items())
+            for (Json& t : targets)
+              if (names.count(t.get<std::string>())) t = renamed(t.get<std::string>(), c);
+        if (c > 0 && i.contains("attributes") && i["attributes"].contains("tags") && i["attributes"]["tags"].is_array())
+          for (Json& t : i["attributes"]["tags"])  // a copy is a project of its own: its tags are its own
+            if (t.is_string()) t = t.get<std::string>() + std::to_string(c);
+        if (i.contains("location")) i["location"]["line"] = i["location"]["line"].get<long>() + 100000L * c;
+        all.push_back(i);
+      }
+    }
+    doc["instances"] = all;
+    std::ofstream(out) << doc.dump();
+  }
+
+  /// What `command` writes on stdout, and the instructions it executes.
+  static Run run(const std::string& command) {
+    Run r;
+    const auto block = [&] {
+      FILE* pipe = popen(command.c_str(), "r");
+      if (!pipe) return;
+      std::array<char, 4096> buffer{};
+      std::size_t n = 0;
+      while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) r.out.append(buffer.data(), n);
+      pclose(pipe);
+    };
+#ifdef DD_GENERATED_COST_COUNTER
+    const prueba::Count c = prueba::Instructions::count(block);
+    if (c.counted) r.instructions = c.instructions;
+    else r.why = "no instruction counter: " + c.reason;
+#else
+    block();
+    r.why = "no instruction counter: prueba is not reachable from this build (configure with -DPRUEBA_INCLUDE_DIR)";
+#endif
+    return r;
+  }
+};
+
+TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
+  const auto [name, domain, check] = GetParam();
+  const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name));
+  fs::create_directories(dir);
+  const fs::path instances = fs::path(DD_ENGINE_FIXTURES) / (std::string(name) + ".instances.json");
+  std::array<Run, 2> engine, generated;
+  const auto start = std::chrono::steady_clock::now();
+  for (int s = 0; s < 2; ++s) {
+    const fs::path doc = dir / ("instances-" + std::to_string(s) + ".json");
+    scaled(instances, 25 << s, doc);
+    engine[s] = run(std::string(DD_COMMAND) + " check " + domain + " " + doc.string());
+    generated[s] = run(std::string(check) + " " + doc.string());
+    EXPECT_EQ(generated[s].out, engine[s].out) << name << " copied " << (25 << s) << " times";
+  }
+  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+  fs::remove_all(dir);
+  ASSERT_LT(seconds, kHangSeconds) << "a check hung: not a cost, a runaway";
+  if (!generated[0].why.empty()) GTEST_SKIP() << generated[0].why;
+  for (int s = 0; s < 2; ++s) EXPECT_LE(generated[s].instructions, engine[s].instructions) << name << " size " << s;
+  const double growth = static_cast<double>(generated[1].instructions) / static_cast<double>(generated[0].instructions);
+  RecordProperty("growth", std::to_string(growth));
+  EXPECT_LT(growth, kBound) << name << ": " << generated[0].instructions << " then " << generated[1].instructions;
+}
+
+// bindings: the parcels checks that bind by names and compare verifications' tests (an any tied by same); the
+// driftspec sketch: DS-953's domain over its project, read from its .dd
+INSTANTIATE_TEST_SUITE_P(
+    Cases, TestGeneratedCost,
+    ::testing::Values(std::array<const char*, 3>{"bindings", DD_BINDINGS_IR, DD_BINDINGS_CHECK},
+                      std::array<const char*, 3>{"sketch-project", DD_SKETCH_DOMAIN, DD_SKETCH_CHECK}),
+    [](const auto& info) { return std::string(info.param[0]) == "bindings" ? "Bindings" : "SketchProject"; });

@@ -21,15 +21,19 @@ class Expressions:
 
     def __init__(self, model: Model, members: Members):
         from driftdomain.ir.calls import Calls
+        from driftdomain.ir.quantifiers import Quantifiers
 
         self.model: Model = model
         self.members: Members = members
         self.calls: Calls = Calls(self)
+        self.quantifiers: Quantifiers = Quantifiers(self)
+        self.named: dict[str, str] = {}  # an element of a ref, bound by a written name: its id variable -> its name variable
         self.texts = {"enum": self._enum_text, "int": lambda c, t, d: f"std::to_string({c})",
                       "float": lambda c, t, d: f"drift::dd::store::StoreBase::number({c})",
                       "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
                       "entity": self._shown, "set": self._shown, "text": lambda c, t, d: c,
-                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})"}
+                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})",
+                      "json": lambda c, t, d: f"drift::dd::store::Values::textOf({c})"}
 
     def expr(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """C++ code for an expression and its type."""
@@ -41,6 +45,8 @@ class Expressions:
             return self.path(e["path"], env)
         if "call" in e:
             return self.calls.call(e, env, domain)
+        if "quant" in e:
+            return self.quantifiers.quantifier(e, env, domain)
         return self.operation(e, env, domain)
 
     @staticmethod
@@ -68,7 +74,34 @@ class Expressions:
             # eager, as the engine (IR.md, engine decision 1): both sides are evaluated, so an absent read on
             # either skips the binding even when the other side would already decide
             return f"([&] {{ const bool l = {l}; const bool r = {r}; return {self.COMBINE[op]}; }}())", ("bool",)
+        if op == "in":
+            return self.among(e["l"], e["r"], env, domain)
         return self.compare(op, e["l"], e["r"], env, domain)
+
+    def among(self, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """l in r (Evaluator::among): an entity in a set; in a list, the value, an entity's name or an enum's text;
+        anything else is in nothing."""
+        l, lt = self.expr(le, env, domain)
+        r, rt = self.expr(re_, env, domain)
+        if rt[0] == "set" and lt[0] == "entity":
+            return f"drift::dd::store::StoreBase::contains({r}, {l})", ("bool",)
+        element = self.PRIMITIVE_TYPES.get(self.quantifiers.element_name(rt[1])) if rt[0] == "list" else None
+        found = self._in_list(l, lt, r, element, domain) if element else None
+        return found or f"(static_cast<void>({l}), static_cast<void>({r}), false)", ("bool",)
+
+    def _in_list(self, l: str, lt: tuple, r: str, element: str, domain: str) -> str | None:
+        """l among a list of `element` values, as the engine's needle: an entity by its name, an enum by its text, a
+        record's value as written; None when l can be no member."""
+        if element == "text" and lt[0] in ("text", "entity", "enum"):
+            needle = self._name(l) if lt[0] == "entity" else self.text_of(l, lt, domain)
+            return f"drift::dd::store::Values::among({r}, {needle})"
+        if lt[0] == "json":
+            return f"drift::dd::store::Values::amongJson({r}, {l})"
+        return f"drift::dd::store::Values::among({r}, {l})" if element == lt[0] else None
+
+    def _name(self, code: str) -> str:
+        """An instance's bare name; an element bound to a name nothing holds, that name."""
+        return f"({code} >= 0 ? at({code}).name : {self.named[code]})" if code in self.named else f"at({code}).name"
 
     def compare(self, op: str, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """A comparison: an enum value with an enum literal, a set with an entity or a set, or two values."""
@@ -81,6 +114,10 @@ class Expressions:
             if lt[0] != "enum":
                 raise ValueError("an enum value compared with something that is no enum")
             r = f"{lt[1].cpp}::{Names.ident(r)}"
+        if "json" in (lt[0], rt[0]):  # a record's value: both sides read as the engine's literals
+            if {lt[0], rt[0]} - {"json", "text", "int", "float", "bool"}:
+                raise ValueError(f"a record's value compared with a {rt[0] if lt[0] == 'json' else lt[0]}")
+            return f"drift::dd::store::Values::compare({json.dumps(op)}, drift::dd::store::Ojson({l}), drift::dd::store::Ojson({r}))", ("bool",)
         if (lt[0], rt[0]) == ("entity", "set"):
             l, lt, r, rt = r, rt, l, lt
         if lt[0] == "set" and rt[0] in ("entity", "set"):
@@ -103,19 +140,52 @@ class Expressions:
         idc, kind = env[""]
         return idc, kind, path
 
+    def elements(self, collection: dict, env: dict, domain: str, var: str) -> tuple[str, object]:
+        """The head of a loop binding `var` to each member of a collection, and what `var` is (a kind, or a value's
+        type), as the engine's Evaluator::elements: a bound entity's ref by the names it writes, in their order, each
+        the instance it names or, naming none the ref holds, the name itself (id -1); anything else by its members."""
+        path = collection.get("path", [])
+        bound = env.get(path[0]) if len(path) == 2 else None
+        ref = self.model.ref(bound[1], path[1]) if bound and isinstance(bound[1], str) and "|" not in bound[1] else None
+        if ref:
+            idc, name = self.sure(bound[0]), f"{var}_name"
+            self.named[var] = name
+            return (f"for (const std::string& {name} : wrote({idc}, {json.dumps(ref.name)})) "
+                    f"if (const int {var} = named({ref.table}.targets({idc}), {name}); true)"), ref.target
+        code, t = self.expr(collection, env, domain)
+        if t[0] == "json":  # a record's list value: its members as written
+            return f"for (const drift::dd::store::Ojson& {var} : drift::dd::store::Values::items({code}))", ("json",)
+        if t[0] == "set":
+            return f"for (int {var} : {code})", t[1]
+        if t[0] == "list":
+            return f"for (const auto& {var} : {code})", self.quantifiers.element(t[1])
+        raise ValueError(f"a binding ranges over a ref or a list, not a {t[0]}: {json.dumps(collection)[:60]}")
+
+    def sure(self, idc: str) -> str:
+        """An instance read through: an element bound to a name nothing loaded holds throws Skip (reads as absent)."""
+        return f"drift::dd::store::StoreBase::entity({idc})" if idc in self.named else idc
+
     def path(self, path: list[str], env: dict) -> tuple[str, tuple]:
         """An entity, or one step from it: its name, an attribute, a ref's targets or an inverse's sources."""
         idc, kind, rest = self.walk(path, env)
+        if isinstance(kind, tuple):  # a variable over a list's values, or a record
+            if rest and kind == ("json",):  # a record's field (Evaluator::elementMember: one step)
+                return f"drift::dd::store::Values::field({idc}, {json.dumps(rest[0])})", ("json",)
+            if rest:
+                raise ValueError(f"{path[0]} is a value: it has no {rest[0]}")
+            return idc, kind
         if not rest:
             return idc, ("entity", kind)
         if len(rest) > 1:
             raise ValueError(f"a path goes one step from an entity: {'.'.join(path)}")
-        return self.step(idc, kind, rest[0])
+        return self.step(self.sure(idc), kind, rest[0])
 
     def step(self, idc: str, kind: str, step: str) -> tuple[str, tuple]:
         """One step from the entity `idc` of `kind`."""
         if step == "name":
             return f"at({idc}).name", ("text",)
+        if "|" in kind:
+            return self.union_step(idc, kind, step)
         a = self.model.attribute(kind, step)
         if a:
             name = self.members.getter(self.model.kinds[kind], a)
@@ -123,10 +193,53 @@ class Expressions:
         r = self.model.ref(kind, step)
         if r:
             return f"{r.table}.targets({idc})", ("set", r.target)
-        inv = self.model.inverse(kind, step)
-        if inv:
-            return f"{inv.table}.sources({idc})", ("set", inv.owner)
-        raise ValueError(f"{kind} has no attribute or ref {step}")
+        invs = self.model.inverses(kind, step)
+        if invs:
+            owners = "|".join(dict.fromkeys(r.owner for r in invs))
+            return self.across(invs, "sources", idc), ("set", owners)
+        return self.descendant_step(idc, kind, step)
+
+    def descendant_step(self, idc: str, kind: str, step: str) -> tuple[str, tuple]:
+        """An attribute the kind does not declare but kinds derived from it do: each one's getter, chosen by the
+        instance's kind; an instance of a kind that declares none reads it as absent (Evaluator::attributeValue)."""
+        branches, typ = [], None
+        for k in self.model.concrete(kind):
+            a = self.model.attribute(k.qname, step)
+            if not a:
+                continue
+            if typ and self.attribute_type(a) != typ:
+                raise ValueError(f"{kind} reads {step}, which the kinds derived from it type apart")
+            typ = self.attribute_type(a)
+            branches.append(f"at({idc}).kind == {self.members.kind_index(k)} ? {self.members.getter(k, a)}({idc}) : ")
+        if not branches:
+            raise ValueError(f"{kind} has no attribute or ref {step}")
+        return f"({''.join(branches)}throw drift::dd::store::Skip{{}})", typ
+
+    @staticmethod
+    def across(refs: list, side: str, idc: str) -> str:
+        """One relation's targets or sources of idc, or, for an inverse several relations share (a trait's ref), the
+        union of theirs, sorted and each once."""
+        if len(refs) == 1:
+            return f"{refs[0].table}.{side}({idc})"
+        tables = ", ".join(f"&{r.table}" for r in refs)
+        return f"drift::dd::store::Relation::{side}_of({{{tables}}}, {idc})"
+
+    def union_step(self, idc: str, kinds: str, step: str) -> tuple[str, tuple]:
+        """An attribute read through a variable of several kinds (DS-956): each kind's own getter, chosen by the
+        instance's kind; the engine has checked at load that every kind types it alike."""
+        branches, typ = [], None
+        for kind in kinds.split("|"):
+            a = self.model.attribute(kind, step)
+            if not a:
+                raise ValueError(f"{kinds} reads {step}, which {kind} does not have: the generator reads an attribute "
+                                 f"through several kinds only")
+            typ = typ or self.attribute_type(a)
+            test = " || ".join(f"at({idc}).kind == {self.members.kind_index(k)}" for k in self.model.concrete(kind))
+            branches.append((test or "false", f"{self.members.getter(self.model.kinds[kind], a)}({idc})"))
+        code = branches[-1][1]
+        for test, read in reversed(branches[:-1]):
+            code = f"(({test}) ? {read} : {code})"
+        return code, typ
 
     def attribute_type(self, a: Attribute) -> tuple:
         """The type an attribute's value has in an expression."""
@@ -148,8 +261,9 @@ class Expressions:
         names = "{" + ", ".join(json.dumps(v) for v in t[1].values) + "}"
         return f"std::vector<std::string>{names}[static_cast<std::size_t>({code})]"
 
-    @staticmethod
-    def _shown(code: str, t: tuple, domain: str) -> str:
+    def _shown(self, code: str, t: tuple, domain: str) -> str:
+        if code in self.named:  # an element bound to a name nothing loaded holds writes that name
+            return f"({code} >= 0 ? shown({code}, {json.dumps(domain)}) : {self.named[code]})"
         return f"shown({code}, {json.dumps(domain)})"
 
     @staticmethod
@@ -158,7 +272,12 @@ class Expressions:
         keys = []
         i = 0
         while (i := template.find("{", i)) >= 0:
+            if template[i + 1:i + 2] == "{":  # {{ writes a brace (the engine's Template::fill)
+                i += 2
+                continue
             j = template.find("}", i)
+            if j < 0:
+                break
             keys.append(template[i + 1:j])
             i = j + 1
         return list(dict.fromkeys(keys))

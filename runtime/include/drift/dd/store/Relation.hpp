@@ -1,6 +1,8 @@
 #ifndef DRIFTDOMAIN_DD_STORE_RELATION_HPP
 #define DRIFTDOMAIN_DD_STORE_RELATION_HPP
 
+#include <algorithm>
+#include <initializer_list>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -9,23 +11,58 @@ namespace drift {
 namespace dd {
 namespace store {
 
-/// A ref's pairs (from, to), indexed both ways.
+/// A ref's pairs (from, to), indexed both ways. Once loaded and settled, each instance's targets and sources are sorted
+/// and each once, as the engine's Workspace::navigate gives them, and read in place.
 struct Relation {
   std::vector<std::pair<int, int>> rows;
   std::unordered_map<int, std::vector<int>> forward;
   std::unordered_map<int, std::vector<int>> backward;
+  /// Room for `n` instances on each side, so loading rehashes neither index.
+  void reserve(std::size_t n) {
+    rows.reserve(n);
+    forward.reserve(n);
+    backward.reserve(n);
+  }
   void add(int from, int to) {
     rows.emplace_back(from, to);
     forward[from].push_back(to);
     backward[to].push_back(from);
   }
-  std::vector<int> targets(int from) const {
-    auto it = forward.find(from);
-    return it == forward.end() ? std::vector<int>{} : it->second;
+  /// Each instance's targets and sources sorted, each once: called when every name is resolved.
+  void settle() {
+    for (auto* index : {&forward, &backward})
+      for (auto& entry : *index) {
+        std::sort(entry.second.begin(), entry.second.end());
+        entry.second.erase(std::unique(entry.second.begin(), entry.second.end()), entry.second.end());
+      }
   }
-  std::vector<int> sources(int to) const {
-    auto it = backward.find(to);
-    return it == backward.end() ? std::vector<int>{} : it->second;
+  const std::vector<int>& targets(int from) const { return of(forward, from); }
+  const std::vector<int>& sources(int to) const { return of(backward, to); }
+
+  /// The union of several relations' targets of `from` (or sources of `to`), sorted, each once: a trait's ref is one
+  /// relation per kind that has it, and its inverse reads them all.
+  static std::vector<int> targets_of(std::initializer_list<const Relation*> relations, int from) {
+    return merged(relations, from, false);
+  }
+  static std::vector<int> sources_of(std::initializer_list<const Relation*> relations, int to) {
+    return merged(relations, to, true);
+  }
+
+ private:
+  static std::vector<int> merged(std::initializer_list<const Relation*> relations, int id, bool backward) {
+    std::vector<int> out;
+    for (const Relation* r : relations) {
+      const std::vector<int>& part = backward ? r->sources(id) : r->targets(id);
+      out.insert(out.end(), part.begin(), part.end());
+    }
+    std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+    return out;
+  }
+  static const std::vector<int>& of(const std::unordered_map<int, std::vector<int>>& index, int id) {
+    static const std::vector<int> kNone;
+    auto it = index.find(id);
+    return it == index.end() ? kNone : it->second;
   }
 };
 

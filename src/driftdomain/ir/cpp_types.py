@@ -15,17 +15,29 @@ class CppTypes:
     COLLECTIONS = (("list<", "std::vector"), ("set<", "std::set"))
 
     @staticmethod
-    def element(text: str) -> str:
-        """The C++ type of a type text: a primitive, a quantity, or a list, set or map of them."""
+    def records(inner: str) -> bool:
+        """A collection whose members are themselves collections or maps holds records, read as written."""
+        return inner.startswith(("map<", "list<", "set<"))
+
+    @staticmethod
+    def element(text: str, enums: dict | None = None) -> str:
+        """The C++ type of a type text: a primitive, a quantity, or a list, set or map of them; an enum inside one
+        (named in `enums`) is its value's text, checked against the enum's values when it is read."""
         text = text.strip()
+        enums = enums or {}
+        if text in enums:
+            return "std::string"
         if text.startswith("quantity<"):
             return "double"
         for outer, cpp in CppTypes.COLLECTIONS:
             if text.startswith(outer):
-                return f"{cpp}<{CppTypes.element(text[len(outer):-1])}>"
+                inner = text[len(outer):-1].strip()
+                if CppTypes.records(inner):  # records: each member as written (the engine's ValueCheck)
+                    return f"{cpp}<drift::dd::store::Ojson>"
+                return f"{cpp}<{CppTypes.element(inner, enums)}>"
         if text.startswith("map<"):
             k, v = text[4:-1].split(",", 1)
-            return f"std::map<{CppTypes.element(k)}, {CppTypes.element(v)}>"
+            return f"std::map<{CppTypes.element(k, enums)}, {CppTypes.element(v, enums)}>"
         if text in CppTypes.PRIMITIVES:
             return CppTypes.PRIMITIVES[text]
         # a domain's type family or enum inside a map, a list or a set: the engine reads it (DS-971), not yet the generator
@@ -35,12 +47,12 @@ class CppTypes:
     @staticmethod
     def value(a: Attribute) -> str:
         """The C++ type of the attribute's value, without optional."""
-        return a.enum.cpp if a.enum else CppTypes.element(str(a.type))
+        return a.enum.cpp if a.enum else CppTypes.element(str(a.type), a.inner_enums)
 
     @staticmethod
     def header(a: Attribute) -> str:
         """The type as the entity's header writes it: an enum unqualified, as it lives in the entity's namespace."""
-        return Names.pascal(a.enum.name) if a.enum else CppTypes.value(a)
+        return a.enum.type_name if a.enum else CppTypes.value(a)
 
     @staticmethod
     def member(a: Attribute) -> str:
@@ -51,7 +63,7 @@ class CppTypes:
     def initializer(a: Attribute, value: object) -> str:
         """A C++ initializer for a default written in the IR."""
         if a.enum:
-            return f"{Names.pascal(a.enum.name)}::{Names.ident(value)}"
+            return f"{a.enum.type_name}::{Names.ident(value)}"
         if isinstance(value, bool):
             return "true" if value else "false"
         if isinstance(value, (int, float)):
@@ -60,4 +72,6 @@ class CppTypes:
             return json.dumps(value)
         if isinstance(value, list):
             return "{" + ", ".join(json.dumps(v) for v in value) + "}"
+        if isinstance(value, dict):  # a map's default: its pairs
+            return "{" + ", ".join(f"{{{json.dumps(k)}, {json.dumps(v)}}}" for k, v in value.items()) + "}"
         raise ValueError(f"no C++ literal for {value!r}")

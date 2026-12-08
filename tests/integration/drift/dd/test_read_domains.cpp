@@ -42,7 +42,7 @@ TEST_P(TestReadDomains, ReadsTheDocumentThePocsReaderWrites) {
 
 INSTANTIATE_TEST_SUITE_P(EveryCase, TestReadDomains,
                          testing::Values("example-parcels", "example-checks", "example-forms", "example-groups", "example-held", "example-metamodel",
-                                         "example-modules", "example-records", "example-sample", "example-trait-refs", "domain-parcels",
+                                         "example-modules", "example-quantifiers", "example-records", "example-sample", "example-sketch", "example-trait-refs", "domain-parcels",
                                          "domain-parcels-gdd", "domain-driftspec", "domain-lockers", "domain-history"),
                          [](const testing::TestParamInfo<std::string>& info) {
                            std::string name;

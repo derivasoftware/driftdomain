@@ -58,10 +58,11 @@ class TestModel:
         assert m.refs(m.kinds["t:item"])[0].target == "*"
         assert [k.qname for k in m.concrete("*")] == [k.qname for k in m.order]
 
-    def test_a_kind_whose_names_carry_a_revision_is_refused_until_the_generator_translates_it(self, small):
+    def test_a_kinds_revision_is_its_own_or_inherited(self, small):
         small["domains"][0]["entities"][0]["revision"] = "-\\d+$"
-        with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
-            Model(small)
+        m = Model(small)
+        assert m.revision(m.kinds["t:item"]) == "-\\d+$"
+        assert m.revision(m.kinds["t:special"]) == "-\\d+$"  # a kind descending from it carries it too (KindMerger)
 
     def test_an_abstract_kind_is_kept_as_abstract_and_any_other_is_not(self, small):
         small["domains"][0]["entities"][0]["abstract"] = True
@@ -92,3 +93,35 @@ class TestModel:
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
         with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):
             Model(small)
+
+    def test_a_traits_ref_is_one_ref_per_kind_that_has_it_and_its_inverse_finds_them_all(self):
+        import json
+        import pathlib
+
+        ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "trait-refs.ir.json"
+        m = Model(json.loads(ir.read_text()))
+        owners = [r.owner for r in m.inverses("driftspec:artefacts.requirement", "satisfied-by")]
+        assert owners == ["driftspec:structure.class", "driftspec:structure.module", "driftspec:structure.interface",
+                          "driftspec:structure.operation"]
+        assert m.inverse("driftspec:artefacts.requirement", "satisfied-by").owner == owners[0]
+
+    def test_a_type_family_is_read_as_the_type_it_names_at_any_depth(self):
+        import json
+        import pathlib
+
+        ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "type-families.ir.json"
+        m = Model(json.loads(ir.read_text()))
+        assert m.expand("shop", "map<name, count>") == "map<text, int>"
+        assert m.expand("shop", "list<name>") == "list<text>"
+        assert m.expand("other", "list<name>") == "list<name>"  # a family is its domain's
+
+    def test_type_families_naming_each_other_in_a_circle_are_refused(self, model):
+        model.families = {("t", "a"): "list<b>", ("t", "b"): "list<a>"}
+        with pytest.raises(ValueError, match="name each other in a circle"):
+            model.expand("t", "a")
+
+    def test_an_enum_with_the_cpp_name_of_a_kind_of_its_domain_takes_another(self, small):
+        small["domains"][0]["enums"].append({"name": "item", "values": ["a"]})
+        m = Model(small)
+        assert m.enums[("t", "item")].type_name == "ItemValue" and m.enums[("t", "item")].cpp == "::t::ItemValue"
+        assert m.enums[("t", "status")].type_name == "Status"

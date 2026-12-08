@@ -29,8 +29,10 @@ class KindReader {
   Json target(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   /// A type as written, its arguments in angle brackets.
   std::string typeText(const SyntaxTree& tree, TSNode node) const;
-  /// The expressions of `tree` in `scope`, with the variables `bound` in sight.
-  Expressions expressions(const SyntaxTree& tree, const Scope& scope, const std::vector<std::string>& bound = {}) const;
+  /// The expressions of `tree` in `scope`, with the variables `bound` in sight; a check's (`self` false) read no
+  /// instance's attribute by its bare name.
+  Expressions expressions(const SyntaxTree& tree, const Scope& scope, const std::vector<std::string>& bound = {},
+                          bool self = true) const;
 
  private:
   Json attribute(const SyntaxTree& tree, TSNode node, const Scope& scope) const;

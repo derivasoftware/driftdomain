@@ -35,3 +35,23 @@ TEST(TestCheckReader, ReadsACheckAndItsBindings) {
   const Json predicate = checks.predicate(trees[0], ParsedDd::first(trees[0].root(), "predicate"), Scope("d", {}));
   EXPECT_EQ(predicate["params"].dump(), R"([{"var":"a","entity":"c"}])");
 }
+
+/// In a check no instance is in sight to read an attribute from by its bare name: a bare enum value is the enum's, even
+/// where an attribute of the domain is called so (verification's test and its method's test, DS-964); in a rule, an
+/// instance's, the attribute.
+TEST(TestCheckReader, ABareEnumValueInACheckIsTheEnumsThoughAnAttributeIsCalledSo) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees =
+      parsed.trees({{"a.dd",
+                     "domain d {\n  enum method { test, review }\n  entity v {\n    attribute method: method\n"
+                     "    attribute test: text?\n  }\n  check W : warning {\n    for v x where x.method == test\n"
+                     "    never empty(x.name)\n  }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const CheckReader checks(names, kinds);
+  const Json check = checks.check(trees[0], ParsedDd::first(ParsedDd::first(trees[0].root(), "domain"), "check"), Scope("d", {}));
+  EXPECT_EQ(check["where"].dump(), R"({"op":"==","l":{"path":["x","method"]},"r":{"enum":"test"}})");
+  const TSNode where = drift::dd::SyntaxTree::field(ParsedDd::first(trees[0].root(), "check"), "where");
+  EXPECT_EQ(kinds.expressions(trees[0], Scope("d", {}), {"x"}).of(where).dump(),
+            R"({"op":"==","l":{"path":["x","method"]},"r":{"path":["test"]}})");  // as a rule reads it
+}

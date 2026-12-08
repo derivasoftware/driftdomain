@@ -1,0 +1,102 @@
+// The checks: what `ds check` enforces today, each under its ds code (`ds manual codes`), and three DS-894
+// contradictions it would add. Severities as ds prints them: error, warning, coverage.
+
+domain driftspec {
+  // the core checks every domain has, printed as ds prints its own
+  rename E-ATTR-UNKNOWN as W-FIELD-UNKNOWN : warning
+  rename E-ATTR-TYPE as W-FIELD-VALUE : warning
+  rename N-REF-OPEN as W-REF-UNDECLARED : warning
+
+  severity error fails editor error
+  severity warning editor warning
+  severity coverage kept-apart editor information
+
+  // ── structure ──────────────────────────────────────────────────────────────────────────────────────────────
+  check E-REFINES-CYCLE : error {
+    for requirement r
+    never r in closure(r.refines)
+    message "{r} refines itself through {r.refines}"
+    fix "break the cycle: a requirement cannot detail itself"
+  }
+
+  check E-INHERITANCE-CYCLE : error {
+    for class c
+    never c in closure(c.inherits)
+    message "{c} derives from itself"
+  }
+
+  check E-OWNERSHIP-CYCLE : error {
+    for class c
+    never c in closure(c.owns)
+    message "{c} owns itself through what it owns: a composition must be a tree"
+  }
+
+  check E-DATACLASS-ABSTRACT : error {
+    for method m, class c where m.of == c and c.dataclass == true
+    never m.abstract == true
+    message "{c} is a dataclass and declares the abstract method {m}"
+  }
+
+  check E-DUPLICATE-IDENTITY : error {
+    for group g of element e by e.name, d in rest(g)
+    values { f: first(g) }
+    report at d
+    message "{d} is declared twice, as {f} is"
+  }
+
+  check W-PARENT-IGNORED : warning {
+    for requirement r
+    never written(r.parent)
+    message "{r} carries a parent: field, which ds does not read: nest it or write @refines"
+  }
+
+  check W-LANGUAGE-UNKNOWN : warning {
+    for box b where written(b.language)
+    always matches(b.language, "^[a-z][a-z0-9+#]*$")
+    message "{b} says language {b.language}, which is not one lowercase word"
+  }
+
+  check W-OPERATION-NO-BEHAVIOUR : coverage {
+    for operation o
+    never empty(o.behaviours)
+    message "{o} has no sequence that says how it is handled"
+  }
+
+  // ── coverage of the artefacts ──────────────────────────────────────────────────────────────────────────────
+  check W-REQ-NO-VERIFICATION : coverage {
+    for requirement r where r.status == approved
+    never empty(r.verified-by)
+    message "{r} is approved and nothing verifies it"
+  }
+
+  check W-CST-NO-VERIFICATION : coverage {
+    for constraint c where c.status == approved
+    never empty(c.verified-by)
+    message "{c} is approved and nothing verifies it"
+  }
+
+  check W-REQ-UNREALISED : coverage {
+    for requirement r where r.status == approved and empty(r.refined-by)
+    never empty(r.satisfied-by) and empty(r.satisfied-in)
+    message "{r} is approved and nothing satisfies it"
+  }
+
+  check W-VER-NO-TEST : coverage {
+    for verification v where v.method == test
+    never empty(v.tests)
+    message "{v} is verified by test and names no tests"
+  }
+
+  // ── DS-894's contradictions (proposal: a capture cycle, and two specs over one package) ────────────────────────────
+  check E-CAPTURE-CYCLE : error {
+    for deployment d
+    never d in closure(d.captures)
+    message "{d} captures itself"
+  }
+
+  check E-SPEC-PACKAGE-TWICE : error {
+    for spec a, spec b where a.name < b.name
+    never a.top == b.top
+    message "{a} and {b} both declare the package {a.top}"
+  }
+}

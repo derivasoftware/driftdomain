@@ -1,0 +1,286 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "quant",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "part",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a part",
+          "attributes": [
+            {
+              "name": "weight",
+              "type": "int",
+              "optional": true,
+              "meaning": "how heavy",
+              "rules": []
+            },
+            {
+              "name": "tags",
+              "type": "list<text>",
+              "optional": false,
+              "meaning": "words about it",
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "needs",
+              "target": "part",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "needed-by",
+              "meaning": "the parts it needs",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "N-HEAVIER",
+          "severity": "note",
+          "for": [
+            {
+              "var": "p",
+              "entity": "part"
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "p",
+                  "weight"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "not",
+              "e": {
+                "quant": "any",
+                "entity": "part",
+                "var": "o",
+                "where": {
+                  "op": ">",
+                  "l": {
+                    "path": [
+                      "o",
+                      "weight"
+                    ]
+                  },
+                  "r": {
+                    "path": [
+                      "p",
+                      "weight"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "message": "{p} is outweighed"
+        },
+        {
+          "code": "W-NEEDS-LIGHT",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "p",
+              "entity": "part"
+            }
+          ],
+          "where": {
+            "op": "not",
+            "e": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "needs"
+                  ]
+                }
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "quant": "all",
+              "in": {
+                "path": [
+                  "p",
+                  "needs"
+                ]
+              },
+              "var": "n",
+              "where": {
+                "op": "<",
+                "l": {
+                  "path": [
+                    "n",
+                    "weight"
+                  ]
+                },
+                "r": {
+                  "lit": 5
+                }
+              }
+            }
+          },
+          "values": {
+            "listed": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "needs"
+                  ]
+                },
+                {
+                  "lit": " + "
+                }
+              ]
+            }
+          },
+          "message": "{p} needs only light parts: {listed}"
+        },
+        {
+          "code": "W-TAGGED-OLD",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "p",
+              "entity": "part"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "quant": "any",
+              "in": {
+                "path": [
+                  "p",
+                  "tags"
+                ]
+              },
+              "var": "t",
+              "where": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "t"
+                  ]
+                },
+                "r": {
+                  "lit": "old"
+                }
+              }
+            }
+          },
+          "values": {
+            "every": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "tags"
+                  ]
+                },
+                {
+                  "lit": "/"
+                }
+              ]
+            }
+          },
+          "message": "{p} is tagged old among {every}"
+        },
+        {
+          "code": "N-PLAIN-TAGS",
+          "severity": "note",
+          "for": [
+            {
+              "var": "p",
+              "entity": "part"
+            }
+          ],
+          "where": {
+            "op": "not",
+            "e": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "tags"
+                  ]
+                }
+              ]
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "not",
+              "e": {
+                "quant": "all",
+                "in": {
+                  "path": [
+                    "p",
+                    "tags"
+                  ]
+                },
+                "var": "t",
+                "where": {
+                  "quant": "any",
+                  "in": {
+                    "lit": [
+                      "red",
+                      "old",
+                      "big"
+                    ]
+                  },
+                  "var": "k",
+                  "where": {
+                    "op": "==",
+                    "l": {
+                      "path": [
+                        "k"
+                      ]
+                    },
+                    "r": {
+                      "path": [
+                        "t"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "message": "{p} has only known tags"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

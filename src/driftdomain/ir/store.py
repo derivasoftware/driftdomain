@@ -43,6 +43,20 @@ class Store:
         }
         return {"dd_store.hpp": self.header(), "dd_store.cpp": self.source(parts)}
 
+    def reserve(self) -> str:
+        """Every container load fills, sized once before it: the instances, their names and findings by the document's
+        count, each kind's table by its own (one counting pass), each relation's indexes by the instances; so no
+        container grows by reallocating while the document loads."""
+        m = self.model
+        tables = "".join(f"    {self.members.table(k)}.reserve(per[{self.members.kind_index(k)}]);\n" for k in m.order)
+        relations = "".join(f"  {r.table}.reserve(all.size());\n" for k in m.order for r in k.own_refs)
+        return ("  const auto& all = doc.at(\"instances\");\n"
+                "  instances.reserve(all.size());\n  byName.reserve(all.size());\n  findings.reserve(all.size());\n"
+                f"  {{\n    std::vector<std::size_t> per({len(m.order)}, 0);\n"
+                "    for (const auto& j : all) {\n      const auto k = kKinds.find(j.value(\"kind\", \"\"));\n"
+                "      if (k != kKinds.end()) ++per[static_cast<std::size_t>(k->second)];\n    }\n"
+                f"{tables}  }}\n{relations}")
+
     def _per_kind(self, line: str) -> list[str]:
         return [line.format(k=k.id[2:], i=self.members.kind_index(k), t=self.members.table(k)) for k in self.model.order]
 
@@ -60,6 +74,8 @@ class Store:
 #ifndef DD_GENERATED_STORE_HPP
 #define DD_GENERATED_STORE_HPP
 
+#include "drift/dd/store/Cycles.hpp"
+#include "drift/dd/store/Group.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/Relation.hpp"
 #include "drift/dd/store/Skip.hpp"
@@ -103,8 +119,17 @@ class Store : public drift::dd::store::StoreBase {{
         """dd_store.cpp: the parse functions, load and check, and every member."""
         m = self.model
         kinds = "\n".join(f"    {{{json.dumps(k.qname)}, {self.members.kind_index(k)}}}," for k in m.order)
+        renames = ", ".join(f"{{{{{json.dumps(d)}, {json.dumps(core)}}}, {{{json.dumps(code)}, {json.dumps(sev)}}}}}"
+                            for (d, core), (code, sev) in m.renames.items())
         dispatch = "\n".join(self.load_case(k) for k in m.order)
+        reserve = self.reserve()
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
+        # the kinds whose names carry a revision, and each base's latest, before any ref is resolved (DS-961)
+        carried = [(k, m.pattern(k), m.revision(k)) for k in m.order if m.revision(k)]
+        carry = "".join(f"  revisions.carry({self.members.kind_index(k)}, {json.dumps(p)}, {json.dumps(r)});\n" for k, p, r in carried)
+        carry += "  revisions.index(instances);\n" if carried else ""
+        # each instance's targets and sources sorted and each once, as the engine navigates them (DS-964)
+        settle = "\n".join(f"  {r.table}.settle();" for k in m.order for r in k.own_refs)
         rule_dispatch = "\n".join(self._per_kind("      case {i}: rules_{k}(id); break;"))
         calls = "\n".join(f"  {{ const auto t = std::chrono::steady_clock::now(); check_{i}(); "
                           f"check_times.emplace_back({json.dumps(c['code'])}, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); }}"
@@ -126,7 +151,8 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
   static const std::map<std::string, int> kKinds{{
 {kinds}
   }};
-  for (const auto& j : doc.at("instances")) {{
+  renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
+{reserve}  for (const auto& j : doc.at("instances")) {{
     Instance in;
     const std::string kind = j.value("kind", "");
     in.name = j.value("name", "");
@@ -147,13 +173,14 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
       default: report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
     }}
   }}
-  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
+{carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     Instance& in = instances[static_cast<std::size_t>(id)];
     switch (in.kind) {{
 {resolve}
       default: break;
     }}
   }}
+{settle}
 {"  hold();  // the held values, once the refs are resolved (DS-962)" if self.held.attributes() else ""}
 }}
 
