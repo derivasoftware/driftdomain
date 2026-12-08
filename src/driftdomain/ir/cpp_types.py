@@ -28,7 +28,9 @@ class CppTypes:
             return f"std::map<{CppTypes.element(k)}, {CppTypes.element(v)}>"
         if text in CppTypes.PRIMITIVES:
             return CppTypes.PRIMITIVES[text]
-        raise ValueError(f"no C++ type for {text}")
+        # a domain's type family or enum inside a map, a list or a set: the engine reads it (DS-971), not yet the generator
+        raise ValueError(f"no C++ type for {text}: a type family or an enum inside a map, a list or a set is read by the"
+                         " engine since DS-971, not yet by the generator")
 
     @staticmethod
     def value(a: Attribute) -> str:
