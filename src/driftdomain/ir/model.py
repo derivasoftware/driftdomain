@@ -20,16 +20,16 @@ class Model:
     def __init__(self, doc: dict):
         if doc.get("ir") != "dd-ir/0":
             raise ValueError("not a dd-ir/0 document")
-        self.doc = doc
-        self.traits = {t["name"]: t for t in doc.get("traits", [])}
+        self.doc: dict = doc
+        self.traits: dict[str, dict] = {t["name"]: t for t in doc.get("traits", [])}
         self.enums: dict[tuple[str, str], Enumeration] = {}
         self.kinds: dict[str, Kind] = {}
         self.checks: list[tuple[str, dict]] = []
-        self.domains = [d["name"] for d in doc["domains"]]
+        self.domains: list[str] = [d["name"] for d in doc["domains"]]
         self._read_domains(doc["domains"])
         for layer in doc.get("layers", []):
             self._read_layer(layer)
-        self.order = self._order()
+        self.order: list[Kind] = self._order()
 
     @staticmethod
     def read(path: Path) -> Model:

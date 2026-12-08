@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.joins import Joins
 from driftdomain.ir.names import Names
 
@@ -13,9 +14,9 @@ class Checks:
 
     KEY_TYPES = {"text": "std::string", "int": "std::int64_t", "bool": "bool", "float": "double"}
 
-    def __init__(self, expressions):
-        self.x = expressions
-        self.joins = Joins(expressions)
+    def __init__(self, expressions: Expressions):
+        self.x: Expressions = expressions
+        self.joins: Joins = Joins(expressions)
 
     def check(self, domain: str, c: dict, index: int) -> str:
         """The member check_<index>: the check `c` of `domain`."""
@@ -37,7 +38,8 @@ class Checks:
         """C++ that holds when the instance `var` is of the kind or descends from it."""
         return " || ".join(f"at({var}).kind == {self.x.members.kind_index(k)}" for k in self.x.model.concrete(kind)) or "false"
 
-    def loop(self, domain, c, index, b, env, names, indent, prelude) -> str:
+    def loop(self, domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], indent: str,
+             prelude: list[str]) -> str:
         """The loop of one variable: through a relation's index or a key index when it can, else every instance."""
         kind = self.x.model.qualify(domain, b["entity"])
         var = f"v_{Names.ident(b['var'])}"
@@ -51,7 +53,8 @@ class Checks:
         return (f"{indent}for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) {{\n"
                 f"{indent}  if (!({ok})) continue;")
 
-    def keyed(self, domain, c, index, b, env, names, prelude) -> str | None:
+    def keyed(self, domain: str, c: dict, index: int, b: dict, env: dict, names: set[str],
+              prelude: list[str]) -> str | None:
         """An equality on a computed key: index this variable's instances by its key once (added to the prelude),
         and give the lookup of the bound side; None when no equality ties it, or its key has no C++ map type."""
         join = self.joins.hash_join(b["var"], c, [x for x in env if x], names)

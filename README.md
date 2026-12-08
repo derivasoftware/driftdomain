@@ -43,3 +43,20 @@ cmake -S . -B build && cmake --build build && (cd build && ctest)
 
 driftcore comes through `cmake/fleet.cmake` at its public pin; `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>` builds
 against a local copy.
+
+## The domain generator (DS-966)
+
+A domain as C++ a tool compiles against: `python -m driftdomain.ir <domain.ir.json> --out <dir>` (Python, the standard
+library only, in `src/driftdomain/ir`) writes a struct per entity, an enum class per enum, and a store with a relation
+table per ref, the free checks and every rule and check of the domain, and `dd_check.cpp`. In CMake:
+
+```cmake
+include(driftdomain_generate)   # cmake/driftdomain_generate.cmake
+driftdomain_generate(my_domain DD domains/my)            # read by dd; or IR my.ir.json
+target_link_libraries(my_tool PRIVATE my_domain)          # and my_domain_check <instances.json> prints the findings
+```
+
+Each generated file opens naming driftdomain's version, the generator, the domain and its revision (`REVISION`), and is
+formatted with clang-format when `DRIFTDOMAIN_CLANG_FORMAT` names one (found on the PATH; driftdomain's
+`.clang-format`). `tests/integration/drift/dd/generated` holds the generated code to the PoC engine's findings, byte
+for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`).

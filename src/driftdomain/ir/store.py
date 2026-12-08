@@ -18,12 +18,12 @@ class Store:
     compiled to typed C++ from the IR's expression trees, and the findings document."""
 
     def __init__(self, model: Model):
-        self.model = model
-        self.members = Members(model)
-        self.parsers = Parsers()
-        self.x = Expressions(model, self.members)
-        self.loaders = Loaders(self.x, self.parsers)
-        self.checks = Checks(self.x)
+        self.model: Model = model
+        self.members: Members = Members(model)
+        self.parsers: Parsers = Parsers()
+        self.x: Expressions = Expressions(model, self.members)
+        self.loaders: Loaders = Loaders(self.x, self.parsers)
+        self.checks: Checks = Checks(self.x)
 
     def files(self) -> dict[str, str]:
         """The store's two files, by name."""

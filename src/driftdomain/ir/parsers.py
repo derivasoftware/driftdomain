@@ -32,8 +32,8 @@ class Parsers:
         key = f"enum:{a.enum.domain}:{a.enum.name}" if a.enum else str(a.type)
         if key in self.parsers:
             return self.parsers[key][0]
+        body = self._enum_body(a) if a.enum else self._body(str(a.type))  # an element's function first
         name = f"parse_{len(self.parsers)}"
-        body = self._enum_body(a) if a.enum else self._body(str(a.type))
         self.parsers[key] = (name, f"static bool {name}(const dd::ojson& j, {CppTypes.value(a)}& out) {{\n{body}\n}}")
         return name
 

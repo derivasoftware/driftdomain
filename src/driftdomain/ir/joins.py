@@ -1,13 +1,15 @@
 """How a check's next variable is reached from the ones already bound, without walking every instance."""
 from __future__ import annotations
 
+from driftdomain.ir.expressions import Expressions
+
 
 class Joins:
     """The index a variable ranges over when an equality ties it to a bound variable: a ref's forward or backward
     index, or a key computed once per instance."""
 
-    def __init__(self, expressions):
-        self.x = expressions
+    def __init__(self, expressions: Expressions):
+        self.x: Expressions = expressions
         self.pending: dict[str, str] = {}  # the check's variables and their kinds, bound or not yet
 
     @staticmethod
@@ -72,7 +74,7 @@ class Joins:
         return f"{inv.table}.targets({idc})" if inv else None
 
     @staticmethod
-    def vars_of(e, names: set[str]) -> set[str]:
+    def vars_of(e: object, names: set[str]) -> set[str]:
         """The check variables an expression reads."""
         if isinstance(e, dict) and "path" in e:
             return {e["path"][0]} & names

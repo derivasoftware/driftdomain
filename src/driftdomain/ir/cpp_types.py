@@ -46,7 +46,7 @@ class CppTypes:
         return f"std::optional<{CppTypes.header(a)}>" if a.optional and not a.has_default else CppTypes.header(a)
 
     @staticmethod
-    def initializer(a: Attribute, value) -> str:
+    def initializer(a: Attribute, value: object) -> str:
         """A C++ initializer for a default written in the IR."""
         if a.enum:
             return f"{Names.pascal(a.enum.name)}::{Names.ident(value)}"

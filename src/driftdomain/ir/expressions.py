@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
 from driftdomain.ir.names import Names
@@ -21,9 +22,9 @@ class Expressions:
     def __init__(self, model: Model, members: Members):
         from driftdomain.ir.calls import Calls
 
-        self.model = model
-        self.members = members
-        self.calls = Calls(self)
+        self.model: Model = model
+        self.members: Members = members
+        self.calls: Calls = Calls(self)
         self.texts = {"enum": self._enum_text, "int": lambda c, t, d: f"std::to_string({c})",
                       "float": lambda c, t, d: f"dd::StoreBase::number({c})",
                       "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
@@ -43,7 +44,7 @@ class Expressions:
         return self.operation(e, env, domain)
 
     @staticmethod
-    def literal(v) -> tuple[str, tuple]:
+    def literal(v: object) -> tuple[str, tuple]:
         """A literal as written: a bool, a number, a list of texts or a text."""
         if isinstance(v, bool):
             return ("true" if v else "false"), ("bool",)
@@ -127,7 +128,7 @@ class Expressions:
             return f"{inv.table}.sources({idc})", ("set", inv.owner)
         raise ValueError(f"{kind} has no attribute or ref {step}")
 
-    def attribute_type(self, a) -> tuple:
+    def attribute_type(self, a: Attribute) -> tuple:
         """The type an attribute's value has in an expression."""
         if a.enum:
             return ("enum", a.enum)

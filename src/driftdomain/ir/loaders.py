@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import json
 
+from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.cpp_types import CppTypes
+from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.kind import Kind
 from driftdomain.ir.names import Names
 from driftdomain.ir.parsers import Parsers
+from driftdomain.ir.ref import Ref
 
 
 class Loaders:
@@ -15,9 +18,9 @@ class Loaders:
     UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) if (!{known}.count(key)) report(\"E-ATTR-UNKNOWN\", \"error\", "
                "id, in.name + \" writes \" + key + \", which \" + {kind} + \" does not declare\");")
 
-    def __init__(self, expressions, parsers: Parsers):
-        self.x = expressions
-        self.parsers = parsers
+    def __init__(self, expressions: Expressions, parsers: Parsers):
+        self.x: Expressions = expressions
+        self.parsers: Parsers = parsers
 
     # ---- load ------------------------------------------------------------------------------------------------------
     def loader(self, k: Kind) -> str:
@@ -44,7 +47,7 @@ class Loaders:
         lines.append("}")
         return "\n".join(lines)
 
-    def attribute_lines(self, a) -> list[str]:
+    def attribute_lines(self, a: Attribute) -> list[str]:
         """One attribute parsed: E-ATTR-TYPE when its value is not of its type, E-ATTR-MISSING when a required one is
         absent, its default kept as present."""
         p = self.parsers.parser(a)
@@ -81,7 +84,7 @@ class Loaders:
         lines.append("}")
         return "\n".join(lines)
 
-    def ref_lines(self, r) -> list[str]:
+    def ref_lines(self, r: Ref) -> list[str]:
         """One ref: E-MULTIPLICITY, then each name it writes resolved, N-REF-OPEN or E-REF-KIND when it cannot be."""
         tdom = r.target.split("|")[0].split(":")[0]
         written = f"instances[static_cast<std::size_t>(id)].written[{json.dumps(r.name)}]"

@@ -1,6 +1,7 @@
 """The typed C++ of a domain: one header per enum and per entity."""
 from __future__ import annotations
 
+from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
@@ -13,7 +14,7 @@ class Headers:
     the store's relation tables, never in the struct. A base entity is a C++ base."""
 
     def __init__(self, model: Model):
-        self.model = model
+        self.model: Model = model
 
     def files(self) -> dict[str, str]:
         """Every header, by its path under the include root."""
@@ -59,7 +60,7 @@ class Headers:
                 f"namespace {ns} {{\n\nstruct {Names.pascal(k.name)}{base} {{\n" + "\n".join(lines) +
                 f"\n}};\n\n}}  // namespace {ns}\n")
 
-    def includes(self, a) -> set[str]:
+    def includes(self, a: Attribute) -> set[str]:
         """What a member of the attribute's type needs included."""
         t = CppTypes.member(a)
         out = set()

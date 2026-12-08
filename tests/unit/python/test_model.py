@@ -1,0 +1,44 @@
+import pytest
+
+from driftdomain.ir.model import Model
+
+__covers__ = (Model,)
+
+
+class TestModel:
+    def test_a_document_that_is_not_dd_ir_0_is_refused(self):
+        with pytest.raises(ValueError, match="not a dd-ir/0 document"):
+            Model({"ir": "other", "domains": []})
+
+    def test_kinds_are_qualified_and_ordered_bases_first(self, model):
+        assert [k.qname for k in model.order] == ["t:item", "t:special"]
+        assert model.kinds["t:special"].parent == "t:item"
+
+    def test_a_kind_carries_its_ancestors_and_its_traits_attributes(self, model):
+        names = [a.name for a in model.attributes(model.kinds["t:special"])]
+        assert names == ["owner", "status", "note", "tags"]
+
+    def test_a_ref_is_found_by_its_name_and_by_its_inverse(self, model):
+        assert model.ref("t:special", "uses").target == "t:item"
+        assert model.inverse("t:special", "used-by").name == "uses"
+        assert model.ref("t:item", "nothing") is None
+
+    def test_the_pattern_nearest_the_kind_holds(self, model):
+        assert model.pattern(model.kinds["t:special"]) == "^S-"
+        assert model.pattern(model.kinds["t:item"]) is None
+
+    def test_a_rule_without_a_code_is_named_from_its_severity_owner_and_name(self, model):
+        assert [r.code for r in model.rules(model.kinds["t:item"])] == ["W-ITEM-NOTED"]
+
+    def test_a_layer_adds_its_ref_to_a_loaded_kind_only(self, small):
+        small["layers"] = [{"name": "l", "relations": [
+            {"name": "about", "from": {"entity": "t:item"}, "to": {"entity": "t:item", "many": False}, "base": "about"},
+            {"name": "lost", "from": {"entity": "x:none"}, "to": {"entity": "t:item"}, "base": "about"}]}]
+        m = Model(small)
+        about = m.ref("t:item", "about")
+        assert (about.layer, about.max) == ("l", 1)
+
+    def test_an_enum_declared_nowhere_is_refused(self, small):
+        small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
+        with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):
+            Model(small)

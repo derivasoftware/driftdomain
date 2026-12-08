@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import json
 
+from driftdomain.ir.expressions import Expressions
+
 
 class Calls:
     """One member per call the IR names, found by its name; each gives (C++ code, type) as Expressions does."""
 
-    def __init__(self, expressions):
-        self.x = expressions
+    def __init__(self, expressions: Expressions):
+        self.x: Expressions = expressions
         self.table = {
             "empty": self.empty, "count": self.count, "matches": self.matches, "changed": self.changed,
             "written": self.written, "intersects": self.intersects, "base": self.base, "revision": self.revision,
@@ -25,48 +27,48 @@ class Calls:
     def _arg(self, args: list, i: int, env: dict, domain: str) -> str:
         return self.x.expr(args[i], env, domain)[0]
 
-    def empty(self, args, env, domain):
+    def empty(self, args: list, env: dict, domain: str):
         return f"{self._arg(args, 0, env, domain)}.empty()", ("bool",)
 
-    def count(self, args, env, domain):
+    def count(self, args: list, env: dict, domain: str):
         return f"static_cast<int>({self._arg(args, 0, env, domain)}.size())", ("int",)
 
-    def matches(self, args, env, domain):
+    def matches(self, args: list, env: dict, domain: str):
         c, rx = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
         return f"std::regex_search({c}, std::regex({rx}))", ("bool",)
 
-    def changed(self, args, env, domain):
+    def changed(self, args: list, env: dict, domain: str):
         idc, _, rest = self.x.walk(args[0]["path"], env)
         return f"changed({idc}, {json.dumps(rest[-1])})", ("bool",)
 
-    def written(self, args, env, domain):
+    def written(self, args: list, env: dict, domain: str):
         idc, _, rest = self.x.walk(args[0]["path"], env)
         if not rest:
             raise ValueError("written takes a path to an attribute or a ref")
         return f"at({idc}).keys.count({json.dumps(rest[-1])}) > 0", ("bool",)
 
-    def intersects(self, args, env, domain):
+    def intersects(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
         return f"dd::intersects({a}, {b})", ("bool",)
 
-    def _name_text(self, fn: str, args, env, domain) -> str:
+    def _name_text(self, fn: str, args: list, env: dict, domain: str) -> str:
         c, t = self.x.expr(args[0], env, domain)
         if t[0] not in ("entity", "text"):
             raise ValueError(f"{fn} takes a text or an entity")
         return f"at({c}).name" if t[0] == "entity" else c
 
-    def base(self, args, env, domain):
+    def base(self, args: list, env: dict, domain: str):
         return f"dd::base_of({self._name_text('base', args, env, domain)})", ("text",)
 
-    def revision(self, args, env, domain):
+    def revision(self, args: list, env: dict, domain: str):
         return f"dd::revision_of({self._name_text('revision', args, env, domain)})", ("int",)
 
-    def changed_keys(self, args, env, domain):
+    def changed_keys(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
         ex = self._arg(args, 2, env, domain) if len(args) > 2 else "std::vector<std::string>{}"
         return f"dd::changed_keys({a}, {b}, {ex})", ("list", "list<text>")
 
-    def no_cycle(self, args, env, domain):
+    def no_cycle(self, args: list, env: dict, domain: str):
         idc, kind, rest = self.x.walk(args[0]["path"], env)
         r = self.x.model.ref(kind, rest[-1])
         name = f"no_cycle_{r.table}"

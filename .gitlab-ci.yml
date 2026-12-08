@@ -21,3 +21,18 @@ cpp-test:
     # their origins, checked against the same hashes. Remove both lines once it is listed.
     FLEET_GIT: ""
     FLEET_REGISTRY: ""
+
+# The domain generator's unit tests (DS-966): Python, the standard library only, driven by pytest, as driftspec's
+# python job runs its own.
+python:
+  extends: [.on-mr]
+  stage: test
+  script:
+    - python3 -m venv .python && . .python/bin/activate
+    - pip install -q pytest
+    - python -m pytest -q -p no:cacheprovider tests/unit/python --junitxml=python.junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: python.junit.xml
+    expire_in: 1 week

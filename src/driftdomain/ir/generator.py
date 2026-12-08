@@ -46,10 +46,10 @@ int main(int argc, char** argv) {
 """
 
     def __init__(self, model: Model, source: str, revision: str | None = None, formatter: Formatter | None = None):
-        self.model = model
-        self.source = source  # the domain as the build names it: its .dd files or its IR
-        self.revision = revision  # the revision of the repository that holds the domain, when given
-        self.formatter = formatter or Formatter(None, None)
+        self.model: Model = model
+        self.source: str = source  # the domain as the build names it: its .dd files or its IR
+        self.revision: str | None = revision  # the revision of the repository that holds the domain, when given
+        self.formatter: Formatter = formatter or Formatter(None, None)
 
     @classmethod
     def version(cls) -> str:

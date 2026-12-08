@@ -15,7 +15,7 @@ class Members:
     first asked for."""
 
     def __init__(self, model: Model):
-        self.model = model
+        self.model: Model = model
         self.helpers: list[str] = []  # generated member functions (bodies)
         self.decls: list[str] = []  # their declarations
 
