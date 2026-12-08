@@ -1,0 +1,46 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "forms",
+  "instances": [
+    {
+      "kind": "forms:item",
+      "name": "a",
+      "attributes": {
+        "said": "b, a ,, b",
+        "tags": [
+          "z",
+          "y"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "kind": "forms:item",
+      "name": "b",
+      "attributes": {
+        "tags": [
+          "z"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 2
+      }
+    },
+    {
+      "kind": "forms:item",
+      "name": "c",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 3
+      }
+    }
+  ]
+}

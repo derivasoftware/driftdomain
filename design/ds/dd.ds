@@ -749,6 +749,7 @@ package driftdomain@drift {
       - bases() -> void
       - heldHaveATree() -> void {                   // a held attribute's kind is held by some ref whose base is contains
         @requirement REQ-00940-1
+        @requirement REQ-00946-1                     // or holds a kind derived from it: the driftspec domain's box
       }
       - layer(written: Json) -> void
       - model_: Model
@@ -1108,10 +1109,10 @@ package driftdomain@drift {
     verification VER-00944-1 {
       status: draft
       @requirement REQ-00944-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that first(k in c where e) gives the first member that passes and nothing when none does
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.FirstWhereGivesTheFirstMemberThatPassesAndNothingWhenNoneDoes
     }
 
     requirement REQ-00945-1 {
@@ -1130,10 +1131,10 @@ package driftdomain@drift {
     verification VER-00945-1 {
       status: draft
       @requirement REQ-00945-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that split cuts a text at its separator, trims each part and drops the empty ones
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.SplitCutsATextAtItsSeparatorTrimsEachPartAndDropsTheEmptyOnes
     }
 
     requirement REQ-00947-1 {
@@ -1151,10 +1152,10 @@ package driftdomain@drift {
     verification VER-00947-1 {
       status: draft
       @requirement REQ-00947-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that unique gives each member once, sorted
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.UniqueGivesEachMemberOnceSorted
     }
 
     requirement REQ-00948-1 {
@@ -1173,10 +1174,10 @@ package driftdomain@drift {
     verification VER-00948-1 {
       status: draft
       @requirement REQ-00948-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that first of a list gives its first value and nothing for an empty list
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.FirstOfAListGivesItsFirstValueAndNothingForAnEmptyList
     }
 
     requirement REQ-00949-1 {
@@ -1195,10 +1196,10 @@ package driftdomain@drift {
     verification VER-00949-1 {
       status: draft
       @requirement REQ-00949-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that if gives one side and never evaluates the other
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.IfGivesOneSideAndNeverEvaluatesTheOther
     }
 
     requirement REQ-00950-1 {
@@ -1217,10 +1218,10 @@ package driftdomain@drift {
     verification VER-00950-1 {
       status: draft
       @requirement REQ-00950-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      title: An integration test confirms, through dd check on the forms fixture, that members gives an enum's values in the order declared
       method: test
       tests:
-        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.MembersGivesAnEnumsValuesInTheOrderDeclared
     }
 
     verification VER-00940-1 {
