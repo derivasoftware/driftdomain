@@ -25,6 +25,7 @@ class Kind:
     own_rules: list[Rule] = field(default_factory=list)  # entity, trait, attribute and ref rules declared here
     transitions: list[tuple[str, set]] = field(default_factory=list)
     enums: list[Enumeration] = field(default_factory=list)  # the trait enums its struct needs
+    abstract: bool = False  # no instance is of it, only of a kind derived from it (DS-974)
 
     @property
     def cpp(self) -> str:

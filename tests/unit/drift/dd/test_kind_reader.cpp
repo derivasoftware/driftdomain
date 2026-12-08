@@ -43,3 +43,15 @@ TEST(TestKindReader, ReadsAnEnumsFamilyAndATargetsForms) {
   EXPECT_EQ(entity["refs"][0]["target"].dump(), R"(["e","f"])");
   EXPECT_EQ(entity["refs"][1]["target"], "*");
 }
+
+/// `abstract` after the parent is written into the IR as "abstract": true (DS-974).
+TEST(TestKindReader, WritesAnAbstractEntityAsAbstract) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees =
+      parsed.trees({{"a.dd", "domain d {\n  entity box : static abstract { }\n  entity package : box { }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const Json box = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
+  EXPECT_EQ(box.value("abstract", false), true);
+  EXPECT_EQ(box["parent"], "static");
+}

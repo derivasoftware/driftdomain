@@ -46,7 +46,7 @@ package driftdomain@drift {
       status: draft
       title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
       text:
-        A box (the kind package and module derive from, which ds writes no instance of) that writes language has it cut
+        A box (the abstract kind package and module derive from: no instance is one, DS-974) that writes language has it cut
         at commas, each part once. Two parts or more give "<box> says two languages (<written>): one box, one
         language". Else the part is judged: one that is no lowercase word gives "<box> is written in '<x>', which is
         no language's name: write it as one lowercase word, such as go, erlang or c++"; one whose stem (without a
@@ -57,7 +57,7 @@ package driftdomain@drift {
       rationale:
         DS-973, split from DS-962 at review: the check ds makes in Derivation::fillLanguages, as one code in one
         check (code-f3), its list written once. box is domain-side only, as common.artefact is: ds has no such kind.
-        dd has no abstract modifier yet, so nothing refuses an instance of box; ds's export writes none (DS-974).
+        box is declared abstract, so an instance of box itself is refused when the instances are loaded (DS-974).
       tags: dd, driftspec, domain
     }
 
@@ -69,6 +69,31 @@ package driftdomain@drift {
       method: test
       tests:
         tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00952-1 {
+      status: draft
+      title: The engine shall refuse an instance whose kind is declared abstract when the instances are loaded, and load one of a kind derived from it
+      text:
+        An entity may be declared abstract after its parent (`entity box : common.structure abstract { }`); the reader
+        writes "abstract": true into the IR. Loading an instance document, an instance whose kind is abstract is a load
+        error, "instance <name> is of <kind>, which is abstract: an instance is of a kind derived from it", and dd check
+        exits 2 writing no findings. A kind derived from an abstract one is not abstract unless it says so: its
+        instances load and are checked, and a binding, a held attribute or a ref over the abstract kind reaches them.
+        The generated store refuses one alike (REQ-00953-1).
+      rationale:
+        DS-974, from the review of driftdomain !13: the driftspec domain's box and common.artefact are kinds no instance
+        should be of; .dd could not say so and the engine took an instance of either.
+      tags: dd, engine, kinds
+    }
+
+    verification VER-00952-1 {
+      status: draft
+      @requirement REQ-00952-1
+      title: An integration test confirms dd check refuses an instance of an abstract kind with exit 2 and its message, and checks an instance of a kind derived from it
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.AnInstanceOfAnAbstractKindButNotOneOfAKindDerivedFromIt
     }
 
     requirement REQ-00911-1 {
@@ -524,6 +549,7 @@ package driftdomain@drift {
       + base: std::string   // the core base it descends from: static, dynamic, logic, view or finding
       + source: Json   // the entity as the IR writes it
       + merged: bool   // its parent's, its traits' and its own declarations are gathered
+      + abstract: bool { @requirement REQ-00952-1 }   // no instance is of it, only of a kind derived from it
       + pattern: std::optional<std::string>
       + revision: std::optional<std::string>   // the suffix of a name that is its revision; inherited; requires a pattern
       + many attributes: std::vector<AttributeDecl>
@@ -847,7 +873,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + InstanceLoader(model: Model, workspace: Workspace)
       + load(document: Json) -> void
-      - instance(written: Json) -> Instance
+      - instance(written: Json) -> Instance fails LoadError { @requirement REQ-00952-1 }   // refuses one of an abstract kind
       - static refs(instance: Instance) -> void
       - static location(written: Json, instance: Instance) -> void
       - model_: Model

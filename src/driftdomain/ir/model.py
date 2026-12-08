@@ -119,6 +119,7 @@ class Model:
         qname = f"{domain}:{e['name']}"
         parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
         k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"), e.get("revision"))
+        k.abstract = bool(e.get("abstract"))  # DS-974: the generated load refuses an instance of it, as the engine
         for tname in e.get("traits", []):
             self._trait_into(k, tname)
         self._attributes_into(k, e.get("attributes", []), e["name"], {})

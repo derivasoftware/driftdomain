@@ -3,8 +3,8 @@ domain driftspec {
     // the artefact lifecycle: closed("status", ...), REQ-00045-1; DriftSpec checks no transitions
     enum status : status { draft, approved, obsolete }
 
-    // Metamodel::artefact(): the fields every artefact carries
-    entity artefact : logic {
+    // Metamodel::artefact(): the fields every artefact carries; abstract: an instance is of a kind derived from it (DS-974)
+    entity artefact : logic abstract {
       attribute title: text? "one sentence that names it"
       attribute text: text? "what it says, in full"
       attribute rationale: text? "why it is so"

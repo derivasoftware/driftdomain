@@ -728,6 +728,22 @@
           "members": [
             {
               "type": "FIELD",
+              "name": "abstract",
+              "content": {
+                "type": "STRING",
+                "value": "abstract"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
               "name": "top",
               "content": {
                 "type": "STRING",

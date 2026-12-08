@@ -82,3 +82,21 @@ TEST_F(TestCheckDomainsRefuses, ACodePrintedWithTwoSeverities) {
   EXPECT_EQ(err.str(), "dd: code W-LEFT-BEHIND is declared warning and error\n");
   EXPECT_EQ(out.str(), "");
 }
+
+// an instance of an abstract kind is refused when the instances are loaded, naming it and its kind; one of a kind
+// derived from it loads and is checked (DS-974)
+TEST_F(TestCheckDomainsRefuses, AnInstanceOfAnAbstractKindButNotOneOfAKindDerivedFromIt) {
+  const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "abstract";
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "derived.instances.json").string()}, out, err), 0)
+      << err.str();
+  std::ostringstream refusedOut;
+  std::ostringstream refusedErr;
+  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "abstract.instances.json").string()}, refusedOut,
+                                     refusedErr),
+            2);
+  EXPECT_EQ(refusedErr.str(), "dd: instance loose is of shapes:box, which is abstract: an instance is of a kind derived from it\n");
+  EXPECT_EQ(refusedOut.str(), "");
+}
+

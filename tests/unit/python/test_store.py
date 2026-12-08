@@ -17,6 +17,13 @@ class TestStore:
         assert "namespace {" not in source and "static bool parse_0(" in source
         assert 'case 1: t_t_special.emplace_back();' in source
 
+    def test_an_abstract_kinds_case_refuses_its_instance_as_the_engine_and_a_derived_kinds_loads(self, model):
+        model.kinds["t:item"].abstract = True
+        source = Store(model).files()["dd_store.cpp"]
+        assert ('case 0: throw std::runtime_error("instance " + in.name + " is of " + kind + ", which is abstract: an instance is '
+                'of a kind derived from it");') in source
+        assert "case 1: t_t_special.emplace_back();" in source
+
 
 class TestStoreRenames:
     def test_the_store_carries_each_domains_renames_of_core_findings(self):

@@ -1,0 +1,7 @@
+// an abstract kind and one derived from it (DS-974): an instance is of the derived kind, never of the abstract one
+domain shapes {
+  entity box : static abstract {
+    attribute language: text?
+  }
+  entity package : box { }
+}

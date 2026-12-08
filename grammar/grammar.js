@@ -57,9 +57,10 @@ module.exports = grammar({
     // PROVISIONAL: `enum status : status { ... }` gives the enum a field type family (a domain `type`)
     enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq($.name, repeat(seq(',', $.name)), optional(','))), '}'),
 
-    // PROVISIONAL (SYNTAX-PENDING.md): `top` (it may stand outside any package) and a meaning string after the header
+    // PROVISIONAL (SYNTAX-PENDING.md): `abstract` (no instance is of it, only of a kind derived from it, DS-974), `top`
+    // (it may stand outside any package) and a meaning string after the header
     entity: $ => seq('entity', field('name', $.name), optional(seq(':', field('base', $._type_name))),
-      optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
+      optional(field('abstract', 'abstract')), optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
     // a meaning: one string, or several written one after the other (joined), as a long C++ string is
     doc: $ => repeat1($.string),
     _entity_item: $ => choice($.uses_trait, $.name_rule, $.revision_rule, $.attribute, $.ref),

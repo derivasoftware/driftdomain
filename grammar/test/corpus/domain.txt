@@ -1174,3 +1174,26 @@ domain d {
               (name)))
           (string)
           (string))))))
+
+========================================================================
+An abstract entity (DS-974)
+========================================================================
+
+domain d {
+  entity box : static abstract "what both are" { }
+  entity package : box top { }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (doc
+        (string)))
+    (entity
+      (name)
+      (name))))

@@ -27,6 +27,8 @@ Instance InstanceLoader::instance(const Json& written) const {
   refs(in);
   location(written, in);
   in.kind = model_.kindId(in.kindText);
+  if (in.kind >= 0 && model_.kind(in.kind).abstract)  // only a kind derived from it has instances (DS-974)
+    throw LoadError("instance " + in.name + " is of " + in.kindText + ", which is abstract: an instance is of a kind derived from it");
   in.domain = in.kind >= 0 ? model_.kind(in.kind).domain : model_.internDomain(in.kindText.substr(0, in.kindText.find(':')));
   in.qualified = model_.domain(in.domain).name + ":" + in.name;
   return in;

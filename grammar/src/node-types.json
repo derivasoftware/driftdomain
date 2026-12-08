@@ -1509,6 +1509,16 @@
     "type": "entity",
     "named": true,
     "fields": {
+      "abstract": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "abstract",
+            "named": false
+          }
+        ]
+      },
       "base": {
         "multiple": false,
         "required": false,
@@ -4004,6 +4014,10 @@
   },
   {
     "type": "]",
+    "named": false
+  },
+  {
+    "type": "abstract",
     "named": false
   },
   {

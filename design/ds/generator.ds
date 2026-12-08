@@ -290,6 +290,7 @@ package driftdomain@driftdomain {
         + own_rules: list[Rule]
         + transitions: list[tuple[str, set]]
         + enums: list[Enumeration]
+        + abstract: bool { @requirement REQ-00953-1 }   // no instance is of it (DS-974)
         + cpp() -> str  // property
         + id() -> str  // property
       }
@@ -312,6 +313,30 @@ package driftdomain@driftdomain {
         + rules_of(k: Kind) -> str
       }
     }
+    requirement REQ-00953-1 {
+      status: draft
+      title: The generated store shall refuse an instance of a kind declared abstract when it loads, with the engine's message, and load one of a kind derived from it
+      text:
+        The generator keeps an entity's "abstract": true on its kind. In the generated load, the abstract kind's case
+        throws std::runtime_error("instance <name> is of <kind>, which is abstract: an instance is of a kind derived
+        from it"), the engine's words, and dd_check writes it on stderr and exits 2, as dd check does. A kind derived
+        from it is not abstract unless it says so, and its instances load and are checked as before.
+      rationale:
+        DS-974, the generator's side of REQ-00952-1, so a domain with an abstract kind (the driftspec domain's box and
+        common.artefact) generates. code-f3: a small MR right after !14, so DS-964 part 2 is not delayed.
+      tags: dd, generator, kinds
+    }
+
+    verification VER-00953-1 {
+      status: draft
+      @requirement REQ-00953-1
+      title: Integration tests confirm the store generated from the abstract fixture finds the engine's findings on an instance of the derived kind, refuses one of the abstract kind with the engine's message, and its dd_check exits 2 on it
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt
+        tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
+    }
+
     requirement REQ-00942-1 {
       status: draft
       title: The generated store shall give every instance the value of a held attribute the engine gives it, filled once after its refs are resolved
@@ -469,6 +494,7 @@ package driftdomain@driftdomain {
         + files() -> dict[str, str]
         - _per_kind(line: str) -> list[str]
         + header() -> str
+        + load_case(k: Kind) -> str { @requirement REQ-00953-1 }   // an abstract kind's case refuses its instance
         + source(parts: dict[str, list[str]]) -> str
       }
     }
