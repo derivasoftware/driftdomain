@@ -111,7 +111,8 @@ package driftdomain@driftdomain {
         every case the engine holds itself to, each generated from its own IR (held, refs-union, quantifiers,
         bindings, history, trait-refs, groups, cycles-closure, forms, type-families, records, revisions, abstract);
         the driftspec sketch (DS-953) read by dd from its .dd over its project and its broken copy; and the whole
-        driftspec domain, read from domains/driftspec, over the boxes of language/.
+        driftspec domain, read from domains/driftspec, over the boxes of language/ and over driftspec/, a
+        document on which each of its checks fires.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
@@ -137,8 +138,8 @@ package driftdomain@driftdomain {
     verification VER-00912-1 {
       status: draft
       @requirement REQ-00912-1
-      title: An integration test confirms the generated commands of the bindings case and the driftspec sketch cost no more than dd check at two sizes and grow linearly
-      text: DS-964. The case's instance document copied 25 and 50 times, names renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. Skips naming why where nothing counts.
+      title: An integration test confirms the generated commands of the bindings case, the driftspec sketch and the driftspec domain cost no more than dd check at two sizes and grow linearly
+      text: DS-964. The case's instance document copied 25 and 50 times, names and tags renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
