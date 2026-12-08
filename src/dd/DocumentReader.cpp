@@ -1,0 +1,81 @@
+#include "drift/dd/DocumentReader.hpp"
+
+#include <set>
+
+#include "drift/dd/Duplicates.hpp"
+#include "drift/dd/ReadError.hpp"
+
+namespace drift {
+namespace dd {
+
+Json DocumentReader::document() {
+  Duplicates::check(trees_);
+  Json out = Json::object({{"ir", "dd-ir/0"}, {"traits", Json::array()}, {"domains", Json::array()}, {"layers", Json::array()}});
+  std::map<std::string, std::size_t> read;  // a domain's place in the document, by its name
+  for (const SyntaxTree& tree : trees_) {
+    for (const TSNode node : SyntaxTree::named(tree.root())) {
+      const std::string t = SyntaxTree::type(node);
+      if (t == "trait") out["traits"].push_back(KindReader(names_).trait(tree, node, Scope()));
+      if (t == "layer") out["layers"].push_back(domains_.layer(tree, node));
+      if (t != "domain") continue;
+      Json part = domains_.domain(tree, node);
+      const auto first = read.emplace(part["name"].get<std::string>(), out["domains"].size());
+      if (first.second)
+        out["domains"].push_back(std::move(part));
+      else
+        merge(out["domains"][first.first->second], part);
+    }
+  }
+  applyOrders(out, domains_.orders());
+  return out;
+}
+
+void DocumentReader::merge(Json& whole, const Json& part) {
+  for (const char* key : {"enums", "traits", "entities", "checks", "relations", "types", "codes", "severities", "renames", "predicates"}) {
+    if (!part.contains(key) || part[key].empty()) continue;
+    if (!whole.contains(key)) whole[key] = Json::array();
+    for (const Json& item : part[key]) whole[key].push_back(item);
+  }
+  for (const char* key : {"words", "notation", "palette"})
+    for (const auto& entry : part[key].items()) whole[key][entry.key()] = entry.value();
+  std::set<std::string> uses = whole["uses"].get<std::set<std::string>>();
+  for (const Json& u : part["uses"]) uses.insert(u.get<std::string>());
+  whole["uses"] = Json(std::vector<std::string>(uses.begin(), uses.end()));
+}
+
+void DocumentReader::applyOrders(Json& document, const Orders& orders) {
+  std::vector<std::string> errors;
+  for (Json& domain : document["domains"]) {
+    const auto listed = orders.find(domain["name"].get<std::string>());
+    if (listed != orders.end() && !listed->second.empty()) domain["entities"] = ordered(domain, listed->second, errors);
+  }
+  if (errors.empty()) return;
+  std::string message;
+  for (const std::string& error : errors) message += (message.empty() ? "" : "\n") + error;
+  throw ReadError(message);
+}
+
+// a name listed twice, or naming no entity of the domain, is reported where it is written
+Json DocumentReader::ordered(const Json& domain, const std::vector<std::pair<std::string, std::string>>& listed,
+                             std::vector<std::string>& errors) {
+  std::map<std::string, const Json*> byName;
+  for (const Json& e : domain["entities"]) byName.emplace(e["name"].get<std::string>(), &e);
+  std::map<std::string, std::string> seen;  // listed -> where first
+  Json out = Json::array();
+  for (const auto& [name, at] : listed) {
+    if (byName.find(name) == byName.end())
+      errors.push_back(at + ": order names " + name + ", which no entity of domain " + domain["name"].get<std::string>() + " is");
+    else if (seen.count(name))
+      errors.push_back(at + ": order lists " + name + " twice; first at " + seen[name]);
+    else {
+      seen[name] = at;
+      out.push_back(*byName[name]);
+    }
+  }
+  for (const Json& e : domain["entities"])
+    if (!seen.count(e["name"].get<std::string>())) out.push_back(e);
+  return out;
+}
+
+}  // namespace dd
+}  // namespace drift

@@ -1,0 +1,229 @@
+// LLD of the dd namespace (drift::dd, DS-598): the metadomain's .dd files read through driftcore into dd-ir/0. The PoC's
+// grammar (spike/dd-poc-syntax, syntax/grammar) handed to driftcore's parser, and the PoC's reader (syntax/reader/
+// dd_read.py) in C++, its document key for key and in its order, so the engine and the generator read from it what
+// they read from the Python reader. October's generator (src/driftdomain, Python) and its runtime stay apart.
+
+package driftdomain@drift {
+  module dd {                              // drift::dd: one child namespace per tool, the family's rule
+    requirement REQ-00901-1 {
+      status: draft
+      title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them, and refuse a set it cannot read where it stops
+      text:
+        The files are .dd files, or folders standing for every .dd file under them in path order; a path means
+        nothing, since modules are declared in the files. Each is parsed with the .dd grammar through driftcore's
+        parser. The document holds the top traits, the domains and the layers, in file order; a domain reopened
+        in several files is one domain, its parts in file order and its uses the union of theirs. Names are read
+        as the PoC's reader reads them: through the modules from the current one outwards, another domain's
+        qualified name kept, a name nothing declares kept for the engine to report. Its conventions hold: an
+        entity with no base is static's, a ref with no base is about, an unnamed rule is named after the call it
+        is or after its owner and place, a rule with no severity is an error, and a domain's order lists its
+        entities first. The document is written indented by two, UTF-8 as is, a newline at the end, byte for
+        byte the PoC reader's. A file that cannot be read or does not parse, a name declared twice, or an order
+        naming what is no entity of its domain stops the read with every place, `file:line:column: what`, as the
+        PoC's reader says it.
+      rationale:
+        METADOMAIN-2 decision 8: the data loaded at run time is the truth, and driftcore loads a .dd. The PoC
+        proved the language with a Python reader; this one moves it onto driftcore without changing a byte of
+        its document, so the PoC's proof (prove.sh READER) and its goldens hold for it as they held for Python.
+      tags: architecture, dd, driftcore
+    }
+
+    verification VER-00901-1 {
+      status: draft
+      @requirement REQ-00901-1
+      title: Integration tests confirm the reader gives the PoC reader's document byte for byte for the grammar's examples and the PoC's domains, and refuses a file that does not parse and a name declared twice with the PoC reader's messages
+      text: DS-598. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_read_domains.cpp::TestReadDomains.ReadsTheDocumentThePocsReaderWrites
+        tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.AFileThatDoesNotParseByItsPlace
+        tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
+    }
+
+    class ReadError : std::runtime_error {   // every place a read stops, one per line
+      @requirement REQ-00901-1
+    }
+
+    class DdLanguage {                       // the .dd grammar as driftcore's parse::Language
+      @requirement REQ-00901-1
+      + static language() -> std::shared_ptr<const drift::core::parse::Language>   // made once: grammar, .dd, its fields in its own order
+    }
+
+    class Reader {                           // the read's one entry: files to document
+      @requirement REQ-00901-1
+      + static files(named: std::vector<std::string>) -> std::vector<std::string>   // a folder stands for its .dd files, sorted
+      + static document(paths: std::vector<std::string>) -> Json fails ReadError
+      + static written(document: Json) -> std::string                                 // indented by two, a newline at the end
+    }
+
+    class SyntaxTree {                       // one parsed file as the reader reads it
+      @requirement REQ-00901-1
+      - file_: drift::core::parse::ParsedFile   // outlives it
+      - root_: TSNode
+      + SyntaxTree(file: drift::core::parse::ParsedFile)
+      + path() -> std::string
+      + root() -> TSNode
+      + text(node: TSNode) -> std::string
+      + place(node: TSNode) -> std::string                 // file:line:column, 1-based
+      + string(node: TSNode) -> std::string                // \" and \\ unescaped, any other backslash kept
+      + number(node: TSNode) -> Json                       // a float when written with a point
+      + key(node: TSNode) -> std::string                   // without its colon
+      + literal(node: TSNode) -> Json
+      + meaning(node: TSNode) -> std::string               // its strings joined as written
+      + static type(node: TSNode) -> std::string
+      + static absent(node: TSNode) -> bool
+      + static named(node: TSNode, types: std::initializer_list<const char*>) -> std::vector<TSNode>
+      + static kids(node: TSNode) -> std::vector<TSNode>   // without comments
+      + static field(node: TSNode, name: const char*) -> TSNode
+      + static fields(node: TSNode, name: const char*) -> std::vector<TSNode>
+      + static walk(node: TSNode, visit: std::function<void(TSNode)>) -> void
+      + static firstError(node: TSNode) -> TSNode
+    }
+
+    class Scope {                            // the domain and the modules a name is read in
+      @requirement REQ-00901-1
+      - domain_: std::string
+      - many modules_: std::vector<std::string>
+      - inDomain_: bool                      // false outside every domain: nothing resolves
+      + Scope(domain: std::string, modules: std::vector<std::string>)
+      + inDomain() -> bool
+      + domain() -> std::string
+      + modules() -> std::vector<std::string>
+      + within(module: std::string) -> Scope
+      + canonical(name: std::string) -> std::string
+      + at(depth: std::size_t, name: std::string) -> std::string
+    }
+
+    class Names {                            // what every file declares, read once before the document
+      @requirement REQ-00901-1
+      - many enumValues_: std::set<std::string>
+      - many enumNames_: std::set<std::string>
+      - many paths_: std::set<std::string>   // attribute and ref names, and name
+      - refs_: std::map<std::string, std::set<std::string>>
+      - declared_: std::map<std::string, std::map<std::string, std::string>>   // domain -> name through its modules -> kind
+      + Names(trees: std::vector<SyntaxTree>)
+      + resolve(text: std::string, kind: std::string, scope: Scope) -> std::string   // from the module outwards
+      + enumValues() -> std::set<std::string>
+      + enumNames() -> std::set<std::string>
+      + paths() -> std::set<std::string>
+      + refsOf(domain: std::string) -> std::set<std::string>
+      - gather(tree: SyntaxTree, node: TSNode) -> void
+      - declare(tree: SyntaxTree, node: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
+    }
+
+    class Expressions {                      // an expression node to its JSON tree
+      @requirement REQ-00901-1
+      - tree_: SyntaxTree
+      - names_: Names
+      - scope_: Scope
+      - many paths_: std::set<std::string>   // a bare word read as a path, not an enum value
+      + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>)
+      + of(node: TSNode) -> Json fails ReadError    // by the node's type, one member each
+      - logical(node: TSNode) -> Json
+      - negation(node: TSNode) -> Json
+      - comparison(node: TSNode) -> Json        // matches is a call
+      - call(node: TSNode) -> Json
+      - member(node: TSNode) -> Json
+      - quantifier(node: TSNode) -> Json        // its where sees its variable
+      - list(node: TSNode) -> Json
+      - parenthesized(node: TSNode) -> Json
+      - literal(node: TSNode) -> Json
+      - name(node: TSNode) -> Json
+      - path(node: TSNode) -> Json
+    }
+
+    class Duplicates {                       // a name declared twice, at both places
+      @requirement REQ-00901-1
+      - seen_: std::map<std::string, std::string>
+      - many errors_: std::vector<std::string>
+      + static check(trees: std::vector<SyntaxTree>) -> void fails ReadError
+      - top(tree: SyntaxTree, node: TSNode) -> void
+      - scope(tree: SyntaxTree, node: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
+      - entries(tree: SyntaxTree, item: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
+      - declare(key: std::string, what: std::string, tree: SyntaxTree, node: TSNode) -> void
+    }
+
+    class KindReader {                       // entities, traits and enums with the PoC's conventions
+      @requirement REQ-00901-1
+      - names_: Names
+      + KindReader(names: Names)
+      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + trait(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + enumeration(tree: SyntaxTree, node: TSNode) -> Json
+      + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
+      + typeText(tree: SyntaxTree, node: TSNode) -> std::string
+      + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>) -> Expressions
+      - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
+      - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>
+      - ref(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      - transitions(tree: SyntaxTree, node: TSNode) -> Json
+      - rule(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string, index: int) -> Json
+      - rulesOf(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string) -> Json
+      - static each(node: TSNode, type: const char*, read: Read) -> Json
+    }
+
+    class CheckReader {                      // a domain's checks and predicates
+      @requirement REQ-00901-1
+      - names_: Names
+      - kinds_: KindReader
+      + CheckReader(names: Names, kinds: KindReader)
+      + check(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + predicate(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      - binding(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json   // null for a child that is none
+      - kindOf(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::string
+      - groups(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json
+      - tail(tree: SyntaxTree, node: TSNode, exprs: Expressions, out: Json) -> void
+    }
+
+    class DomainReader {                     // one domain block, or one layer
+      @requirement REQ-00901-1
+      - names_: Names
+      - owns kinds_: KindReader
+      - owns checks_: CheckReader
+      - items_: std::map<std::string, Item>  // a domain item's reader, by its node's type
+      - orders_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>
+      + DomainReader(names: Names)
+      + domain(tree: SyntaxTree, node: TSNode) -> Json
+      + layer(tree: SyntaxTree, node: TSNode) -> Json
+      + orders() -> std::map<std::string, std::vector<std::pair<std::string, std::string>>>
+      - items(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - module(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - entity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - enumeration(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - trait(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - check(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - relationItem(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - typeAlias(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - rename(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - predicate(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - notation(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - palette(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
+      - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
+      - static append(out: Json, key: const char*, item: Json) -> void
+    }
+
+    class DocumentReader {                   // the set as one document: domains merged, orders applied
+      @requirement REQ-00901-1
+      - many trees_: std::vector<SyntaxTree>
+      - owns names_: Names
+      - owns domains_: DomainReader
+      + DocumentReader(trees: std::vector<SyntaxTree>)
+      + document() -> Json fails ReadError
+      - static merge(whole: Json, part: Json) -> void
+      - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
+      - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json
+    }
+  }
+}
+
+diagram CL_DdNamespace {
+  kind: class
+  include: driftdomain@drift@dd::*
+  show: ownership
+}

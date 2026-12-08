@@ -1,0 +1,23 @@
+# CI for driftdomain's metadomain on driftcore (DS-598). The shared pattern (one-pipeline workflow rules, rebase-gate,
+# version-bump, the cmake+gtest job) lives in deriva/infra/ci-templates; this file carries only driftdomain's knobs.
+
+include:
+  - project: deriva/infra/ci-templates
+    ref: main
+    file:
+      - /templates/base.yml
+      - /templates/cpp.yml
+
+variables:
+  # the runners share one host: a compiling job takes at most two processes
+  CMAKE_BUILD_PARALLEL_LEVEL: "2"
+  # version.json carries the version of the library and the CLI; every MR bumps it once
+  VERSION_MANIFEST: version.json
+
+cpp-test:
+  variables:
+    # Until driftdomain is in the job-token allowlists of driftcore and ci-templates (ci-templates' projects.toml),
+    # its job token can clone neither: fleet.cmake then takes driftcore at its public pin and the third parties from
+    # their origins, checked against the same hashes. Remove both lines once it is listed.
+    FLEET_GIT: ""
+    FLEET_REGISTRY: ""

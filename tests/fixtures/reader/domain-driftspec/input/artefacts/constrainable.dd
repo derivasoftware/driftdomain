@@ -1,0 +1,8 @@
+// what a constraint governs: the kinds traceable names (DriftSpec writes the relation inverted)
+domain driftspec {
+  module artefacts {
+    trait constrainable {
+      ref constrained-by -> constraint [0..*] : constrains  inverse governs
+    }
+  }
+}

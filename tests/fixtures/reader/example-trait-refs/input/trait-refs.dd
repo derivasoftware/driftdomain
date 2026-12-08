@@ -1,0 +1,32 @@
+// a trait with refs: declared once, every kind using it has them, and the inverse gathers them all
+domain driftspec {
+  module artefacts {
+    entity requirement : static { }
+  }
+  module logic {
+    entity constraint : static { }
+  }
+
+  trait traceable {
+    ref satisfies -> artefacts.requirement [0..*] : traces  inverse satisfied-by
+    ref constrained-by -> logic.constraint [0..*] : traces  inverse constrains
+  }
+
+  module structure {
+    entity class : static { trait traceable }
+    entity module : static { trait traceable }
+    entity interface : static { trait traceable }
+    entity operation : static { trait traceable }
+  }
+
+  check W-REQ-UNSATISFIED : warning {
+    for artefacts.requirement r
+    never empty(r.satisfied-by)
+    message "{r} is satisfied by nothing"
+  }
+
+  check N-REQ-SATISFIED-BY : note {
+    for artefacts.requirement r, s in r.satisfied-by
+    message "{r} is satisfied by {s}"
+  }
+}

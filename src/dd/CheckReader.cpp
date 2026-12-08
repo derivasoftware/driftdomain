@@ -1,0 +1,95 @@
+#include "drift/dd/CheckReader.hpp"
+
+#include <utility>
+
+namespace drift {
+namespace dd {
+
+Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  Json bindings = Json::array();
+  std::vector<std::string> bound;
+  for (const TSNode child : SyntaxTree::named(node)) {
+    Json one = binding(tree, child, scope, bound);
+    if (one.is_null()) continue;
+    bound.push_back(one["var"]);
+    bindings.push_back(std::move(one));
+  }
+  Json out = Json::object();
+  out["code"] = tree.text(SyntaxTree::field(node, "code"));
+  out["severity"] = tree.text(SyntaxTree::field(node, "severity"));
+  out["for"] = bindings;
+  tail(tree, node, kinds_.expressions(tree, scope, bound), out);
+  return out;
+}
+
+Json CheckReader::predicate(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  Json params = Json::array();
+  std::vector<std::string> bound;
+  for (const TSNode b : SyntaxTree::named(node, {"binding"})) {
+    bound.push_back(tree.text(SyntaxTree::field(b, "variable")));
+    params.push_back(Json::object({{"var", bound.back()}, {"entity", kindOf(tree, b, scope)}}));
+  }
+  Json out = Json::object();
+  out["name"] = tree.text(SyntaxTree::field(node, "name"));
+  out["params"] = params;
+  out["expr"] = kinds_.expressions(tree, scope, bound).of(SyntaxTree::field(node, "expression"));
+  return out;
+}
+
+Json CheckReader::binding(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const {
+  const std::string t = SyntaxTree::type(node);
+  Json out = Json::object();
+  if (t == "binding") {  // each instance of a kind
+    out["var"] = tree.text(SyntaxTree::field(node, "variable"));
+    out["entity"] = kindOf(tree, node, scope);
+  } else if (t == "group_binding") {  // each group of a kind's instances by a key, members in instance order
+    out["var"] = tree.text(SyntaxTree::field(node, "variable"));
+    out["groups"] = groups(tree, node, scope, before);
+  } else if (t == "cycle_binding") {  // each cycle of a ref over a kind, as its closed path
+    out["var"] = tree.text(SyntaxTree::field(node, "variable"));
+    out["cycles"] = Json::object({{"entity", kindOf(tree, node, scope)}, {"ref", tree.text(SyntaxTree::field(node, "ref"))}});
+  } else if (t == "element_binding") {  // its collection reads the variables bound before it
+    out["var"] = tree.text(SyntaxTree::field(node, "variable"));
+    out["in"] = kinds_.expressions(tree, scope, before).of(SyntaxTree::field(node, "collection"));
+  } else {
+    return Json();
+  }
+  return out;
+}
+
+std::string CheckReader::kindOf(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  return names_.resolve(tree.text(SyntaxTree::field(node, "kind")), "entity", scope);
+}
+
+// the key reads the variables bound before it and the member
+Json CheckReader::groups(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const {
+  const std::string member = tree.text(SyntaxTree::field(node, "member"));
+  std::vector<std::string> bound = before;
+  bound.push_back(member);
+  Json out = Json::object();
+  out["entity"] = kindOf(tree, node, scope);
+  out["member"] = member;
+  out["by"] = kinds_.expressions(tree, scope, bound).of(SyntaxTree::field(node, "key"));
+  return out;
+}
+
+void CheckReader::tail(const SyntaxTree& tree, TSNode node, const Expressions& exprs, Json& out) const {
+  const TSNode where = SyntaxTree::field(node, "where");
+  if (!SyntaxTree::absent(where)) out["where"] = exprs.of(where);
+  const TSNode quantifier = SyntaxTree::field(node, "quantifier");
+  if (!SyntaxTree::absent(quantifier))  // none: every binding that passes where is a finding
+    out["assert"] = Json::object({{"mode", tree.text(quantifier)}, {"expr", exprs.of(SyntaxTree::field(node, "condition"))}});
+  const TSNode subject = SyntaxTree::field(node, "subject");
+  if (!SyntaxTree::absent(subject)) out["subject"] = exprs.of(subject);  // PROVISIONAL: report at E
+  const std::vector<TSNode> entries = SyntaxTree::named(node, {"value_entry"});
+  if (!entries.empty()) {  // values { name: expr }: placeholders for the message
+    Json values = Json::object();
+    for (const TSNode v : entries) values[tree.key(SyntaxTree::field(v, "key"))] = exprs.of(SyntaxTree::field(v, "value"));
+    out["values"] = values;
+  }
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "fix"))) out["fix"] = tree.string(SyntaxTree::field(node, "fix"));
+}
+
+}  // namespace dd
+}  // namespace drift

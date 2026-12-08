@@ -1,0 +1,9 @@
+// what holds requirements and constraints: a requirement, a box, a class and its members, a function
+domain driftspec {
+  module artefacts {
+    trait holds-artefacts {
+      ref requirements -> requirement [0..*] : contains  inverse holder
+      ref constraints -> constraint [0..*] : contains  inverse holder
+    }
+  }
+}

@@ -1,0 +1,10 @@
+domain driftspec {
+  module common {
+    enum severity { error, warning, coverage }
+
+    // SeveritySpec's rows: whether a finding fails the check, is kept apart, and the editor's word
+    severity error fails editor error
+    severity warning editor warning
+    severity coverage kept-apart editor information
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "state",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "views",
+              "type": "names",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "initial",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "finals",
+              "type": "names",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "transitions",
+              "type": "records",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "rules",
+              "type": "records",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-VIEW-UNDECLARED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "s",
+              "entity": "state"
+            },
+            {
+              "var": "t",
+              "in": {
+                "path": [
+                  "s",
+                  "transitions"
+                ]
+              }
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "t",
+                  "to"
+                ]
+              },
+              "r": {
+                "path": [
+                  "s",
+                  "views"
+                ]
+              }
+            }
+          },
+          "message": "{s}: a transition goes to {t.to}, which it does not declare"
+        },
+        {
+          "code": "W-VIEW-UNREACHABLE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "s",
+              "entity": "state"
+            },
+            {
+              "var": "v",
+              "in": {
+                "path": [
+                  "s",
+                  "views"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "s",
+                    "initial"
+                  ]
+                }
+              ]
+            },
+            "r": {
+              "op": "!=",
+              "l": {
+                "path": [
+                  "v"
+                ]
+              },
+              "r": {
+                "path": [
+                  "s",
+                  "initial"
+                ]
+              }
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "v"
+                ]
+              },
+              "r": {
+                "call": "reachable",
+                "args": [
+                  {
+                    "path": [
+                      "s",
+                      "initial"
+                    ]
+                  },
+                  {
+                    "path": [
+                      "s",
+                      "transitions"
+                    ]
+                  },
+                  {
+                    "lit": "from"
+                  },
+                  {
+                    "lit": "to"
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{s}: no transition reaches {v} from {s.initial}"
+        },
+        {
+          "code": "W-STATE-LEAVES-FINAL",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "s",
+              "entity": "state"
+            },
+            {
+              "var": "t",
+              "in": {
+                "path": [
+                  "s",
+                  "transitions"
+                ]
+              }
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "t",
+                  "from"
+                ]
+              },
+              "r": {
+                "path": [
+                  "s",
+                  "finals"
+                ]
+              }
+            }
+          },
+          "message": "{s}: {t.from} is final, and a transition leaves it on {t.event}"
+        },
+        {
+          "code": "N-RULE-LITERAL",
+          "severity": "note",
+          "for": [
+            {
+              "var": "s",
+              "entity": "state"
+            },
+            {
+              "var": "r",
+              "in": {
+                "path": [
+                  "s",
+                  "rules"
+                ]
+              }
+            },
+            {
+              "var": "l",
+              "in": {
+                "path": [
+                  "r",
+                  "literals"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "l",
+                "left"
+              ]
+            },
+            "r": {
+              "lit": "ghost"
+            }
+          },
+          "message": "{s}: the rule for {r.state} reads {l.left}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {},
+      "types": [
+        {
+          "name": "records",
+          "base": "list<map<text, text>>"
+        },
+        {
+          "name": "names",
+          "base": "list<text>"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

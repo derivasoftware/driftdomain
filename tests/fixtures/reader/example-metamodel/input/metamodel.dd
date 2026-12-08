@@ -1,0 +1,50 @@
+// the provisional forms for DriftSpec's metamodel (SYNTAX-PENDING.md): meanings, field sources, identity, top,
+// field type families, unions and any-kind targets, domain relations, the code catalogue
+domain driftspec {
+  type name : text
+  type names : list<text>
+  type status : text
+  enum status : status { draft, approved, obsolete }
+
+  module artefacts {
+    entity requirement : static "what the system or a module promises" {
+      attribute parent: name? "ignored: nesting or @refines say it (W-PARENT-IGNORED)"
+    }
+    entity constraint : static "a requirement every instance of what it binds obeys" { }
+  }
+
+  module structure {
+    entity package : static top "a box of the system: organisation above the code; " "packages nest and reopen" {
+      attribute title: text? "what the package is"
+      attribute owner: name? identity "who answers for it"
+      attribute stereotypes: set<text> = [] derived "what the checker derives"
+      attribute operation: name? syntax "the name of its contract"
+      ref packages -> package [0..*] : contains  inverse holder "the packages it holds"
+      attribute exit: map<text, text> = {} syntax "how each failure leaves"
+    }
+  }
+
+  module artefacts {
+    entity verification : static "how a requirement or a constraint is proved" {
+      ref verifies -> requirement | constraint [1..*] : traces  inverse verified-by
+      ref about -> * [0..*] : about
+    }
+  }
+
+  relation contains "the parent holds the child"
+
+  relation refers : refers "a link the language gives no meaning to" {
+    from *
+    to *
+  }
+
+  severity error fails editor error
+  severity warning editor warning
+  severity coverage kept-apart editor information
+
+  order { structure.package, artefacts.verification }
+
+
+  code E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
+  code W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
+}

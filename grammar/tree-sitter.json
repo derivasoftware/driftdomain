@@ -1,0 +1,12 @@
+{
+  "grammars": [
+    {
+      "name": "dd",
+      "camelcase": "Dd",
+      "scope": "source.dd",
+      "path": ".",
+      "file-types": ["dd"]
+    }
+  ],
+  "metadata": { "version": "0.0.1", "license": "Apache-2.0", "description": "Domains written in .dd, and their instances in the generic block syntax (PoC)", "authors": [{ "name": "deriva" }] }
+}

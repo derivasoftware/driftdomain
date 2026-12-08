@@ -1,0 +1,23 @@
+domain driftspec {
+  module common {
+    // the artefact lifecycle: closed("status", ...), REQ-00045-1; DriftSpec checks no transitions
+    enum status : status { draft, approved, obsolete }
+
+    // Metamodel::artefact(): the fields every artefact carries
+    entity artefact : logic {
+      attribute title: text? "one sentence that names it"
+      attribute text: text? "what it says, in full"
+      attribute rationale: text? "why it is so"
+      attribute status: status? "draft, approved or obsolete"
+      attribute tags: names = [] "words to find it by"
+      attribute owner: name? "who answers for it"
+      ref about -> * [0..1] : traces  inverse concerned-by                  // the box it is declared in: any
+    }
+
+    // checks: structural (metamodel)
+    check W-FIELD-UNKNOWN : warning {
+      for artefact a, k in unknown(a)
+      message "{a} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    }
+  }
+}

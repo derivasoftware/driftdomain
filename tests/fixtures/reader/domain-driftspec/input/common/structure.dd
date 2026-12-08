@@ -1,0 +1,15 @@
+domain driftspec {
+  module common {
+    // abstract stand-ins (not DriftSpec kinds)
+    // what every structure kind may annotate: satisfies and constrained-by from all ten
+    entity structure : static {
+      trait artefacts.traceable
+      trait artefacts.constrainable
+    }
+
+    check W-FIELD-UNKNOWN : warning {
+      for structure s, k in unknown(s)
+      message "{s} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    }
+  }
+}

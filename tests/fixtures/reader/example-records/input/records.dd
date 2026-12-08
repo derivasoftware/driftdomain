@@ -1,0 +1,38 @@
+// checks over records' fields (DS-GEN2 batch 2, PROVISIONAL: SYNTAX-PENDING.md 31): a state machine's views and
+// transitions, as driftspec's binder records them (records are lists of maps; their fields read as t.from)
+domain driftspec {
+  type records : list<map<text, text>>
+  type names : list<text>
+
+  entity state : static {
+    attribute views: names = []
+    attribute initial: text?
+    attribute finals: names = []
+    attribute transitions: records = []
+    attribute rules: records = []
+  }
+
+  check W-VIEW-UNDECLARED : warning {
+    for state s, t in s.transitions
+    always t.to in s.views
+    message "{s}: a transition goes to {t.to}, which it does not declare"
+  }
+
+  check W-VIEW-UNREACHABLE : warning {
+    for state s, v in s.views where written(s.initial) and v != s.initial
+    always v in reachable(s.initial, s.transitions, "from", "to")
+    message "{s}: no transition reaches {v} from {s.initial}"
+  }
+
+  check W-STATE-LEAVES-FINAL : warning {
+    for state s, t in s.transitions
+    never t.from in s.finals
+    message "{s}: {t.from} is final, and a transition leaves it on {t.event}"
+  }
+
+  // nested records: each literal of each rule
+  check N-RULE-LITERAL : note {
+    for state s, r in s.rules, l in r.literals where l.left == "ghost"
+    message "{s}: the rule for {r.state} reads {l.left}"
+  }
+}

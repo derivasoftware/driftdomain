@@ -1,0 +1,41 @@
+#ifndef DRIFTDOMAIN_DD_CHECKREADER_HPP
+#define DRIFTDOMAIN_DD_CHECKREADER_HPP
+
+#include <string>
+#include <vector>
+
+#include "drift/dd/Json.hpp"
+#include "drift/dd/KindReader.hpp"
+#include "drift/dd/Names.hpp"
+#include "drift/dd/Scope.hpp"
+#include "drift/dd/SyntaxTree.hpp"
+
+namespace drift {
+namespace dd {
+
+/// A domain's check and its predicates, as dd-ir/0 writes them: what it is for (a kind's instances, the groups of a
+/// kind by a key, the cycles of a ref, the members of a collection), where it holds, what it asserts and what it says.
+class CheckReader {
+ public:
+  CheckReader(const Names& names, const KindReader& kinds) : names_(names), kinds_(kinds) {}
+
+  Json check(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
+  Json predicate(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
+
+ private:
+  /// One binding of a check; null for a child that is none. Its expressions see the variables bound before it.
+  Json binding(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const;
+  /// The kind a binding names, through the modules.
+  std::string kindOf(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
+  Json groups(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const;
+  /// The parts of a check after its bindings: where, assert, subject, values, message, fix.
+  void tail(const SyntaxTree& tree, TSNode node, const Expressions& exprs, Json& out) const;
+
+  const Names& names_;
+  const KindReader& kinds_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_CHECKREADER_HPP

@@ -1,0 +1,44 @@
+#ifndef DRIFTDOMAIN_DD_DOCUMENTREADER_HPP
+#define DRIFTDOMAIN_DD_DOCUMENTREADER_HPP
+
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "drift/dd/DomainReader.hpp"
+#include "drift/dd/Json.hpp"
+#include "drift/dd/Names.hpp"
+#include "drift/dd/SyntaxTree.hpp"
+
+namespace drift {
+namespace dd {
+
+/// A set of parsed .dd files as one dd-ir/0 domain document: its top traits, its domains and its layers in file order.
+/// A domain reopened in several files is one domain, its parts in file order; its `order` lists its entities first.
+class DocumentReader {
+ public:
+  explicit DocumentReader(const std::vector<SyntaxTree>& trees) : trees_(trees), names_(trees), domains_(names_) {}
+
+  /// The document; ReadError when a name is declared twice or an order names what it cannot.
+  Json document();
+
+ private:
+  using Orders = std::map<std::string, std::vector<std::pair<std::string, std::string>>>;
+
+  /// A later part of a domain into the domain read first.
+  static void merge(Json& whole, const Json& part);
+  /// Every domain's entities in its order: those listed first, in that order, the rest as read.
+  static void applyOrders(Json& document, const Orders& orders);
+  /// One domain's entities in its order, the errors of its order added to `errors`.
+  static Json ordered(const Json& domain, const std::vector<std::pair<std::string, std::string>>& listed, std::vector<std::string>& errors);
+
+  const std::vector<SyntaxTree>& trees_;
+  Names names_;
+  DomainReader domains_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_DOCUMENTREADER_HPP

@@ -1,0 +1,17 @@
+domain driftspec {
+  module artefacts {
+    entity constraint : common.artefact "a requirement every instance of what it binds obeys" {
+      attribute category: name? "the category it applies to"
+      attribute bok: names = [] "the guides that ground it"
+      attribute extension: bool = false
+    }
+
+    notation {
+      constraint: hexagon  badge "CST"
+    }
+
+    palette {
+      constraint: c-cst
+    }
+  }
+}

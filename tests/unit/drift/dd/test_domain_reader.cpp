@@ -1,0 +1,43 @@
+#include <gtest/gtest.h>
+
+#include "ParsedDd.hpp"
+#include "drift/dd/DomainReader.hpp"
+#include "drift/dd/Names.hpp"
+
+using drift::dd::DomainReader;
+using drift::dd::Json;
+using drift::dd::Names;
+
+/// A domain uses the domains its qualified names name; a ref's notation entry is a line, an entity's a shape; the
+/// provisional lists are written only when declared; an order is kept for the document.
+TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees =
+      parsed.trees({{"a.dd",
+                     "domain d {\n  module m {\n    entity e {\n      ref to -> other:x [1]\n    }\n  }\n  entity f {\n  }\n  notation {\n "
+                     "   f: card badge \"E\"\n    to: arrow dashed\n  }\n"
+                     "  order { m.e }\n  code W-X : warning \"means\"\n}\n"}});
+  const Names names(trees);
+  DomainReader reader(names);
+  const Json domain = reader.domain(trees[0], ParsedDd::first(trees[0].root(), "domain"));
+  EXPECT_EQ(domain["uses"].dump(), R"(["other"])");
+  EXPECT_EQ(domain["entities"][0]["name"], "m.e");
+  EXPECT_EQ(domain["entities"][0]["module"].dump(), R"(["m"])");
+  EXPECT_EQ(domain["notation"].dump(), R"({"f":{"shape":"card","badge":"E"},"to":{"line":"arrow-dashed"}})");
+  EXPECT_FALSE(domain.contains("relations"));
+  EXPECT_EQ(domain["codes"].dump(), R"([{"code":"W-X","severity":"warning","meaning":"means"}])");
+  ASSERT_EQ(reader.orders().at("d").size(), 1u);
+  EXPECT_EQ(reader.orders().at("d")[0].first, "m.e");
+}
+
+/// A layer's relation with no base is about.
+TEST(TestDomainReader, ReadsALayer) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees =
+      parsed.trees({{"a.dd", "layer l uses a, b {\n  relation r {\n    from a:x many\n    to b:y\n  }\n}\n"}});
+  const Names names(trees);
+  const DomainReader reader(names);
+  EXPECT_EQ(
+      reader.layer(trees[0], ParsedDd::first(trees[0].root(), "layer")).dump(),
+      R"({"name":"l","uses":["a","b"],"relations":[{"name":"r","base":"about","from":{"entity":"a:x","many":true},"to":{"entity":"b:y"}}]})");
+}

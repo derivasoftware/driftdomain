@@ -1,0 +1,8 @@
+// what answers to a requirement: every structure kind, use case, sequence, state machine, view, rule and definition
+domain driftspec {
+  module artefacts {
+    trait traceable {
+      ref satisfies -> requirement [0..*] : traces  inverse satisfied-by
+    }
+  }
+}

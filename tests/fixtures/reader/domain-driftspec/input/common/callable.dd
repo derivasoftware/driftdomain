@@ -1,0 +1,7 @@
+domain driftspec {
+  module common {
+    entity callable : structure {          // function, method, operation, operator
+      trait classifier-user
+    }
+  }
+}

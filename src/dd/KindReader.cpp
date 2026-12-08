@@ -1,0 +1,179 @@
+#include "drift/dd/KindReader.hpp"
+
+#include <set>
+
+namespace drift {
+namespace dd {
+
+Expressions KindReader::expressions(const SyntaxTree& tree, const Scope& scope, const std::vector<std::string>& bound) const {
+  return Expressions(tree, names_, scope, bound);
+}
+
+Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  const TSNode base = SyntaxTree::field(node, "base");
+  Json out = Json::object();
+  out["name"] = scope.canonical(tree.text(SyntaxTree::field(node, "name")));
+  out["parent"] = SyntaxTree::absent(base) ? std::string("static") : names_.resolve(tree.text(base), "entity", scope);
+  out["traits"] =
+      each(node, "uses_trait", [&](TSNode t) { return names_.resolve(tree.text(SyntaxTree::field(t, "trait")), "trait", scope); });
+  if (!scope.modules().empty()) out["module"] = scope.modules();               // the modules it sits in, outermost first
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "top"))) out["top"] = true;  // PROVISIONAL: it may stand outside any container
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
+  const std::vector<TSNode> pattern = SyntaxTree::named(node, {"name_rule"});
+  if (!pattern.empty()) out["name_pattern"] = tree.string(SyntaxTree::field(pattern[0], "pattern"));
+  out["attributes"] = each(node, "attribute", [&](TSNode n) { return attribute(tree, n, scope); });
+  out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
+  const std::string name = out["name"];
+  out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, name, 1); });
+  return out;
+}
+
+Json KindReader::trait(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  Json out = Json::object();
+  out["name"] = tree.text(SyntaxTree::field(node, "name"));
+  out["enums"] = each(node, "enum", [&](TSNode n) { return enumeration(tree, n); });
+  out["attributes"] = each(node, "attribute", [&](TSNode n) { return attribute(tree, n, scope); });
+  // a trait's refs: declared once, on the trait; every entity using it has them (an inverse gathers all)
+  if (!SyntaxTree::named(node, {"ref"}).empty()) out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
+  out["transitions"] = each(node, "transitions", [&](TSNode n) { return transitions(tree, n); });
+  out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, "", 1); });
+  return out;
+}
+
+Json KindReader::enumeration(const SyntaxTree& tree, TSNode node) const {
+  const TSNode family = SyntaxTree::field(node, "family");
+  Json values = Json::array();
+  std::string name;
+  for (const TSNode n : SyntaxTree::named(node, {"name"})) {
+    if (!SyntaxTree::absent(family) && ts_node_eq(n, family)) continue;
+    if (name.empty())
+      name = tree.text(n);
+    else
+      values.push_back(tree.text(n));
+  }
+  Json out = Json::object({{"name", name}, {"values", values}});
+  if (!SyntaxTree::absent(family)) out["family"] = tree.text(family);  // PROVISIONAL: its field type family
+  return out;
+}
+
+Json KindReader::transitions(const SyntaxTree& tree, TSNode node) const {
+  Json edges = Json::array();
+  for (const TSNode chain : SyntaxTree::named(node, {"chain"})) {
+    const std::vector<TSNode> states = SyntaxTree::named(chain, {"name"});
+    for (std::size_t i = 0; i + 1 < states.size(); ++i) edges.push_back(Json::array({tree.text(states[i]), tree.text(states[i + 1])}));
+  }
+  return Json::object({{"attribute", tree.text(SyntaxTree::field(node, "attribute"))}, {"edges", edges}});
+}
+
+std::string KindReader::typeText(const SyntaxTree& tree, TSNode node) const {
+  const std::string name = tree.text(SyntaxTree::field(node, "name"));
+  const std::vector<TSNode> args = SyntaxTree::named(node, {"type"});
+  if (args.empty()) return name;
+  std::string inside;
+  for (const TSNode arg : args) inside += (inside.empty() ? "" : ", ") + typeText(tree, arg);
+  return name + "<" + inside + ">";
+}
+
+// a type with arguments as written; an enum, by its name through the modules or by its own name; else as written
+std::pair<Json, bool> KindReader::type(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  const std::string name = tree.text(SyntaxTree::field(node, "name"));
+  const bool optional = !SyntaxTree::absent(SyntaxTree::field(node, "optional"));
+  if (!SyntaxTree::named(node, {"type"}).empty()) return {typeText(tree, node), optional};
+  const std::string resolved = names_.resolve(name, "enum", scope);
+  if (resolved != name || names_.enumNames().count(name)) return {Json::object({{"enum", resolved}}), optional};
+  return {name, optional};
+}
+
+Json KindReader::attribute(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  const std::string name = tree.text(SyntaxTree::field(node, "name"));
+  const auto typed = type(tree, SyntaxTree::field(node, "type"), scope);
+  Json out = Json::object({{"name", name}, {"type", typed.first}, {"optional", typed.second}});
+  std::set<std::string> modifiers;
+  for (const TSNode m : SyntaxTree::fields(node, "modifier")) modifiers.insert(tree.text(m));
+  if (modifiers.count("syntax") || modifiers.count("derived"))
+    out["source"] = modifiers.count("syntax") ? "syntax" : "derived";  // PROVISIONAL; absent: written
+  if (modifiers.count("identity")) out["identity"] = true;
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "default"))) out["default"] = defaultOf(tree, SyntaxTree::field(node, "default"));
+  out["rules"] = rulesOf(tree, node, scope, name);
+  return out;
+}
+
+// `= []` or `= [a, b]`: a collection's, its members literals; `= {}` or `= { a: 1 }`: a map's; else one literal
+Json KindReader::defaultOf(const SyntaxTree& tree, TSNode node) const {
+  const std::string t = SyntaxTree::type(node);
+  if (t == "list") {
+    Json out = Json::array();
+    for (const TSNode child : SyntaxTree::kids(node)) out.push_back(tree.literal(child));
+    return out;
+  }
+  if (t != "map") return tree.literal(node);
+  Json out = Json::object();
+  const std::vector<TSNode> keys = SyntaxTree::fields(node, "key");
+  const std::vector<TSNode> values = SyntaxTree::fields(node, "value");
+  for (std::size_t i = 0; i < keys.size() && i < values.size(); ++i) out[tree.key(keys[i])] = tree.literal(values[i]);
+  return out;
+}
+
+Json KindReader::ref(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  const TSNode multiplicity = SyntaxTree::field(node, "multiplicity");
+  const Json low = tree.number(SyntaxTree::field(multiplicity, "min"));
+  const TSNode high = SyntaxTree::field(multiplicity, "max");
+  const TSNode base = SyntaxTree::field(node, "base");
+  Json out = Json::object();
+  out["name"] = tree.text(SyntaxTree::field(node, "name"));
+  out["target"] = target(tree, SyntaxTree::field(node, "target"), scope);
+  out["min"] = low;
+  out["max"] = SyntaxTree::absent(high) ? low : (tree.text(high) == "*" ? Json(nullptr) : tree.number(high));
+  out["base"] = SyntaxTree::absent(base) ? std::string("about") : tree.text(base);
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "inverse"))) out["inverse"] = tree.text(SyntaxTree::field(node, "inverse"));
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
+  out["rules"] = rulesOf(tree, node, scope, out["name"].get<std::string>());
+  return out;
+}
+
+Json KindReader::target(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  const std::string t = SyntaxTree::type(node);
+  if (t == "any_kind") return "*";
+  if (t == "union") {
+    Json out = Json::array();
+    for (const TSNode kind : SyntaxTree::kids(node)) out.push_back(target(tree, kind, scope));
+    return out;
+  }
+  const std::string written = tree.text(node);
+  const std::string entity = names_.resolve(written, "entity", scope);
+  return entity != written ? entity : names_.resolve(written, "trait", scope);
+}
+
+Json KindReader::rulesOf(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner) const {
+  Json out = Json::array();
+  const std::vector<TSNode> block = SyntaxTree::named(node, {"rule_block"});
+  if (block.empty()) return out;
+  int index = 0;
+  for (const TSNode r : SyntaxTree::named(block[0], {"rule"})) out.push_back(rule(tree, r, scope, owner, ++index));
+  return out;
+}
+
+Json KindReader::rule(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner, int index) const {
+  const Expressions exprs = expressions(tree, scope);
+  const TSNode when = SyntaxTree::field(node, "when");
+  const Json expr = SyntaxTree::absent(when)
+                        ? exprs.of(SyntaxTree::field(node, "expression"))
+                        : Json::object({{"op", "implies"}, {"l", exprs.of(when)}, {"r", exprs.of(SyntaxTree::field(node, "then"))}});
+  const TSNode name = SyntaxTree::field(node, "name");
+  const TSNode severity = SyntaxTree::field(node, "severity");
+  Json out = Json::object();
+  if (!SyntaxTree::absent(name))
+    out["name"] = tree.text(name);
+  else if (expr.contains("call"))
+    out["name"] = expr["call"];  // an unnamed rule that is a call is named after it: no-cycle(refines)
+  else
+    out["name"] = (owner.empty() ? std::string("rule") : owner) + "-" + std::to_string(index);
+  out["severity"] = SyntaxTree::absent(severity) ? std::string("error") : tree.text(severity);
+  out["expr"] = expr;
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
+  return out;
+}
+
+}  // namespace dd
+}  // namespace drift

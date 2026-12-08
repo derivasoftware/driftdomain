@@ -1,0 +1,43 @@
+// modules: a domain's items grouped, nested and reopened; names searched from the current module outwards
+domain driftspec {
+  entity element : static {
+    attribute name: text
+  }
+
+  module structure {
+    enum visibility { public, private }
+    entity class : element {
+      attribute visibility: visibility = public
+      ref base -> class [0..1] : traces  inverse derived
+    }
+    module members {
+      entity operation : element {
+        ref of -> structure.class [1] : about  inverse operations
+      }
+    }
+  }
+
+  module behaviour {
+    entity class : element {
+      ref models -> structure.class [0..1] : traces
+    }
+  }
+
+  module structure {
+    entity interface : element {
+      ref realised-by -> class [0..*] : traces
+    }
+  }
+
+  check W-CLASS-NO-OPERATION : warning {
+    for structure.class c
+    never empty(c.operations)
+    message "{c} has no operation"
+  }
+}
+
+domain parcels {
+  entity requirement : static {
+    ref satisfied-by -> driftspec:structure.class [0..*] : traces
+  }
+}

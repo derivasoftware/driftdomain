@@ -1,0 +1,13 @@
+domain driftspec {
+  module behaviour {
+    entity view : dynamic "a state of an interface's navigation" {
+      trait artefacts.traceable
+      trait artefacts.constrainable
+      attribute text: text? "what it shows"
+    }
+
+    words {
+      view: "view"
+    }
+  }
+}

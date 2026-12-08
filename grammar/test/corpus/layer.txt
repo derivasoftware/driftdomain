@@ -1,0 +1,25 @@
+========================================================================
+A layer joining two domains
+========================================================================
+
+layer design-traceability uses parcels, driftspec {
+  relation satisfies : traces {
+    from driftspec:class      many
+    to   parcels:requirement    many
+  }
+}
+
+---
+
+(source_file
+  (layer
+    (name)
+    (name)
+    (name)
+    (relation
+      (name)
+      (name)
+      (relation_end
+        (qualified_name))
+      (relation_end
+        (qualified_name)))))

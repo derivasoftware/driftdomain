@@ -1,0 +1,90 @@
+cmake_minimum_required(VERSION 3.21) # driftcore asks for 3.21
+
+# driftdomain's metadomain on driftcore (DS-598): the .dd grammar, the reader of a domain's .dd files into dd-ir/0, and
+# the `dd` CLI. October's generator (src/driftdomain, runtime/, cmake/driftdomain.cmake) is Python and stays apart.
+project(driftdomain LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+if(MSVC)
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/W4> /utf-8 /permissive- /Zc:__cplusplus)
+  add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX)
+else()
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
+                      $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>)
+endif()
+
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
+include(FetchContent)
+include(fleet)
+
+third_party(
+  tree_sitter
+  VERSION
+  0.25.3
+  ARCHIVE
+  tree-sitter-0.25.3.tar.gz
+  SHA256
+  862fac52653bc7bc9d2cd0630483e6bdf3d02bcd23da956ca32663c4798a93e3
+  ORIGIN
+  https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.25.3.tar.gz)
+third_party(
+  nlohmann_json
+  VERSION
+  3.11.3
+  ARCHIVE
+  json.tar.xz
+  SHA256
+  d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+  ORIGIN
+  https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
+third_party(
+  googletest
+  VERSION
+  1.14.0
+  ARCHIVE
+  googletest-1.14.0.tar.gz
+  SHA256
+  8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7
+  ORIGIN
+  https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz)
+set(JSON_BuildTests
+    OFF
+    CACHE INTERNAL "")
+set(INSTALL_GTEST
+    OFF
+    CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(nlohmann_json googletest)
+
+fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
+              PIN 9afeeb300828f251ce0d241806d6a72788fcdd3b)
+
+# the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
+add_library(driftdomain_grammar STATIC grammar/src/parser.c)
+target_include_directories(driftdomain_grammar PRIVATE grammar/src)
+target_link_libraries(driftdomain_grammar PUBLIC driftcore::tree_sitter)
+
+file(GLOB driftdomain_dd_SOURCES CONFIGURE_DEPENDS "src/dd/*.cpp")
+add_library(driftdomain_dd STATIC ${driftdomain_dd_SOURCES})
+add_library(driftdomain::dd ALIAS driftdomain_dd)
+target_include_directories(driftdomain_dd PUBLIC include)
+target_link_libraries(driftdomain_dd PUBLIC driftdomain_grammar nlohmann_json::nlohmann_json driftcore::driftcore)
+
+add_executable(dd tools/dd/main.cpp)
+target_link_libraries(dd PRIVATE driftdomain::dd)
+
+enable_testing()
+# one test binary per test file, unit and integration, as the fleet's cpp-test runs every build/test_* it finds
+file(GLOB driftdomain_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/test_*.cpp" "tests/integration/drift/dd/test_*.cpp")
+foreach(test_source ${driftdomain_TESTS})
+  get_filename_component(test_name ${test_source} NAME_WE)
+  add_executable(${test_name} ${test_source})
+  target_link_libraries(${test_name} PRIVATE driftdomain::dd GTest::gtest_main)
+  target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
+  target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader")
+  add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()

@@ -1,0 +1,40 @@
+domain driftspec {
+  module artefacts {
+    entity usecase : common.artefact "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in" {
+      trait common.classifier-user
+      trait traceable
+      trait constrainable
+      attribute operation: name? syntax "the name of its contract, when it has a signature"
+      attribute params: params = [] syntax "the parameters, name: type"
+      attribute returns: type? syntax "what it gives back"
+      attribute escapes: names = [] derived "the failures that escape it, from where they start and where they are handled (DS-188)"
+      attribute escape: map<text, text> = {} derived "how a failure escapes it: the operations it comes up through, and the behaviour that starts it"
+      ref outcomes -> outcome [0..*] : contains  inverse holder
+      ref inherits -> usecase [0..*] : depends  inverse specialised-by
+    }
+
+    check E-INHERITANCE-CYCLE : error {
+      for usecase u
+      always no-cycle(u.inherits)
+      message "{u} specialises itself through a cycle."
+    }
+
+    check W-USECASE-UNREALISED : coverage {
+      for usecase u
+      never empty(u.realised-by) and empty(u.specialised-by)
+      message "No interface operation realises {u}, nor any use case that specialises it."
+    }
+
+    words {
+      usecase: "use case"
+    }
+
+    notation {
+      usecase: capsule  badge "UC"
+    }
+
+    palette {
+      usecase: c-state
+    }
+  }
+}

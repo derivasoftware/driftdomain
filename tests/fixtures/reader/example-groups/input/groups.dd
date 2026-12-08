@@ -1,0 +1,23 @@
+// group-by a key (DS-GEN2, PROVISIONAL: SYNTAX-PENDING.md 33): the second of a group is the finding
+domain driftspec {
+  entity class : static {
+    attribute identity: text
+  }
+  entity scenario : static {
+    attribute behaviour: text
+    attribute title: text
+  }
+
+  check E-DUPLICATE-IDENTITY : error {
+    for group g of class c by c.identity, d in rest(g)
+    values { f: first(g) }
+    report at d
+    message "{d} has the identity {d.identity} of {f}"
+  }
+
+  check W-SCENARIO-TWICE : warning {
+    for group g of scenario s by key(s.behaviour, s.title) where count(g) > 1
+    values { all: join(g, ", "), n: count(g) }
+    message "{all} are one scenario written {n} times"
+  }
+}

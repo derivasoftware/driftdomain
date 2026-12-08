@@ -1,0 +1,12 @@
+// the order of DriftSpec's tables: the manual and the export list the kinds in it (the Kind enumerators' order and
+// a kind's parents' order are the generator side's: driftdomain-gen mappings/driftspec.json)
+domain driftspec {
+  order {
+    structure.package, structure.module, artefacts.requirement, artefacts.verification, artefacts.constraint,
+    artefacts.usecase, artefacts.outcome, structure.interface, structure.members.operation, behaviour.view,
+    structure.class, structure.enum, structure.function, structure.members.method, structure.members.attribute,
+    structure.members.operator, behaviour.sequence, behaviour.message, behaviour.frame, logic.state, views.diagram,
+    logic.rule, logic.definition, views.step
+  }
+
+}

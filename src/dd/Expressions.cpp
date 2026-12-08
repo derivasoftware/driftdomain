@@ -1,0 +1,107 @@
+#include "drift/dd/Expressions.hpp"
+
+#include <map>
+
+#include "drift/dd/ReadError.hpp"
+
+namespace drift {
+namespace dd {
+
+Expressions::Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound)
+    : tree_(tree), names_(names), scope_(scope), paths_(names.paths()) {
+  paths_.insert(bound.begin(), bound.end());
+}
+
+Json Expressions::of(TSNode node) const {
+  using Read = Json (Expressions::*)(TSNode) const;
+  static const std::map<std::string, Read> kReads = {{"implies", &Expressions::logical},
+                                                     {"or", &Expressions::logical},
+                                                     {"and", &Expressions::logical},
+                                                     {"not", &Expressions::negation},
+                                                     {"comparison", &Expressions::comparison},
+                                                     {"call", &Expressions::call},
+                                                     {"member", &Expressions::member},
+                                                     {"any", &Expressions::quantifier},
+                                                     {"all", &Expressions::quantifier},
+                                                     {"list", &Expressions::list},
+                                                     {"parenthesized", &Expressions::parenthesized},
+                                                     {"string", &Expressions::literal},
+                                                     {"number", &Expressions::literal},
+                                                     {"boolean", &Expressions::literal},
+                                                     {"name", &Expressions::name}};
+  const auto read = kReads.find(SyntaxTree::type(node));
+  if (read == kReads.end()) throw ReadError(tree_.place(node) + ": no expression " + SyntaxTree::type(node));
+  return (this->*read->second)(node);
+}
+
+Json Expressions::logical(TSNode node) const {
+  return Json::object(
+      {{"op", SyntaxTree::type(node)}, {"l", of(SyntaxTree::field(node, "left"))}, {"r", of(SyntaxTree::field(node, "right"))}});
+}
+
+Json Expressions::negation(TSNode node) const { return Json::object({{"op", "not"}, {"e", of(SyntaxTree::field(node, "operand"))}}); }
+
+// `a matches "re"` is the call matches(a, "re"); any other comparison is an operator
+Json Expressions::comparison(TSNode node) const {
+  const std::string op = tree_.text(SyntaxTree::field(node, "operator"));
+  const Json left = of(SyntaxTree::field(node, "left"));
+  const Json right = of(SyntaxTree::field(node, "right"));
+  if (op == "matches") return Json::object({{"call", "matches"}, {"args", Json::array({left, right})}});
+  return Json::object({{"op", op}, {"l", left}, {"r", right}});
+}
+
+Json Expressions::call(TSNode node) const {
+  const TSNode function = SyntaxTree::field(node, "function");
+  Json args = Json::array();
+  for (const TSNode arg : SyntaxTree::kids(node))
+    if (!ts_node_eq(arg, function)) args.push_back(of(arg));
+  return Json::object({{"call", tree_.text(function)}, {"args", args}});
+}
+
+Json Expressions::member(TSNode node) const { return Json::object({{"path", path(node)}}); }
+
+// some (every) member of a collection, or instance of a kind; its where sees its variable
+Json Expressions::quantifier(TSNode node) const {
+  const std::string variable = tree_.text(SyntaxTree::field(node, "variable"));
+  Json out = Json::object();
+  out["quant"] = SyntaxTree::type(node);
+  const TSNode collection = SyntaxTree::field(node, "collection");
+  if (!SyntaxTree::absent(collection))
+    out["in"] = of(collection);
+  else
+    out["entity"] = names_.resolve(tree_.text(SyntaxTree::field(node, "kind")), "entity", scope_);
+  out["var"] = variable;
+  const TSNode where = SyntaxTree::field(node, "where");
+  if (!SyntaxTree::absent(where)) {
+    std::vector<std::string> inner(paths_.begin(), paths_.end());
+    inner.push_back(variable);
+    out["where"] = Expressions(tree_, names_, scope_, inner).of(where);
+  }
+  return out;
+}
+
+Json Expressions::list(TSNode node) const {
+  Json items = Json::array();
+  for (const TSNode child : SyntaxTree::kids(node)) items.push_back(of(child)["lit"]);
+  return Json::object({{"lit", items}});
+}
+
+Json Expressions::parenthesized(TSNode node) const { return of(SyntaxTree::kids(node)[0]); }
+
+Json Expressions::literal(TSNode node) const { return Json::object({{"lit", tree_.literal(node)}}); }
+
+Json Expressions::name(TSNode node) const {
+  const std::string written = tree_.text(node);
+  if (names_.enumValues().count(written) && !paths_.count(written)) return Json::object({{"enum", written}});
+  return Json::object({{"path", Json::array({written})}});
+}
+
+Json Expressions::path(TSNode node) const {
+  if (SyntaxTree::type(node) != "member") return Json::array({tree_.text(node)});
+  Json out = path(SyntaxTree::field(node, "object"));
+  out.push_back(tree_.text(SyntaxTree::field(node, "member")));
+  return out;
+}
+
+}  // namespace dd
+}  // namespace drift

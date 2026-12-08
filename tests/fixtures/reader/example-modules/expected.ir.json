@@ -1,0 +1,192 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [
+        {
+          "name": "structure.visibility",
+          "values": [
+            "public",
+            "private"
+          ]
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "element",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "name",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "structure.class",
+          "parent": "element",
+          "traits": [],
+          "module": [
+            "structure"
+          ],
+          "attributes": [
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "structure.visibility"
+              },
+              "optional": false,
+              "default": "public",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "base",
+              "target": "structure.class",
+              "min": 0,
+              "max": 1,
+              "base": "traces",
+              "inverse": "derived",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.members.operation",
+          "parent": "element",
+          "traits": [],
+          "module": [
+            "structure",
+            "members"
+          ],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "of",
+              "target": "structure.class",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "inverse": "operations",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "behaviour.class",
+          "parent": "element",
+          "traits": [],
+          "module": [
+            "behaviour"
+          ],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "models",
+              "target": "structure.class",
+              "min": 0,
+              "max": 1,
+              "base": "traces",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "structure.interface",
+          "parent": "element",
+          "traits": [],
+          "module": [
+            "structure"
+          ],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "realised-by",
+              "target": "structure.class",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-CLASS-NO-OPERATION",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "c",
+              "entity": "structure.class"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "c",
+                    "operations"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{c} has no operation"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    },
+    {
+      "name": "parcels",
+      "uses": [
+        "driftspec"
+      ],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "requirement",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "satisfied-by",
+              "target": "driftspec:structure.class",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}
