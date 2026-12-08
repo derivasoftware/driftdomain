@@ -2,9 +2,11 @@
 // build time, compiled against a double of ds's model (tests/support/dsdouble, ds's names and signatures), and run on
 // models of N and 2N artefacts, their instructions grow less than 2^1.5 times, the generic complexity recogniser's
 // bound for a superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), never timed;
-// where the machine or the build cannot count, the test skips naming why.
+// where the machine or the build cannot count, the test skips naming why. A hang guard runs first on every machine,
+// counter or not, so a runaway still fails in CI: far over what the two runs take (about 0.05 s).
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -22,6 +24,9 @@ namespace model = drift::ds::model;
 
 class TestDsArtefactCost : public ::testing::Test {
  public:
+  /// The hang guard: the two counted runs take about 0.05 s; a quadratic check at these sizes took over 1 s.
+  static constexpr double kHangSeconds = 10;
+
   /// n requirements, one in seven a draft; a verification for four in five, by test, one in three naming no tests.
   static model::Model sized(int n) {
     model::Model m;
@@ -70,7 +75,10 @@ TEST_F(TestDsArtefactCost, GrowsLinearlyWithTheModel) {
   const model::Model small = sized(4000), large = sized(8000);
   run(small);  // the checks' keys are made at their first call, not counted
   std::string why;
+  const auto start = std::chrono::steady_clock::now();
   const std::uint64_t a = counted(small, why), b = counted(large, why);
+  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+  ASSERT_LT(seconds, kHangSeconds) << "the checks hung: not a cost, a runaway";
   if (!why.empty()) GTEST_SKIP() << why;
   const double growth = static_cast<double>(b) / static_cast<double>(a);
   RecordProperty("growth", std::to_string(growth));

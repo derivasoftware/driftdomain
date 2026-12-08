@@ -55,9 +55,8 @@ package driftdomain@driftdomain {
         binding that reads an absent field with no default; it compares a literal as a C string; it reads a
         ref's or an inverse's ids as views into the model's own relations, gathered once before the walk into a
         hash set reserved to their count. It reports through context.metamodel().finding with the check's message. A code with no check,
-        or a form ds's model cannot say, is refused naming it. Built into ds in place of the hand-written
-        code, it costs no more instructions at the places it replaces, and its cost grows linearly with the
-        model: less than 2^1.5 times, the generic complexity recogniser's bound, when the model doubles. Each
+        or a form ds's model cannot say, is refused naming it. Its cost grows linearly with the model: less
+        than 2^1.5 times, the generic complexity recogniser's bound, when the model doubles. Each
         file opens naming driftdomain's version, the generator, the domain and its revision, and is
         formatted by clang-format in the style given.
       rationale:
@@ -66,7 +65,11 @@ package driftdomain@driftdomain {
         corrected where it said other than ds: W-VER-NO-TEST reads tests alone, and two meanings lose their
         card numbers. Built into ds 99817a3d in place of the hand-written artefact() and kinds and of
         W-REQ-NO-VERIFICATION and W-VER-NO-TEST, ds gave the same coverage, findings and export on the
-        designs of driftspec, driftcore and driftdomain and on a case built to hit both codes.
+        designs of driftspec, driftcore and driftdomain and on a case built to hit both codes. Built so, it costs
+        fewer instructions than the hand-written code at the places it replaces (callgrind, inclusive, ds check:
+        StructureCheck::checkArtefacts 9 to 29% fewer, Metamodel::build 0.8% fewer), measured against ds in DS-968's
+        comparison page, its evidence; driftdomain does not build ds, so DS-965 verifies it in driftspec (DS-953's
+        rule: sites no more than stock, the whole program reported).
       tags: architecture, dd, generator, driftspec
     }
 
