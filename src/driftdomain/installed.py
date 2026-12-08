@@ -9,7 +9,7 @@ from pathlib import Path
 
 class Installed:
     """Where the dd command, the domains, the mappings and the style file are, and which driftdomain this is. The
-    wheel puts them in the package (bin/dd, domains/, mappings/, clang-format) with BUILD_INFO: its version, then the
+    wheel puts them in the package (bin/dd, domains/, mappings/, runtime/include, clang-format) with BUILD_INFO: its version, then the
     git sha it was built from. A checkout has them at its root and its version in version.json."""
 
     def __init__(self, package: Path | None = None):
@@ -31,6 +31,10 @@ class Installed:
     def mappings(self) -> Path:
         """The folder of the mappings onto a tool's model (driftspec.json)."""
         return self.root / "mappings"
+
+    def runtime_include(self) -> Path:
+        """The include folder a generated store compiles with: drift/dd/store and, in the wheel, nlohmann/json.hpp."""
+        return self.root / "runtime" / "include"
 
     def style_file(self) -> Path:
         """driftdomain's clang-format style."""
