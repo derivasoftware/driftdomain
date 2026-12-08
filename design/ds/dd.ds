@@ -149,7 +149,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00915-1
       title: Integration tests confirm dd check gives ds's findings of the rule language for each case made from a ds design, and the rule reader reads ds's grammar corpus and fuzzed clauses as ds does
-      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.28 into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks the installed ds and skips saying so where none is.
+      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.30 (driftspec !649: a definition's parameters) into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks the installed ds and skips saying so where none is.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
