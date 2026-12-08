@@ -1,0 +1,8 @@
+{"ir": "dd-ir/0", "instances": [
+  {"kind": "shop:part", "name": "P1", "attributes": {"weight": 4}},
+  {"kind": "shop:kit", "name": "K1", "attributes": {"weight": 12}},
+  {"kind": "shop:tool", "name": "T1", "attributes": {"weight": 3}},
+  {"kind": "shop:note", "name": "N1"},
+  {"kind": "stock:crate", "name": "C1"},
+  {"kind": "shop:order", "name": "O1", "refs": {"items": ["P1", "K1", "T1", "N1"], "packed": ["P1", "C1"],
+    "shipped": ["P1", "X9"], "about": ["N1", "stock:C1", "Z1"]}}]}

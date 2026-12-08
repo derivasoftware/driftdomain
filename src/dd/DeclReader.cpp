@@ -1,5 +1,7 @@
 #include "drift/dd/DeclReader.hpp"
 
+#include <algorithm>
+
 #include "drift/dd/JsonFields.hpp"
 #include "drift/dd/LoadError.hpp"
 #include "drift/dd/TypeParser.hpp"
@@ -52,12 +54,7 @@ void DeclReader::traitRefs(const Json& written, int trait, int domain, std::vect
   const std::string name = model_.trait(trait).name;
   const std::string where = "trait " + name;
   for (const Json& r : JsonFields::optionalArray(written, "refs", where)) {
-    const std::string refName = JsonFields::text(r, "name", where + " ref");
-    const std::string target = JsonFields::text(r, "target", where + " ref " + refName);
-    if (domain < 0 && target.find(':') == std::string::npos)
-      throw LoadError(where + ": ref " + refName + " of a trait outside any domain names a qualified target");
-    const std::string qualified = domain < 0 ? target : Model::qualify(target, model_.domain(domain).name);
-    const int id = model_.addRef(ref(r, qualified, where));
+    const int id = model_.addRef(ref(r, domain, where));
     model_.trait(trait).refs.push_back(id);
     this->rules(r, name, domain, where, rules);
   }
@@ -76,11 +73,43 @@ AttributeDecl DeclReader::attribute(const Json& written, int trait, int domain, 
   return decl;
 }
 
-RefDecl DeclReader::ref(const Json& written, const std::string& target, const std::string& where) {
+void DeclReader::target(const Json& target, int domain, const std::string& where, RefDecl& decl) {
+  if (target.is_string() && target.get_ref<const std::string&>() == "*") {
+    decl.anyKind = true;
+    decl.targetText = "*";
+    decl.domain = domain;
+    return;
+  }
+  const auto kind = [&](const Json& written) {
+    if (!written.is_string()) throw LoadError(where + ": ref " + decl.name + " names a target that is not a kind's name");
+    const std::string& text = written.get_ref<const std::string&>();
+    const std::size_t colon = text.find(':');
+    if (domain < 0 && colon == std::string::npos)
+      throw LoadError(where + ": ref " + decl.name + " of a trait outside any domain names a qualified target");
+    if (!decl.targets.empty()) decl.targetText += '|';
+    RefTarget t;
+    t.from = decl.targetText.size();
+    if (colon == std::string::npos) {
+      t.domain = domain;
+      decl.targetText += model_.domain(domain).name;
+      decl.targetText += ':';
+    } else {
+      t.domain = model_.internDomain(text.substr(0, colon));
+    }
+    decl.targetText += text;
+    t.size = decl.targetText.size() - t.from;
+    decl.targets.push_back(t);
+  };
+  if (!target.is_array()) return kind(target);
+  if (target.empty()) throw LoadError(where + ": ref " + decl.name + " names no target");
+  decl.targets.reserve(target.size());
+  for (const Json& written : target) kind(written);
+}
+
+RefDecl DeclReader::ref(const Json& written, int domain, const std::string& where) {
   RefDecl decl;
   decl.name = JsonFields::text(written, "name", where + " ref");
-  decl.targetText = target;
-  decl.targetDomain = model_.internDomain(target.substr(0, target.find(':')));
+  target(JsonFields::member(written, "target", where + " ref " + decl.name), domain, where, decl);
   if (!JsonFields::member(written, "min", where).is_number_integer()) throw LoadError(where + ": min is not an integer");
   decl.min = written.at("min").get<int>();
   const Json& max = JsonFields::member(written, "max", where);

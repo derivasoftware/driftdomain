@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "shop:O1",
+      "message": "O1.items names N1, which is no shop:part|shop:tool"
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "shop:O1",
+      "message": "O1.about names Z1, which nothing loaded declares"
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "shop:O1",
+      "message": "O1.shipped names X9, which nothing loaded declares"
+    },
+    {
+      "code": "N-TOOL-ORDERED",
+      "severity": "note",
+      "subject": "shop:T1",
+      "message": "T1 is ordered by O1"
+    },
+    {
+      "code": "W-ORDER-HEAVY",
+      "severity": "warning",
+      "subject": "shop:O1",
+      "message": "O1 carries K1, which weighs more than 10"
+    }
+  ]
+}

@@ -260,6 +260,37 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.ACodePrintedWithTwoSeverities
     }
 
+    requirement REQ-00920-1 {
+      status: draft
+      title: The metadomain shall check a ref that names several target kinds, or any kind, accepting an instance of any named kind or of a kind descending from one
+      text:
+        A ref's target is one kind, several (a | b, each in its own domain when qualified), or any kind (*). An
+        instance a ref writes is accepted when its kind is a named kind or descends from one, any instance for *;
+        a name written bare is looked up in the named kinds' domains in the order they are written (for *, the
+        declaring domain's), and one nothing loaded declares is open (N-REF-OPEN), as for a single kind. A refused
+        instance's E-REF-KIND names every named kind as the generator prints them, qualified and joined by |. An
+        inverse gathers the ref's instances on every named kind. A member read through a ref naming several kinds
+        is one every named kind has, and a check that reads one a named kind lacks is refused at load, naming the
+        kinds that lack it.
+      rationale:
+        DS-953 gap 2: ds lets satisfies come from sixteen kinds and verifies name a requirement or a constraint;
+        with one target kind per ref a domain has to invent abstract parents for them. Reading a member only when
+        every named kind has it keeps a check's meaning the same whichever kind an instance turns out to be.
+      tags: dd, refs
+    }
+
+    verification VER-00920-1 {
+      status: draft
+      @requirement REQ-00920-1
+      title: Integration tests confirm a domain with refs naming several kinds and any kind is read from its .dd files, checked to its golden, and refused when a check reads a member a named kind lacks
+      text: DS-956. tests/fixtures/reader/example-refs-union and tests/fixtures/engine/refs-union: a union in one domain, a union across two domains, *, a descendant of a named kind, an inverse over a union, an open target and a refused kind; refused/union-member-missing reads power, tool's alone, through part | tool.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.ReadsAUnionAndAnyKindFromTheDdFiles
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.ChecksRefsNamingSeveralKindsOrAnyKind
+        tests/integration/drift/dd/test_refs_union.cpp::TestRefsUnion.RefusesAMemberReadThroughAUnionThatANamedKindLacks
+    }
+
     class LoadError : std::runtime_error {   // What stops the engine loading
       @requirement REQ-00902-1
     }
@@ -290,17 +321,27 @@ package driftdomain@drift {
       + fallback: Json   // the default, when it has one
     }
 
-    class RefDecl {                          // A ref an entity, a trait or a layer declares
+    class RefTarget {                        // One kind a ref names, its name kept once in the ref's targetText
+      @requirement REQ-00920-1
+      + kind: int   // the kind's id; -1 while its domain is not loaded (an open target)
+      + domain: int   // the kind's domain: where a bare instance name is looked up
+      + from: std::size_t   // its qualified name's first character in the ref's targetText
+      + size: std::size_t   // its qualified name's length
+    }
+
+    class RefDecl {                          // A ref an entity, a trait or a layer declares: one kind, several (a | b) or any (*)
       @requirement REQ-00902-1
       + id: int   // its relation table's place
       + name: std::string
-      + targetText: std::string   // the target, qualified (domain:entity)
-      + target: int   // the target kind's id; -1 when its domain is not loaded (an open target)
-      + targetDomain: int   // where a bare instance name it writes resolves
+      + targetText: std::string   // the named kinds, qualified, joined by | as the generator prints them; * for any
+      + many targets: std::vector<RefTarget>   // each named kind in written order; empty for any kind
+      + anyKind: bool   // *: any instance is a target
+      + domain: int   // for *, where a bare instance name resolves; -1 outside any domain
       + min: int
       + max: int   // -1: no bound (*)
       + base: std::string
       + inverse: std::string   // empty: none
+      + kindText(k: std::size_t) -> std::string   // the kth named kind, qualified
     }
 
     class RuleDecl {                         // A rule an entity or a trait declares, on itself or on one of its attributes or refs.
@@ -472,6 +513,11 @@ package driftdomain@drift {
       + attributeOf(kind: int, name: std::string) -> AttributeDecl
       + refOf(kind: int, name: std::string) -> RefDecl
       + hasInverse(kind: int, name: std::string) -> bool
+      + accepts(ref: RefDecl, kind: int) -> bool   // any kind for *, every kind while a named kind is open, else a named kind or a descendant
+      + targets(ref: RefDecl, kind: int) -> bool   // a named kind or a descendant, open kinds aside
+      + resolveTargets(ref: RefDecl, domain: int) -> void   // the named kinds not yet found, looked up again
+      + boundOver(kind: int, refName: std::string) -> int   // a variable bound over a ref naming several kinds: a code below -1 for it
+      + unionRef(kind: int) -> RefDecl   // the ref such a code names; none for any other kind
       - traitIn(traits: std::vector<int>, name: std::string) -> int
       - enumIn(enums: std::vector<int>, name: std::string) -> int
       - many domains_: std::vector<DomainDecl>
@@ -514,7 +560,8 @@ package driftdomain@drift {
       + DeclReader(model: Model)
       + trait(written: Json, domain: int) -> void
       + attribute(written: Json, trait: int, domain: int, where: std::string) -> AttributeDecl
-      + ref(written: Json, target: std::string, where: std::string) -> RefDecl
+      + ref(written: Json, domain: int, where: std::string) -> RefDecl
+      + target(target: Json, domain: int, where: std::string, decl: RefDecl) -> void   // one kind, several (an array) or any ("*")
       + rule(written: Json, owner: std::string, domain: int) -> int
       + rules(written: Json, owner: std::string, domain: int, where: std::string, ids: std::vector<int>) -> void
       - enums(written: Json, trait: int, where: std::string) -> void
@@ -546,6 +593,7 @@ package driftdomain@drift {
       - check(written: Json, domain: int) -> void
       - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - overKind(written: Json, key: char*, domain: int, where: std::string) -> Json
+      - boundOver(in: Json, check: CheckDecl) -> int   // an element binding over a ref naming several kinds
       - assertion(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - values(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - model_: Model
@@ -590,7 +638,9 @@ package driftdomain@drift {
       - checkChecks() -> void
       - static literal(expr: Json, where: std::string) -> StaticType
       - path(expr: Json, scope: TypingScope, where: std::string) -> StaticType
-      - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string) -> StaticType
+      - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string, where: std::string) -> StaticType
+      - unionMember(ref: RefDecl, name: std::string, where: std::string) -> StaticType fails LoadError   // every named kind's, or refused
+      - boundKind(in: Json, scope: TypingScope) -> int   // a quantifier's variable over a ref naming several kinds
       - static attributeType(attribute: AttributeDecl) -> StaticType
       - quantifier(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - operation(expr: Json, scope: TypingScope, where: std::string) -> StaticType
@@ -675,6 +725,7 @@ package driftdomain@drift {
       - defaults(instance: Instance, kind: KindDecl) -> void
       - refs(id: int, kind: KindDecl) -> void
       - targets(id: int, ref: RefDecl, written: Json) -> void
+      - resolved(ref: RefDecl, name: std::string) -> int   // a bare name in the named kinds' domains, in written order, each once
       - transitions(instance: Instance, kind: KindDecl) -> void
       - model_: Model
       - workspace_: Workspace

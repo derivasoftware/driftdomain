@@ -66,18 +66,33 @@ void FreeChecks::refs(int id, const KindDecl& kind) {
   }
 }
 
-// a bare name is the target's domain's; one nothing loaded declares is open; one of another kind is refused
+// the instance a name a ref writes names: a qualified name as written; a bare one in the named kinds' domains in their
+// written order, each looked in once (for *, the declaring domain's); -1 when nothing loaded declares it
+int FreeChecks::resolved(const RefDecl& ref, const std::string& name) const {
+  if (ref.anyKind) return workspace_.idOf(ref.domain < 0 ? name : Model::qualify(name, model_.domain(ref.domain).name));
+  for (std::size_t k = 0; k < ref.targets.size(); ++k) {
+    bool seen = false;
+    for (std::size_t j = 0; j < k && !seen; ++j) seen = ref.targets[j].domain == ref.targets[k].domain;
+    if (seen) continue;
+    const int to = workspace_.idOf(Model::qualify(name, model_.domain(ref.targets[k].domain).name));
+    if (to >= 0) return to;
+  }
+  return -1;
+}
+
+// a bare name is the first named kind's domain that declares it; one nothing loaded declares is open; one of no named
+// kind is refused
 void FreeChecks::targets(int id, const RefDecl& ref, const Json& written) {
   const Instance& in = workspace_.instance(id);
   for (const Json& target : written) {
     const std::string name = target.get<std::string>();
-    const int to = workspace_.idOf(Model::qualify(name, model_.domain(ref.targetDomain).name));
+    const int to = resolved(ref, name);
     if (to < 0) {
       findings_.emit("N-REF-OPEN", in, in.name + "." + ref.name + " names " + name + ", which nothing loaded declares");
       continue;
     }
     const int toKind = workspace_.instance(to).kind;
-    if (ref.target >= 0 && (toKind < 0 || !model_.isA(toKind, ref.target))) {
+    if (!model_.accepts(ref, toKind)) {
       findings_.emit("E-REF-KIND", in, in.name + "." + ref.name + " names " + name + ", which is no " + ref.targetText);
       continue;
     }

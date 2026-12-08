@@ -29,6 +29,8 @@ class CheckLoader {
   void assertion(const Json& written, int domain, const std::string& where, CheckDecl& check) const;
   void values(const Json& written, int domain, const std::string& where, CheckDecl& check) const;
 
+  int boundOver(const Json& in, const CheckDecl& check) const;
+
   Model& model_;
 };
 

@@ -101,16 +101,16 @@ void IrLoader::layer(const Json& written) {
   const std::string where = "layer " + JsonFields::text(written, "name", "layer");
   for (const Json& relation : JsonFields::optionalArray(written, "relations", where)) {
     const std::string from = JsonFields::text(JsonFields::member(relation, "from", where), "entity", where);
-    const std::string to = JsonFields::text(JsonFields::member(relation, "to", where), "entity", where);
     const int fromKind = model_.findKind(from, -1);
     if (fromKind < 0) continue;
+    // the relation's to entity is read as a ref's target: a kind, several, or any; written qualified
+    const Json& to = JsonFields::member(relation, "to", where);
     RefDecl decl;
     decl.name = JsonFields::text(relation, "name", where);
-    decl.targetText = to;
-    decl.target = model_.findKind(to, -1);
-    decl.targetDomain = model_.internDomain(to.substr(0, to.find(':')));
+    DeclReader(model_).target(JsonFields::member(to, "entity", where), -1, where, decl);
+    model_.resolveTargets(decl, -1);
     decl.min = 0;
-    decl.max = relation.at("to").value("many", false) ? -1 : 1;
+    decl.max = to.value("many", false) ? -1 : 1;
     decl.base = JsonFields::text(relation, "base", where);
     const int id = model_.addRef(decl);
     for (int k = 0; k < model_.kindCount(); ++k)

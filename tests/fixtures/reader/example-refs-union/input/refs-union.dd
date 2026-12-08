@@ -1,0 +1,35 @@
+// a ref may name several kinds (a | b), across domains, or any kind (*) (DS-956)
+domain shop {
+  entity part : static {
+    attribute weight: int
+  }
+  entity kit : part { }
+  entity tool : static {
+    attribute weight: int
+    attribute power: int?
+  }
+  entity note : static { }
+
+  entity order : static {
+    ref items -> part | tool [0..*] : depends  inverse ordered-by
+    ref packed -> part | stock:crate [0..*] : depends
+    ref shipped -> part | far:thing [0..*] : depends
+    ref about -> * [0..*] : traces
+  }
+
+  // weight is every named kind's, so it reads through items
+  check W-ORDER-HEAVY : warning {
+    for order o, i in o.items
+    never i.weight > 10
+    message "{o} carries {i}, which weighs more than 10"
+  }
+
+  check N-TOOL-ORDERED : note {
+    for tool t, o in t.ordered-by
+    message "{t} is ordered by {o}"
+  }
+}
+
+domain stock {
+  entity crate : static { }
+}
