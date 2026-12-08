@@ -46,6 +46,7 @@ TEST_F(TestGeneratedAbstract, ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayi
   const std::string command = std::string(DD_GENERATED_CHECK) + " " + (dir / "abstract.instances.json").string() + " 2>&1";
   std::string out;
   FILE* pipe = popen(command.c_str(), "r");
+  ASSERT_NE(pipe, nullptr) << "cannot run " << command;
   std::array<char, 4096> buffer{};
   std::size_t n = 0;
   while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) out.append(buffer.data(), n);
