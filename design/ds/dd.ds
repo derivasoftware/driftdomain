@@ -753,6 +753,7 @@ package driftdomain@drift {
       - written(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - intersects(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - baseOrRevision(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - spelling(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - folder(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
       - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
@@ -917,6 +918,7 @@ package driftdomain@drift {
       - written(args: Json) -> Value
       - intersects(args: Json) -> Value
       - baseOrRevision(args: Json) -> Value
+      - spelling(args: Json) -> Value
       - resolved(args: Json) -> Value
       - key(args: Json) -> Value
       - firstOrRest(args: Json) -> Value
@@ -1036,6 +1038,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.WrittenSeesOnlyWhatABoxWritesItself
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ABoxHeldByTwoHoldsTheValueOfTheFirstLoaded
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AHeldAttributeNothingContainsIsRefusedWhenLoaded
     }

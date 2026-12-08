@@ -6,19 +6,21 @@
 
 #include "drift/dd/Absent.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/store/Values.hpp"
 
 namespace drift {
 namespace dd {
 
 Value Calls::call(const Json& expr) {
-  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved"};
+  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart"};
   static const std::map<std::string, Call> kCalls = {
       {"empty", &Calls::emptyOrCount}, {"count", &Calls::emptyOrCount},     {"matches", &Calls::matches},          {"changed", &Calls::changed},
       {"no-cycle", &Calls::noCycle},   {"written", &Calls::written},        {"intersects", &Calls::intersects},    {"base", &Calls::baseOrRevision},
       {"revision", &Calls::baseOrRevision}, {"resolved", &Calls::resolved}, {"key", &Calls::key},                  {"first", &Calls::firstOrRest},
       {"rest", &Calls::firstOrRest},   {"reachable", &Calls::reachable},    {"names", &Calls::names},              {"kind", &Calls::kind},
       {"plural", &Calls::plural},      {"closure", &Calls::closure},        {"join", &Calls::join},                {"changed-keys", &Calls::changedKeys},
-      {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder}};
+      {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder},
+      {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}};
   name_ = expr.at("call").get<std::string>();
   const Json& args = expr.at("args");
   if (!kBeforePredicates.count(name_) && ev_.workspace().model().predicate(name_)) return predicate(args);
@@ -136,6 +138,16 @@ Value Calls::baseOrRevision(const Json& args) {
   if (!digits) throw Absent{};  // no revision: read as absent
   const double n = std::stod(t.substr(dash + 1));
   return Value::ofNumber(n, static_cast<long long>(n));
+}
+
+// stem(x): x without its trailing version; one-edit-apart(a, b): a misspelling's distance; as the generated store
+Value Calls::spelling(const Json& args) {
+  const auto text = [&](const Json& arg) {
+    const Value v = ev_.eval(arg);
+    return v.form == Value::Form::Entity ? ev_.workspace().instance(v.entity).name : v.text;
+  };
+  if (name_ == "stem") return Value::ofText(store::Values::stem(text(args[0])));
+  return Value::boolean(store::Values::oneEditApart(text(args[0]), text(args[1])));
 }
 
 Value Calls::resolved(const Json& args) { return Value::boolean(ev_.eval(args[0]).form == Value::Form::Entity); }

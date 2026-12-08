@@ -190,6 +190,84 @@
         "file": "case.dd",
         "line": 53
       }
+    },
+    {
+      "kind": "held:box",
+      "name": "first",
+      "attributes": {
+        "language": "go"
+      },
+      "refs": {
+        "holds": [
+          "shared"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 57
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "second",
+      "attributes": {
+        "language": "cobol"
+      },
+      "refs": {
+        "holds": [
+          "shared"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 61
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "shared",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 65
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "typo",
+      "attributes": {
+        "language": "cobl3"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 69
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "right",
+      "attributes": {
+        "language": "cobol2"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 73
+      }
+    },
+    {
+      "kind": "held:box",
+      "name": "far",
+      "attributes": {
+        "language": "go"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 77
+      }
     }
   ]
 }

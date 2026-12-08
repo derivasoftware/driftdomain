@@ -38,9 +38,17 @@ class TestModel:
         about = m.ref("t:item", "about")
         assert (about.layer, about.max) == ("l", 1)
 
-    def test_a_held_attribute_is_refused_until_the_store_holds_it(self, small):
-        small["domains"][0]["entities"][0]["attributes"][0]["held"] = True
-        with pytest.raises(ValueError, match="is held, which the generator does not translate yet"):
+    def test_a_held_attribute_is_carried(self, small):
+        first = small["domains"][0]["entities"][0]["attributes"][0]
+        first["held"] = True
+        m = Model(small)
+        assert {a.name: a.held for a in m.attributes(m.kinds["t:item"])}[first["name"]] is True
+
+    def test_one_name_held_with_two_types_is_refused(self, small):
+        entities = small["domains"][0]["entities"]
+        entities[0]["attributes"].append({"name": "language", "type": "text", "optional": True, "held": True})
+        entities[1]["attributes"].append({"name": "language", "type": "int", "optional": True, "held": True})
+        with pytest.raises(ValueError, match="language is held as text on t:item and as int on t:special"):
             Model(small)
 
     def test_a_ref_to_any_kind_is_refused_until_the_generator_translates_it(self, small):
@@ -52,6 +60,14 @@ class TestModel:
         small["domains"][0]["entities"][0]["revision"] = "-\\d+$"
         with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
             Model(small)
+
+    def test_a_traits_ref_reaches_each_kind_that_takes_the_trait(self, small):
+        trait = small["domains"][0]["traits"][0]
+        trait["refs"] = [{"name": "holds", "target": "item", "min": 0, "max": None, "base": "contains", "rules": []}]
+        m = Model(small)
+        holds = m.ref("t:item", "holds")
+        assert (holds.target, holds.base, holds.owner) == ("t:item", "contains", "t:item")
+        assert "holds" in [r.name for r in m.refs(m.kinds["t:special"])]  # special descends from item
 
     def test_an_enum_declared_nowhere_is_refused(self, small):
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}

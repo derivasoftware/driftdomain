@@ -17,6 +17,7 @@ class Attribute:
     has_default: bool
     enum: Enumeration | None
     owner: str  # the qualified kind (or trait) that declares it
+    held: bool = False  # held down the containment tree (DS-962)
 
     @property
     def type_text(self) -> str:
