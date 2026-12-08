@@ -1,0 +1,88 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "spec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "requirement",
+          "parent": "static",
+          "traits": [],
+          "revision": "-\\d+$",
+          "attributes": [],
+          "refs": [
+            {
+              "name": "refines",
+              "target": "requirement",
+              "min": 0,
+              "max": 1,
+              "base": "traces",
+              "inverse": "refined-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "theme",
+          "parent": "requirement",
+          "traits": [],
+          "name_pattern": "^THEME-\\d{5}-\\d+$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "note",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "about",
+              "target": [
+                "requirement",
+                "note"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "N-REFINED",
+          "severity": "note",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            },
+            {
+              "var": "c",
+              "in": {
+                "path": [
+                  "r",
+                  "refined-by"
+                ]
+              }
+            }
+          ],
+          "message": "{r} is refined by {c}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

@@ -1523,6 +1523,10 @@
           "named": true
         },
         {
+          "type": "revision_rule",
+          "named": true
+        },
+        {
           "type": "uses_trait",
           "named": true
         }
@@ -2944,6 +2948,22 @@
     }
   },
   {
+    "type": "revision_rule",
+    "named": true,
+    "fields": {
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "rule",
     "named": true,
     "fields": {
@@ -3875,6 +3895,10 @@
   },
   {
     "type": "report",
+    "named": false
+  },
+  {
+    "type": "revision",
     "named": false
   },
   {

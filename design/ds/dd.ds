@@ -324,6 +324,53 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_type_families.cpp::TestTypeFamilies.ChecksMapAndCollectionValuesAgainstTheBasesAndAnEnumsValues
     }
 
+    requirement REQ-00921-1 {
+      status: draft
+      title: The metadomain shall read the revision an instance name carries, finding a link that names no revision and a link to another revision than the highest one loaded
+      text:
+        An entity may say its names carry a revision: revision "<suffix pattern>" beside its name matches pattern,
+        which then says what a name with its revision looks like (a kind that declares a revision without a name
+        pattern is refused at load); its descendants' names carry it too. A name a ref writes against such a kind
+        is pinned when it has a named kind's name pattern and the revision pattern splits it into a base and a
+        revision. One that is not pinned is E-REF-UNPINNED (an error) and relates nothing, when the ref names only
+        such kinds or its text is the base of a loaded instance; any other goes on as a name. A pinned name whose
+        base is loaded at another revision is W-REVISION-DRIFT (a warning) and relates to the instance with the
+        highest revision loaded of that base, compared as a number. The messages are ds check's, word for word.
+      rationale:
+        DS-953 gap 7: in ds the revision is part of an artefact's identity (REQ-00043-1, CST-00006-1), so a link
+        says which text it was written against, and the driftspec domain has to report E-REF-UNPINNED and
+        W-REVISION-DRIFT as ds does. The revision is the kind's identity, so it is declared once on the entity; the
+        name pattern says what a pinned name is, as ds's artefact name does, since a suffix alone also splits an id
+        that ends in digits.
+      tags: dd, refs, revisions
+    }
+
+    verification VER-00921-1 {
+      status: draft
+      @requirement REQ-00921-1
+      title: Integration tests confirm a domain whose names carry a revision is read from its .dd files and checked to its golden, and a revision without a name pattern is refused
+      text: DS-961. tests/fixtures/reader/example-revisions and tests/fixtures/engine/revisions: THEME-00001 loaded at 1 and 2 (a theme, its revision its parent's); a pinned link to the highest, a link to a lower one, one to a revision above the one loaded, unpinned links in a ref naming only requirements and in a union with a plain kind, a pinned link to a base nothing loads, and the inverse a drifted link feeds. refused/revision-no-pattern drops the name pattern.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_revision_links.cpp::TestRevisionLinks.ReadsAKindsRevisionFromTheDdFiles
+        tests/integration/drift/dd/test_revision_links.cpp::TestRevisionLinks.FindsUnpinnedAndDriftedLinksAndRelatesADriftedOneToTheHighestRevision
+        tests/integration/drift/dd/test_revision_links.cpp::TestRevisionLinks.RefusesARevisionWithoutANamePattern
+    }
+
+    class Revisions {                        // The revisions instance names carry, per kind, and the highest loaded per base
+      @requirement REQ-00921-1
+      + Revisions(model: Model, workspace: Workspace)
+      + any() -> bool   // whether any kind declares a revision; when none, nothing is allocated
+      + carried(kind: int) -> bool
+      + pinned(kind: int, name: std::string) -> std::size_t   // where the revision starts in a pinned name of kind; npos otherwise
+      + latest(qualifiedBase: std::string) -> int   // the instance with the highest revision of that base; -1 when none
+      + static number(revision: std::string) -> long   // the last run of digits
+      - many patterns_: std::vector<std::optional<std::regex>>   // per kind: its revision suffix
+      - many shapes_: std::vector<std::optional<std::regex>>   // per kind whose names carry a revision: its name pattern
+      - latest_: std::unordered_map<std::string, std::pair<long, int>>   // qualified base -> (revision, instance)
+      - any_: bool
+    }
+
     class LoadError : std::runtime_error {   // What stops the engine loading
       @requirement REQ-00902-1
     }
@@ -419,6 +466,7 @@ package driftdomain@drift {
       + source: Json   // the entity as the IR writes it
       + merged: bool   // its parent's, its traits' and its own declarations are gathered
       + pattern: std::optional<std::string>
+      + revision: std::optional<std::string>   // the suffix of a name that is its revision; inherited; requires a pattern
       + many attributes: std::vector<AttributeDecl>
       + many refs: std::vector<int>   // ref ids
       + many rules: std::vector<int>   // rule ids, each once
@@ -607,7 +655,7 @@ package driftdomain@drift {
     class KindMerger {                       // An entity's declarations gathered once every kind is registered
       @requirement REQ-00902-1
       + KindMerger(model: Model)
-      + merge(kind: int) -> void
+      + merge(kind: int) -> void fails LoadError   // a kind whose names carry a revision says their shape with name matches
       - inherit(kind: int) -> void
       - traits(kind: int, where: std::string) -> void
       - attributes(kind: int, where: std::string, rules: std::vector<int>) -> void
@@ -761,10 +809,13 @@ package driftdomain@drift {
       - refs(id: int, kind: KindDecl) -> void
       - targets(id: int, ref: RefDecl, written: Json) -> void
       - resolved(ref: RefDecl, name: std::string) -> int   // a bare name in the named kinds' domains, in written order, each once
+      - revisioned(id: int, ref: RefDecl, name: std::string) -> bool   // E-REF-UNPINNED, W-REVISION-DRIFT; true when settled there
+      - latest(ref: RefDecl, base: std::string) -> int   // a base in the named kinds' domains, its highest revision loaded
       - transitions(instance: Instance, kind: KindDecl) -> void
       - model_: Model
       - workspace_: Workspace
       - findings_: Findings
+      - revisions_: Revisions   // while run() runs, when any kind's names carry a revision
     }
 
     class Codes {                            // the codes a domain can report as driftcore's Catalogue<CodeId>: one row per printed code

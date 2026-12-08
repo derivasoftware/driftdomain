@@ -87,6 +87,8 @@ class Model:
     def _kind(self, domain: str, e: dict) -> None:
         qname = f"{domain}:{e['name']}"
         parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
+        if e.get("revision"):  # DS-961: the engine reads it; the generator's side is still to come
+            raise ValueError(f"{qname}: its names carry a revision, which the generator does not translate yet (DS-961)")
         k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"))
         for tname in e.get("traits", []):
             self._trait_into(k, tname)

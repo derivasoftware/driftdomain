@@ -24,7 +24,9 @@ TEST(TestCodes, HoldsTheCoreCodesAndEachCheckOverItsSeverities) {
   EXPECT_EQ(codes.catalogue().severityOf(gap.severity).name, "coverage");
   EXPECT_FALSE(codes.catalogue().severityOf(gap.severity).fails);
   EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-ATTR-TYPE")).severity).fails);
-  EXPECT_EQ(Codes::core().size(), 9u);
+  EXPECT_EQ(Codes::core().size(), 11u);  // with E-REF-UNPINNED and W-REVISION-DRIFT (DS-961)
+  EXPECT_FALSE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("W-REVISION-DRIFT")).severity).fails);
+  EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-REF-UNPINNED")).severity).fails);
 }
 
 TEST(TestCodes, RefusesOneCodePrintedWithTwoSeverities) {

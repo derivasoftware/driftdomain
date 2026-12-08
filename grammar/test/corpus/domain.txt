@@ -1094,3 +1094,33 @@ domain d {
           (number))
         (name)
         (name)))))
+
+========================================================================
+An entity whose names carry a revision, and an attribute named revision (DS-961)
+========================================================================
+
+domain d {
+  entity requirement : static {
+    name matches "^REQ-\d{5}-\d+$"
+    revision "-\d+$"
+    attribute revision: int = 1
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (name_rule
+        (string))
+      (revision_rule
+        (string))
+      (attribute
+        (name)
+        (type
+          (name))
+        (number)))))
