@@ -26,14 +26,15 @@ void IrLoader::load(const Json& ir) {
   ExpressionTyper(model_).checkModel();
 }
 
-// a held attribute is held down a containment tree: some ref whose base is contains must hold its kind (DS-962)
+// a held attribute is held down a containment tree: some ref whose base is contains must hold its kind, as one of its
+// named kinds or a descendant, or as any kind (DS-962, DS-956)
 void IrLoader::heldHaveATree() const {
   for (int k = 0; k < model_.kindCount(); ++k) {
     const KindDecl& kind = model_.kind(k);
     for (const AttributeDecl& a : kind.attributes) {
       if (!a.held) continue;
       bool held = false;
-      for (const RefDecl& r : model_.refs()) held = held || (r.base == "contains" && r.target >= 0 && model_.isA(k, r.target));
+      for (const RefDecl& r : model_.refs()) held = held || (r.base == "contains" && (r.anyKind || model_.targets(r, k)));
       if (!held) throw LoadError(kind.qualified + ": " + a.name + " is held, and no ref whose base is contains holds a " + kind.name);
     }
   }
@@ -101,16 +102,16 @@ void IrLoader::layer(const Json& written) {
   const std::string where = "layer " + JsonFields::text(written, "name", "layer");
   for (const Json& relation : JsonFields::optionalArray(written, "relations", where)) {
     const std::string from = JsonFields::text(JsonFields::member(relation, "from", where), "entity", where);
-    const std::string to = JsonFields::text(JsonFields::member(relation, "to", where), "entity", where);
     const int fromKind = model_.findKind(from, -1);
     if (fromKind < 0) continue;
+    // the relation's to entity is read as a ref's target: a kind, several, or any; written qualified
+    const Json& to = JsonFields::member(relation, "to", where);
     RefDecl decl;
     decl.name = JsonFields::text(relation, "name", where);
-    decl.targetText = to;
-    decl.target = model_.findKind(to, -1);
-    decl.targetDomain = model_.internDomain(to.substr(0, to.find(':')));
+    DeclReader(model_).target(JsonFields::member(to, "entity", where), -1, where, decl);
+    model_.resolveTargets(decl, -1);
     decl.min = 0;
-    decl.max = relation.at("to").value("many", false) ? -1 : 1;
+    decl.max = to.value("many", false) ? -1 : 1;
     decl.base = JsonFields::text(relation, "base", where);
     const int id = model_.addRef(decl);
     for (int k = 0; k < model_.kindCount(); ++k)

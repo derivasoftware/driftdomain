@@ -45,7 +45,7 @@ void KindMerger::traits(int kind, const std::string& where) {
     if (t < 0) throw LoadError(where + ": unknown trait " + written.get<std::string>());
     for (const AttributeDecl& a : model_.trait(t).attributes) putAttribute(kind, a);
     for (const int r : model_.trait(t).refs) {  // the trait's own decl, once, whichever kinds use it
-      if (model_.ref(r).target < 0) model_.ref(r).target = model_.findKind(model_.ref(r).targetText, model_.kind(kind).domain);
+      model_.resolveTargets(model_.ref(r), model_.kind(kind).domain);
       std::vector<int>& refs = model_.kind(kind).refs;
       if (std::find(refs.begin(), refs.end(), r) == refs.end()) refs.push_back(r);
     }
@@ -65,9 +65,8 @@ void KindMerger::attributes(int kind, const std::string& where, std::vector<int>
 void KindMerger::refs(int kind, const std::string& where, std::vector<int>& rules) {
   const int domain = model_.kind(kind).domain;
   for (const Json& r : JsonFields::optionalArray(model_.kind(kind).source, "refs", where)) {
-    const std::string name = JsonFields::text(r, "name", where + " ref");
-    RefDecl decl = decls_.ref(r, Model::qualify(JsonFields::text(r, "target", where + " ref " + name), model_.domain(domain).name), where);
-    decl.target = model_.findKind(decl.targetText, domain);
+    RefDecl decl = decls_.ref(r, domain, where);
+    model_.resolveTargets(decl, domain);
     model_.kind(kind).refs.push_back(model_.addRef(decl));
     decls_.rules(r, model_.kind(kind).name, domain, where, rules);
   }

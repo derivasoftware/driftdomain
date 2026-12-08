@@ -41,7 +41,7 @@ std::vector<int> Workspace::navigate(int instance, const std::string& ref) const
 void Workspace::inverse(int instance, const std::string& name, std::vector<int>& out) const {
   const int kind = this->instance(instance).kind;
   for (const RefDecl& r : model_.refs()) {
-    if (r.inverse != name || r.target < 0 || !model_.isA(kind, r.target)) continue;
+    if (r.inverse != name || !model_.targets(r, kind)) continue;
     const std::vector<int>* from = relations_[static_cast<std::size_t>(r.id)].backward(instance);
     if (from) out.insert(out.end(), from->begin(), from->end());
   }

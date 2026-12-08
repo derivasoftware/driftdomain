@@ -7,16 +7,58 @@
 #include "drift/dd/KindMerger.hpp"
 #include "drift/dd/LoadError.hpp"
 
+#include <string>
+#include <vector>
+
 using namespace drift::dd;
 
 TEST(TestDeclReader, ReadsARefWithItsBoundAndInverse) {
   Model model;
   model.internDomain("d");
-  const RefDecl r = DeclReader(model).ref(Json::parse(R"({"name": "p", "min": 1, "max": null, "base": "about", "inverse": "q"})"), "d:x", "here");
+  const RefDecl r =
+      DeclReader(model).ref(Json::parse(R"({"name": "p", "target": "x", "min": 1, "max": null, "base": "about", "inverse": "q"})"), 0, "here");
   EXPECT_EQ(r.min, 1);
   EXPECT_EQ(r.max, -1);
   EXPECT_EQ(r.inverse, "q");
-  EXPECT_EQ(r.targetDomain, 0);
+  EXPECT_EQ(r.targetText, "d:x");
+  ASSERT_EQ(r.targets.size(), 1u);
+  EXPECT_EQ(r.targets[0].domain, 0);
+  EXPECT_EQ(r.kindText(0), "d:x");
+}
+
+TEST(TestDeclReader, ReadsARefNamingSeveralKindsInTheirDomainsAndOrder) {
+  Model model;
+  model.internDomain("d");
+  const RefDecl r = DeclReader(model).ref(
+      Json::parse(R"({"name": "p", "target": ["x", "e:y", "z"], "min": 0, "max": null, "base": "about"})"), 0, "here");
+  EXPECT_EQ(r.targetText, "d:x|e:y|d:z");  // as the generator prints it
+  ASSERT_EQ(r.targets.size(), 3u);
+  EXPECT_EQ(r.kindText(0), "d:x");
+  EXPECT_EQ(r.kindText(1), "e:y");
+  EXPECT_EQ(r.kindText(2), "d:z");
+  EXPECT_EQ(r.targets[1].domain, model.internDomain("e"));
+  EXPECT_EQ(r.targets[2].domain, 0);
+  EXPECT_EQ(r.targets[0].kind, -1);  // found when the kinds are merged
+  EXPECT_FALSE(r.anyKind);
+}
+
+TEST(TestDeclReader, ReadsARefToAnyKindResolvingBareNamesInItsDomain) {
+  Model model;
+  model.internDomain("d");
+  const RefDecl r = DeclReader(model).ref(Json::parse(R"({"name": "p", "target": "*", "min": 0, "max": null, "base": "about"})"), 0, "here");
+  EXPECT_TRUE(r.anyKind);
+  EXPECT_EQ(r.targetText, "*");
+  EXPECT_TRUE(r.targets.empty());
+  EXPECT_EQ(r.domain, 0);
+}
+
+TEST(TestDeclReader, RefusesARefNamingNoKindOrABareKindOutsideAnyDomain) {
+  Model model;
+  DeclReader decls(model);
+  EXPECT_THROW(decls.ref(Json::parse(R"({"name": "p", "target": [], "min": 0, "max": null, "base": "about"})"), -1, "here"), LoadError);
+  EXPECT_THROW(decls.ref(Json::parse(R"({"name": "p", "target": ["d:x", "y"], "min": 0, "max": null, "base": "about"})"), -1, "here"),
+               LoadError);
+  EXPECT_THROW(decls.ref(Json::parse(R"({"name": "p", "target": [3], "min": 0, "max": null, "base": "about"})"), -1, "here"), LoadError);
 }
 
 TEST(TestDeclReader, RefusesARuleWithNeitherNameNorCodeOrABadSeverity) {
@@ -90,13 +132,32 @@ TEST(TestIrLoader, RefusesParentsThatFormACycle) {
                LoadError);
 }
 
+TEST(TestIrLoader, HoldsAHeldAttributeByAContainsRefNamingItsKindAmongOthersOrAnyKind) {
+  const auto domain = [](const std::string& target) {
+    return Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+      {"name": "box", "parent": "static", "attributes": [{"name": "language", "type": "text", "optional": true, "held": true}]},
+      {"name": "sub", "parent": "box"},
+      {"name": "other", "parent": "static"},
+      {"name": "crate", "parent": "static",
+       "refs": [{"name": "holds", "target": )" + target + R"(, "min": 0, "max": null, "base": "contains"}]}]}]})");
+  };
+  Model union_;
+  EXPECT_NO_THROW(IrLoader(union_).load(domain(R"(["other", "box"])")));  // sub descends from box
+  Model any;
+  EXPECT_NO_THROW(IrLoader(any).load(domain(R"("*")")));
+  Model neither;
+  EXPECT_THROW(IrLoader(neither).load(domain(R"(["other", "crate"])")), LoadError);
+}
+
 TEST(TestIrLoader, AddsALayersRelationToItsFromEntityAndItsDescendants) {
   Model model;
   IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
     {"name": "a", "parent": "static"}, {"name": "b", "parent": "a"}]}],
     "layers": [{"name": "l", "relations": [{"name": "to", "from": {"entity": "d:a"}, "to": {"entity": "e:x", "many": true}, "base": "about"}]}]})"));
   EXPECT_NE(model.refOf(model.kindId("d:b"), "to"), nullptr);
-  EXPECT_EQ(model.refOf(model.kindId("d:b"), "to")->target, -1);
+  ASSERT_EQ(model.refOf(model.kindId("d:b"), "to")->targets.size(), 1u);
+  EXPECT_EQ(model.refOf(model.kindId("d:b"), "to")->targets[0].kind, -1);  // e is not loaded: open
+  EXPECT_EQ(model.refOf(model.kindId("d:b"), "to")->max, -1);
   EXPECT_EQ(model.kind(model.kindId("d:b")).base, "static");
 }
 

@@ -23,7 +23,11 @@ class DeclReader {
   /// An attribute, its type read in `trait` (or none, -1) and `domain`.
   AttributeDecl attribute(const Json& written, int trait, int domain, const std::string& where) const;
   /// A ref whose target is written qualified as `target`: its multiplicity, base and inverse checked.
-  RefDecl ref(const Json& written, const std::string& target, const std::string& where);
+  /// A ref as written: its target is a kind, several kinds (an array) or any kind ("*"), each qualified from
+  /// `domain`; outside any domain (-1) each kind must be written qualified.
+  RefDecl ref(const Json& written, int domain, const std::string& where);
+  /// A ref's written target into `decl`: one kind, several (an array) or any ("*"), each qualified from `domain`.
+  void target(const Json& target, int domain, const std::string& where, RefDecl& decl);
   /// A rule of `owner` added to the model; its id.
   int rule(const Json& written, const std::string& owner, int domain);
   /// The rules written under `rules` of `written`, each added; their ids appended to `ids`.

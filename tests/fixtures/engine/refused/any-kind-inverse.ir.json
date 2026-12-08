@@ -1,0 +1,202 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "shop",
+      "uses": [
+        "far",
+        "stock"
+      ],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "part",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "weight",
+              "type": "int",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "kit",
+          "parent": "part",
+          "traits": [],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "tool",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "weight",
+              "type": "int",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "power",
+              "type": "int",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "note",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "order",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "items",
+              "target": [
+                "part",
+                "tool"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "ordered-by",
+              "rules": []
+            },
+            {
+              "name": "packed",
+              "target": [
+                "part",
+                "stock:crate"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "rules": []
+            },
+            {
+              "name": "shipped",
+              "target": [
+                "part",
+                "far:thing"
+              ],
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "rules": []
+            },
+            {
+              "name": "about",
+              "target": "*",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "about-of",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-ORDER-HEAVY",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "o",
+              "entity": "order"
+            },
+            {
+              "var": "i",
+              "in": {
+                "path": [
+                  "o",
+                  "items"
+                ]
+              }
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": ">",
+              "l": {
+                "path": [
+                  "i",
+                  "weight"
+                ]
+              },
+              "r": {
+                "lit": 10
+              }
+            }
+          },
+          "message": "{o} carries {i}, which weighs more than 10"
+        },
+        {
+          "code": "N-TOOL-ORDERED",
+          "severity": "note",
+          "for": [
+            {
+              "var": "t",
+              "entity": "tool"
+            },
+            {
+              "var": "o",
+              "in": {
+                "path": [
+                  "t",
+                  "ordered-by"
+                ]
+              }
+            }
+          ],
+          "message": "{t} is ordered by {o}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    },
+    {
+      "name": "stock",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "crate",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

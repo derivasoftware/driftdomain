@@ -2,21 +2,29 @@
 #define DRIFTDOMAIN_DD_REFDECL_HPP
 
 #include <string>
+#include <vector>
+
+#include "drift/dd/RefTarget.hpp"
 
 namespace drift {
 namespace dd {
 
-/// A ref an entity, a trait or a layer declares: one relation table, whichever kinds have it.
+/// A ref an entity, a trait or a layer declares: one relation table, whichever kinds have it. It names one target
+/// kind, several (`a | b`), or any kind (`*`).
 struct RefDecl {
-  int id = -1;              ///< its relation table's place
+  int id = -1;                           ///< its relation table's place
   std::string name;
-  std::string targetText;   ///< the target, qualified (domain:entity)
-  int target = -1;          ///< the target kind's id; -1 when its domain is not loaded (an open target)
-  int targetDomain = -1;    ///< where a bare instance name it writes resolves
+  std::string targetText;           ///< the named kinds, qualified, joined by | as the generator prints them; * for any
+  std::vector<RefTarget> targets;   ///< each named kind in written order; empty for any kind
+  bool anyKind = false;             ///< `*`: any instance is a target
+  int domain = -1;                  ///< for `*`, where a bare instance name resolves: the declaring domain; -1 outside any
   int min = 0;
   int max = -1;             ///< -1: no bound (*)
   std::string base;
   std::string inverse;      ///< empty: none
+
+  /// The `k`th named kind, qualified.
+  std::string kindText(std::size_t k) const { return targetText.substr(targets[k].from, targets[k].size); }
 };
 
 }  // namespace dd

@@ -31,6 +31,7 @@ void ExpressionTyper::checkChecks() const {
   for (const CheckDecl& check : model_.checks()) {
     TypingScope scope;
     scope.vars = &check.vars;
+    scope.through = &check.through;
     const std::string where = "check " + check.code;
     for (const Json& in : check.ins)
       if (!in.is_null() && !in.contains("cycles") && !in.contains("groups")) typeOf(in, scope, where + " for");  // a cycle or a group: no expression
@@ -73,15 +74,20 @@ StaticType ExpressionTyper::path(const Json& expr, const TypingScope& scope, con
     if (!x.is_string()) throw LoadError(where + ": bad path");
   const std::string first = p[0].get<std::string>();
   if (scope.vars)
-    for (const auto& var : *scope.vars) {
+    for (std::size_t k = 0; k < scope.vars->size(); ++k) {
+      const auto& var = (*scope.vars)[k];
       if (var.first != first) continue;
       if (p.size() == 1) return {StaticType::Form::Entity};
-      return p.size() == 2 ? member(scope, var.second, nullptr, p[1].get<std::string>()) : StaticType{};
+      if (p.size() != 2) return {};
+      const int through = scope.through && k < scope.through->size() ? (*scope.through)[k] : -1;
+      if (through >= 0) return throughMember(model_.ref(through), p[1].get<std::string>(), where);
+      return member(scope, var.second, nullptr, p[1].get<std::string>(), where);
     }
-  return p.size() == 1 ? member(scope, scope.kind, scope.attributes, first) : StaticType{};
+  return p.size() == 1 ? member(scope, scope.kind, scope.attributes, first, where) : StaticType{};
 }
 
-StaticType ExpressionTyper::member(const TypingScope&, int kind, const std::vector<AttributeDecl>* attributes, const std::string& name) const {
+StaticType ExpressionTyper::member(const TypingScope&, int kind, const std::vector<AttributeDecl>* attributes, const std::string& name,
+                                   const std::string& where) const {
   if (name == "name") return {StaticType::Form::Text};
   if (attributes)
     for (const AttributeDecl& a : *attributes)
@@ -90,6 +96,48 @@ StaticType ExpressionTyper::member(const TypingScope&, int kind, const std::vect
   if (const AttributeDecl* a = model_.attributeOf(kind, name)) return attributeType(*a);
   if (model_.refOf(kind, name) || model_.hasInverse(kind, name)) return {StaticType::Form::Set};
   return {};
+}
+
+// read through a ref naming several kinds: a member every loaded named kind has, of one type; through any kind, none
+// (no kind to read it against); an open named kind says nothing (DS-956)
+StaticType ExpressionTyper::throughMember(const RefDecl& ref, const std::string& name, const std::string& where) const {
+  const std::string read = where + ": " + name + " is read through " + ref.name;
+  if (ref.anyKind) throw LoadError(read + ", which names any kind: there is no kind to read it against");
+  std::string lacking;
+  std::string types;
+  StaticType type;
+  bool first = true;
+  bool differs = false;
+  for (std::size_t k = 0; k < ref.targets.size(); ++k) {
+    const int kind = ref.targets[k].kind;
+    if (kind < 0) continue;
+    const StaticType of = member(TypingScope{}, kind, nullptr, name, where);
+    if (of.form == StaticType::Form::Unknown) {
+      lacking += (lacking.empty() ? "" : ", ") + ref.kindText(k);
+      continue;
+    }
+    types += (types.empty() ? "" : ", ") + ref.kindText(k) + " gives " + typeName(of);
+    if (first) type = of;
+    differs = differs || of.form != type.form || of.enumeration != type.enumeration;
+    first = false;
+  }
+  if (!lacking.empty()) throw LoadError(read + ", and " + lacking + " has no " + name);
+  if (differs) throw LoadError(read + ", whose kinds give it different types: " + types);
+  return type;
+}
+
+std::string ExpressionTyper::typeName(const StaticType& type) const {
+  switch (type.form) {
+    case StaticType::Form::Bool: return "bool";
+    case StaticType::Form::Number: return "a number";
+    case StaticType::Form::Text: return "text";
+    case StaticType::Form::Enum: return "enum " + model_.enumAt(type.enumeration).name;
+    case StaticType::Form::Entity: return "an entity";
+    case StaticType::Form::Set: return "a set";
+    case StaticType::Form::List: return "a list";
+    case StaticType::Form::Unknown: break;
+  }
+  return "nothing";
 }
 
 StaticType ExpressionTyper::attributeType(const AttributeDecl& attribute) {
@@ -113,9 +161,17 @@ StaticType ExpressionTyper::quantifier(const Json& expr, const TypingScope& scop
   else if (!expr.contains("_kind"))
     throw LoadError(where + ": any is for checks");
   std::vector<std::pair<std::string, int>> vars = scope.vars ? *scope.vars : std::vector<std::pair<std::string, int>>{};
+  const int bound = expr.contains("in") ? model_.throughRef(expr.at("in"), vars) : -1;
+  std::vector<int> through;
+  if (bound >= 0) {  // copied only when this variable ranges through one
+    if (scope.through) through = *scope.through;
+    through.resize(vars.size(), -1);
+    through.push_back(bound);
+  }
   vars.emplace_back(expr.at("var").get<std::string>(), expr.contains("in") ? -1 : expr.at("_kind").get<int>());
   TypingScope inner = scope;
   inner.vars = &vars;
+  if (bound >= 0) inner.through = &through;
   if (expr.contains("where")) typeOf(expr.at("where"), inner, where);
   return {StaticType::Form::Bool};
 }

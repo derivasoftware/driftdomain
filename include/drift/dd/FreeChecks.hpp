@@ -28,6 +28,7 @@ class FreeChecks {
   void defaults(Instance& instance, const KindDecl& kind);
   void refs(int id, const KindDecl& kind);
   void targets(int id, const RefDecl& ref, const Json& written);
+  int resolved(const RefDecl& ref, const std::string& name) const;
   void transitions(const Instance& instance, const KindDecl& kind);
 
   const Model& model_;

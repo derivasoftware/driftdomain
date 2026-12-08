@@ -45,7 +45,8 @@ TEST(TestAttributeDecl, IsRequiredWithNoDefaultUntilSaid) {
 TEST(TestRefDecl, HasNoBoundAndNoTargetUntilResolved) {
   const RefDecl r;
   EXPECT_EQ(r.max, -1);
-  EXPECT_EQ(r.target, -1);
+  EXPECT_TRUE(r.targets.empty());
+  EXPECT_FALSE(r.anyKind);
   EXPECT_TRUE(r.inverse.empty());
 }
 
