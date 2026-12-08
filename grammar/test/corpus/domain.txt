@@ -1197,3 +1197,43 @@ domain d {
     (entity
       (name)
       (name))))
+
+========================================================================
+An attribute in the rule language: syntax names the clause its text is read as
+========================================================================
+
+domain d {
+  entity rule {
+    attribute for: text? syntax(for) "what it speaks about"
+    attribute cases: text? syntax(if) "a definition's cases"
+    attribute holds: text? syntax "set by the syntax, in no clause"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (attribute
+        (name)
+        (type
+          (name))
+        (name)
+        (doc
+          (string)))
+      (attribute
+        (name)
+        (type
+          (name))
+        (name)
+        (doc
+          (string)))
+      (attribute
+        (name)
+        (type
+          (name))
+        (doc
+          (string))))))

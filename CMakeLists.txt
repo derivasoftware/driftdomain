@@ -72,8 +72,9 @@ file(GLOB driftdomain_dd_SOURCES CONFIGURE_DEPENDS "src/dd/*.cpp")
 add_library(driftdomain_dd STATIC ${driftdomain_dd_SOURCES})
 add_library(driftdomain::dd ALIAS driftdomain_dd)
 target_include_directories(driftdomain_dd PUBLIC include)
-# the engine judges a name as the generated store does: one store::Values for both (DS-962)
-target_include_directories(driftdomain_dd PRIVATE runtime/include)
+# the engine judges a name as the generated store does: one store::Values for both (DS-962); it reads the rules a
+# document writes with the generated store's reader too, store::rules (DS-960), which its headers name
+target_include_directories(driftdomain_dd PUBLIC runtime/include)
 target_link_libraries(driftdomain_dd PUBLIC driftdomain_grammar nlohmann_json::nlohmann_json driftcore::driftcore)
 
 add_executable(dd tools/dd/main.cpp)
@@ -110,7 +111,8 @@ foreach(test_source ${driftdomain_TESTS})
   target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
   target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
                                                     DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine"
-                                                    DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+                                                    DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains"
+                                                    DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 
@@ -123,6 +125,19 @@ foreach(test_source ${driftdomain_store_TESTS})
   add_executable(${test_name} ${test_source})
   target_include_directories(${test_name} PRIVATE runtime/include)
   target_link_libraries(${test_name} PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+  add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()
+
+# the rule language's reader and evaluator in the runtime (DS-960): a test binary per test file, test_rules_<name>
+file(GLOB driftdomain_rules_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/store/rules/test_*.cpp"
+     "tests/integration/drift/dd/store/rules/test_*.cpp")
+foreach(test_source ${driftdomain_rules_TESTS})
+  get_filename_component(test_name ${test_source} NAME_WE)
+  string(REPLACE "test_" "test_rules_" test_name "${test_name}")
+  add_executable(${test_name} ${test_source})
+  target_include_directories(${test_name} PRIVATE runtime/include tests/unit/drift/dd/store/rules)
+  target_link_libraries(${test_name} PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+  target_compile_definitions(${test_name} PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 

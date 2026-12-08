@@ -1,0 +1,47 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::Order"
+        ],
+        "definitions": [
+          "driftspec:shop@store::kind"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Order",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::kind",
+      "attributes": {
+        "if": "a inherits b",
+        "parameters": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {}
+    }
+  ]
+}

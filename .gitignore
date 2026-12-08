@@ -6,3 +6,4 @@ build/
 /.wheel/
 /.installed/
 /.publish/
+/.ds/

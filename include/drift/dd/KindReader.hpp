@@ -37,6 +37,7 @@ class KindReader {
  private:
   Json attribute(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json defaultOf(const SyntaxTree& tree, TSNode node) const;
+  std::string clause(const SyntaxTree& tree, TSNode node) const;
   std::pair<Json, bool> type(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json ref(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json transitions(const SyntaxTree& tree, TSNode node) const;

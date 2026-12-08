@@ -1,0 +1,7 @@
+[
+  {
+    "code": "E-RULE-ARITY",
+    "subject": "shop@store::applies-wrong",
+    "message": "shop@store::applies-wrong applies shop@store::parent-of to 1 arguments; it takes 2"
+  }
+]

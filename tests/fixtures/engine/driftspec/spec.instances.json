@@ -144,8 +144,8 @@
       "kind": "driftspec:logic.rule",
       "name": "RULE-1",
       "attributes": {
-        "holds": "a",
-        "never": "b"
+        "holds": "r satisfies REQ-00001-1",
+        "never": "r satisfies REQ-00002-1"
       },
       "refs": {}
     },
@@ -153,7 +153,19 @@
       "kind": "driftspec:logic.rule",
       "name": "RULE-2",
       "attributes": {
-        "holds": "a"
+        "holds": "r satisfies REQ-00001-1"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-3",
+      "attributes": {
+        "for": "requirement r"
       },
       "refs": {
         "satisfies": [
@@ -171,7 +183,7 @@
       "kind": "driftspec:logic.definition",
       "name": "DEF-2",
       "attributes": {
-        "if": "a"
+        "if": "a satisfies REQ-00001-1"
       },
       "refs": {}
     },

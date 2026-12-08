@@ -1,0 +1,41 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+    status: approved
+  }
+
+  module store {
+    class Order {
+      + total() -> int
+    }
+    class Cart : Order {
+    }
+
+    rule knows-nothing-odd {
+      title: Each class relates only to what exists
+      @requirement REQ-00001-1
+      for class c
+      holds c likes d
+    }
+    rule ranges-wrong {
+      @requirement REQ-00001-1
+      for widget w in shop@nowhere
+      holds w inherits x
+    }
+    rule names-nothing {
+      @requirement REQ-00001-1
+      for class c
+      never c inherits shop@store::Basket, c satisfies REQ-00009-1, c is gadget
+    }
+    rule applies-nothing {
+      @requirement REQ-00001-1
+      for class c
+      holds reaches(c, d)
+    }
+    rule reads-odd {
+      @requirement REQ-00001-1
+      for requirement r
+      never r.statsu = "x", r.status = "final", kind(r) = "klass"
+    }
+  }
+}
