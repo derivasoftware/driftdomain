@@ -792,6 +792,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "revision_rule"
+        },
+        {
+          "type": "SYMBOL",
           "name": "attribute"
         },
         {
@@ -827,6 +831,23 @@
         {
           "type": "STRING",
           "value": "matches"
+        },
+        {
+          "type": "FIELD",
+          "name": "pattern",
+          "content": {
+            "type": "SYMBOL",
+            "name": "string"
+          }
+        }
+      ]
+    },
+    "revision_rule": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "revision"
         },
         {
           "type": "FIELD",

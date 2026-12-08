@@ -9,7 +9,10 @@ namespace drift {
 namespace dd {
 
 void FreeChecks::run() {
+  const Revisions revisions(model_, workspace_);
+  revisions_ = revisions.any() ? &revisions : nullptr;
   for (int id = 0; id < workspace_.count(); ++id) instance(id);
+  revisions_ = nullptr;
 }
 
 void FreeChecks::instance(int id) {
@@ -80,12 +83,61 @@ int FreeChecks::resolved(const RefDecl& ref, const std::string& name) const {
   return -1;
 }
 
+// a name written against a ref to a kind whose names carry a revision (DS-961), as ds reads a link to an artefact: one
+// that is not a pinned name of a named kind (its name pattern, split by its revision) is E-REF-UNPINNED and relates
+// nothing; one whose base is loaded at another revision is W-REVISION-DRIFT and relates to the highest one loaded.
+// True when it is settled here; any other goes on as a name.
+bool FreeChecks::revisioned(int id, const RefDecl& ref, const std::string& name) {
+  bool carried = false;
+  bool every = true;
+  std::size_t at = std::string::npos;
+  for (const RefTarget& t : ref.targets) {
+    if (!revisions_->carried(t.kind)) {
+      every = false;
+      continue;
+    }
+    carried = true;
+    if (at == std::string::npos) at = revisions_->pinned(t.kind, name);
+  }
+  if (!carried) return false;
+  const Instance& in = workspace_.instance(id);
+  if (at == std::string::npos) {
+    // not a pinned name: unpinned when the ref names only such kinds, or when one of that base is loaded
+    if (!every && latest(ref, name) < 0) return false;
+    findings_.emit("E-REF-UNPINNED", in, in.name + " refers to " + name + " without a revision; write " + name + "-<revision>");
+    return true;
+  }
+  const int to = latest(ref, name.substr(0, at));
+  if (to < 0) return false;  // nothing of that base loaded: as any other name
+  const Instance& declared = workspace_.instance(to);
+  if (Model::qualify(name, model_.domain(declared.domain).name) == declared.qualified) return false;  // the one loaded
+  if (!model_.accepts(ref, declared.kind, declared.kindText)) return false;
+  findings_.emit("W-REVISION-DRIFT", in,
+                 in.name + " refers to " + name + " but the workspace declares " + declared.name + ": the link is behind the artefact");
+  workspace_.relation(ref.id).add(id, to);
+  return true;
+}
+
+// the instance with the highest revision of a base a ref writes: qualified as written, bare in the named kinds' domains
+int FreeChecks::latest(const RefDecl& ref, const std::string& base) const {
+  if (base.find(':') != std::string::npos) return revisions_->latest(base);
+  for (std::size_t k = 0; k < ref.targets.size(); ++k) {
+    bool seen = false;
+    for (std::size_t j = 0; j < k && !seen; ++j) seen = ref.targets[j].domain == ref.targets[k].domain;
+    if (seen) continue;
+    const int to = revisions_->latest(model_.domain(ref.targets[k].domain).name + ":" + base);
+    if (to >= 0) return to;
+  }
+  return -1;
+}
+
 // a bare name is the first named kind's domain that declares it; one nothing loaded declares is open; one of no named
 // kind is refused
 void FreeChecks::targets(int id, const RefDecl& ref, const Json& written) {
   const Instance& in = workspace_.instance(id);
   for (const Json& target : written) {
     const std::string name = target.get<std::string>();
+    if (revisions_ && revisioned(id, ref, name)) continue;
     const int to = resolved(ref, name);
     if (to < 0) {
       findings_.emit("N-REF-OPEN", in, in.name + "." + ref.name + " names " + name + ", which nothing loaded declares");

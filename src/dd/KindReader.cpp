@@ -21,6 +21,8 @@ Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope)
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   const std::vector<TSNode> pattern = SyntaxTree::named(node, {"name_rule"});
   if (!pattern.empty()) out["name_pattern"] = tree.string(SyntaxTree::field(pattern[0], "pattern"));
+  const std::vector<TSNode> revision = SyntaxTree::named(node, {"revision_rule"});  // DS-961
+  if (!revision.empty()) out["revision"] = tree.string(SyntaxTree::field(revision[0], "pattern"));
   out["attributes"] = each(node, "attribute", [&](TSNode n) { return attribute(tree, n, scope); });
   out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   const std::string name = out["name"];

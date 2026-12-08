@@ -7,6 +7,7 @@
 #include "drift/dd/Instance.hpp"
 #include "drift/dd/KindDecl.hpp"
 #include "drift/dd/Model.hpp"
+#include "drift/dd/Revisions.hpp"
 #include "drift/dd/Workspace.hpp"
 
 namespace drift {
@@ -29,11 +30,14 @@ class FreeChecks {
   void refs(int id, const KindDecl& kind);
   void targets(int id, const RefDecl& ref, const Json& written);
   int resolved(const RefDecl& ref, const std::string& name) const;
+  bool revisioned(int id, const RefDecl& ref, const std::string& name);
+  int latest(const RefDecl& ref, const std::string& base) const;
   void transitions(const Instance& instance, const KindDecl& kind);
 
   const Model& model_;
   Workspace& workspace_;
   Findings& findings_;
+  const Revisions* revisions_ = nullptr;  ///< while run() runs
 };
 
 }  // namespace dd

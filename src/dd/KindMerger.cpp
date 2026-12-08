@@ -16,6 +16,9 @@ void KindMerger::merge(int kind) {
   traits(kind, where);
   const Json& source = model_.kind(kind).source;
   if (source.contains("name_pattern")) model_.kind(kind).pattern = JsonFields::text(source, "name_pattern", where);
+  if (source.contains("revision")) model_.kind(kind).revision = JsonFields::text(source, "revision", where);
+  if (model_.kind(kind).revision && !model_.kind(kind).pattern)  // the shape a pinned name has (DS-961)
+    throw LoadError(where + ": its names carry a revision, so it says what they look like with name matches");
   std::vector<int> own;
   attributes(kind, where, own);
   refs(kind, where, own);
@@ -33,6 +36,7 @@ void KindMerger::inherit(int kind) {
   const KindDecl& from = model_.kind(parent);
   KindDecl& to = model_.kind(kind);
   to.pattern = from.pattern;
+  to.revision = from.revision;
   to.attributes = from.attributes;
   to.refs = from.refs;
   to.rules = from.rules;

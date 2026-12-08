@@ -49,6 +49,11 @@ class TestModel:
         assert m.refs(m.kinds["t:item"])[0].target == "*"
         assert [k.qname for k in m.concrete("*")] == [k.qname for k in m.order]
 
+    def test_a_kind_whose_names_carry_a_revision_is_refused_until_the_generator_translates_it(self, small):
+        small["domains"][0]["entities"][0]["revision"] = "-\\d+$"
+        with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
+            Model(small)
+
     def test_an_enum_declared_nowhere_is_refused(self, small):
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
         with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):

@@ -21,6 +21,7 @@ struct KindDecl {
   Json source;            ///< the entity as the IR writes it
   bool merged = false;    ///< its parent's, its traits' and its own declarations are gathered
   std::optional<std::string> pattern;
+  std::optional<std::string> revision;  ///< the suffix of a name that is its revision (DS-961); none: names carry none
   std::vector<AttributeDecl> attributes;
   std::vector<int> refs;   ///< ref ids
   std::vector<int> rules;  ///< rule ids, each once

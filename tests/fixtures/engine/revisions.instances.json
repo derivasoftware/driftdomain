@@ -1,0 +1,11 @@
+{"ir": "dd-ir/0", "instances": [
+  {"kind": "spec:theme", "name": "THEME-00001-1"},
+  {"kind": "spec:theme", "name": "THEME-00001-2"},
+  {"kind": "spec:requirement", "name": "REQ-00002-1", "refs": {"refines": ["THEME-00001-2"]}},
+  {"kind": "spec:requirement", "name": "REQ-00003-1", "refs": {"refines": ["THEME-00001-1"]}},
+  {"kind": "spec:requirement", "name": "REQ-00004-1", "refs": {"refines": ["THEME-00001"]}},
+  {"kind": "spec:requirement", "name": "REQ-00005-1", "refs": {"refines": ["REQ-00009-3"]}},
+  {"kind": "spec:requirement", "name": "REQ-00009-1", "refs": {"refines": ["REQ-00077-1"]}},
+  {"kind": "spec:requirement", "name": "REQ-00010-1", "refs": {"refines": ["REQ-00077"]}},
+  {"kind": "spec:note", "name": "N1", "refs": {"about": ["N2", "REQ-00002", "spec:THEME-00001-1", "X9"]}},
+  {"kind": "spec:note", "name": "N2"}]}
