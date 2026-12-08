@@ -116,6 +116,7 @@ package driftdomain@drift {
         + many instances: std::vector<Instance>
         + byName: std::unordered_map<std::string, int>
         + many findings: std::vector<StoreFinding>
+        + renames: std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>>
         + many check_times: std::vector<std::pair<std::string, double>>
         + at(id: int) -> Instance
         + shown(id: int, domain: std::string) -> std::string
@@ -170,10 +171,20 @@ package driftdomain@drift {
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
         + static same(a: std::vector<T>, b: std::vector<T>) -> bool
+        + static among(xs: C, x: T) -> bool
+        + static field(record: Ojson, name: std::string) -> Ojson fails Skip
+        + static items(value: Ojson) -> Ojson fails Skip
+        + static textOf(value: Ojson) -> std::string
+        + static compare(op: std::string, l: Ojson, r: Ojson) -> bool
+        + static order(l: Ojson, r: Ojson) -> int
+        + static three(a: T, b: T) -> int
+        + static amongJson(xs: C, x: Ojson) -> bool
+        + static reachable(start: std::string, records: std::vector<Ojson>, from: std::string, to: std::string) -> std::vector<std::string>
         + static first(xs: std::vector<T>) -> T fails Skip
         + static rest(xs: std::vector<T>) -> std::vector<T> fails Skip
         + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
+        + static plain(text: std::string) -> std::string
       }
     }
   }

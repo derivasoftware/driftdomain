@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_STORE_STOREBASE_HPP
 
 #include <algorithm>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <unordered_map>
@@ -24,6 +25,8 @@ class StoreBase {
   std::vector<Instance> instances;
   std::unordered_map<std::string, int> byName;  ///< qualified name -> id
   std::vector<StoreFinding> findings;
+  /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
+  std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
   std::vector<std::pair<std::string, double>> check_times;  ///< seconds each check took, by code, in run order ("rules" first)
 
   const Instance& at(int id) const { return instances[static_cast<std::size_t>(id)]; }
@@ -42,8 +45,15 @@ class StoreBase {
     return out;
   }
 
+  /// A finding about an instance, under its domain's own code and severity when the domain renames it
+  /// (Findings::emit).
   void report(const std::string& code, const std::string& severity, int id, const std::string& message) {
     const Instance& i = at(id);
+    const auto renamed = renames.find({i.domain, code});
+    if (renamed != renames.end()) {
+      findings.push_back({renamed->second.first, renamed->second.second, i.qname(), message, i.file, i.line, i.located});
+      return;
+    }
     findings.push_back({code, severity, i.qname(), message, i.file, i.line, i.located});
   }
 

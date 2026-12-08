@@ -145,6 +145,92 @@ class Values {
     return a == b;
   }
 
+  /// A record's field, as the engine reads a member of a record (Evaluator::elementMember): absent when the value
+  /// is no record, the field is not written, or it is written null.
+  static const Ojson& field(const Ojson& record, const std::string& name) {
+    if (!record.is_object() || !record.contains(name) || record[name].is_null()) throw Skip{};
+    return record[name];
+  }
+
+  /// The members of a record's list value, each as written; any other value has none, and a null member makes the
+  /// whole absent (Evaluator::elements, Value::literal).
+  static const Ojson& items(const Ojson& value) {
+    static const Ojson kNone = Ojson::array();
+    if (!value.is_array()) return kNone;
+    for (const Ojson& x : value)
+      if (x.is_null()) throw Skip{};
+    return value;
+  }
+
+  /// The text a message writes of a record's value (Value::textOf).
+  static std::string textOf(const Ojson& value) {
+    if (value.is_string()) return value.get<std::string>();
+    if (value.is_boolean()) return value.get<bool>() ? "true" : "false";
+    if (value.is_null()) return "";
+    if (!value.is_array()) return value.dump(-1, ' ', false);
+    std::string out;
+    for (std::size_t i = 0; i < value.size(); ++i) out += (i ? ", " : "") + textOf(value[i]);
+    return out;
+  }
+
+  /// A comparison where one side is a record's value, both read as the engine's literals (Comparison::order): numbers
+  /// and texts and truths in their order, two lists or records equal or in no order (2), anything else in none.
+  static bool compare(const std::string& op, const Ojson& l, const Ojson& r) {
+    const int c = order(l, r);
+    if (op == "==") return c == 0;
+    if (op == "!=") return c != 0;
+    if (op == "<") return c < 0;
+    if (op == "<=") return c <= 0;
+    if (op == ">") return c > 0;
+    return c >= 0;
+  }
+
+  static int order(const Ojson& l, const Ojson& r) {
+    if (l.is_number() && r.is_number()) return three(l.get<double>(), r.get<double>());
+    if (l.is_string() && r.is_string()) return three(l.get<std::string>(), r.get<std::string>());
+    if (l.is_boolean() && r.is_boolean()) return three(l.get<bool>(), r.get<bool>());
+    if ((l.is_array() || l.is_object()) && (r.is_array() || r.is_object())) return l == r ? 0 : 2;
+    return 2;
+  }
+
+  template <class T>
+  static int three(const T& a, const T& b) {
+    return a < b ? -1 : (b < a ? 1 : 0);
+  }
+
+  /// A record's value among a list's values: equal as written (Evaluator::among).
+  template <class C>
+  static bool amongJson(const C& xs, const Ojson& x) {
+    for (const auto& v : xs)
+      if (Ojson(v) == x) return true;
+    return false;
+  }
+
+  /// The names reached from start through the records' edges `from` -> `to`, sorted, each once; a record that
+  /// writes either as no text is no edge (Calls::reachable).
+  static std::vector<std::string> reachable(const std::string& start, const std::vector<Ojson>& records,
+                                            const std::string& from, const std::string& to) {
+    std::map<std::string, std::vector<std::string>> next;
+    for (const Ojson& r : records)
+      if (r.is_object() && r.contains(from) && r.contains(to) && r[from].is_string() && r[to].is_string())
+        next[r[from].get<std::string>()].push_back(r[to].get<std::string>());
+    std::set<std::string> seen;
+    std::vector<std::string> todo{start};
+    while (!todo.empty()) {
+      const std::string n = todo.back();
+      todo.pop_back();
+      for (const std::string& m : next[n])
+        if (seen.insert(m).second) todo.push_back(m);
+    }
+    return std::vector<std::string>(seen.begin(), seen.end());
+  }
+
+  /// x among a list's values (Evaluator::among).
+  template <class C, class T>
+  static bool among(const C& xs, const T& x) {
+    return std::find(xs.begin(), xs.end(), x) != xs.end();
+  }
+
   /// first(list): its first value; an empty list reads as absent (Calls::firstOrRest).
   template <class T>
   static const T& first(const std::vector<T>& xs) {
@@ -169,16 +255,29 @@ class Values {
   template <class F>
   static std::string fill(const std::string& text, F value) {
     std::string out;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-      if (text[i] == '{') {
-        const std::size_t end = text.find('}', i);
-        if (end != std::string::npos) {
-          out += value(text.substr(i + 1, end - i - 1));
-          i = end;
-          continue;
-        }
+    std::size_t p = 0;
+    while (p < text.size()) {
+      const std::size_t open = text.find('{', p);
+      if (open == std::string::npos) break;
+      if (open + 1 < text.size() && text[open + 1] == '{') {  // {{ writes a brace
+        out += plain(text.substr(p, open - p)) + "{";
+        p = open + 2;
+        continue;
       }
-      out += text[i];
+      const std::size_t close = text.find('}', open);
+      if (close == std::string::npos) break;
+      out += plain(text.substr(p, open - p)) + value(text.substr(open + 1, close - open - 1));
+      p = close + 1;
+    }
+    return out + plain(text.substr(p));
+  }
+
+  /// Text outside the keys as a message writes it: }} is one brace (Template::plain).
+  static std::string plain(const std::string& text) {
+    std::string out;
+    for (std::size_t k = 0; k < text.size(); ++k) {
+      out += text[k];
+      if (text[k] == '}' && k + 1 < text.size() && text[k + 1] == '}') ++k;
     }
     return out;
   }

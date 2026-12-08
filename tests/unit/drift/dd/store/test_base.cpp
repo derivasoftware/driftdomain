@@ -85,3 +85,15 @@ TEST(TestStoreBase, ACheckWithNoForReportsWithNoSubjectAndNoLocation) {
   s.report_free("W-X", "warning", "m");
   EXPECT_EQ(s.document(), "{\n  \"findings\": [\n    {\n      \"code\": \"W-X\",\n      \"severity\": \"warning\",\n      \"subject\": \"\",\n      \"message\": \"m\"\n    }\n  ]\n}\n");
 }
+
+TEST(TestStoreBase, ADomainsOwnCodeAndSeverityReplaceACoreFindingsAboutItsInstances) {
+  StoreOfTwo s;
+  s.renames[{"t", "E-ATTR-TYPE"}] = {"W-FIELD-VALUE", "warning"};
+  s.report("E-ATTR-TYPE", "error", 0, "m");
+  s.instances[1].domain = "u";
+  s.report("E-ATTR-TYPE", "error", 1, "m");
+  ASSERT_EQ(s.findings.size(), 2u);
+  EXPECT_EQ(s.findings[0].code, "W-FIELD-VALUE");
+  EXPECT_EQ(s.findings[0].severity, "warning");
+  EXPECT_EQ(s.findings[1].code, "E-ATTR-TYPE");  // another domain's instance keeps the core code
+}

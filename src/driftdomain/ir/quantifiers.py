@@ -1,6 +1,7 @@
 """any and all, as C++ over the generated store."""
 from __future__ import annotations
 
+from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.names import Names
 
@@ -45,6 +46,8 @@ class Quantifiers:
     def element(self, list_type: str) -> tuple:
         """The type of a list's members: a primitive's; a list of records is refused."""
         name = self.element_name(list_type)
+        if CppTypes.records(name):  # a record, as written
+            return ("json",)
         if name not in self.x.PRIMITIVE_TYPES:
             raise ValueError(f"a quantifier over a {list_type}: the generator ranges over a list of primitives only")
         return (self.x.PRIMITIVE_TYPES[name],)

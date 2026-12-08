@@ -16,3 +16,19 @@ class TestStore:
         source = Store(model).files()["dd_store.cpp"]
         assert "namespace {" not in source and "static bool parse_0(" in source
         assert 'case 1: t_t_special.emplace_back();' in source
+
+
+class TestStoreRenames:
+    def test_the_store_carries_each_domains_renames_of_core_findings(self):
+        import json
+        import pathlib
+
+        from driftdomain.ir.generator import Generator
+        from driftdomain.ir.model import Model
+
+        ir = json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text())
+        model = Model(ir)
+        assert model.renames == {("driftspec", "E-ATTR-TYPE"): ("W-FIELD-VALUE", "warning")}
+        files = Generator(model, "forms.ir.json").files()
+        source = next(v for k, v in files.items() if k.endswith("dd_store.cpp"))
+        assert 'renames = {{{"driftspec", "E-ATTR-TYPE"}, {"W-FIELD-VALUE", "warning"}}};' in source

@@ -98,3 +98,18 @@ class TestModel:
         assert owners == ["driftspec:structure.class", "driftspec:structure.module", "driftspec:structure.interface",
                           "driftspec:structure.operation"]
         assert m.inverse("driftspec:artefacts.requirement", "satisfied-by").owner == owners[0]
+
+    def test_a_type_family_is_read_as_the_type_it_names_at_any_depth(self):
+        import json
+        import pathlib
+
+        ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "type-families.ir.json"
+        m = Model(json.loads(ir.read_text()))
+        assert m.expand("shop", "map<name, count>") == "map<text, int>"
+        assert m.expand("shop", "list<name>") == "list<text>"
+        assert m.expand("other", "list<name>") == "list<name>"  # a family is its domain's
+
+    def test_type_families_naming_each_other_in_a_circle_are_refused(self, model):
+        model.families = {("t", "a"): "list<b>", ("t", "b"): "list<a>"}
+        with pytest.raises(ValueError, match="name each other in a circle"):
+            model.expand("t", "a")

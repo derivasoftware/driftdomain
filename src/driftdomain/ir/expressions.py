@@ -32,7 +32,8 @@ class Expressions:
                       "float": lambda c, t, d: f"drift::dd::store::StoreBase::number({c})",
                       "bool": lambda c, t, d: f"std::string(({c}) ? \"true\" : \"false\")",
                       "entity": self._shown, "set": self._shown, "text": lambda c, t, d: c,
-                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})"}
+                      "list": lambda c, t, d: f"drift::dd::store::Values::joined({c})",
+                      "json": lambda c, t, d: f"drift::dd::store::Values::textOf({c})"}
 
     def expr(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """C++ code for an expression and its type."""
@@ -73,7 +74,34 @@ class Expressions:
             # eager, as the engine (IR.md, engine decision 1): both sides are evaluated, so an absent read on
             # either skips the binding even when the other side would already decide
             return f"([&] {{ const bool l = {l}; const bool r = {r}; return {self.COMBINE[op]}; }}())", ("bool",)
+        if op == "in":
+            return self.among(e["l"], e["r"], env, domain)
         return self.compare(op, e["l"], e["r"], env, domain)
+
+    def among(self, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """l in r (Evaluator::among): an entity in a set; in a list, the value, an entity's name or an enum's text;
+        anything else is in nothing."""
+        l, lt = self.expr(le, env, domain)
+        r, rt = self.expr(re_, env, domain)
+        if rt[0] == "set" and lt[0] == "entity":
+            return f"drift::dd::store::StoreBase::contains({r}, {l})", ("bool",)
+        element = self.PRIMITIVE_TYPES.get(self.quantifiers.element_name(rt[1])) if rt[0] == "list" else None
+        found = self._in_list(l, lt, r, element, domain) if element else None
+        return found or f"(static_cast<void>({l}), static_cast<void>({r}), false)", ("bool",)
+
+    def _in_list(self, l: str, lt: tuple, r: str, element: str, domain: str) -> str | None:
+        """l among a list of `element` values, as the engine's needle: an entity by its name, an enum by its text, a
+        record's value as written; None when l can be no member."""
+        if element == "text" and lt[0] in ("text", "entity", "enum"):
+            needle = self._name(l) if lt[0] == "entity" else self.text_of(l, lt, domain)
+            return f"drift::dd::store::Values::among({r}, {needle})"
+        if lt[0] == "json":
+            return f"drift::dd::store::Values::amongJson({r}, {l})"
+        return f"drift::dd::store::Values::among({r}, {l})" if element == lt[0] else None
+
+    def _name(self, code: str) -> str:
+        """An instance's bare name; an element bound to a name nothing holds, that name."""
+        return f"({code} >= 0 ? at({code}).name : {self.named[code]})" if code in self.named else f"at({code}).name"
 
     def compare(self, op: str, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """A comparison: an enum value with an enum literal, a set with an entity or a set, or two values."""
@@ -86,6 +114,10 @@ class Expressions:
             if lt[0] != "enum":
                 raise ValueError("an enum value compared with something that is no enum")
             r = f"{lt[1].cpp}::{Names.ident(r)}"
+        if "json" in (lt[0], rt[0]):  # a record's value: both sides read as the engine's literals
+            if {lt[0], rt[0]} - {"json", "text", "int", "float", "bool"}:
+                raise ValueError(f"a record's value compared with a {rt[0] if lt[0] == 'json' else lt[0]}")
+            return f"drift::dd::store::Values::compare({json.dumps(op)}, drift::dd::store::Ojson({l}), drift::dd::store::Ojson({r}))", ("bool",)
         if (lt[0], rt[0]) == ("entity", "set"):
             l, lt, r, rt = r, rt, l, lt
         if lt[0] == "set" and rt[0] in ("entity", "set"):
@@ -121,6 +153,8 @@ class Expressions:
             return (f"for (const std::string& {name} : wrote({idc}, {json.dumps(ref.name)})) "
                     f"if (const int {var} = named({ref.table}.targets({idc}), {name}); true)"), ref.target
         code, t = self.expr(collection, env, domain)
+        if t[0] == "json":  # a record's list value: its members as written
+            return f"for (const drift::dd::store::Ojson& {var} : drift::dd::store::Values::items({code}))", ("json",)
         if t[0] == "set":
             return f"for (int {var} : {code})", t[1]
         if t[0] == "list":
@@ -134,7 +168,9 @@ class Expressions:
     def path(self, path: list[str], env: dict) -> tuple[str, tuple]:
         """An entity, or one step from it: its name, an attribute, a ref's targets or an inverse's sources."""
         idc, kind, rest = self.walk(path, env)
-        if isinstance(kind, tuple):  # a quantifier's variable over a list's values
+        if isinstance(kind, tuple):  # a variable over a list's values, or a record
+            if rest and kind == ("json",):  # a record's field (Evaluator::elementMember: one step)
+                return f"drift::dd::store::Values::field({idc}, {json.dumps(rest[0])})", ("json",)
             if rest:
                 raise ValueError(f"{path[0]} is a value: it has no {rest[0]}")
             return idc, kind
@@ -220,7 +256,12 @@ class Expressions:
         keys = []
         i = 0
         while (i := template.find("{", i)) >= 0:
+            if template[i + 1:i + 2] == "{":  # {{ writes a brace (the engine's Template::fill)
+                i += 2
+                continue
             j = template.find("}", i)
+            if j < 0:
+                break
             keys.append(template[i + 1:j])
             i = j + 1
         return list(dict.fromkeys(keys))

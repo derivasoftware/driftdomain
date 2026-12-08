@@ -69,3 +69,48 @@ class TestExpressionsAcross:
         assert Expressions.across([R(table="rel_a")], "sources", "v_x") == "rel_a.sources(v_x)"
         assert Expressions.across([R(table="rel_a"), R(table="rel_b")], "sources", "v_x") == \
             "drift::dd::store::Relation::sources_of({&rel_a, &rel_b}, v_x)"
+
+
+class TestExpressionsKeys:
+    def test_a_doubled_brace_is_no_key(self):
+        assert Expressions.keys("{k} {o} write {{ ... }} with {n} {k}") == ["k", "o", "n"]
+        assert Expressions.keys("{{a}} {b") == []
+
+
+class TestExpressionsAmong:
+    ENV = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+
+    def among(self, model, l, r):
+        return Expressions(model, Members(model)).expr({"op": "in", "l": l, "r": r}, self.ENV, "t")
+
+    def test_in_finds_a_value_in_a_list_an_entity_by_name_and_an_entity_in_a_set(self, model):
+        assert self.among(model, {"path": ["v", "note"]}, {"path": ["v", "tags"]})[0] == \
+            "drift::dd::store::Values::among(get_t_item_tags(v_v), get_t_item_note(v_v))"
+        assert self.among(model, {"path": ["v"]}, {"path": ["v", "tags"]})[0] == \
+            "drift::dd::store::Values::among(get_t_item_tags(v_v), at(v_v).name)"
+        assert self.among(model, {"path": ["v"]}, {"path": ["v", "uses"]})[0] == \
+            "drift::dd::store::StoreBase::contains(rel_t_item_uses.targets(v_v), v_v)"
+
+    def test_what_is_no_member_of_its_kind_is_in_nothing(self, model):
+        code, t = self.among(model, {"lit": 3}, {"path": ["v", "tags"]})
+        assert t == ("bool",) and code.endswith(", false)")
+
+
+class TestExpressionsRecords:
+    ENV = {"t": ("v_t", ("json",)), "v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+
+    def test_a_records_field_its_text_and_its_comparisons_read_as_the_engines_literals(self, model):
+        x = Expressions(model, Members(model))
+        assert x.expr({"path": ["t", "to"]}, self.ENV, "t") == ('drift::dd::store::Values::field(v_t, "to")', ("json",))
+        assert x.text_of("c", ("json",), "t") == "drift::dd::store::Values::textOf(c)"
+        code, _ = x.expr({"op": "==", "l": {"path": ["t", "left"]}, "r": {"lit": "ghost"}}, self.ENV, "t")
+        assert code.startswith('drift::dd::store::Values::compare("==", drift::dd::store::Ojson(drift::dd::store::Values::field(v_t, "left")), ')
+        code, _ = x.expr({"op": "in", "l": {"path": ["t", "to"]}, "r": {"path": ["v", "tags"]}}, self.ENV, "t")
+        assert code == 'drift::dd::store::Values::amongJson(get_t_item_tags(v_v), drift::dd::store::Values::field(v_t, "to"))'
+        with pytest.raises(ValueError, match="a record's value compared with a set"):
+            x.expr({"op": "==", "l": {"path": ["t", "to"]}, "r": {"path": ["v", "uses"]}}, self.ENV, "t")
+
+    def test_a_records_list_value_is_walked_member_by_member(self, model):
+        head, kind = Expressions(model, Members(model)).elements({"path": ["t", "literals"]}, self.ENV, "t", "v_l")
+        assert head == 'for (const drift::dd::store::Ojson& v_l : drift::dd::store::Values::items(drift::dd::store::Values::field(v_t, "literals")))'
+        assert kind == ("json",)

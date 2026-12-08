@@ -98,6 +98,7 @@ package driftdomain@driftdomain {
         + enum: Enumeration | None
         + owner: str
         + held: bool { @requirement REQ-00942-1 }
+        + inner_enums: dict
         + type_text() -> str  // property
       }
     }
@@ -135,7 +136,10 @@ package driftdomain@driftdomain {
         + rest(args: list, env: dict, domain: str)
         - _members(args: list, env: dict, domain: str) -> tuple[str, tuple]
         + key(args: list, env: dict, domain: str)
+        + predicate(name: str, args: list, env: dict, domain: str) -> tuple[str, tuple]
+        + predicate_member(name: str, where: str, expr: dict, params: list) -> str
         + closure(args: list, env: dict, domain: str)
+        + reachable(args: list, env: dict, domain: str)
       }
     }
     module checks {
@@ -157,7 +161,8 @@ package driftdomain@driftdomain {
     module cpp_types {
       class CppTypes {
         @requirement REQ-00903-1
-        + static element(text: str) -> str
+        + static records(inner: str) -> bool
+        + static element(text: str, enums: dict | None) -> str
         + static value(a: Attribute) -> str
         + static header(a: Attribute) -> str
         + static member(a: Attribute) -> str
@@ -185,6 +190,9 @@ package driftdomain@driftdomain {
         + expr(e: dict, env: dict, domain: str) -> tuple[str, tuple]
         + static literal(v: object) -> tuple[str, tuple]
         + operation(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + among(le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]
+        - _in_list(l: str, lt: tuple, r: str, element: str, domain: str) -> str | None
+        - _name(code: str) -> str
         + compare(op: str, le: dict, re_: dict, env: dict, domain: str) -> tuple[str, tuple]
         - static _set_compare(op: str, l: str, r: str, right: str) -> tuple[str, tuple]
         + static walk(path: list[str], env: dict) -> tuple[str, str, list[str]]
@@ -361,10 +369,15 @@ package driftdomain@driftdomain {
         + enums: dict[tuple[str, str], Enumeration]
         + kinds: dict[str, Kind]
         + checks: list[tuple[str, dict]]
+        + predicates: dict[str, tuple[str, dict]]
+        + families: dict[tuple[str, str], str]
+        + renames: dict[tuple[str, str], tuple[str, str]]
         + domains: list[str]
         + order: list[Kind]
         + static read(path: Path) -> Model
         - _read_domains(domains: list[dict]) -> None
+        + expand(domain: str, text: str, depth: int) -> str
+        - _read_names(d: dict) -> None
         - _read_layer(layer: dict) -> None
         + qualify(domain: str, name: str) -> str
         - _enum(domain: str, name: str, trait_enums: dict[str, Enumeration]) -> Enumeration
@@ -404,11 +417,11 @@ package driftdomain@driftdomain {
         + parsers: dict[str, tuple[str, str]]
         + code() -> str
         + parser(a: Attribute) -> str
-        - _of(t: str) -> str
+        - _of(t: str, enums: dict) -> str
         - static _enum_body(a: Attribute) -> str
-        - _body(t: str) -> str
-        - _sequence_body(inner: str, add: str) -> str
-        - _map_body(v: str) -> str
+        - _body(t: str, enums: dict) -> str
+        - _sequence_body(inner: str, add: str, enums: dict) -> str
+        - _map_body(v: str, enums: dict) -> str
       }
     }
     module ref {

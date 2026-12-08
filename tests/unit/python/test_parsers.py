@@ -27,3 +27,22 @@ class TestParsers:
     def test_a_type_with_no_parser_is_refused(self):
         with pytest.raises(ValueError, match="no parser for names"):
             Parsers().parser(Attribute("n", "names", False, None, False, None, ""))
+
+    def test_an_enum_inside_a_collection_reads_only_its_values_and_is_its_domains(self):
+        from driftdomain.ir.enumeration import Enumeration
+
+        p = Parsers()
+        shop = {"catalogue.mark": Enumeration("shop", "catalogue.mark", ["fragile", "cold"])}
+        other = {"catalogue.mark": Enumeration("other", "catalogue.mark", ["x"])}
+        a = p.parser(Attribute("m", "set<catalogue.mark>", False, None, False, None, "", inner_enums=shop))
+        b = p.parser(Attribute("m", "set<catalogue.mark>", False, None, False, None, "", inner_enums=other))
+        assert a != b  # two domains' enums of one name are two types
+        code = p.code()
+        assert 'if (!(s == "fragile" || s == "cold")) return false;' in code and 'if (!(s == "x")) return false;' in code
+        assert "std::set<std::string>& out" in code
+
+    def test_a_date_is_a_text_of_the_form_year_month_day(self):
+        p = Parsers()
+        p.parser(Attribute("d", "date", False, None, False, None, ""))
+        assert 'std::regex kDate("^\\\\d{4}-\\\\d{2}-\\\\d{2}$")' in p.code()
+        assert "!std::regex_search(j.get<std::string>(), kDate)" in p.code()

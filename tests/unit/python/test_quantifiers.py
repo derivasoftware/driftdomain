@@ -49,7 +49,8 @@ class TestQuantifiers:
         with pytest.raises(ValueError, match="no quantifier first"):
             q.quantifier({"quant": "first", "entity": "item", "var": "o"}, ENV, "t")
 
-    def test_a_list_of_a_family_or_of_records_is_refused(self, q):
+    def test_a_list_of_records_binds_each_as_written_and_a_list_of_records_fields_is_refused_by_name(self, q):
         assert Quantifiers.element_name("list<text>") == "text" and Quantifiers.element_name("names") == ""
+        assert q.element("list<map<text, text>>") == ("json",)
         with pytest.raises(ValueError, match="list of primitives only"):
-            q.element("list<map<text, text>>")
+            q.element("list<quantity<m>>")

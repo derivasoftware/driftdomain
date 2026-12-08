@@ -16,8 +16,8 @@ def x(model):
 
 class TestCalls:
     def test_a_call_the_generator_does_not_translate_is_refused(self, x):
-        with pytest.raises(ValueError, match="no function reachable"):
-            x.calls.call({"call": "reachable", "args": [{"path": ["uses"]}]}, ENV, "t")
+        with pytest.raises(ValueError, match="no function names"):
+            x.calls.call({"call": "names", "args": [{"path": ["uses"]}]}, ENV, "t")
 
     def test_empty_and_count_read_a_collection(self, x):
         assert x.calls.call({"call": "empty", "args": [{"path": ["uses"]}]}, ENV, "t") == (
@@ -132,3 +132,31 @@ class TestCallsOfTheEngine:
         assert x.calls.call({"call": "first", "args": [{"path": ["c"]}]}, env, "t") == \
             ("drift::dd::store::Values::first(v_c.names)", ("text",))
         assert x.calls.call({"call": "count", "args": [{"path": ["c"]}]}, env, "t")[0] == "static_cast<int>(v_c.names.size())"
+
+
+class TestCallsPredicate:
+    @pytest.fixture
+    def forms(self):
+        import json
+        import pathlib
+
+        from driftdomain.ir.model import Model
+
+        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text()))
+        return Expressions(m, Members(m))
+
+    def test_a_predicate_is_a_member_of_its_own_that_ends_a_call_back_into_itself(self, forms):
+        env = {"r": ("v_r", "driftspec:requirement"), "": ("v_r", "driftspec:requirement")}
+        assert forms.calls.call({"call": "realised", "args": [{"path": ["r"]}]}, env, "driftspec") == ("pred_realised(v_r)", ("bool",))
+        assert forms.members.decls.count("bool pred_realised(int p_r);") == 1
+        body = forms.members.helpers[forms.members.decls.index("bool pred_realised(int p_r);")]
+        assert "if (!busy.insert(key).second) return false;" in body
+        assert "pred_realised(q1_c)" in body  # the recursive call, inside the all over refined-by
+        assert "busy.erase(key);\n    throw;" in body  # an absent value inside is absent to the caller
+
+    def test_a_predicate_called_with_what_is_no_instance_or_with_too_few_is_refused(self, forms):
+        env = {"r": ("v_r", "driftspec:requirement"), "": ("v_r", "driftspec:requirement")}
+        with pytest.raises(ValueError, match="realised takes instances, and is called with a text"):
+            forms.calls.call({"call": "realised", "args": [{"lit": "x"}]}, env, "driftspec")
+        with pytest.raises(ValueError, match="realised takes 1 instances, called with 0"):
+            forms.calls.call({"call": "realised", "args": []}, env, "driftspec")

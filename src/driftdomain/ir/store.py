@@ -95,6 +95,8 @@ class Store : public drift::dd::store::StoreBase {{
         """dd_store.cpp: the parse functions, load and check, and every member."""
         m = self.model
         kinds = "\n".join(f"    {{{json.dumps(k.qname)}, {self.members.kind_index(k)}}}," for k in m.order)
+        renames = ", ".join(f"{{{{{json.dumps(d)}, {json.dumps(core)}}}, {{{json.dumps(code)}, {json.dumps(sev)}}}}}"
+                            for (d, core), (code, sev) in m.renames.items())
         dispatch = "\n".join(self._per_kind(
             "      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{k}(id, j); break;"))
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
@@ -120,6 +122,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
   static const std::map<std::string, int> kKinds{{
 {kinds}
   }};
+  renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
   for (const auto& j : doc.at("instances")) {{
     Instance in;
     const std::string kind = j.value("kind", "");

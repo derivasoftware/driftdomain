@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.names import Names
 from driftdomain.ir.quantifiers import Quantifiers
@@ -20,11 +21,14 @@ class Calls:
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
             "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
+            "reachable": self.reachable,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
         """The call's C++ and its type; a call the generator does not translate is refused."""
         fn = e["call"]
+        if fn not in self.table and fn in self.x.model.predicates:
+            return self.predicate(fn, e["args"], env, domain)
         if fn not in self.table:
             raise ValueError(f"no function {fn}")
         return self.table[fn](e["args"], env, domain)
@@ -212,3 +216,50 @@ class Calls:
                 f"  return std::vector<int>(seen.begin(), seen.end());\n}}")
         self.x.members.add(name, body, f"std::vector<int> {name}(int from) const;")
         return f"{name}({self.x.sure(idc)})", t
+
+    def predicate(self, name: str, args: list, env: dict, domain: str) -> tuple[str, tuple]:
+        """A domain's predicate, called with instances: a member function of its own (predicate_member) evaluating
+        its expression over them (Calls::predicate)."""
+        where, decl = self.x.model.predicates[name]
+        params = [(f"p_{Names.ident(p['var'])}", p["var"], self.x.model.qualify(where, p["entity"])) for p in decl["params"]]
+        if len(args) != len(params):
+            raise ValueError(f"{name} takes {len(params)} instances, called with {len(args)}")
+        member = self.predicate_member(name, where, decl["expr"], params)
+        codes = []
+        for a in args:
+            code, t = self.x.expr(a, env, domain)
+            if t[0] != "entity":
+                raise ValueError(f"{name} takes instances, and is called with a {t[0]}")
+            codes.append(self.x.sure(code))
+        return f"{member}({', '.join(codes)})", ("bool",)
+
+    def predicate_member(self, name: str, where: str, expr: dict, params: list) -> str:
+        """pred_<name>: declared before its expression is translated, so a recursive call finds it. A call back into
+        one being evaluated with the same instances is false, so a recursive predicate ends; an absent value inside
+        it is absent to the caller."""
+        member = f"pred_{Names.ident(name)}"
+        signature = f"{member}({', '.join(f'int {c}' for c, _, _ in params)})"
+        if f"bool {signature};" in self.x.members.decls:
+            return member
+        self.x.members.add(member, "", f"bool {signature};")
+        inner = {var: (c, kind) for c, var, kind in params}
+        inner[""] = inner[params[0][1]]
+        body, _ = self.x.expr(expr, inner, where)
+        self.x.members.helpers[self.x.members.decls.index(f"bool {signature};")] = (
+            f"bool Store::{signature} {{\n"
+            f"  static std::set<std::vector<int>> busy;  // the calls being evaluated: one back into them is false\n"
+            f"  const std::vector<int> key{{{', '.join(c for c, _, _ in params)}}};\n  if (!busy.insert(key).second) return false;\n"
+            f"  try {{\n    const bool out = {body};\n    busy.erase(key);\n    return out;\n"
+            f"  }} catch (...) {{\n    busy.erase(key);\n    throw;\n  }}\n}}")
+        return member
+
+    def reachable(self, args: list, env: dict, domain: str):
+        """reachable(start, records, "from", "to"): the names reached from start through the records' from -> to
+        edges, sorted (Calls::reachable); start is an instance's name or a text."""
+        start, st = self.x.expr(args[0], env, domain)
+        name = self.x._name(start) if st[0] == "entity" else start
+        records, rt = self.x.expr(args[1], env, domain)
+        if rt[0] != "list" or not CppTypes.records(Quantifiers.element_name(rt[1])):
+            raise ValueError(f"reachable walks a list of records, not a {rt[1] if rt[0] == 'list' else rt[0]}")
+        ends = ", ".join(self._arg(args, k, env, domain) for k in (2, 3))
+        return f"drift::dd::store::Values::reachable({name}, {records}, {ends})", ("list", "list<text>")
