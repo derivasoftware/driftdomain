@@ -19,7 +19,8 @@ StaticType CallTyper::typeOf(const Json& expr, const TypingScope& scope, const s
       {"count", &CallTyper::countLike},            {"changed", &CallTyper::countLike},          {"no-cycle", &CallTyper::countLike},
       {"matches", &CallTyper::matches},            {"written", &CallTyper::written},            {"intersects", &CallTyper::intersects},
       {"base", &CallTyper::baseOrRevision},        {"revision", &CallTyper::baseOrRevision},    {"folder", &CallTyper::folder},
-      {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling}};
+      {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling},
+      {"split", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice}};
   if (!expr.contains("args") || !expr.at("args").is_array()) throw LoadError(where + ": a call without args");
   const std::string call = name(expr);
   const bool first = call == "resolved" || call == "unknown";  // they go before a predicate of the same name
@@ -61,7 +62,8 @@ StaticType CallTyper::key(const Json& expr, const TypingScope& scope, const std:
 // a group's first member; the others, in order
 StaticType CallTyper::firstOrRest(const Json& expr, const TypingScope& scope, const std::string& where) const {
   arguments(expr, 1, where);
-  typer_.typeOf(expr.at("args")[0], scope, where);
+  const Form of = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  if (name(expr) == "first" && of == Form::List) return {Form::Unknown};  // the first of a list of values (DS-973)
   return name(expr) == "first" ? StaticType{Form::Entity} : StaticType{Form::List};
 }
 
@@ -164,6 +166,33 @@ StaticType CallTyper::spelling(const Json& expr, const TypingScope& scope, const
     if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": " + name(expr) + " takes texts or entities");
   }
   return stem ? StaticType{Form::Text} : StaticType{Form::Bool};
+}
+
+StaticType CallTyper::split(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 2, where);
+  for (const Json& arg : expr.at("args")) {
+    const Form f = typer_.typeOf(arg, scope, where).form;
+    if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": split takes texts");
+  }
+  return {Form::List};
+}
+
+StaticType CallTyper::unique(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 1, where);
+  const Form f = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  if (f != Form::List && f != Form::Unknown) throw LoadError(where + ": unique takes a list");
+  return {Form::List};
+}
+
+// if(c, a, b): c a bool; a and b of one form when both are known
+StaticType CallTyper::choice(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 3, where);
+  const Form c = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  if (c != Form::Bool && c != Form::Unknown) throw LoadError(where + ": if takes a condition first");
+  const StaticType a = typer_.typeOf(expr.at("args")[1], scope, where);
+  const StaticType b = typer_.typeOf(expr.at("args")[2], scope, where);
+  if (a.form != Form::Unknown && b.form != Form::Unknown && a.form != b.form) throw LoadError(where + ": if's two sides differ in type");
+  return a.form == Form::Unknown ? b : a;
 }
 
 StaticType CallTyper::folder(const Json& expr, const TypingScope& scope, const std::string& where) const {

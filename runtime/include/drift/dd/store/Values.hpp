@@ -18,7 +18,7 @@ namespace dd {
 namespace store {
 
 /// The calls a generated check makes on values: a name's base and revision, a name's stem and whether two names are one
-/// edit apart, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
+/// edit apart, a text split and a list made unique, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
 /// same calls through these, so the two judge alike.
 class Values {
  public:
@@ -61,6 +61,28 @@ class Values {
     std::size_t i = 0;
     while (i < shorter.size() && shorter[i] == longer[i]) ++i;
     return shorter.compare(i, std::string::npos, longer, i + 1, std::string::npos) == 0;
+  }
+
+  /// split(x, sep): the text cut at each sep, each part without the spaces around it, the empty ones dropped.
+  static std::vector<std::string> split(const std::string& t, const std::string& sep) {
+    std::vector<std::string> out;
+    std::size_t from = 0;
+    while (true) {
+      const std::size_t at = sep.empty() ? std::string::npos : t.find(sep, from);
+      const std::string part = t.substr(from, at == std::string::npos ? std::string::npos : at - from);
+      const std::size_t first = part.find_first_not_of(" \t");
+      if (first != std::string::npos) out.push_back(part.substr(first, part.find_last_not_of(" \t") - first + 1));
+      if (at == std::string::npos) return out;
+      from = at + sep.size();
+    }
+  }
+
+  /// unique(xs): each member once, sorted.
+  template <class T>
+  static std::vector<T> unique(std::vector<T> xs) {
+    std::sort(xs.begin(), xs.end());
+    xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
+    return xs;
   }
 
   /// intersects(a, b) on two sets of entities: they share an id.

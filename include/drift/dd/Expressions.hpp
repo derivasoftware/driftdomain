@@ -27,6 +27,7 @@ class Expressions {
   Json negation(TSNode node) const;
   Json comparison(TSNode node) const;
   Json call(TSNode node) const;
+  Json first(TSNode node) const;
   Json member(TSNode node) const;
   Json quantifier(TSNode node) const;
   Json list(TSNode node) const;

@@ -1,0 +1,163 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "language",
+  "instances": [
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "modules": [
+          "shop@ok",
+          "shop@twice",
+          "shop@same",
+          "shop@spaced",
+          "shop@typo",
+          "shop@rusy",
+          "shop@versioned",
+          "shop@short",
+          "shop@other",
+          "shop@old"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@ok",
+      "attributes": {
+        "language": "cpp"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 2
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@twice",
+      "attributes": {
+        "language": "cpp, python"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 5
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@same",
+      "attributes": {
+        "language": "cpp, cpp"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 11
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@spaced",
+      "attributes": {
+        "language": "Visual Basic"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 17
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@typo",
+      "attributes": {
+        "language": "pyhton"
+      },
+      "refs": {
+        "modules": [
+          "inner"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 20
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@rusy",
+      "attributes": {
+        "language": "rusy"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 24
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@versioned",
+      "attributes": {
+        "language": "cpp17"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 27
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@short",
+      "attributes": {
+        "language": "gp"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 30
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@other",
+      "attributes": {
+        "language": "elm"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 33
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@old",
+      "attributes": {
+        "language": "cobl3"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 36
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "inner",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 22
+      }
+    }
+  ]
+}

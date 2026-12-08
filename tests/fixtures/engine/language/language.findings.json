@@ -1,0 +1,54 @@
+{
+  "findings": [
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop@twice",
+      "message": "shop@twice says two languages (cpp, python): one box, one language",
+      "location": {
+        "file": "shop.ds",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop@spaced",
+      "message": "shop@spaced is written in 'Visual Basic', which is no language's name: write it as one lowercase word, such as go, erlang or c++",
+      "location": {
+        "file": "shop.ds",
+        "line": 17
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop@typo",
+      "message": "shop@typo is written in 'pyhton', which looks like a misspelling of python",
+      "location": {
+        "file": "shop.ds",
+        "line": 20
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop@rusy",
+      "message": "shop@rusy is written in 'rusy', which looks like a misspelling of rust",
+      "location": {
+        "file": "shop.ds",
+        "line": 24
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop@old",
+      "message": "shop@old is written in 'cobl3', which looks like a misspelling of cobol",
+      "location": {
+        "file": "shop.ds",
+        "line": 36
+      }
+    }
+  ]
+}

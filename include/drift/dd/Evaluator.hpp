@@ -53,6 +53,7 @@ class Evaluator {
   std::vector<Value> refTargets(int instance, const std::string& ref) const;
   Value all(const Json& expr);
   Value anyIn(const Json& expr);
+  Value firstIn(const Json& expr);
   Value anyOf(const Json& expr);
   Value operation(const Json& expr);
   Value among(const Value& l, const Value& r) const;

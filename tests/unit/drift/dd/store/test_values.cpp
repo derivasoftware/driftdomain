@@ -69,3 +69,13 @@ TEST(TestValues, TwoListsAreTheSameWhenTheyHoldTheSameValuesInAnyOrderEachOnce) 
   EXPECT_FALSE(Values::same(std::vector<std::string>{"a"}, std::vector<std::string>{"a", "c"}));
   EXPECT_TRUE(Values::same(std::vector<std::string>{}, std::vector<std::string>{}));
 }
+
+TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
+  EXPECT_EQ(Values::split(" cpp, python ,,  ", ","), (std::vector<std::string>{"cpp", "python"}));
+  EXPECT_EQ(Values::split("go", ","), (std::vector<std::string>{"go"}));
+  EXPECT_TRUE(Values::split(" ", ",").empty());
+}
+
+TEST(TestValues, UniqueKeepsEachMemberOnceSorted) {
+  EXPECT_EQ(Values::unique(std::vector<std::string>{"python", "cpp", "python"}), (std::vector<std::string>{"cpp", "python"}));
+}

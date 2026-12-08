@@ -1,9 +1,8 @@
 domain driftspec {
   module structure {
     // structure -> static
-    entity package : common.structure top "a box of the system: organisation above the code; packages nest and reopen" {           // top: it may stand outside any package
+    entity package : box top "a box of the system: organisation above the code; packages nest and reopen" {           // top: it may stand outside any package
       trait behaviour.sender
-      trait box
       trait consumer
       trait artefacts.holds-artefacts
       trait artefacts.holds-verifications
@@ -11,7 +10,6 @@ domain driftspec {
       trait logic.holds-definitions
       attribute title: text? "what the package is"
       attribute owner: name? "who answers for it"
-      attribute language: name? held "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise"
       ref packages -> package [0..*] : contains  inverse holder
     }
 
