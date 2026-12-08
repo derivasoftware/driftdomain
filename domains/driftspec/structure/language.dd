@@ -1,5 +1,23 @@
 domain driftspec {
   module structure {
     enum language { cpp, c, python, typescript, lua }        // what W-LANGUAGE-UNKNOWN takes: language is an open name in the table
+
+    // W-LANGUAGE-UNKNOWN judges what a box writes itself, never what it holds (DS-962), as ds's Derivation does.
+    // A name no language has: not one lowercase word.
+    check W-LANGUAGE-UNKNOWN : warning {
+      for box b where written(b.language)
+      always matches(b.language, "^[a-z][a-z0-9+#._-]*$")
+      message "{b} is written in '{b.language}', which is no language's name: write it as one lowercase word, such as go, erlang or c++"
+    }
+
+    // One edit from a well-known language once a trailing version is dropped (python3 is python); a name of fewer than
+    // three letters is never a misspelling (c, d, go, r are languages of their own). The well-known languages are ds's.
+    check W-LANGUAGE-UNKNOWN : warning {
+      for box b, k in ["cpp", "c", "python", "typescript", "lua", "javascript", "go", "rust", "java", "kotlin", "swift", "csharp", "erlang", "elixir", "prolog", "haskell", "ocaml", "scala", "ruby", "perl", "php", "fortran", "cobol", "ada", "zig", "julia", "sql", "bash", "shell", "dart", "lisp", "scheme", "clojure", "matlab", "verilog", "vhdl", "objc", "fsharp", "nim", "crystal"]
+      where written(b.language) and matches(b.language, "^[a-z][a-z0-9+#._-]*$") and matches(stem(b.language), "^.{3,}$")
+        and matches(k, "^.{3,}$") and not any(w in ["cpp", "c", "python", "typescript", "lua", "javascript", "go", "rust", "java", "kotlin", "swift", "csharp", "erlang", "elixir", "prolog", "haskell", "ocaml", "scala", "ruby", "perl", "php", "fortran", "cobol", "ada", "zig", "julia", "sql", "bash", "shell", "dart", "lisp", "scheme", "clojure", "matlab", "verilog", "vhdl", "objc", "fsharp", "nim", "crystal"] where w == stem(b.language))
+      never one-edit-apart(stem(b.language), k)
+      message "{b} is written in '{b.language}', which looks like a misspelling of {k}"
+    }
   }
 }

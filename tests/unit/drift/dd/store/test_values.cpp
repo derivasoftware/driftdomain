@@ -39,3 +39,20 @@ TEST(TestValues, AMessageFillsEachKeyAndJoinsAList) {
   EXPECT_EQ(Values::joined({"a", "b"}), "a, b");
   EXPECT_EQ(Values::fill("{a} and {b} {", [](const std::string& k) { return "<" + k + ">"; }), "<a> and <b> {");
 }
+
+TEST(TestValues, AStemDropsATrailingVersionAndKeepsOneCharacter) {
+  EXPECT_EQ(Values::stem("python3"), "python");
+  EXPECT_EQ(Values::stem("cpp17"), "cpp");
+  EXPECT_EQ(Values::stem("go"), "go");
+  EXPECT_EQ(Values::stem("9"), "9");
+}
+
+TEST(TestValues, TwoNamesAreOneEditApartByOneInsertionDeletionSubstitutionOrSwap) {
+  EXPECT_TRUE(Values::oneEditApart("cobl", "cobol"));     // an insertion
+  EXPECT_TRUE(Values::oneEditApart("pythonn", "python"));  // a deletion
+  EXPECT_TRUE(Values::oneEditApart("kobol", "cobol"));    // a substitution
+  EXPECT_TRUE(Values::oneEditApart("pyhton", "python"));  // two neighbours swapped
+  EXPECT_FALSE(Values::oneEditApart("cobol", "cobol"));   // the same name is no misspelling
+  EXPECT_FALSE(Values::oneEditApart("rust", "ruby"));     // two edits
+  EXPECT_FALSE(Values::oneEditApart("c", "cpp"));         // two insertions
+}

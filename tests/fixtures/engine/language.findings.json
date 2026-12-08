@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "held:a",
+      "message": "a is written in 'pyhton', which looks like a misspelling of python",
+      "location": {
+        "file": "a.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "held:b",
+      "message": "b is written in 'Go', which is no language's name: write it as one lowercase word, such as go, erlang or c++",
+      "location": {
+        "file": "a.ds",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "held:d",
+      "message": "d is written in 'rsut2', which looks like a misspelling of rust",
+      "location": {
+        "file": "a.ds",
+        "line": 5
+      }
+    }
+  ]
+}

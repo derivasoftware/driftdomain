@@ -36,6 +36,35 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_generated_command.cpp::TestGeneratedCommand.RefusesADocumentItCannotRead
       }
 
+      requirement REQ-00941-1 {
+        status: draft
+        title: The store runtime shall give a name's stem without its trailing version and whether two names are one edit apart, and the engine shall judge both calls through it
+        text:
+          stem(x) is x without the digits at its end, keeping one character (python3 is python, go is go).
+          one-edit-apart(a, b) is true of two different texts one insertion, deletion, substitution or swap of
+          two neighbours apart, as ds's Spelling::oneEditApart. Both are calls of the expression language, typed
+          as text and bool, over texts or entities (an entity by its name). The engine's Calls makes them through
+          drift::dd::store::Values, so a generated store and the engine judge a name alike.
+        rationale:
+          DS-962, gap 8 of the driftspec domain: W-LANGUAGE-UNKNOWN judges a written language a misspelling when
+          its stem is one edit from a known language. One implementation for the engine and the generated code
+          keeps them byte for byte alike.
+        tags: dd, generator, expressions
+      }
+
+      verification VER-00941-1 {
+        status: draft
+        @requirement REQ-00941-1
+        title: Integration tests confirm the held case's spelling check gives the same finding from the engine and the generated store, and the driftspec domain's W-LANGUAGE-UNKNOWN judges a written language as ds does
+        text: DS-962. The held case (tests/fixtures/engine/held.*) checks W-SPELT-IN over typo (cobl3), right (cobol2) and far (go).
+        method: test
+        tests:
+          tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AWrittenNameOneEditFromAnotherAfterItsVersionIsJudged
+          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.ANameOneEditFromAKnownLanguageAfterItsVersionIsAMisspelling
+          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.ANameThatIsNoLowercaseWordIsNoLanguage
+          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.AKnownNameAVersionAShortNameAndAHeldValueAreNotJudged
+      }
+
       class Skip {                         // thrown when an expression reads an absent value: that binding is skipped
         @requirement REQ-00904-1
       }
@@ -100,6 +129,8 @@ package driftdomain@drift {
         @requirement REQ-00904-1
         + static baseOf(t: std::string) -> std::string
         + static revisionOf(t: std::string) -> std::int64_t fails Skip
+        + static stem(t: std::string) -> std::string { @requirement REQ-00941-1 }
+        + static oneEditApart(a: std::string, b: std::string) -> bool { @requirement REQ-00941-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>

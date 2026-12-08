@@ -2,7 +2,7 @@
 // writes. Over tests/fixtures/engine/held.*: top writes cobol and holds mid, which holds leaf; other writes go and holds
 // child, which writes cobol itself and holds grandchild; loopa and loopb hold each other; lone is held by nothing;
 // outer writes cobol and holds the rack r1, whose language is a number, holding inner, and the crate c1, which declares
-// no language, holding crated.
+// no language, holding crated; first (go) and second (cobol) both hold shared, first loaded first.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -44,13 +44,13 @@ TEST(TestHeldGoldens, AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt) 
 }
 
 TEST(TestHeldGoldens, WrittenSeesOnlyWhatABoxWritesItself) {
-  EXPECT_EQ(subjects("W-WRITES-IN"), (std::set<std::string>{"top", "child", "outer"}));
+  EXPECT_EQ(subjects("W-WRITES-IN"), (std::set<std::string>{"top", "child", "outer", "second"}));
 }
 
 TEST(TestHeldGoldens, ACycleAndALoneBoxHoldNothing) {
   const std::set<std::string> held = subjects("W-HELD-IN");
   for (const char* none : {"loopa", "loopb", "lone"}) EXPECT_FALSE(held.count(none)) << none;
-  EXPECT_EQ(held, (std::set<std::string>{"top", "mid", "leaf", "child", "grandchild", "outer", "inner", "crated"}));
+  EXPECT_EQ(held, (std::set<std::string>{"top", "mid", "leaf", "child", "grandchild", "outer", "inner", "crated", "second"}));
 }
 
 TEST(TestHeldGoldens, AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough) {
@@ -58,6 +58,16 @@ TEST(TestHeldGoldens, AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPas
   const std::set<std::string> held = subjects("W-HELD-IN");
   EXPECT_TRUE(held.count("inner"));
   EXPECT_TRUE(held.count("crated"));
+}
+
+TEST(TestHeldGoldens, ABoxHeldByTwoHoldsTheValueOfTheFirstLoaded) {
+  const std::set<std::string> held = subjects("W-HELD-IN");
+  EXPECT_FALSE(held.count("shared"));  // first's go, not second's cobol
+}
+
+TEST(TestHeldGoldens, AWrittenNameOneEditFromAnotherAfterItsVersionIsJudged) {
+  // cobl3 is one edit from cobol once its 3 is dropped; cobol2 is cobol; go is far
+  EXPECT_EQ(subjects("W-SPELT-IN"), (std::set<std::string>{"typo"}));
 }
 
 TEST(TestHeldGoldens, AHeldAttributeNothingContainsIsRefusedWhenLoaded) {

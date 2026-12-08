@@ -5,6 +5,7 @@ import json
 
 from driftdomain.ir.checks import Checks
 from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.held import Held
 from driftdomain.ir.loaders import Loaders
 from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
@@ -24,12 +25,15 @@ class Store:
         self.x: Expressions = Expressions(model, self.members)
         self.loaders: Loaders = Loaders(self.x, self.parsers)
         self.checks: Checks = Checks(self.x)
+        self.held: Held = Held(model, self.members)
 
     def files(self) -> dict[str, str]:
         """The store's two files, by name."""
         m = self.model
         for name, body, decl in [self.members.accessor(k) for k in m.order]:
             self.members.add(name, body, decl)
+        for body, decl in zip(*self.held.code()):
+            self.members.add("", body, decl)
         parts = {
             "loaders": [self.loaders.loader(k) for k in m.order],
             "resolvers": [self.loaders.resolver(k) for k in m.order],
@@ -140,6 +144,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
       default: break;
     }}
   }}
+{"  hold();  // the held values, once the refs are resolved (DS-962)" if self.held.attributes() else ""}
 }}
 
 void Store::check() {{

@@ -38,6 +38,7 @@ class CallTyper {
   StaticType written(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType intersects(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType baseOrRevision(const Json& expr, const TypingScope& scope, const std::string& where) const;
+  StaticType spelling(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType folder(const Json& expr, const TypingScope& scope, const std::string& where) const;
 
   /// LoadError unless the call has `count` arguments.

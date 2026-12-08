@@ -109,6 +109,36 @@
         "file": "case.dd",
         "line": 53
       }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:second",
+      "message": "second is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 61
+      }
+    },
+    {
+      "code": "W-WRITES-IN",
+      "severity": "warning",
+      "subject": "held:second",
+      "message": "second writes cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 61
+      }
+    },
+    {
+      "code": "W-SPELT-IN",
+      "severity": "warning",
+      "subject": "held:typo",
+      "message": "typo writes cobl3, which looks like a misspelling of cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 69
+      }
     }
   ]
 }
