@@ -1,0 +1,14 @@
+domain driftspec {
+  module common {
+    // what ds reports -> finding
+    entity diagnostic : finding {
+      attribute code: name
+      attribute severity: severity
+      attribute message: text
+    }
+
+    words {
+      diagnostic: "finding"
+    }
+  }
+}

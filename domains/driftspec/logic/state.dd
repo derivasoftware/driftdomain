@@ -1,0 +1,20 @@
+domain driftspec {
+  module logic {
+    entity state : logic "the state machine of a class or the navigation of an interface" {
+      trait artefacts.traceable
+      trait artefacts.constrainable
+      attribute initial: name? syntax "the initial state"
+      attribute final: names = [] syntax "the states it ends in (DS-442): a transition out of one is a contradiction"
+      attribute transitions: records = [] syntax "its transitions, one record each in the order written: from, to, event, and guard and action when written (DS-384)"  // records: from, to, event, guard, action
+      attribute rules: records = [] syntax "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not (DS-249, DS-384)"  // records: state and its literals
+      ref views -> behaviour.view [0..*] : contains  inverse holder
+      ref behaviour-of -> structure.class | structure.interface [1..1] : of  inverse machine                      // class or interface
+      ref on -> structure.members.method | structure.members.operation [0..*] : depends  inverse fired-by                            // Me, Op
+      ref does -> structure.members.method | structure.members.operation [0..*] : depends  inverse run-by                            // Me, Op
+    }
+
+    words {
+      state: "state machine"
+    }
+  }
+}

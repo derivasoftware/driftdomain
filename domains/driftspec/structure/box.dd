@@ -1,0 +1,13 @@
+// what a package and a module both hold and expose
+domain driftspec {
+  module structure {
+    trait box {
+      ref modules -> module [0..*] : contains  inverse holder
+      ref usecases -> artefacts.usecase [0..*] : contains  inverse holder
+      ref interfaces -> interface [0..*] : contains  inverse holder
+      ref sequences -> behaviour.sequence [0..*] : contains  inverse holder
+      ref states -> logic.state [0..*] : contains  inverse holder
+      ref exposes -> interface [0..*] : depends  inverse exposed-by
+    }
+  }
+}

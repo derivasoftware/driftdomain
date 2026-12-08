@@ -48,3 +48,58 @@ def model(small):
     from driftdomain.ir.model import Model
 
     return Model(small)
+
+
+DS_SMALL = {
+    "ir": "dd-ir/0",
+    "traits": [],
+    "domains": [{
+        "name": "driftspec",
+        "enums": [{"name": "common.status", "values": ["draft", "approved"]},
+                  {"name": "artefacts.method", "values": ["test", "review"]}],
+        "traits": [{"name": "artefacts.holds-verifications", "attributes": [], "refs": [
+            {"name": "verifications", "target": "artefacts.verification", "min": 0, "max": None, "base": "contains",
+             "inverse": "holder", "rules": []}]}],
+        "entities": [
+            {"name": "common.artefact", "parent": "logic", "traits": [], "module": ["common"], "attributes": [
+                {"name": "title", "type": "text", "optional": True, "meaning": "one sentence"},
+                {"name": "status", "type": {"enum": "common.status"}, "optional": True, "meaning": "draft or approved"}],
+             "refs": []},
+            {"name": "structure.package", "parent": "static", "traits": ["artefacts.holds-verifications"],
+             "module": ["structure"], "attributes": [], "refs": []},
+            {"name": "artefacts.requirement", "parent": "common.artefact", "traits": ["artefacts.holds-verifications"],
+             "module": ["artefacts"], "meaning": "what it promises", "attributes": [
+                 {"name": "extension", "type": "bool", "optional": False, "default": False}], "refs": []},
+            {"name": "artefacts.verification", "parent": "common.artefact", "traits": [], "module": ["artefacts"],
+             "meaning": "how it is proved", "attributes": [
+                 {"name": "method", "type": {"enum": "artefacts.method"}, "optional": True, "meaning": "test or review"},
+                 {"name": "tests", "type": "names", "optional": False, "default": [], "meaning": "the tests"},
+                 {"name": "escape", "type": "map<text, text>", "optional": False, "default": {}, "source": "derived",
+                  "meaning": "how it escapes"}],
+             "refs": [{"name": "verifies", "target": "artefacts.requirement", "min": 0, "max": None, "base": "traces",
+                       "inverse": "verified-by", "rules": []}]},
+        ],
+        "checks": [
+            {"code": "W-REQ-NO-VERIFICATION", "severity": "coverage", "for": [{"var": "r", "entity": "artefacts.requirement"}],
+             "where": {"op": "==", "l": {"path": ["r", "status"]}, "r": {"enum": "approved"}},
+             "assert": {"mode": "never", "expr": {"call": "empty", "args": [{"path": ["r", "verified-by"]}]}},
+             "message": "{r} is approved and nothing verifies it"},
+            {"code": "W-VER-NO-TEST", "severity": "coverage", "for": [{"var": "v", "entity": "artefacts.verification"}],
+             "where": {"op": "==", "l": {"path": ["v", "method"]}, "r": {"path": ["test"]}},
+             "assert": {"mode": "never", "expr": {"call": "empty", "args": [{"path": ["v", "tests"]}]}},
+             "message": "{v} verifies by test but names no tests"},
+            {"code": "E-CYCLE", "severity": "error", "for": [{"var": "r", "entity": "artefacts.requirement"}],
+             "assert": {"mode": "always", "expr": {"call": "no-cycle", "args": [{"path": ["r", "verified-by"]}]}},
+             "message": "{r} cycles"},
+        ],
+    }],
+}
+
+DS_MAPPING = {"identity": ["Package", "Requirement", "Verification"], "parents": {}}
+
+
+@pytest.fixture
+def ds_domain():
+    from driftdomain.ir.dsdomain import DsDomain
+
+    return DsDomain(copy.deepcopy(DS_SMALL), copy.deepcopy(DS_MAPPING))

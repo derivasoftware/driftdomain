@@ -1,0 +1,29 @@
+domain driftspec {
+  module behaviour {
+    entity message : dynamic "one call of a sequence" {
+      attribute from: name? syntax "who sends it"
+      attribute to: name? syntax "who receives it"
+      attribute op: name? syntax "the operation called"
+      attribute args: names = [] syntax "the arguments"
+      attribute argc: number? syntax "how many arguments"
+      attribute result: name? syntax "the value it produces"
+      attribute return: text? syntax "what a return gives back"
+      attribute fails: name? syntax "the failure a path ends with: fail <Failure>"
+      attribute scenario: name? syntax "the scenario of the callee it follows"
+      attribute type: type? derived "the type of its target"
+      attribute from-type: type? derived "who sends it, when the sender is written"
+      attribute result_type: type? derived "the type of its result"
+      attribute result_scope: name? derived "where that type resolves"
+      attribute expands: name? derived identity "the sequence it expands to"  // holds identity
+      attribute expands-path: names = [] derived "the path through that sequence"
+      ref calls -> common.callable [0..1] : depends  inverse called-by                       // F, Me, Op: not an operator
+      ref expands-to -> sequence [0..1] : depends  inverse expanded-from
+    }
+
+    check E-MSG-ARITY : error {
+      for message m, o in m.calls where written(m.argc)
+      always count(o.params) == m.argc
+      message "{m} passes {m.argc} arguments to {o}, which takes another number."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+domain driftspec {
+  module artefacts {
+    enum level { unit, integration, system }
+  }
+}

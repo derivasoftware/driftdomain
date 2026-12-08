@@ -1,0 +1,8 @@
+// what holds definitions: a package, a module, a class
+domain driftspec {
+  module logic {
+    trait holds-definitions {
+      ref definitions -> definition [0..*] : contains  inverse holder
+    }
+  }
+}

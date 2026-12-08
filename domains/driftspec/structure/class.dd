@@ -1,0 +1,48 @@
+domain driftspec {
+  module structure {
+    entity class : common.classifier "a class or a dataclass" {
+      trait behaviour.sender
+      trait artefacts.holds-artefacts
+      trait logic.holds-rules
+      trait logic.holds-definitions
+      trait consumer
+      attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
+      attribute note: text? "a remark kept with the declaration"
+      attribute stereotypes: set<structure.stereotype> = [] derived "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable"
+      attribute params: params = [] syntax "the template parameters"  // template parameters
+      attribute operators: names = [] syntax "the operators it declares"
+      attribute bound: map<text, type> = {} syntax "the bound of a template parameter"  // bound.*
+      attribute bases: text? syntax "its bases as written, template arguments and all"
+      attribute dataclass: bool = false      // flag
+      attribute extension: bool = false      // flag
+      ref methods -> structure.members.method [0..*] : contains  inverse holder
+      ref attributes -> structure.members.attribute [0..*] : contains  inverse holder
+      ref operator-members -> structure.members.operator [0..*] : contains  inverse holder
+      ref realises -> interface [0..*] : depends  inverse realised-by
+      ref inherits -> class [0..*] : depends  inverse derived-by
+      ref bounded-by -> class [0..*] : depends  inverse bounds
+    }
+
+    check E-INHERITANCE-CYCLE : error {
+      for class c
+      always no-cycle(c.inherits)
+      message "{c} derives from itself through a cycle."
+    }
+
+    check E-DATACLASS-ABSTRACT : error {
+      for class c, m in c.methods where c.dataclass
+      never m.abstract
+      message "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour."
+    }
+
+    notation {
+      class: card  badge "C"
+      inherits: arrow  tip closed
+      realises: arrow  dashed  tip closed
+    }
+
+    palette {
+      class: k-class
+    }
+  }
+}

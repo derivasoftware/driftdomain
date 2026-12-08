@@ -1,0 +1,5 @@
+domain driftspec {
+  module structure {
+    enum visibility { private, public }                     // written - and +
+  }
+}

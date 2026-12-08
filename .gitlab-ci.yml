@@ -14,6 +14,28 @@ variables:
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # version.json carries the version of the library and the CLI; every MR bumps it once
   VERSION_MANIFEST: version.json
+  # prueba's version whose instruction counter the generated checks' cost test uses (.prueba below, DDEV-1655)
+  PRUEBA_VERSION: "0.0.58"
+
+# prueba, the fleet's test harness, at a pinned version, as driftcore's CI installs it: its instruction counter gives
+# the generated checks' cost (DS-968). A runner that cannot count, or a prueba that cannot be installed, leaves that
+# test skipping, naming the reason.
+.prueba:
+  script:
+    - |
+      if [ -z "${PIP_INDEX_URL:-}" ]; then
+        echo "costs: PIP_INDEX_URL is not set, so prueba cannot be installed; the counted costs skip naming the reason"
+      elif python3 -m venv .prueba && .prueba/bin/pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION"; then
+        export PRUEBA_INCLUDE_DIR="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.include_dir())')"
+        echo "costs: prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR; $(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "this runner counts")')"
+      else
+        echo "costs: prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
+      fi
+
+# the build reads PRUEBA_INCLUDE_DIR from the environment: before_script runs in the script's shell
+cpp-test:
+  before_script:
+    - !reference [.prueba, script]
 
 # the argos diagnose gate: errors fail, warnings are printed; it reads the build's tests, so it waits for them.
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the

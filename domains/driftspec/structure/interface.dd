@@ -1,0 +1,19 @@
+domain driftspec {
+  module structure {
+    entity interface : common.classifier "an external interface of a process or a library" {
+      trait behaviour.sender
+      attribute kind: interface-kind? "what the interface is to who uses it"  // closed
+      attribute transport: name? "how it travels"
+      attribute encoding: text? "how it is serialised"
+      ref operations -> structure.members.operation [0..*] : contains  inverse holder
+    }
+
+    notation {
+      interface: card  badge "I"
+    }
+
+    palette {
+      interface: k-interface
+    }
+  }
+}

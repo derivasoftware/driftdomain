@@ -1,0 +1,14 @@
+domain driftspec {
+  module structure {
+    module members {
+      entity operator : common.structure "an operator of a class" {       // no callable: a message calls no operator
+        trait common.classifier-user
+        trait artefacts.holds-artefacts
+        trait logic.holds-rules
+        attribute symbol: name? syntax "the operator"
+        attribute params: params = [] syntax "the parameters, name: type"
+        attribute returns: type? syntax "what it gives back"
+      }
+    }
+  }
+}

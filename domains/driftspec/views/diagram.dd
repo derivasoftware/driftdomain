@@ -1,0 +1,38 @@
+domain driftspec {
+  module views {
+    // view -> view
+    entity diagram : view top "a view asked of the model" {                // top
+      attribute kind: diagram-kind? "class, sequence, state, table, requirement, interface, tour or walkthrough"  // closed
+      attribute title: text? "what a walkthrough is about, in one line (DS-468)"
+      attribute include: patterns = [] "what it shows"  // patterns
+      attribute exclude: patterns = [] "what it leaves out"
+      attribute open: patterns = [] "the boxes it keeps open, and the way to each; alone, every other box closes"
+      attribute close: patterns = [] "the boxes it closes, by name, prefix or kind (module, package); what a closed box holds is lifted to it"
+      attribute cut: name? "the diagram whose open and close it takes as well"
+      attribute depth: number? "how deep a sequence expands, or *"  // a number, or *
+      attribute unfold: patterns = [] "the calls a sequence follows: *, a box, an operation; alone, every other call is folded"
+      attribute fold: patterns = [] "the calls a sequence does not follow"
+      attribute show: set<views.extra> = [] "the extras it draws"  // closed
+      attribute hide: set<views.compartment> = [] "the compartments it leaves out"  // closed
+      attribute neighbours: number? "how many steps of neighbours it adds"
+      attribute for: text? syntax "the rows of a table: what it ranges over, as a rule does"
+      attribute where: text? syntax "the rows of a table that stay: the literals each must answer"
+      ref steps -> step [0..*] : contains  inverse holder
+    }
+
+    check W-FIELD-UNKNOWN : warning {
+      for diagram d, k in unknown(d)
+      message "{d} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    }
+
+    check W-DIAGRAM-DEPTH : warning {
+      for diagram d where written(d.depth)
+      always d.depth matches "^([0-9]+|\*)$"
+      message "{d} asks for depth {d.depth}, which is neither a number nor *."
+    }
+
+    words {
+      diagram: "diagram"
+    }
+  }
+}
