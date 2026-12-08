@@ -238,10 +238,10 @@ package driftdomain@driftdomain {
         + kind(args: list, env: dict, domain: str)
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
-        + split(args: list, env: dict, domain: str)
-        + unique(args: list, env: dict, domain: str)
-        + choice(args: list, env: dict, domain: str)
-        + members(args: list, env: dict, domain: str)
+        + split(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + unique(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + choice(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + members(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
         + first(args: list, env: dict, domain: str)
         + rest(args: list, env: dict, domain: str)
         - _members(args: list, env: dict, domain: str) -> tuple[str, tuple]
@@ -331,7 +331,7 @@ package driftdomain@driftdomain {
         + refs x: Expressions
         + made: int
         + owns keyed: KeyedAny
-        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple] { @requirement REQ-00951-1 }   // first(k in c where e) too (DS-973)
         + loop(e: dict, env: dict, domain: str, var: str) -> tuple[str, object]
         + ok(var: str, kind: str) -> str
         + element(list_type: str) -> tuple
