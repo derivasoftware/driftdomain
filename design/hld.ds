@@ -1,0 +1,11 @@
+// HLD of driftdomain's metadomain on driftcore (DS-598): the package and its namespaces. The LLD of each module is in
+// design/ds. October's generator (src/driftdomain, Python) and its runtime are not modelled here.
+
+package driftdomain {
+  language: cpp
+
+  package drift {                           // the drift family's one root namespace
+    module dd {                             // drift::dd: the .dd language read through driftcore (dd.ds)
+    }
+  }
+}

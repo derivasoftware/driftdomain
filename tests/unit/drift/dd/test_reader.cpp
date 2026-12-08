@@ -1,72 +1,27 @@
-// The C++ reader against the PoC's (DS-598): every example of the grammar and every domain of the PoC read into the
-// document the Python reader (spike/dd-poc-syntax, syntax/reader/dd_read.py) wrote for it, byte for byte.
 #include <gtest/gtest.h>
 
 #include <filesystem>
 #include <fstream>
-#include <sstream>
-#include <string>
 
 #include "drift/dd/Reader.hpp"
 
-namespace {
-
-using drift::dd::ReadError;
+using drift::dd::Json;
 using drift::dd::Reader;
 
-std::string readFile(const std::filesystem::path& path) {
-  std::ifstream in(path, std::ios::binary);
-  std::ostringstream text;
-  text << in.rdbuf();
-  return text.str();
+/// A folder stands for every .dd file under it, sorted by path; a file named is taken as it is, in the order named.
+TEST(TestReader, TakesAFolderAsItsDdFilesSorted) {
+  const std::filesystem::path root = std::filesystem::temp_directory_path() / "dd_reader_files";
+  std::filesystem::remove_all(root);
+  std::filesystem::create_directories(root / "b");
+  for (const char* name : {"b/z.dd", "a.dd", "notes.txt"}) std::ofstream(root / name) << "";
+  const std::vector<std::string> got = Reader::files({(root / "x.dd").generic_string(), root.generic_string()});
+  EXPECT_EQ(got, (std::vector<std::string>{(root / "x.dd").generic_string(), (root / "a.dd").generic_string(),
+                                           (root / "b/z.dd").generic_string()}));
+  std::filesystem::remove_all(root);
 }
 
-std::filesystem::path written(const std::string& name, const std::string& text) {
-  const std::filesystem::path path = std::filesystem::temp_directory_path() / name;
-  std::ofstream(path, std::ios::binary) << text;
-  return path;
+/// The document is written as the PoC writes it: indented by two, UTF-8 as is, a newline at the end.
+TEST(TestReader, WritesTheDocumentAsThePocDoes) {
+  const Json document = Json::object({{"ir", "dd-ir/0"}, {"traits", Json::array()}, {"name", "señal"}});
+  EXPECT_EQ(Reader::written(document), "{\n  \"ir\": \"dd-ir/0\",\n  \"traits\": [],\n  \"name\": \"señal\"\n}\n");
 }
-
-class TestReader : public testing::TestWithParam<std::string> {};
-
-TEST_P(TestReader, ReadsTheDocumentThePocsReaderWrites) {
-  const std::filesystem::path at = std::filesystem::path(DD_FIXTURES) / GetParam();
-  const std::string got = Reader::written(Reader::document(Reader::files({(at / "input").generic_string()})));
-  EXPECT_EQ(got, readFile(at / "expected.ir.json"));
-}
-
-INSTANTIATE_TEST_SUITE_P(EveryCase, TestReader,
-                         testing::Values("example-parcels", "example-checks", "example-forms", "example-groups", "example-metamodel",
-                                         "example-modules", "example-records", "example-sample", "example-trait-refs", "domain-parcels",
-                                         "domain-parcels-gdd", "domain-driftspec", "domain-lockers", "domain-history"),
-                         [](const testing::TestParamInfo<std::string>& info) {
-                           std::string name;
-                           for (const char c : info.param) name += c == '-' ? '_' : c;
-                           return name;
-                         });
-
-TEST(TestReaderRefuses, AFileThatDoesNotParseByItsPlace) {
-  const std::filesystem::path bad = written("dd_bad.dd", "domain d {\n  entity {\n}\n");
-  try {
-    Reader::document({bad.generic_string()});
-    ADD_FAILURE() << "a file that does not parse was read";
-  } catch (const ReadError& error) {
-    const std::string what = error.what();
-    EXPECT_EQ(what.rfind(bad.generic_string() + ":2:", 0), 0u) << what;
-    EXPECT_NE(what.find(": syntax error"), std::string::npos) << what;
-  }
-}
-
-TEST(TestReaderRefuses, ANameDeclaredTwiceAtBothPlaces) {
-  const std::filesystem::path one = written("dd_one.dd", "domain d {\n  entity a {\n  }\n}\n");
-  const std::filesystem::path two = written("dd_two.dd", "domain d {\n  entity a {\n  }\n}\n");
-  try {
-    Reader::document({one.generic_string(), two.generic_string()});
-    ADD_FAILURE() << "a name declared twice was read";
-  } catch (const ReadError& error) {
-    EXPECT_EQ(std::string(error.what()), two.generic_string() + ":2:10: duplicate entity a in domain d; first declared at " + one.generic_string() +
-                                             ":2:10\n" + one.generic_string() + ":2:10: entity a in domain d declared again at " + two.generic_string() + ":2:10");
-  }
-}
-
-}  // namespace

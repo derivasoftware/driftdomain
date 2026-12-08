@@ -14,10 +14,11 @@ std::shared_ptr<const drift::core::parse::Language> DdLanguage::language() {
     made->extension = ".dd";
     // the grammar's fields in the order of its own ids: a .dd reader names a field by its text, so no enum restates them
     const std::uint32_t count = ts_language_field_count(made->grammar);
-    for (std::uint32_t id = 1; id <= count; ++id) made->fields.emplace_back(ts_language_field_name_for_id(made->grammar, static_cast<TSFieldId>(id)));
-    made->places = {{"domain", "in a domain"},   {"module", "in a module"}, {"entity", "in an entity"},
-                    {"trait", "in a trait"},     {"check", "in a check"},   {"layer", "in a layer"},
-                    {"instance", "in an instance"}, {"source_file", "at the top of the file"}};
+    for (std::uint32_t id = 1; id <= count; ++id)
+      made->fields.emplace_back(ts_language_field_name_for_id(made->grammar, static_cast<TSFieldId>(id)));
+    made->places = {
+        {"domain", "in a domain"}, {"module", "in a module"}, {"entity", "in an entity"},     {"trait", "in a trait"},
+        {"check", "in a check"},   {"layer", "in a layer"},   {"instance", "in an instance"}, {"source_file", "at the top of the file"}};
     made->elsewhere = "at the top of the file";
     return std::shared_ptr<const drift::core::parse::Language>(made);
   }();

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 
 int main(int argc, char** argv) {

@@ -7,8 +7,22 @@
 [project]
 asil = "NA"
 
+# The metadomain's requirements, verifications and LLD are DriftSpec, in design/ (DS-598).
+[requirements]
+driftspec = ["design"]
+
+[verifications]
+driftspec = ["design"]
+
+[design]
+driftspec = ["design"]
+
 # The generator is Python (src/driftdomain); the runtime it links into every
-# generated module is C++ (runtime/include, runtime/src_capi.cpp).
+# generated module is C++ (runtime/include, runtime/src_capi.cpp). The
+# metadomain's reader on driftcore is C++ too (src/dd, include/drift/dd).
 [sources]
 python = ["src"]
-cpp = ["runtime"]
+cpp = ["runtime", "src/dd", "include"]
+
+[tests]
+gtest = ["tests"]
