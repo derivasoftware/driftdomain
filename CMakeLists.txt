@@ -203,6 +203,14 @@ target_compile_definitions(test_generated_type_families PRIVATE DD_GENERATED_FIX
 target_compile_definitions(test_generated_records PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="records")
 target_compile_definitions(test_generated_revisions PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="revisions")
 target_compile_definitions(test_generated_driftspec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/language" DD_GENERATED_IR="*")
+# the same generated domain over a document on which each of its checks fires (DS-964 review): its findings are dd
+# check's, over domains/driftspec
+add_executable(test_generated_driftspec_spec tests/integration/drift/dd/generated/test_generated_goldens.cpp)
+target_link_libraries(test_generated_driftspec_spec PRIVATE generated_driftspec GTest::gtest_main)
+set_target_properties(test_generated_driftspec_spec PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_driftspec_spec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/driftspec"
+                                                                 DD_GENERATED_IR="*")
+add_test(NAME test_generated_driftspec_spec COMMAND test_generated_driftspec_spec)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
@@ -272,7 +280,7 @@ add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
 
 # What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
-add_dependencies(test_generated_cost dd generated_bindings_check generated_sketch_project_check)
+add_dependencies(test_generated_cost dd generated_bindings_check generated_sketch_project_check generated_driftspec_check)
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
@@ -281,5 +289,9 @@ target_compile_definitions(test_generated_cost PRIVATE
   DD_ENGINE_FIXTURES="${engine_fixtures}" DD_COMMAND="$<TARGET_FILE:dd>"
   DD_BINDINGS_IR="${engine_fixtures}/bindings.ir.json" DD_BINDINGS_CHECK="$<TARGET_FILE:generated_bindings_check>"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
-  DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>")
+  DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>"
+  DD_DRIFTSPEC_DOMAIN="${CMAKE_SOURCE_DIR}/domains/driftspec" DD_DRIFTSPEC_CHECK="$<TARGET_FILE:generated_driftspec_check>")
 add_test(NAME test_generated_cost COMMAND test_generated_cost)
+# a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
+# take about 1 s)
+set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)

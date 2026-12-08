@@ -1,0 +1,363 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "spec",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "status": "approved"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00002-1",
+      "attributes": {
+        "status": "approved",
+        "parent": "REQ-00001-1",
+        "colour": "red"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00003-1",
+      "attributes": {
+        "status": "draft"
+      },
+      "refs": {
+        "refines": [
+          "REQ-00004-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00004-1",
+      "attributes": {
+        "status": "draft"
+      },
+      "refs": {
+        "refines": [
+          "REQ-00003-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00001-1",
+      "attributes": {
+        "method": "test",
+        "tests": [
+          "t.cpp::T.A"
+        ]
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00002-1",
+      "attributes": {
+        "method": "test",
+        "test": "t.cpp::T.B"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00003-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00003-1",
+      "attributes": {
+        "method": "review"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00004-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-1",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "UC-2"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-2",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "UC-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-3",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-4",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.interface",
+      "name": "Api",
+      "attributes": {},
+      "refs": {
+        "operations": [
+          "Api.run"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.operation",
+      "name": "Api.run",
+      "attributes": {
+        "params": [
+          "x: int"
+        ]
+      },
+      "refs": {
+        "realises": [
+          "UC-4"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-1",
+      "attributes": {
+        "holds": "a",
+        "never": "b"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-2",
+      "attributes": {
+        "holds": "a"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-1",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-2",
+      "attributes": {
+        "if": "a"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-3",
+      "attributes": {
+        "if": ""
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Left",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "Right"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Right",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "Left"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Point",
+      "attributes": {
+        "dataclass": true,
+        "colour": "red"
+      },
+      "refs": {
+        "methods": [
+          "Point.norm",
+          "Point.size"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Point.norm",
+      "attributes": {
+        "abstract": true,
+        "params": []
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Point.size",
+      "attributes": {
+        "params": [
+          "unit: text"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.function",
+      "name": "add",
+      "attributes": {
+        "params": [
+          "a: int",
+          "b: int"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m1",
+      "attributes": {
+        "argc": 1
+      },
+      "refs": {
+        "calls": [
+          "add"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m2",
+      "attributes": {
+        "argc": 2
+      },
+      "refs": {
+        "calls": [
+          "add"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m3",
+      "attributes": {
+        "argc": 1
+      },
+      "refs": {
+        "calls": [
+          "Point.size"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m4",
+      "attributes": {
+        "argc": 3
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "classes",
+      "attributes": {
+        "depth": 3
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "calls",
+      "attributes": {
+        "depth": "*"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "deep",
+      "attributes": {
+        "depth": "deep",
+        "colour": "red"
+      },
+      "refs": {
+        "steps": [
+          "deep.1",
+          "deep.2"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "back",
+      "attributes": {
+        "depth": -3
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "deep.1",
+      "attributes": {
+        "text": "the classes"
+      },
+      "refs": {
+        "shows": [
+          "classes"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "deep.2",
+      "attributes": {},
+      "refs": {
+        "shows": [
+          "classes"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {
+        "language": "rusy"
+      },
+      "refs": {}
+    }
+  ]
+}
