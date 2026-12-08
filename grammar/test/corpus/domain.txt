@@ -1,0 +1,1059 @@
+========================================================================
+An enum, with a trailing comma
+========================================================================
+
+domain d {
+  enum size { NA, QM, A, B, }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (enum
+      (name)
+      (name)
+      (name)
+      (name)
+      (name))))
+
+========================================================================
+An entity with a trait, a name pattern, attributes with defaults and an optional one
+========================================================================
+
+domain d {
+  entity requirement : static {
+    trait lifecycle
+    name matches "^REQ-\d{5}-\d+$"
+    attribute title: text
+    attribute size: size = QM
+    attribute rationale: text?
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (uses_trait
+        (name))
+      (name_rule
+        (string))
+      (attribute
+        (name)
+        (type
+          (name)))
+      (attribute
+        (name)
+        (type
+          (name))
+        (name))
+      (attribute
+        (name)
+        (type
+          (name))))))
+
+========================================================================
+Attribute types: generic and nested
+========================================================================
+
+domain d {
+  entity e : static {
+    attribute tests: list<text>?
+    attribute index: map<text, list<int>>
+    attribute weight: quantity<kg>
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name))))
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name))
+          (type
+            (name)
+            (type
+              (name)))))
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name)))))))
+
+========================================================================
+A ref with multiplicity, base, inverse and a rule
+========================================================================
+
+domain d {
+  entity requirement : static {
+    ref refines -> requirement [0..1] : traces  inverse refined-by {
+      rule no-cycle(refines) : error
+    }
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number)
+          (number))
+        (name)
+        (name)
+        (rule_block
+          (rule
+            (call
+              (name)
+              (name))
+            (name)))))))
+
+========================================================================
+A ref to many in another domain
+========================================================================
+
+domain d {
+  entity link : logic {
+    ref by -> driftspec:class [1..*]
+    ref of -> requirement [1]
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (ref
+        (name)
+        (qualified_name)
+        (multiplicity
+          (number)))
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number))))))
+
+========================================================================
+An entity whose parent is another entity
+========================================================================
+
+domain d {
+  entity theme : requirement {
+    name matches "^THEME-"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (name_rule
+        (string)))))
+
+========================================================================
+A check with two variables, where and always
+========================================================================
+
+domain d {
+  check E-DOES-NOT-FIT : error {
+    for requirement child, requirement parent where child.refines == parent
+    always child.size >= parent.size
+    message "{child} lowers {parent}"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (binding
+        (name)
+        (name))
+      (comparison
+        (member
+          (name)
+          (name))
+        (name))
+      (comparison
+        (member
+          (name)
+          (name))
+        (member
+          (name)
+          (name)))
+      (string))))
+
+========================================================================
+A check with never and a fix
+========================================================================
+
+domain d {
+  check W-LEFT-BEHIND : warning {
+    for requirement r where r.status == SENT
+    never empty(r.verified-by)
+    message "{r} is approved and nothing verifies it"
+    fix "add a verification"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (comparison
+        (member
+          (name)
+          (name))
+        (name))
+      (call
+        (name)
+        (member
+          (name)
+          (name)))
+      (string)
+      (string))))
+
+========================================================================
+Words, notation and palette, one per line or comma-separated
+========================================================================
+
+domain d {
+  words { requirement: "requirement", verification: "verification" }
+  notation {
+    requirement: card  badge "REQ"
+    verifies: arrow  dashed  tip closed
+  }
+  palette {
+    requirement: violet
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (words
+      (word_entry
+        (key)
+        (string))
+      (word_entry
+        (key)
+        (string)))
+    (notation
+      (notation_entry
+        (key)
+        (name)
+        (badge
+          (string)))
+      (notation_entry
+        (key)
+        (name)
+        (flag
+          (name))
+        (tip
+          (name))))
+    (palette
+      (palette_entry
+        (key)
+        (name)))))
+
+========================================================================
+A collection's default: empty, and with members
+========================================================================
+
+domain d {
+  entity e : static {
+    attribute tags: set<text> = []
+    attribute levels: list<int> = [1, 2]
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name)))
+        (list))
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name)))
+        (list
+          (number)
+          (number))))))
+
+========================================================================
+A check bound over a collection's members
+========================================================================
+
+domain d {
+  check W-TAG : warning {
+    for requirement r, t in r.tags
+    always t matches "^[a-z]+$"
+    message "{t}"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (element_binding
+        (name)
+        (member
+          (name)
+          (name)))
+      (comparison
+        (name)
+        (string))
+      (string))))
+
+========================================================================
+A check with no for and an any
+========================================================================
+
+domain d {
+  check W-EMPTY : warning {
+    never any(requirement r) and not any(theme s)
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (and
+        (any
+          (name)
+          (name))
+        (not
+          (any
+            (name)
+            (name)))))))
+
+========================================================================
+A check with no never or always, and any with where
+========================================================================
+
+domain d {
+  check W-SHARED : warning {
+    for verification v where not any(verification o where o.name < v.name and same(o.tests, v.tests))
+    message "{v}"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (not
+        (any
+          (name)
+          (name)
+          (and
+            (comparison
+              (member
+                (name)
+                (name))
+              (member
+                (name)
+                (name)))
+            (call
+              (name)
+              (member
+                (name)
+                (name))
+              (member
+                (name)
+                (name))))))
+      (string))))
+
+========================================================================
+A map's default, empty and with entries
+========================================================================
+
+domain d {
+  entity e : static {
+    attribute fields: map<text, text> = {}
+    attribute weights: map<text, int> = { a: 1, b: 2 }
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name))
+          (type
+            (name)))
+        (map))
+      (attribute
+        (name)
+        (type
+          (name)
+          (type
+            (name))
+          (type
+            (name)))
+        (map
+          (key)
+          (number)
+          (key)
+          (number))))))
+
+========================================================================
+A check with values for its message, a list literal and a hyphenated call
+========================================================================
+
+domain d {
+  check W-MUTATED : warning {
+    for edit e, version a, version b
+    where e.before == a and e.after == b
+    never not empty(changed-keys(a.hashes, b.hashes, ["status"]))
+    values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }
+    message "changed {fields}"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (binding
+        (name)
+        (name))
+      (binding
+        (name)
+        (name))
+      (and
+        (comparison
+          (member
+            (name)
+            (name))
+          (name))
+        (comparison
+          (member
+            (name)
+            (name))
+          (name)))
+      (not
+        (call
+          (name)
+          (call
+            (name)
+            (member
+              (name)
+              (name))
+            (member
+              (name)
+              (name))
+            (list
+              (string)))))
+      (value_entry
+        (key)
+        (call
+          (name)
+          (member
+            (name)
+            (name))
+          (member
+            (name)
+            (name))
+          (list
+            (string))))
+      (string))))
+
+========================================================================
+Modules: nested, reopened, names through them and from another domain
+========================================================================
+
+domain d {
+  module structure {
+    entity class : static {
+      ref base -> class [0..1]
+    }
+    module members {
+      entity operation : static {
+        ref of -> structure.class [1]
+      }
+    }
+  }
+  module structure {
+    entity interface : static { }
+  }
+  check W-X : warning {
+    for structure.class c
+    never empty(c.base)
+  }
+}
+
+domain e {
+  entity r : static {
+    ref to -> d:structure.class [0..*]
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (module
+      (name)
+      (entity
+        (name)
+        (name)
+        (ref
+          (name)
+          (name)
+          (multiplicity
+            (number)
+            (number))))
+      (module
+        (name)
+        (entity
+          (name)
+          (name)
+          (ref
+            (name)
+            (dotted_name)
+            (multiplicity
+              (number))))))
+    (module
+      (name)
+      (entity
+        (name)
+        (name)))
+    (check
+      (name)
+      (name)
+      (binding
+        (dotted_name)
+        (name))
+      (call
+        (name)
+        (member
+          (name)
+          (name)))))
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (ref
+        (name)
+        (qualified_name)
+        (multiplicity
+          (number))))))
+
+========================================================================
+A trait with refs
+========================================================================
+
+domain d {
+  trait traceable {
+    ref satisfies -> artefacts.requirement [0..*] : traces  inverse satisfied-by
+    attribute note: text?
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (trait
+      (name)
+      (ref
+        (name)
+        (dotted_name)
+        (multiplicity
+          (number))
+        (name)
+        (name))
+      (attribute
+        (name)
+        (type
+          (name))))))
+
+========================================================================
+Provisional metamodel forms: meanings, sources, top, types, unions, any, relations, codes
+========================================================================
+
+domain driftspec {
+  type name : text
+  type names : text
+
+  module artefacts {
+    entity requirement : static "what the system or a module promises" {
+      attribute parent: name? "ignored: nesting or @refines say it (W-PARENT-IGNORED)"
+    }
+    entity constraint : static "a requirement every instance of what it binds obeys" { }
+  }
+
+  module structure {
+    entity package : static top "a box of the system: organisation above the code; " "packages nest and reopen" {
+      attribute title: text? "what the package is"
+      attribute owner: name? identity "who answers for it"
+      attribute stereotypes: set<text> = [] derived "what the checker derives"
+      attribute operation: name? syntax "the name of its contract"
+      ref packages -> package [0..*] : contains  inverse holder "the packages it holds"
+    }
+  }
+
+  module artefacts {
+    entity verification : static "how a requirement or a constraint is proved" {
+      ref verifies -> requirement | constraint [1..*] : traces  inverse verified-by
+      ref about -> * [0..*] : about
+    }
+  }
+
+  relation refers : refers "a link the language gives no meaning to" {
+    from *
+    to *
+  }
+
+  code E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
+  code W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (type_alias
+      (name)
+      (type
+        (name)))
+    (type_alias
+      (name)
+      (type
+        (name)))
+    (module
+      (name)
+      (entity
+        (name)
+        (name)
+        (doc
+          (string))
+        (attribute
+          (name)
+          (type
+            (name))
+          (doc
+            (string))))
+      (entity
+        (name)
+        (name)
+        (doc
+          (string))))
+    (module
+      (name)
+      (entity
+        (name)
+        (name)
+        (doc
+          (string)
+          (string))
+        (attribute
+          (name)
+          (type
+            (name))
+          (doc
+            (string)))
+        (attribute
+          (name)
+          (type
+            (name))
+          (doc
+            (string)))
+        (attribute
+          (name)
+          (type
+            (name)
+            (type
+              (name)))
+          (list)
+          (doc
+            (string)))
+        (attribute
+          (name)
+          (type
+            (name))
+          (doc
+            (string)))
+        (ref
+          (name)
+          (name)
+          (multiplicity
+            (number))
+          (name)
+          (name)
+          (doc
+            (string)))))
+    (module
+      (name)
+      (entity
+        (name)
+        (name)
+        (doc
+          (string))
+        (ref
+          (name)
+          (union
+            (name)
+            (name))
+          (multiplicity
+            (number))
+          (name)
+          (name))
+        (ref
+          (name)
+          (any_kind)
+          (multiplicity
+            (number))
+          (name))))
+    (relation
+      (name)
+      (name)
+      (doc
+        (string))
+      (relation_end
+        (any_kind))
+      (relation_end
+        (any_kind)))
+    (code
+      (name)
+      (name)
+      (doc
+        (string))
+      (doc
+        (string)))
+    (code
+      (name)
+      (name)
+      (doc
+        (string)))))
+
+========================================================================
+An enum with a family, a relation with a meaning only, a composite type family
+========================================================================
+
+domain d {
+  type names : list<text>
+  enum status : status { draft, approved }
+  relation contains "the parent holds the child"
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (type_alias
+      (name)
+      (type
+        (name)
+        (type
+          (name))))
+    (enum
+      (name)
+      (name)
+      (name)
+      (name))
+    (relation
+      (name)
+      (doc
+        (string)))))
+
+========================================================================
+An order and severity rows
+========================================================================
+
+domain d {
+  order { structure.package, artefacts.requirement, }
+  severity error fails editor error
+  severity coverage kept-apart editor information
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (order
+      (dotted_name)
+      (dotted_name))
+    (severity_row
+      (name)
+      (name))
+    (severity_row
+      (name)
+      (name))))
+
+========================================================================
+A cycle binding, any over a collection, closure and join
+========================================================================
+
+domain d {
+  check E-CYCLE : error {
+    for cycle c in inherits of structure.class
+    values { path: join(c, " derives from ") }
+    message "a cycle: {path}"
+  }
+  check W-U : coverage {
+    for usecase u
+    always any(s in closure(u.specialised-by) where not empty(s.realised-by))
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (cycle_binding
+        (name)
+        (name)
+        (dotted_name))
+      (value_entry
+        (key)
+        (call
+          (name)
+          (name)
+          (string)))
+      (string))
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (any
+        (name)
+        (call
+          (name)
+          (member
+            (name)
+            (name)))
+        (not
+          (call
+            (name)
+            (member
+              (name)
+              (name))))))))
+
+========================================================================
+Membership, all, predicates, report at, rename
+========================================================================
+
+domain d {
+  rename E-ATTR-TYPE as W-FIELD-VALUE : warning
+  predicate ok(requirement r) : all(c in r.refined-by where ok(c))
+  check W-X : warning {
+    for outcome o, u in o.of
+    always o.failure in u.fails
+    values { w: plural(count(u.fails), "failure", "failures") }
+    report at u
+    message "{{ {w} }}"
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (rename
+      (name)
+      (name)
+      (name))
+    (predicate
+      (name)
+      (binding
+        (name)
+        (name))
+      (all
+        (name)
+        (member
+          (name)
+          (name))
+        (call
+          (name)
+          (name))))
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (element_binding
+        (name)
+        (member
+          (name)
+          (name)))
+      (comparison
+        (member
+          (name)
+          (name))
+        (member
+          (name)
+          (name)))
+      (value_entry
+        (key)
+        (call
+          (name)
+          (call
+            (name)
+            (member
+              (name)
+              (name)))
+          (string)
+          (string)))
+      (name)
+      (string))))
+
+========================================================================
+A group binding
+========================================================================
+
+domain d {
+  check E-DUP : error {
+    for group g of class c by key(c.identity, c.box), d in rest(g)
+    values { f: first(g) }
+    report at d
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (group_binding
+        (name)
+        (name)
+        (name)
+        (call
+          (name)
+          (member
+            (name)
+            (name))
+          (member
+            (name)
+            (name))))
+      (element_binding
+        (name)
+        (call
+          (name)
+          (name)))
+      (value_entry
+        (key)
+        (call
+          (name)
+          (name)))
+      (name))))

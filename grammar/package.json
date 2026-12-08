@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "The .dd grammar for tree-sitter (dd PoC, SYNTAX): grammar.js is CommonJS, as tree-sitter generate reads it.",
+  "type": "commonjs"
+}

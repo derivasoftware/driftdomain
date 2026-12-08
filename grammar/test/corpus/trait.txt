@@ -1,0 +1,145 @@
+========================================================================
+A trait with an enum, attributes, transitions and rules
+========================================================================
+
+trait lifecycle {
+  enum status { OPEN, PAID, SENT }
+  attribute status: status = OPEN
+  attribute revision: int = 1 {
+    rule revision >= 1
+  }
+  transitions status {
+    OPEN -> PAID -> SENT
+    PAID -> OPEN
+  }
+  rule frozen-when-approved : error {
+    when status == SENT and changed(content) then changed(revision)
+    message "{name} changed while approved"
+  }
+}
+
+---
+
+(source_file
+  (trait
+    (name)
+    (enum
+      (name)
+      (name)
+      (name)
+      (name))
+    (attribute
+      (name)
+      (type
+        (name))
+      (name))
+    (attribute
+      (name)
+      (type
+        (name))
+      (number)
+      (rule_block
+        (rule
+          (comparison
+            (name)
+            (number)))))
+    (transitions
+      (name)
+      (chain
+        (name)
+        (name)
+        (name))
+      (chain
+        (name)
+        (name)))
+    (rule
+      (name)
+      (name)
+      (and
+        (comparison
+          (name)
+          (name))
+        (call
+          (name)
+          (name)))
+      (call
+        (name)
+        (name))
+      (string))))
+
+========================================================================
+A named rule whose body is an expression
+========================================================================
+
+trait t {
+  attribute revision: int {
+    rule revision-positive : error { revision >= 1 }
+  }
+}
+
+---
+
+(source_file
+  (trait
+    (name)
+    (attribute
+      (name)
+      (type
+        (name))
+      (rule_block
+        (rule
+          (name)
+          (name)
+          (comparison
+            (name)
+            (number)))))))
+
+========================================================================
+Expressions: implies, not, or, parentheses, literals
+========================================================================
+
+trait t {
+  rule a : warning { method == test implies not empty(tests) }
+  rule b : note { (x or y) and z != "q" }
+  rule c : error { flag == true or count(items) > 2.5 }
+}
+
+---
+
+(source_file
+  (trait
+    (name)
+    (rule
+      (name)
+      (name)
+      (implies
+        (comparison
+          (name)
+          (name))
+        (not
+          (call
+            (name)
+            (name)))))
+    (rule
+      (name)
+      (name)
+      (and
+        (parenthesized
+          (or
+            (name)
+            (name)))
+        (comparison
+          (name)
+          (string))))
+    (rule
+      (name)
+      (name)
+      (or
+        (comparison
+          (name)
+          (boolean))
+        (comparison
+          (call
+            (name)
+            (name))
+          (number))))))

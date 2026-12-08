@@ -1,0 +1,183 @@
+// The .dd grammar (dd PoC, SYNTAX): a domain written as data (enums, traits, entities with attributes and refs,
+// checks, words, notation, palette), layers that join domains, and instances in the generic block syntax.
+// Source of truth: example.ideas.dd (v2). Line breaks are whitespace: every construct starts with its keyword, and
+// a `key:` (a name with its colon, no space between) starts an entry, so nothing depends on where a line ends.
+
+const NAME = /[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z0-9_]+)*/;
+
+module.exports = grammar({
+  name: 'dd',
+  extras: $ => [/\s/, $.comment],
+  word: $ => $.name,
+
+  // `rule name : severity` is a named rule when a body follows, else an expression that is a name: decided at `{`
+  conflicts: $ => [[$.rule, $._primary]],
+
+  rules: {
+    source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance)),
+
+    comment: _ => token(seq('//', /[^\n]*/)),
+
+    // ---- names -------------------------------------------------------------------------------------------------
+    name: _ => NAME,
+    // a name of another domain, written with its domain and no space: parcels:requirement
+    // another domain's name, through its modules: driftspec:structure.class
+    qualified_name: _ => token(seq(NAME, ':', NAME, repeat(seq('.', NAME)))),
+    // a name through modules of this domain, searched from the current module outwards: structure.class
+    dotted_name: _ => token(seq(NAME, repeat1(seq('.', NAME)))),
+    _type_name: $ => choice($.qualified_name, $.dotted_name, $.name),
+    // a name and its colon, written together: the start of an entry (words, notation, palette, an instance field)
+    key: _ => token(seq(NAME, ':')),
+
+    string: _ => token(seq('"', repeat(choice(/[^"\\\n]/, /\\./)), '"')),
+    number: _ => /\d+(\.\d+)?/,
+    boolean: _ => choice('true', 'false'),
+
+    // ---- trait ---------------------------------------------------------------------------------------------------
+    trait: $ => seq('trait', field('name', $.name), '{', repeat($._trait_item), '}'),
+    _trait_item: $ => choice($.enum, $.attribute, $.ref, $.transitions, $.rule),
+
+    // ---- domain --------------------------------------------------------------------------------------------------
+    domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words, $.notation, $.palette,
+      $.relation, $.type_alias, $.code, $.order, $.severity_row, $.rename, $.predicate),
+    // PROVISIONAL: a free check of the core under the domain's own code and severity
+    rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
+    // PROVISIONAL: a named predicate over typed parameters, callable in checks, may call itself (recursion)
+    predicate: $ => seq('predicate', field('name', $.name), '(', $.binding, repeat(seq(',', $.binding)), ')', ':',
+      field('expression', $._expression)),
+    // PROVISIONAL: the order the domain's entities are listed in (the tables', the manual's), whatever the files'
+    order: $ => seq('order', '{', optional(seq($._type_name, repeat(seq(',', $._type_name)), optional(','))), '}'),
+    // PROVISIONAL: a severity's row: whether a finding of it fails the check, is kept apart, and the editor's word
+    severity_row: $ => seq('severity', field('name', $.name), repeat(field('flag', choice('fails', 'kept-apart'))),
+      'editor', field('editor', $.name)),
+    // a module groups a domain's items; it nests, and a module reopened (in the same or another file) is one
+    module: $ => seq('module', field('name', $.name), '{', repeat($._domain_item), '}'),
+
+    // PROVISIONAL: `enum status : status { ... }` gives the enum a field type family (a domain `type`)
+    enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq($.name, repeat(seq(',', $.name)), optional(','))), '}'),
+
+    // PROVISIONAL (SYNTAX-PENDING.md): `top` (it may stand outside any package) and a meaning string after the header
+    entity: $ => seq('entity', field('name', $.name), optional(seq(':', field('base', $._type_name))),
+      optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
+    // a meaning: one string, or several written one after the other (joined), as a long C++ string is
+    doc: $ => repeat1($.string),
+    _entity_item: $ => choice($.uses_trait, $.name_rule, $.attribute, $.ref),
+    uses_trait: $ => seq('trait', field('trait', $._type_name)),
+    name_rule: $ => seq('name', 'matches', field('pattern', $.string)),
+
+    // PROVISIONAL: who sets it (`syntax`, `derived`; written when neither), `identity`, and its meaning
+    attribute: $ => seq('attribute', field('name', $.name), ':', field('type', $.type),
+      optional(seq('=', field('default', choice($._literal, $.list, $.map)))),
+      repeat(field('modifier', choice('syntax', 'derived', 'identity'))), optional(field('meaning', $.doc)),
+      optional($.rule_block)),
+    type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
+      optional(field('optional', '?'))),
+
+    // PROVISIONAL: a target may be a union (a | b) or any kind (*); a meaning after it
+    ref: $ => seq('ref', field('name', $.name), '->', field('target', $._target), field('multiplicity', $.multiplicity),
+      optional(seq(':', field('base', $.name))), optional(seq('inverse', field('inverse', $.name))),
+      optional(field('meaning', $.doc)), optional($.rule_block)),
+    _target: $ => choice($._type_name, $.union, $.any_kind),
+    union: $ => seq($._type_name, repeat1(seq('|', $._type_name))),
+    any_kind: _ => '*',
+    multiplicity: $ => seq('[', field('min', $.number), optional(seq('..', field('max', choice($.number, '*')))), ']'),
+
+    rule_block: $ => seq('{', repeat($.rule), '}'),
+
+    // rule <expression> [: severity]: an unnamed rule. rule <name> : <severity> { <body> [message "…"] }: a named
+    // one, whose body is an expression or `when … then …` (read as when implies then)
+    rule: $ => choice(
+      seq('rule', field('expression', $._expression), optional(seq(':', field('severity', $.name)))),
+      seq('rule', field('name', $.name), ':', field('severity', $.name), '{',
+        choice(seq('when', field('when', $._expression), 'then', field('then', $._expression)), field('expression', $._expression)),
+        optional(seq('message', field('message', $.string))), '}')),
+
+    // the allowed transitions of an enum-valued attribute: chains of states, each ->-joined
+    transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
+    chain: $ => seq($.name, repeat1(seq('->', $.name))),
+
+    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), '{',
+      // no `for`: one evaluation over the workspace, a finding with no subject; no never/always: every binding
+      // that passes `where` is a finding
+      optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
+      optional(seq('where', field('where', $._expression))),
+      optional(seq(field('quantifier', choice('never', 'always')), field('condition', $._expression))),
+      // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
+      optional(seq('values', '{', repeat($.value_entry), '}')),
+      // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
+      optional(seq('report', 'at', field('subject', $._expression))),
+      optional(seq('message', field('message', $.string))),
+      optional(seq('fix', field('fix', $.string))), '}'),
+    _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),
+    // PROVISIONAL: `group g of class c by c.name`: each group of instances with the same key, in instance order
+    group_binding: $ => seq('group', field('variable', $.name), 'of', field('kind', $._type_name), field('member', $.name),
+      'by', field('key', $._expression)),
+    // PROVISIONAL: `cycle c in inherits of class`: each cycle of a ref over a kind, once, as its closed path [A, B, A]
+    cycle_binding: $ => seq('cycle', field('variable', $.name), 'in', field('ref', $.name), 'of', field('kind', $._type_name)),
+    value_entry: $ => seq(field('key', $.key), field('value', $._expression), optional(',')),
+    binding: $ => seq(field('kind', $._type_name), field('variable', $.name)),
+    // `t in r.tags`: one binding per member of a collection, or per target a ref writes (resolved or open)
+    element_binding: $ => seq(field('variable', $.name), 'in', field('collection', $._expression)),
+
+    words: $ => seq('words', '{', repeat($.word_entry), '}'),
+    // entries one per line or on one line, a comma between them optional (example.dd writes them so)
+    word_entry: $ => seq(field('key', $.key), field('text', $.string), optional(',')),
+
+    notation: $ => seq('notation', '{', repeat($.notation_entry), '}'),
+    notation_entry: $ => seq(field('key', $.key), field('shape', $.name), repeat($._notation_term), optional(',')),
+    _notation_term: $ => choice($.badge, $.tip, $.flag),
+    badge: $ => seq('badge', field('text', $.string)),
+    tip: $ => seq('tip', field('style', $.name)),
+    flag: $ => $.name,
+
+    palette: $ => seq('palette', '{', repeat($.palette_entry), '}'),
+    palette_entry: $ => seq(field('key', $.key), field('colour', $.name), optional(',')),
+
+    // ---- layer: relations between domains loaded together ------------------------------------------------------------
+    layer: $ => seq('layer', field('name', $.name), 'uses', $.name, repeat(seq(',', $.name)), '{', repeat($.relation), '}'),
+    // a relation of a layer, or (PROVISIONAL) of a domain: a relation kind with its meaning and the kinds it joins
+    relation: $ => seq('relation', field('name', $.name), optional(seq(':', field('base', $.name))),
+      optional(field('meaning', $.doc)), optional(seq('{', $.relation_end, $.relation_end, '}'))),
+    relation_end: $ => seq(field('side', choice('from', 'to')), field('kind', $._target),
+      optional(field('cardinality', choice('one', 'many')))),
+    // PROVISIONAL: a field type family of the domain, read as its base (name, names, params... are text)
+    type_alias: $ => seq('type', field('name', $.name), ':', field('base', $.type)),
+    // PROVISIONAL: a code of the catalogue, in order, with its severity, meaning and fix
+    code: $ => seq('code', field('code', $.name), ':', field('severity', $.name), optional(field('meaning', $.doc)),
+      optional(seq('fix', field('fix', $.doc)))),
+
+    // ---- instances: the generic block syntax, no grammar of their own ----------------------------------------------
+    instance: $ => seq(field('kind', $._type_name), field('name', $.name), '{', repeat(choice($.field, $.link)), '}'),
+    field: $ => seq(field('key', $.key), field('value', $._value)),
+    // @ref target [target ...]: one link names one or several targets
+    link: $ => seq('@', field('relation', $.name), repeat1(field('target', $._type_name))),
+    _value: $ => choice($._literal, $.list),
+    list: $ => seq('[', optional(seq($._literal, repeat(seq(',', $._literal)), optional(','))), ']'),
+    // a map default: {} or { key: literal, ... }
+    map: $ => seq('{', repeat(seq(field('key', $.key), field('value', $._literal), optional(','))), '}'),
+    _literal: $ => choice($.string, $.number, $.boolean, $.name),
+
+    // ---- expressions: rules and checks ---------------------------------------------------------------------------
+    _expression: $ => choice($.implies, $.or, $.and, $.not, $.comparison, $._primary),
+    implies: $ => prec.right(1, seq(field('left', $._expression), 'implies', field('right', $._expression))),
+    or: $ => prec.left(2, seq(field('left', $._expression), 'or', field('right', $._expression))),
+    and: $ => prec.left(3, seq(field('left', $._expression), 'and', field('right', $._expression))),
+    not: $ => prec(4, seq('not', field('operand', $._expression))),
+    comparison: $ => prec.left(5, seq(field('left', $._expression),
+      field('operator', choice('==', '!=', '>=', '<=', '>', '<', 'matches', 'in')), field('right', $._expression))),
+    _primary: $ => choice($.any, $.all, $.call, $.member, $.list, $.string, $.number, $.boolean, $.name, $.parenthesized),
+    call: $ => seq(field('function', $.name), '(', optional(seq($._expression, repeat(seq(',', $._expression)))), ')'),
+    member: $ => prec.left(6, seq(field('object', choice($.name, $.member)), '.', field('member', $.name))),
+    parenthesized: $ => seq('(', $._expression, ')'),
+    // any(verification o where ...): some instance of the kind (its descendants too) passes the condition
+    // PROVISIONAL (the `in` form): any(s in closure(u.specialised-by) where ...), some member of a collection
+    // PROVISIONAL: all(...) beside any(...): every instance of the kind, or every member, passes where
+    all: $ => seq('all', '(', choice(seq(field('kind', $._type_name), field('variable', $.name)),
+                                     seq(field('variable', $.name), 'in', field('collection', $._expression))),
+      optional(seq('where', field('where', $._expression))), ')'),
+    any: $ => seq('any', '(', choice(seq(field('kind', $._type_name), field('variable', $.name)),
+                                     seq(field('variable', $.name), 'in', field('collection', $._expression))),
+      optional(seq('where', field('where', $._expression))), ')'),
+  },
+});

@@ -1,0 +1,84 @@
+========================================================================
+An instance with text, enum, number, list and links
+========================================================================
+
+requirement REQ-00014-3 {
+  title: "The desk shall refuse an item"
+  status: SENT
+  revision: 2
+  tests: ["a.py::T::t", "b.py::T::t"]
+  @refines THEME-00001-1
+  @verifies REQ-1 REQ-2
+}
+
+---
+
+(source_file
+  (instance
+    (name)
+    (name)
+    (field
+      (key)
+      (string))
+    (field
+      (key)
+      (name))
+    (field
+      (key)
+      (number))
+    (field
+      (key)
+      (list
+        (string)
+        (string)))
+    (link
+      (name)
+      (name))
+    (link
+      (name)
+      (name)
+      (name))))
+
+========================================================================
+An instance of a kind in another domain
+========================================================================
+
+lockers:activity ACT-00001-1 {
+  title: "Write it"
+  done: false
+}
+
+---
+
+(source_file
+  (instance
+    (qualified_name)
+    (name)
+    (field
+      (key)
+      (string))
+    (field
+      (key)
+      (boolean))))
+
+========================================================================
+A comment anywhere
+========================================================================
+
+// a file of instances
+requirement REQ-1 { // the first
+  title: "x" // its title
+}
+
+---
+
+(source_file
+  (comment)
+  (instance
+    (name)
+    (name)
+    (comment)
+    (field
+      (key)
+      (string))
+    (comment)))
