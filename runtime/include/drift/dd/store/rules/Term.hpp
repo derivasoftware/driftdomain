@@ -1,9 +1,13 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_TERM_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_TERM_HPP
 
 #include <string>
 #include <vector>
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A term of a literal (grammar.js _term): a qualified name (a variable when bare, an entity when qualified), a field
 /// of a variable (`r.status`), a property of one (`name(x)`, `id(x)`, `kind(x)`), true or false, a number, a string.
@@ -35,4 +39,9 @@ struct Term {
   std::string property() const { return form == Form::Property ? member : ""; }
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_TERM_HPP

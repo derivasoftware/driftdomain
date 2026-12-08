@@ -1,14 +1,18 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_SAFETY_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_SAFETY_HPP
 
 #include <map>
 #include <set>
 #include <string>
 #include <vector>
 
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Literal.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// What the positive literals of a body bind, to a fixpoint, and every variable a negation or a comparison tests that
 /// none binds (E-RULE-UNSAFE), as ds's RuleValidator::validateBody decides it. Each variable is said unbound once.
@@ -34,7 +38,7 @@ class Safety {
 
   /// Binds what the body's positive literals bind into `bound`; says each variable left unbound once (`told`).
   static bool check(const std::string& id, const std::vector<Literal>& body, const std::set<std::string>& again,
-                    std::set<std::string>& bound, std::set<std::string>& told, std::vector<Finding>& out) {
+                    std::set<std::string>& bound, std::set<std::string>& told, std::vector<RuleFinding>& out) {
     while (bindOnce(body, again, bound)) {
     }
     bool ok = true;
@@ -87,4 +91,9 @@ class Safety {
   }
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_SAFETY_HPP

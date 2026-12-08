@@ -1,9 +1,13 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_FIELD_SPEC_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_FIELD_SPEC_HPP
 
 #include <set>
 #include <string>
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A field as the kinds of the language declare it: whether any does, whether every one that does closes it to its
 /// values (an enum), and those values.
@@ -13,4 +17,9 @@ struct FieldSpec {
   std::set<std::string> values;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_FIELD_SPEC_HPP

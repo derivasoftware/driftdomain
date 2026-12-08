@@ -122,6 +122,66 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.LoadsTheDriftspecDomainItKeeps
     }
 
+    requirement REQ-00915-1 {
+      status: draft
+      title: dd check shall read the rules and definitions an instance document writes and give, before it evaluates any, the findings ds gives for them, word for word
+      text:
+        An instance of a kind whose attributes the domain marks syntax(<clause>) is a rule when its kind has a
+        for, a definition when it has an if. Its clauses are read as ds's grammar reads them (grammar.js
+        rule_for .. arg_atom; ds export joins a clause's lines with `;`), a clause that does not parse being
+        E-SYNTAX at the rule; its one-word names that name an artefact or a top entity become that entity, as
+        ds's Evaluator::nameEntities makes them; and it is held to the language and the model as ds's
+        RuleValidator holds it: E-RULE-UNKNOWN (a relation, a kind, a range's kind or box, an entity, a
+        definition in scope, a misspelt field, a value a closed field never is), E-RULE-ARITY, E-RULE-UNSAFE (a
+        variable or a parameter no positive literal binds), E-RULE-PATTERN, E-RULE-RESERVED and
+        W-RULE-NEVER-MATCHES, with ds's messages. The language's words are the domain's: a kind by its short
+        name, a relation by a ref's name or its inverse's, contains for every ref whose base is contains, a flag
+        a bool attribute, a field an attribute.
+      rationale:
+        Gap 6 of the driftspec domain: a ds rule is data the design writes, a .dd check is fixed in the domain.
+        The reader and the validator live in the store runtime, header only, so the engine and every generated
+        store read rules with one implementation. ds itself is the oracle: designs checked by ds, exported, and
+        checked by dd over the same model.
+      tags: dd, rules
+    }
+
+    verification VER-00915-1 {
+      status: draft
+      @requirement REQ-00915-1
+      title: Integration tests confirm dd check gives ds's findings of the rule language for each case made from a ds design, and the rule reader reads ds's grammar corpus and fuzzed clauses as ds does
+      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.28 into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks the installed ds and skips saying so where none is.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleCases.CoverEveryFindingOfTheRuleLanguage
+        tests/integration/drift/dd/store/rules/test_corpus.cpp::TestCorpus.EveryClauseOfTheCorpusReadsAsTreeSitterReadsIt
+        tests/integration/drift/dd/store/rules/test_grammar_fuzz.cpp::TestGrammarFuzz.TheParserReadsWhatDsReadsAndRefusesWhatItRefuses
+    }
+
+    requirement REQ-00913-1 {
+      status: draft
+      title: The reader shall write the clause of the rule language an attribute's text is read as, when the domain marks it syntax(<clause>), and refuse a name that is no clause
+      text:
+        `attribute holds: text? syntax(holds)` writes "source": "syntax" and "clause": "holds" into the attribute's
+        IR; a bare `syntax` writes no clause. The clauses are the rule grammar's own keywords, for, where, holds,
+        never and if, and a definition's parameters; any other name is a read error naming the place. The engine
+        loads the clause onto the attribute.
+      rationale:
+        DS-960, decided with code-f3: the domain says which of its texts are rule language, so dd never hardcodes
+        ds's names. A clause, not a production: a where filters and a holds or a never claims, which the
+        literals they share do not tell apart.
+      tags: dd, reader, rules
+    }
+
+    verification VER-00913-1 {
+      status: draft
+      @requirement REQ-00913-1
+      title: An integration test confirms the driftspec domain read from its .dd files writes the clause of each attribute of its rules and definitions
+      method: test
+      tests:
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRuleClauses.TheDriftspecDomainMarksTheClausesOfItsRulesAndDefinitions
+    }
+
     class ReadError : std::runtime_error {   // every place a read stops, one per line
       @requirement REQ-00901-1
     }
@@ -238,7 +298,7 @@ package driftdomain@drift {
       + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>, self: bool) -> Expressions
       - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
-      - clause(tree: SyntaxTree, node: TSNode) -> std::string
+      - clause(tree: SyntaxTree, node: TSNode) -> std::string { @requirement REQ-00913-1 }
       - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>
       - ref(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - transitions(tree: SyntaxTree, node: TSNode) -> Json
@@ -483,6 +543,7 @@ package driftdomain@drift {
       + optional: bool
       + hasDefault: bool
       + held: bool       // an instance that writes none holds its container's, up the containment tree (DS-962)
+      + clause: std::string { @requirement REQ-00913-1 }   // syntax(<clause>): that clause of the rule language (DS-960)
       + fallback: Json   // the default, when it has one
     }
 
@@ -1076,6 +1137,45 @@ package driftdomain@drift {
       - workspace_: Workspace
       - findings_: Findings
       - inProgress_: std::set<std::string>   // shared by every evaluator of a run
+    }
+
+    class RuleLanguage {                     // the rules and definitions a document writes, read and validated (DS-960)
+      @requirement REQ-00915-1
+      + RuleLanguage(workspace: Workspace, findings: Findings)
+      + run() -> void
+      - read(instance: int, out: store::rules::Written) -> bool
+      - workspace_: Workspace
+      - findings_: Findings
+    }
+
+    class RuleFacts : store::rules::Facts {   // what a document's rules read: the domain's words, the instances
+      @requirement REQ-00915-1
+      + RuleFacts(workspace: Workspace)
+      + kind(word: std::string) -> bool
+      + kinds() -> std::vector<std::string>
+      + flag(word: std::string) -> bool
+      + relation(word: std::string) -> bool
+      + joins(relation: std::string, kind: std::string, from: bool) -> bool
+      + field(name: std::string) -> store::rules::FieldSpec
+      + fields() -> std::set<std::string>
+      + declared(id: std::string) -> bool
+      + kindOf(id: std::string) -> std::string
+      + written(field: std::string) -> bool
+      + written(field: std::string, value: std::string) -> bool
+      + writtenFields() -> std::set<std::string>
+      + static shortName(name: std::string) -> std::string
+      + static text(value: Json) -> std::string
+      - stands(ref: RefDecl, kind: std::vector<int>, declaring: bool) -> bool
+      - related(kind: std::vector<int>) -> std::set<int>
+      - refsOf(relation: std::string, inverted: std::vector<const RefDecl*>) -> std::vector<const RefDecl*>
+      - workspace_: Workspace
+      - model_: Model
+      - kinds_: std::map<std::string, std::vector<int>>
+      - many flags_: std::set<std::string>
+      - many fields_: std::set<std::string>
+      - declaring_: std::map<int, std::vector<int>>
+      - instances_: std::map<std::string, int>
+      - written_: std::map<std::string, std::set<std::string>>
     }
 
     class CheckRunner {                      // each domain check over every binding of its variables

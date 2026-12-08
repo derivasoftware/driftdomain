@@ -1,15 +1,19 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_READS_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_READS_HPP
 
 #include <set>
 #include <string>
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Literal.hpp"
-#include "drift/dd/store/rules/Spelling.hpp"
+#include "drift/dd/store/Values.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// What a literal reads of an entity, held to the language (ds's RuleValidator::validateRead, REQ-00752-1 of driftspec):
 /// a field no kind declares and nothing writes, when it looks like a misspelling of one that exists, and a value that a
@@ -18,7 +22,7 @@ class Reads {
  public:
   explicit Reads(const Facts& facts) : facts_(facts) {}
 
-  bool check(const std::string& id, const Literal& l, std::vector<Finding>& out) const {
+  bool check(const std::string& id, const Literal& l, std::vector<RuleFinding>& out) const {
     bool ok = true;
     for (const Term& t : l.terms) {
       if (!t.variable || (t.field().empty() && t.property() != "kind")) continue;
@@ -44,7 +48,7 @@ class Reads {
   }
 
   // a field nobody writes may come later: it is told only when it looks like a misspelling of one that exists
-  bool misspelling(const std::string& id, const std::string& field, std::vector<Finding>& out) const {
+  bool misspelling(const std::string& id, const std::string& field, std::vector<RuleFinding>& out) const {
     if (facts_.written(field)) return true;
     const std::string near = misspelt(field);
     if (near.empty()) return true;
@@ -61,11 +65,11 @@ class Reads {
     known.insert({"name", "id"});
     for (const std::string& f : facts_.fields()) known.insert(f);
     for (const std::string& k : known)
-      if (k.size() >= 3 && Spelling::oneEditApart(field, k)) return k;
+      if (k.size() >= 3 && store::Values::oneEditApart(field, k)) return k;
     return "";
   }
 
-  bool values(const std::string& id, const Literal& l, const Term& t, const FieldSpec& spec, std::vector<Finding>& out) const {
+  bool values(const std::string& id, const Literal& l, const Term& t, const FieldSpec& spec, std::vector<RuleFinding>& out) const {
     bool ok = true;
     for (const Term& other : l.terms) {
       const std::string written = other.name();
@@ -82,4 +86,9 @@ class Reads {
   const Facts& facts_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_READS_HPP

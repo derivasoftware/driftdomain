@@ -9,10 +9,10 @@ namespace drift {
 namespace dd {
 
 void RuleLanguage::run() {
-  std::vector<store::rules::Rules::Written> written;
+  std::vector<store::rules::Written> written;
   std::map<std::string, int> about;  // the formula's id -> its instance
   for (int i = 0; i < workspace_.count(); ++i) {
-    store::rules::Rules::Written w;
+    store::rules::Written w;
     if (!read(i, w)) continue;
     about.emplace(w.id, i);
     written.push_back(std::move(w));
@@ -20,11 +20,11 @@ void RuleLanguage::run() {
   if (written.empty()) return;
   const RuleFacts facts(workspace_);
   const store::rules::Rules rules(facts, written);
-  for (const store::rules::Finding& f : rules.findings())
+  for (const store::rules::RuleFinding& f : rules.findings())
     findings_.emit(f.code, workspace_.instance(about.at(f.subject)), f.message);
 }
 
-bool RuleLanguage::read(int instance, store::rules::Rules::Written& out) const {
+bool RuleLanguage::read(int instance, store::rules::Written& out) const {
   const Instance& in = workspace_.instance(instance);
   if (in.kind < 0) return false;
   bool rule = false, definition = false;

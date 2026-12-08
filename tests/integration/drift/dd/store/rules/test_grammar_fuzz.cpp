@@ -196,7 +196,9 @@ TEST_F(TestGrammarFuzz, TheParserReadsWhatDsReadsAndRefusesWhatItRefuses) {
       EXPECT_TRUE(ours) << "case " << k << ": ds reads " << written;
     } else {
       EXPECT_FALSE(ours) << "case " << k << ": ds reads only '" << *theirs << "' of " << written;
-      if (!theirs->empty()) EXPECT_TRUE(parses(c.keyword, *theirs)) << "case " << k << ": ds reads '" << *theirs << "'";
+      if (!theirs->empty()) {
+        EXPECT_TRUE(parses(c.keyword, *theirs)) << "case " << k << ": ds reads '" << *theirs << "'";
+      }
     }
   }
   RecordProperty("read", read);

@@ -162,6 +162,18 @@
       }
     },
     {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-3",
+      "attributes": {
+        "for": "requirement r"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      }
+    },
+    {
       "kind": "driftspec:logic.definition",
       "name": "DEF-1",
       "attributes": {},

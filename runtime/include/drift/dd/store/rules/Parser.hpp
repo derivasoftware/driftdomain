@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_PARSER_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_PARSER_HPP
 
 #include <string>
 #include <vector>
@@ -10,7 +11,10 @@
 #include "drift/dd/store/rules/Term.hpp"
 #include "drift/dd/store/rules/Token.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A rule's and a definition's text read as ds's grammar reads it (grammar.js rule_for, range, _literals, literal,
 /// the atoms and _term), from the fields ds export writes: a for's ranges, a where's, a holds' or a never's
@@ -62,7 +66,7 @@ class Parser {
     const Token& t = at();
     throw SyntaxError(t.kind == Token::Kind::End ? "unexpected end" : "unexpected `" + t.text + "`", t.column);
   }
-  void expect(const char* mark) {
+  void expect(const std::string& mark) {
     if (!at().is(mark)) unexpected();
     ++i_;
   }
@@ -240,4 +244,9 @@ class Parser {
   std::size_t i_ = 0;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_PARSER_HPP

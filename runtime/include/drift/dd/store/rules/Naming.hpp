@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_NAMING_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_NAMING_HPP
 
 #include <map>
 #include <set>
@@ -9,7 +10,10 @@
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// An artefact and a top entity have an identity of one word, which reads as a variable: here the word becomes what it
 /// names, as ds's Evaluator::nameEntities makes it (REQ-00751-1 of driftspec). An artefact's id is the artefact wherever
@@ -73,4 +77,9 @@ class Naming {
   const Facts& facts_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_NAMING_HPP

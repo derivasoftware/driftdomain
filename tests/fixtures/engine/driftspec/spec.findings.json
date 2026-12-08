@@ -82,7 +82,7 @@
       "code": "W-DEFINITION-NO-CASE",
       "severity": "warning",
       "subject": "driftspec:DEF-3",
-      "message": "DEF-3 says no case in which it holds: nothing ever belongs to it."
+      "message": "DEF-3 says no case in which it holds: write if <literals>"
     },
     {
       "code": "W-DIAGRAM-DEPTH",
@@ -130,13 +130,19 @@
       "code": "W-RULE-NO-CLAIM",
       "severity": "warning",
       "subject": "driftspec:RULE-1",
-      "message": "RULE-1 says neither what holds nor what must never happen, or says both."
+      "message": "RULE-1 says more than one claim: write one holds or one never"
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "severity": "warning",
+      "subject": "driftspec:RULE-3",
+      "message": "RULE-3 says neither what holds nor what must never happen"
     },
     {
       "code": "W-RULE-NO-REQUIREMENT",
       "severity": "coverage",
       "subject": "driftspec:RULE-1",
-      "message": "RULE-1 answers to no requirement or constraint: nothing says what it makes real or holds."
+      "message": "RULE-1 answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>"
     },
     {
       "code": "W-USECASE-UNREALISED",

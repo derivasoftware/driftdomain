@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_LEXER_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_LEXER_HPP
 
 #include <cctype>
 #include <string>
@@ -7,7 +8,10 @@
 #include "drift/dd/store/rules/SyntaxError.hpp"
 #include "drift/dd/store/rules/Token.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A rule's text as ds's grammar lexes it (grammar.js: NAME, package_prefix, number, string, and the marks a rule
 /// writes); spaces and tabs between tokens, `;` between the lines ds export joins.
@@ -88,4 +92,9 @@ class Lexer {
   }
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_LEXER_HPP

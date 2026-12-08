@@ -12,7 +12,7 @@ domain driftspec {
     check W-DEFINITION-NO-CASE : warning {
       for definition d
       never empty(d.if)
-      message "{d} says no case in which it holds: nothing ever belongs to it."
+      message "{d} says no case in which it holds: write if <literals>"
     }
   }
 }

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_TREE_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_TREE_HPP
 
 #include <string>
 #include <vector>
@@ -7,7 +8,10 @@
 #include "drift/dd/store/rules/Range.hpp"
 #include "drift/dd/store/rules/Term.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// What the parser read, written as tree-sitter writes ds's parse tree (its named nodes, on one line): the round trip
 /// that holds this parser to ds's grammar corpus (grammar/test/corpus) so the two grammars cannot drift silently.
@@ -61,4 +65,9 @@ class Tree {
 
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_TREE_HPP

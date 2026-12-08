@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_VALIDATOR_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_VALIDATOR_HPP
 
 #include <map>
 #include <set>
@@ -6,7 +7,7 @@
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 #include "drift/dd/store/rules/Reads.hpp"
@@ -14,7 +15,10 @@
 #include "drift/dd/store/rules/Safety.hpp"
 #include "drift/dd/store/rules/Words.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A formula held to the language and the model before it is evaluated (ds's RuleValidator::validate): everything it
 /// names exists, every definition it applies takes that many arguments, every variable is bound by a positive literal
@@ -24,7 +28,7 @@ class Validator {
   Validator(const Facts& facts, const Resolver& resolver, const std::map<std::string, Formula>& formulas)
       : facts_(facts), resolver_(resolver), words_(facts, resolver, formulas), reads_(facts) {}
 
-  bool validate(const Formula& f, std::vector<Finding>& out) const {
+  bool validate(const Formula& f, std::vector<RuleFinding>& out) const {
     std::set<std::string> bound;
     std::set<std::string> told;  // the variables said to be unbound: each once, not again for what follows (DS-776)
     bool ok = ranges(f, bound, out);
@@ -32,7 +36,7 @@ class Validator {
   }
 
  private:
-  bool ranges(const Formula& f, std::set<std::string>& bound, std::vector<Finding>& out) const {
+  bool ranges(const Formula& f, std::set<std::string>& bound, std::vector<RuleFinding>& out) const {
     bool ok = true;
     for (const Range& r : f.ranges) {
       if (!facts_.kind(r.kind)) {
@@ -49,7 +53,7 @@ class Validator {
   }
 
   // a where is followed by every claim, so a variable it shares with one of them is used again
-  bool rule(const Formula& f, std::set<std::string>& bound, std::set<std::string>& told, std::vector<Finding>& out) const {
+  bool rule(const Formula& f, std::set<std::string>& bound, std::set<std::string>& told, std::vector<RuleFinding>& out) const {
     const std::vector<std::string> ranged(bound.begin(), bound.end());
     std::vector<const std::vector<Literal>*> all;
     for (const auto& c : f.claims) all.push_back(&c);
@@ -63,7 +67,7 @@ class Validator {
     return ok;
   }
 
-  bool definition(const Formula& f, std::vector<Finding>& out) const {
+  bool definition(const Formula& f, std::vector<RuleFinding>& out) const {
     bool ok = true;
     const std::string name = last(f.id);
     if (name == "name" || name == "id" || name == "kind") {  // what a rule reads of an entity: never a definition (DS-403)
@@ -84,7 +88,7 @@ class Validator {
   }
 
   bool body(const std::string& id, const std::vector<Literal>& literals, const std::set<std::string>& again,
-            std::set<std::string>& bound, std::set<std::string>& told, std::vector<Finding>& out) const {
+            std::set<std::string>& bound, std::set<std::string>& told, std::vector<RuleFinding>& out) const {
     bool ok = true;
     for (const Literal& l : literals) {
       ok = words_.check(id, l, out) && ok;
@@ -107,4 +111,9 @@ class Validator {
   Reads reads_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_VALIDATOR_HPP

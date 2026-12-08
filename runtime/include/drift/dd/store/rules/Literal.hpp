@@ -1,11 +1,15 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_LITERAL_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_LITERAL_HPP
 
 #include <string>
 #include <vector>
 
 #include "drift/dd/store/rules/Term.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// One literal (grammar.js literal), negated or not: `a r b` (a relation), `a is k` (a kind or a flag), `a in b`
 /// (containment), `t op t` (=, !=, <, <=, >, >=, matches), `d(a, ...)` (a definition), `arg(k, p, v)`.
@@ -19,4 +23,9 @@ struct Literal {
   int column = 0;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_LITERAL_HPP

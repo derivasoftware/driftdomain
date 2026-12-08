@@ -1,11 +1,15 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_RESOLVER_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_RESOLVER_HPP
 
 #include <string>
 
 #include "drift/dd/store/rules/Facts.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A name written in a rule, found as ds's Resolver finds it: a bare name from the innermost scope outward first, else
 /// as written (a full id, an artefact, a package), else an artefact by its stem; a qualified one as written first,
@@ -42,4 +46,9 @@ class Resolver {
   const Facts& facts_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_RESOLVER_HPP

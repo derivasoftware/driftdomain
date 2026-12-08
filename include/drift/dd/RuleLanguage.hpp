@@ -21,7 +21,7 @@ class RuleLanguage {
 
  private:
   /// The instance as a rule or a definition writes it; false when its kind marks no for and no if.
-  bool read(int instance, store::rules::Rules::Written& out) const;
+  bool read(int instance, store::rules::Written& out) const;
 
   const Workspace& workspace_;
   Findings& findings_;

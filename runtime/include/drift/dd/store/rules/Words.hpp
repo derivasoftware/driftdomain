@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_WORDS_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_WORDS_HPP
 
 #include <map>
 #include <regex>
@@ -6,12 +7,15 @@
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 #include "drift/dd/store/rules/Resolver.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// What a literal names, held to the language and the model (ds's RuleValidator::validateBody and validatePattern): a
 /// relation and a kind the language declares, a definition in scope applied to as many arguments as it takes, an entity
@@ -22,7 +26,7 @@ class Words {
   Words(const Facts& facts, const Resolver& resolver, const std::map<std::string, Formula>& formulas)
       : facts_(facts), resolver_(resolver), formulas_(formulas) {}
 
-  bool check(const std::string& id, const Literal& l, std::vector<Finding>& out) const {
+  bool check(const std::string& id, const Literal& l, std::vector<RuleFinding>& out) const {
     bool ok = true;
     const auto tell = [&](const std::string& code, const std::string& message) {
       out.push_back({code, id, id + " " + message});
@@ -84,4 +88,9 @@ class Words {
   const std::map<std::string, Formula>& formulas_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_WORDS_HPP

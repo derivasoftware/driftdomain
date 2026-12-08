@@ -202,6 +202,250 @@ package driftdomain@drift {
         + static fill(text: std::string, value: F) -> std::string
         + static plain(text: std::string) -> std::string
       }
+
+      module rules {                       // drift::dd::store::rules: the rule language a document writes (DS-960)
+
+        class SyntaxError : std::runtime_error {   // what the grammar does not read, at its column
+          @requirement REQ-00915-1
+          + column: int
+          + SyntaxError(what: std::string, column: int)
+        }
+        class Token {                      // a token of a clause: a name, a package prefix, a number, a string, a mark
+          @requirement REQ-00915-1
+          + kind: Kind
+          + text: std::string
+          + column: int
+          + is(mark: std::string) -> bool
+          + word(w: std::string) -> bool
+        }
+        class Term {                       // a term: a qualified name, a field, a property, a boolean, a number, a string
+          @requirement REQ-00915-1
+          + form: Form
+          + text: std::string
+          + many packages: std::vector<std::string>
+          + many parts: std::vector<std::string>
+          + of: std::string
+          + member: std::string
+          + variable: bool
+          + column: int
+          + bare() -> bool
+          + value() -> bool
+          + name() -> std::string
+          + field() -> std::string
+          + property() -> std::string
+        }
+        class Literal {                    // a literal: a relation, a kind, a flag, an in, a comparison, a call, an arg
+          @requirement REQ-00915-1
+          + form: Form
+          + negated: bool
+          + word: std::string
+          + many terms: std::vector<Term>
+          + definition: Term
+          + column: int
+        }
+        class Range {                      // a range of a for: its kind, its variable, its box
+          @requirement REQ-00915-1
+          + kind: std::string
+          + variable: std::string
+          + scoped: bool
+          + scope: Term
+          + column: int
+        }
+        class Lexer {                      // a clause's tokens
+          @requirement REQ-00915-1
+          + static of(text: std::string) -> std::vector<Token> fails SyntaxError
+          - static head(c: char) -> bool
+          - static tail(c: char) -> bool
+          - static next(t: std::string, i: std::size_t) -> Token fails SyntaxError
+          - static name(t: std::string, i: std::size_t, column: int) -> Token
+          - static number(t: std::string, i: std::size_t, column: int) -> Token
+          - static string(t: std::string, i: std::size_t, column: int) -> Token fails SyntaxError
+          - static mark(t: std::string, i: std::size_t, column: int) -> Token fails SyntaxError
+        }
+        class Parser {                     // a clause read as ds's grammar reads it
+          @requirement REQ-00915-1
+          + static ranges(text: std::string) -> std::vector<Range> fails SyntaxError
+          + static literals(text: std::string) -> std::vector<Literal> fails SyntaxError
+          + static cases(text: std::string) -> std::vector<std::vector<Literal>> fails SyntaxError
+          - many tokens_: std::vector<Token>
+          - i_: std::size_t
+          - Parser(text: std::string) fails SyntaxError
+          - at(ahead: std::size_t) -> Token
+          - unexpected() -> void fails SyntaxError
+          - expect(mark: std::string) -> void fails SyntaxError
+          - name() -> std::string fails SyntaxError
+          - separator() -> bool
+          - end() -> void fails SyntaxError
+          - range() -> Range
+          - qualified() -> Term
+          - static property(t: Token) -> bool
+          - term() -> Term
+          - single(form: Term::Form) -> Term
+          - propertyTerm() -> Term
+          - fieldTerm() -> Term
+          - static comparison(t: Token) -> bool
+          - literal() -> Literal
+          - atom(l: Literal) -> Literal
+          - call(l: Literal) -> Literal
+          - arg(l: Literal) -> Literal
+        }
+        class Tree {                       // what the parser read, as tree-sitter writes ds's parse tree
+          @requirement REQ-00915-1
+          + static of(ranges: std::vector<Range>) -> std::string
+          + static of(clause: std::string, literals: std::vector<Literal>) -> std::string
+          + static of(l: Literal) -> std::string
+          + static of(t: Term) -> std::string
+        }
+        class RuleFinding {                    // what the rule language finds of a rule or a definition
+          @requirement REQ-00915-1
+          + code: std::string
+          + subject: std::string
+          + message: std::string
+        }
+        class Formula {                    // a rule or a definition read: ranges, where, claims; parameters, cases
+          @requirement REQ-00915-1
+          + id: std::string
+          + rule: bool
+          + many ranges: std::vector<Range>
+          + many where: std::vector<Literal>
+          + many claims: std::vector<std::vector<Literal>>
+          + never: bool
+          + many cases: std::vector<std::vector<Literal>>
+          + many parameters: std::vector<std::string>
+        }
+        class FieldSpec {                  // a field as the kinds declare it
+          @requirement REQ-00915-1
+          + declared: bool
+          + closed: bool
+          + many values: std::set<std::string>
+        }
+        class Facts {                      // what a rule reads: the language and the model
+          @requirement REQ-00915-1
+          + ~Facts()
+          + kind(word: std::string) -> bool
+          + kinds() -> std::vector<std::string>
+          + flag(word: std::string) -> bool
+          + relation(word: std::string) -> bool
+          + joins(relation: std::string, kind: std::string, from: bool) -> bool
+          + field(name: std::string) -> FieldSpec
+          + fields() -> std::set<std::string>
+          + declared(id: std::string) -> bool
+          + kindOf(id: std::string) -> std::string
+          + written(field: std::string) -> bool
+          + written(field: std::string, value: std::string) -> bool
+          + writtenFields() -> std::set<std::string>
+        }
+        class Names {                      // the rule language's names: qualified, artefacts, scopes
+          @requirement REQ-00915-1
+          + static qualified(name: std::string) -> bool
+          + static absolute(name: std::string) -> bool
+          + static id(name: std::string) -> bool
+          + static artefact(name: std::string) -> bool
+          + static stem(name: std::string) -> std::string
+          + static outer(scope: std::string) -> std::string
+          + static qualify(scope: std::string, name: std::string) -> std::string
+        }
+        class Resolver {                   // a name found from a rule's scope outward, as ds's Resolver
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          + Resolver(facts: Facts)
+          + resolve(name: std::string, scope: std::string) -> std::string
+          - walk(name: std::string, scope: std::string, other: bool) -> std::string
+        }
+        class Binder {                     // an instance's clauses read into its formula
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          + Binder(facts: Facts)
+          + bind(id: std::string, rule: bool, clauses: std::map<std::string, std::string>, parameters: std::vector<std::string>, out: std::vector<RuleFinding>) -> std::optional<Formula>
+          - read(clause: std::string, text: std::string, f: Formula) -> void fails SyntaxError
+          - flagged(l: Literal) -> Literal
+        }
+        class Naming {                     // one-word names made the entities they name
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          + Naming(facts: Facts)
+          + name(f: Formula) -> void
+          - static count(body: std::vector<Literal>, uses: std::map<std::string, int>) -> void
+          - name(body: std::vector<Literal>, own: std::set<std::string>, uses: std::map<std::string, int>) -> void
+          - names(l: Literal, word: std::string, uses: std::map<std::string, int>) -> bool
+          - static compared(l: Literal) -> bool
+          - static reads(l: Literal) -> bool
+        }
+        class Safety {                     // what positive literals bind; E-RULE-UNSAFE for the rest
+          @requirement REQ-00915-1
+          + static usedAgain(bodies: std::vector<const std::vector<Literal>*>, named: std::vector<std::string>) -> std::set<std::string>
+          + static check(id: std::string, body: std::vector<Literal>, again: std::set<std::string>, bound: std::set<std::string>, told: std::set<std::string>, out: std::vector<RuleFinding>) -> bool
+          + static compares(l: Literal) -> bool
+          - static known(t: Term, bound: std::set<std::string>) -> bool
+          - static reads(t: Term) -> bool
+          - static readsAny(l: Literal) -> bool
+          - static bindOnce(body: std::vector<Literal>, again: std::set<std::string>, bound: std::set<std::string>) -> bool
+          - static binds(l: Literal, bound: std::set<std::string>) -> bool
+        }
+        class Reads {                      // a misspelt field, a value a closed field never is
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          + Reads(facts: Facts)
+          + check(id: std::string, l: Literal, out: std::vector<RuleFinding>) -> bool
+          - specOf(t: Term) -> FieldSpec
+          - misspelling(id: std::string, field: std::string, out: std::vector<RuleFinding>) -> bool
+          - misspelt(field: std::string) -> std::string
+          - values(id: std::string, l: Literal, t: Term, spec: FieldSpec, out: std::vector<RuleFinding>) -> bool
+        }
+        class Words {                      // what a literal names: relations, kinds, definitions, entities, patterns
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          - refs resolver_: Resolver
+          - refs formulas_: std::map<std::string, Formula>
+          + Words(facts: Facts, resolver: Resolver, formulas: std::map<std::string, Formula>)
+          + check(id: std::string, l: Literal, out: std::vector<RuleFinding>) -> bool
+          - static pattern(pattern: Term, tell: Tell) -> void
+          - call(id: std::string, l: Literal, tell: Tell) -> void
+          - entities(id: std::string, l: Literal, tell: Tell) -> void
+        }
+        class Vacuity {                    // W-RULE-NEVER-MATCHES: a relation literal that can never match
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          - refs resolver_: Resolver
+          + Vacuity(facts: Facts, resolver: Resolver)
+          + check(f: Formula, out: std::vector<RuleFinding>) -> void
+          - learn(body: std::vector<Literal>, kinds: std::map<std::string, std::string>) -> void
+          - kindOf(t: Term, kinds: std::map<std::string, std::string>, scope: std::string) -> std::string
+          - check(f: Formula, body: std::vector<Literal>, kinds: std::map<std::string, std::string>, out: std::vector<RuleFinding>) -> void
+        }
+        class Validator {                  // a formula held to the language and the model, as ds's RuleValidator
+          @requirement REQ-00915-1
+          - refs facts_: Facts
+          - refs resolver_: Resolver
+          - words_: Words
+          - reads_: Reads
+          + Validator(facts: Facts, resolver: Resolver, formulas: std::map<std::string, Formula>)
+          + validate(f: Formula, out: std::vector<RuleFinding>) -> bool
+          - ranges(f: Formula, bound: std::set<std::string>, out: std::vector<RuleFinding>) -> bool
+          - rule(f: Formula, bound: std::set<std::string>, told: std::set<std::string>, out: std::vector<RuleFinding>) -> bool
+          - definition(f: Formula, out: std::vector<RuleFinding>) -> bool
+          - body(id: std::string, literals: std::vector<Literal>, again: std::set<std::string>, bound: std::set<std::string>, told: std::set<std::string>, out: std::vector<RuleFinding>) -> bool
+          - static last(id: std::string) -> std::string
+        }
+        class Rules {                      // a document's rules and definitions, read, named, validated, checked
+          @requirement REQ-00915-1
+          - resolver_: Resolver
+          - formulas_: std::map<std::string, Formula>
+          - many invalid_: std::set<std::string>
+          - many found_: std::vector<RuleFinding>
+          + Rules(facts: Facts, written: std::vector<Written>)
+          + findings() -> std::vector<RuleFinding>
+          + formulas() -> std::map<std::string, Formula>
+          + valid(id: std::string) -> bool
+        }
+        class Written {                    // a rule or a definition as the document writes it
+          @requirement REQ-00915-1
+          + id: std::string
+          + rule: bool
+          + clauses: std::map<std::string, std::string>
+          + many parameters: std::vector<std::string>
+        }
+      }
     }
   }
 }

@@ -13,16 +13,25 @@ domain driftspec {
       attribute rationale: text? "why it is so"
     }
 
+    // as ds's RuleCheck: a rule says one claim, one holds or one never; ds export writes a clause's lines joined by `;`,
+    // each line of a holds or a never a claim of its own (DS-960)
     check W-RULE-NO-CLAIM : warning {
       for rule r
-      never written(r.holds) == written(r.never)
-      message "{r} says neither what holds nor what must never happen, or says both."
+      never not written(r.holds) and not written(r.never)
+      message "{r} says neither what holds nor what must never happen"
+    }
+
+    check W-RULE-NO-CLAIM : warning {
+      for rule r
+      never if(written(r.holds), written(r.never) or count(split(r.holds, ";")) > 1,
+               if(written(r.never), count(split(r.never, ";")) > 1, false))
+      message "{r} says more than one claim: write one holds or one never"
     }
 
     check W-RULE-NO-REQUIREMENT : coverage {
       for rule r
       never empty(r.satisfies) and empty(r.constrained-by)
-      message "{r} answers to no requirement or constraint: nothing says what it makes real or holds."
+      message "{r} answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>"
     }
   }
 }

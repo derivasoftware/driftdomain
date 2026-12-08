@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_BINDER_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_BINDER_HPP
 
 #include <map>
 #include <optional>
@@ -6,12 +7,15 @@
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Parser.hpp"
 #include "drift/dd/store/rules/SyntaxError.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A rule's or a definition's clauses, as an instance writes them (each attribute the domain marks syntax(<clause>)),
 /// read into its formula as ds's FormulaBinder binds it. ds writes the lines of one clause joined by `;`: the lines of a
@@ -23,7 +27,7 @@ class Binder {
   explicit Binder(const Facts& facts) : facts_(facts) {}
 
   std::optional<Formula> bind(const std::string& id, bool rule, const std::map<std::string, std::string>& clauses,
-                              const std::vector<std::string>& parameters, std::vector<Finding>& out) const {
+                              const std::vector<std::string>& parameters, std::vector<RuleFinding>& out) const {
     Formula f;
     f.id = id;
     f.rule = rule;
@@ -66,4 +70,9 @@ class Binder {
   const Facts& facts_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_BINDER_HPP

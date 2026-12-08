@@ -11,7 +11,6 @@
 #include "drift/dd/store/rules/Resolver.hpp"
 #include "drift/dd/store/rules/Rules.hpp"
 #include "drift/dd/store/rules/Safety.hpp"
-#include "drift/dd/store/rules/Spelling.hpp"
 #include "drift/dd/store/rules/Vacuity.hpp"
 #include "drift/dd/store/rules/Validator.hpp"
 #include "drift/dd/store/rules/Words.hpp"
@@ -19,14 +18,14 @@
 using namespace drift::dd::store::rules;
 
 namespace {
-std::vector<std::string> messages(const std::vector<Finding>& found) {
+std::vector<std::string> messages(const std::vector<RuleFinding>& found) {
   std::vector<std::string> out;
-  for (const Finding& f : found) out.push_back(f.code + " " + f.message);
+  for (const RuleFinding& f : found) out.push_back(f.code + " " + f.message);
   return out;
 }
 Formula bound(const FakeFacts& facts, std::map<std::string, std::string> clauses, bool rule = true,
               std::vector<std::string> parameters = {}) {
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   Formula f = *Binder(facts).bind(rule ? "p@m::r" : "p@m::reaches", rule, clauses, parameters, out);
   Naming(facts).name(f);
   return f;
@@ -61,18 +60,9 @@ TEST(TestResolver, FindsABareNameFromTheScopeOutwardAndAQualifiedOneAsWritten) {
   EXPECT_EQ(r.resolve("q@m::C", "p@m"), "");
 }
 
-TEST(TestSpelling, TellsWordsOneEditApart) {
-  EXPECT_TRUE(Spelling::oneEditApart("status", "statsu"));
-  EXPECT_TRUE(Spelling::oneEditApart("status", "stats"));
-  EXPECT_TRUE(Spelling::oneEditApart("status", "statuss"));
-  EXPECT_TRUE(Spelling::oneEditApart("status", "statis"));
-  EXPECT_FALSE(Spelling::oneEditApart("status", "status"));
-  EXPECT_FALSE(Spelling::oneEditApart("status", "sutats"));
-}
-
 TEST(TestBinder, ReadsEachClauseAsDsBindsIt) {
   const FakeFacts facts;
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   const auto f = Binder(facts).bind("p@m::r", true,
                                     {{"for", "class c; module m"}, {"where", "c uses d; c is abstract"}, {"holds", "c uses d; d uses c"}},
                                     {}, out);
@@ -87,7 +77,7 @@ TEST(TestBinder, ReadsEachClauseAsDsBindsIt) {
 
 TEST(TestBinder, SaysAClauseThatDoesNotParseAtTheRule) {
   const FakeFacts facts;
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   EXPECT_FALSE(Binder(facts).bind("p@m::r", true, {{"for", "class c"}, {"holds", "c = = d"}}, {}, out));
   EXPECT_EQ(messages(out), std::vector<std::string>{"E-SYNTAX p@m::r does not parse: unexpected `=` at column 5 of its holds"});
   EXPECT_EQ(out[0].subject, "p@m::r");
@@ -109,7 +99,7 @@ TEST(TestSafety, BindsWhatPositiveLiteralsBindAndSaysWhatNoneDoes) {
   const FakeFacts facts;
   const Formula f = bound(facts, {{"for", "class c"}, {"holds", "not c uses d, x.title = c.title, c.status = draft"}});
   std::set<std::string> b{"c"}, told;
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   EXPECT_FALSE(Safety::check("p@m::r", f.claims[0], Safety::usedAgain({&f.claims[0]}, {"c"}), b, told, out));
   EXPECT_EQ(messages(out), (std::vector<std::string>{
                                "E-RULE-UNSAFE p@m::r leaves the variable 'd' unbound: a negation or a comparison tests only what a "
@@ -124,7 +114,7 @@ TEST(TestReads, SaysAMisspeltFieldAndAValueAClosedFieldNeverIs) {
   const FakeFacts facts;
   const Formula f = bound(facts, {{"for", "class c"}, {"holds", "c.statsu = \"x\", c.status = \"final\", c.status = \"draft\", "
                                                                 "kind(c) = \"klass\", c.nte = \"y\", c.zzz = \"y\""}});
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   for (const Literal& l : f.claims[0]) Reads(facts).check("p@m::r", l, out);
   EXPECT_EQ(messages(out), (std::vector<std::string>{
                                "E-RULE-UNKNOWN p@m::r reads the field 'statsu', which no kind declares and nothing writes: it looks "
@@ -143,7 +133,7 @@ TEST(TestWords, SaysWhatALiteralNamesThatNothingDeclares) {
   const Formula f = bound(facts, {{"for", "class c"},
                                   {"holds", "c likes d, c is widget, name(c) matches \"[\", name(c) matches 3, reaches(c), "
                                             "nowhere(c, d), c uses p@m::Nope, c satisfies REQ-00009-1"}});
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   for (const Literal& l : f.claims[0]) Words(facts, resolver, formulas).check("p@m::r", l, out);
   ASSERT_EQ(out.size(), 8u);
   EXPECT_EQ(out[0].message, "p@m::r names the relation 'likes', which the metamodel does not declare");
@@ -161,7 +151,7 @@ TEST(TestVacuity, SaysARelationLiteralThatCanNeverMatch) {
   const FakeFacts facts;
   const Resolver resolver(facts);
   const Formula f = bound(facts, {{"for", "module m"}, {"holds", "m uses x, x is class"}});
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   Vacuity(facts, resolver).check(f, out);
   EXPECT_EQ(messages(out), std::vector<std::string>{"W-RULE-NEVER-MATCHES p@m::r writes 'm uses x', and uses never leaves module (m): "
                                                     "the literal matches nothing"});
@@ -171,7 +161,7 @@ TEST(TestValidator, HoldsRangesClaimsAndADefinitionsCases) {
   const FakeFacts facts;
   const Resolver resolver(facts);
   const std::map<std::string, Formula> none;
-  std::vector<Finding> out;
+  std::vector<RuleFinding> out;
   EXPECT_FALSE(Validator(facts, resolver, none).validate(bound(facts, {{"for", "widget w in q@x"}, {"holds", "w uses w"}}), out));
   EXPECT_EQ(messages(out), (std::vector<std::string>{"E-RULE-UNKNOWN p@m::r ranges over 'widget', which is no kind of the language",
                                                      "E-RULE-UNKNOWN p@m::r ranges inside 'q@x', which nothing declares"}));

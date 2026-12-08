@@ -1,16 +1,20 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_VACUITY_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_VACUITY_HPP
 
 #include <map>
 #include <string>
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 #include "drift/dd/store/rules/Resolver.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// A relation literal whose end is bound to a kind the relation never leaves or reaches can never match: a rule that
 /// rests on it is decided by vacuity (ds's RuleValidator::checkVacuity, DS-213). W-RULE-NEVER-MATCHES, reported, not
@@ -19,7 +23,7 @@ class Vacuity {
  public:
   Vacuity(const Facts& facts, const Resolver& resolver) : facts_(facts), resolver_(resolver) {}
 
-  void check(const Formula& f, std::vector<Finding>& out) const {
+  void check(const Formula& f, std::vector<RuleFinding>& out) const {
     std::map<std::string, std::string> kinds;  // variable -> the kind its range or a kind literal binds it to
     for (const Range& r : f.ranges)
       if (facts_.kind(r.kind)) kinds[r.variable] = r.kind;
@@ -51,7 +55,7 @@ class Vacuity {
   }
 
   void check(const Formula& f, const std::vector<Literal>& body, const std::map<std::string, std::string>& kinds,
-             std::vector<Finding>& out) const {
+             std::vector<RuleFinding>& out) const {
     const std::string scope = Names::outer(f.id);
     for (const Literal& l : body) {
       if (l.form != Literal::Form::Relation || !facts_.relation(l.word)) continue;
@@ -71,4 +75,9 @@ class Vacuity {
   const Resolver& resolver_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_VACUITY_HPP

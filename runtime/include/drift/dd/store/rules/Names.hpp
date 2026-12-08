@@ -1,9 +1,13 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_NAMES_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_NAMES_HPP
 
 #include <regex>
 #include <string>
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// The rule language's names (ds's Identity, Scope, NameForm, ArtefactName): p@m::C qualified, p@ a package's scope,
 /// REQ-00001-2 an artefact's id with its revision.
@@ -48,4 +52,9 @@ class Names {
   }
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_NAMES_HPP

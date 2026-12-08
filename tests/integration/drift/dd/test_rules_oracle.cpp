@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -66,4 +67,19 @@ TEST(TestRulesOracleCases, CoverEveryFindingOfTheRuleLanguage) {
     for (const auto& f : TestRulesOracle::ds(fs::path(DD_RULES_FIXTURES) / "cases" / c / "findings.json")) said.insert(std::get<0>(f));
   EXPECT_EQ(said, (std::set<std::string>{"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED",
                                          "W-RULE-NEVER-MATCHES"}));
+}
+
+/// The driftspec domain read from its .dd files says which of its attributes are clauses of the rule language: a rule's
+/// for, where, holds and never, a definition's parameters and if (DS-960, syntax(<clause>)).
+TEST(TestRuleClauses, TheDriftspecDomainMarksTheClausesOfItsRulesAndDefinitions) {
+  std::ostringstream ir, err;
+  ASSERT_EQ(drift::dd::Commands::run({"read", (fs::path(DD_DOMAINS) / "driftspec").string()}, ir, err), 0) << err.str();
+  std::map<std::string, std::map<std::string, std::string>> clauses;  // kind -> attribute -> clause
+  const nlohmann::json document = nlohmann::json::parse(ir.str());
+  for (const auto& e : document["domains"][0]["entities"])
+    for (const auto& a : e["attributes"])
+      if (a.contains("clause")) clauses[e["name"]][a["name"]] = a["clause"];
+  EXPECT_EQ(clauses, (std::map<std::string, std::map<std::string, std::string>>{
+                         {"logic.definition", {{"if", "if"}, {"parameters", "parameters"}}},
+                         {"logic.rule", {{"for", "for"}, {"holds", "holds"}, {"never", "never"}, {"where", "where"}}}}));
 }

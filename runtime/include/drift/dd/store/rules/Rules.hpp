@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_RULES_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_RULES_HPP
 
 #include <map>
 #include <optional>
@@ -8,28 +9,24 @@
 
 #include "drift/dd/store/rules/Binder.hpp"
 #include "drift/dd/store/rules/Facts.hpp"
-#include "drift/dd/store/rules/Finding.hpp"
+#include "drift/dd/store/rules/RuleFinding.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
 #include "drift/dd/store/rules/Naming.hpp"
 #include "drift/dd/store/rules/Resolver.hpp"
 #include "drift/dd/store/rules/Validator.hpp"
 #include "drift/dd/store/rules/Vacuity.hpp"
+#include "drift/dd/store/rules/Written.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// The rules and definitions a document writes, read and held to the language and the model as ds's Evaluator does
 /// before it evaluates any (DS-960): each bound (E-SYNTAX when a clause does not parse), its one-word names made the
 /// entities they name, validated, and checked for vacuity. What is not valid is not evaluated.
 class Rules {
  public:
-  /// One rule or definition as the document writes it: its clauses by keyword, a definition's parameters.
-  struct Written {
-    std::string id;
-    bool rule = true;
-    std::map<std::string, std::string> clauses;
-    std::vector<std::string> parameters;
-  };
-
   Rules(const Facts& facts, const std::vector<Written>& written) : resolver_(facts) {
     const Binder binder(facts);
     const Naming naming(facts);
@@ -52,7 +49,7 @@ class Rules {
     }
   }
 
-  const std::vector<Finding>& findings() const { return found_; }
+  const std::vector<RuleFinding>& findings() const { return found_; }
   const std::map<std::string, Formula>& formulas() const { return formulas_; }
   bool valid(const std::string& id) const { return formulas_.count(id) && !invalid_.count(id); }
 
@@ -60,7 +57,12 @@ class Rules {
   Resolver resolver_;
   std::map<std::string, Formula> formulas_;
   std::set<std::string> invalid_;
-  std::vector<Finding> found_;
+  std::vector<RuleFinding> found_;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_RULES_HPP

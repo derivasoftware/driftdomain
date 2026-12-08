@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DRIFTDOMAIN_DD_STORE_RULES_FACTS_HPP
+#define DRIFTDOMAIN_DD_STORE_RULES_FACTS_HPP
 
 #include <set>
 #include <string>
@@ -6,7 +7,10 @@
 
 #include "drift/dd/store/rules/FieldSpec.hpp"
 
-namespace drift::dd::store::rules {
+namespace drift {
+namespace dd {
+namespace store {
+namespace rules {
 
 /// What a rule reads (ds's Metamodel and Facts): the language the domain declares and the model the instances write.
 /// Words are the domain's: a kind by its short name, a relation by a ref's name or its inverse's, a flag a bool
@@ -42,4 +46,9 @@ class Facts {
   virtual std::set<std::string> writtenFields() const = 0;
 };
 
-}  // namespace drift::dd::store::rules
+}  // namespace rules
+}  // namespace store
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_STORE_RULES_FACTS_HPP
