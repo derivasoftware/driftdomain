@@ -63,10 +63,10 @@ class TestModel:
         with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
             Model(small)
 
-    def test_an_abstract_kind_is_refused_until_the_generator_translates_it(self, small):
+    def test_an_abstract_kind_is_kept_as_abstract_and_any_other_is_not(self, small):
         small["domains"][0]["entities"][0]["abstract"] = True
-        with pytest.raises(ValueError, match=r"t:item: it is abstract, which the generator does not translate yet \(DS-974\)"):
-            Model(small)
+        m = Model(small)
+        assert m.kinds["t:item"].abstract and not m.kinds["t:special"].abstract
 
     def test_a_traits_ref_reaches_each_kind_that_takes_the_trait(self, small):
         trait = small["domains"][0]["traits"][0]

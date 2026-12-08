@@ -38,7 +38,12 @@ int main(int argc, char** argv) {
   std::stringstream text;
   text << in.rdbuf();
   dd_generated::Store store;
-  store.load(drift::dd::store::Ojson::parse(text.str()));
+  try {  // a document the store refuses (an instance of an abstract kind): exit 2, as dd check
+    store.load(drift::dd::store::Ojson::parse(text.str()));
+  } catch (const std::exception& refused) {
+    std::cerr << "dd_check: " << refused.what() << "\\n";
+    return 2;
+  }
   store.check();
   std::cout << store.document();
   return 0;

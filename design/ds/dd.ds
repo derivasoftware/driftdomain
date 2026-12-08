@@ -80,7 +80,7 @@ package driftdomain@drift {
         error, "instance <name> is of <kind>, which is abstract: an instance is of a kind derived from it", and dd check
         exits 2 writing no findings. A kind derived from an abstract one is not abstract unless it says so: its
         instances load and are checked, and a binding, a held attribute or a ref over the abstract kind reaches them.
-        The generator refuses an abstract kind until its side is written.
+        The generated store refuses one alike (REQ-00953-1).
       rationale:
         DS-974, from the review of driftdomain !13: the driftspec domain's box and common.artefact are kinds no instance
         should be of; .dd could not say so and the engine took an instance of either.

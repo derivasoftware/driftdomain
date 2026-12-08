@@ -1,0 +1,39 @@
+// An abstract kind generated (DS-974): the store generated from tests/fixtures/engine/abstract loads an instance of a
+// kind derived from it and finds what the engine finds, and refuses an instance of the abstract kind with the engine's
+// message.
+#include <gtest/gtest.h>
+
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+
+#include "dd_store.hpp"
+
+namespace fs = std::filesystem;
+
+class TestGeneratedAbstract : public ::testing::Test {
+ public:
+  static std::string text(const fs::path& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream out;
+    out << in.rdbuf();
+    return out.str();
+  }
+};
+
+TEST_F(TestGeneratedAbstract, RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt) {
+  const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "abstract";
+  dd_generated::Store derived;
+  derived.load(drift::dd::store::Ojson::parse(text(dir / "derived.instances.json")));
+  derived.check();
+  EXPECT_EQ(derived.document(), text(dir / "derived.findings.json"));
+  dd_generated::Store refused;
+  try {
+    refused.load(drift::dd::store::Ojson::parse(text(dir / "abstract.instances.json")));
+    FAIL() << "an instance of an abstract kind was loaded";
+  } catch (const std::runtime_error& error) {
+    EXPECT_STREQ(error.what(), "instance loose is of shapes:box, which is abstract: an instance is of a kind derived from it");
+  }
+}
