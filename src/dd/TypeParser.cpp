@@ -22,8 +22,8 @@ FieldType TypeParser::parse(const Json& written, int trait, int domain) const {
     type.form = FieldType::Form::Quantity;
     return type;
   }
-  if (closed && (s.rfind("list<", 0) == 0 || s.rfind("set<", 0) == 0)) return collection(type);
-  if (closed && s.rfind("map<", 0) == 0) return map(type);
+  if (closed && (s.rfind("list<", 0) == 0 || s.rfind("set<", 0) == 0)) return collection(type, trait, domain);
+  if (closed && s.rfind("map<", 0) == 0) return map(type, domain);
   throw LoadError("type: unknown type " + s);
 }
 
@@ -47,28 +47,43 @@ std::string TypeParser::base(std::string text, int domain) const {
   return text;
 }
 
-// a list or set over a primitive, or a list of records (maps, which may nest lists): checked as a list only
-FieldType TypeParser::collection(FieldType type) {
-  const std::string& s = type.text;
-  const bool list = s[0] == 'l';
+// a list or set over a primitive or an enum (each member one of its values), or a list of records (maps, which may nest
+// lists): checked as a list only. An element that is a type family is read as its base, as a whole type is, and the
+// text says the base (DS-971)
+FieldType TypeParser::collection(FieldType type, int trait, int domain) const {
+  const bool list = type.text[0] == 'l';
   const std::size_t open = list ? 5 : 4;
   type.form = list ? FieldType::Form::List : FieldType::Form::Set;
-  type.element = s.substr(open, s.size() - open - 1);
-  if (JsonFields::isPrimitive(type.element)) return type;
-  if (type.element.rfind("map<", 0) != 0) throw LoadError("type: " + s + " is not over a primitive or a map");
+  const std::string written = trimmed(type.text.substr(open, type.text.size() - open - 1));
+  type.element = base(written, domain);
+  const std::string s = type.text;
+  if (JsonFields::isPrimitive(type.element)) {
+    if (type.element != written) type.text = type.text.substr(0, open) + type.element + ">";
+    return type;
+  }
+  if (type.element.rfind("map<", 0) != 0) {
+    type.enumeration = model_.findEnum(type.element, trait, domain);
+    if (type.enumeration < 0) throw LoadError("type: " + s + " is not over a primitive, an enum or a map");
+    return type;
+  }
   type.element = "";
   return type;
 }
 
-FieldType TypeParser::map(FieldType type) {
-  const std::string& s = type.text;
+// a map from a primitive to a primitive; a key or value that is a type family is read as its base, and the text says
+// the bases (map<text, name> with name : text is map<text, text>, DS-971)
+FieldType TypeParser::map(FieldType type, int domain) const {
+  const std::string s = type.text;
   type.form = FieldType::Form::Map;
   const std::string inside = s.substr(4, s.size() - 5);
   const auto comma = inside.find(',');
   if (comma == std::string::npos) throw LoadError("type: bad map " + s);
-  const std::string key = trimmed(inside.substr(0, comma));
-  const std::string value = trimmed(inside.substr(comma + 1));
+  const std::string writtenKey = trimmed(inside.substr(0, comma));
+  const std::string writtenValue = trimmed(inside.substr(comma + 1));
+  const std::string key = base(writtenKey, domain);
+  const std::string value = base(writtenValue, domain);
   if (!JsonFields::isPrimitive(key) || !JsonFields::isPrimitive(value)) throw LoadError("type: " + s + " is not over primitives");
+  if (key != writtenKey || value != writtenValue) type.text = "map<" + key + ", " + value + ">";
   type.element = value;
   return type;
 }

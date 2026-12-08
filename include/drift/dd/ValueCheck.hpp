@@ -18,7 +18,7 @@ class ValueCheck {
   static bool primitive(const std::string& name, const Json& value);
 
  private:
-  static bool collection(const FieldType& type, const Json& value);
+  static bool collection(const Model& model, const FieldType& type, const Json& value);
   static bool map(const FieldType& type, const Json& value);
 };
 

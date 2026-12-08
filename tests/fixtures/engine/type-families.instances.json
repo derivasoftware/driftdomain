@@ -1,0 +1,3 @@
+{"ir": "dd-ir/0", "instances": [
+  {"kind": "shop:order", "name": "O1", "attributes": {"exit": {"0": "done", "1": "failed"}, "sizes": {"small": 2}, "tags": ["a", "b"], "marks": ["fragile", "cold"]}},
+  {"kind": "shop:order", "name": "O2", "attributes": {"exit": {"0": 7}, "sizes": {"small": "two"}, "tags": [3], "marks": ["fragile", "wet"]}}]}

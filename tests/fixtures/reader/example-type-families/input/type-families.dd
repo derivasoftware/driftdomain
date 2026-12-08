@@ -1,0 +1,16 @@
+// a domain's type families read as their base inside a map and a collection as well, and a set over an enum (DS-971)
+domain shop {
+  type name : text
+  type count : int
+
+  module catalogue {
+    enum mark { fragile, heavy, cold }
+  }
+
+  entity order : static {
+    attribute exit: map<text, name> = {}
+    attribute sizes: map<name, count>?
+    attribute tags: list<name> = []
+    attribute marks: set<catalogue.mark> = []
+  }
+}

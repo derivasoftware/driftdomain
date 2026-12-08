@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "shop:O2",
+      "message": "O2.exit is not a map<text, text>"
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "shop:O2",
+      "message": "O2.marks is not a set<catalogue.mark>"
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "shop:O2",
+      "message": "O2.sizes is not a map<text, int>"
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "shop:O2",
+      "message": "O2.tags is not a list<text>"
+    }
+  ]
+}

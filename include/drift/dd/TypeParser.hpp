@@ -23,8 +23,8 @@ class TypeParser {
   FieldType enumeration(const Json& written, int trait, int domain) const;
   /// A type family of the domain read as its base, a few hops at most.
   std::string base(std::string text, int domain) const;
-  static FieldType collection(FieldType type);
-  static FieldType map(FieldType type);
+  FieldType collection(FieldType type, int trait, int domain) const;
+  FieldType map(FieldType type, int domain) const;
   static std::string trimmed(std::string text);
 
   const Model& model_;
