@@ -34,6 +34,14 @@ class TestCalls:
         with pytest.raises(ValueError, match="revision takes a text or an entity"):
             x.calls.call({"call": "revision", "args": [{"lit": 1}]}, ENV, "t")
 
+    def test_stem_and_one_edit_apart_call_the_runtime_values(self, x):
+        assert x.calls.call({"call": "stem", "args": [{"path": ["note"]}]}, ENV, "t") == (
+            "drift::dd::store::Values::stem(get_t_item_note(id))", ("text",))
+        code, kind = x.calls.call({"call": "one-edit-apart", "args": [{"path": ["note"]}, {"lit": "cobol"}]}, ENV, "t")
+        assert code == 'drift::dd::store::Values::oneEditApart(get_t_item_note(id), std::string("cobol"))' and kind == ("bool",)
+        with pytest.raises(ValueError, match="stem takes a text or an entity"):
+            x.calls.call({"call": "stem", "args": [{"lit": 1}]}, ENV, "t")
+
     def test_no_cycle_adds_its_walk_once(self, x):
         for _ in range(2):
             code, _ = x.calls.call({"call": "no-cycle", "args": [{"path": ["uses"]}]}, ENV, "t")
