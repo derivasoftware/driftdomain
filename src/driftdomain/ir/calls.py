@@ -14,7 +14,8 @@ class Calls:
         self.table = {
             "empty": self.empty, "count": self.count, "matches": self.matches, "changed": self.changed,
             "written": self.written, "intersects": self.intersects, "base": self.base, "revision": self.revision,
-            "changed-keys": self.changed_keys, "no-cycle": self.no_cycle,
+            "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
+            "one-edit-apart": self.one_edit_apart,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -62,6 +63,14 @@ class Calls:
 
     def revision(self, args: list, env: dict, domain: str):
         return f"drift::dd::store::Values::revisionOf({self._name_text('revision', args, env, domain)})", ("int",)
+
+    def stem(self, args: list, env: dict, domain: str):
+        return f"drift::dd::store::Values::stem({self._name_text('stem', args, env, domain)})", ("text",)
+
+    def one_edit_apart(self, args: list, env: dict, domain: str):
+        a = self._name_text("one-edit-apart", args[:1], env, domain)
+        b = self._name_text("one-edit-apart", args[1:2], env, domain)
+        return f"drift::dd::store::Values::oneEditApart({a}, {b})", ("bool",)
 
     def changed_keys(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)

@@ -30,6 +30,7 @@ class Model:
         for layer in doc.get("layers", []):
             self._read_layer(layer)
         self.order: list[Kind] = self._order()
+        self._held_one_type()
 
     @staticmethod
     def read(path: Path) -> Model:
@@ -71,13 +72,10 @@ class Model:
         raise ValueError(f"enum {name} is declared nowhere in {domain}")
 
     def _attribute(self, domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute:
-        if a.get("held"):
-            # the engine holds it down the containment tree (DS-962); the generated store does not yet, and must not
-            # read it as a plain attribute, which would miss every held value
-            raise ValueError(f"{owner}: {a['name']} is held, which the generator does not translate yet (DS-962)")
         t = a["type"]
         enum = self._enum(domain, t["enum"], trait_enums) if isinstance(t, dict) else None
-        return Attribute(a["name"], t, bool(a.get("optional")), a.get("default"), "default" in a, enum, owner)
+        return Attribute(a["name"], t, bool(a.get("optional")), a.get("default"), "default" in a, enum, owner,
+                         bool(a.get("held")))
 
     def _rule(self, r: dict, label_owner: str, domain: str) -> Rule:
         name = r.get("name") or "rule"
@@ -100,7 +98,7 @@ class Model:
         self.kinds[qname] = k
 
     def _trait_into(self, k: Kind, tname: str) -> None:
-        """What the trait gives the kind: its enums (declared once per domain), attributes, rules and transitions."""
+        """What the trait gives the kind: its enums (declared once per domain), attributes, refs, rules and transitions."""
         t = self.traits[tname]
         tenums = {x["name"]: Enumeration(k.domain, x["name"], list(x["values"])) for x in t.get("enums", [])}
         for en in tenums.values():
@@ -108,6 +106,8 @@ class Model:
                 self.enums[(k.domain, en.name)] = en
                 k.enums.append(en)
         self._attributes_into(k, t.get("attributes", []), tname, tenums)
+        for r in t.get("refs", []):
+            self._ref_into(k, r)
         for r in t.get("rules", []):
             k.own_rules.append(self._rule(r, tname, k.domain))
         for tr in t.get("transitions", []):
@@ -140,6 +140,17 @@ class Model:
         return out
 
     # ---- what an instance of a kind carries ----------------------------------------------------------------------
+    def _held_one_type(self) -> None:
+        """A held value crosses kinds by its name (DS-962): one name held with two types is refused."""
+        types: dict[str, tuple[object, str]] = {}
+        for k in self.order:
+            for a in k.own_attributes:
+                if not a.held:
+                    continue
+                seen = types.setdefault(a.name, (a.type, a.owner))
+                if seen[0] != a.type:
+                    raise ValueError(f"{a.name} is held as {seen[0]} on {seen[1]} and as {a.type} on {a.owner}")
+
     def chain(self, kind: Kind) -> list[Kind]:
         """The kind and its ancestors, the root first."""
         out = []

@@ -25,6 +25,13 @@ domain held {
     message "{b} is held in cobol"
   }
 
+  // a written language one edit from cobol, after its version: stem() and one-edit-apart()
+  check W-SPELT-IN : warning {
+    for box b where written(b.language)
+    always not one-edit-apart(stem(b.language), "cobol")
+    message "{b} writes {b.language}, which looks like a misspelling of cobol"
+  }
+
   // reads what a box writes itself: written() is never true of a held value
   check W-WRITES-IN : warning {
     for box b where written(b.language)

@@ -18,7 +18,8 @@ StaticType CallTyper::typeOf(const Json& expr, const TypingScope& scope, const s
       {"same", &CallTyper::same},                  {"targets", &CallTyper::targets},            {"empty", &CallTyper::countLike},
       {"count", &CallTyper::countLike},            {"changed", &CallTyper::countLike},          {"no-cycle", &CallTyper::countLike},
       {"matches", &CallTyper::matches},            {"written", &CallTyper::written},            {"intersects", &CallTyper::intersects},
-      {"base", &CallTyper::baseOrRevision},        {"revision", &CallTyper::baseOrRevision},    {"folder", &CallTyper::folder}};
+      {"base", &CallTyper::baseOrRevision},        {"revision", &CallTyper::baseOrRevision},    {"folder", &CallTyper::folder},
+      {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling}};
   if (!expr.contains("args") || !expr.at("args").is_array()) throw LoadError(where + ": a call without args");
   const std::string call = name(expr);
   const bool first = call == "resolved" || call == "unknown";  // they go before a predicate of the same name
@@ -153,6 +154,16 @@ StaticType CallTyper::baseOrRevision(const Json& expr, const TypingScope& scope,
   const Form f = typer_.typeOf(expr.at("args")[0], scope, where).form;
   if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": " + name(expr) + " takes a text or an entity");
   return name(expr) == "base" ? StaticType{Form::Text} : StaticType{Form::Number};
+}
+
+StaticType CallTyper::spelling(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  const bool stem = name(expr) == "stem";
+  arguments(expr, stem ? 1 : 2, where);
+  for (const Json& arg : expr.at("args")) {
+    const Form f = typer_.typeOf(arg, scope, where).form;
+    if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": " + name(expr) + " takes texts or entities");
+  }
+  return stem ? StaticType{Form::Text} : StaticType{Form::Bool};
 }
 
 StaticType CallTyper::folder(const Json& expr, const TypingScope& scope, const std::string& where) const {

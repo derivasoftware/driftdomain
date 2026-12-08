@@ -17,8 +17,9 @@ namespace drift {
 namespace dd {
 namespace store {
 
-/// The calls a generated check makes on values: a name's base and revision, whether two collections meet, the keys two
-/// maps differ on, and a message's text.
+/// The calls a generated check makes on values: a name's base and revision, a name's stem and whether two names are one
+/// edit apart, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
+/// same calls through these, so the two judge alike.
 class Values {
  public:
   /// base(x): the text up to its last '-' when what follows is one or more digits, else the whole text.
@@ -34,6 +35,32 @@ class Values {
   static std::int64_t revisionOf(const std::string& t) {
     if (baseOf(t) == t) throw Skip{};
     return std::stoll(t.substr(t.rfind('-') + 1));
+  }
+
+  /// stem(x): the text without a trailing version, the digits at its end, keeping one character: python3 -> python.
+  static std::string stem(const std::string& t) {
+    std::string out = t;
+    while (out.size() > 1 && out.back() >= '0' && out.back() <= '9') out.pop_back();
+    return out;
+  }
+
+  /// one-edit-apart(a, b): two different texts one insertion, deletion, substitution or swap of two neighbours apart,
+  /// as ds's Spelling::oneEditApart judges a misspelling.
+  static bool oneEditApart(const std::string& a, const std::string& b) {
+    if (a == b) return false;
+    if (a.size() == b.size()) {
+      std::vector<std::size_t> differ;
+      for (std::size_t i = 0; i < a.size() && differ.size() < 3; ++i)
+        if (a[i] != b[i]) differ.push_back(i);
+      if (differ.size() == 1) return true;
+      return differ.size() == 2 && differ[1] == differ[0] + 1 && a[differ[0]] == b[differ[1]] && a[differ[1]] == b[differ[0]];
+    }
+    const std::string& longer = a.size() > b.size() ? a : b;
+    const std::string& shorter = a.size() > b.size() ? b : a;
+    if (longer.size() != shorter.size() + 1) return false;
+    std::size_t i = 0;
+    while (i < shorter.size() && shorter[i] == longer[i]) ++i;
+    return shorter.compare(i, std::string::npos, longer, i + 1, std::string::npos) == 0;
   }
 
   /// intersects(a, b) on two sets of entities: they share an id.

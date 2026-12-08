@@ -97,6 +97,7 @@ package driftdomain@driftdomain {
         + has_default: bool
         + enum: Enumeration | None
         + owner: str
+        + held: bool { @requirement REQ-00942-1 }
         + type_text() -> str  // property
       }
     }
@@ -118,6 +119,8 @@ package driftdomain@driftdomain {
         + revision(args: list, env: dict, domain: str)
         + changed_keys(args: list, env: dict, domain: str)
         + no_cycle(args: list, env: dict, domain: str)
+        + stem(args: list, env: dict, domain: str)
+        + one_edit_apart(args: list, env: dict, domain: str)
       }
     }
     module checks {
@@ -260,6 +263,47 @@ package driftdomain@driftdomain {
         + rules_of(k: Kind) -> str
       }
     }
+    requirement REQ-00942-1 {
+      status: draft
+      title: The generated store shall give every instance the value of a held attribute the engine gives it, filled once after its refs are resolved
+      text:
+        hold() runs at the end of load(). Each instance's holder is the first loaded instance that holds it through
+        a ref whose base is contains. For each held attribute, one walk up the holders, each instance settled once:
+        an instance whose kind holds the attribute and writes none takes the value of the nearest holder whose kind
+        declares it with the same name and type and writes it; any other holder is passed through, and a cycle or
+        nothing written above leaves it as it is. The value goes into the typed field and the attribute into
+        present, never into keys, so written() stays true only of what an instance writes itself. The generator
+        refuses one attribute name held with two types.
+      rationale:
+        DS-962: a domain's held values must read the same through the engine and through the code generated from
+        the domain, or a tool built on the generated code would see another model. Settled once and linear, by
+        the Owner's efficiency rule (DS-953).
+      tags: generator, dd, containment
+    }
+
+    verification VER-00942-1 {
+      status: draft
+      @requirement REQ-00942-1
+      title: Integration tests confirm the store generated from the held case gives the engine's findings byte for byte, held values, holders of another type and two holders included
+      text: DS-962. test_generated_held: the held case's IR and instances (tests/fixtures/engine/held.*), to the engine's golden.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
+    }
+
+    module held {
+      class Held {                          // hold(): the engine's HeldValues as C++ over the typed tables
+        @requirement REQ-00942-1
+        + refs model: Model
+        + refs members: Members
+        + attributes() -> list[Attribute]
+        + declaring(held: Attribute) -> list[tuple[Kind, Attribute]]
+        + holding(held: Attribute) -> list[Kind]
+        + code() -> tuple[list[str], list[str]]
+        + attribute(held: Attribute) -> tuple[str, str]
+      }
+    }
+
     module members {
       class Members {
         @requirement REQ-00903-1
@@ -289,6 +333,7 @@ package driftdomain@driftdomain {
         + qualify(domain: str, name: str) -> str
         - _enum(domain: str, name: str, trait_enums: dict[str, Enumeration]) -> Enumeration
         - _attribute(domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute
+        - _held_one_type() -> None { @requirement REQ-00942-1 }
         - _rule(r: dict, label_owner: str, domain: str) -> Rule
         - _kind(domain: str, e: dict) -> None
         - _trait_into(k: Kind, tname: str) -> None
@@ -363,6 +408,7 @@ package driftdomain@driftdomain {
         + x: Expressions
         + loaders: Loaders
         + checks: Checks
+        + held: Held { @requirement REQ-00942-1 }
         + files() -> dict[str, str]
         - _per_kind(line: str) -> list[str]
         + header() -> str
