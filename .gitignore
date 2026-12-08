@@ -1,3 +1,8 @@
 __pycache__/
 *.egg-info/
 build/
+# the wheel and its venvs (python-wheel, publish-python, DS-979)
+/dist/
+/.wheel/
+/.installed/
+/.publish/

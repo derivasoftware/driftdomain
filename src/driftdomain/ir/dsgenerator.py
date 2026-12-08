@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+from driftdomain.installed import Installed
 from driftdomain.ir.dschecks import DsChecks
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.formatter import Formatter
@@ -58,18 +59,18 @@ class DsGenerator:
         """<driftspec.ir.json> --only <module> --class <Name> --codes C1,C2 --out <dir> [--mapping M] [--source S]
         [--revision R] [--clang-format B] [--style-file F]: 0 when written; 2, writing nothing and saying why on
         stderr, when the domain has no check for a code asked or a check says what ds's model cannot."""
-        root = Path(__file__).resolve().parents[3]
+        installed = Installed()  # its mappings and style, in its wheel or its checkout (DS-979)
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsgenerator")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--only", required=True, help="the domain's module whose kinds are generated: artefacts")
         ap.add_argument("--class", dest="name", required=True, help="the checker class the checks are members of")
         ap.add_argument("--codes", required=True, help="the codes whose checks are generated, comma-separated")
         ap.add_argument("--out", type=Path, required=True, help="the root of ds's tree, or any folder")
-        ap.add_argument("--mapping", type=Path, default=root / "mappings" / "driftspec.json")
+        ap.add_argument("--mapping", type=Path, default=installed.mappings() / "driftspec.json")
         ap.add_argument("--source", help="the domain as the header names it (default: the IR's path)")
         ap.add_argument("--revision")
         ap.add_argument("--clang-format", dest="clang_format")
-        ap.add_argument("--style-file", dest="style_file", type=Path, default=root / ".clang-format")
+        ap.add_argument("--style-file", dest="style_file", type=Path, default=installed.style_file())
         args = ap.parse_args(argv)
         domain = DsDomain(json.loads(args.ir.read_text()), json.loads(args.mapping.read_text()))
         codes = [c.strip() for c in args.codes.split(",") if c.strip()]
