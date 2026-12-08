@@ -120,3 +120,10 @@ target_compile_definitions(test_generated_parcels PRIVATE DD_GENERATED_FIXTURES=
 target_compile_definitions(test_generated_calls PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="calls")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
                                                            DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")
+# the generated command, over the runtime, prints the engine's document
+add_executable(test_generated_command tests/integration/drift/dd/generated/test_generated_command.cpp)
+target_link_libraries(test_generated_command PRIVATE GTest::gtest_main)
+add_dependencies(test_generated_command generated_parcels_dd_check)
+target_compile_definitions(test_generated_command PRIVATE DD_GENERATED_CHECK="$<TARGET_FILE:generated_parcels_dd_check>"
+                                                          DD_GENERATED_PROOF="${engine_fixtures}/proof")
+add_test(NAME test_generated_command COMMAND test_generated_command)

@@ -25,6 +25,17 @@ package driftdomain@drift {
         tags: architecture, dd, generator
       }
 
+      verification VER-00904-1 {
+        status: draft
+        @requirement REQ-00904-1
+        title: Integration tests confirm a generated domain's command prints, through the runtime, the engine's findings document byte for byte and refuses a document it cannot read
+        text: DS-966. The command generated for the parcels domain read from its .dd by dd, over the parcels proof of the engine's fixtures (tests/fixtures/engine/proof).
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_generated_command.cpp::TestGeneratedCommand.PrintsTheEnginesFindingsDocumentThroughTheRuntime
+          tests/integration/drift/dd/generated/test_generated_command.cpp::TestGeneratedCommand.RefusesADocumentItCannotRead
+      }
+
       class Skip {                         // thrown when an expression reads an absent value: that binding is skipped
         @requirement REQ-00904-1
       }
