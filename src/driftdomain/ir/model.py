@@ -87,9 +87,8 @@ class Model:
         parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
         if e.get("revision"):  # DS-961: the engine reads it; the generator's side is still to come
             raise ValueError(f"{qname}: its names carry a revision, which the generator does not translate yet (DS-961)")
-        if e.get("abstract"):  # DS-974: the engine refuses an instance of it; the generator's side is still to come
-            raise ValueError(f"{qname}: it is abstract, which the generator does not translate yet (DS-974)")
         k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"))
+        k.abstract = bool(e.get("abstract"))  # DS-974: the generated load refuses an instance of it, as the engine
         for tname in e.get("traits", []):
             self._trait_into(k, tname)
         self._attributes_into(k, e.get("attributes", []), e["name"], {})

@@ -6,6 +6,7 @@ import json
 from driftdomain.ir.checks import Checks
 from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.held import Held
+from driftdomain.ir.kind import Kind
 from driftdomain.ir.loaders import Loaders
 from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
@@ -89,12 +90,20 @@ class Store : public drift::dd::store::StoreBase {{
 #endif  // DD_GENERATED_STORE_HPP
 """
 
+    def load_case(self, k: Kind) -> str:
+        """A kind's case in load's dispatch: its instance parsed into its table; an abstract kind's refused, as the
+        engine's InstanceLoader refuses it (DS-974)."""
+        i, t, name = self.members.kind_index(k), self.members.table(k), k.id[2:]
+        if k.abstract:
+            return (f"      case {i}: throw std::runtime_error(\"instance \" + in.name + \" is of \" + kind + "
+                    f"\", which is abstract: an instance is of a kind derived from it\");")
+        return f"      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{name}(id, j); break;"
+
     def source(self, parts: dict[str, list[str]]) -> str:
         """dd_store.cpp: the parse functions, load and check, and every member."""
         m = self.model
         kinds = "\n".join(f"    {{{json.dumps(k.qname)}, {self.members.kind_index(k)}}}," for k in m.order)
-        dispatch = "\n".join(self._per_kind(
-            "      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{k}(id, j); break;"))
+        dispatch = "\n".join(self.load_case(k) for k in m.order)
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
         rule_dispatch = "\n".join(self._per_kind("      case {i}: rules_{k}(id); break;"))
         calls = "\n".join(f"  {{ const auto t = std::chrono::steady_clock::now(); check_{i}(); "
@@ -107,6 +116,7 @@ class Store : public drift::dd::store::StoreBase {{
 #include <chrono>
 #include <regex>
 #include <set>
+#include <stdexcept>
 
 namespace dd_generated {{
 
