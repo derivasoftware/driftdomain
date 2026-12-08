@@ -65,7 +65,11 @@
       "kind": "driftspec:logic.definition",
       "name": "shop@store::parent-of",
       "attributes": {
-        "if": "a inherits c"
+        "if": "a inherits c",
+        "parameters": [
+          "a",
+          "b"
+        ]
       },
       "refs": {}
     },
