@@ -334,8 +334,11 @@ package driftdomain@drift {
         is pinned when it has a named kind's name pattern and the revision pattern splits it into a base and a
         revision. One that is not pinned is E-REF-UNPINNED (an error) and relates nothing, when the ref names only
         such kinds or its text is the base of a loaded instance; any other goes on as a name. A pinned name whose
-        base is loaded at another revision is W-REVISION-DRIFT (a warning) and relates to the instance with the
-        highest revision loaded of that base, compared as a number. The messages are ds check's, word for word.
+        base is loaded, but not at the revision it writes as the highest loaded, is W-REVISION-DRIFT (a warning)
+        and relates to the instance with the highest revision loaded of that base, compared as a number: a link
+        to a lower revision than the highest loaded (REQ-1-1 while REQ-1-2 is loaded, whether REQ-1-1 is loaded
+        or not), and a link to a higher revision than any loaded (REQ-1-3 while REQ-1-1 is the highest), alike.
+        The messages are ds check's, word for word.
       rationale:
         DS-953 gap 7: in ds the revision is part of an artefact's identity (REQ-00043-1, CST-00006-1), so a link
         says which text it was written against, and the driftspec domain has to report E-REF-UNPINNED and
