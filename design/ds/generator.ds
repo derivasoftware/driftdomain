@@ -6,6 +6,52 @@
 package driftdomain@driftdomain {
   language: python
 
+  module installed {                         // driftdomain.installed
+
+    requirement REQ-00954-1 {
+      status: draft
+      title: driftdomain shall be installable from a linux x86_64 wheel that gives the dd command, the Python generators and the domains and mappings they read, naming its version and the git sha it was built from
+      text:
+        pip install driftdomain (project 69's registry) installs one py3-none-linux_x86_64 wheel. A dd script runs the
+        dd command the wheel ships; python -m driftdomain.ir and python -m driftdomain.ir.dsgenerator run as in a
+        checkout and find the mappings and the clang-format style in the package. driftdomain.installed.Installed
+        names where the domains' .dd files are, the version (version.json's, the one every merge request bumps)
+        and the git sha the wheel was built from, written in BUILD_INFO as its first and second lines; a generated
+        file's header names that version. The notices of the third-party code compiled into dd (driftcore,
+        tree-sitter, JSON for Modern C++) travel with it. Every merge to main publishes its version.
+      rationale:
+        DS-979, the step before DS-970: driftspec's CI regenerates the files generated from the driftspec domain and
+        fails on any diff, and to do it installs driftdomain at a pinned version instead of cloning and building it.
+        Decided by code-f3 on 2026-12-08: published on every merge to main, linux x86_64 only, checked by version
+        with the git sha second. driftdomain's own licence file is the Owner's call and is not in the wheel yet.
+      tags: dd, generator, packaging
+    }
+
+    verification VER-00954-1 {
+      status: draft
+      @requirement REQ-00954-1
+      title: An integration test over the installed wheel confirms its dd reads the driftspec domain it carries and the ds generator writes ds's files naming the wheel's version
+      method: test
+      tests:
+        tests/integration/python/test_wheel.py::TestWheel::test_the_installed_wheels_dd_reads_its_driftspec_domain_and_the_ds_generator_writes_ds_files
+    }
+
+    class Installed {                        // driftdomain's own files, in its wheel or in a checkout
+      @requirement REQ-00954-1
+      + package: Path
+      + root: Path
+      + wheel() -> bool
+      + dd() -> Path
+      + domains() -> Path
+      + mappings() -> Path
+      + style_file() -> Path
+      + version() -> str
+      + revision() -> str | None
+      - _info() -> list[str]
+      + static run(argv: list[str] | None) -> int   // the dd script: execs the shipped dd
+    }
+  }
+
   module ir {                                // driftdomain.ir
 
     requirement REQ-00903-1 {

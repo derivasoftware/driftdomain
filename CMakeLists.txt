@@ -79,6 +79,22 @@ target_link_libraries(driftdomain_dd PUBLIC driftdomain_grammar nlohmann_json::n
 add_executable(dd tools/dd/main.cpp)
 target_link_libraries(dd PRIVATE driftdomain::dd)
 
+# the wheel (pyproject.toml, DS-979): dd, the domains, the mappings and the style beside the Python package, and
+# BUILD_INFO, its version then the git sha it is built from (CI_COMMIT_SHA in CI, else the checkout's HEAD)
+if(DRIFTDOMAIN_WHEEL)
+  if(DEFINED ENV{CI_COMMIT_SHA})
+    set(driftdomain_revision "$ENV{CI_COMMIT_SHA}")
+  else()
+    execute_process(COMMAND git -C "${CMAKE_SOURCE_DIR}" rev-parse HEAD OUTPUT_VARIABLE driftdomain_revision
+                    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  endif()
+  file(WRITE "${CMAKE_BINARY_DIR}/BUILD_INFO" "${SKBUILD_PROJECT_VERSION}\n${driftdomain_revision}\n")
+  install(TARGETS dd RUNTIME DESTINATION driftdomain/bin COMPONENT wheel)
+  install(DIRECTORY domains mappings DESTINATION driftdomain COMPONENT wheel)
+  install(FILES .clang-format DESTINATION driftdomain RENAME clang-format COMPONENT wheel)
+  install(FILES "${CMAKE_BINARY_DIR}/BUILD_INFO" DESTINATION driftdomain COMPONENT wheel)
+endif()
+
 enable_testing()
 # one test binary per test file, unit and integration, as the fleet's cpp-test runs every build/test_* it finds
 file(GLOB driftdomain_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/test_*.cpp" "tests/integration/drift/dd/test_*.cpp")

@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
+from driftdomain.installed import Installed
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.headers import Headers
 from driftdomain.ir.model import Model
@@ -17,7 +17,6 @@ class Generator:
     that loads an instance document and prints its findings). They compile against the runtime they share, drift::dd::store
     (driftdomain's runtime/include), which driftdomain_generate puts on the library's include path."""
 
-    HERE = Path(__file__).resolve().parent
     MAIN = """// dd_check <instances.json> prints the findings document
 #include <fstream>
 #include <iostream>
@@ -58,9 +57,8 @@ int main(int argc, char** argv) {
 
     @classmethod
     def version(cls) -> str:
-        """driftdomain's version, from its version.json."""
-        manifest = cls.HERE.parents[2] / "version.json"
-        return json.loads(manifest.read_text(encoding="utf-8"))["version"] if manifest.exists() else "unknown"
+        """driftdomain's version: its wheel's or its checkout's (DS-979)."""
+        return Installed().version()
 
     def header(self) -> str:
         """The line every generated file opens with: what made it, from what, and that it is regenerated, not edited."""
@@ -111,7 +109,7 @@ int main(int argc, char** argv) {
         ap.add_argument("--style-file", dest="style_file", type=Path, help="its style (default: driftdomain's)")
         args = ap.parse_args(argv)
         model = Model.read(args.ir)
-        style = args.style_file or Generator.HERE.parents[2] / ".clang-format"
+        style = args.style_file or Installed().style_file()
         formatter = Formatter(args.clang_format, style if style.exists() else None)
         files = Generator(model, args.source or str(args.ir), args.revision, formatter).write(args.out)
         print(f"driftdomain ir: {len(model.kinds)} entities, {len(model.enums)} enums, {len(model.checks)} checks, "

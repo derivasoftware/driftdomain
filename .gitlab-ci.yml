@@ -41,7 +41,7 @@ cpp-test:
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
 # gate installs it, as driftcore's does.
 argos-diagnose:
-  needs: [cpp-test, python]
+  needs: [cpp-test, python, python-wheel]
   script:
     - pip install --no-deps -r ci/argos-plugins.txt  # the plugin and the reader, pinned (DS-645)
     - !reference [.argos-diagnose-gate, script]
@@ -60,3 +60,50 @@ python:
     reports:
       junit: python.junit.xml
     expire_in: 1 week
+
+# driftdomain as a wheel (DS-979): built on every merge request and on main, from the same build as cpp-test (driftcore
+# through FLEET_GIT, the archives through FLEET_REGISTRY), then installed in a venv of its own, where the integration
+# test of the installed wheel runs: its dd reads the driftspec domain it carries and the ds generator writes ds's files.
+python-wheel:
+  stage: test
+  # its own rules: .on-mr-and-main is an alias of .on-mr, and main is where it publishes
+  rules:
+    - if: $ARGOS_ON_DEMAND
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - set -euo pipefail
+    - rm -rf .wheel .installed dist && python3 -m venv .wheel && . .wheel/bin/activate
+    - pip install -q build
+    - python -m build --wheel
+    - ls -l dist/
+    - deactivate && python3 -m venv .installed && . .installed/bin/activate
+    - pip install -q pytest dist/driftdomain-*.whl
+    - python -m pytest -q -p no:cacheprovider tests/integration/python --junitxml=wheel.junit.xml
+  artifacts:
+    when: always
+    paths: [dist/, wheel.junit.xml]
+    reports:
+      junit: wheel.junit.xml
+    expire_in: 1 week
+
+# The wheel uploaded to this project's PyPI registry on every merge to main, as driftspec's publish-python. The version
+# bump of every merge request keeps each upload new; an upload of a version already there fails rather than replace
+# it. Consumers: pip install driftdomain --index-url <the group's PyPI index>; driftspec's CI regenerates its generated
+# files with it (DS-970).
+publish-python:
+  stage: deploy
+  rules:
+    - if: $ARGOS_ON_DEMAND
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  needs: [python-wheel]
+  interruptible: false
+  script:
+    - set -euo pipefail
+    - rm -rf .publish && python3 -m venv .publish && . .publish/bin/activate
+    - pip install -q 'twine>=6.1' 'packaging>=24.2'
+    - TWINE_USERNAME=gitlab-ci-token TWINE_PASSWORD="$CI_JOB_TOKEN"
+      twine upload --non-interactive --repository-url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/pypi" dist/*.whl
+
