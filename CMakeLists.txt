@@ -126,6 +126,18 @@ foreach(test_source ${driftdomain_store_TESTS})
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 
+# the rule language's reader and evaluator in the runtime (DS-960): a test binary per test file, test_rules_<name>
+file(GLOB driftdomain_rules_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/store/rules/test_*.cpp")
+foreach(test_source ${driftdomain_rules_TESTS})
+  get_filename_component(test_name ${test_source} NAME_WE)
+  string(REPLACE "test_" "test_rules_" test_name "${test_name}")
+  add_executable(${test_name} ${test_source})
+  target_include_directories(${test_name} PRIVATE runtime/include)
+  target_link_libraries(${test_name} PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+  target_compile_definitions(${test_name} PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules")
+  add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()
+
 # The domain generator (DS-966): a domain's C++ generated at build time, held to the engine's findings. One library
 # and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain read
 # from its .dd by dd, over the parcels proof.
