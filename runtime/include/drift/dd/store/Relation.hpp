@@ -36,18 +36,17 @@ struct Relation {
   /// The union of several relations' targets of `from` (or sources of `to`), sorted, each once: a trait's ref is one
   /// relation per kind that has it, and its inverse reads them all.
   static std::vector<int> targets_of(std::initializer_list<const Relation*> relations, int from) {
-    return merged(relations, from, &Relation::targets);
+    return merged(relations, from, false);
   }
   static std::vector<int> sources_of(std::initializer_list<const Relation*> relations, int to) {
-    return merged(relations, to, &Relation::sources);
+    return merged(relations, to, true);
   }
 
  private:
-  static std::vector<int> merged(std::initializer_list<const Relation*> relations, int id,
-                                 const std::vector<int>& (Relation::*side)(int) const) {
+  static std::vector<int> merged(std::initializer_list<const Relation*> relations, int id, bool backward) {
     std::vector<int> out;
     for (const Relation* r : relations) {
-      const std::vector<int>& part = (r->*side)(id);
+      const std::vector<int>& part = backward ? r->sources(id) : r->targets(id);
       out.insert(out.end(), part.begin(), part.end());
     }
     std::sort(out.begin(), out.end());

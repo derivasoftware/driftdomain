@@ -18,6 +18,7 @@ class Calls:
             "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
+            "first": self.first, "rest": self.rest,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -155,3 +156,19 @@ class Calls:
         """plural(n, one, many): one when n is 1, many otherwise (Calls::plural)."""
         n = self._arg(args, 0, env, domain)
         return f"({n} == 1 ? std::string({self._arg(args, 1, env, domain)}) : std::string({self._arg(args, 2, env, domain)}))", ("text",)
+
+    def _list(self, args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]:
+        code, t = self.x.expr(args[0], env, domain)
+        if t[0] != "list":
+            raise ValueError(f"{fn} takes a list, not a {t[0]}")
+        return code, t
+
+    def first(self, args: list, env: dict, domain: str):
+        """first(list): its first value, absent when it is empty (Calls::firstOrRest, a list of values)."""
+        code, t = self._list(args, env, domain, "first")
+        return f"drift::dd::store::Values::first({code})", self.x.quantifiers.element(t[1])
+
+    def rest(self, args: list, env: dict, domain: str):
+        """rest(list): every value but the first, absent when it is empty."""
+        code, t = self._list(args, env, domain, "rest")
+        return f"drift::dd::store::Values::rest({code})", t

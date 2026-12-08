@@ -92,6 +92,7 @@ package driftdomain@drift {
         + many history: std::vector<Ojson>
         + written: std::map<std::string, std::vector<std::string>>
         + many keys: std::set<std::string>
+        + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + qname() -> std::string
       }
 
@@ -104,9 +105,9 @@ package driftdomain@drift {
         + settle() -> void
         + targets(from: int) -> std::vector<int>
         + sources(to: int) -> std::vector<int>
-        + static targets_of(relations: std::initializer_list<Relation>, from: int) -> std::vector<int>
-        + static sources_of(relations: std::initializer_list<Relation>, to: int) -> std::vector<int>
-        - static merged(relations: std::initializer_list<Relation>, id: int, side: object) -> std::vector<int>
+        + static targets_of(relations: std::initializer_list<const Relation*>, from: int) -> std::vector<int>
+        + static sources_of(relations: std::initializer_list<const Relation*>, to: int) -> std::vector<int>
+        - static merged(relations: std::initializer_list<const Relation*>, id: int, backward: bool) -> std::vector<int>
         - static of(index: std::unordered_map<int, std::vector<int>>, id: int) -> std::vector<int>
       }
 
@@ -145,6 +146,8 @@ package driftdomain@drift {
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
         + static same(a: std::vector<T>, b: std::vector<T>) -> bool
+        + static first(xs: std::vector<T>) -> T fails Skip
+        + static rest(xs: std::vector<T>) -> std::vector<T> fails Skip
         + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
       }

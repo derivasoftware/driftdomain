@@ -122,6 +122,17 @@ package driftdomain@driftdomain {
         + stem(args: list, env: dict, domain: str)
         + one_edit_apart(args: list, env: dict, domain: str)
         + join(args: list, env: dict, domain: str)
+        - _entity(args: list, env: dict, domain: str, fn: str) -> str
+        + folder(args: list, env: dict, domain: str)
+        + resolved(args: list, env: dict, domain: str)
+        + same(args: list, env: dict, domain: str)
+        + targets(args: list, env: dict, domain: str)
+        + unknown(args: list, env: dict, domain: str)
+        + kind(args: list, env: dict, domain: str)
+        + plural(args: list, env: dict, domain: str)
+        - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
+        + first(args: list, env: dict, domain: str)
+        + rest(args: list, env: dict, domain: str)
       }
     }
     module checks {

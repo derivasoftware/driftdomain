@@ -145,6 +145,20 @@ class Values {
     return a == b;
   }
 
+  /// first(list): its first value; an empty list reads as absent (Calls::firstOrRest).
+  template <class T>
+  static const T& first(const std::vector<T>& xs) {
+    if (xs.empty()) throw Skip{};
+    return xs.front();
+  }
+
+  /// rest(list): every value but the first; an empty list reads as absent.
+  template <class T>
+  static std::vector<T> rest(const std::vector<T>& xs) {
+    if (xs.empty()) throw Skip{};
+    return std::vector<T>(xs.begin() + 1, xs.end());
+  }
+
   static std::string join(const std::vector<std::string>& xs, const std::string& separator) {
     std::string out;
     for (std::size_t k = 0; k < xs.size(); ++k) out += (k ? separator : "") + xs[k];

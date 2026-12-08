@@ -79,3 +79,11 @@ TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
 TEST(TestValues, UniqueKeepsEachMemberOnceSorted) {
   EXPECT_EQ(Values::unique(std::vector<std::string>{"python", "cpp", "python"}), (std::vector<std::string>{"cpp", "python"}));
 }
+
+TEST(TestValues, TheFirstAndTheRestOfAListAndAnEmptyOneReadsAsAbsent) {
+  const std::vector<std::string> xs{"a", "b", "c"};
+  EXPECT_EQ(Values::first(xs), "a");
+  EXPECT_EQ(Values::rest(xs), (std::vector<std::string>{"b", "c"}));
+  EXPECT_THROW(Values::first(std::vector<std::string>{}), drift::dd::store::Skip);
+  EXPECT_THROW(Values::rest(std::vector<std::string>{}), drift::dd::store::Skip);
+}

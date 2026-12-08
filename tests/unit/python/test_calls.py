@@ -101,3 +101,10 @@ class TestCallsOfTheEngine:
     def test_plural_picks_one_for_one_and_many_otherwise(self, model):
         code, t = self.call(model, "plural", {"lit": 1}, {"lit": "item"}, {"lit": "items"})
         assert t == ("text",) and code.startswith("(1 == 1 ? std::string(")
+
+    def test_first_and_rest_of_a_list_read_its_values(self, model):
+        assert self.call(model, "first", {"path": ["v", "tags"]}) == ("drift::dd::store::Values::first(get_t_item_tags(v_v))", ("text",))
+        assert self.call(model, "rest", {"path": ["v", "tags"]}) == \
+            ("drift::dd::store::Values::rest(get_t_item_tags(v_v))", ("list", "list<text>"))
+        with pytest.raises(ValueError, match="first takes a list, not a text"):
+            self.call(model, "first", {"path": ["v", "note"]})
