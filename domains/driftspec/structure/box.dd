@@ -1,5 +1,6 @@
-// what a package and a module both are: a box that holds and exposes, written in one language. No instance is a box
-// itself (as none is a common.artefact): it is the kind a check over both binds to, here only, not in ds's kinds
+// what a package and a module both are: a box that holds and exposes, written in one language. ds writes no instance of
+// box (as none of common.artefact): it is the kind a check over both binds to, here only, not in ds's kinds. dd has no
+// abstract modifier yet to refuse one (DS-974)
 domain driftspec {
   module structure {
     entity box : common.structure {

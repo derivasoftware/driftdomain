@@ -42,11 +42,11 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
-requirement REQ-00946-1 {
+    requirement REQ-00946-1 {
       status: draft
       title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
       text:
-        A box (the abstract kind package and module derive from; no instance is one) that writes language has it cut
+        A box (the kind package and module derive from, which ds writes no instance of) that writes language has it cut
         at commas, each part once. Two parts or more give "<box> says two languages (<written>): one box, one
         language". Else the part is judged: one that is no lowercase word gives "<box> is written in '<x>', which is
         no language's name: write it as one lowercase word, such as go, erlang or c++"; one whose stem (without a
@@ -57,6 +57,7 @@ requirement REQ-00946-1 {
       rationale:
         DS-973, split from DS-962 at review: the check ds makes in Derivation::fillLanguages, as one code in one
         check (code-f3), its list written once. box is domain-side only, as common.artefact is: ds has no such kind.
+        dd has no abstract modifier yet, so nothing refuses an instance of box; ds's export writes none (DS-974).
       tags: dd, driftspec, domain
     }
 
@@ -70,7 +71,7 @@ requirement REQ-00946-1 {
         tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
     }
 
-        requirement REQ-00911-1 {
+    requirement REQ-00911-1 {
       status: draft
       title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
       text:
@@ -728,7 +729,7 @@ requirement REQ-00946-1 {
       @requirement REQ-00902-1
       + CheckLoader(model: Model)
       + load(domain: Json, id: int) -> void
-      + resolveQuantifiers(expr: Json, domain: int, where: std::string) -> void
+      + resolveQuantifiers(expr: Json, domain: int, where: std::string) -> void { @requirement REQ-00950-1 }
       - predicate(written: Json, domain: int) -> void
       - check(written: Json, domain: int) -> void
       - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
@@ -795,7 +796,7 @@ requirement REQ-00946-1 {
       - predicate(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - resolvedOrUnknown(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - key(expr: Json, scope: TypingScope, where: std::string) -> StaticType
-      - firstOrRest(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - firstOrRest(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00948-1 }
       - reachable(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - namesKindPlural(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - closure(expr: Json, scope: TypingScope, where: std::string) -> StaticType
@@ -809,9 +810,9 @@ requirement REQ-00946-1 {
       - intersects(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - baseOrRevision(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - spelling(expr: Json, scope: TypingScope, where: std::string) -> StaticType
-      - split(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
-      - unique(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
-      - choice(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00944-1 }
+      - split(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00945-1 }
+      - unique(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00947-1 }
+      - choice(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00949-1 }
       - folder(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
       - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
@@ -978,12 +979,12 @@ requirement REQ-00946-1 {
       - intersects(args: Json) -> Value
       - baseOrRevision(args: Json) -> Value
       - spelling(args: Json) -> Value
-      - split(args: Json) -> Value { @requirement REQ-00944-1 }
-      - unique(args: Json) -> Value { @requirement REQ-00944-1 }
-      - choice(args: Json) -> Value { @requirement REQ-00944-1 }   // only the side taken is evaluated
+      - split(args: Json) -> Value { @requirement REQ-00945-1 }
+      - unique(args: Json) -> Value { @requirement REQ-00947-1 }
+      - choice(args: Json) -> Value { @requirement REQ-00949-1 }   // only the side taken is evaluated
       - resolved(args: Json) -> Value
       - key(args: Json) -> Value
-      - firstOrRest(args: Json) -> Value
+      - firstOrRest(args: Json) -> Value { @requirement REQ-00948-1 }
       - reachable(args: Json) -> Value
       - names(args: Json) -> Value
       - kind(args: Json) -> Value
@@ -1093,27 +1094,130 @@ requirement REQ-00946-1 {
 
     requirement REQ-00944-1 {
       status: draft
-      title: The expression language shall give the first member of a collection that passes a condition, a text split at a separator, a list's members once, one of two values by a condition evaluating only that one, and an enum's values in the order declared
+      title: The expression language shall give the first member of a collection that passes a condition, in the collection's order, and nothing when none does
       text:
         first(k in c where e) walks the collection c in its order and gives the first member for which e holds,
-        stopping there; it is absent when none does, so a check that reads it gives no finding. first(x) with no
-        variable stays the call it was, and over a list of values gives its first value. split(x, sep) is the text x
-        cut at each sep, each part without the spaces around it, the empty parts dropped. unique(l) is the list l
-        with each member once, sorted. if(c, a, b) is a when c holds and b otherwise, a and b of one type; the side
-        not taken is never evaluated, so an absent value read there skips nothing. members(e) is the values of the
-        enum e of the check's domain, in the order declared, resolved once when the domain is loaded; a name that is
-        no enum is refused then. The engine and the generated store give each alike.
+        stopping there. When none does it is absent, so a check that reads it gives no finding. Over a kind it
+        is refused when the domain is loaded: it takes a collection.
       rationale:
-        DS-973: W-LANGUAGE-UNKNOWN in the driftspec domain judges a language as ds does, in one check, with the
-        well-known languages written once (the enum language): the first of them a written name is one edit from,
-        in that enum's order, is the one the message names. Each form is general, none about languages.
-      tags: dd, expressions, generator
+        DS-973: W-LANGUAGE-UNKNOWN names the first well-known language a written name is one edit from, in the
+        enum's order. One capability per requirement (code-f3).
+      tags: dd, expressions
     }
 
     verification VER-00944-1 {
       status: draft
       @requirement REQ-00944-1
-      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads a split text made unique, its first value, a choice by a condition whose untaken side reads an absent value, and the first member of an enum's values that passes, gives ds's findings word for word
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00945-1 {
+      status: draft
+      title: The expression language shall split a text at a separator into its parts, each without the spaces around it, dropping the empty ones
+      text:
+        split(x, sep) is the list of the parts of x between each sep, each part trimmed of spaces and tabs, the
+        empty parts dropped. x is a text, or an entity read by its name. drift::dd::store::Values::split gives
+        it, for the engine and the generated store alike.
+      rationale:
+        DS-973: a box's language is written as a comma-separated text, and ds cuts it as driftcore's
+        splitTrimmed does. One capability per requirement (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-00945-1 {
+      status: draft
+      @requirement REQ-00945-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00947-1 {
+      status: draft
+      title: The expression language shall give a list's members once each, sorted
+      text:
+        unique(l) is the list l with each member once, in ascending order. drift::dd::store::Values::unique
+        gives it, for the engine and the generated store alike.
+      rationale:
+        DS-973: ds keeps a box's languages in a std::set: one language written twice is one language, and the
+        first is the least. One capability per requirement (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-00947-1 {
+      status: draft
+      @requirement REQ-00947-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00948-1 {
+      status: draft
+      title: The expression language shall give the first value of a list of values, and nothing when the list is empty
+      text:
+        first(x) over a list of values gives its first value; over an empty list it is absent. Over a group of
+        entities it gives the group's first instance, as before; rest(x) over a list gives the list without its
+        first value.
+      rationale:
+        DS-973: W-LANGUAGE-UNKNOWN judges the first of a box's languages, as ds does. One capability per
+        requirement (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-00948-1 {
+      status: draft
+      @requirement REQ-00948-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00949-1 {
+      status: draft
+      title: The expression language shall give one of two values by a condition, evaluating only the one it gives
+      text:
+        if(c, a, b) is a when c holds and b otherwise. The side not taken is never evaluated, so an absent value
+        read there skips nothing. c is a condition; a and b are of one type, else the domain is refused when it
+        is loaded.
+      rationale:
+        DS-973: W-LANGUAGE-UNKNOWN builds one of three messages, and the misspelling's near name is absent in
+        the other two cases. One capability per requirement (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-00949-1 {
+      status: draft
+      @requirement REQ-00949-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
+    }
+
+    requirement REQ-00950-1 {
+      status: draft
+      title: The expression language shall give the values of an enum of the domain, in the order declared
+      text:
+        members(e) is the list of the values of the enum e, named as an attribute's type names it, from the
+        module the expression is in. It is resolved once, when the domain is loaded; a name that is no enum is
+        refused then.
+      rationale:
+        DS-973: the well-known languages are written once, as the enum language, and the check reads them from
+        there. One capability per requirement (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-00950-1 {
+      status: draft
+      @requirement REQ-00950-1
+      title: An integration test confirms the driftspec domain's W-LANGUAGE-UNKNOWN, which reads this form, gives ds's findings word for word
       method: test
       tests:
         tests/integration/drift/dd/test_check_domains.cpp::TestLanguageCheck.JudgesABoxsWrittenLanguageAsDsWordForWord
