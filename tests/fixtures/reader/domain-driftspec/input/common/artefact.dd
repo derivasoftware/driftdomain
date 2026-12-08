@@ -11,7 +11,7 @@ domain driftspec {
       attribute status: status? "draft, approved or obsolete"
       attribute tags: names = [] "words to find it by"
       attribute owner: name? "who answers for it"
-      ref about -> * [0..1] : traces  inverse concerned-by                  // the box it is declared in: any
+      ref about -> * [0..1] : traces                                         // the box it is declared in: any
     }
 
     // checks: structural (metamodel)

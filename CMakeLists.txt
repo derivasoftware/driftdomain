@@ -86,7 +86,8 @@ foreach(test_source ${driftdomain_TESTS})
   target_link_libraries(${test_name} PRIVATE driftdomain::dd GTest::gtest_main)
   target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
   target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
-                                                    DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
+                                                    DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine"
+                                                    DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 
