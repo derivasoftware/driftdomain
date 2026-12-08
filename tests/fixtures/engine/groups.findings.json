@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "code": "E-DUPLICATE-IDENTITY",
+      "severity": "error",
+      "subject": "driftspec:Desk2",
+      "message": "Desk2 has the identity shop::Desk of Desk"
+    },
+    {
+      "code": "E-DUPLICATE-IDENTITY",
+      "severity": "error",
+      "subject": "driftspec:Desk3",
+      "message": "Desk3 has the identity shop::Desk of Desk"
+    },
+    {
+      "code": "W-SCENARIO-TWICE",
+      "severity": "warning",
+      "subject": "driftspec:S1",
+      "message": "S1, S3 are one scenario written 2 times"
+    }
+  ]
+}

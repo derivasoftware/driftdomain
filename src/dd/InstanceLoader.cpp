@@ -1,0 +1,55 @@
+#include "drift/dd/InstanceLoader.hpp"
+
+#include "drift/dd/LoadError.hpp"
+
+namespace drift {
+namespace dd {
+
+void InstanceLoader::load(const Json& document) {
+  if (!document.is_object() || document.value("ir", "") != "dd-ir/0") throw LoadError("not a dd-ir/0 instance document");
+  if (!document.contains("instances") || !document.at("instances").is_array()) throw LoadError("instances: not an array");
+  for (const Json& written : document.at("instances")) workspace_.add(instance(written));
+  workspace_.reset();
+}
+
+Instance InstanceLoader::instance(const Json& written) const {
+  const bool named = written.is_object() && written.contains("kind") && written.at("kind").is_string() && written.contains("name") &&
+                     written.at("name").is_string();
+  if (!named) throw LoadError("an instance lacks kind or name");
+  Instance in;
+  in.kindText = written.at("kind").get<std::string>();
+  in.name = written.at("name").get<std::string>();
+  in.attributes = written.value("attributes", Json::object());
+  in.refs = written.value("refs", Json::object());
+  in.history = written.value("history", Json::array());
+  if (!in.attributes.is_object() || !in.refs.is_object() || !in.history.is_array())
+    throw LoadError("instance " + in.name + ": attributes, refs or history of the wrong shape");
+  refs(in);
+  location(written, in);
+  in.kind = model_.kindId(in.kindText);
+  in.domain = in.kind >= 0 ? model_.kind(in.kind).domain : model_.internDomain(in.kindText.substr(0, in.kindText.find(':')));
+  in.qualified = model_.domain(in.domain).name + ":" + in.name;
+  return in;
+}
+
+void InstanceLoader::refs(const Instance& instance) {
+  for (const auto& ref : instance.refs.items()) {
+    if (!ref.value().is_array()) throw LoadError("instance " + instance.name + ": ref " + ref.key() + " is not a list");
+    for (const Json& target : ref.value())
+      if (!target.is_string()) throw LoadError("instance " + instance.name + ": ref " + ref.key() + " names a non-string");
+  }
+}
+
+void InstanceLoader::location(const Json& written, Instance& instance) {
+  if (!written.contains("location")) return;
+  const Json& l = written.at("location");
+  const bool shaped =
+      l.is_object() && l.contains("file") && l.at("file").is_string() && l.contains("line") && l.at("line").is_number_integer();
+  if (!shaped) throw LoadError("instance " + instance.name + ": bad location");
+  instance.located = true;
+  instance.location.file = l.at("file").get<std::string>();
+  instance.location.line = l.at("line").get<int>();
+}
+
+}  // namespace dd
+}  // namespace drift

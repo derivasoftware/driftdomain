@@ -1,0 +1,94 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "calls",
+  "instances": [
+    {
+      "kind": "t:item",
+      "name": "X-00001-1",
+      "attributes": {
+        "status": "OPEN",
+        "tags": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {
+        "parents": [
+          "P"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "t:item",
+      "name": "X-00001-2",
+      "attributes": {
+        "tags": [
+          "c"
+        ]
+      },
+      "refs": {
+        "parents": [
+          "P"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "kind": "t:item",
+      "name": "X-00002-1",
+      "attributes": {
+        "tags": [
+          "b"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 3
+      }
+    },
+    {
+      "kind": "t:item",
+      "name": "P",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 4
+      }
+    },
+    {
+      "kind": "t:item",
+      "name": "X-00003-x",
+      "attributes": {
+        "status": "SENT"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "t:item",
+      "name": "X-00004-1",
+      "attributes": {},
+      "refs": {
+        "parents": [
+          "NOPE"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 6
+      }
+    }
+  ]
+}

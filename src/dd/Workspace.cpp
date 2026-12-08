@@ -1,0 +1,56 @@
+#include "drift/dd/Workspace.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace drift {
+namespace dd {
+
+int Workspace::add(Instance instance) {
+  const int id = count();
+  ids_.emplace(instance.qualified, id);
+  instances_.push_back(std::move(instance));
+  return id;
+}
+
+int Workspace::idOf(const std::string& qualified) const {
+  const auto found = ids_.find(qualified);
+  return found == ids_.end() ? -1 : found->second;
+}
+
+void Workspace::reset() {
+  for (Instance& instance : instances_) instance.values.clear();
+  relations_.assign(model_.refs().size(), Relation{});
+}
+
+std::vector<int> Workspace::navigate(int instance, const std::string& ref) const {
+  std::vector<int> out;
+  const int kind = this->instance(instance).kind;
+  if (kind < 0) return out;  // of no loaded kind: it has no ref
+  if (const RefDecl* declared = model_.refOf(kind, ref)) {
+    const std::vector<int>* to = relations_[static_cast<std::size_t>(declared->id)].forward(instance);
+    if (to) out = *to;
+  } else {
+    inverse(instance, ref, out);
+  }
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return out;
+}
+
+void Workspace::inverse(int instance, const std::string& name, std::vector<int>& out) const {
+  const int kind = this->instance(instance).kind;
+  for (const RefDecl& r : model_.refs()) {
+    if (r.inverse != name || r.target < 0 || !model_.isA(kind, r.target)) continue;
+    const std::vector<int>* from = relations_[static_cast<std::size_t>(r.id)].backward(instance);
+    if (from) out.insert(out.end(), from->begin(), from->end());
+  }
+}
+
+std::string Workspace::display(int instance, int domain) const {
+  const Instance& in = this->instance(instance);
+  return domain < 0 || in.domain == domain ? in.name : in.qualified;
+}
+
+}  // namespace dd
+}  // namespace drift

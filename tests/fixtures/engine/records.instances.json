@@ -1,0 +1,9 @@
+{"ir": "dd-ir/0", "workspace": "rec", "instances": [
+ {"kind": "driftspec:state", "name": "Link", "attributes": {
+   "views": ["Closed", "Opening", "Open", "Gone", "Lost"], "initial": "Closed", "finals": ["Gone"],
+   "transitions": [{"from": "Closed", "to": "Opening", "event": "connect"}, {"from": "Opening", "to": "Open", "event": "ack"},
+                   {"from": "Open", "to": "Gone", "event": "close"}, {"from": "Gone", "to": "Closed", "event": "revive"},
+                   {"from": "Open", "to": "Limbo", "event": "drop", "action": "log"}],
+   "rules": [{"state": "Open", "literals": [{"left": "wanted"}, {"left": "ghost", "negated": true}]},
+             {"state": "Closed", "literals": [{"left": "line", "op": "=", "right": "Closed"}]}]}, "refs": {}}
+]}

@@ -1,0 +1,119 @@
+// Loading a dd-ir/0 document into the model, pass by pass, and instances onto it (DS-598).
+#include <gtest/gtest.h>
+
+#include "LoadedDomain.hpp"
+#include "drift/dd/CheckLoader.hpp"
+#include "drift/dd/DeclReader.hpp"
+#include "drift/dd/KindMerger.hpp"
+#include "drift/dd/LoadError.hpp"
+
+using namespace drift::dd;
+
+TEST(TestDeclReader, ReadsARefWithItsBoundAndInverse) {
+  Model model;
+  model.internDomain("d");
+  const RefDecl r = DeclReader(model).ref(Json::parse(R"({"name": "p", "min": 1, "max": null, "base": "about", "inverse": "q"})"), "d:x", "here");
+  EXPECT_EQ(r.min, 1);
+  EXPECT_EQ(r.max, -1);
+  EXPECT_EQ(r.inverse, "q");
+  EXPECT_EQ(r.targetDomain, 0);
+}
+
+TEST(TestDeclReader, RefusesARuleWithNeitherNameNorCodeOrABadSeverity) {
+  Model model;
+  DeclReader decls(model);
+  EXPECT_THROW(decls.rule(Json::parse(R"({"severity": "error", "expr": {"lit": true}})"), "x", -1), LoadError);
+  EXPECT_THROW(decls.rule(Json::parse(R"({"name": "r", "severity": "Bad", "expr": {"lit": true}})"), "x", -1), LoadError);
+  EXPECT_EQ(decls.rule(Json::parse(R"({"name": "r", "severity": "error", "expr": {"lit": true}})"), "x", -1), 0);
+}
+
+TEST(TestDeclReader, ReadsATraitItsEnumsVisibleToItsAttributes) {
+  Model model;
+  DeclReader(model).trait(Json::parse(R"({"name": "t", "enums": [{"name": "e", "values": ["a"]}],
+    "attributes": [{"name": "x", "type": {"enum": "e"}}], "transitions": [{"attribute": "x", "edges": [["a", "a"]]}]})"),
+                          -1);
+  const TraitDecl& t = model.trait(0);
+  EXPECT_EQ(t.attributes[0].type.enumeration, 0);
+  EXPECT_EQ(t.transitions.size(), 1u);
+}
+
+TEST(TestKindMerger, GivesAKindItsParentsDeclarationsFirst) {
+  LoadedDomain loaded;
+  const KindDecl& sub = loaded.model.kind(loaded.model.kindId("d:sub"));
+  EXPECT_TRUE(sub.merged);
+  ASSERT_TRUE(sub.pattern.has_value());
+  EXPECT_EQ(*sub.pattern, "^R");
+  EXPECT_EQ(sub.attributes.size(), 3u);
+  EXPECT_EQ(sub.refs.size(), 1u);
+}
+
+TEST(TestKindMerger, RefusesATraitItCannotFind) {
+  std::string ir = LoadedDomain::ir();
+  const std::string sub = R"("parent": "req")";
+  ir.replace(ir.find(sub), sub.size(), R"("parent": "req", "traits": ["none"])");
+  EXPECT_THROW(LoadedDomain{ir}, LoadError);
+}
+
+TEST(TestCheckLoader, ResolvesTheKindsAQuantifierNames) {
+  Model model;
+  model.internDomain("d");
+  KindDecl kind;
+  kind.qualified = "d:req";
+  model.addKind(kind);
+  Json expr = Json::parse(R"({"quant": "any", "var": "r", "entity": "req"})");
+  CheckLoader(model).resolveQuantifiers(expr, 0, "here");
+  EXPECT_EQ(expr.at("_kind"), 0);
+  Json bad = Json::parse(R"({"quant": "some", "var": "r", "entity": "req"})");
+  EXPECT_THROW(CheckLoader(model).resolveQuantifiers(bad, 0, "here"), LoadError);
+}
+
+TEST(TestCheckLoader, ReadsADomainsChecksRenamesAndPredicates) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "renames": [{"core": "E-ATTR-TYPE", "code": "W-FIELD", "severity": "warning"}],
+    "predicates": [{"name": "top", "params": [{"var": "r", "entity": "req"}], "expr": {"call": "empty", "args": [{"path": ["r", "parent"]}]}}],
+    "checks": [{"code": "W-TOP", "severity": "warning", "message": "{r} is top", "for": [{"var": "r", "entity": "req"}],
+                "assert": {"mode": "never", "expr": {"call": "top", "args": [{"path": ["r"]}]}}}])"));
+  EXPECT_EQ(loaded.model.domain(0).renames.at("E-ATTR-TYPE").first, "W-FIELD");
+  ASSERT_EQ(loaded.model.checks().size(), 1u);
+  EXPECT_TRUE(loaded.model.checks()[0].never);
+  EXPECT_NE(loaded.model.predicate("top"), nullptr);
+}
+
+TEST(TestIrLoader, RefusesWhatIsNoDdIrDocument) {
+  Model model;
+  EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/1", "domains": []})")), LoadError);
+}
+
+TEST(TestIrLoader, RefusesParentsThatFormACycle) {
+  Model model;
+  EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "a", "parent": "b"}, {"name": "b", "parent": "a"}]}]})")),
+               LoadError);
+}
+
+TEST(TestIrLoader, AddsALayersRelationToItsFromEntityAndItsDescendants) {
+  Model model;
+  IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "a", "parent": "static"}, {"name": "b", "parent": "a"}]}],
+    "layers": [{"name": "l", "relations": [{"name": "to", "from": {"entity": "d:a"}, "to": {"entity": "e:x", "many": true}, "base": "about"}]}]})"));
+  EXPECT_NE(model.refOf(model.kindId("d:b"), "to"), nullptr);
+  EXPECT_EQ(model.refOf(model.kindId("d:b"), "to")->target, -1);
+  EXPECT_EQ(model.kind(model.kindId("d:b")).base, "static");
+}
+
+TEST(TestInstanceLoader, LoadsAnInstanceOfAKindNothingDeclaresUnderItsDomain) {
+  Model model;
+  model.internDomain("d");
+  Workspace workspace(model);
+  InstanceLoader(model, workspace).load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "e:x", "name": "n"}]})"));
+  EXPECT_EQ(workspace.instance(0).kind, -1);
+  EXPECT_EQ(workspace.instance(0).qualified, "e:n");
+}
+
+TEST(TestInstanceLoader, RefusesAnInstanceOfTheWrongShape) {
+  Model model;
+  Workspace workspace(model);
+  InstanceLoader loader(model, workspace);
+  EXPECT_THROW(loader.load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x"}]})")), LoadError);
+  EXPECT_THROW(loader.load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x", "name": "n", "refs": {"p": "q"}}]})")), LoadError);
+  EXPECT_THROW(loader.load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x", "name": "n", "location": {"file": "f"}}]})")), LoadError);
+}

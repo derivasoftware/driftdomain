@@ -1,0 +1,32 @@
+#ifndef DRIFTDOMAIN_DD_COMMANDS_HPP
+#define DRIFTDOMAIN_DD_COMMANDS_HPP
+
+#include <ostream>
+#include <string>
+#include <vector>
+
+#include "drift/dd/Json.hpp"
+
+namespace drift {
+namespace dd {
+
+/// The dd CLI's commands. `read FILE.dd|DIR...` writes the dd-ir/0 domain document of the files named, as the PoC's
+/// reader writes it. `check DOMAIN INSTANCES.json` runs the engine: DOMAIN is a dd-ir/0 document (.json) or the
+/// .dd files and folders it is read from; it writes the findings as the PoC's engine writes them. Each returns the
+/// exit code: 0 done, 1 a .dd that does not read, 2 a bad call or a document that breaks the contract.
+class Commands {
+ public:
+  static int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err);
+
+ private:
+  static int read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
+  static int check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
+  /// A domain document: a .json parsed, else the .dd files and folders read.
+  static Json domain(const std::vector<std::string>& named);
+  static Json json(const std::string& path);
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_COMMANDS_HPP

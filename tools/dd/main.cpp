@@ -1,24 +1,9 @@
-// dd: the metadomain on driftcore (DS-598). `dd read FILE.dd|DIR ...` writes the dd-ir/0 domain document of the files
-// named, as the PoC's reader writes it.
+// dd: the metadomain on driftcore (DS-598): `dd read` writes a domain's dd-ir/0 document, `dd check` runs the engine
+// on a domain and its instances (drift::dd::Commands).
 #include <iostream>
 #include <string>
 #include <vector>
 
-#include "drift/dd/ReadError.hpp"
-#include "drift/dd/Reader.hpp"
+#include "drift/dd/Commands.hpp"
 
-int main(int argc, char** argv) {
-  const std::string usage = "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n";
-  if (argc < 3 || std::string(argv[1]) != "read") {
-    std::cerr << usage;
-    return 2;
-  }
-  try {
-    const std::vector<std::string> named(argv + 2, argv + argc);
-    std::cout << drift::dd::Reader::written(drift::dd::Reader::document(drift::dd::Reader::files(named)));
-  } catch (const drift::dd::ReadError& error) {
-    std::cerr << error.what() << "\n";
-    return 1;
-  }
-  return 0;
-}
+int main(int argc, char** argv) { return drift::dd::Commands::run(std::vector<std::string>(argv + 1, argv + argc), std::cout, std::cerr); }

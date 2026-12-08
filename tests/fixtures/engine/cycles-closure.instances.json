@@ -1,0 +1,160 @@
+{
+ "ir": "dd-ir/0",
+ "workspace": "checks",
+ "instances": [
+  {
+   "kind": "driftspec:class",
+   "name": "A",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "B"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "B",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "A"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "C",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "D"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "D",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "E"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "E",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "C"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "F",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "F"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "G",
+   "attributes": {},
+   "refs": {
+    "inherits": [
+     "A"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-1",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-2",
+   "attributes": {},
+   "refs": {
+    "specialises": [
+     "UC-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-3",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-4",
+   "attributes": {},
+   "refs": {
+    "specialises": [
+     "UC-3"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-5",
+   "attributes": {},
+   "refs": {
+    "specialises": [
+     "UC-4"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-6",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-7",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:operation",
+   "name": "op1",
+   "attributes": {},
+   "refs": {
+    "realises": [
+     "UC-2"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:operation",
+   "name": "op2",
+   "attributes": {},
+   "refs": {
+    "realises": [
+     "UC-5"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:operation",
+   "name": "op3",
+   "attributes": {},
+   "refs": {
+    "realises": [
+     "UC-7"
+    ]
+   }
+  }
+ ]
+}
