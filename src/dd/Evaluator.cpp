@@ -191,6 +191,7 @@ std::pair<int, std::string> Evaluator::locate(const Json& path) const {
   const std::string first = path[0].get<std::string>();
   const int v = var(first);
   if (v >= 0) return {v, path.size() > 1 ? path[1].get<std::string>() : std::string()};
+  if (self < 0) throw Absent{};  // a check has no instance of its own: a name no variable binds reads as absent (DS-987)
   return {self, first};
 }
 

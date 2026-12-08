@@ -139,3 +139,12 @@ TEST(TestTemplate, KeepsWhatNothingNamesAndReadsAnAbsentAsNothing) {
   EXPECT_EQ(Template(ev).fill("{{x}} [{n}] {none}", 0, ev.self), "{x} [] {none}");
   EXPECT_EQ(Template::plain("a}}b"), "a}b");
 }
+
+// A check has no instance of its own (self -1): a name no variable binds is absent, for a path and for every call
+// that locates its argument, instead of reading instance -1 (DS-987).
+TEST(TestEvaluator, ReadsANameNoVariableBindsAsAbsentInACheck) {
+  LoadedDomain loaded;
+  EXPECT_THROW(loaded.eval(R"({"path": ["n"]})"), Absent);
+  for (const char* call : {"written", "changed", "targets", "no-cycle", "reachable"})
+    EXPECT_THROW(loaded.eval(std::string(R"({"call": ")") + call + R"(", "args": [{"path": ["parent"]}]})"), Absent) << call;
+}

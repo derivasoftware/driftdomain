@@ -20,8 +20,9 @@ class Workspace {
 
   /// An instance added; the first of a qualified name is the one its name finds.
   int add(Instance instance);
-  Instance& instance(int id) { return instances_[static_cast<std::size_t>(id)]; }
-  const Instance& instance(int id) const { return instances_[static_cast<std::size_t>(id)]; }
+  /// The instance of an id; an id that names none throws std::out_of_range rather than reading past the instances (DS-987).
+  Instance& instance(int id) { return instances_.at(static_cast<std::size_t>(id)); }
+  const Instance& instance(int id) const { return instances_.at(static_cast<std::size_t>(id)); }
   int count() const { return static_cast<int>(instances_.size()); }
   /// The id of the instance a qualified name names; -1 when none.
   int idOf(const std::string& qualified) const;

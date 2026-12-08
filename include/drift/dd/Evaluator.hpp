@@ -32,7 +32,8 @@ class Evaluator {
   std::vector<Value> elements(const Json& expr);
   /// An instance's member: its name, an attribute's effective value, or a ref's or an inverse's targets.
   Value attributeValue(int instance, const std::string& member) const;
-  /// A path as (instance, member); member empty when the path is the entity itself.
+  /// A path as (instance, member); member empty when the path is the entity itself. A first name that is no variable
+  /// is a member of `self`; with no `self` (a check), it is absent.
   std::pair<int, std::string> locate(const Json& path) const;
   Value path(const Json& path);
   /// The instance a variable is bound to, or -1.
