@@ -52,7 +52,7 @@ class Installed:
 
     @staticmethod
     def run(argv: list[str] | None = None) -> int:
-        """The `dd` script the wheel installs: the shipped dd command, with the arguments given."""
+        """The `driftdomain` script the wheel installs: the shipped dd command, with the arguments given."""
         dd = Installed().dd()
         args = sys.argv[1:] if argv is None else argv
         os.execv(dd, [str(dd), *args])

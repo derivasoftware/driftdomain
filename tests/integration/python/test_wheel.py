@@ -1,4 +1,5 @@
-"""driftdomain installed from its wheel (DS-979): the dd command it ships reads the driftspec domain it carries, and
+"""driftdomain installed from its wheel (DS-979): its driftdomain script (the dd command it ships, never named dd, which
+would shadow coreutils' dd) reads the driftspec domain it carries, and
 the ds generator writes ds's files from it, each naming the wheel's version. The python-wheel CI job installs the wheel
 it builds and runs this; anywhere else, with driftdomain not installed from a wheel, it skips saying so."""
 import json
@@ -24,11 +25,13 @@ class TestWheel:
             pytest.skip(f"driftdomain at {installed.package} is not installed from its wheel (no BUILD_INFO)")
         return installed
 
-    def test_the_installed_wheels_dd_reads_its_driftspec_domain_and_the_ds_generator_writes_ds_files(self, installed, tmp_path):
+    def test_the_installed_wheels_driftdomain_script_reads_its_driftspec_domain_and_the_ds_generator_writes_ds_files(self, installed, tmp_path):
         assert installed.version() == json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
         assert installed.revision() == os.environ.get("CI_COMMIT_SHA", installed.revision())
-        dd = shutil.which("dd")
-        assert dd, "the wheel installs no dd script"
+        scripts = Path(sys.executable).parent
+        assert not (scripts / "dd").exists(), "the wheel installs a dd script, which shadows coreutils' dd"
+        dd = shutil.which("driftdomain", path=str(scripts))
+        assert dd, "the wheel installs no driftdomain script"
         ir = tmp_path / "driftspec.ir.json"
         ir.write_bytes(subprocess.run([dd, "read", str(installed.domains() / "driftspec")], capture_output=True, check=True).stdout)
         assert json.loads(ir.read_text(encoding="utf-8"))["ir"] == "dd-ir/0"
