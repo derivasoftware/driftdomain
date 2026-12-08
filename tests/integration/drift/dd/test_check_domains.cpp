@@ -112,3 +112,21 @@ TEST_F(TestCheckDomainsRefuses, AnInstanceOfAnAbstractKindButNotOneOfAKindDerive
   EXPECT_EQ(refusedOut.str(), "");
 }
 
+
+// A check that reads an attribute through no variable of its for (`n`, not `r.n`): dd check does not read instance -1;
+// the name reads as absent, so those checks give nothing, and the check beside them still fires (DS-987).
+TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
+  const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-attribute";
+  fs::create_directories(dir / "d");
+  std::ofstream(dir / "d" / "d.dd") << "domain d {\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n  }\n"
+                                       "  check W-BARE : warning {\n    for req r\n    never n > 1\n    message \"{r} bare\"\n  }\n"
+                                       "  check W-BARE-WRITTEN : warning {\n    for req r\n    never written(n)\n    message \"{r} bare written\"\n  }\n"
+                                       "  check W-BOUND : warning {\n    for req r\n    never r.n > 1\n    message \"{r} bound\"\n  }\n}\n";
+  std::ofstream(dir / "i.json")
+      << R"({"ir": "dd-ir/0", "workspace": "t", "instances": [{"kind": "d:req", "name": "R1", "attributes": {"n": 2}}]})";
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "d").string(), (dir / "i.json").string()}, out, err), 0) << err.str();
+  EXPECT_NE(out.str().find("W-BOUND"), std::string::npos) << out.str() << err.str();
+  EXPECT_EQ(out.str().find("W-BARE"), std::string::npos) << out.str();
+}

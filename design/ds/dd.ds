@@ -397,7 +397,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00902-1
       title: Integration tests confirm the engine gives every PoC engine golden and the parcels proof byte for byte, from a domain document and from its .dd files, and refuses the PoC's rejects and a code printed with two severities
-      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases.
+      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent.
       method: test
       tests:
         tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
@@ -405,6 +405,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksADomainReadFromItsDdFilesAsThePocsEngine
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksADomainDocumentAsThePocsEngine
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.ACodePrintedWithTwoSeverities
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ReadsANameNoVariableBindsInACheckAsAbsent
     }
 
     requirement REQ-00920-1 {
