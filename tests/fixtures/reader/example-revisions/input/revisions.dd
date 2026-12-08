@@ -1,0 +1,21 @@
+// names that carry a revision (DS-961), as ds reads links to artefacts: a link names one; an unpinned link is an
+// error, a link to another revision than the highest loaded is a warning and relates to the highest
+domain spec {
+  entity requirement : static {
+    name matches "^(REQ|THEME)-\d{5}-\d+$"
+    revision "-\d+$"
+    ref refines -> requirement [0..1] : traces  inverse refined-by
+  }
+  // its names carry a revision as its parent's do
+  entity theme : requirement {
+    name matches "^THEME-\d{5}-\d+$"
+  }
+  entity note : static {
+    ref about -> requirement | note [0..*] : traces
+  }
+
+  check N-REFINED : note {
+    for requirement r, c in r.refined-by
+    message "{r} is refined by {c}"
+  }
+}

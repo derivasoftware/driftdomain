@@ -62,9 +62,11 @@ module.exports = grammar({
       optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
     // a meaning: one string, or several written one after the other (joined), as a long C++ string is
     doc: $ => repeat1($.string),
-    _entity_item: $ => choice($.uses_trait, $.name_rule, $.attribute, $.ref),
+    _entity_item: $ => choice($.uses_trait, $.name_rule, $.revision_rule, $.attribute, $.ref),
     uses_trait: $ => seq('trait', field('trait', $._type_name)),
     name_rule: $ => seq('name', 'matches', field('pattern', $.string)),
+    // DS-961: the suffix of an instance's name that is its revision (REQ-00012-2: "-\d+$"); the rest is its base
+    revision_rule: $ => seq('revision', field('pattern', $.string)),
 
     // PROVISIONAL: who sets it (`syntax`, `derived`; written when neither), `identity`, `held` (an instance that writes
     // none holds its container's, up the containment tree, DS-962), and its meaning
