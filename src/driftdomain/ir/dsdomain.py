@@ -1,0 +1,81 @@
+"""DsDomain: a dd-ir/0 document of the driftspec domain as ds's checker sees it (DS-968)."""
+from __future__ import annotations
+
+
+class DsDomain:
+    """The driftspec domain read for ds's own code: each entity with what its parents and traits give it, the C++
+    Kind enumerator it is (by the mapping's identity order, the generator's side: mappings/driftspec.json), the
+    kinds that may hold it, and where a ref's inverse comes from."""
+
+    def __init__(self, ir: dict, mapping: dict):
+        self.domain: dict = ir["domains"][0]
+        self.entities: dict = {e["name"]: e for e in self.domain["entities"]}
+        self.traits: dict = {t["name"]: t for t in ir.get("traits", []) + self.domain.get("traits", [])}
+        self.enums: dict = {e["name"]: e["values"] for e in self.domain.get("enums", [])}
+        self.identity: list[str] = list(mapping.get("identity", []))
+        self.parents_order: dict = dict(mapping.get("parents", {}))
+
+    def kind(self, entity: str) -> str | None:
+        """The Kind enumerator an entity is, matched by its last segment (usecase is UseCase); None when ds has none."""
+        short = entity.split(".")[-1].replace("-", "")
+        return next((k for k in self.identity if k.lower() == short), None)
+
+    def chain(self, entity: str) -> list[dict]:
+        """The entity and its ancestors in the domain, the root first."""
+        out = []
+        e = self.entities.get(entity)
+        while e is not None:
+            out.insert(0, e)
+            e = self.entities.get(e.get("parent"))
+        return out
+
+    def descends(self, entity: str, ancestor: str) -> bool:
+        return any(e["name"] == ancestor for e in self.chain(entity))
+
+    def members(self, entity: str, what: str, own: bool = False) -> list[dict]:
+        """Its attributes or refs (`what`) in declaration order, a trait's before the entity's own; with `own`, only
+        what it declares itself and through its traits, not its ancestors'."""
+        chain = self.chain(entity)[-1:] if own else self.chain(entity)
+        out: dict = {}
+        for e in chain:
+            for t in e.get("traits", []):
+                for m in self.traits.get(t, {}).get(what, []):
+                    out[m["name"]] = m
+            for m in e.get(what, []):
+                out[m["name"]] = m
+        return list(out.values())
+
+    def member(self, entity: str, what: str, name: str) -> dict | None:
+        return next((m for m in self.members(entity, what) if m["name"] == name), None)
+
+    @staticmethod
+    def targets(ref: dict) -> list[str]:
+        t = ref["target"]
+        return list(t) if isinstance(t, list) else [t]
+
+    def inverse(self, entity: str, name: str) -> dict | None:
+        """The ref, on any entity or trait, whose inverse `name` reaches `entity`."""
+        for e in self.entities.values():
+            for r in self.members(e["name"], "refs"):
+                if r.get("inverse") == name and any(self.descends(entity, t) for t in self.targets(r)):
+                    return r
+        return None
+
+    def holders(self, entity: str) -> list[str]:
+        """The kinds it may be declared inside: every kind with a contains ref to it, in identity order, or in the
+        mapping's order where it gives one."""
+        kind = self.kind(entity)
+        if kind in self.parents_order:
+            return list(self.parents_order[kind])
+        found = set()
+        for e in self.entities.values():
+            holder = self.kind(e["name"])
+            if holder and any(r.get("base") == "contains" and entity in self.targets(r) for r in self.members(e["name"], "refs")):
+                found.add(holder)
+        return [k for k in self.identity if k in found]
+
+    def module_entities(self, module: str) -> list[str]:
+        """The entities a module declares that are a ds kind, in identity order."""
+        named = {self.kind(e["name"]): e["name"] for e in self.domain["entities"]
+                 if e.get("module", [None])[0] == module and self.kind(e["name"])}
+        return [named[k] for k in self.identity if k in named]

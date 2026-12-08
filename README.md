@@ -67,3 +67,21 @@ formatted with clang-format when `DRIFTDOMAIN_CLANG_FORMAT` names one (found on 
 `.clang-format`). `tests/integration/drift/dd/generated` holds the generated code to the PoC engine's findings, byte
 for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`). The generated code compiles
 against `drift::dd::store`, its runtime, header only in `runtime/include` (on the library's include path).
+
+## The driftspec domain, as ds's own C++ (DS-968)
+
+`domains/driftspec` is DriftSpec's domain in `.dd` (from the PoC, `spike/dd-poc-domains` 8416ef4), and
+`mappings/driftspec.json` holds the orders it does not say: the Kind identities and a few kinds' parents. From them,
+`python -m driftdomain.ir.dsgenerator` writes a module of the domain in ds's own shapes:
+
+```bash
+dd read domains/driftspec > driftspec.ir.json
+PYTHONPATH=src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts --class ArtefactChecks \
+  --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out <driftspec> --source domains/driftspec --revision <rev> \
+  --clang-format clang-format --style-file <driftspec>/.clang-format
+```
+
+It writes `src/ds/model/MetamodelArtefacts.cpp` (`Metamodel::artefact()` and `Metamodel::appendArtefacts(k)`), and
+`include/drift/ds/check/ArtefactChecks.hpp` with `src/ds/check/ArtefactChecks.cpp`: one static member per code over a
+`const Context&`. `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
+them, and `test_ds_artefacts` holds them to those files.

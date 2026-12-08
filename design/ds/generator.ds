@@ -38,6 +38,43 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
     }
 
+    requirement REQ-00905-1 {
+      status: draft
+      title: The generator shall write a module of the driftspec domain as ds's own C++, its kinds as the metamodel's builders and the checks of the codes asked as one checker class, so that ds built with them gives the findings it gives with its hand-written ones
+      text:
+        python -m driftdomain.ir.dsgenerator reads the driftspec domain's dd-ir/0 document (dd read
+        domains/driftspec) and the generator-side orders (mappings/driftspec.json: the Kind identities and the
+        parents' orders the .dd does not say). For the module asked (--only artefacts) it writes
+        src/ds/model/Metamodel<Module>.cpp: Metamodel::artefact(), the fields of common.artefact, and
+        Metamodel::append<Module>(k), the module's kinds as KindSpec rows in identity order, each with its
+        meaning, its fields through ds's builders (a closed enum, a map as a family, its source), its flags (its
+        bool attributes) and its parents as a literal list. For the codes asked it writes the class
+        (--class) in include/drift/ds/check and src/ds/check: one static member per code over a const
+        Context&, walking the model's entities of the check's kind, skipping a binding that reads an absent
+        field, collecting a ref's or an inverse's ids once from the index, and reporting through
+        context.metamodel().finding with the check's message. A code with no check, or a form ds's model
+        cannot say, is refused naming it. Each file opens naming driftdomain's version, the generator, the
+        domain and its revision, and is formatted by clang-format in the style given.
+      rationale:
+        DS-953 and DS-965: ds compiles against code generated from driftspec.dd, artefacts first. The domain
+        moves into driftdomain beside the generator (domains/driftspec, from spike/dd-poc-domains 8416ef4),
+        corrected where it said other than ds: W-VER-NO-TEST reads tests alone, and two meanings lose their
+        card numbers. Built into ds 99817a3d in place of the hand-written artefact() and kinds and of
+        W-REQ-NO-VERIFICATION and W-VER-NO-TEST, ds gave the same coverage, findings and export on the
+        designs of driftspec, driftcore and driftdomain and on a case built to hit both codes.
+      tags: architecture, dd, generator, driftspec
+    }
+
+    verification VER-00905-1 {
+      status: draft
+      @requirement REQ-00905-1
+      title: Integration tests confirm the generator writes, from the driftspec domain read by dd, ds's artefact tables and its two artefact checks as the proven files
+      text: DS-968. The build reads domains/driftspec with dd and runs the generator for the artefacts module and W-REQ-NO-VERIFICATION and W-VER-NO-TEST; each file is the golden in tests/fixtures/dsgenerator, the generator's output that ds 99817a3d compiled and gave its own outputs with (formatted there by clang-format 20.1.5 in driftspec's style; the goldens are unformatted, as CI has no clang-format).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_artefacts.cpp::TestDsArtefacts.TheGeneratedFilesAreTheGoldens
+    }
+
     module attribute {
       class Attribute {
         @requirement REQ-00903-1
@@ -315,6 +352,87 @@ package driftdomain@driftdomain {
         - _per_kind(line: str) -> list[str]
         + header() -> str
         + source(parts: dict[str, list[str]]) -> str
+      }
+    }
+    module dsdomain {
+      class DsDomain {
+        @requirement REQ-00905-1
+        + domain: dict
+        + entities: dict
+        + traits: dict
+        + enums: dict
+        + identity: list[str]
+        + parents_order: dict
+        + kind(entity: str) -> str | None
+        + chain(entity: str) -> list[dict]
+        + descends(entity: str, ancestor: str) -> bool
+        + members(entity: str, what: str, own: bool) -> list[dict]
+        + member(entity: str, what: str, name: str) -> dict | None
+        + static targets(ref: dict) -> list[str]
+        + inverse(entity: str, name: str) -> dict | None
+        + holders(entity: str) -> list[str]
+        + module_entities(module: str) -> list[str]
+      }
+    }
+    module metamodel {
+      class MetamodelTables {
+        @requirement REQ-00905-1
+        + refs domain: DsDomain
+        + static q(text: str) -> str
+        + field_type(a: dict) -> tuple[str, str, list[str]]
+        + field(a: dict) -> str
+        + static flag(a: dict) -> bool
+        + fields_of(entity: str) -> str
+        + kind_row(entity: str) -> str
+        + source(module: str) -> str
+      }
+    }
+    module dsexpressions {
+      class DsExpressions {
+        @requirement REQ-00905-1
+        + refs domain: DsDomain
+        + env: dict
+        + reads: dict
+        + sets: dict
+        + static q(text: str) -> str
+        + expr(e: dict) -> str
+        + literal(value: object) -> str
+        + operation(e: dict) -> str
+        + path(path: list) -> str
+        + field(var: str, step: str) -> str
+        + related(var: str, step: str) -> str | None
+        + call(e: dict) -> str
+        + message(template: str) -> str
+      }
+    }
+    module dschecks {
+      class DsChecks {
+        @requirement REQ-00905-1
+        + refs domain: DsDomain
+        + name: str
+        + static member(code: str) -> str
+        + check_of(code: str) -> dict
+        + static bare(cond: str) -> str
+        + static read(name: str, var: str, step: str, default: str | None) -> str
+        + function(code: str) -> str
+        + header(codes: list[str], path: str) -> str
+        + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dsgenerator {
+      class DsGenerator {
+        @requirement REQ-00905-1
+        + refs domain: DsDomain
+        + module: str
+        + checks: DsChecks
+        + codes: list[str]
+        + source: str
+        + revision: str | None
+        + refs formatter: Formatter
+        + header() -> str
+        + files() -> dict[str, str]
+        + write(out: Path) -> list[Path]
+        + static main(argv: list[str] | None) -> int
       }
     }
   }
