@@ -20,6 +20,7 @@ struct KindDecl {
   std::string base;       ///< the core base it descends from: static, dynamic, logic, view or finding
   Json source;            ///< the entity as the IR writes it
   bool merged = false;    ///< its parent's, its traits' and its own declarations are gathered
+  bool abstract = false;  ///< no instance is of it, only of a kind derived from it (DS-974)
   std::optional<std::string> pattern;
   std::optional<std::string> revision;  ///< the suffix of a name that is its revision (DS-961); none: names carry none
   std::vector<AttributeDecl> attributes;

@@ -70,6 +70,7 @@ void IrLoader::entities(const Json& written, int domain, const std::string& wher
     kind.qualified = model_.domain(domain).name + ":" + kind.name;
     kind.domain = domain;
     kind.source = e;
+    kind.abstract = e.value("abstract", false);
     JsonFields::text(e, "parent", "entity " + kind.qualified);
     model_.addKind(kind);
   }

@@ -1,0 +1,14 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "abstract",
+  "instances": [
+    {
+      "kind": "shapes:package",
+      "name": "shop",
+      "attributes": {
+        "language": "go"
+      },
+      "refs": {}
+    }
+  ]
+}
