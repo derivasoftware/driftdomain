@@ -156,6 +156,14 @@ driftdomain_generate(generated_trait_refs IR "${engine_fixtures}/trait-refs.ir.j
 # groups, cycles-closure: group and cycle bindings, report at, key, first/rest/count/join of a group, closure (DS-964)
 driftdomain_generate(generated_groups IR "${engine_fixtures}/groups.ir.json")
 driftdomain_generate(generated_cycles_closure IR "${engine_fixtures}/cycles-closure.ir.json")
+# expression forms: one check per form of DS-973 (first where, split, unique, first of a list, if, members), read
+# from its .dd at build time; held to the engine's findings by name, for VER-00951-1
+driftdomain_generate(generated_expression_forms DD "${engine_fixtures}/forms/domain")
+add_executable(test_generated_expression_forms tests/integration/drift/dd/generated/test_generated_expression_forms.cpp)
+target_link_libraries(test_generated_expression_forms PRIVATE generated_expression_forms GTest::gtest_main)
+set_target_properties(test_generated_expression_forms PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_expression_forms PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
+add_test(NAME test_generated_expression_forms COMMAND test_generated_expression_forms)
 # forms: predicate calls (recursive), the in operator, report at a ref, doubled braces in a message (DS-964)
 driftdomain_generate(generated_forms IR "${engine_fixtures}/forms.ir.json")
 # type-families: a domain's named types at any depth, an enum inside a collection, a map's default (DS-964)
