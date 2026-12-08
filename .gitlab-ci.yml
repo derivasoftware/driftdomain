@@ -97,7 +97,10 @@ publish-python:
   rules:
     - if: $ARGOS_ON_DEMAND
       when: never
+    # manual until the Owner sets driftdomain's licence: the packaging lands without publishing (code-f3, DS-979)
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
   needs: [python-wheel]
   interruptible: false
   script:
