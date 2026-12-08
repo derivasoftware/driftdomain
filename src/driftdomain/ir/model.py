@@ -8,6 +8,7 @@ from pathlib import Path
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
+from driftdomain.ir.names import Names
 from driftdomain.ir.ref import Ref
 from driftdomain.ir.rule import Rule
 
@@ -34,6 +35,7 @@ class Model:
         for layer in doc.get("layers", []):
             self._read_layer(layer)
         self.order: list[Kind] = self._order()
+        self._apart()
         self._held_one_type()
 
     @staticmethod
@@ -58,6 +60,12 @@ class Model:
                 self.checks.append((d["name"], c))
             for p in d.get("predicates", []):
                 self.predicates[p["name"]] = (d["name"], p)
+
+    def _apart(self) -> None:
+        """An enum with the C++ name of a kind of its domain (enum method and entity method) takes another."""
+        taken = {(k.domain, Names.pascal(k.name)) for k in self.kinds.values()}
+        for e in self.enums.values():
+            e.clash = (e.domain, Names.pascal(e.name)) in taken
 
     def _read_names(self, d: dict) -> None:
         """A domain's type families and its renames of core findings."""
@@ -110,9 +118,7 @@ class Model:
     def _kind(self, domain: str, e: dict) -> None:
         qname = f"{domain}:{e['name']}"
         parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
-        if e.get("revision"):  # DS-961: the engine reads it; the generator's side is still to come
-            raise ValueError(f"{qname}: its names carry a revision, which the generator does not translate yet (DS-961)")
-        k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"))
+        k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"), e.get("revision"))
         for tname in e.get("traits", []):
             self._trait_into(k, tname)
         self._attributes_into(k, e.get("attributes", []), e["name"], {})
@@ -209,6 +215,14 @@ class Model:
         for k in reversed(self.chain(kind)):
             if k.name_pattern:
                 return k.name_pattern
+        return None
+
+    def revision(self, kind: Kind) -> str | None:
+        """Where a name's revision starts for the kind, its own or inherited (KindMerger), or None: its names carry
+        none."""
+        for k in reversed(self.chain(kind)):
+            if k.revision:
+                return k.revision
         return None
 
     def descends(self, kind: str, ancestor: str) -> bool:

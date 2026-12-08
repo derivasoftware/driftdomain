@@ -58,10 +58,11 @@ class TestModel:
         assert m.refs(m.kinds["t:item"])[0].target == "*"
         assert [k.qname for k in m.concrete("*")] == [k.qname for k in m.order]
 
-    def test_a_kind_whose_names_carry_a_revision_is_refused_until_the_generator_translates_it(self, small):
+    def test_a_kinds_revision_is_its_own_or_inherited(self, small):
         small["domains"][0]["entities"][0]["revision"] = "-\\d+$"
-        with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
-            Model(small)
+        m = Model(small)
+        assert m.revision(m.kinds["t:item"]) == "-\\d+$"
+        assert m.revision(m.kinds["t:special"]) == "-\\d+$"  # a kind descending from it carries it too (KindMerger)
 
     def test_a_traits_ref_reaches_each_kind_that_takes_the_trait(self, small):
         trait = small["domains"][0]["traits"][0]
@@ -113,3 +114,9 @@ class TestModel:
         model.families = {("t", "a"): "list<b>", ("t", "b"): "list<a>"}
         with pytest.raises(ValueError, match="name each other in a circle"):
             model.expand("t", "a")
+
+    def test_an_enum_with_the_cpp_name_of_a_kind_of_its_domain_takes_another(self, small):
+        small["domains"][0]["enums"].append({"name": "item", "values": ["a"]})
+        m = Model(small)
+        assert m.enums[("t", "item")].type_name == "ItemValue" and m.enums[("t", "item")].cpp == "::t::ItemValue"
+        assert m.enums[("t", "status")].type_name == "Status"

@@ -1,0 +1,1243 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [
+        {
+          "name": "status",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ]
+        },
+        {
+          "name": "method",
+          "values": [
+            "test",
+            "review",
+            "analysis",
+            "inspection"
+          ]
+        },
+        {
+          "name": "level",
+          "values": [
+            "unit",
+            "integration",
+            "system"
+          ]
+        },
+        {
+          "name": "deployment-kind",
+          "values": [
+            "library",
+            "executable",
+            "bundle"
+          ]
+        },
+        {
+          "name": "visibility",
+          "values": [
+            "public",
+            "private"
+          ]
+        },
+        {
+          "name": "interface-kind",
+          "values": [
+            "cli",
+            "gui",
+            "http",
+            "library",
+            "lsp",
+            "mcp"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "name": "artefact",
+          "enums": [],
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "text",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "rationale",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "status",
+              "type": {
+                "enum": "status"
+              },
+              "optional": false,
+              "default": "draft",
+              "rules": []
+            },
+            {
+              "name": "tags",
+              "type": "set<text>",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "transitions": [],
+          "rules": []
+        }
+      ],
+      "entities": [
+        {
+          "name": "provable",
+          "parent": "logic",
+          "traits": [
+            "artefact"
+          ],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "requirement",
+          "parent": "provable",
+          "traits": [],
+          "name_pattern": "^(REQ|THEME)-\\d{5}-\\d+$",
+          "attributes": [
+            {
+              "name": "parent",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "refines",
+              "target": "requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "refined-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "theme",
+          "parent": "requirement",
+          "traits": [],
+          "name_pattern": "^THEME-\\d{5}-\\d+$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "constraint",
+          "parent": "provable",
+          "traits": [],
+          "name_pattern": "^CST-\\d{5}-\\d+$",
+          "attributes": [
+            {
+              "name": "category",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "bok",
+              "type": "set<text>",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "verification",
+          "parent": "logic",
+          "traits": [
+            "artefact"
+          ],
+          "name_pattern": "^S?VER-\\d{5}-\\d+$",
+          "attributes": [
+            {
+              "name": "method",
+              "type": {
+                "enum": "method"
+              },
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "level",
+              "type": {
+                "enum": "level"
+              },
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "tests",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "evidence",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "verifies",
+              "target": "provable",
+              "min": 1,
+              "max": null,
+              "base": "traces",
+              "inverse": "verified-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "deployment",
+          "parent": "box",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "kind",
+              "type": {
+                "enum": "deployment-kind"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "version",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "captures",
+              "target": "box",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "captured-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "spec",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "top",
+              "target": "package",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "inverse": "spec-of",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "element",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "visibility",
+              "type": {
+                "enum": "visibility"
+              },
+              "optional": false,
+              "default": "public",
+              "rules": []
+            },
+            {
+              "name": "note",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "satisfies",
+              "target": "requirement",
+              "min": 0,
+              "max": null,
+              "base": "satisfies",
+              "inverse": "satisfied-by",
+              "rules": []
+            },
+            {
+              "name": "constrained-by",
+              "target": "constraint",
+              "min": 0,
+              "max": null,
+              "base": "constrains",
+              "inverse": "constrains",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "box",
+          "parent": "element",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "language",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "exposes",
+              "target": "interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "exposed-by",
+              "rules": []
+            },
+            {
+              "name": "consumes",
+              "target": "interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "consumed-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "package",
+          "parent": "box",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "in",
+              "target": "package",
+              "min": 0,
+              "max": 1,
+              "base": "contains",
+              "inverse": "packages",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "module",
+          "parent": "box",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "in",
+              "target": "box",
+              "min": 1,
+              "max": 1,
+              "base": "contains",
+              "inverse": "modules",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "type",
+          "parent": "element",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "in",
+              "target": "box",
+              "min": 1,
+              "max": 1,
+              "base": "contains",
+              "inverse": "types",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "class",
+          "parent": "type",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "dataclass",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            },
+            {
+              "name": "stereotypes",
+              "type": "set<text>",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "inherits",
+              "target": "class",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "derived-by",
+              "rules": []
+            },
+            {
+              "name": "owns",
+              "target": "class",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "owned-by",
+              "rules": []
+            },
+            {
+              "name": "realises",
+              "target": "interface",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "realised-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "enum",
+          "parent": "type",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "values",
+              "type": "list<text>",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "interface",
+          "parent": "type",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "kind",
+              "type": {
+                "enum": "interface-kind"
+              },
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "callable",
+          "parent": "element",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "returns",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "fails",
+              "type": "set<text>",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "uses",
+              "target": "type",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "used-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "function",
+          "parent": "callable",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "in",
+              "target": "box",
+              "min": 1,
+              "max": 1,
+              "base": "contains",
+              "inverse": "functions",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "method",
+          "parent": "callable",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "abstract",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "of",
+              "target": "class",
+              "min": 1,
+              "max": 1,
+              "base": "contains",
+              "inverse": "methods",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "operation",
+          "parent": "callable",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "command",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "of",
+              "target": "interface",
+              "min": 1,
+              "max": 1,
+              "base": "contains",
+              "inverse": "operations",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "sequence",
+          "parent": "dynamic",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "behaviour-of",
+              "target": "element",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "inverse": "behaviours",
+              "rules": []
+            },
+            {
+              "name": "satisfies",
+              "target": "requirement",
+              "min": 0,
+              "max": null,
+              "base": "satisfies",
+              "inverse": "satisfied-in",
+              "rules": []
+            },
+            {
+              "name": "exercised-by",
+              "target": "verification",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "exercises",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-REFINES-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "r"
+                ]
+              },
+              "r": {
+                "call": "closure",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "refines"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{r} refines itself through {r.refines}",
+          "fix": "break the cycle: a requirement cannot detail itself"
+        },
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "entity": "class"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "c"
+                ]
+              },
+              "r": {
+                "call": "closure",
+                "args": [
+                  {
+                    "path": [
+                      "c",
+                      "inherits"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{c} derives from itself"
+        },
+        {
+          "code": "E-OWNERSHIP-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "entity": "class"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "c"
+                ]
+              },
+              "r": {
+                "call": "closure",
+                "args": [
+                  {
+                    "path": [
+                      "c",
+                      "owns"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{c} owns itself through what it owns: a composition must be a tree"
+        },
+        {
+          "code": "E-DATACLASS-ABSTRACT",
+          "severity": "error",
+          "for": [
+            {
+              "var": "m",
+              "entity": "method"
+            },
+            {
+              "var": "c",
+              "entity": "class"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "m",
+                  "of"
+                ]
+              },
+              "r": {
+                "path": [
+                  "c"
+                ]
+              }
+            },
+            "r": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "c",
+                  "dataclass"
+                ]
+              },
+              "r": {
+                "lit": true
+              }
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "m",
+                  "abstract"
+                ]
+              },
+              "r": {
+                "lit": true
+              }
+            }
+          },
+          "message": "{c} is a dataclass and declares the abstract method {m}"
+        },
+        {
+          "code": "E-DUPLICATE-IDENTITY",
+          "severity": "error",
+          "for": [
+            {
+              "var": "g",
+              "groups": {
+                "entity": "element",
+                "member": "e",
+                "by": {
+                  "path": [
+                    "e",
+                    "name"
+                  ]
+                }
+              }
+            },
+            {
+              "var": "d",
+              "in": {
+                "call": "rest",
+                "args": [
+                  {
+                    "path": [
+                      "g"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "subject": {
+            "path": [
+              "d"
+            ]
+          },
+          "values": {
+            "f": {
+              "call": "first",
+              "args": [
+                {
+                  "path": [
+                    "g"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{d} is declared twice, as {f} is"
+        },
+        {
+          "code": "W-PARENT-IGNORED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "parent"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} carries a parent: field, which ds does not read: nest it or write @refines"
+        },
+        {
+          "code": "W-LANGUAGE-UNKNOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "b",
+              "entity": "box"
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "b",
+                  "language"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "matches",
+              "args": [
+                {
+                  "path": [
+                    "b",
+                    "language"
+                  ]
+                },
+                {
+                  "lit": "^[a-z][a-z0-9+#]*$"
+                }
+              ]
+            }
+          },
+          "message": "{b} says language {b.language}, which is not one lowercase word"
+        },
+        {
+          "code": "W-OPERATION-NO-BEHAVIOUR",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "o",
+              "entity": "operation"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "o",
+                    "behaviours"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{o} has no sequence that says how it is handled"
+        },
+        {
+          "code": "W-REQ-NO-VERIFICATION",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "r",
+                "status"
+              ]
+            },
+            "r": {
+              "enum": "approved"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "verified-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} is approved and nothing verifies it"
+        },
+        {
+          "code": "W-CST-NO-VERIFICATION",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "c",
+              "entity": "constraint"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "c",
+                "status"
+              ]
+            },
+            "r": {
+              "enum": "approved"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "c",
+                    "verified-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{c} is approved and nothing verifies it"
+        },
+        {
+          "code": "W-REQ-UNREALISED",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "r",
+                  "status"
+                ]
+              },
+              "r": {
+                "enum": "approved"
+              }
+            },
+            "r": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "refined-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "satisfied-by"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "satisfied-in"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{r} is approved and nothing satisfies it"
+        },
+        {
+          "code": "W-VER-NO-TEST",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "v",
+              "entity": "verification"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "v",
+                "method"
+              ]
+            },
+            "r": {
+              "enum": "test"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "v",
+                    "tests"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{v} is verified by test and names no tests"
+        },
+        {
+          "code": "E-CAPTURE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "d",
+              "entity": "deployment"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "d"
+                ]
+              },
+              "r": {
+                "call": "closure",
+                "args": [
+                  {
+                    "path": [
+                      "d",
+                      "captures"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{d} captures itself"
+        },
+        {
+          "code": "E-SPEC-PACKAGE-TWICE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "a",
+              "entity": "spec"
+            },
+            {
+              "var": "b",
+              "entity": "spec"
+            }
+          ],
+          "where": {
+            "op": "<",
+            "l": {
+              "path": [
+                "a",
+                "name"
+              ]
+            },
+            "r": {
+              "path": [
+                "b",
+                "name"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "a",
+                  "top"
+                ]
+              },
+              "r": {
+                "path": [
+                  "b",
+                  "top"
+                ]
+              }
+            }
+          },
+          "message": "{a} and {b} both declare the package {a.top}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {},
+      "severities": [
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        },
+        {
+          "name": "coverage",
+          "fails": false,
+          "kept_apart": true,
+          "editor": "information"
+        }
+      ],
+      "renames": [
+        {
+          "core": "E-ATTR-UNKNOWN",
+          "code": "W-FIELD-UNKNOWN",
+          "severity": "warning"
+        },
+        {
+          "core": "E-ATTR-TYPE",
+          "code": "W-FIELD-VALUE",
+          "severity": "warning"
+        },
+        {
+          "core": "N-REF-OPEN",
+          "code": "W-REF-UNDECLARED",
+          "severity": "warning"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

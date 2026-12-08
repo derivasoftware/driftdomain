@@ -1,0 +1,81 @@
+// DriftSpec's vocabulary: the structure (`ds manual package|module|class|enum|function|interface|operation|sequence`).
+// One root, element, so a ref that ds lets point at many kinds (satisfies, behaviour-of) has one target here.
+
+domain driftspec {
+  enum visibility { public, private }
+  enum interface-kind { cli, gui, http, library, lsp, mcp }
+
+  // anything that answers to a requirement or obeys a constraint (ds: satisfies, constrained-by)
+  entity element : static {
+    attribute visibility: visibility = public
+    attribute note: text?
+    ref satisfies -> requirement [0..*] : satisfies  inverse satisfied-by
+    ref constrained-by -> constraint [0..*] : constrains  inverse constrains
+  }
+
+  // ── boxes: packages and modules nest, the child names its parent (DS-894 P2) ─────────────────────────────
+  entity box : element {
+    attribute language: text?             // one lowercase word, held by what it holds
+    ref exposes -> interface [0..*] : depends  inverse exposed-by
+    ref consumes -> interface [0..*] : depends  inverse consumed-by
+  }
+
+  entity package : box {
+    attribute title: text?
+    attribute owner: text?
+    ref in -> package [0..1] : contains  inverse packages
+  }
+
+  entity module : box {
+    ref in -> box [1..1] : contains  inverse modules
+  }
+
+  // ── types ───────────────────────────────────────────────────────────────────────────────────────────────────
+  entity type : element {
+    ref in -> box [1..1] : contains  inverse types
+  }
+
+  entity class : type {
+    attribute dataclass: bool = false
+    attribute stereotypes: set<text>?
+    ref inherits -> class [0..*] : depends  inverse derived-by
+    ref owns -> class [0..*] : contains  inverse owned-by          // an attribute written owns, folded in
+    ref realises -> interface [0..*] : depends  inverse realised-by
+  }
+
+  entity enum : type {
+    attribute values: list<text>
+  }
+
+  entity interface : type {
+    attribute kind: interface-kind?
+  }
+
+  // ── what can be called ─────────────────────────────────────────────────────────────────────────────────────
+  entity callable : element {
+    attribute returns: text?
+    attribute fails: set<text>?
+    ref uses -> type [0..*] : depends  inverse used-by
+  }
+
+  entity function : callable {
+    ref in -> box [1..1] : contains  inverse functions
+  }
+
+  entity method : callable {
+    attribute abstract: bool = false
+    ref of -> class [1..1] : contains  inverse methods
+  }
+
+  entity operation : callable {
+    attribute command: text?
+    ref of -> interface [1..1] : contains  inverse operations
+  }
+
+  // ── behaviour ──────────────────────────────────────────────────────────────────────────────────────────────
+  entity sequence : dynamic {
+    ref behaviour-of -> element [1..1] : about  inverse behaviours
+    ref satisfies -> requirement [0..*] : satisfies  inverse satisfied-in
+    ref exercised-by -> verification [0..*] : traces  inverse exercises
+  }
+}

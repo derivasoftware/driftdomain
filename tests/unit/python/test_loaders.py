@@ -54,3 +54,26 @@ class TestLoaders:
     def test_rules_report_when_they_do_not_hold(self, model):
         text = loaders(model).rules_of(model.kinds["t:item"])
         assert 'if (!(at(id).keys.count("note") > 0)) report("W-ITEM-NOTED", "warning", id,' in text
+
+
+class TestLoadersRevisions:
+    def test_a_ref_to_kinds_whose_names_carry_a_revision_settles_unpinned_and_drifting_names_first(self):
+        import json
+        import pathlib
+
+        from driftdomain.ir.model import Model
+
+        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "revisions.ir.json").read_text()))
+        x = Expressions(m, Members(m))
+        loaders = Loaders(x, Parsers())
+        refines = m.ref("spec:requirement", "refines")
+        code = loaders.revision_lines(refines)
+        assert "for (int k : {0}) if (cut == std::string::npos) cut = revisions.pinned(k, t);" in code
+        assert "if (cut == std::string::npos && (true)) {" in code  # the ref names only such kinds: unpinned
+        assert '"W-REVISION-DRIFT", "warning"' in code and "rel_spec_requirement_refines.add(id, to);" in code
+        about = m.ref("spec:note", "about")  # requirement|note: unpinned only when that base is loaded
+        assert 'revisions.latest(t, {"spec"}) >= 0' in loaders.revision_lines(about)
+        assert loaders.revision_lines(m.ref("spec:requirement", "refines")).count("continue;") == 2
+
+    def test_a_ref_to_no_kind_whose_names_carry_a_revision_resolves_names_only(self, model):
+        assert Loaders(Expressions(model, Members(model)), Parsers()).revision_lines(model.ref("t:item", "uses")) == ""

@@ -175,6 +175,8 @@ package driftdomain@driftdomain {
         + domain: str
         + name: str
         + values: list[str]
+        + clash: bool
+        + type_name() -> str  // property
         + cpp() -> str  // property
       }
     }
@@ -251,6 +253,7 @@ package driftdomain@driftdomain {
         + refs model: Model
         + files() -> dict[str, str]
         + static path(domain: str, name: str) -> str
+        + static enum_path(e: Enumeration) -> str
         + static enum_header(e: Enumeration) -> str
         + entity_header(k: Kind) -> str
         + includes(a: Attribute) -> set[str]
@@ -281,6 +284,7 @@ package driftdomain@driftdomain {
         + name: str
         + parent: str | None
         + name_pattern: str | None
+        + revision: str | None
         + own_attributes: list[Attribute]
         + own_refs: list[Ref]
         + own_rules: list[Rule]
@@ -301,6 +305,7 @@ package driftdomain@driftdomain {
         + resolver(k: Kind) -> str
         + ref_lines(r: Ref) -> list[str]
         + static domains(r: Ref) -> list[str]
+        + revision_lines(r: Ref) -> str
         + resolve_lines(r: Ref) -> str
         + accepts(r: Ref) -> str
         + static transition_lines(attr: str, edges: set) -> str
@@ -377,6 +382,7 @@ package driftdomain@driftdomain {
         + static read(path: Path) -> Model
         - _read_domains(domains: list[dict]) -> None
         + expand(domain: str, text: str, depth: int) -> str
+        - _apart() -> None
         - _read_names(d: dict) -> None
         - _read_layer(layer: dict) -> None
         + qualify(domain: str, name: str) -> str
@@ -395,6 +401,7 @@ package driftdomain@driftdomain {
         + rules(kind: Kind) -> list[Rule]
         + transitions(kind: Kind) -> list[tuple[str, set]]
         + pattern(kind: Kind) -> str | None
+        + revision(kind: Kind) -> str | None
         + descends(kind: str, ancestor: str) -> bool
         + concrete(ancestor: str) -> list[Kind]
         + inverse(kind: str, name: str) -> Ref | None

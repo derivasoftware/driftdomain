@@ -116,6 +116,7 @@ package driftdomain@drift {
         + many instances: std::vector<Instance>
         + byName: std::unordered_map<std::string, int>
         + many findings: std::vector<StoreFinding>
+        + revisions: Revisions
         + renames: std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>>
         + many check_times: std::vector<std::pair<std::string, double>>
         + at(id: int) -> Instance
@@ -132,6 +133,20 @@ package driftdomain@drift {
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
         + document() -> std::string        // sorted, each once, indented by two, a newline at the end
         + static number(v: double) -> std::string
+      }
+
+      class Revisions {                    // the kinds whose names carry a revision, each base's latest loaded (DS-961)
+        @requirement REQ-00904-1
+        - many patterns_: std::vector<std::optional<std::regex>>
+        - many shapes_: std::vector<std::optional<std::regex>>
+        - latest_: std::map<std::string, std::pair<long, int>>
+        + carry(kind: int, shape: std::string, revision: std::string) -> void
+        + carried(kind: int) -> bool
+        + pinned(kind: int, name: std::string) -> std::size_t
+        + index(instances: std::vector<Instance>) -> void
+        + latest(base: std::string, domains: std::initializer_list<const char*>) -> int
+        + static number(revision: std::string) -> long
+        - of(qualifiedBase: std::string) -> int
       }
 
       class Group {                        // what a group or cycle binding binds: where it is reported, its members, their names

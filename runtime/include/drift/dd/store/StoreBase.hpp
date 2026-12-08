@@ -11,6 +11,7 @@
 
 #include "drift/dd/store/Instance.hpp"
 #include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Revisions.hpp"
 #include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreFinding.hpp"
 
@@ -27,6 +28,7 @@ class StoreBase {
   std::vector<StoreFinding> findings;
   /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
   std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
+  Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
   std::vector<std::pair<std::string, double>> check_times;  ///< seconds each check took, by code, in run order ("rules" first)
 
   const Instance& at(int id) const { return instances[static_cast<std::size_t>(id)]; }

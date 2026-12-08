@@ -13,8 +13,14 @@ class Enumeration:
     domain: str
     name: str
     values: list[str]
+    clash: bool = False  # a kind of its domain has its C++ name: the enum takes the suffix Value
+
+    @property
+    def type_name(self) -> str:
+        """Its C++ name in its domain's namespace."""
+        return Names.pascal(self.name) + ("Value" if self.clash else "")
 
     @property
     def cpp(self) -> str:
         """Its qualified C++ name."""
-        return f"::{Names.ident(self.domain)}::{Names.pascal(self.name)}"
+        return f"::{Names.ident(self.domain)}::{self.type_name}"

@@ -1,0 +1,84 @@
+{
+  "findings": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:THEME-00021-1",
+      "message": "THEME-00021-1 is approved and nothing verifies it",
+      "location": {
+        "file": "driftcore.dd",
+        "line": 14
+      }
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:REQ-00304-1",
+      "message": "REQ-00304-1 refines itself through REQ-00900-1, THEME-00021-1",
+      "location": {
+        "file": "finding.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:REQ-00900-1",
+      "message": "REQ-00900-1 refines itself through REQ-00304-1, THEME-00021-1",
+      "location": {
+        "file": "finding.dd",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "severity": "warning",
+      "subject": "driftspec:VER-00327-3",
+      "message": "VER-00327-3.status is not a status",
+      "location": {
+        "file": "finding.dd",
+        "line": 15
+      }
+    },
+    {
+      "code": "W-VER-NO-TEST",
+      "severity": "coverage",
+      "subject": "driftspec:VER-00900-1",
+      "message": "VER-00900-1 is verified by test and names no tests",
+      "location": {
+        "file": "finding.dd",
+        "line": 26
+      }
+    },
+    {
+      "code": "E-OWNERSHIP-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:Location",
+      "message": "Location owns itself through what it owns: a composition must be a tree",
+      "location": {
+        "file": "finding.dd",
+        "line": 65
+      }
+    },
+    {
+      "code": "E-OWNERSHIP-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:Finding",
+      "message": "Finding owns itself through what it owns: a composition must be a tree",
+      "location": {
+        "file": "finding.dd",
+        "line": 72
+      }
+    },
+    {
+      "code": "E-DATACLASS-ABSTRACT",
+      "severity": "error",
+      "subject": "driftspec:Finding-describe",
+      "message": "Finding is a dataclass and declares the abstract method Finding-describe",
+      "location": {
+        "file": "finding.dd",
+        "line": 98
+      }
+    }
+  ]
+}

@@ -93,6 +93,7 @@ class Loaders:
         return [f"  if ({under}{over}) report(\"E-MULTIPLICITY\", \"error\", id, n + \".\" + {name} + "
                 f"\" has \" + std::to_string({written}.size()) + \" targets, outside [{r.min}..{mx}]\");",
                 f"  for (const auto& t : {written}) {{\n"
+                f"{self.revision_lines(r)}"
                 f"{self.resolve_lines(r)}"
                 f"    if (to < 0) {{ report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
                 f"    if (!({self.accepts(r)})) {{ report(\"E-REF-KIND\", \"error\", id, n + \".\" + {name} + \" names \" + t + \", which is no \" + {Names.string(r.target)}); continue; }}\n"
@@ -110,6 +111,39 @@ class Loaders:
             if d not in out:
                 out.append(d)
         return out
+
+    def revision_lines(self, r: Ref) -> str:
+        """A name written against a ref to kinds whose names carry a revision (FreeChecks::revisioned, DS-961): one
+        that is no pinned name is E-REF-UNPINNED and relates nothing, when the ref names only such kinds or one of
+        that base is loaded; a pinned one whose base is loaded at another revision is W-REVISION-DRIFT and relates to
+        the highest loaded. Anything else goes on as a name."""
+        named = [self.x.model.kinds[t] for t in r.target.split("|") if t in self.x.model.kinds]
+        carried = [k for k in named if self.x.model.revision(k)]
+        if not carried:
+            return ""
+        every = len(carried) == len(r.target.split("|"))
+        kinds = ", ".join(str(self.x.members.kind_index(k)) for k in carried)
+        domains = "{" + ", ".join(json.dumps(d) for d in self.domains(r)) + "}"
+        unpinned = "true" if every else f"revisions.latest(t, {domains}) >= 0"
+        lines = [
+            "    {",
+            "      std::size_t cut = std::string::npos;",
+            f"      for (int k : {{{kinds}}}) if (cut == std::string::npos) cut = revisions.pinned(k, t);",
+            f"      if (cut == std::string::npos && ({unpinned})) {{",
+            '        report("E-REF-UNPINNED", "error", id, n + " refers to " + t + " without a revision; write " + t + "-<revision>");',
+            "        continue;",
+            "      }",
+            f"      const int to = cut == std::string::npos ? -1 : revisions.latest(t.substr(0, cut), {domains});",
+            '      if (to >= 0 && (t.find(\':\') != std::string::npos ? t : at(to).domain + ":" + t) != at(to).qname() &&',
+            f"          ({self.accepts(r)})) {{",
+            '        report("W-REVISION-DRIFT", "warning", id, n + " refers to " + t + " but the workspace declares " + at(to).name + '
+            '": the link is behind the artefact");',
+            f"        {r.table}.add(id, to);",
+            "        continue;",
+            "      }",
+            "    }",
+        ]
+        return "\n".join(lines) + "\n"
 
     def resolve_lines(self, r: Ref) -> str:
         """`to`: the instance a written name `t` names, -1 when nothing loaded declares it. A qualified name is looked up

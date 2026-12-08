@@ -1,0 +1,19 @@
+// DriftSpec's vocabulary: deployments and specs as the DS-894 proposal has them (driftspec-0.3-analysis/
+// DS-894-capture-plan.md, sections 3 and 4). D1, one deployment keyword with a kind, is the recommended form and
+// still open for the Owner; ds 0.3 does not read either yet.
+
+domain driftspec {
+  enum deployment-kind { library, executable, bundle }
+
+  // a box that nests or captures modules and other deployments (C1 @contains, decided); version only here
+  entity deployment : box {
+    attribute kind: deployment-kind
+    attribute version: text?
+    ref captures -> box [0..*] : contains  inverse captured-by
+  }
+
+  // a workspace ds is given; DS-894 names it after its one top package, which .dd cannot say (README)
+  entity spec : static {
+    ref top -> package [1..1] : about  inverse spec-of
+  }
+}

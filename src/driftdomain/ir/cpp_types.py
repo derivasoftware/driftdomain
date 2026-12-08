@@ -52,7 +52,7 @@ class CppTypes:
     @staticmethod
     def header(a: Attribute) -> str:
         """The type as the entity's header writes it: an enum unqualified, as it lives in the entity's namespace."""
-        return Names.pascal(a.enum.name) if a.enum else CppTypes.value(a)
+        return a.enum.type_name if a.enum else CppTypes.value(a)
 
     @staticmethod
     def member(a: Attribute) -> str:
@@ -63,7 +63,7 @@ class CppTypes:
     def initializer(a: Attribute, value: object) -> str:
         """A C++ initializer for a default written in the IR."""
         if a.enum:
-            return f"{Names.pascal(a.enum.name)}::{Names.ident(value)}"
+            return f"{a.enum.type_name}::{Names.ident(value)}"
         if isinstance(value, bool):
             return "true" if value else "false"
         if isinstance(value, (int, float)):

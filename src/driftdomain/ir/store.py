@@ -100,6 +100,10 @@ class Store : public drift::dd::store::StoreBase {{
         dispatch = "\n".join(self._per_kind(
             "      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{k}(id, j); break;"))
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
+        # the kinds whose names carry a revision, and each base's latest, before any ref is resolved (DS-961)
+        carried = [(k, m.pattern(k), m.revision(k)) for k in m.order if m.revision(k)]
+        carry = "".join(f"  revisions.carry({self.members.kind_index(k)}, {json.dumps(p)}, {json.dumps(r)});\n" for k, p, r in carried)
+        carry += "  revisions.index(instances);\n" if carried else ""
         # each instance's targets and sources sorted and each once, as the engine navigates them (DS-964)
         settle = "\n".join(f"  {r.table}.settle();" for k in m.order for r in k.own_refs)
         rule_dispatch = "\n".join(self._per_kind("      case {i}: rules_{k}(id); break;"))
@@ -144,7 +148,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
       default: report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
     }}
   }}
-  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
+{carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     Instance& in = instances[static_cast<std::size_t>(id)];
     switch (in.kind) {{
 {resolve}
