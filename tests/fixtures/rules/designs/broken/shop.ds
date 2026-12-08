@@ -1,0 +1,99 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+    status: approved
+  }
+  requirement REQ-00002-1 {
+    status: draft
+  }
+  requirement REQ-00003-1 {
+    title: The store shall price its carts
+    status: draft
+  }
+
+  module store {
+    class Order {
+    }
+    class Cart : Order {
+    }
+    class Basket : Cart {
+    }
+    class lower {
+    }
+
+    rule approved {
+      @requirement REQ-00001-1
+      for requirement r
+      holds r.status = "approved"
+    }
+    rule titled {
+      @requirement REQ-00001-1
+      for requirement r
+      never r.title = ""
+    }
+    rule not-draft {
+      @requirement REQ-00001-1
+      for requirement r
+      where r.status != "approved"
+      never not r.title = ""
+    }
+    rule no-deep-bases {
+      @requirement REQ-00001-1
+      for class c in shop@store
+      never c inherits d, d inherits e
+    }
+    rule capitalised {
+      @requirement REQ-00001-1
+      for class c
+      never name(c) matches "^[a-z]"
+    }
+    rule of-its-kind {
+      @requirement REQ-00001-1
+      for class c
+      holds kind(c) = "class", id(c) != name(c)
+    }
+    rule in-the-store {
+      @requirement REQ-00001-1
+      for class c
+      holds c in shop@store
+    }
+    rule bases-in-module {
+      @requirement REQ-00001-1
+      for class c, class d
+      where c inherits d
+      holds d in shop@store
+    }
+    rule has-a-base {
+      @requirement REQ-00001-1
+      for class c
+      holds c inherits d
+    }
+  }
+
+  module parts {
+    class Part01 {
+    }
+    class Part02 {
+    }
+    class Part03 {
+    }
+    class Part04 {
+    }
+    class Part05 {
+    }
+    class Part06 {
+    }
+    class Part07 {
+    }
+    class Part08 {
+    }
+    class Part09 {
+    }
+    class Part10 {
+    }
+    class Part11 {
+    }
+    class Part12 {
+    }
+  }
+}

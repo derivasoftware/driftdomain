@@ -115,11 +115,12 @@ package driftdomain@drift {
     verification VER-00911-1 {
       status: draft
       @requirement REQ-00911-1
-      title: An integration test confirms dd check loads domains/driftspec and checks an empty instance document without an error
-      text: DS-964. dd check over domains/driftspec and the engine's empty instance document exits 0 and writes nothing on stderr.
+      title: Integration tests confirm dd check loads domains/driftspec, checks an empty instance document without an error, and checks the domain's spec document as its golden says
+      text: DS-964. dd check over domains/driftspec and the engine's empty instance document exits 0 and writes nothing on stderr; over tests/fixtures/engine/driftspec/spec.instances.json, on which each of the domain's checks fires, it gives spec.findings.json.
       method: test
       tests:
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.LoadsTheDriftspecDomainItKeeps
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays
     }
 
     requirement REQ-00915-1 {
@@ -160,6 +161,37 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleCases.CoverEveryFindingOfTheRuleLanguage
         tests/integration/drift/dd/store/rules/test_corpus.cpp::TestCorpus.EveryClauseOfTheCorpusReadsAsTreeSitterReadsIt
         tests/integration/drift/dd/store/rules/test_grammar_fuzz.cpp::TestGrammarFuzz.TheParserReadsWhatDsReadsAndRefusesWhatItRefuses
+    }
+
+    requirement REQ-00916-1 {
+      status: draft
+      title: dd check shall evaluate the rules an instance document writes over its instances, giving a finding for each binding of its ranges where a rule does not hold, with ds's message
+      text:
+        DS-960, phase 2. Each rule REQ-00915-1 reads as valid, of one claim, is evaluated as ds's check::Evaluator
+        evaluates it: every binding of its ranges (a kind's entities in the order of their names, inside its box
+        when it says in <box>) and of its where, kept when its holds has no answer or its never has one. The body
+        is answered as ds's Solver answers it: the most bound ready literal next, a relation's targets in the
+        order the document writes them, a field as ds reads it (a list's members joined by ", ", "" when not
+        written, a text quoted against a string), name, id and kind as ds gives them, a flag a bool attribute
+        written true, in up and down what holds what. Each breach is E-RULE-BROKEN at the rule: "<rule> is broken
+        for <subject>", and for a never ": <what its first answer binds beyond>", the subjects in the order of
+        their (variable, text) pairs; ten, then "<rule> is broken <n> more times". A rule whose where or claim
+        applies a definition is not evaluated until definitions are (phase 3), nor one that writes arg() (a
+        sequence's calls are no facts of an instance document yet).
+        Where dd differs from ds: a relation word may be a ref's inverse (ds has none); an artefact is in no box
+        but what contains it (ds also puts it in the box it is written in).
+      tags: dd, rules, driftspec
+    }
+
+    verification VER-00916-1 {
+      status: draft
+      @requirement REQ-00916-1
+      title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleCases.CoverEveryFindingOfTheRuleLanguage
     }
 
     requirement REQ-00913-1 {
@@ -1169,11 +1201,25 @@ package driftdomain@drift {
       + written(field: std::string) -> bool
       + written(field: std::string, value: std::string) -> bool
       + writtenFields() -> std::set<std::string>
+      + members(kind: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+      + targets(relation: std::string, from: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+      + sources(relation: std::string, to: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+      + holdersOf(relation: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+      + parentOf(id: std::string) -> std::string { @requirement REQ-00916-1 }
+      + children(id: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+      + fieldOf(id: std::string, field: std::string) -> std::string { @requirement REQ-00916-1 }
+      + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
+      + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
       + static shortName(name: std::string) -> std::string
       + static text(value: Json) -> std::string
+      + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
       - stands(ref: RefDecl, kind: std::vector<int>, declaring: bool) -> bool
       - related(kind: std::vector<int>) -> std::set<int>
       - refsOf(relation: std::string, inverted: std::vector<const RefDecl*>) -> std::vector<const RefDecl*>
+      - link(instance: int) -> void
+      - edge(word: std::string, from: std::string, to: std::string) -> void
+      - static listed(by: std::map<std::string, std::vector<std::string>>, key: std::string) -> std::vector<std::string>
+      - find(id: std::string) -> const Instance*
       - workspace_: Workspace
       - model_: Model
       - kinds_: std::map<std::string, std::vector<int>>
@@ -1182,6 +1228,11 @@ package driftdomain@drift {
       - declaring_: std::map<int, std::vector<int>>
       - instances_: std::map<std::string, int>
       - written_: std::map<std::string, std::set<std::string>>
+      - members_: std::map<std::string, std::vector<std::string>>
+      - forward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
+      - backward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
+      - parent_: std::map<std::string, std::string>
+      - children_: std::map<std::string, std::vector<std::string>>
     }
 
     class CheckRunner {                      // each domain check over every binding of its variables

@@ -182,7 +182,7 @@ TEST(TestValidator, HoldsRangesClaimsAndADefinitionsCases) {
 
 TEST(TestRules, ReadsValidatesAndChecksEveryFormulaOnce) {
   const FakeFacts facts;
-  const Rules rules(facts, {{"p@m::r", true, {{"for", "class c"}, {"holds", "reaches(c, d)"}}, {}},
+  const Rules rules(facts, {{"p@m::r", true, {{"for", "class c"}, {"holds", "c uses d"}}, {}},
                             {"p@m::reaches", false, {{"if", "a uses b"}}, {"a", "b"}},
                             {"p@m::s", true, {{"for", "class c"}, {"holds", "c ="}}, {}},
                             {"p@m::t", true, {{"for", "class c"}, {"holds", "c likes d"}}, {}}});
@@ -192,5 +192,6 @@ TEST(TestRules, ReadsValidatesAndChecksEveryFormulaOnce) {
   EXPECT_FALSE(rules.valid("p@m::t"));
   EXPECT_EQ(messages(rules.findings()),
             (std::vector<std::string>{"E-SYNTAX p@m::s does not parse: unexpected end at column 4 of its holds",
-                                      "E-RULE-UNKNOWN p@m::t names the relation 'likes', which the metamodel does not declare"}));
+                                      "E-RULE-UNKNOWN p@m::t names the relation 'likes', which the metamodel does not declare",
+                                      "E-RULE-BROKEN p@m::r is broken for c = p@m::D"}));
 }

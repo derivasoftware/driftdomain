@@ -40,7 +40,7 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
 
   static std::set<Said> dd(const std::string& written) {
     static const std::set<std::string> kCodes = {"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN",
-                                                 "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES"};
+                                                 "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN"};
     std::set<Said> out;
     const nlohmann::json document = nlohmann::json::parse(written);
     for (const auto& f : document["findings"])
@@ -66,7 +66,7 @@ TEST(TestRulesOracleCases, CoverEveryFindingOfTheRuleLanguage) {
   for (const std::string& c : TestRulesOracle::cases())
     for (const auto& f : TestRulesOracle::ds(fs::path(DD_RULES_FIXTURES) / "cases" / c / "findings.json")) said.insert(std::get<0>(f));
   EXPECT_EQ(said, (std::set<std::string>{"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED",
-                                         "W-RULE-NEVER-MATCHES"}));
+                                         "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN"}));
 }
 
 /// The driftspec domain read from its .dd files says which of its attributes are clauses of the rule language: a rule's

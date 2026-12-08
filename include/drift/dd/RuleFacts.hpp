@@ -34,6 +34,20 @@ class RuleFacts : public store::rules::Facts {
   bool written(const std::string& field, const std::string& value) const override;
   std::set<std::string> writtenFields() const override;
 
+  std::vector<std::string> members(const std::string& kind) const override { return listed(members_, kind); }
+  std::vector<std::string> targets(const std::string& relation, const std::string& from) const override;
+  std::vector<std::string> sources(const std::string& relation, const std::string& to) const override;
+  std::vector<std::string> holdersOf(const std::string& relation) const override;
+  std::string parentOf(const std::string& id) const override;
+  std::vector<std::string> children(const std::string& id) const override { return listed(children_, id); }
+  std::string fieldOf(const std::string& id, const std::string& field) const override;
+  std::string propertyOf(const std::string& id, const std::string& property) const override;
+  bool flagged(const std::string& id, const std::string& flag) const override;
+
+  /// An entity's name as ds names it, from its id: what follows the last ::, else the last @ (shop@store::Cart -> Cart,
+  /// shop@store -> store, shop -> shop).
+  static std::string entityName(const std::string& id);
+
   /// A kind's short name: logic.rule -> rule.
   static std::string shortName(const std::string& name);
   /// An attribute's value as a rule reads it: a text as it is, anything else as JSON writes it.
@@ -44,6 +58,11 @@ class RuleFacts : public store::rules::Facts {
   bool stands(const RefDecl& ref, const std::vector<int>& kind, bool declaring) const;
   std::set<int> related(const std::vector<int>& kind) const;
   std::vector<const RefDecl*> refsOf(const std::string& relation, std::vector<const RefDecl*>& inverted) const;
+  /// Every relation word's pairs, each from an instance's refs in the order it writes them.
+  void link(int instance);
+  void edge(const std::string& word, const std::string& from, const std::string& to);
+  static std::vector<std::string> listed(const std::map<std::string, std::vector<std::string>>& by, const std::string& key);
+  const Instance* find(const std::string& id) const;
 
   const Workspace& workspace_;
   const Model& model_;
@@ -53,6 +72,11 @@ class RuleFacts : public store::rules::Facts {
   std::map<int, std::vector<int>> declaring_;  // ref id -> the kinds that have it
   std::map<std::string, int> instances_;       // name -> instance
   std::map<std::string, std::set<std::string>> written_;  // field -> the values written
+  std::map<std::string, std::vector<std::string>> members_;  // short kind -> its instances, by name
+  std::map<std::string, std::map<std::string, std::vector<std::string>>> forward_;   // word -> from -> to, as written
+  std::map<std::string, std::map<std::string, std::vector<std::string>>> backward_;  // word -> to -> from
+  std::map<std::string, std::string> parent_;                // held -> its holder, the first
+  std::map<std::string, std::vector<std::string>> children_;  // holder -> what it holds, as written
 };
 
 }  // namespace dd
