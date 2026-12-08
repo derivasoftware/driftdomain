@@ -61,6 +61,14 @@ class TestModel:
         with pytest.raises(ValueError, match=r"t:item: its names carry a revision, which the generator does not translate yet"):
             Model(small)
 
+    def test_a_traits_ref_reaches_each_kind_that_takes_the_trait(self, small):
+        trait = small["domains"][0]["traits"][0]
+        trait["refs"] = [{"name": "holds", "target": "item", "min": 0, "max": None, "base": "contains", "rules": []}]
+        m = Model(small)
+        holds = m.ref("t:item", "holds")
+        assert (holds.target, holds.base, holds.owner) == ("t:item", "contains", "t:item")
+        assert "holds" in [r.name for r in m.refs(m.kinds["t:special"])]  # special descends from item
+
     def test_an_enum_declared_nowhere_is_refused(self, small):
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
         with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):

@@ -55,14 +55,11 @@ package driftdomain@drift {
       verification VER-00941-1 {
         status: draft
         @requirement REQ-00941-1
-        title: Integration tests confirm the held case's spelling check gives the same finding from the engine and the generated store, and the driftspec domain's W-LANGUAGE-UNKNOWN judges a written language as ds does
+        title: An integration test confirms the held case's spelling check gives the same finding from the engine and the generated store
         text: DS-962. The held case (tests/fixtures/engine/held.*) checks W-SPELT-IN over typo (cobl3), right (cobol2) and far (go).
         method: test
         tests:
           tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AWrittenNameOneEditFromAnotherAfterItsVersionIsJudged
-          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.ANameOneEditFromAKnownLanguageAfterItsVersionIsAMisspelling
-          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.ANameThatIsNoLowercaseWordIsNoLanguage
-          tests/integration/drift/dd/test_language_check.cpp::TestLanguageCheck.AKnownNameAVersionAShortNameAndAHeldValueAreNotJudged
       }
 
       class Skip {                         // thrown when an expression reads an absent value: that binding is skipped

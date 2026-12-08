@@ -53,3 +53,12 @@ class TestHeld:
         assert "std::vector<int> settled(instances.size(), kUnsettled);" in body
         assert "if (known == kAsking) break;  // a cycle: nothing written above it holds" in body
         assert "for (const int p : path) settled[static_cast<std::size_t>(p)] = found;" in body
+
+    def test_a_containment_ref_a_trait_gives_is_walked(self, small):
+        # driftspec's box trait gives package its modules ref: hold() must read that table too
+        item = small["domains"][0]["entities"][0]
+        next(a for a in item["attributes"] if a["name"] == "note")["held"] = True
+        small["domains"][0]["traits"][0]["refs"] = [
+            {"name": "holds", "target": "item", "min": 0, "max": None, "base": "contains", "rules": []}]
+        bodies, _ = held(Model(small)).code()
+        assert "for (const auto& [from, to] : rel_t_item_holds.rows)" in bodies[0]

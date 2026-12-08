@@ -98,7 +98,7 @@ class Model:
         self.kinds[qname] = k
 
     def _trait_into(self, k: Kind, tname: str) -> None:
-        """What the trait gives the kind: its enums (declared once per domain), attributes, rules and transitions."""
+        """What the trait gives the kind: its enums (declared once per domain), attributes, refs, rules and transitions."""
         t = self.traits[tname]
         tenums = {x["name"]: Enumeration(k.domain, x["name"], list(x["values"])) for x in t.get("enums", [])}
         for en in tenums.values():
@@ -106,6 +106,8 @@ class Model:
                 self.enums[(k.domain, en.name)] = en
                 k.enums.append(en)
         self._attributes_into(k, t.get("attributes", []), tname, tenums)
+        for r in t.get("refs", []):
+            self._ref_into(k, r)
         for r in t.get("rules", []):
             k.own_rules.append(self._rule(r, tname, k.domain))
         for tr in t.get("transitions", []):
