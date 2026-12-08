@@ -2221,7 +2221,6 @@
               "min": 0,
               "max": null,
               "base": "shows",
-              "inverse": "focused-by",
               "rules": []
             },
             {
@@ -2230,7 +2229,6 @@
               "min": 0,
               "max": null,
               "base": "shows",
-              "inverse": "highlighted-by",
               "rules": []
             },
             {
@@ -2239,7 +2237,6 @@
               "min": 0,
               "max": 1,
               "base": "shows",
-              "inverse": "pointed-at-by",
               "rules": []
             }
           ],
@@ -2306,7 +2303,6 @@
               "min": 0,
               "max": 1,
               "base": "traces",
-              "inverse": "concerned-by",
               "rules": []
             }
           ],

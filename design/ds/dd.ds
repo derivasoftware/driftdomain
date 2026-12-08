@@ -42,6 +42,32 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
+    requirement REQ-00911-1 {
+      status: draft
+      title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
+      text:
+        dd check, given domains/driftspec and an instance document, reads the domain through the reader and
+        loads it into the engine: every declaration of the domain is one the engine takes, so the load ends
+        without an error and the instances are checked. A form the reader writes and the engine refuses fails
+        here, in driftdomain, not later in a tool generated from the domain.
+      rationale:
+        DS-964 and DS-956. The engine came to refuse an inverse on a ref to any kind (*) while the reader still
+        wrote it, and domains/driftspec carried four such inverses that nothing reads; and it refused a type
+        family inside a map until DS-971. Nothing in driftdomain ran the domain through the engine, so neither
+        showed until DS-965 needed it. The inverses are dropped from the domain, and this holds it loadable.
+      tags: dd, driftspec, domain
+    }
+
+    verification VER-00911-1 {
+      status: draft
+      @requirement REQ-00911-1
+      title: An integration test confirms dd check loads domains/driftspec and checks an empty instance document without an error
+      text: DS-964. dd check over domains/driftspec and the engine's empty instance document exits 0 and writes nothing on stderr.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.LoadsTheDriftspecDomainItKeeps
+    }
+
     class ReadError : std::runtime_error {   // every place a read stops, one per line
       @requirement REQ-00901-1
     }
@@ -1072,6 +1098,7 @@ package driftdomain@drift {
 
     class Commands {                         // The dd CLI's commands
       @requirement REQ-00902-1
+      @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int

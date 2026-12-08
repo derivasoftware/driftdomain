@@ -92,7 +92,7 @@ class Model:
             self._trait_into(k, tname)
         self._attributes_into(k, e.get("attributes", []), e["name"], {})
         for r in e.get("refs", []):
-            self._ref_into(k, r)
+            self._ref_into(k, r, f"entity {k.qname}")
         for r in e.get("rules", []):
             k.own_rules.append(self._rule(r, e["name"], domain))
         self.kinds[qname] = k
@@ -107,7 +107,7 @@ class Model:
                 k.enums.append(en)
         self._attributes_into(k, t.get("attributes", []), tname, tenums)
         for r in t.get("refs", []):
-            self._ref_into(k, r)
+            self._ref_into(k, r, f"trait {tname}")
         for r in t.get("rules", []):
             k.own_rules.append(self._rule(r, tname, k.domain))
         for tr in t.get("transitions", []):
@@ -119,11 +119,13 @@ class Model:
             for r in a.get("rules", []):
                 k.own_rules.append(self._rule(r, label, k.domain))
 
-    def _ref_into(self, k: Kind, r: dict) -> None:
-        if r["target"] == "*":  # DS-956: the engine reads it; the generator's side is still to come
-            raise ValueError(f"ref {k.qname}.{r['name']} names any kind (*), which the generator does not translate yet")
+    def _ref_into(self, k: Kind, r: dict, where: str) -> None:
+        """The ref into the kind; `where` names its declaration (the entity or the trait) as the engine does."""
         target = r["target"] if isinstance(r["target"], str) else "|".join(r["target"])
-        target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
+        if target == "*" and r.get("inverse"):  # no kind carries it, so nothing could navigate it (DS-956, DeclReader)
+            raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
+        if target != "*":  # * names any kind (DS-956), qualified by nothing
+            target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])
         k.own_refs.append(Ref(r["name"], target, int(r["min"]), most, r["base"], r.get("inverse"), k.qname))
         for rr in r.get("rules", []):
@@ -194,7 +196,10 @@ class Model:
         return False
 
     def concrete(self, ancestor: str) -> list[Kind]:
-        """Every kind that is the ancestor or descends from it; a ref's target may name several, joined by |."""
+        """Every kind that is the ancestor or descends from it; a ref's target may name several, joined by |, or any
+        kind (*)."""
+        if ancestor == "*":
+            return list(self.order)
         targets = [a.strip() for a in ancestor.split("|")]
         return [k for k in self.order if any(self.descends(k.qname, a) for a in targets)]
 

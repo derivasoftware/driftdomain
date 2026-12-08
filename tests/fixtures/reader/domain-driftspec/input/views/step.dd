@@ -8,9 +8,9 @@ domain driftspec {
       attribute at: name? "what its callout points at; docked beside the drawing without it"
       attribute text: text? "what it says, a sentence or two"
       ref shows -> diagram [0..1] : shows  inverse shown-by
-      ref focuses -> * [0..*] : shows  inverse focused-by                   // any entity
-      ref highlights -> * [0..*] : shows  inverse highlighted-by            // any entity
-      ref points-at -> * [0..1] : shows  inverse pointed-at-by              // any entity
+      ref focuses -> * [0..*] : shows         // any entity
+      ref highlights -> * [0..*] : shows      // any entity
+      ref points-at -> * [0..1] : shows       // any entity
     }
 
     check W-WALK-EMPTY : warning {

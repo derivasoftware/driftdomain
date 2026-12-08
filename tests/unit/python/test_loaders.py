@@ -1,6 +1,7 @@
 from driftdomain.ir.expressions import Expressions
 from driftdomain.ir.loaders import Loaders
 from driftdomain.ir.members import Members
+from driftdomain.ir.model import Model
 from driftdomain.ir.parsers import Parsers
 
 __covers__ = (Loaders,)
@@ -25,6 +26,26 @@ class TestLoaders:
         text = loaders(model).resolver(model.kinds["t:item"])
         assert "outside [0..*]" in text and "N-REF-OPEN" in text and "E-REF-KIND" in text
         assert "rel_t_item_uses.add(id, to);" in text
+
+    def test_a_bare_name_is_looked_up_in_each_named_kinds_domain_in_turn(self, small):
+        small["domains"][0]["entities"][0]["refs"][0]["target"] = ["item", "far:thing", "t:special"]
+        m = Model(small)
+        text = loaders(m).resolver(m.kinds["t:item"])
+        assert text.index('byName.find(std::string("t:") + t)') < text.index('if (to < 0) { const auto it = byName.find(std::string("far:") + t)')
+        assert text.count('std::string("t:") + t') == 1  # each domain once
+        assert "      const auto it = byName.find(t);" in text  # a qualified name as written
+
+    def test_a_named_kind_nothing_loaded_declares_takes_an_unloaded_kind_of_its_domain(self, small):
+        small["domains"][0]["entities"][0]["refs"][0]["target"] = ["item", "far:thing"]
+        m = Model(small)
+        assert '(at(to).kind < 0 && at(to).domain == "far")' in loaders(m).resolver(m.kinds["t:item"])
+
+    def test_a_ref_to_any_kind_takes_every_instance_and_looks_a_bare_name_up_in_its_own_domain(self, small):
+        small["domains"][0]["entities"][0]["refs"][0]["target"] = "*"
+        small["domains"][0]["entities"][0]["refs"][0].pop("inverse")  # a ref to * has none (DS-956)
+        m = Model(small)
+        text = loaders(m).resolver(m.kinds["t:item"])
+        assert "if (!(true))" in text and 'byName.find(std::string("t:") + t)' in text
 
     def test_transitions_report_a_move_they_do_not_allow(self):
         text = Loaders.transition_lines("status", {("draft", "approved")})

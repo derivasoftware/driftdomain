@@ -86,22 +86,56 @@ class Loaders:
 
     def ref_lines(self, r: Ref) -> list[str]:
         """One ref: E-MULTIPLICITY, then each name it writes resolved, N-REF-OPEN or E-REF-KIND when it cannot be."""
-        tdom = r.target.split("|")[0].split(":")[0]
         written = f"instances[static_cast<std::size_t>(id)].written[{json.dumps(r.name)}]"
         mx = "*" if r.max is None else str(r.max)
         over = "" if r.max is None else f" || {written}.size() > {r.max}"
         under = f"{written}.size() < {r.min}" if r.min > 0 else "false"
-        ok = " || ".join(f"at(to).kind == {self.x.members.kind_index(c)}" for c in self.x.model.concrete(r.target)) or "false"
         name = Names.string(r.name)
         return [f"  if ({under}{over}) report(\"E-MULTIPLICITY\", \"error\", id, n + \".\" + {name} + "
                 f"\" has \" + std::to_string({written}.size()) + \" targets, outside [{r.min}..{mx}]\");",
                 f"  for (const auto& t : {written}) {{\n"
-                f"    const std::string q = t.find(':') == std::string::npos ? std::string({json.dumps(tdom + ':')}) + t : t;\n"
-                f"    auto it = byName.find(q);\n"
-                f"    if (it == byName.end()) {{ report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
-                f"    const int to = it->second;\n"
-                f"    if (!({ok})) {{ report(\"E-REF-KIND\", \"error\", id, n + \".\" + {name} + \" names \" + t + \", which is no \" + {Names.string(r.target)}); continue; }}\n"
+                f"{self.resolve_lines(r)}"
+                f"    if (to < 0) {{ report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
+                f"    if (!({self.accepts(r)})) {{ report(\"E-REF-KIND\", \"error\", id, n + \".\" + {name} + \" names \" + t + \", which is no \" + {Names.string(r.target)}); continue; }}\n"
                 f"    {r.table}.add(id, to);\n  }}"]
+
+    @staticmethod
+    def domains(r: Ref) -> list[str]:
+        """The domains a bare name a ref writes is looked in, each once, in the order its kinds are named: for *, the
+        declaring kind's (DS-956, the engine's FreeChecks::resolved)."""
+        if r.target == "*":
+            return [r.owner.split(":")[0]]
+        out: list[str] = []
+        for t in r.target.split("|"):
+            d = t.split(":")[0]
+            if d not in out:
+                out.append(d)
+        return out
+
+    def resolve_lines(self, r: Ref) -> str:
+        """`to`: the instance a written name `t` names, -1 when nothing loaded declares it. A qualified name is looked up
+        as written; a bare one in each of the ref's domains in turn, the first that declares it."""
+        bare = []
+        for d in self.domains(r):
+            find = (f"const auto it = byName.find(std::string({json.dumps(d + ':')}) + t); "
+                    f"if (it != byName.end()) to = it->second;")
+            bare.append(f"      {{ {find} }}" if not bare else f"      if (to < 0) {{ {find} }}")
+        return ("    int to = -1;\n"
+                "    if (t.find(':') != std::string::npos) {\n"
+                "      const auto it = byName.find(t);\n      if (it != byName.end()) to = it->second;\n"
+                "    } else {\n" + "\n".join(bare) + "\n    }\n")
+
+    def accepts(self, r: Ref) -> str:
+        """Whether instance `to` is of a kind the ref takes: any kind for *; a loaded kind that is or descends from one
+        it names; for a named kind nothing loaded declares, an instance of an unloaded kind of that kind's domain
+        (the engine's Model::accepts)."""
+        if r.target == "*":
+            return "true"
+        ok = [f"at(to).kind == {self.x.members.kind_index(c)}" for c in self.x.model.concrete(r.target)]
+        for t in r.target.split("|"):
+            if t not in self.x.model.kinds:
+                ok.append(f"(at(to).kind < 0 && at(to).domain == {json.dumps(t.split(':')[0])})")
+        return " || ".join(ok) or "false"
 
     @staticmethod
     def transition_lines(attr: str, edges: set) -> str:

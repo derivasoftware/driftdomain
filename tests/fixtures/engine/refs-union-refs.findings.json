@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "code": "E-KIND-UNKNOWN",
+      "severity": "error",
+      "subject": "away:A1",
+      "message": "A1 is of kind away:thing, which no loaded domain declares"
+    },
+    {
+      "code": "E-KIND-UNKNOWN",
+      "severity": "error",
+      "subject": "far:F1",
+      "message": "F1 is of kind far:thing, which no loaded domain declares"
+    },
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "shop:O1",
+      "message": "O1.items names N1, which is no shop:part|shop:tool"
+    },
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "shop:O1",
+      "message": "O1.shipped names N1, which is no shop:part|far:thing"
+    },
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "shop:O1",
+      "message": "O1.shipped names away:A1, which is no shop:part|far:thing"
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "shop:O1",
+      "message": "O1.about names Z1, which nothing loaded declares"
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "shop:O1",
+      "message": "O1.shipped names X9, which nothing loaded declares"
+    }
+  ]
+}

@@ -256,6 +256,9 @@ package driftdomain@driftdomain {
         + pattern_lines(k: Kind) -> list[str]
         + resolver(k: Kind) -> str
         + ref_lines(r: Ref) -> list[str]
+        + static domains(r: Ref) -> list[str]
+        + resolve_lines(r: Ref) -> str
+        + accepts(r: Ref) -> str
         + static transition_lines(attr: str, edges: set) -> str
         + rules_of(k: Kind) -> str
       }
@@ -335,7 +338,7 @@ package driftdomain@driftdomain {
         - _kind(domain: str, e: dict) -> None
         - _trait_into(k: Kind, tname: str) -> None
         - _attributes_into(k: Kind, attributes: list[dict], label: str, tenums: dict[str, Enumeration]) -> None
-        - _ref_into(k: Kind, r: dict) -> None
+        - _ref_into(k: Kind, r: dict, where: str) -> None
         - _order() -> list[Kind]
         + chain(kind: Kind) -> list[Kind]
         + attributes(kind: Kind) -> list[Attribute]
