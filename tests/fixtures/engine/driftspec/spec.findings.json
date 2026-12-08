@@ -1,0 +1,160 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "driftspec:calls",
+      "message": "calls.depth is not a int"
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "driftspec:deep",
+      "message": "deep.depth is not a int"
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "driftspec:Point",
+      "message": "Point writes colour, which driftspec:structure.class does not declare"
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "driftspec:REQ-00002-1",
+      "message": "REQ-00002-1 writes colour, which driftspec:artefacts.requirement does not declare"
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "driftspec:deep",
+      "message": "deep writes colour, which driftspec:views.diagram does not declare"
+    },
+    {
+      "code": "E-DATACLASS-ABSTRACT",
+      "severity": "error",
+      "subject": "driftspec:Point",
+      "message": "Dataclass Point declares the abstract method Point.norm: a value type has no abstract behaviour."
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:Left",
+      "message": "Left derives from itself through a cycle."
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:Right",
+      "message": "Right derives from itself through a cycle."
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:UC-1",
+      "message": "UC-1 specialises itself through a cycle."
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:UC-2",
+      "message": "UC-2 specialises itself through a cycle."
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "severity": "error",
+      "subject": "driftspec:m1",
+      "message": "m1 passes 1 arguments to add, which takes another number."
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:REQ-00003-1",
+      "message": "REQ-00003-1 refines itself through a cycle: a requirement cannot detail itself."
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:REQ-00004-1",
+      "message": "REQ-00004-1 refines itself through a cycle: a requirement cannot detail itself."
+    },
+    {
+      "code": "W-DEFINITION-NO-CASE",
+      "severity": "warning",
+      "subject": "driftspec:DEF-3",
+      "message": "DEF-3 says no case in which it holds: nothing ever belongs to it."
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "severity": "warning",
+      "subject": "driftspec:back",
+      "message": "back asks for depth -3, which is neither a number nor *."
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:Point",
+      "message": "Point writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:REQ-00002-1",
+      "message": "REQ-00002-1 writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:deep",
+      "message": "deep writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+    },
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:shop",
+      "message": "shop is written in 'rusy', which looks like a misspelling of rust"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "severity": "warning",
+      "subject": "driftspec:REQ-00002-1",
+      "message": "REQ-00002-1 carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    },
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:REQ-00002-1",
+      "message": "REQ-00002-1 is approved and nothing verifies it"
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "severity": "warning",
+      "subject": "driftspec:RULE-1",
+      "message": "RULE-1 says neither what holds nor what must never happen, or says both."
+    },
+    {
+      "code": "W-RULE-NO-REQUIREMENT",
+      "severity": "coverage",
+      "subject": "driftspec:RULE-1",
+      "message": "RULE-1 answers to no requirement or constraint: nothing says what it makes real or holds."
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:UC-3",
+      "message": "No interface operation realises UC-3, nor any use case that specialises it."
+    },
+    {
+      "code": "W-VER-NO-TEST",
+      "severity": "coverage",
+      "subject": "driftspec:VER-00002-1",
+      "message": "VER-00002-1 verifies by test but names no tests"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "severity": "warning",
+      "subject": "driftspec:deep.2",
+      "message": "deep.2 shows no diagram or says nothing."
+    }
+  ]
+}

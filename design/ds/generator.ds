@@ -111,7 +111,8 @@ package driftdomain@driftdomain {
         every case the engine holds itself to, each generated from its own IR (held, refs-union, quantifiers,
         bindings, history, trait-refs, groups, cycles-closure, forms, type-families, records, revisions, abstract);
         the driftspec sketch (DS-953) read by dd from its .dd over its project and its broken copy; and the whole
-        driftspec domain, read from domains/driftspec, over the boxes of language/.
+        driftspec domain, read from domains/driftspec, over the boxes of language/ and over driftspec/, a
+        document on which each of its checks fires.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
@@ -137,8 +138,8 @@ package driftdomain@driftdomain {
     verification VER-00912-1 {
       status: draft
       @requirement REQ-00912-1
-      title: An integration test confirms the generated commands of the bindings case and the driftspec sketch cost no more than dd check at two sizes and grow linearly
-      text: DS-964. The case's instance document copied 25 and 50 times, names renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. Skips naming why where nothing counts.
+      title: An integration test confirms the generated commands of the bindings case, the driftspec sketch and the driftspec domain cost no more than dd check at two sizes and grow linearly
+      text: DS-964. The case's instance document copied 25 and 50 times, names and tags renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
@@ -238,10 +239,10 @@ package driftdomain@driftdomain {
         + kind(args: list, env: dict, domain: str)
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
-        + split(args: list, env: dict, domain: str)
-        + unique(args: list, env: dict, domain: str)
-        + choice(args: list, env: dict, domain: str)
-        + members(args: list, env: dict, domain: str)
+        + split(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + unique(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + choice(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + members(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
         + first(args: list, env: dict, domain: str)
         + rest(args: list, env: dict, domain: str)
         - _members(args: list, env: dict, domain: str) -> tuple[str, tuple]
@@ -331,7 +332,7 @@ package driftdomain@driftdomain {
         + refs x: Expressions
         + made: int
         + owns keyed: KeyedAny
-        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple]
+        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple] { @requirement REQ-00951-1 }   // first(k in c where e) too (DS-973)
         + loop(e: dict, env: dict, domain: str, var: str) -> tuple[str, object]
         + ok(var: str, kind: str) -> str
         + element(list_type: str) -> tuple
@@ -460,6 +461,34 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
+    }
+
+    requirement REQ-00951-1 {
+      status: draft
+      title: The generator shall write first(k in c where e), split, unique, if and members(enum) as C++ that gives what the engine gives, if as a choice whose untaken side never runs
+      text:
+        first(k in c where e) is one loop, as any's, that gives the first member whose where holds (an instance over a
+        kind) and throws Skip when none does, so the binding gives no finding. split and unique call
+        drift::dd::store::Values::split and ::unique, the statics the engine calls too. if(c, a, b) is C++'s
+        (c ? a : b), so the side not taken is never evaluated and an absent value read there cannot skip the binding;
+        a condition that is no bool, or two sides of different types, are refused. members(e) is the values of the
+        domain's enum e in the order declared, a list made once; a name that is no enum of the domain is refused.
+      rationale:
+        DS-973, the generator's side of REQ-00944-1 (first where), 00945-1 (split), 00947-1 (unique), 00949-1 (if) and
+        00950-1 (members). The forms are written in DS-964 part 2 (driftdomain !18); this holds them, by a golden over
+        tests/fixtures/engine/forms (one check per form), to the engine's findings byte for byte.
+      tags: dd, generator
+    }
+
+    verification VER-00951-1 {
+      status: draft
+      @requirement REQ-00951-1
+      title: Integration tests confirm the store generated from the forms fixture finds byte for byte the document dd check writes there, which is the golden, and the generator refuses a non-bool if condition, if sides of two types and members of no enum
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_expression_forms.cpp::TestGeneratedExpressionForms.EachFormGeneratedFindsWhatTheEngineFindsByteForByte
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreIsHeldTo
+        tests/integration/python/test_generator_refusals.py::TestGeneratorRefusals::test_each_form_the_generator_cannot_write_is_refused_saying_what
     }
 
     requirement REQ-00942-1 {

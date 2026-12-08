@@ -70,6 +70,18 @@ TEST_F(TestLanguageCheck, JudgesABoxsWrittenLanguageAsDsWordForWord) {
   EXPECT_EQ(out.str(), text(dir / "language.findings.json"));
 }
 
+// The driftspec domain over a document on which each of its 19 checks fires, one instance beside each that it does not
+// (DS-964 review): dd check gives the findings the generated domain is held to (test_generated_driftspec_spec)
+TEST_F(TestCheckDomains, ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays) {
+  const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "driftspec";
+  std::ostringstream out;
+  std::ostringstream err;
+  const int code = drift::dd::Commands::run(
+      {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "spec.instances.json").string()}, out, err);
+  EXPECT_EQ(code, 0) << err.str();
+  EXPECT_EQ(out.str(), text(dir / "spec.findings.json"));
+}
+
 class TestCheckDomainsRefuses : public TestCheckDomains {};
 
 TEST_F(TestCheckDomainsRefuses, ACodePrintedWithTwoSeverities) {

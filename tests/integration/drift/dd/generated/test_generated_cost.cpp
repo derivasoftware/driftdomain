@@ -3,8 +3,9 @@
 // <case>_check gives dd check's findings byte for byte, executes no more instructions than dd check at either size,
 // and grows less than 2^1.5 times when the document doubles, the generic complexity recogniser's bound for a
 // superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), commands and all, never
-// timed; where the machine or the build cannot count, the test skips naming why. A hang guard runs first on every
-// machine: far over what the runs take (about 2 s).
+// timed; where the machine or the build cannot count, the test skips naming why. The runs take about 1 s. A command
+// that hangs never comes back from popen, so ctest's TIMEOUT on this test stops it (CMakeLists.txt); the guard here
+// fails one that comes back but took far longer than it should (60 s), counter or not.
 #include <gtest/gtest.h>
 
 #include <array>
@@ -26,9 +27,9 @@
 namespace fs = std::filesystem;
 using Json = nlohmann::ordered_json;
 
-class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*, 3>> {
+class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*, 4>> {
  public:
-  static constexpr double kHangSeconds = 120;
+  static constexpr double kHangSeconds = 60;
   static constexpr double kBound = 2.83;  // 2^1.5
 
   /// One command's output, instructions and why it was not counted (empty when it was).
@@ -98,10 +99,9 @@ class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*
 };
 
 TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
-  const auto [name, domain, check] = GetParam();
+  const auto [name, instances, domain, check] = GetParam();
   const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name));
   fs::create_directories(dir);
-  const fs::path instances = fs::path(DD_ENGINE_FIXTURES) / (std::string(name) + ".instances.json");
   std::array<Run, 2> engine, generated;
   const auto start = std::chrono::steady_clock::now();
   for (int s = 0; s < 2; ++s) {
@@ -121,10 +121,15 @@ TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
   EXPECT_LT(growth, kBound) << name << ": " << generated[0].instructions << " then " << generated[1].instructions;
 }
 
-// bindings: the parcels checks that bind by names and compare verifications' tests (an any tied by same); the
-// driftspec sketch: DS-953's domain over its project, read from its .dd
+// bindings: the parcels checks that bind by names and compare verifications' tests (an any tied by same, requirements
+// and constraints tied by shared tags); the driftspec sketch: DS-953's domain over its project, read from its .dd; the
+// driftspec domain: domains/driftspec over a document on which each of its checks fires
 INSTANTIATE_TEST_SUITE_P(
     Cases, TestGeneratedCost,
-    ::testing::Values(std::array<const char*, 3>{"bindings", DD_BINDINGS_IR, DD_BINDINGS_CHECK},
-                      std::array<const char*, 3>{"sketch-project", DD_SKETCH_DOMAIN, DD_SKETCH_CHECK}),
-    [](const auto& info) { return std::string(info.param[0]) == "bindings" ? "Bindings" : "SketchProject"; });
+    ::testing::Values(
+        std::array<const char*, 4>{"Bindings", DD_ENGINE_FIXTURES "/bindings.instances.json", DD_BINDINGS_IR, DD_BINDINGS_CHECK},
+        std::array<const char*, 4>{"SketchProject", DD_ENGINE_FIXTURES "/sketch-project.instances.json", DD_SKETCH_DOMAIN,
+                                   DD_SKETCH_CHECK},
+        std::array<const char*, 4>{"DriftspecDomain", DD_ENGINE_FIXTURES "/driftspec/spec.instances.json", DD_DRIFTSPEC_DOMAIN,
+                                   DD_DRIFTSPEC_CHECK}),
+    [](const auto& info) { return std::string(info.param[0]); });
