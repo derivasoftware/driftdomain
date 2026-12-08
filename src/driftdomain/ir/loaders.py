@@ -15,8 +15,8 @@ from driftdomain.ir.ref import Ref
 class Loaders:
     """The members load_<k>, resolve_<k> and rules_<k> of each kind, with the core's free checks they make."""
 
-    UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) if (!{known}.count(key)) report(\"E-ATTR-UNKNOWN\", \"error\", "
-               "id, in.name + \" writes \" + key + \", which \" + {kind} + \" does not declare\");")
+    UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) if (!{known}.count(key)) {{ report(\"E-ATTR-UNKNOWN\", \"error\", "
+               "id, in.name + \" writes \" + key + \", which \" + {kind} + \" does not declare\"); in.unknown.push_back(key); }}")
 
     def __init__(self, expressions: Expressions, parsers: Parsers):
         self.x: Expressions = expressions
@@ -80,7 +80,6 @@ class Loaders:
             lines += self.ref_lines(r)
         for attr, edges in self.x.model.transitions(k):
             lines.append(self.transition_lines(attr, edges))
-        lines.append("  instances[static_cast<std::size_t>(id)].written.clear();  // resolved: the relation tables hold them now")
         lines.append("}")
         return "\n".join(lines)
 

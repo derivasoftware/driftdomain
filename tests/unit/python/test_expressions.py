@@ -60,3 +60,12 @@ class TestExpressions:
     def test_an_attribute_one_of_several_kinds_lacks_is_refused(self, x):
         with pytest.raises(ValueError, match=r"t:item\|t:special reads nothing-here, which t:item does not have"):
             x.step("v_i", "t:item|t:special", "nothing-here")
+
+
+class TestExpressionsAcross:
+    def test_an_inverse_several_relations_share_reads_their_union(self):
+        from types import SimpleNamespace as R
+
+        assert Expressions.across([R(table="rel_a")], "sources", "v_x") == "rel_a.sources(v_x)"
+        assert Expressions.across([R(table="rel_a"), R(table="rel_b")], "sources", "v_x") == \
+            "drift::dd::store::Relation::sources_of({&rel_a, &rel_b}, v_x)"

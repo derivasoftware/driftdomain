@@ -62,3 +62,10 @@ TEST(TestValues, AJoinPutsTheSeparatorBetweenEachTwoMembersEvenEmptyOnes) {
   EXPECT_EQ(Values::join({"", "b"}, ","), ",b");
   EXPECT_EQ(Values::join({}, ","), "");
 }
+
+TEST(TestValues, TwoListsAreTheSameWhenTheyHoldTheSameValuesInAnyOrderEachOnce) {
+  using drift::dd::store::Values;
+  EXPECT_TRUE(Values::same(std::vector<std::string>{"b", "a", "a"}, std::vector<std::string>{"a", "b"}));
+  EXPECT_FALSE(Values::same(std::vector<std::string>{"a"}, std::vector<std::string>{"a", "c"}));
+  EXPECT_TRUE(Values::same(std::vector<std::string>{}, std::vector<std::string>{}));
+}

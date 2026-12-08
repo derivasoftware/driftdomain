@@ -59,3 +59,45 @@ class TestCallsJoin:
         assert "for (int t_ : rel_t_item_uses.targets(v_v))" in code and "at(t_).name" in code
         with pytest.raises(ValueError, match="join takes a ref's instances or a list of texts, not a text"):
             x.calls.call({"call": "join", "args": [{"path": ["v", "note"]}, {"lit": ","}]}, env, "t")
+
+
+class TestCallsOfTheEngine:
+    ENV = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+
+    def call(self, model, fn, *args):
+        return Expressions(model, Members(model)).calls.call({"call": fn, "args": list(args)}, self.ENV, "t")
+
+    def test_folder_kind_and_unknown_read_the_instance(self, model):
+        assert self.call(model, "folder", {"path": ["v"]}) == ("folder(v_v)", ("text",))
+        assert self.call(model, "kind", {"path": ["v"]}) == ("kind_name(v_v)", ("text",))
+        assert self.call(model, "unknown", {"path": ["v"]}) == ("at(v_v).unknown", ("list", "list<text>"))
+        with pytest.raises(ValueError, match="folder takes an entity, not a text"):
+            self.call(model, "folder", {"path": ["v", "note"]})
+
+    def test_kind_names_each_kind_without_domain_or_modules(self, model):
+        x = Expressions(model, Members(model))
+        x.calls.call({"call": "kind", "args": [{"path": ["v"]}]}, self.ENV, "t")
+        body = x.members.helpers[-1]
+        assert 'kNames{"item", "special"}' in body and "throw drift::dd::store::Skip{}" in body
+
+    def test_resolved_holds_for_an_instance_and_not_for_a_name_nothing_holds(self, model):
+        x = Expressions(model, Members(model))
+        assert x.calls.call({"call": "resolved", "args": [{"path": ["v"]}]}, self.ENV, "t") == ("true", ("bool",))
+        x.named["v_u"] = "v_u_name"
+        env = dict(self.ENV, u=("v_u", "t:item"))
+        assert x.calls.call({"call": "resolved", "args": [{"path": ["u"]}]}, env, "t") == ("(v_u >= 0)", ("bool",))
+        assert x.calls.call({"call": "resolved", "args": [{"lit": "x"}]}, env, "t")[0] == '(static_cast<void>(std::string("x")), false)'
+
+    def test_same_compares_sets_or_lists_and_targets_gives_a_refs_written_names(self, model):
+        assert self.call(model, "same", {"path": ["v", "tags"]}, {"path": ["v", "tags"]})[0] == \
+            "drift::dd::store::Values::same(get_t_item_tags(v_v), get_t_item_tags(v_v))"
+        assert self.call(model, "same", {"path": ["v", "uses"]}, {"path": ["v", "uses"]})[0].startswith("drift::dd::store::StoreBase::same(")
+        with pytest.raises(ValueError, match="same takes two sets or two lists, not a set and a list"):
+            self.call(model, "same", {"path": ["v", "uses"]}, {"path": ["v", "tags"]})
+        assert self.call(model, "targets", {"path": ["v", "uses"]}) == ('wrote(v_v, "uses")', ("list", "list<text>"))
+        with pytest.raises(ValueError, match="targets takes a path to a ref"):
+            self.call(model, "targets", {"path": ["v", "note"]})
+
+    def test_plural_picks_one_for_one_and_many_otherwise(self, model):
+        code, t = self.call(model, "plural", {"lit": 1}, {"lit": "item"}, {"lit": "items"})
+        assert t == ("text",) and code.startswith("(1 == 1 ? std::string(")

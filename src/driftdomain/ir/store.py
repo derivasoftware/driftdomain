@@ -96,6 +96,8 @@ class Store : public drift::dd::store::StoreBase {{
         dispatch = "\n".join(self._per_kind(
             "      case {i}: {t}.emplace_back(); instances.back().index = {t}.size() - 1; load_{k}(id, j); break;"))
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
+        # each instance's targets and sources sorted and each once, as the engine navigates them (DS-964)
+        settle = "\n".join(f"  {r.table}.settle();" for k in m.order for r in k.own_refs)
         rule_dispatch = "\n".join(self._per_kind("      case {i}: rules_{k}(id); break;"))
         calls = "\n".join(f"  {{ const auto t = std::chrono::steady_clock::now(); check_{i}(); "
                           f"check_times.emplace_back({json.dumps(c['code'])}, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); }}"
@@ -144,6 +146,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
       default: break;
     }}
   }}
+{settle}
 {"  hold();  // the held values, once the refs are resolved (DS-962)" if self.held.attributes() else ""}
 }}
 

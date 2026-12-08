@@ -87,3 +87,14 @@ class TestModel:
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
         with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):
             Model(small)
+
+    def test_a_traits_ref_is_one_ref_per_kind_that_has_it_and_its_inverse_finds_them_all(self):
+        import json
+        import pathlib
+
+        ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "trait-refs.ir.json"
+        m = Model(json.loads(ir.read_text()))
+        owners = [r.owner for r in m.inverses("driftspec:artefacts.requirement", "satisfied-by")]
+        assert owners == ["driftspec:structure.class", "driftspec:structure.module", "driftspec:structure.interface",
+                          "driftspec:structure.operation"]
+        assert m.inverse("driftspec:artefacts.requirement", "satisfied-by").owner == owners[0]

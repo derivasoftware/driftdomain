@@ -26,15 +26,18 @@ class Checks:
         names = {b["var"] for b in c["for"]}
         self.joins.pending = {b["var"]: self.x.model.qualify(domain, b["entity"]) for b in c["for"] if "entity" in b}
         for b in c["for"]:
+            close = f"{indent}}}"
             if "in" in b:
                 loop, kind = self.element(domain, b, env, indent)
+                close = f"{indent}}} }} catch (const drift::dd::store::Skip&) {{\n{indent}}}"  # an absent collection skips this binding
             else:
                 loop, kind = self.loop(domain, c, index, b, env, names, indent, prelude), self.x.model.qualify(domain, b["entity"])
             loops.append(loop)
             env[b["var"]] = (f"v_{Names.ident(b['var'])}", kind)
-            closes.insert(0, f"{indent}}}")
+            closes.insert(0, close)
             indent += "  "
-        env[""] = env[c["for"][0]["var"]]
+        if c["for"]:
+            env[""] = env[c["for"][0]["var"]]
         body = self.finding(domain, c, env, indent)
         return "\n".join([f"void Store::check_{index}() {{  // {c['code']}"] + prelude + loops + [body] + closes + ["}"])
 
@@ -57,14 +60,10 @@ class Checks:
         return (f"{indent}for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) {{\n"
                 f"{indent}  if (!({ok})) continue;")
 
-    def element(self, domain: str, b: dict, env: dict, indent: str) -> tuple[str, str]:
-        """An element binding, `for x in <collection>`: the loop over what a bound variable's ref reaches, and the
-        kinds its elements are (the ref's target). A collection that is not a ref's set of instances is refused."""
-        code, typ = self.x.expr(b["in"], env, domain)
-        if typ[0] != "set":
-            raise ValueError(f"an element binding over {json.dumps(b['in'])[:60]} ({typ[0]}): the generator binds over a ref only")
-        var = f"v_{Names.ident(b['var'])}"
-        return f"{indent}for (int {var} : {code}) {{", typ[1]
+    def element(self, domain: str, b: dict, env: dict, indent: str) -> tuple[str, object]:
+        """An element binding, `for x in <collection>`: the loop over its members (Expressions.elements) and what x is."""
+        head, kind = self.x.elements(b["in"], env, domain, f"v_{Names.ident(b['var'])}")
+        return f"{indent}try {{ {head} {{", kind
 
     def keyed(self, domain: str, c: dict, index: int, b: dict, env: dict, names: set[str],
               prelude: list[str]) -> str | None:
@@ -97,9 +96,14 @@ class Checks:
             broken = f"({cond})" if c["assert"]["mode"] == "never" else f"!({cond})"
         else:  # a check with no assertion reports every binding its where takes (the engine's CheckRunner::reports)
             broken = "true"
-        values = {name: self.x.text_of(*self.x.expr(e, env, domain), domain) for name, e in c.get("values", {}).items()}
-        msg = self.x.message(c["message"], env, domain, values)
-        subject = env[c["for"][0]["var"]][0]
+        # the values, each evaluated before the finding is made: one that reads an absent drops it (CheckRunner::reports)
+        values = c.get("values", {})
+        locals_ = "".join(f"{indent}    const std::string val_{Names.ident(name)} = "
+                          f"{self.x.text_of(*self.x.expr(e, env, domain), domain)};\n" for name, e in values.items())
+        msg = self.x.message(c["message"], env, domain, {name: f"val_{Names.ident(name)}" for name in values})
+        # a check with no for reports once, with no subject and no location (CheckRunner::finding, emitFree)
+        about = f"{env[c['for'][0]['var']][0]}, " if c["for"] else ""
+        report = "report" if c["for"] else "report_free"
         return (f"{indent}try {{\n{indent}  const bool w = {where};\n{indent}  const bool b = {broken};  "
-                f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) report({json.dumps(c['code'])}, "
-                f"{json.dumps(c['severity'])}, {subject}, {msg});\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")
+                f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) {{\n{locals_}{indent}    {report}({json.dumps(c['code'])}, "
+                f"{json.dumps(c['severity'])}, {about}{msg});\n{indent}  }}\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")

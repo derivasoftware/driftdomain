@@ -101,8 +101,13 @@ package driftdomain@drift {
         + forward: std::unordered_map<int, std::vector<int>>
         + backward: std::unordered_map<int, std::vector<int>>
         + add(from: int, to: int) -> void
+        + settle() -> void
         + targets(from: int) -> std::vector<int>
         + sources(to: int) -> std::vector<int>
+        + static targets_of(relations: std::initializer_list<Relation>, from: int) -> std::vector<int>
+        + static sources_of(relations: std::initializer_list<Relation>, to: int) -> std::vector<int>
+        - static merged(relations: std::initializer_list<Relation>, id: int, side: object) -> std::vector<int>
+        - static of(index: std::unordered_map<int, std::vector<int>>, id: int) -> std::vector<int>
       }
 
       class StoreBase {                    // what every generated Store shares: instances, findings, the document
@@ -115,7 +120,12 @@ package driftdomain@drift {
         + shown(id: int, domain: std::string) -> std::string
         + shown(ids: std::vector<int>, domain: std::string) -> std::string
         + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
+        + report_free(code: std::string, severity: std::string, message: std::string) -> void
         + changed(id: int, key: std::string) -> bool
+        + folder(id: int) -> std::string fails Skip
+        + wrote(id: int, ref: std::string) -> std::vector<std::string>
+        + named(targets: std::vector<int>, name: std::string) -> int
+        + static entity(id: int) -> int fails Skip
         + static contains(set: std::vector<int>, id: int) -> bool
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
         + document() -> std::string        // sorted, each once, indented by two, a newline at the end
@@ -132,6 +142,7 @@ package driftdomain@drift {
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
+        + static same(a: std::vector<T>, b: std::vector<T>) -> bool
         + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
       }

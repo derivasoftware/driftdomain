@@ -26,7 +26,9 @@ class TestQuantifiers:
     def test_all_over_a_ref_fails_at_the_first_member_whose_where_fails_or_reads_an_absent(self, q):
         code, _ = q.quantifier({"quant": "all", "in": {"path": ["v", "uses"]}, "var": "u",
                                 "where": {"call": "written", "args": [{"path": ["u", "note"]}]}}, ENV, "t")
-        assert code.startswith("[&]() -> bool { for (int q1_u : rel_t_item_uses.targets(v_v)) {")
+        assert code.startswith('[&]() -> bool { for (const std::string& q1_u_name : wrote(v_v, "uses")) '
+                               'if (const int q1_u = named(rel_t_item_uses.targets(v_v), q1_u_name); true) {')
+        assert "drift::dd::store::StoreBase::entity(q1_u)" in code  # a name nothing holds reads as absent
         assert "catch (const drift::dd::store::Skip&) { return false; } } return true; }()" in code
 
     def test_a_quantifier_over_a_list_binds_its_values_with_their_type(self, q):
@@ -42,7 +44,7 @@ class TestQuantifiers:
     def test_a_value_has_no_step_and_what_is_no_collection_is_refused(self, q):
         with pytest.raises(ValueError, match="t is a value: it has no size"):
             q.quantifier({"quant": "any", "in": {"path": ["v", "tags"]}, "var": "t", "where": {"path": ["t", "size"]}}, ENV, "t")
-        with pytest.raises(ValueError, match="ranges over a kind, a ref or a list, not a text"):
+        with pytest.raises(ValueError, match="a binding ranges over a ref or a list, not a text"):
             q.quantifier({"quant": "any", "in": {"path": ["v", "note"]}, "var": "t"}, ENV, "t")
         with pytest.raises(ValueError, match="no quantifier first"):
             q.quantifier({"quant": "first", "entity": "item", "var": "o"}, ENV, "t")

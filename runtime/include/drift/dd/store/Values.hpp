@@ -113,6 +113,16 @@ class Values {
 
   /// join(list, separator): the members with the separator between each two, as the engine's Calls::join (an empty
   /// member keeps its separators).
+  /// same(a, b): the two lists hold the same values, each counted once, in any order.
+  template <class T>
+  static bool same(std::vector<T> a, std::vector<T> b) {
+    std::sort(a.begin(), a.end());
+    std::sort(b.begin(), b.end());
+    a.erase(std::unique(a.begin(), a.end()), a.end());
+    b.erase(std::unique(b.begin(), b.end()), b.end());
+    return a == b;
+  }
+
   static std::string join(const std::vector<std::string>& xs, const std::string& separator) {
     std::string out;
     for (std::size_t k = 0; k < xs.size(); ++k) out += (k ? separator : "") + xs[k];

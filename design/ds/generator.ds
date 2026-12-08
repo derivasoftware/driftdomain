@@ -132,7 +132,7 @@ package driftdomain@driftdomain {
         + check(domain: str, c: dict, index: int) -> str
         + ok(var: str, kind: str) -> str
         + loop(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], indent: str, prelude: list[str]) -> str
-        + element(domain: str, b: dict, env: dict, indent: str) -> tuple[str, str]
+        + element(domain: str, b: dict, env: dict, indent: str) -> tuple[str, object]
         + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + finding(domain: str, c: dict, env: dict, indent: str) -> str
       }
@@ -163,6 +163,7 @@ package driftdomain@driftdomain {
         + refs members: Members
         + calls: Calls
         + quantifiers: Quantifiers
+        + named: dict[str, str]
         + texts: dict
         + expr(e: dict, env: dict, domain: str) -> tuple[str, tuple]
         + static literal(v: object) -> tuple[str, tuple]
@@ -172,11 +173,14 @@ package driftdomain@driftdomain {
         + static walk(path: list[str], env: dict) -> tuple[str, str, list[str]]
         + path(path: list[str], env: dict) -> tuple[str, tuple]
         + step(idc: str, kind: str, step: str) -> tuple[str, tuple]
+        + static across(refs: list, side: str, idc: str) -> str
         + union_step(idc: str, kinds: str, step: str) -> tuple[str, tuple]
+        + elements(collection: dict, env: dict, domain: str, var: str) -> tuple[str, object]
+        + sure(idc: str) -> str
         + attribute_type(a: Attribute) -> tuple
         + text_of(code: str, t: tuple, domain: str) -> str
         - static _enum_text(code: str, t: tuple, domain: str) -> str
-        - static _shown(code: str, t: tuple, domain: str) -> str
+        - _shown(code: str, t: tuple, domain: str) -> str
         + static keys(template: str) -> list[str]
         + message(template: str, env: dict, domain: str, extra: dict[str, str]) -> str
         + key_text(key: str, env: dict, domain: str, extra: dict[str, str]) -> str
@@ -364,6 +368,7 @@ package driftdomain@driftdomain {
         + descends(kind: str, ancestor: str) -> bool
         + concrete(ancestor: str) -> list[Kind]
         + inverse(kind: str, name: str) -> Ref | None
+        + inverses(kind: str, name: str) -> list[Ref]
         + ref(kind: str, name: str) -> Ref | None
         + attribute(kind: str, name: str) -> Attribute | None
       }

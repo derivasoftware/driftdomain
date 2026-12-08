@@ -62,16 +62,16 @@ class Joins:
         r = self.x.model.ref(kind, step)
         if r:
             return f"{r.table}.targets({idc})"
-        inv = self.x.model.inverse(kind, step)
-        return f"{inv.table}.sources({idc})" if inv else None
+        invs = self.x.model.inverses(kind, step)
+        return self.x.across(invs, "sources", idc) if invs else None
 
     def _sources_of(self, var: str, step: str, idc: str) -> str | None:
         kind = self.pending.get(var)
         r = self.x.model.ref(kind, step) if kind else None
         if r:
             return f"{r.table}.sources({idc})"
-        inv = self.x.model.inverse(kind, step) if kind else None
-        return f"{inv.table}.targets({idc})" if inv else None
+        invs = self.x.model.inverses(kind, step) if kind else []
+        return self.x.across(invs, "targets", idc) if invs else None
 
     @staticmethod
     def vars_of(e: object, names: set[str]) -> set[str]:

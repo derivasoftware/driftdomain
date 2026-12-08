@@ -40,12 +40,7 @@ class Quantifiers:
             kind = self.x.model.qualify(domain, e["entity"])
             ok = " || ".join(f"at({var}).kind == {self.x.members.kind_index(k)}" for k in self.x.model.concrete(kind)) or "false"
             return f"for (int {var} = 0; {var} < static_cast<int>(instances.size()); ++{var}) if ({ok})", kind
-        code, t = self.x.expr(e["in"], env, domain)
-        if t[0] == "set":
-            return f"for (int {var} : {code})", t[1]
-        if t[0] == "list":
-            return f"for (const auto& {var} : {code})", self.element(t[1])
-        raise ValueError(f"a quantifier ranges over a kind, a ref or a list, not a {t[0]}")
+        return self.x.elements(e["in"], env, domain, var)
 
     def element(self, list_type: str) -> tuple:
         """The type of a list's members: a primitive's; a list of records is refused."""

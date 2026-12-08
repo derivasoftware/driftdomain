@@ -204,12 +204,15 @@ class Model:
         return [k for k in self.order if any(self.descends(k.qname, a) for a in targets)]
 
     def inverse(self, kind: str, name: str) -> Ref | None:
-        """The ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
-        for k in self.order:
-            for r in k.own_refs:
-                if r.inverse == name and any(self.descends(kind, a.strip()) for a in r.target.split("|")):
-                    return r
-        return None
+        """The first ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
+        found = self.inverses(kind, name)
+        return found[0] if found else None
+
+    def inverses(self, kind: str, name: str) -> list[Ref]:
+        """Every ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors: a
+        trait's ref is one per kind that has the trait, and its inverse reads them all (Workspace::inverse)."""
+        return [r for k in self.order for r in k.own_refs
+                if r.inverse == name and any(self.descends(kind, a.strip()) for a in r.target.split("|"))]
 
     def ref(self, kind: str, name: str) -> Ref | None:
         """The kind's ref of that name, or None."""
