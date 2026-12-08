@@ -156,3 +156,29 @@ add_dependencies(test_ds_artefacts ds_artefacts_generate)
 target_compile_definitions(test_ds_artefacts PRIVATE DS_GENERATED="${ds_artefacts}"
                                                      DS_GOLDENS="${CMAKE_SOURCE_DIR}/tests/fixtures/dsgenerator")
 add_test(NAME test_ds_artefacts COMMAND test_ds_artefacts)
+
+# The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
+add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)
+target_link_libraries(test_ds_generator_refusals PRIVATE GTest::gtest_main)
+target_compile_definitions(test_ds_generator_refusals PRIVATE DS_PYTHON="${Python3_EXECUTABLE}" DS_ROOT="${CMAKE_SOURCE_DIR}"
+                           DS_REFUSED="${CMAKE_SOURCE_DIR}/tests/fixtures/dsgenerator" DS_OUT="${CMAKE_BINARY_DIR}/ds_refused")
+add_test(NAME test_ds_generator_refusals COMMAND test_ds_generator_refusals)
+
+# What the generated checks cost as the model grows (DS-968, DS-953's rule), in instructions by prueba's counter
+# (DDEV-1655): the build takes its header when pointed at one (CI installs the pinned wheel, .prueba in .gitlab-ci.yml);
+# without it, or where the machine cannot count, the test skips naming why. The checks compile against a double of
+# ds's model, since driftdomain does not build ds.
+set(PRUEBA_INCLUDE_DIR "$ENV{PRUEBA_INCLUDE_DIR}" CACHE PATH "prueba's C++ include directory (<prueba>/src/prueba/include)")
+if(PRUEBA_INCLUDE_DIR AND NOT EXISTS "${PRUEBA_INCLUDE_DIR}/prueba/Instructions.hpp")
+  message(FATAL_ERROR "PRUEBA_INCLUDE_DIR=${PRUEBA_INCLUDE_DIR} holds no prueba/Instructions.hpp")
+endif()
+add_executable(test_ds_artefact_cost tests/integration/drift/dd/generated/test_ds_artefact_cost.cpp
+                                     "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
+add_dependencies(test_ds_artefact_cost ds_artefacts_generate)
+target_include_directories(test_ds_artefact_cost PRIVATE "${ds_artefacts}/include"
+                                                         "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_artefact_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)

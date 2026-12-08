@@ -53,11 +53,11 @@ package driftdomain@driftdomain {
         Context&, walks the model's entities once and hands each to the checks of its kind, one private
         member per code. A check reads a field once, by reference, through a key made once, and skips a
         binding that reads an absent field with no default; it compares a literal as a C string; it reads a
-        ref's or an inverse's ids from sorted views into the model's own relations, gathered once before the
-        walk. It reports through context.metamodel().finding with the check's message. A code with no check,
+        ref's or an inverse's ids as views into the model's own relations, gathered once before the walk into a
+        hash set reserved to their count. It reports through context.metamodel().finding with the check's message. A code with no check,
         or a form ds's model cannot say, is refused naming it. Built into ds in place of the hand-written
-        code, it costs no more instructions at the places it replaces, and its loops grow linearly with the
-        model (the generic complexity recogniser, two sizes, no site at an exponent of 1.5 or more). Each
+        code, it costs no more instructions at the places it replaces, and its cost grows linearly with the
+        model: less than 2^1.5 times, the generic complexity recogniser's bound, when the model doubles. Each
         file opens naming driftdomain's version, the generator, the domain and its revision, and is
         formatted by clang-format in the style given.
       rationale:
@@ -73,11 +73,15 @@ package driftdomain@driftdomain {
     verification VER-00905-1 {
       status: draft
       @requirement REQ-00905-1
-      title: Integration tests confirm the generator writes, from the driftspec domain read by dd, ds's artefact tables and its two artefact checks as the proven files
-      text: DS-968. The build reads domains/driftspec with dd and runs the generator for the artefacts module and W-REQ-NO-VERIFICATION and W-VER-NO-TEST; each file is the golden in tests/fixtures/dsgenerator, the generator's output that ds 99817a3d compiled and gave its own outputs with (formatted there by clang-format 20.1.5 in driftspec's style; the goldens are unformatted, as CI has no clang-format).
+      title: Integration tests confirm the generator writes, from the driftspec domain read by dd, ds's artefact tables and its two artefact checks as the proven files, at a cost linear in the model, and refuses what it cannot write
+      text: DS-968. The build reads domains/driftspec with dd and runs the generator for the artefacts module and W-REQ-NO-VERIFICATION and W-VER-NO-TEST; each file is the golden in tests/fixtures/dsgenerator, the generator's output that ds 99817a3d compiled and gave its own outputs with (formatted there by clang-format 20.1.5 in driftspec's style; the goldens are unformatted, as CI has no clang-format). The generated checks, compiled against a double of ds's model (tests/support/dsdouble), find what a sized model breaks, and their instructions (prueba's counter; the test skips where nothing counts) grow less than 2^1.5 times from 4000 to 8000 requirements: 1.998 measured, and 4.23 with a linear search planted in place of the hash set. The generator run on a fixture domain refuses a code with no check and a check ds's model cannot say: exit 2, the reason on stderr, nothing written.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_artefacts.cpp::TestDsArtefacts.TheGeneratedFilesAreTheGoldens
+        tests/integration/drift/dd/generated/test_ds_artefact_cost.cpp::TestDsArtefactCost.FindsWhatTheSizedModelBreaks
+        tests/integration/drift/dd/generated/test_ds_artefact_cost.cpp::TestDsArtefactCost.GrowsLinearlyWithTheModel
+        tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp::TestDsGeneratorRefusals.RefusesACodeTheDomainHasNoCheckFor
+        tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp::TestDsGeneratorRefusals.RefusesACheckDsModelCannotSay
     }
 
     module attribute {

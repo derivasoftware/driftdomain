@@ -56,7 +56,8 @@ class DsGenerator:
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
         """<driftspec.ir.json> --only <module> --class <Name> --codes C1,C2 --out <dir> [--mapping M] [--source S]
-        [--revision R] [--clang-format B] [--style-file F]: 0 when written; what it cannot generate raises."""
+        [--revision R] [--clang-format B] [--style-file F]: 0 when written; 2, writing nothing and saying why on
+        stderr, when the domain has no check for a code asked or a check says what ds's model cannot."""
         root = Path(__file__).resolve().parents[3]
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsgenerator")
         ap.add_argument("ir", type=Path)
@@ -74,7 +75,12 @@ class DsGenerator:
         codes = [c.strip() for c in args.codes.split(",") if c.strip()]
         g = DsGenerator(domain, args.only, args.name, codes, args.source or str(args.ir), args.revision,
                         Formatter(args.clang_format, args.style_file))
-        for p in g.write(args.out):
+        try:
+            written = g.write(args.out)
+        except ValueError as refused:
+            print(f"driftdomain dsgenerator: refused: {refused}", file=sys.stderr)
+            return 2
+        for p in written:
             print(f"driftdomain dsgenerator: {p}")
         return 0
 

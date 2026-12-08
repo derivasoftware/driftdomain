@@ -29,3 +29,14 @@ class TestDsGenerator:
         assert DsGenerator.main(argv) == 0
         assert (tmp_path / "ds" / "src" / "ds" / "check" / "ArtefactChecks.cpp").exists()
         assert capsys.readouterr().out.count("driftdomain dsgenerator:") == 3
+
+    def test_main_refuses_what_it_cannot_generate_saying_why_and_writing_nothing(self, tmp_path, capsys):
+        ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
+        ir.write_text(json.dumps(DS_SMALL))
+        mapping.write_text(json.dumps(DS_MAPPING))
+        for code, why in (("W-NONE", "the domain has 0 checks of W-NONE"), ("E-CYCLE", "ds checks have no call no-cycle")):
+            argv = [str(ir), "--only", "artefacts", "--class", "C", "--codes", code, "--out", str(tmp_path / "ds"),
+                    "--mapping", str(mapping)]
+            assert DsGenerator.main(argv) == 2
+            assert f"driftdomain dsgenerator: refused: {why}" in capsys.readouterr().err
+        assert not (tmp_path / "ds").exists()
