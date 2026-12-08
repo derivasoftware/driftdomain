@@ -1,0 +1,5 @@
+domain driftspec {
+  module structure {
+    enum language { cpp, c, python, typescript, lua }        // what W-LANGUAGE-UNKNOWN takes: language is an open name in the table
+  }
+}

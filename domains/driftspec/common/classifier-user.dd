@@ -1,0 +1,8 @@
+// what uses a classifier: a callable, a use case, an outcome, a sequence
+domain driftspec {
+  module common {
+    trait classifier-user {
+      ref uses -> classifier [0..*] : depends  inverse used-by
+    }
+  }
+}

@@ -127,3 +127,58 @@ add_dependencies(test_generated_command generated_parcels_dd_check)
 target_compile_definitions(test_generated_command PRIVATE DD_GENERATED_CHECK="$<TARGET_FILE:generated_parcels_dd_check>"
                                                           DD_GENERATED_PROOF="${engine_fixtures}/proof")
 add_test(NAME test_generated_command COMMAND test_generated_command)
+
+# DS-968: the driftspec domain's artefacts module as ds's own C++ (python -m driftdomain.ir.dsgenerator), read by dd
+# and generated at build time, held to the files ds was built and proven with (tests/fixtures/dsgenerator)
+file(GLOB_RECURSE driftspec_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/domains/driftspec/*.dd")
+file(GLOB dsgenerator_files "${CMAKE_SOURCE_DIR}/src/driftdomain/ir/*.py")
+set(ds_artefacts "${CMAKE_BINARY_DIR}/ds_artefacts")
+add_custom_command(
+  OUTPUT "${ds_artefacts}/driftspec.ir.json"
+  COMMAND ${CMAKE_COMMAND} "-DDD=$<TARGET_FILE:dd>" "-DPATHS=${CMAKE_SOURCE_DIR}/domains/driftspec"
+          "-DOUT=${ds_artefacts}/driftspec.ir.json" -P "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
+  DEPENDS ${driftspec_dd} dd "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
+  COMMENT "driftdomain: reading the driftspec domain"
+  VERBATIM)
+add_custom_command(
+  OUTPUT "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp"
+  BYPRODUCTS "${ds_artefacts}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_artefacts}/src/ds/model/MetamodelArtefacts.cpp"
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
+          --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out "${ds_artefacts}" --source domains/driftspec
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  COMMENT "driftdomain: generating the driftspec domain's artefacts for ds"
+  VERBATIM)
+add_custom_target(ds_artefacts_generate DEPENDS "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
+add_executable(test_ds_artefacts tests/integration/drift/dd/generated/test_ds_artefacts.cpp)
+target_link_libraries(test_ds_artefacts PRIVATE GTest::gtest_main)
+add_dependencies(test_ds_artefacts ds_artefacts_generate)
+target_compile_definitions(test_ds_artefacts PRIVATE DS_GENERATED="${ds_artefacts}"
+                                                     DS_GOLDENS="${CMAKE_SOURCE_DIR}/tests/fixtures/dsgenerator")
+add_test(NAME test_ds_artefacts COMMAND test_ds_artefacts)
+
+# The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
+add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)
+target_link_libraries(test_ds_generator_refusals PRIVATE GTest::gtest_main)
+target_compile_definitions(test_ds_generator_refusals PRIVATE DS_PYTHON="${Python3_EXECUTABLE}" DS_ROOT="${CMAKE_SOURCE_DIR}"
+                           DS_REFUSED="${CMAKE_SOURCE_DIR}/tests/fixtures/dsgenerator" DS_OUT="${CMAKE_BINARY_DIR}/ds_refused")
+add_test(NAME test_ds_generator_refusals COMMAND test_ds_generator_refusals)
+
+# What the generated checks cost as the model grows (DS-968, DS-953's rule), in instructions by prueba's counter
+# (DDEV-1655): the build takes its header when pointed at one (CI installs the pinned wheel, .prueba in .gitlab-ci.yml);
+# without it, or where the machine cannot count, the test skips naming why. The checks compile against a double of
+# ds's model, since driftdomain does not build ds.
+set(PRUEBA_INCLUDE_DIR "$ENV{PRUEBA_INCLUDE_DIR}" CACHE PATH "prueba's C++ include directory (<prueba>/src/prueba/include)")
+if(PRUEBA_INCLUDE_DIR AND NOT EXISTS "${PRUEBA_INCLUDE_DIR}/prueba/Instructions.hpp")
+  message(FATAL_ERROR "PRUEBA_INCLUDE_DIR=${PRUEBA_INCLUDE_DIR} holds no prueba/Instructions.hpp")
+endif()
+add_executable(test_ds_artefact_cost tests/integration/drift/dd/generated/test_ds_artefact_cost.cpp
+                                     "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
+add_dependencies(test_ds_artefact_cost ds_artefacts_generate)
+target_include_directories(test_ds_artefact_cost PRIVATE "${ds_artefacts}/include"
+                                                         "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_artefact_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)

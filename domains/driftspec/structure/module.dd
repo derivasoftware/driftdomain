@@ -1,0 +1,18 @@
+domain driftspec {
+  module structure {
+    entity module : common.structure "a namespace of the code inside a package; modules nest and reopen" {
+      trait behaviour.sender
+      trait box
+      trait consumer
+      trait artefacts.holds-artefacts
+      trait artefacts.holds-verifications
+      trait logic.holds-rules
+      trait logic.holds-definitions
+      attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
+      attribute language: name? "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise"
+      ref classes -> class [0..*] : contains  inverse holder
+      ref enums -> enum [0..*] : contains  inverse holder
+      ref functions -> function [0..*] : contains  inverse holder
+    }
+  }
+}

@@ -1,0 +1,6 @@
+domain driftspec {
+  module artefacts {
+    // closed fields (W-FIELD-VALUE) and the sets the metamodel names
+    enum method { test, review, analysis, inspection }
+  }
+}

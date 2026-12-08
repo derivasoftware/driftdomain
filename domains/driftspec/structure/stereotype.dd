@@ -1,0 +1,5 @@
+domain driftspec {
+  module structure {
+    enum stereotype { interface, abstract, value, equatable, ordered, hashable, printable }
+  }
+}

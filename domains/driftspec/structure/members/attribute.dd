@@ -1,0 +1,31 @@
+domain driftspec {
+  module structure {
+    module members {
+      entity attribute : common.structure "a field of a class" {
+        trait artefacts.holds-artefacts
+        trait logic.holds-rules
+        attribute type: type? syntax "its type"
+        attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
+        attribute default: text? syntax "its initial value"
+        // owns, refs, shares are flags as well as the refs below: DriftSpec keeps both (driftspec-side)
+        attribute owns: bool = false
+        attribute refs: bool = false
+        attribute shares: bool = false
+        attribute many: bool = false
+        attribute optional: bool = false
+        ref owns -> structure.class | structure.enum [0..1] : depends  inverse owned-by                       // class or enum
+        ref refs -> common.classifier [0..1] : depends  inverse referred-by                    // class, enum or interface
+        ref shares -> structure.class | structure.enum [0..1] : depends  inverse shared-by                    // class or enum
+      }
+
+      words {
+        attribute: "attribute"
+      }
+
+      notation {
+        owns: arrow  tip diamond
+        refs: arrow  dashed  tip open
+      }
+    }
+  }
+}
