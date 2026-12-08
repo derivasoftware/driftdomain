@@ -1,0 +1,49 @@
+#ifndef DRIFTDOMAIN_DD_WORKSPACE_HPP
+#define DRIFTDOMAIN_DD_WORKSPACE_HPP
+
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "drift/dd/Instance.hpp"
+#include "drift/dd/Model.hpp"
+#include "drift/dd/Relation.hpp"
+
+namespace drift {
+namespace dd {
+
+/// The instances loaded onto a model, each by an id in load order, with one relation table per ref and the
+/// navigation the checks read: a ref's targets, or the instances whose ref an inverse names.
+class Workspace {
+ public:
+  explicit Workspace(const Model& model) : model_(model) {}
+
+  /// An instance added; the first of a qualified name is the one its name finds.
+  int add(Instance instance);
+  Instance& instance(int id) { return instances_[static_cast<std::size_t>(id)]; }
+  const Instance& instance(int id) const { return instances_[static_cast<std::size_t>(id)]; }
+  int count() const { return static_cast<int>(instances_.size()); }
+  /// The id of the instance a qualified name names; -1 when none.
+  int idOf(const std::string& qualified) const;
+  /// Every instance's effective values cleared and a relation table made empty for every ref of the model.
+  void reset();
+  Relation& relation(int ref) { return relations_[static_cast<std::size_t>(ref)]; }
+  /// What a ref of the instance reaches, or the instances whose ref the name is the inverse of; sorted, each once.
+  std::vector<int> navigate(int instance, const std::string& ref) const;
+  /// An instance as a message names it: by its name in its own domain, else qualified.
+  std::string display(int instance, int domain) const;
+  const Model& model() const { return model_; }
+
+ private:
+  void inverse(int instance, const std::string& name, std::vector<int>& out) const;
+
+  const Model& model_;
+  std::vector<Instance> instances_;
+  std::unordered_map<std::string, int> ids_;
+  std::vector<Relation> relations_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_WORKSPACE_HPP

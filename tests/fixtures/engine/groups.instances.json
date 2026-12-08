@@ -1,0 +1,10 @@
+{"ir": "dd-ir/0", "workspace": "g", "instances": [
+ {"kind": "driftspec:class", "name": "Desk", "attributes": {"identity": "shop::Desk"}, "refs": {}},
+ {"kind": "driftspec:class", "name": "Shelf", "attributes": {"identity": "shop::Shelf"}, "refs": {}},
+ {"kind": "driftspec:class", "name": "Desk2", "attributes": {"identity": "shop::Desk"}, "refs": {}},
+ {"kind": "driftspec:class", "name": "Desk3", "attributes": {"identity": "shop::Desk"}, "refs": {}},
+ {"kind": "driftspec:scenario", "name": "S1", "attributes": {"behaviour": "refuse", "title": "empty"}, "refs": {}},
+ {"kind": "driftspec:scenario", "name": "S2", "attributes": {"behaviour": "refuse", "title": "full"}, "refs": {}},
+ {"kind": "driftspec:scenario", "name": "S3", "attributes": {"behaviour": "refuse", "title": "empty"}, "refs": {}},
+ {"kind": "driftspec:scenario", "name": "S4", "attributes": {"behaviour": "accept", "title": "empty"}, "refs": {}}
+]}

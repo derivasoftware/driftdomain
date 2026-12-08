@@ -32,7 +32,7 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-00903-1
       title: Integration tests confirm the libraries generated from the engine's parcels and calls IRs and from the parcels domain's .dd files give the engine's findings byte for byte
-      text: DS-966. tests/fixtures/generator holds the PoC engine's cases over its parcels and calls IRs (spike/dd-engine f2431da7, as part 3 carries them) and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4); the parcels domain is read by dd from tests/fixtures/reader/domain-parcels.
+      text: DS-966. The engine's fixtures (tests/fixtures/engine, part 3): its cases over the parcels and calls IRs, and the parcels proof (proof/), over the parcels domain read by dd from tests/fixtures/reader/domain-parcels.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds

@@ -1,0 +1,114 @@
+// Expressions evaluated over a loaded workspace (DS-598).
+#include <gtest/gtest.h>
+
+#include "LoadedDomain.hpp"
+#include "drift/dd/Absent.hpp"
+#include "drift/dd/Calls.hpp"
+#include "drift/dd/Comparison.hpp"
+#include "drift/dd/Template.hpp"
+
+using namespace drift::dd;
+
+TEST(TestEvaluator, ReadsAnInstancesMembersInARule) {
+  LoadedDomain loaded;
+  const int r1 = loaded.id("R1");
+  EXPECT_EQ(loaded.eval(R"({"path": ["status"]})", r1).form, Value::Form::Enum);
+  EXPECT_EQ(loaded.eval(R"({"path": ["n"]})", r1).number, 2);
+  EXPECT_EQ(loaded.eval(R"({"path": ["parent"]})", r1).set, (std::vector<int>{loaded.id("R2")}));
+  EXPECT_THROW(loaded.eval(R"({"path": ["n"]})", loaded.id("R2")), Absent);
+}
+
+TEST(TestEvaluator, QuantifiesOverAKindAndOverACollection) {
+  LoadedDomain loaded;
+  EXPECT_TRUE(loaded.eval(R"({"quant": "any", "var": "r", "_kind": 0, "where": {"op": "==", "l": {"path": ["r", "status"]}, "r": {"enum": "approved"}}})").truth);
+  EXPECT_FALSE(loaded.eval(R"({"quant": "all", "var": "r", "_kind": 0, "where": {"op": "==", "l": {"path": ["r", "status"]}, "r": {"enum": "approved"}}})").truth);
+  EXPECT_TRUE(loaded.eval(R"({"quant": "any", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "==", "l": {"path": ["t"]}, "r": {"lit": "b"}}})",
+                          loaded.id("R1"))
+                  .truth);
+}
+
+TEST(TestEvaluator, EvaluatesBothSidesSoAnAbsentAnywhereSkips) {
+  LoadedDomain loaded;
+  EXPECT_THROW(loaded.eval(R"({"op": "or", "l": {"lit": true}, "r": {"path": ["n"]}})", loaded.id("R2")), Absent);
+  EXPECT_TRUE(loaded.eval(R"({"op": "in", "l": {"lit": "a"}, "r": {"path": ["tags"]}})", loaded.id("R1")).truth);
+}
+
+TEST(TestEvaluator, RangesAnElementBindingOverARefsWrittenTargets) {
+  LoadedDomain loaded(LoadedDomain::ir(), R"({"ir": "dd-ir/0", "instances": [
+    {"kind": "d:req", "name": "R1", "attributes": {"status": "draft"}, "refs": {"parent": ["R9"]}}]})");
+  Evaluator ev = loaded.evaluator();
+  ev.vars.emplace_back("r", 0);
+  const std::vector<Value> targets = ev.elements(Json::parse(R"({"path": ["r", "parent"]})"));
+  ASSERT_EQ(targets.size(), 1u);
+  EXPECT_EQ(targets[0].form, Value::Form::Text);  // open: its text
+  EXPECT_EQ(ev.text(Value::ofSet({0}), 0), "R1");
+}
+
+TEST(TestComparison, ComparesAnEnumValueByItsPlace) {
+  LoadedDomain loaded;
+  Value approved = loaded.eval(R"({"path": ["status"]})", loaded.id("R1"));
+  const Comparison compare(loaded.model);
+  EXPECT_TRUE(compare.compare(">", approved, Value::ofText("draft")));
+  EXPECT_EQ(compare.order(approved, Value::ofText("frozen")), 2);
+}
+
+TEST(TestComparison, ComparesEntitiesAndSetsByIdentityAndMembership) {
+  LoadedDomain loaded;
+  const Comparison compare(loaded.model);
+  EXPECT_TRUE(compare.compare("==", Value::ofSet({1, 2}), Value::ofEntity(2)));
+  EXPECT_TRUE(compare.compare("!=", Value::ofEntity(1), Value::ofEntity(2)));
+  EXPECT_FALSE(compare.compare("<", Value::ofText("a"), Value::ofNumber(1, 1)));
+  EXPECT_TRUE(Comparison::memberOf(Value::ofSet({1, 3}), Value::ofEntity(3)));
+}
+
+TEST(TestCalls, EvaluatesTheEnginesCalls) {
+  LoadedDomain loaded;
+  const int r1 = loaded.id("R1");
+  EXPECT_EQ(loaded.eval(R"({"call": "count", "args": [{"path": ["tags"]}]})", r1).number, 2);
+  EXPECT_TRUE(loaded.eval(R"({"call": "matches", "args": [{"path": ["name"]}, {"lit": "^R\\d$"}]})", r1).truth);
+  EXPECT_TRUE(loaded.eval(R"({"call": "written", "args": [{"path": ["parent"]}]})", r1).truth);
+  EXPECT_FALSE(loaded.eval(R"({"call": "written", "args": [{"path": ["tags"]}]})", loaded.id("R2")).truth);
+  EXPECT_EQ(loaded.eval(R"({"call": "join", "args": [{"path": ["tags"]}, {"lit": "+"}]})", r1).text, "a+b");
+  EXPECT_TRUE(loaded.eval(R"({"call": "no-cycle", "args": [{"path": ["parent"]}]})", r1).truth);
+}
+
+TEST(TestCalls, ReadsTheFolderOfAnInstancesFile) {
+  LoadedDomain loaded;
+  Evaluator ev = loaded.evaluator();
+  ev.vars.emplace_back("r", loaded.id("R1"));
+  EXPECT_EQ(Calls(ev).call(Json::parse(R"({"call": "folder", "args": [{"path": ["r"]}]})")).text, "y");
+  ev.vars[0].second = loaded.id("R2");
+  EXPECT_THROW(Calls(ev).call(Json::parse(R"({"call": "folder", "args": [{"path": ["r"]}]})")), Absent);
+}
+
+TEST(TestCalls, ReadsANumberlessRevisionAsAbsent) {
+  LoadedDomain loaded;
+  EXPECT_EQ(loaded.eval(R"({"call": "base", "args": [{"lit": "REQ-00001-2"}]})").text, "REQ-00001");
+  EXPECT_EQ(loaded.eval(R"({"call": "revision", "args": [{"lit": "REQ-00001-2"}]})").number, 2);
+  EXPECT_THROW(loaded.eval(R"({"call": "revision", "args": [{"lit": "REQ"}]})"), Absent);
+}
+
+TEST(TestCalls, ReadsACallBackIntoAPredicateAsFalse) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "predicates": [{"name": "loop", "params": [{"var": "r", "entity": "req"}],
+    "expr": {"call": "loop", "args": [{"path": ["r"]}]}}])"));
+  Evaluator ev = loaded.evaluator();
+  ev.vars.emplace_back("x", loaded.id("R1"));
+  EXPECT_FALSE(Calls(ev).call(Json::parse(R"({"call": "loop", "args": [{"path": ["x"]}]})")).truth);
+  EXPECT_TRUE(loaded.inProgress.empty());
+}
+
+TEST(TestTemplate, FillsEachPlaceholderFromTheBindings) {
+  LoadedDomain loaded;
+  Evaluator ev = loaded.evaluator();
+  ev.self = loaded.id("R1");
+  ev.vars.emplace_back("r", loaded.id("R2"));
+  EXPECT_EQ(Template(ev).fill("{name} {r} {r.status} {status} {parent} {n}", 0, ev.self), "R1 R2 draft approved R2 2");
+}
+
+TEST(TestTemplate, KeepsWhatNothingNamesAndReadsAnAbsentAsNothing) {
+  LoadedDomain loaded;
+  Evaluator ev = loaded.evaluator();
+  ev.self = loaded.id("R2");
+  EXPECT_EQ(Template(ev).fill("{{x}} [{n}] {none}", 0, ev.self), "{x} [] {none}");
+  EXPECT_EQ(Template::plain("a}}b"), "a}b");
+}

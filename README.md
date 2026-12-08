@@ -29,13 +29,19 @@ First consumer: ~/code/parcels-cpp. Spike, 2026-10-26: local only.
 
 ## The metadomain on driftcore (DS-598)
 
-Beside the generator, a C++ library and CLI read the metadomain's `.dd` files through driftcore:
+Beside the generator, a C++ library and CLI read the metadomain's `.dd` files through driftcore and check instances
+against them:
 
 - `grammar/`: the `.dd` tree-sitter grammar, copied unchanged from the PoC (`spike/dd-poc-syntax`, `syntax/grammar`).
 - `drift::dd::DdLanguage`: that grammar as a driftcore `parse::Language`.
 - `drift::dd::Reader`: a domain's `.dd` files read into one dd-ir/0 document, the PoC's reader (`dd_read.py domain`) in
   C++, the same document byte for byte.
+- `drift::dd::Engine`: the PoC's engine (`spike/dd-engine`) moved behind the reader: the free checks, the rules and
+  the domain's checks over a dd-ir/0 instance document, the same findings byte for byte, each made by driftcore's
+  catalogue of the codes the domain declares (`finding::CodeId`). A domain that prints one code with two severities
+  is refused.
 - `dd read FILE.dd|DIR ...`: the document on stdout.
+- `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json`: the findings on stdout, `{"findings": [...]}`.
 
 ```bash
 cmake -S . -B build && cmake --build build && (cd build && ctest)

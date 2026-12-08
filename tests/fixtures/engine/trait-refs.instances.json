@@ -1,0 +1,9 @@
+{"ir": "dd-ir/0", "workspace": "t", "instances": [
+ {"kind": "driftspec:artefacts.requirement", "name": "REQ-1", "attributes": {}, "refs": {}},
+ {"kind": "driftspec:artefacts.requirement", "name": "REQ-2", "attributes": {}, "refs": {}},
+ {"kind": "driftspec:logic.constraint", "name": "CST-1", "attributes": {}, "refs": {}},
+ {"kind": "driftspec:structure.class", "name": "Desk", "attributes": {}, "refs": {"satisfies": ["REQ-1"], "constrained-by": ["CST-1"]}},
+ {"kind": "driftspec:structure.module", "name": "store", "attributes": {}, "refs": {"satisfies": ["REQ-1"]}},
+ {"kind": "driftspec:structure.interface", "name": "IShelf", "attributes": {}, "refs": {"satisfies": ["REQ-1"]}},
+ {"kind": "driftspec:structure.operation", "name": "refuse", "attributes": {}, "refs": {"satisfies": ["REQ-1", "REQ-404"]}}
+]}

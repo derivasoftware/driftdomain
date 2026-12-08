@@ -1,0 +1,141 @@
+#include "drift/dd/Model.hpp"
+
+#include <utility>
+
+#include "drift/dd/LoadError.hpp"
+
+namespace drift {
+namespace dd {
+
+bool Model::isBase(const std::string& name) {
+  return name == "static" || name == "dynamic" || name == "logic" || name == "view" || name == "finding";
+}
+
+std::string Model::qualify(const std::string& written, const std::string& domain) {
+  return written.find(':') == std::string::npos ? domain + ":" + written : written;
+}
+
+int Model::internDomain(const std::string& name) {
+  const auto found = domainIds_.find(name);
+  if (found != domainIds_.end()) return found->second;
+  const int id = static_cast<int>(domains_.size());
+  domains_.push_back(DomainDecl{name, {}, {}, {}, {}});
+  domainIds_[name] = id;
+  return id;
+}
+
+int Model::domainId(const std::string& name) const {
+  const auto found = domainIds_.find(name);
+  return found == domainIds_.end() ? -1 : found->second;
+}
+
+int Model::addEnum(Enumeration enumeration) {
+  enums_.push_back(std::move(enumeration));
+  return static_cast<int>(enums_.size()) - 1;
+}
+
+int Model::addTrait(TraitDecl trait) {
+  const int id = static_cast<int>(traits_.size());
+  if (trait.domain >= 0)
+    domain(trait.domain).traits.push_back(id);
+  else
+    globalTraits_.push_back(id);
+  traits_.push_back(std::move(trait));
+  return id;
+}
+
+int Model::addKind(KindDecl kind) {
+  if (kindIds_.count(kind.qualified)) throw LoadError("entity " + kind.qualified + " declared twice");
+  const int id = static_cast<int>(kinds_.size());
+  kindIds_[kind.qualified] = id;
+  kinds_.push_back(std::move(kind));
+  return id;
+}
+
+int Model::kindId(const std::string& qualified) const {
+  const auto found = kindIds_.find(qualified);
+  return found == kindIds_.end() ? -1 : found->second;
+}
+
+int Model::addRef(RefDecl ref) {
+  ref.id = static_cast<int>(refs_.size());
+  refs_.push_back(std::move(ref));
+  return refs_.back().id;
+}
+
+int Model::addRule(RuleDecl rule) {
+  rule.id = static_cast<int>(rules_.size());
+  rules_.push_back(std::move(rule));
+  return rules_.back().id;
+}
+
+void Model::addPredicate(PredicateDecl predicate) {
+  const std::string name = predicate.name;
+  predicates_[name] = std::move(predicate);
+}
+
+const PredicateDecl* Model::predicate(const std::string& name) const {
+  const auto found = predicates_.find(name);
+  return found == predicates_.end() ? nullptr : &found->second;
+}
+
+int Model::findKind(const std::string& written, int domain) const {
+  return kindId(qualify(written, domain >= 0 ? domains_[static_cast<std::size_t>(domain)].name : ""));
+}
+
+int Model::traitIn(const std::vector<int>& traits, const std::string& name) const {
+  for (const int t : traits)
+    if (traits_[static_cast<std::size_t>(t)].name == name) return t;
+  return -1;
+}
+
+int Model::findTrait(const std::string& written, int domain) const {
+  const auto colon = written.find(':');
+  if (colon != std::string::npos) {
+    const int other = domainId(written.substr(0, colon));
+    return other < 0 ? -1 : traitIn(this->domain(other).traits, written.substr(colon + 1));
+  }
+  const int own = domain >= 0 ? traitIn(this->domain(domain).traits, written) : -1;
+  return own >= 0 ? own : traitIn(globalTraits_, written);
+}
+
+int Model::enumIn(const std::vector<int>& enums, const std::string& name) const {
+  for (const int e : enums)
+    if (enums_[static_cast<std::size_t>(e)].name == name) return e;
+  return -1;
+}
+
+int Model::findEnum(const std::string& name, int trait, int domain) const {
+  if (trait >= 0 && enumIn(this->trait(trait).enums, name) >= 0) return enumIn(this->trait(trait).enums, name);
+  if (domain >= 0 && enumIn(this->domain(domain).enums, name) >= 0) return enumIn(this->domain(domain).enums, name);
+  for (const int t : globalTraits_)
+    if (enumIn(this->trait(t).enums, name) >= 0) return enumIn(this->trait(t).enums, name);
+  return -1;
+}
+
+bool Model::isA(int kind, int ancestor) const {
+  for (int k = kind; k >= 0; k = this->kind(k).parent)
+    if (k == ancestor) return true;
+  return false;
+}
+
+const AttributeDecl* Model::attributeOf(int kind, const std::string& name) const {
+  for (const AttributeDecl& a : this->kind(kind).attributes)
+    if (a.name == name) return &a;
+  return nullptr;
+}
+
+const RefDecl* Model::refOf(int kind, const std::string& name) const {
+  for (const int r : this->kind(kind).refs)
+    if (refs_[static_cast<std::size_t>(r)].name == name) return &refs_[static_cast<std::size_t>(r)];
+  return nullptr;
+}
+
+bool Model::hasInverse(int kind, const std::string& name) const {
+  for (const RefDecl& r : refs_)
+    if (r.inverse == name && r.target >= 0 && (isA(kind, r.target) || isA(r.target, kind))) return true;
+  return false;
+}
+
+}  // namespace dd
+}  // namespace drift

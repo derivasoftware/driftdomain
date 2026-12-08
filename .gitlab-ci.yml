@@ -7,6 +7,7 @@ include:
     file:
       - /templates/base.yml
       - /templates/cpp.yml
+      - /templates/argos-gate.yml
 
 variables:
   # the runners share one host: a compiling job takes at most two processes
@@ -14,13 +15,14 @@ variables:
   # version.json carries the version of the library and the CLI; every MR bumps it once
   VERSION_MANIFEST: version.json
 
-cpp-test:
-  variables:
-    # Until driftdomain is in the job-token allowlists of driftcore and ci-templates (ci-templates' projects.toml),
-    # its job token can clone neither: fleet.cmake then takes driftcore at its public pin and the third parties from
-    # their origins, checked against the same hashes. Remove both lines once it is listed.
-    FLEET_GIT: ""
-    FLEET_REGISTRY: ""
+# the argos diagnose gate: errors fail, warnings are printed; it reads the build's tests, so it waits for them.
+# driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
+# gate installs it, as driftcore's does.
+argos-diagnose:
+  needs: [cpp-test, python]
+  script:
+    - pip install --no-deps -r ci/argos-plugins.txt  # the plugin and the reader, pinned (DS-645)
+    - !reference [.argos-diagnose-gate, script]
 
 # The domain generator's unit tests (DS-966): Python, the standard library only, driven by pytest, as driftspec's
 # python job runs its own.

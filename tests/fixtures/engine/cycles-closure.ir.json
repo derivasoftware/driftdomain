@@ -1,0 +1,163 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "class",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "inherits",
+              "target": "class",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "derived-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "usecase",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "specialises",
+              "target": "usecase",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "specialised-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "operation",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "realises",
+              "target": "usecase",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "realised-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "cycles": {
+                "entity": "class",
+                "ref": "inherits"
+              }
+            }
+          ],
+          "values": {
+            "path": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "c"
+                  ]
+                },
+                {
+                  "lit": " derives from "
+                }
+              ]
+            }
+          },
+          "message": "a cycle: {path}"
+        },
+        {
+          "code": "W-USECASE-UNREALISED",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "u",
+              "entity": "usecase"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "or",
+              "l": {
+                "op": "not",
+                "e": {
+                  "call": "empty",
+                  "args": [
+                    {
+                      "path": [
+                        "u",
+                        "realised-by"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "r": {
+                "quant": "any",
+                "in": {
+                  "call": "closure",
+                  "args": [
+                    {
+                      "path": [
+                        "u",
+                        "specialised-by"
+                      ]
+                    }
+                  ]
+                },
+                "var": "s",
+                "where": {
+                  "op": "not",
+                  "e": {
+                    "call": "empty",
+                    "args": [
+                      {
+                        "path": [
+                          "s",
+                          "realised-by"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "message": "{u} is realised by no interface operation, nor is any use case that specialises it"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

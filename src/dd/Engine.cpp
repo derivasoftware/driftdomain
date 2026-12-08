@@ -1,0 +1,38 @@
+#include "drift/dd/Engine.hpp"
+
+#include "drift/dd/CheckRunner.hpp"
+#include "drift/dd/FreeChecks.hpp"
+#include "drift/dd/InstanceLoader.hpp"
+#include "drift/dd/IrLoader.hpp"
+#include "drift/dd/LoadError.hpp"
+#include "drift/dd/RuleRunner.hpp"
+
+namespace drift {
+namespace dd {
+
+void Engine::loadIr(const Json& ir) {
+  IrLoader(model_).load(ir);
+  codes_ = std::make_unique<Codes>(model_);
+  findings_ = std::make_unique<Findings>(model_, *codes_);
+}
+
+void Engine::loadInstances(const Json& document) {
+  if (!codes_) throw LoadError("instances loaded before a domain document");
+  InstanceLoader(model_, workspace_).load(document);
+}
+
+std::vector<Reported> Engine::run() {
+  if (!findings_) throw LoadError("run before a domain document is loaded");
+  findings_->clear();
+  workspace_.reset();
+  inProgress_.clear();
+  FreeChecks(model_, workspace_, *findings_).run();
+  RuleRunner(workspace_, *findings_, inProgress_).run();
+  CheckRunner(workspace_, *findings_, inProgress_).run();
+  return findings_->sorted();
+}
+
+std::string Engine::written(const std::vector<Reported>& findings) const { return findings_->written(findings); }
+
+}  // namespace dd
+}  // namespace drift

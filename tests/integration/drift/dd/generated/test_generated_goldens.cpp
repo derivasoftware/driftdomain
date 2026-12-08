@@ -1,6 +1,8 @@
-// The C++ the generator writes for a domain finds, over each instance document of the domain's fixture folder, what
-// the engine finds: the findings document byte for byte (DS-966). Built once per generated domain, which the build
-// names with DD_GENERATED_FIXTURES (the folder of its cases: <case>.instances.json and <case>.findings.json).
+// The C++ the generator writes for a domain finds, over each instance document of the domain's cases, what the
+// engine finds: the findings document byte for byte (DS-966). Built once per generated domain. DD_GENERATED_FIXTURES
+// is the folder of the engine's cases (<case>.instances.json, <case>.findings.json) and DD_GENERATED_IR the IR the
+// library was generated from: as the engine's own test reads them, a case with its own <case>.ir.json is that IR's,
+// any other is parcels's. DD_GENERATED_GOLDEN, when set, names the one golden every case is held to.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -21,8 +23,10 @@ class TestGeneratedGoldens : public ::testing::TestWithParam<std::string> {
     const std::string suffix = ".instances.json";
     for (const auto& entry : fs::directory_iterator(DD_GENERATED_FIXTURES)) {
       const std::string name = entry.path().filename().string();
-      if (name.size() > suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)
-        out.push_back(name.substr(0, name.size() - suffix.size()));
+      if (name.size() <= suffix.size() || name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
+      const std::string name_of_case = name.substr(0, name.size() - suffix.size());
+      const bool own = fs::exists(fs::path(DD_GENERATED_FIXTURES) / (name_of_case + ".ir.json"));
+      if (own ? name_of_case == DD_GENERATED_IR : std::string(DD_GENERATED_IR) == "parcels") out.push_back(name_of_case);
     }
     std::sort(out.begin(), out.end());
     return out;
@@ -41,7 +45,12 @@ TEST_P(TestGeneratedGoldens, TheGeneratedStoreFindsWhatTheEngineFinds) {
   dd_generated::Store store;
   store.load(dd::ojson::parse(text(dir / (GetParam() + ".instances.json"))));
   store.check();
-  EXPECT_EQ(store.document(), text(dir / (GetParam() + ".findings.json")));
+#ifdef DD_GENERATED_GOLDEN
+  const std::string golden = DD_GENERATED_GOLDEN;
+#else
+  const std::string golden = GetParam() + ".findings.json";
+#endif
+  EXPECT_EQ(store.document(), text(dir / golden));
 }
 
 INSTANTIATE_TEST_SUITE_P(Cases, TestGeneratedGoldens, ::testing::ValuesIn(TestGeneratedGoldens::cases()),

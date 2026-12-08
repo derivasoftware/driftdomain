@@ -61,7 +61,7 @@ set(INSTALL_GTEST
 FetchContent_MakeAvailable(nlohmann_json googletest)
 
 fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN 9afeeb300828f251ce0d241806d6a72788fcdd3b)
+              PIN e8c5ec7981765dbf210e064b59426a1a1f10cb2e)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -85,23 +85,26 @@ foreach(test_source ${driftdomain_TESTS})
   add_executable(${test_name} ${test_source})
   target_link_libraries(${test_name} PRIVATE driftdomain::dd GTest::gtest_main)
   target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
-  target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader")
+  target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
+                                                    DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 
 # The domain generator (DS-966): a domain's C++ generated at build time, held to the engine's findings. One library
 # and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain read
-# from its .dd by dd, held to the PoC's proof.
+# from its .dd by dd, over the parcels proof.
 include(driftdomain_generate)
-set(generated_fixtures "${CMAKE_SOURCE_DIR}/tests/fixtures/generator")
-driftdomain_generate(generated_parcels IR "${generated_fixtures}/parcels.ir.json")
-driftdomain_generate(generated_calls IR "${generated_fixtures}/calls.ir.json")
+set(engine_fixtures "${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
+driftdomain_generate(generated_parcels IR "${engine_fixtures}/parcels.ir.json")
+driftdomain_generate(generated_calls IR "${engine_fixtures}/calls.ir.json")
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
 foreach(domain parcels calls parcels_dd)
-  string(REPLACE "_" "-" folder "${domain}")
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
   target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
-  target_compile_definitions(test_generated_${domain} PRIVATE DD_GENERATED_FIXTURES="${generated_fixtures}/${folder}")
   set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
   add_test(NAME test_generated_${domain} COMMAND test_generated_${domain})
 endforeach()
+target_compile_definitions(test_generated_parcels PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="parcels")
+target_compile_definitions(test_generated_calls PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="calls")
+target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
+                                                           DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")

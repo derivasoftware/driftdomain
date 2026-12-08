@@ -1,0 +1,63 @@
+// The codes a domain can report as driftcore's catalogue, and the findings made by it (DS-598).
+#include <gtest/gtest.h>
+
+#include "LoadedDomain.hpp"
+#include "drift/dd/LoadError.hpp"
+
+using namespace drift::dd;
+
+TEST(TestCodes, NamesAnUnnamedRulesCodeByItsSeverityOwnerAndName) {
+  RuleDecl rule;
+  rule.name = "frozen";
+  rule.owner = "req";
+  rule.severity = "warning";
+  EXPECT_EQ(Codes::ofRule(rule), "W-REQ-FROZEN");
+  rule.code = "E-OWN";
+  EXPECT_EQ(Codes::ofRule(rule), "E-OWN");
+}
+
+TEST(TestCodes, HoldsTheCoreCodesAndEachCheckOverItsSeverities) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "checks": [{"code": "C-GAP", "severity": "coverage", "message": "m", "for": []}])"));
+  const Codes& codes = *loaded.codes;
+  EXPECT_EQ(codes.catalogue().rowOf(codes.of("N-REF-OPEN")).code, "N-REF-OPEN");
+  const auto& gap = codes.catalogue().rowOf(codes.of("C-GAP"));
+  EXPECT_EQ(codes.catalogue().severityOf(gap.severity).name, "coverage");
+  EXPECT_FALSE(codes.catalogue().severityOf(gap.severity).fails);
+  EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-ATTR-TYPE")).severity).fails);
+  EXPECT_EQ(Codes::core().size(), 9u);
+}
+
+TEST(TestCodes, RefusesOneCodePrintedWithTwoSeverities) {
+  EXPECT_THROW(LoadedDomain(LoadedDomain::ir(R"(, "renames": [{"core": "E-ATTR-TYPE", "code": "N-REF-OPEN", "severity": "error"}])")), LoadError);
+}
+
+TEST(TestCodes, RefusesACodeItDoesNotHold) {
+  LoadedDomain loaded;
+  EXPECT_THROW(loaded.codes->of("X-NONE"), std::logic_error);
+}
+
+TEST(TestFindings, PrintsACoreCodeAsTheInstancesDomainRenamesIt) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "renames": [{"core": "E-ATTR-TYPE", "code": "W-FIELD", "severity": "warning"}])"),
+                      R"({"ir": "dd-ir/0", "instances": [{"kind": "d:req", "name": "R1", "attributes": {"status": 1}}]})");
+  const std::string written = loaded.findings->written(loaded.findings->sorted());
+  EXPECT_NE(written.find(R"("code": "W-FIELD",
+      "severity": "warning")"),
+            std::string::npos);
+}
+
+TEST(TestFindings, SortsThoseWithNoPlaceFirstAndWritesEachOnce) {
+  LoadedDomain loaded;
+  loaded.findings->clear();
+  const Instance& r1 = loaded.workspace.instance(loaded.id("R1"));
+  loaded.findings->emit("E-TRANSITION", r1, "m");
+  loaded.findings->emit("E-TRANSITION", r1, "m");
+  loaded.findings->emitFree("N-REF-OPEN", "free");
+  const std::vector<Reported> sorted = loaded.findings->sorted();
+  ASSERT_EQ(sorted.size(), 2u);
+  EXPECT_FALSE(sorted[0].located);
+  EXPECT_EQ(loaded.findings->written(sorted),
+            "{\n  \"findings\": [\n    {\n      \"code\": \"N-REF-OPEN\",\n      \"severity\": \"note\",\n      \"subject\": \"\",\n"
+            "      \"message\": \"free\"\n    },\n    {\n      \"code\": \"E-TRANSITION\",\n      \"severity\": \"error\",\n"
+            "      \"subject\": \"d:R1\",\n      \"message\": \"m\",\n      \"location\": {\n        \"file\": \"x/y/r1.dd\",\n"
+            "        \"line\": 3\n      }\n    }\n  ]\n}\n");
+}

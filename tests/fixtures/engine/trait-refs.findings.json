@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "driftspec:refuse",
+      "message": "refuse.satisfies names REQ-404, which nothing loaded declares"
+    },
+    {
+      "code": "N-REQ-SATISFIED-BY",
+      "severity": "note",
+      "subject": "driftspec:REQ-1",
+      "message": "REQ-1 is satisfied by Desk"
+    },
+    {
+      "code": "N-REQ-SATISFIED-BY",
+      "severity": "note",
+      "subject": "driftspec:REQ-1",
+      "message": "REQ-1 is satisfied by IShelf"
+    },
+    {
+      "code": "N-REQ-SATISFIED-BY",
+      "severity": "note",
+      "subject": "driftspec:REQ-1",
+      "message": "REQ-1 is satisfied by refuse"
+    },
+    {
+      "code": "N-REQ-SATISFIED-BY",
+      "severity": "note",
+      "subject": "driftspec:REQ-1",
+      "message": "REQ-1 is satisfied by store"
+    },
+    {
+      "code": "W-REQ-UNSATISFIED",
+      "severity": "warning",
+      "subject": "driftspec:REQ-2",
+      "message": "REQ-2 is satisfied by nothing"
+    }
+  ]
+}

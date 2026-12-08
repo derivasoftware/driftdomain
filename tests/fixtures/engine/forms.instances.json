@@ -1,0 +1,208 @@
+{
+ "ir": "dd-ir/0",
+ "workspace": "forms",
+ "instances": [
+  {
+   "kind": "driftspec:usecase",
+   "name": "UC-1",
+   "attributes": {
+    "fails": [
+     "timeout",
+     "refused"
+    ]
+   },
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:outcome",
+   "name": "OC-1",
+   "attributes": {
+    "failure": "timeout"
+   },
+   "refs": {
+    "of": [
+     "UC-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:outcome",
+   "name": "OC-2",
+   "attributes": {
+    "failure": "lost"
+   },
+   "refs": {
+    "of": [
+     "UC-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:outcome",
+   "name": "OC-3",
+   "attributes": {},
+   "refs": {
+    "of": [
+     "UC-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-1",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-2",
+   "attributes": {},
+   "refs": {
+    "refines": [
+     "R-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-3",
+   "attributes": {},
+   "refs": {
+    "refines": [
+     "R-1"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-4",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-5",
+   "attributes": {},
+   "refs": {
+    "refines": [
+     "R-4"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-6",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "Desk",
+   "attributes": {
+    "stereotypes": [
+     "value"
+    ]
+   },
+   "refs": {
+    "satisfies": [
+     "R-2",
+     "R-3",
+     "R-5"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-7",
+   "attributes": {},
+   "refs": {}
+  },
+  {
+   "kind": "driftspec:requirement",
+   "name": "R-8",
+   "attributes": {},
+   "refs": {
+    "refines": [
+     "R-7"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:operation",
+   "name": "refuse",
+   "attributes": {
+    "params": [
+     "item"
+    ]
+   },
+   "refs": {
+    "of": [
+     "Desk"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:operation",
+   "name": "count",
+   "attributes": {
+    "params": [
+     "a",
+     "b"
+    ]
+   },
+   "refs": {
+    "of": [
+     "Desk"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:message",
+   "name": "M-1",
+   "attributes": {
+    "args": []
+   },
+   "refs": {
+    "calls": [
+     "refuse"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:message",
+   "name": "M-2",
+   "attributes": {
+    "args": [
+     "x"
+    ]
+   },
+   "refs": {
+    "calls": [
+     "count"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:message",
+   "name": "M-3",
+   "attributes": {
+    "args": [
+     "x"
+    ]
+   },
+   "refs": {
+    "calls": [
+     "refuse"
+    ]
+   }
+  },
+  {
+   "kind": "driftspec:class",
+   "name": "Shelf",
+   "attributes": {
+    "stereotypes": "value"
+   },
+   "refs": {}
+  }
+ ]
+}

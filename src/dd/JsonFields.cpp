@@ -1,0 +1,42 @@
+#include "drift/dd/JsonFields.hpp"
+
+#include "drift/dd/LoadError.hpp"
+
+namespace drift {
+namespace dd {
+
+const Json& JsonFields::member(const Json& object, const char* key, const std::string& where) {
+  if (!object.is_object() || !object.contains(key)) throw LoadError(where + ": missing \"" + key + "\"");
+  return object.at(key);
+}
+
+std::string JsonFields::text(const Json& object, const char* key, const std::string& where) {
+  const Json& value = member(object, key, where);
+  if (!value.is_string()) throw LoadError(where + ": \"" + key + "\" is not a string");
+  return value.get<std::string>();
+}
+
+const Json& JsonFields::array(const Json& object, const char* key, const std::string& where) {
+  const Json& value = member(object, key, where);
+  if (!value.is_array()) throw LoadError(where + ": \"" + key + "\" is not an array");
+  return value;
+}
+
+const Json& JsonFields::optionalArray(const Json& object, const char* key, const std::string& where) {
+  static const Json kEmpty = Json::array();
+  return object.contains(key) ? array(object, key, where) : kEmpty;
+}
+
+bool JsonFields::isSeverity(const std::string& name) {
+  if (name.empty() || name[0] < 'a' || name[0] > 'z') return false;
+  for (const char c : name)
+    if (!((c >= 'a' && c <= 'z') || c == '-')) return false;
+  return true;
+}
+
+bool JsonFields::isPrimitive(const std::string& name) {
+  return name == "text" || name == "int" || name == "float" || name == "bool" || name == "date" || name == "duration";
+}
+
+}  // namespace dd
+}  // namespace drift

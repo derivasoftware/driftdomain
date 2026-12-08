@@ -1,0 +1,395 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "usecase",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "fails",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "outcome",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "failure",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "of",
+              "target": "usecase",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "requirement",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "refines",
+              "target": "requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "refined-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "class",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "stereotypes",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "satisfies",
+              "target": "requirement",
+              "min": 0,
+              "max": null,
+              "base": "traces",
+              "inverse": "satisfied-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "operation",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "params",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "of",
+              "target": "class",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "inverse": "operations",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "message",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "args",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "calls",
+              "target": "operation",
+              "min": 1,
+              "max": 1,
+              "base": "about",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-OUTCOME-FAILURE-UNKNOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "o",
+              "entity": "outcome"
+            },
+            {
+              "var": "u",
+              "in": {
+                "path": [
+                  "o",
+                  "of"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "o",
+                  "failure"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "o",
+                  "failure"
+                ]
+              },
+              "r": {
+                "path": [
+                  "u",
+                  "fails"
+                ]
+              }
+            }
+          },
+          "message": "{o} names the failure {o.failure}, which {u} does not declare"
+        },
+        {
+          "code": "W-REQ-UNREALISED",
+          "severity": "coverage",
+          "for": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "realised",
+              "args": [
+                {
+                  "path": [
+                    "r"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} is realised by no design"
+        },
+        {
+          "code": "E-MSG-ARITY",
+          "severity": "error",
+          "for": [
+            {
+              "var": "m",
+              "entity": "message"
+            },
+            {
+              "var": "o",
+              "in": {
+                "path": [
+                  "m",
+                  "calls"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "!=",
+            "l": {
+              "call": "count",
+              "args": [
+                {
+                  "path": [
+                    "m",
+                    "args"
+                  ]
+                }
+              ]
+            },
+            "r": {
+              "call": "count",
+              "args": [
+                {
+                  "path": [
+                    "o",
+                    "params"
+                  ]
+                }
+              ]
+            }
+          },
+          "subject": {
+            "path": [
+              "o"
+            ]
+          },
+          "values": {
+            "n": {
+              "call": "count",
+              "args": [
+                {
+                  "path": [
+                    "o",
+                    "params"
+                  ]
+                }
+              ]
+            },
+            "word": {
+              "call": "plural",
+              "args": [
+                {
+                  "call": "count",
+                  "args": [
+                    {
+                      "path": [
+                        "o",
+                        "params"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "lit": "parameter"
+                },
+                {
+                  "lit": "parameters"
+                }
+              ]
+            },
+            "k": {
+              "call": "kind",
+              "args": [
+                {
+                  "path": [
+                    "o"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{k} {o} takes {n} {word}: write {{ ... }} with them"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {},
+      "renames": [
+        {
+          "core": "E-ATTR-TYPE",
+          "code": "W-FIELD-VALUE",
+          "severity": "warning"
+        }
+      ],
+      "predicates": [
+        {
+          "name": "realised",
+          "params": [
+            {
+              "var": "r",
+              "entity": "requirement"
+            }
+          ],
+          "expr": {
+            "op": "or",
+            "l": {
+              "op": "not",
+              "e": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "satisfied-by"
+                    ]
+                  }
+                ]
+              }
+            },
+            "r": {
+              "op": "and",
+              "l": {
+                "op": "not",
+                "e": {
+                  "call": "empty",
+                  "args": [
+                    {
+                      "path": [
+                        "r",
+                        "refined-by"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "r": {
+                "quant": "all",
+                "in": {
+                  "path": [
+                    "r",
+                    "refined-by"
+                  ]
+                },
+                "var": "c",
+                "where": {
+                  "call": "realised",
+                  "args": [
+                    {
+                      "path": [
+                        "c"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

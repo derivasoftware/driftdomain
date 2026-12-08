@@ -1,0 +1,109 @@
+#include "drift/dd/CheckRunner.hpp"
+
+#include "drift/dd/Absent.hpp"
+#include "drift/dd/Cycles.hpp"
+#include "drift/dd/Groups.hpp"
+#include "drift/dd/Template.hpp"
+
+namespace drift {
+namespace dd {
+
+void CheckRunner::run() {
+  for (const CheckDecl& check : workspace_.model().checks()) {
+    check_ = &check;
+    instances_.clear();
+    for (const auto& var : check.vars) {
+      std::vector<int> of;
+      for (int i = 0; i < workspace_.count(); ++i)
+        if (workspace_.instance(i).kind >= 0 && workspace_.model().isA(workspace_.instance(i).kind, var.second)) of.push_back(i);
+      instances_.push_back(of);
+    }
+    pick_.assign(check.vars.size(), -1);
+    element_.assign(check.vars.size(), Value{});
+    bind(0);
+  }
+}
+
+Evaluator CheckRunner::evaluator(std::size_t upto) const {
+  Evaluator ev(workspace_, inProgress_);
+  for (std::size_t k = 0; k < upto; ++k)
+    if (check_->ins[k].is_null())
+      ev.vars.emplace_back(check_->vars[k].first, pick_[k]);
+    else
+      ev.vals.emplace_back(check_->vars[k].first, element_[k]);
+  return ev;
+}
+
+void CheckRunner::bindOver(std::size_t n, const std::vector<Value>& members) {
+  for (const Value& x : members) {
+    element_[n] = x;
+    bind(n + 1);
+  }
+}
+
+void CheckRunner::bind(std::size_t n) {
+  if (n == check_->vars.size()) return finding();
+  const Json& in = check_->ins[n];
+  if (in.is_null()) {
+    for (const int i : instances_[n]) {
+      pick_[n] = i;
+      bind(n + 1);
+    }
+    return;
+  }
+  if (in.contains("groups")) return bindOver(n, Groups(workspace_, inProgress_).of(in.at("groups")));
+  if (in.contains("cycles")) return bindOver(n, Cycles(workspace_).of(in.at("cycles")));
+  std::vector<Value> members;
+  try {
+    Evaluator ev = evaluator(n);
+    members = ev.elements(in);
+  } catch (const Absent&) {
+    return;
+  }
+  bindOver(n, members);
+}
+
+bool CheckRunner::reports(Evaluator& ev) const {
+  try {
+    const bool where = !check_->hasWhere || ev.eval(check_->where).holds();
+    const bool holds = check_->hasAssert && ev.eval(check_->expr).holds();
+    if (!where || (check_->hasAssert && (check_->never ? !holds : holds))) return false;
+    for (const auto& value : check_->values) ev.vals.emplace_back(value.first, ev.eval(value.second));  // read by the message as {name}
+    return true;
+  } catch (const Absent&) {
+    return false;
+  }
+}
+
+void CheckRunner::finding() {
+  Evaluator ev = evaluator(check_->vars.size());
+  if (!reports(ev)) return;
+  if (check_->vars.empty()) {  // a check with no for: one finding with no subject
+    findings_.emitFree(check_->code, Template(ev).fill(check_->message, check_->domain, -1));
+    return;
+  }
+  const int about = subject(ev);
+  if (about < 0) return;
+  findings_.emit(check_->code, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about));
+}
+
+// report at E: an entity, or a ref (its owner); else the first binding (a cycle or group: where it starts)
+int CheckRunner::subject(Evaluator& ev) const {
+  const int first = check_->ins[0].is_null() ? pick_[0] : element_[0].entity;
+  if (!check_->hasSubject) return first;
+  try {
+    const Json& at = check_->subject;
+    if (at.contains("path") && at.at("path").size() == 2) {
+      const int owner = ev.var(at.at("path")[0].get<std::string>());
+      const int kind = owner >= 0 ? workspace_.instance(owner).kind : -1;
+      if (kind >= 0 && workspace_.model().refOf(kind, at.at("path")[1].get<std::string>())) return owner;
+    }
+    const Value v = ev.eval(at);
+    return v.form == Value::Form::Entity ? v.entity : -1;
+  } catch (const Absent&) {
+    return -1;
+  }
+}
+
+}  // namespace dd
+}  // namespace drift
