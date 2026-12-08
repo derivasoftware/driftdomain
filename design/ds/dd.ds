@@ -898,10 +898,6 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AHeldAttributeNothingContainsIsRefusedWhenLoaded
-        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.AnInstanceThatWritesNoneHoldsItsNearestWritersValue
-        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.AContainerOfAnotherTypeIsPassedThrough
-        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.TheHeldValueIsNotWritten
-        tests/unit/drift/dd/test_held_values.cpp::TestHeldValues.ACycleBelowAWriterHoldsItsValueAndALoneInstanceHoldsNone
     }
 
     class HeldValues {                       // The values of held attributes, settled once per run up the containment tree
