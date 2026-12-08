@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.names import Names
 from driftdomain.ir.quantifiers import Quantifiers
 
 
@@ -18,7 +19,7 @@ class Calls:
             "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
-            "first": self.first, "rest": self.rest,
+            "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -31,11 +32,16 @@ class Calls:
     def _arg(self, args: list, i: int, env: dict, domain: str) -> str:
         return self.x.expr(args[i], env, domain)[0]
 
+    def _members(self, args: list, env: dict, domain: str) -> tuple[str, tuple]:
+        """The first argument; a group or a cycle as the list of its names (the engine's value of one)."""
+        code, t = self.x.expr(args[0], env, domain)
+        return (f"{code}.names", ("list", "list<text>")) if t[0] in ("group", "cycle") else (code, t)
+
     def empty(self, args: list, env: dict, domain: str):
-        return f"{self._arg(args, 0, env, domain)}.empty()", ("bool",)
+        return f"{self._members(args, env, domain)[0]}.empty()", ("bool",)
 
     def count(self, args: list, env: dict, domain: str):
-        return f"static_cast<int>({self._arg(args, 0, env, domain)}.size())", ("int",)
+        return f"static_cast<int>({self._members(args, env, domain)[0]}.size())", ("int",)
 
     def matches(self, args: list, env: dict, domain: str):
         c, rx = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
@@ -78,7 +84,7 @@ class Calls:
     def join(self, args: list, env: dict, domain: str):
         """join(collection, separator): a list of texts' members, or a ref's instances' names, the separator between
         each two (the engine's Calls::join)."""
-        c, t = self.x.expr(args[0], env, domain)
+        c, t = self._members(args, env, domain)
         sep = self._arg(args, 1, env, domain)
         if t[0] == "set":
             return (f"[&]() {{ std::string o; bool first = true; for (int t_ : {c}) {{ o += (first ? std::string() : "
@@ -158,17 +164,51 @@ class Calls:
         return f"({n} == 1 ? std::string({self._arg(args, 1, env, domain)}) : std::string({self._arg(args, 2, env, domain)}))", ("text",)
 
     def _list(self, args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]:
-        code, t = self.x.expr(args[0], env, domain)
+        code, t = self._members(args, env, domain)
         if t[0] != "list":
             raise ValueError(f"{fn} takes a list, not a {t[0]}")
         return code, t
 
     def first(self, args: list, env: dict, domain: str):
-        """first(list): its first value, absent when it is empty (Calls::firstOrRest, a list of values)."""
+        """first(list): its first value, absent when it is empty (Calls::firstOrRest); a group's first member."""
+        code, t = self.x.expr(args[0], env, domain)
+        if t[0] == "group":
+            return f"drift::dd::store::Values::first({code}.ids)", ("entity", t[1])
         code, t = self._list(args, env, domain, "first")
         return f"drift::dd::store::Values::first({code})", self.x.quantifiers.element(t[1])
 
     def rest(self, args: list, env: dict, domain: str):
-        """rest(list): every value but the first, absent when it is empty."""
+        """rest(list): every value but the first, absent when it is empty; a group's members but the first."""
+        code, t = self.x.expr(args[0], env, domain)
+        if t[0] == "group":
+            return f"drift::dd::store::Values::rest({code}.ids)", ("set", t[1])
         code, t = self._list(args, env, domain, "rest")
         return f"drift::dd::store::Values::rest({code})", t
+
+    def key(self, args: list, env: dict, domain: str):
+        """key(a, b, ...): one text of its arguments, an instance by its qualified name, each ended by a unit
+        separator (Calls::key), so two keys are equal when every argument is."""
+        parts = []
+        for a in args:
+            code, t = self.x.expr(a, env, domain)
+            parts.append(f"at({self.x.sure(code)}).qname()" if t[0] == "entity" else self.x.text_of(code, t, domain))
+        return "(" + " + ".join(f'{p} + "\\x1f"' for p in parts) + ")", ("text",)
+
+    def closure(self, args: list, env: dict, domain: str):
+        """closure(x.ref): everything the ref (or an inverse) reaches from x at any depth, x itself only on a cycle,
+        sorted (Calls::closure): a member function walking the ref's relation once per instance reached."""
+        idc, kind, rest = self.x.walk(args[0]["path"], env)
+        if len(rest) != 1 or not isinstance(kind, str):
+            raise ValueError(f"closure takes a path from an instance to a ref: {'.'.join(args[0]['path'])}")
+        step, t = self.x.step("n", kind, rest[0])
+        if t[0] != "set":
+            raise ValueError(f"closure walks a ref, and {kind}'s {rest[0]} is a {t[0]}")
+        name = f"closure_{Names.ident(kind)}_{Names.ident(rest[0])}"
+        first = self.x.step("from", kind, rest[0])[0]
+        body = (f"std::vector<int> Store::{name}(int from) const {{\n  std::set<int> seen;\n"
+                f"  const auto& start = {first};\n  std::vector<int> todo(start.begin(), start.end());\n"
+                f"  while (!todo.empty()) {{\n    const int n = todo.back();\n    todo.pop_back();\n"
+                f"    if (!seen.insert(n).second) continue;\n    for (int m : {step}) todo.push_back(m);\n  }}\n"
+                f"  return std::vector<int>(seen.begin(), seen.end());\n}}")
+        self.x.members.add(name, body, f"std::vector<int> {name}(int from) const;")
+        return f"{name}({self.x.sure(idc)})", t

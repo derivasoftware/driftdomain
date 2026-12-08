@@ -59,6 +59,8 @@ class Store:
 #ifndef DD_GENERATED_STORE_HPP
 #define DD_GENERATED_STORE_HPP
 
+#include "drift/dd/store/Cycles.hpp"
+#include "drift/dd/store/Group.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/Relation.hpp"
 #include "drift/dd/store/Skip.hpp"

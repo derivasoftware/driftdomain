@@ -133,6 +133,30 @@ package driftdomain@drift {
         + static number(v: double) -> std::string
       }
 
+      class Group {                        // what a group or cycle binding binds: where it is reported, its members, their names
+        @requirement REQ-00904-1
+        + at: int
+        + many ids: std::vector<int>
+        + many names: std::vector<std::string>
+      }
+
+      class Cycles {                       // the cycles a ref makes, each once, walked as the engine's Cycles
+        @requirement REQ-00904-1
+        - refs store_: StoreBase
+        - next_: std::map<std::string, std::vector<int>>
+        - idOf_: std::map<std::string, int>
+        - many out_: std::vector<Group>
+        - many reported_: std::set<std::string>
+        - many done_: std::set<std::string>
+        - many onPath_: std::set<std::string>
+        - many path_: std::vector<std::string>
+        + Cycles(store: StoreBase)
+        + of(candidates: std::vector<int>, relation: Relation, ref: std::string) -> std::vector<Group>
+        - edges(candidates: std::vector<int>, relation: Relation, ref: std::string) -> void
+        - walk(node: std::string) -> void
+        - found(to: std::string) -> void
+      }
+
       class Values {                       // the calls a generated check makes on values
         @requirement REQ-00904-1
         + static baseOf(t: std::string) -> std::string

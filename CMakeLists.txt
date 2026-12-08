@@ -123,8 +123,11 @@ driftdomain_generate(generated_bindings IR "${engine_fixtures}/bindings.ir.json"
 driftdomain_generate(generated_history IR "${engine_fixtures}/history.ir.json")
 # trait-refs: a trait's ref and its inverse (!10)
 driftdomain_generate(generated_trait_refs IR "${engine_fixtures}/trait-refs.ir.json")
+# groups, cycles-closure: group and cycle bindings, report at, key, first/rest/count/join of a group, closure (DS-964)
+driftdomain_generate(generated_groups IR "${engine_fixtures}/groups.ir.json")
+driftdomain_generate(generated_cycles_closure IR "${engine_fixtures}/cycles-closure.ir.json")
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
-foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure)
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
   target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
   set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
@@ -138,6 +141,8 @@ target_compile_definitions(test_generated_quantifiers PRIVATE DD_GENERATED_FIXTU
 target_compile_definitions(test_generated_bindings PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="bindings")
 target_compile_definitions(test_generated_history PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="history")
 target_compile_definitions(test_generated_trait_refs PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="trait-refs")
+target_compile_definitions(test_generated_groups PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="groups")
+target_compile_definitions(test_generated_cycles_closure PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="cycles-closure")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
                                                            DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")
 # the generated command, over the runtime, prints the engine's document

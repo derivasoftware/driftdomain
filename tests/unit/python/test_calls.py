@@ -16,8 +16,8 @@ def x(model):
 
 class TestCalls:
     def test_a_call_the_generator_does_not_translate_is_refused(self, x):
-        with pytest.raises(ValueError, match="no function closure"):
-            x.calls.call({"call": "closure", "args": [{"path": ["uses"]}]}, ENV, "t")
+        with pytest.raises(ValueError, match="no function reachable"):
+            x.calls.call({"call": "reachable", "args": [{"path": ["uses"]}]}, ENV, "t")
 
     def test_empty_and_count_read_a_collection(self, x):
         assert x.calls.call({"call": "empty", "args": [{"path": ["uses"]}]}, ENV, "t") == (
@@ -108,3 +108,27 @@ class TestCallsOfTheEngine:
             ("drift::dd::store::Values::rest(get_t_item_tags(v_v))", ("list", "list<text>"))
         with pytest.raises(ValueError, match="first takes a list, not a text"):
             self.call(model, "first", {"path": ["v", "note"]})
+
+    def test_key_joins_its_arguments_each_ended_by_a_unit_separator(self, model):
+        code, t = self.call(model, "key", {"path": ["v"]}, {"path": ["v", "note"]})
+        assert t == ("text",) and code == '(at(v_v).qname() + "\\x1f" + get_t_item_note(v_v) + "\\x1f")'
+
+    def test_closure_walks_a_ref_at_any_depth_in_a_member_of_its_own(self, model):
+        x = Expressions(model, Members(model))
+        code, t = x.calls.call({"call": "closure", "args": [{"path": ["v", "uses"]}]}, self.ENV, "t")
+        assert (code, t) == ("closure_t_item_uses(v_v)", ("set", "t:item"))
+        body = x.members.helpers[-1]
+        assert "const auto& start = rel_t_item_uses.targets(from);" in body and "for (int m : rel_t_item_uses.targets(n))" in body
+        assert "if (!seen.insert(n).second) continue;" in body
+        with pytest.raises(ValueError, match="closure walks a ref, and t:item's note is a text"):
+            x.calls.call({"call": "closure", "args": [{"path": ["v", "note"]}]}, self.ENV, "t")
+
+    def test_a_groups_first_is_its_first_member_and_its_rest_the_others(self, model):
+        env = dict(self.ENV, g=("v_g", ("group", "t:item")), c=("v_c", ("cycle", "t:item")))
+        x = Expressions(model, Members(model))
+        assert x.calls.call({"call": "first", "args": [{"path": ["g"]}]}, env, "t") == \
+            ("drift::dd::store::Values::first(v_g.ids)", ("entity", "t:item"))
+        assert x.calls.call({"call": "rest", "args": [{"path": ["g"]}]}, env, "t")[1] == ("set", "t:item")
+        assert x.calls.call({"call": "first", "args": [{"path": ["c"]}]}, env, "t") == \
+            ("drift::dd::store::Values::first(v_c.names)", ("text",))
+        assert x.calls.call({"call": "count", "args": [{"path": ["c"]}]}, env, "t")[0] == "static_cast<int>(v_c.names.size())"

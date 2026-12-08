@@ -69,3 +69,35 @@ class TestChecks:
     def test_a_check_with_no_assertion_reports_every_binding_its_where_takes(self, model):
         c = {"code": "N-ITEM", "severity": "note", "for": [{"var": "a", "entity": "item"}], "message": "{a}"}
         assert "const bool b = true;" in Checks(Expressions(model, Members(model))).check("t", c, 5)
+
+    def test_a_group_binding_groups_its_kind_by_a_key_in_order_of_first_appearance(self, model):
+        c = {"code": "W-TWICE", "severity": "warning",
+             "for": [{"var": "g", "groups": {"entity": "item", "member": "i", "by": {"path": ["i", "note"]}}}],
+             "where": {"op": ">", "l": {"call": "count", "args": [{"path": ["g"]}]}, "r": {"lit": 1}},
+             "values": {"all": {"call": "join", "args": [{"path": ["g"]}, {"lit": ", "}]}}, "message": "{all}"}
+        text = Checks(Expressions(model, Members(model))).check("t", c, 7)
+        assert "std::vector<drift::dd::store::Group> of_v_g;" in text
+        assert "key = get_t_item_note(m_i);" in text and "continue;  // no key: in no group" in text
+        assert "for (const drift::dd::store::Group& v_g : of_v_g) {" in text
+        assert "static_cast<int>(v_g.names.size())" in text and "Values::join(v_g.names, " in text
+        assert 'report("W-TWICE", "warning", v_g.at, ' in text  # a group is reported at its first member
+
+    def test_a_cycle_binding_walks_its_refs_cycles(self, model):
+        c = {"code": "E-CYCLE", "severity": "error", "for": [{"var": "c", "cycles": {"entity": "item", "ref": "uses"}}],
+             "message": "cycle"}
+        text = Checks(Expressions(model, Members(model))).check("t", c, 8)
+        assert 'drift::dd::store::Cycles(*this).of(of_v_c, rel_t_item_uses, "uses")' in text
+        with pytest.raises(ValueError, match="cycles over t:item: it has no ref note"):
+            Checks(Expressions(model, Members(model))).check("t", dict(c, **{"for": [{"var": "c", "cycles": {"entity": "item", "ref": "note"}}]}), 8)
+
+    def test_report_at_names_the_subject_an_entity_or_a_refs_owner(self, model):
+        base = {"code": "N-AT", "severity": "note", "message": "m",
+                "for": [{"var": "g", "groups": {"entity": "item", "member": "i", "by": {"path": ["i", "note"]}}},
+                        {"var": "d", "in": {"call": "rest", "args": [{"path": ["g"]}]}}]}
+        text = Checks(Expressions(model, Members(model))).check("t", dict(base, subject={"path": ["d"]}), 9)
+        assert 'report("N-AT", "note", v_d, ' in text
+        assert "for (int v_d : drift::dd::store::Values::rest(v_g.ids))" in text
+        one = {"code": "N-AT", "severity": "note", "message": "m", "for": [{"var": "a", "entity": "item"}]}
+        assert 'report("N-AT", "note", v_a, ' in Checks(Expressions(model, Members(model))).check("t", dict(one, subject={"path": ["a", "uses"]}), 9)
+        with pytest.raises(ValueError, match="N-AT: report at a text, which is no instance"):
+            Checks(Expressions(model, Members(model))).check("t", dict(one, subject={"path": ["a", "note"]}), 9)

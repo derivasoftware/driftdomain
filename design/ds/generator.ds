@@ -133,6 +133,9 @@ package driftdomain@driftdomain {
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
         + first(args: list, env: dict, domain: str)
         + rest(args: list, env: dict, domain: str)
+        - _members(args: list, env: dict, domain: str) -> tuple[str, tuple]
+        + key(args: list, env: dict, domain: str)
+        + closure(args: list, env: dict, domain: str)
       }
     }
     module checks {
@@ -144,6 +147,9 @@ package driftdomain@driftdomain {
         + ok(var: str, kind: str) -> str
         + loop(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], indent: str, prelude: list[str]) -> str
         + element(domain: str, b: dict, env: dict, indent: str) -> tuple[str, object]
+        + grouped(domain: str, b: dict, env: dict, indent: str) -> tuple[str, tuple]
+        + group_key(by: dict, env: dict, domain: str) -> str
+        + subject(c: dict, env: dict, domain: str) -> str
         + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + finding(domain: str, c: dict, env: dict, indent: str) -> str
       }
