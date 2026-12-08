@@ -25,6 +25,32 @@
           ],
           "refs": [],
           "rules": []
+        },
+        {
+          "name": "rack",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a rack, numbered",
+          "attributes": [
+            {
+              "name": "language",
+              "type": "int",
+              "optional": true,
+              "meaning": "its number, which is no language",
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "crate",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a crate",
+          "attributes": [],
+          "refs": [],
+          "rules": []
         }
       ],
       "checks": [

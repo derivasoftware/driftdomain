@@ -1,6 +1,8 @@
 // Values held down the containment tree (DS-962): a box that writes no language holds the one its nearest container
 // writes. Over tests/fixtures/engine/held.*: top writes cobol and holds mid, which holds leaf; other writes go and holds
-// child, which writes cobol itself and holds grandchild; loopa and loopb hold each other; lone is held by nothing.
+// child, which writes cobol itself and holds grandchild; loopa and loopb hold each other; lone is held by nothing;
+// outer writes cobol and holds the rack r1, whose language is a number, holding inner, and the crate c1, which declares
+// no language, holding crated.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -42,13 +44,20 @@ TEST(TestHeldValues, AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt) {
 }
 
 TEST(TestHeldValues, WrittenSeesOnlyWhatABoxWritesItself) {
-  EXPECT_EQ(subjects("W-WRITES-IN"), (std::set<std::string>{"top", "child"}));
+  EXPECT_EQ(subjects("W-WRITES-IN"), (std::set<std::string>{"top", "child", "outer"}));
 }
 
 TEST(TestHeldValues, ACycleAndALoneBoxHoldNothing) {
   const std::set<std::string> held = subjects("W-HELD-IN");
   for (const char* none : {"loopa", "loopb", "lone"}) EXPECT_FALSE(held.count(none)) << none;
-  EXPECT_EQ(held, (std::set<std::string>{"top", "mid", "leaf", "child", "grandchild"}));
+  EXPECT_EQ(held, (std::set<std::string>{"top", "mid", "leaf", "child", "grandchild", "outer", "inner", "crated"}));
+}
+
+TEST(TestHeldValues, AContainerThatDoesNotDeclareTheAttributeOfTheSameTypeIsPassedThrough) {
+  // r1 writes language 7, an int: inner holds outer's cobol through it, never the 7 by name alone; c1 writes none
+  const std::set<std::string> held = subjects("W-HELD-IN");
+  EXPECT_TRUE(held.count("inner"));
+  EXPECT_TRUE(held.count("crated"));
 }
 
 TEST(TestHeldValues, AHeldAttributeNothingContainsIsRefusedWhenLoaded) {

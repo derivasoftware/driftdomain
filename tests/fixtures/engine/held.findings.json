@@ -69,6 +69,46 @@
         "file": "case.dd",
         "line": 21
       }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:outer",
+      "message": "outer is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 37
+      }
+    },
+    {
+      "code": "W-WRITES-IN",
+      "severity": "warning",
+      "subject": "held:outer",
+      "message": "outer writes cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 37
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:inner",
+      "message": "inner is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 45
+      }
+    },
+    {
+      "code": "W-HELD-IN",
+      "severity": "warning",
+      "subject": "held:crated",
+      "message": "crated is held in cobol",
+      "location": {
+        "file": "case.dd",
+        "line": 53
+      }
     }
   ]
 }

@@ -33,6 +33,74 @@
               "inverse": "in",
               "meaning": "the boxes it holds",
               "rules": []
+            },
+            {
+              "name": "racks",
+              "target": "rack",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "rack-in",
+              "meaning": "the racks it holds",
+              "rules": []
+            },
+            {
+              "name": "crates",
+              "target": "crate",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "crate-in",
+              "meaning": "the crates it holds",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "rack",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a rack, numbered",
+          "attributes": [
+            {
+              "name": "language",
+              "type": "int",
+              "optional": true,
+              "meaning": "its number, which is no language",
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "holds",
+              "target": "box",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "in-rack",
+              "meaning": "the boxes it holds",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "crate",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a crate",
+          "attributes": [],
+          "refs": [
+            {
+              "name": "holds",
+              "target": "box",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "in-crate",
+              "meaning": "the boxes it holds",
+              "rules": []
             }
           ],
           "rules": []

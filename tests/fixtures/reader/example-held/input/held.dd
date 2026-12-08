@@ -3,6 +3,19 @@ domain held {
   entity box : static "a box of the system" {
     attribute language: text? held "what its code is written in; held by what holds it unless it says otherwise"
     ref holds -> box [0..*] : contains  inverse in "the boxes it holds"
+    ref racks -> rack [0..*] : contains  inverse rack-in "the racks it holds"
+    ref crates -> crate [0..*] : contains  inverse crate-in "the crates it holds"
+  }
+
+  // a container whose language is another type: passed through, never copied from by name alone
+  entity rack : static "a rack, numbered" {
+    attribute language: int? "its number, which is no language"
+    ref holds -> box [0..*] : contains  inverse in-rack "the boxes it holds"
+  }
+
+  // a container that declares no language: passed through
+  entity crate : static "a crate" {
+    ref holds -> box [0..*] : contains  inverse in-crate "the boxes it holds"
   }
 
   // reads the held value: the box that writes cobol and every box under it that writes nothing
