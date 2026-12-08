@@ -109,6 +109,22 @@ TEST(TestCheckLoader, ResolvesTheKindsAQuantifierNames) {
   EXPECT_THROW(CheckLoader(model).resolveQuantifiers(bad, 0, "here"), LoadError);
 }
 
+TEST(TestCheckLoader, ReadsAnEnumsMembersInTheOrderDeclaredAndAFirstOnlyOverACollection) {
+  Model model;
+  model.internDomain("d");
+  Enumeration language;
+  language.name = "language";
+  language.values = {"go", "erlang", "c++"};
+  model.domain(0).enums.push_back(model.addEnum(language));
+  Json expr = Json::parse(R"({"call": "count", "args": [{"call": "members", "args": [{"path": ["language"]}]}]})");
+  CheckLoader(model).resolveQuantifiers(expr, 0, "here");
+  EXPECT_EQ(expr.at("args")[0], Json::parse(R"({"lit": ["go", "erlang", "c++"]})"));
+  Json none = Json::parse(R"({"call": "members", "args": [{"path": ["colour"]}]})");
+  EXPECT_THROW(CheckLoader(model).resolveQuantifiers(none, 0, "here"), LoadError);
+  Json overKind = Json::parse(R"({"quant": "first", "var": "r", "entity": "req"})");
+  EXPECT_THROW(CheckLoader(model).resolveQuantifiers(overKind, 0, "here"), LoadError);
+}
+
 TEST(TestCheckLoader, ReadsADomainsChecksRenamesAndPredicates) {
   LoadedDomain loaded(LoadedDomain::ir(R"(, "renames": [{"core": "E-ATTR-TYPE", "code": "W-FIELD", "severity": "warning"}],
     "predicates": [{"name": "top", "params": [{"var": "r", "entity": "req"}], "expr": {"call": "empty", "args": [{"path": ["r", "parent"]}]}}],

@@ -11,7 +11,7 @@ module.exports = grammar({
   word: $ => $.name,
 
   // `rule name : severity` is a named rule when a body follows, else an expression that is a name: decided at `{`
-  conflicts: $ => [[$.rule, $._primary]],
+  conflicts: $ => [[$.rule, $._primary], [$._primary, $.first]],
 
   rules: {
     source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance)),
@@ -169,7 +169,7 @@ module.exports = grammar({
     not: $ => prec(4, seq('not', field('operand', $._expression))),
     comparison: $ => prec.left(5, seq(field('left', $._expression),
       field('operator', choice('==', '!=', '>=', '<=', '>', '<', 'matches', 'in')), field('right', $._expression))),
-    _primary: $ => choice($.any, $.all, $.call, $.member, $.list, $.string, $.number, $.boolean, $.name, $.parenthesized),
+    _primary: $ => choice($.any, $.all, $.first, $.call, $.member, $.list, $.string, $.number, $.boolean, $.name, $.parenthesized),
     call: $ => seq(field('function', $.name), '(', optional(seq($._expression, repeat(seq(',', $._expression)))), ')'),
     member: $ => prec.left(6, seq(field('object', choice($.name, $.member)), '.', field('member', $.name))),
     parenthesized: $ => seq('(', $._expression, ')'),
@@ -179,6 +179,14 @@ module.exports = grammar({
     all: $ => seq('all', '(', choice(seq(field('kind', $._type_name), field('variable', $.name)),
                                      seq(field('variable', $.name), 'in', field('collection', $._expression))),
       optional(seq('where', field('where', $._expression))), ')'),
+    // first(k in members(language) where ...): the first member of a collection that passes, absent when none (DS-973);
+    // first(x) stays the call: the first of a group or a list
+    // first(k in members(language) where ...): the first member of a collection that passes, absent when none (DS-973).
+    // `first` is a keyword where the quantifier may stand, so first(x), the call, is read by this rule too, its
+    // arguments as `argument`: the reader writes it as the call it always was
+    first: $ => seq('first', '(', choice(
+      seq(field('variable', $.name), 'in', field('collection', $._expression), 'where', field('where', $._expression)),
+      seq(field('argument', $._expression), repeat(seq(',', field('argument', $._expression))))), ')'),
     any: $ => seq('any', '(', choice(seq(field('kind', $._type_name), field('variable', $.name)),
                                      seq(field('variable', $.name), 'in', field('collection', $._expression))),
       optional(seq('where', field('where', $._expression))), ')'),

@@ -117,13 +117,26 @@ void CheckLoader::resolveQuantifiers(Json& expr, int domain, const std::string& 
     for (Json& item : expr) resolveQuantifiers(item, domain, where);
   if (!expr.is_object()) return;
   if (expr.contains("quant")) {
-    if (expr.at("quant") != "any" && expr.at("quant") != "all") throw LoadError(where + ": unknown quantifier");
+    const std::string quant = expr.at("quant").get<std::string>();
+    if (quant != "any" && quant != "all" && quant != "first") throw LoadError(where + ": unknown quantifier");
+    if (quant == "first" && !expr.contains("in")) throw LoadError(where + ": first takes a collection: first(k in c where e)");
     if (!expr.contains("in")) {  // any over a collection: no kind to resolve
       const std::string entity = expr.at("entity").get<std::string>();
       const int kind = model_.findKind(entity, domain);
       if (kind < 0) throw LoadError(where + ": unknown entity " + entity);
       expr["_kind"] = kind;
     }
+  }
+  // members(e): the enum e's values, in the order declared, resolved here once (DS-973)
+  if (expr.contains("call") && expr.at("call") == "members") {
+    const Json& args = expr.at("args");
+    if (args.size() != 1 || !args[0].contains("path") || args[0].at("path").size() != 1)
+      throw LoadError(where + ": members takes the name of an enum");
+    const std::string name = args[0].at("path")[0].get<std::string>();
+    const int e = model_.findEnum(name, -1, domain);
+    if (e < 0) throw LoadError(where + ": members names " + name + ", which is no enum");
+    expr = Json::object({{"lit", model_.enumAt(e).values}});
+    return;
   }
   for (auto& item : expr.items()) resolveQuantifiers(item.value(), domain, where);
 }

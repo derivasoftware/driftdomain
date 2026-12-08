@@ -12,7 +12,7 @@ namespace drift {
 namespace dd {
 
 Value Calls::call(const Json& expr) {
-  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart"};
+  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "unique", "if"};
   static const std::map<std::string, Call> kCalls = {
       {"empty", &Calls::emptyOrCount}, {"count", &Calls::emptyOrCount},     {"matches", &Calls::matches},          {"changed", &Calls::changed},
       {"no-cycle", &Calls::noCycle},   {"written", &Calls::written},        {"intersects", &Calls::intersects},    {"base", &Calls::baseOrRevision},
@@ -20,7 +20,8 @@ Value Calls::call(const Json& expr) {
       {"rest", &Calls::firstOrRest},   {"reachable", &Calls::reachable},    {"names", &Calls::names},              {"kind", &Calls::kind},
       {"plural", &Calls::plural},      {"closure", &Calls::closure},        {"join", &Calls::join},                {"changed-keys", &Calls::changedKeys},
       {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder},
-      {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}};
+      {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}, {"split", &Calls::split},
+      {"unique", &Calls::unique},      {"if", &Calls::choice}};
   name_ = expr.at("call").get<std::string>();
   const Json& args = expr.at("args");
   if (!kBeforePredicates.count(name_) && ev_.workspace().model().predicate(name_)) return predicate(args);
@@ -150,6 +151,23 @@ Value Calls::spelling(const Json& args) {
   return Value::boolean(store::Values::oneEditApart(text(args[0]), text(args[1])));
 }
 
+// split(x, sep): a text cut at sep, each part trimmed, the empty ones dropped (DS-973)
+Value Calls::split(const Json& args) {
+  const Value v = ev_.eval(args[0]);
+  const Value sep = ev_.eval(args[1]);
+  return Value::ofList(Json(store::Values::split(nameOrText(v), sep.text)));
+}
+
+// unique(list): each member once, sorted (DS-973)
+Value Calls::unique(const Json& args) {
+  const Value l = ev_.eval(args[0]);
+  if (l.form != Value::Form::List || !l.raw.is_array()) throw Absent{};
+  return Value::ofList(Json(store::Values::unique(l.raw.get<std::vector<Json>>())));
+}
+
+// if(c, a, b): a when c, else b; only the side chosen is evaluated, so the other may read an absent value (DS-973)
+Value Calls::choice(const Json& args) { return ev_.eval(args[ev_.eval(args[0]).truth ? 1 : 2]); }
+
 Value Calls::resolved(const Json& args) { return Value::boolean(ev_.eval(args[0]).form == Value::Form::Entity); }
 
 Value Calls::key(const Json& args) {
@@ -163,6 +181,11 @@ Value Calls::key(const Json& args) {
 
 Value Calls::firstOrRest(const Json& args) {
   const Value group = ev_.eval(args[0]);
+  if (group.seq.empty() && group.form == Value::Form::List && group.raw.is_array()) {  // a list of values (DS-973)
+    if (group.raw.empty()) throw Absent{};
+    if (name_ == "first") return Value::literal(group.raw.front());
+    return Value::ofList(Json(group.raw.begin() + 1, group.raw.end()));
+  }
   if (group.seq.empty()) throw Absent{};
   if (name_ == "first") return Value::ofEntity(group.seq.front());
   Value rest = Value::ofList(Json::array());

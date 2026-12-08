@@ -23,6 +23,7 @@ Json Expressions::of(TSNode node) const {
                                                      {"member", &Expressions::member},
                                                      {"any", &Expressions::quantifier},
                                                      {"all", &Expressions::quantifier},
+                                                     {"first", &Expressions::first},
                                                      {"list", &Expressions::list},
                                                      {"parenthesized", &Expressions::parenthesized},
                                                      {"string", &Expressions::literal},
@@ -48,6 +49,14 @@ Json Expressions::comparison(TSNode node) const {
   const Json right = of(SyntaxTree::field(node, "right"));
   if (op == "matches") return Json::object({{"call", "matches"}, {"args", Json::array({left, right})}});
   return Json::object({{"op", op}, {"l", left}, {"r", right}});
+}
+
+// first(k in c where e), the quantifier (DS-973); first(x), the call it always was
+Json Expressions::first(TSNode node) const {
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "variable"))) return quantifier(node);
+  Json args = Json::array();
+  for (const TSNode arg : SyntaxTree::kids(node)) args.push_back(of(arg));
+  return Json::object({{"call", "first"}, {"args", args}});
 }
 
 Json Expressions::call(TSNode node) const {

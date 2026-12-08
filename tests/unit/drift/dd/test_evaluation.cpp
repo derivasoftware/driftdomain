@@ -27,6 +27,14 @@ TEST(TestEvaluator, QuantifiesOverAKindAndOverACollection) {
                   .truth);
 }
 
+TEST(TestEvaluator, FindsTheFirstMemberThatPassesInTheCollectionsOrder) {
+  LoadedDomain loaded;
+  const int r1 = loaded.id("R1");  // tags a, b
+  EXPECT_EQ(loaded.eval(R"({"quant": "first", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "!=", "l": {"path": ["t"]}, "r": {"lit": "z"}}})", r1).text, "a");
+  EXPECT_EQ(loaded.eval(R"({"quant": "first", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "==", "l": {"path": ["t"]}, "r": {"lit": "b"}}})", r1).text, "b");
+  EXPECT_THROW(loaded.eval(R"({"quant": "first", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "==", "l": {"path": ["t"]}, "r": {"lit": "z"}}})", r1), Absent);
+}
+
 TEST(TestEvaluator, EvaluatesBothSidesSoAnAbsentAnywhereSkips) {
   LoadedDomain loaded;
   EXPECT_THROW(loaded.eval(R"({"op": "or", "l": {"lit": true}, "r": {"path": ["n"]}})", loaded.id("R2")), Absent);
@@ -70,6 +78,25 @@ TEST(TestCalls, EvaluatesTheEnginesCalls) {
   EXPECT_FALSE(loaded.eval(R"({"call": "written", "args": [{"path": ["tags"]}]})", loaded.id("R2")).truth);
   EXPECT_EQ(loaded.eval(R"({"call": "join", "args": [{"path": ["tags"]}, {"lit": "+"}]})", r1).text, "a+b");
   EXPECT_TRUE(loaded.eval(R"({"call": "no-cycle", "args": [{"path": ["parent"]}]})", r1).truth);
+}
+
+TEST(TestCalls, SplitsATextKeepsEachPartOnceAndTakesTheFirst) {
+  LoadedDomain loaded;
+  const Value parts = loaded.eval(R"({"call": "split", "args": [{"lit": " python, cpp ,, python"}, {"lit": ","}]})");
+  EXPECT_EQ(parts.raw, Json::parse(R"(["python", "cpp", "python"])"));
+  const std::string once = R"({"call": "unique", "args": [{"call": "split", "args": [{"lit": "python, cpp, python"}, {"lit": ","}]}]})";
+  EXPECT_EQ(loaded.eval(once).raw, Json::parse(R"(["cpp", "python"])"));
+  EXPECT_EQ(loaded.eval(R"({"call": "first", "args": [)" + once + "]}").text, "cpp");
+  EXPECT_EQ(loaded.eval(R"({"call": "rest", "args": [)" + once + "]}").raw, Json::parse(R"(["python"])"));
+  EXPECT_THROW(loaded.eval(R"({"call": "first", "args": [{"lit": []}]})"), Absent);
+}
+
+TEST(TestCalls, ChoosesOneSideAndNeverEvaluatesTheOther) {
+  LoadedDomain loaded;
+  const int r2 = loaded.id("R2");  // no n: reading it is absent
+  EXPECT_EQ(loaded.eval(R"({"call": "if", "args": [{"lit": true}, {"lit": "x"}, {"path": ["n"]}]})", r2).text, "x");
+  EXPECT_EQ(loaded.eval(R"({"call": "if", "args": [{"lit": false}, {"path": ["n"]}, {"lit": "y"}]})", r2).text, "y");
+  EXPECT_THROW(loaded.eval(R"({"call": "if", "args": [{"lit": false}, {"lit": "x"}, {"path": ["n"]}]})", r2), Absent);
 }
 
 TEST(TestCalls, ReadsTheFolderOfAnInstancesFile) {

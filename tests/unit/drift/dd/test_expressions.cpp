@@ -31,3 +31,21 @@ TEST(TestExpressions, WritesAnExpressionAsDdIrDoes) {
   EXPECT_EQ(any.dump(),
             R"({"quant":"any","in":{"path":["x","by"]},"var":"y","where":{"op":"==","l":{"path":["y","status"]},"r":{"enum":"draft"}}})");
 }
+
+/// `first` with a variable is the quantifier; first(x) stays the call it always was (DS-973).
+TEST(TestExpressions, WritesFirstAsAQuantifierWithAVariableAndAsACallWithout) {
+  ParsedDd parsed;
+  const std::vector<SyntaxTree> trees = parsed.trees(
+      {{"a.dd",
+        "domain d {\n  entity r {\n    attribute tags: list<text>\n  }\n"
+        "  check C : error {\n    for r x\n    where first(x.tags) == \"a\"\n"
+        "    always first(t in x.tags where t != \"b\") == \"a\"\n  }\n}\n"}});
+  const Names names(trees);
+  const Scope scope("d", {});
+  const Expressions exprs(trees[0], names, scope, {"x"});
+  const TSNode check = ParsedDd::first(trees[0].root(), "check");
+  EXPECT_EQ(exprs.of(SyntaxTree::field(check, "where")).dump(),
+            R"({"op":"==","l":{"call":"first","args":[{"path":["x","tags"]}]},"r":{"lit":"a"}})");
+  EXPECT_EQ(exprs.of(SyntaxTree::field(check, "condition")).dump(),
+            R"({"op":"==","l":{"quant":"first","in":{"path":["x","tags"]},"var":"t","where":{"op":"!=","l":{"path":["t"]},"r":{"lit":"b"}}},"r":{"lit":"a"}})");
+}
