@@ -42,6 +42,7 @@ class TestLoaders:
 
     def test_a_ref_to_any_kind_takes_every_instance_and_looks_a_bare_name_up_in_its_own_domain(self, small):
         small["domains"][0]["entities"][0]["refs"][0]["target"] = "*"
+        small["domains"][0]["entities"][0]["refs"][0].pop("inverse")  # a ref to * has none (DS-956)
         m = Model(small)
         text = loaders(m).resolver(m.kinds["t:item"])
         assert "if (!(true))" in text and 'byName.find(std::string("t:") + t)' in text

@@ -92,7 +92,7 @@ class Model:
             self._trait_into(k, tname)
         self._attributes_into(k, e.get("attributes", []), e["name"], {})
         for r in e.get("refs", []):
-            self._ref_into(k, r)
+            self._ref_into(k, r, f"entity {k.qname}")
         for r in e.get("rules", []):
             k.own_rules.append(self._rule(r, e["name"], domain))
         self.kinds[qname] = k
@@ -107,7 +107,7 @@ class Model:
                 k.enums.append(en)
         self._attributes_into(k, t.get("attributes", []), tname, tenums)
         for r in t.get("refs", []):
-            self._ref_into(k, r)
+            self._ref_into(k, r, f"trait {tname}")
         for r in t.get("rules", []):
             k.own_rules.append(self._rule(r, tname, k.domain))
         for tr in t.get("transitions", []):
@@ -119,8 +119,11 @@ class Model:
             for r in a.get("rules", []):
                 k.own_rules.append(self._rule(r, label, k.domain))
 
-    def _ref_into(self, k: Kind, r: dict) -> None:
+    def _ref_into(self, k: Kind, r: dict, where: str) -> None:
+        """The ref into the kind; `where` names its declaration (the entity or the trait) as the engine does."""
         target = r["target"] if isinstance(r["target"], str) else "|".join(r["target"])
+        if target == "*" and r.get("inverse"):  # no kind carries it, so nothing could navigate it (DS-956, DeclReader)
+            raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
         if target != "*":  # * names any kind (DS-956), qualified by nothing
             target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])
