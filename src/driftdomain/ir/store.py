@@ -12,6 +12,7 @@ from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
 from driftdomain.ir.names import Names
 from driftdomain.ir.parsers import Parsers
+from driftdomain.ir.rule_language import RuleLanguage
 
 
 class Store:
@@ -27,6 +28,7 @@ class Store:
         self.loaders: Loaders = Loaders(self.x, self.parsers)
         self.checks: Checks = Checks(self.x)
         self.held: Held = Held(model, self.members)
+        self.language: RuleLanguage = RuleLanguage(model, self.members)
 
     def files(self) -> dict[str, str]:
         """The store's two files, by name."""
@@ -35,6 +37,9 @@ class Store:
             self.members.add(name, body, decl)
         for body, decl in zip(*self.held.code()):
             self.members.add("", body, decl)
+        body, decl = self.language.code()
+        if body:
+            self.members.add("rule_language", body, decl)
         parts = {
             "loaders": [self.loaders.loader(k) for k in m.order],
             "resolvers": [self.loaders.resolver(k) for k in m.order],
@@ -66,6 +71,8 @@ class Store:
         includes = "\n".join(f'#include "{Names.ident(k.domain)}/{Names.pascal(k.name)}.hpp"' for k in m.order)
         tables = "\n".join(f"  std::vector<{k.cpp}> {self.members.table(k)};" for k in m.order)
         relations = "\n".join(f"  drift::dd::store::Relation {r.table};" for k in m.order for r in k.own_refs)
+        rule_includes = ("#include \"drift/dd/store/rules/Rules.hpp\"\n#include \"drift/dd/store/rules/TableFacts.hpp\"\n"
+                         "#include \"drift/dd/store/rules/TableValues.hpp\"\n#include <unordered_map>\n") if self.language.any() else ""
         decls = "\n".join(
             self._per_kind("  void load_{k}(int id, const drift::dd::store::Ojson& j);") + self._per_kind("  void resolve_{k}(int id);")
             + self._per_kind("  void rules_{k}(int id);") + [f"  void check_{i}();" for i in range(len(m.checks))]
@@ -81,7 +88,7 @@ class Store:
 #include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreBase.hpp"
 #include "drift/dd/store/Values.hpp"
-{includes}
+{rule_includes}{includes}
 
 namespace dd_generated {{
 
@@ -96,6 +103,7 @@ class Store : public drift::dd::store::StoreBase {{
 
 {tables}
 {relations}
+{"  std::vector<drift::dd::store::Ojson> rule_written;  ///< each instance's attributes as written, for the rule language" + chr(10) + "  std::vector<std::vector<std::string>> rule_refs;  ///< each instance's refs, in the order written" if self.language.any() else ""}
 
  private:
 {decls}
@@ -173,6 +181,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
     const int id = static_cast<int>(instances.size());
     instances.push_back(in);
     byName.emplace(instances.back().qname(), id);
+{self.language.capture()}
     switch (in.kind) {{
 {dispatch}
       default:  // a kind of a domain not loaded is an external dependency, listed in not_read (DS-1004, the Owner's rule 3)
@@ -199,6 +208,7 @@ void Store::check() {{
     }}
   }}
   check_times.emplace_back("rules", std::chrono::duration<double>(std::chrono::steady_clock::now() - rules_start).count());
+{"  rule_language();  // the rules and definitions the document writes, after the domain's own (DS-960)" if self.language.any() else ""}
 {calls}
 }}
 
