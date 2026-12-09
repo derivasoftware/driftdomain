@@ -38,9 +38,9 @@ int Commands::check(const std::vector<std::string>& named, std::ostream& out, st
     const std::vector<Reported> found = engine.run();
     out << engine.written(found);
     if (engine.fails(found)) return 1;  // a finding of a severity that fails the check, as ds check does (DS-963)
-  } catch (const ReadError& error) {
+  } catch (const ReadError& error) {  // a domain's or the instances' .dd that cannot be read: refused, not a finding
     err << error.what() << "\n";
-    return 1;
+    return 2;
   } catch (const LoadError& error) {
     err << "dd: " << error.what() << "\n";
     return 2;

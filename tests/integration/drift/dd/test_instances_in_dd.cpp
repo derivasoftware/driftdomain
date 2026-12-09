@@ -55,3 +55,17 @@ TEST(TestInstancesInDdOne, NamesAFileReadAloneByItsNameAndRefusesABareKindWhenSe
     EXPECT_NE(std::string(refused.what()).find("write it domain:requirement"), std::string::npos) << refused.what();
   }
 }
+
+TEST(TestInstancesInDdOne, DdCheckRefusesInstancesItCannotReadWithTwoNotOne) {
+  // 1 says a finding fails the check; a document it cannot read is refused (DS-963, w2:p23 on !37)
+  const fs::path dir = fs::temp_directory_path() / ("dd-unreadable-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  std::ofstream(dir / "x.dd") << "requirement REQ-00001-1 {\n  title: \n";
+  const std::string domain = (fs::path(DD_INSTANCE_FIXTURES) / "domain").string();
+  std::ostringstream out, err;
+  EXPECT_EQ(drift::dd::Commands::run({"check", domain, dir.string()}, out, err), 2);
+  EXPECT_NE(err.str().find("x.dd:"), std::string::npos) << err.str();
+  EXPECT_EQ(drift::dd::Commands::run({"check", domain, (dir / "none.dd").string()}, out, err), 2);
+  fs::remove_all(dir);
+}

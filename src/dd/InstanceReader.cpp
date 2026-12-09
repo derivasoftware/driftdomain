@@ -42,7 +42,8 @@ Json InstanceReader::document(const std::string& path, const std::string& domain
   return Json::object({{"ir", "dd-ir/0"}, {"workspace", workspace}, {"instances", instances}});
 }
 
-// a file by its name; a folder's .dd files, walked as the PoC walks them: by folder, then by name, none hidden
+// a file by its name; a folder's .dd files, walked as the PoC walks them: by folder, then by name, every folder (a hidden
+// one too) and no file whose own name starts with a dot
 std::vector<std::pair<std::string, std::string>> InstanceReader::files(const std::string& path) {
   if (!fs::is_directory(path)) return {{path, fs::path(path).filename().string()}};
   std::vector<std::pair<std::string, std::string>> found;  // (its folder, its name)

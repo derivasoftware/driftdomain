@@ -38,16 +38,18 @@ TEST_F(TestInstanceReader, ReadsFieldsLinksAndAQualifiedKind) {
   EXPECT_EQ(read["workspace"], root_.filename().string());
 }
 
-TEST_F(TestInstanceReader, WalksAFolderByFolderThenByNameLeavingOutHiddenAndOtherFiles) {
+TEST_F(TestInstanceReader, WalksEveryFolderByFolderThenByNameLeavingOutHiddenAndOtherFiles) {
   write("b.dd", "item B {\n}\n");
   write("a/z.dd", "item AZ {\n}\n");
   write("a.dd", "item A {\n}\n");
   write(".hidden.dd", "item H {\n}\n");
+  fs::create_directories(root_ / ".kept");
+  write(".kept/k.dd", "item K {\n}\n");  // a hidden folder is walked, as the PoC walks it: only a hidden file is left out
   write("notes.txt", "not dd");
   const drift::dd::Json read = drift::dd::InstanceReader::document(root_.string(), "d");
   std::string names;
   for (const auto& i : read["instances"]) names += i["name"].get<std::string>() + "@" + i["location"]["file"].get<std::string>() + " ";
-  EXPECT_EQ(names, "A@a.dd B@b.dd AZ@a/z.dd ");  // the folder's own files, then its folders'
+  EXPECT_EQ(names, "A@a.dd B@b.dd K@.kept/k.dd AZ@a/z.dd ");  // the folder's own files, then its folders'
 }
 
 TEST_F(TestInstanceReader, RefusesAFileThatDoesNotParse) {

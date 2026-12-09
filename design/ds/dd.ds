@@ -383,8 +383,9 @@ package driftdomain@drift {
         line, to be written domain:kind), name, fields as attributes (a literal or a list; a key written again
         keeps its first place and its last value), links as refs (each target in order), and its place: the file
         relative to the folder read (a file read alone by its name) and the line. A folder's .dd files are read
-        by folder, then by name, hidden ones left out; the PoC reads every file of the folder that is not hidden,
-        which differs only where a folder holds other files. A file that does not parse is refused. History
+        by folder, then by name: every folder is walked, a hidden one too, and a file whose own name starts with
+        a dot is left out, as the PoC walks them; the PoC reads every such file, not only .dd ones, which differs
+        only where a folder holds other files. A file that cannot be read or does not parse refuses the document: dd check exits 2, as for any document it refuses, never 1, which says a finding fails. History
         (--before) is not read: DS-1022.
       tags: dd, driftspec
     }
@@ -399,6 +400,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDd.WritesTheInstanceDocumentThePocsReaderWritesByteForByte
         tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDd.DdCheckReadsAFolderOfInstancesAsItReadsTheirDocument
         tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDdOne.NamesAFileReadAloneByItsNameAndRefusesABareKindWhenSeveralDomainsAreLoaded
+        tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDdOne.DdCheckRefusesInstancesItCannotReadWithTwoNotOne
     }
 
     requirement REQ-01325-1 {

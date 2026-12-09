@@ -18,7 +18,8 @@ namespace dd {
 /// file's name, and the line). --before (history) is not read (DS-1022).
 class InstanceReader {
  public:
-  /// The instance document of a .dd file or of a folder (every .dd under it, by folder then by name). `domain` is the
+  /// The instance document of a .dd file or of a folder (every .dd under it, by folder then by name; a file whose name
+  /// starts with a dot left out, every folder walked, a hidden one too, as the PoC walks them). `domain` is the
   /// domain a bare kind is of; "" when the domains loaded are several, and a bare kind is refused (LoadError) naming
   /// where it is written. ReadError when a file cannot be read or does not parse.
   static Json document(const std::string& path, const std::string& domain);
