@@ -132,7 +132,8 @@ package driftdomain@drift {
       text:
         An instance whose kind is written domain:kind, of a domain no loaded document declares, is outside what
         was read: no finding is made of it; so is a ref's target written domain:name into such a domain, and an
-        extend of such a domain's entity. dd check writes the domains named and not loaded in its output as
+        extend of such a domain's entity. A bare name a ref writes stays N-REF-OPEN: with no prefix dd cannot
+        tell which domain it belongs to, so it has none to list, and a note is no failure. dd check writes the domains named and not loaded in its output as
         not_read, each once, the first named first (the extends' domains, then the instances' kinds and refs),
         where a misspelt domain shows; with none, the output is as it
         was. A domain prefix is read by driftcore's one splitter (QualifiedNames), and a domain whose name it could
