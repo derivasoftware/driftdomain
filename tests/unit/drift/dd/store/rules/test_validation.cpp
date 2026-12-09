@@ -182,10 +182,10 @@ TEST(TestValidator, HoldsRangesClaimsAndADefinitionsCases) {
 
 TEST(TestRules, ReadsValidatesAndChecksEveryFormulaOnce) {
   const FakeFacts facts;
-  const Rules rules(facts, {{"p@m::r", true, {{"for", "class c"}, {"holds", "c uses d"}}, {}},
-                            {"p@m::reaches", false, {{"if", "a uses b"}}, {"a", "b"}},
-                            {"p@m::s", true, {{"for", "class c"}, {"holds", "c ="}}, {}},
-                            {"p@m::t", true, {{"for", "class c"}, {"holds", "c likes d"}}, {}}});
+  const Rules rules(facts, {{"p@m::r", true, {{"for", "class c"}, {"holds", "c uses d"}}, {}, {}},
+                            {"p@m::reaches", false, {{"if", "a uses b"}}, {"a", "b"}, {}},
+                            {"p@m::s", true, {{"for", "class c"}, {"holds", "c ="}}, {}, {}},
+                            {"p@m::t", true, {{"for", "class c"}, {"holds", "c likes d"}}, {}, {}}});
   EXPECT_TRUE(rules.valid("p@m::r"));
   EXPECT_TRUE(rules.valid("p@m::reaches"));
   EXPECT_FALSE(rules.valid("p@m::s"));
