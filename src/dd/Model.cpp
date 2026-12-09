@@ -1,10 +1,10 @@
-#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/Model.hpp"
 
 #include <algorithm>
 
 #include <utility>
 
+#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/LoadError.hpp"
 
 namespace drift {

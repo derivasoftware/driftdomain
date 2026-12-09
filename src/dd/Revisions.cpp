@@ -1,5 +1,6 @@
-#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/Revisions.hpp"
+
+#include "drift/core/workspace/QualifiedNames.hpp"
 
 namespace drift {
 namespace dd {
