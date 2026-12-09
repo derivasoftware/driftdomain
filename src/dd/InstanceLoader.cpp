@@ -2,14 +2,37 @@
 
 #include "drift/dd/LoadError.hpp"
 
+#include <optional>
+
 namespace drift {
 namespace dd {
 
 void InstanceLoader::load(const Json& document) {
   if (!document.is_object() || document.value("ir", "") != "dd-ir/0") throw LoadError("not a dd-ir/0 instance document");
   if (!document.contains("instances") || !document.at("instances").is_array()) throw LoadError("instances: not an array");
-  for (const Json& written : document.at("instances")) workspace_.add(instance(written));
+  // an instance written more than once is read as one, as a generated store reads it (DS-955)
+  store::Reopenings::Conflicts conflicts;
+  const std::optional<Json> merged = store::Reopenings::merged(document, specs(document), conflicts);
+  const int before = workspace_.count();
+  for (const Json& written : (merged ? *merged : document).at("instances")) workspace_.add(instance(written));
+  for (const auto& c : conflicts) workspace_.instance(before + static_cast<int>(c.first)).reopened.push_back(c.second);
   workspace_.reset();
+}
+
+store::Reopenings::Specs InstanceLoader::specs(const Json& document) const {
+  store::Reopenings::Specs out;
+  for (const Json& written : document.at("instances")) {
+    const std::string kind = written.is_object() ? written.value("kind", "") : "";
+    const int id = model_.kindId(kind);
+    if (id < 0 || out.count(kind)) continue;
+    store::MergeSpec& spec = out[kind];
+    for (const AttributeDecl& a : model_.kind(id).attributes) {
+      const FieldType::Form form = a.type.form;
+      if (form == FieldType::Form::Primitive && a.type.primitive == "text") spec.joined.insert(a.name);
+      if (form == FieldType::Form::List || form == FieldType::Form::Set) spec.listed.insert(a.name);
+    }
+  }
+  return out;
 }
 
 Instance InstanceLoader::instance(const Json& written) const {

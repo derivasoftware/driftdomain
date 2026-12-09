@@ -240,6 +240,13 @@ set_target_properties(test_generated_rules PROPERTIES CXX_STANDARD 20 CXX_STANDA
 target_compile_definitions(test_generated_rules PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
                                                         DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
 add_test(NAME test_generated_rules COMMAND test_generated_rules)
+# an instance written more than once, read as one by dd check and the generated driftspec store alike (DS-955)
+add_executable(test_generated_reopened tests/integration/drift/dd/generated/test_generated_reopened.cpp)
+target_link_libraries(test_generated_reopened PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_reopened PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_reopened PRIVATE DD_REOPENED_FIXTURE="${CMAKE_SOURCE_DIR}/tests/fixtures/reopened"
+                                                           DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+add_test(NAME test_generated_reopened COMMAND test_generated_reopened)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"

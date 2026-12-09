@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 #include "drift/core/finding/Location.hpp"
 #include "drift/dd/Json.hpp"
 
@@ -22,6 +23,7 @@ struct Instance {
   bool located = false;
   drift::core::finding::Location location;
   std::map<std::string, Json> values;  ///< the attributes written and well typed, or defaulted
+  std::vector<std::string> reopened;   ///< what its writings say differently that cannot add up (DS-955)
 };
 
 }  // namespace dd

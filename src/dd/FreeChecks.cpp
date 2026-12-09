@@ -26,6 +26,7 @@ void FreeChecks::instance(int id) {
     findings_.emit("E-KIND-UNKNOWN", in, in.name + " is of kind " + in.kindText + ", which no loaded domain declares");
     return;
   }
+  for (const std::string& said : in.reopened) findings_.emit("W-ATTR-REOPENED", in, said);
   const KindDecl& kind = model_.kind(in.kind);
   if (kind.pattern && !std::regex_search(in.name, std::regex(*kind.pattern)))
     findings_.emit("E-NAME-PATTERN", in, in.name + " does not match " + *kind.pattern);

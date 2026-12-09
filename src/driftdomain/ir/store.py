@@ -12,6 +12,7 @@ from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
 from driftdomain.ir.names import Names
 from driftdomain.ir.parsers import Parsers
+from driftdomain.ir.reopening import Reopening
 from driftdomain.ir.rule_language import RuleLanguage
 
 
@@ -55,7 +56,7 @@ class Store:
         m = self.model
         tables = "".join(f"    {self.members.table(k)}.reserve(per[{self.members.kind_index(k)}]);\n" for k in m.order)
         relations = "".join(f"  {r.table}.reserve(all.size());\n" for k in m.order for r in k.own_refs)
-        return ("  const auto& all = doc.at(\"instances\");\n"
+        return ("  const auto& all = (merged ? *merged : doc).at(\"instances\");  // as read: one per instance\n"
                 "  instances.reserve(all.size());\n  byName.reserve(all.size());\n  findings.reserve(all.size());\n"
                 f"  {{\n    std::vector<std::size_t> per({len(m.order)}, 0);\n"
                 "    for (const auto& j : all) {\n      const auto k = kKinds.find(j.value(\"kind\", \"\"));\n"
@@ -85,6 +86,7 @@ class Store:
 #include "drift/dd/store/Group.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/Relation.hpp"
+#include "drift/dd/store/Reopenings.hpp"
 #include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreBase.hpp"
 #include "drift/dd/store/Values.hpp"
@@ -134,6 +136,7 @@ class Store : public drift::dd::store::StoreBase {{
                             for (d, core), (code, sev) in m.renames.items())
         dispatch = "\n".join(self.load_case(k) for k in m.order)
         reserve = self.reserve()
+        reopen_before, reopen_after = Reopening(m).code()
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
         # the kinds whose names carry a revision, and each base's latest, before any ref is resolved (DS-961)
         carried = [(k, m.pattern(k), m.revision(k)) for k in m.order if m.revision(k)]
@@ -165,7 +168,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
   loaded = {{{loaded}}};  // the domains that declare a kind
 {externals}
   renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
-{reserve}  for (const auto& j : doc.at("instances")) {{
+{reopen_before}{reserve}  for (const auto& j : all) {{
     Instance in;
     const std::string kind = j.value("kind", "");
     in.name = j.value("name", "");
@@ -188,7 +191,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
         if (!external(kind)) report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
     }}
   }}
-{carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
+{reopen_after}{carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     Instance& in = instances[static_cast<std::size_t>(id)];
     switch (in.kind) {{
 {resolve}
