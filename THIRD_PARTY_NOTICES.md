@@ -13,8 +13,8 @@ Owner's call).
 
 ## driftcore
 
-driftcore is taken through `cmake/fleet.cmake` from its public repository (github.com/derivasoftware/driftcore) at
-the commit `CMakeLists.txt` pins. It is deriva's, under the Apache License 2.0:
+driftcore is taken through `cmake/fleet.cmake` from deriva's GitLab (gitlab.semantiqa.dev/deriva/drift/driftcore) at
+the release `CMakeLists.txt` pins. It is deriva's, under the Apache License 2.0:
 
     Copyright 2026 ARGOSQA SLU (deriva)
 

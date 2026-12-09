@@ -60,8 +60,11 @@ set(INSTALL_GTEST
     CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(nlohmann_json googletest)
 
-fleet_package(driftcore PUBLIC https://github.com/derivasoftware/driftcore.git
-              PIN e8c5ec7981765dbf210e064b59426a1a1f10cb2e)
+# driftcore from deriva's GitLab at a release, moved at driftcore's next one
+# (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
+# CI, the same change's branch, else main, and cpp-pinned builds at this pin.
+fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
+              PIN v0.2.45)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
