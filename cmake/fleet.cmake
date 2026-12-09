@@ -8,9 +8,10 @@
 #      never pinned (flota's rule): on the branch of the same change when the repository has one, else on
 #      main. The change is FLEET_CHANGE, or the merge request's source branch in GitLab CI: a change across
 #      repositories uses the same branch name in each.
-#   3. Otherwise, given PUBLIC and PIN, its public repository at that pin: what anyone who clones the
-#      repository builds, with no access to the fleet's GitLab and no token (DS-914). The pin moves at a
-#      release. Without them, the fleet's GitLab, as in 2.
+#   3. Otherwise, given PUBLIC and PIN, the repository PUBLIC names at that pin: what anyone builds outside
+#      the fleet's CI, and CI's cpp-pinned job (DS-1018). The fleet is taken from deriva's GitLab (the
+#      Owner, 2026-12-09: repositories on GitLab use GitLab). The pin moves at a release. Without them, the
+#      fleet's GitLab, as in 2.
 #
 # third_party(<name> VERSION <v> ARCHIVE <file> SHA256 <hash> ORIGIN <url>): a library from outside the fleet,
 #   pinned by version and hash. With FLEET_REGISTRY set it comes from the group's generic package registry,
