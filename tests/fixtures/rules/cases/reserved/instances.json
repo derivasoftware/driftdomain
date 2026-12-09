@@ -10,6 +10,10 @@
         "modules": [
           "driftspec:shop@store"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
       }
     },
     {
@@ -23,13 +27,21 @@
         "definitions": [
           "driftspec:shop@store::kind"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 2
       }
     },
     {
       "kind": "driftspec:structure.class",
       "name": "shop@store::Order",
       "attributes": {},
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 3
+      }
     },
     {
       "kind": "driftspec:logic.definition",
@@ -41,7 +53,11 @@
           "b"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 6
+      }
     }
   ]
 }

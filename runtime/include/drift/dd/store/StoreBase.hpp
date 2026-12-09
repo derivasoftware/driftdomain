@@ -62,6 +62,16 @@ class StoreBase {
     findings.push_back({code, severity, i.qname(), message, i.file, i.line, i.located});
   }
 
+  /// A finding about one instance that sits where another is written, when it is (DS-1016); else where `id` is.
+  void report_at(const std::string& code, const std::string& severity, int id, int placed, const std::string& message) {
+    report(code, severity, id, message);
+    const Instance& p = at(placed);
+    if (!p.located) return;
+    findings.back().file = p.file;
+    findings.back().line = p.line;
+    findings.back().located = true;
+  }
+
   /// The one finding of a check with no for: no subject, no location.
   void report_free(const std::string& code, const std::string& severity, const std::string& message) {
     findings.push_back({code, severity, "", message, "", 0, false});

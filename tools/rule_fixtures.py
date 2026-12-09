@@ -9,7 +9,9 @@
                                                      document of the driftspec domain whose dd-ir/0 document is IR (dd
                                                      read domains/driftspec), and OUT/findings.json, ds's findings of the
                                                      rule language (E-SYNTAX of a rule's clause aside: dd reads clauses
-                                                     ds already parsed)
+                                                     ds already parsed); each instance at its place in the
+                                                     design, each finding at ds's (file relative to DESIGN, line;
+                                                     DS-1016)
 
 An entity of the export is an instance of the domain's kind of its short name, named by its id; its fields are the
 attributes that kind declares, typed as it declares them (a names field split at its commas), each flag a bool attribute
@@ -19,6 +21,7 @@ is written domain-qualified (driftspec:p@m::C), as a ds id holds a `:`. What has
 and counted on stderr.
 """
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -32,7 +35,8 @@ CORPUS = ("logic.txt", "details.txt")
 class RuleFixtures:
     """The driftspec domain's kinds as an export's entities map onto them, and the conversion itself."""
 
-    def __init__(self, ir):
+    def __init__(self, ir, design="."):
+        self.design = design
         domain = ir["domains"][0]
         self.domain = domain["name"]
         self.traits = {t["name"]: t for t in domain.get("traits", []) + ir.get("traits", [])}
@@ -112,7 +116,10 @@ class RuleFixtures:
                     attributes[flag] = True
                 else:
                     self.skip(f"flag {flag}")
-            out.append({"kind": f"{self.domain}:{kind}", "name": e["id"], "attributes": attributes, "refs": {}})
+            instance = {"kind": f"{self.domain}:{kind}", "name": e["id"], "attributes": attributes, "refs": {}}
+            if e.get("location", {}).get("file"):
+                instance["location"] = self.place(e["location"])
+            out.append(instance)
         by_name = {i["name"]: i for i in out}
         for r in export["relations"]:
             source = by_name.get(r["from"])
@@ -125,10 +132,20 @@ class RuleFixtures:
                 targets.append(f"{self.domain}:{r['to']}")
         return {"ir": "dd-ir/0", "workspace": "rules", "instances": out}
 
-    @staticmethod
-    def findings(export):
-        return [{"code": f["code"], "subject": f["subject"], "message": f["message"]}
-                for f in export["findings"] if f["code"] in CODES]
+    def place(self, location):
+        """A ds location as dd reads one: the file relative to the design, the line."""
+        return {"file": os.path.relpath(location["file"], self.design), "line": location["line"]}
+
+    def findings(self, export):
+        out = []
+        for f in export["findings"]:
+            if f["code"] not in CODES:
+                continue
+            said = {"code": f["code"], "subject": f["subject"], "message": f["message"]}
+            if f.get("location", {}).get("file"):
+                said["location"] = self.place(f["location"])
+            out.append(said)
+        return out
 
 
 def corpus(mode, driftspec):
@@ -143,7 +160,7 @@ def corpus(mode, driftspec):
 
 def case(ds, ir, design, out):
     export = json.loads(subprocess.run([ds, "export", design], capture_output=True, text=True, check=False).stdout)
-    fixtures = RuleFixtures(json.loads(pathlib.Path(ir).read_text()))
+    fixtures = RuleFixtures(json.loads(pathlib.Path(ir).read_text()), design)
     target = pathlib.Path(out)
     target.mkdir(parents=True, exist_ok=True)
     (target / "instances.json").write_text(json.dumps(fixtures.instances(export), indent=2) + "\n")

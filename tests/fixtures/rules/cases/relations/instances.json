@@ -12,6 +12,10 @@
         "about": [
           "driftspec:shop"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 2
       }
     },
     {
@@ -24,6 +28,10 @@
         "about": [
           "driftspec:shop"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 5
       }
     },
     {
@@ -40,6 +48,10 @@
           "driftspec:REQ-00002-1",
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 8
       }
     },
     {
@@ -55,6 +67,10 @@
         "refines": [
           "driftspec:REQ-00003-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 13
       }
     },
     {
@@ -65,6 +81,10 @@
         "modules": [
           "driftspec:shop@store"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
       }
     },
     {
@@ -82,6 +102,10 @@
           "driftspec:shop@store::abstract-named-a",
           "driftspec:shop@store::abstract-members"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 18
       }
     },
     {
@@ -95,6 +119,10 @@
           "driftspec:shop@store::APricing::price",
           "driftspec:shop@store::APricing::currency"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 19
       }
     },
     {
@@ -105,7 +133,11 @@
         "returns": "string",
         "visibility": "+"
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 21
+      }
     },
     {
       "kind": "driftspec:structure.members.method",
@@ -116,7 +148,11 @@
         "visibility": "+",
         "abstract": true
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 20
+      }
     },
     {
       "kind": "driftspec:structure.class",
@@ -129,6 +165,10 @@
           "driftspec:shop@store::Pricing::rate",
           "driftspec:shop@store::Pricing::tax"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 23
       }
     },
     {
@@ -140,7 +180,11 @@
         "visibility": "+",
         "abstract": true
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 24
+      }
     },
     {
       "kind": "driftspec:structure.members.method",
@@ -151,7 +195,11 @@
         "visibility": "+",
         "abstract": true
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 25
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -164,6 +212,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 45
       }
     },
     {
@@ -178,6 +230,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 39
       }
     },
     {
@@ -191,6 +247,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 28
       }
     },
     {
@@ -205,6 +265,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 33
       }
     }
   ]

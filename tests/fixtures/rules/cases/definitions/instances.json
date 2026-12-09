@@ -12,6 +12,10 @@
         "about": [
           "driftspec:shop"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 2
       }
     },
     {
@@ -25,6 +29,10 @@
         "modules": [
           "driftspec:shop@store"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
       }
     },
     {
@@ -37,7 +45,11 @@
           "b"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 6
+      }
     },
     {
       "kind": "driftspec:structure.module",
@@ -63,6 +75,10 @@
           "driftspec:shop@store::derived-from-a-root",
           "driftspec:shop@store::rests-on-odd"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 11
       }
     },
     {
@@ -75,6 +91,10 @@
         "inherits": [
           "driftspec:shop@store::Cart"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 16
       }
     },
     {
@@ -87,19 +107,31 @@
         "inherits": [
           "driftspec:shop@store::Order"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 14
       }
     },
     {
       "kind": "driftspec:structure.class",
       "name": "shop@store::Loose",
       "attributes": {},
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 18
+      }
     },
     {
       "kind": "driftspec:structure.class",
       "name": "shop@store::Order",
       "attributes": {},
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 12
+      }
     },
     {
       "kind": "driftspec:logic.definition",
@@ -110,7 +142,11 @@
           "c"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 21
+      }
     },
     {
       "kind": "driftspec:logic.definition",
@@ -121,7 +157,11 @@
           "c"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 24
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -135,6 +175,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 48
       }
     },
     {
@@ -146,7 +190,11 @@
           "c"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 30
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -159,6 +207,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 37
       }
     },
     {
@@ -171,7 +223,11 @@
           "b"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 33
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -184,6 +240,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 54
       }
     },
     {
@@ -195,7 +255,11 @@
           "c"
         ]
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 27
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -209,6 +273,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 42
       }
     }
   ]

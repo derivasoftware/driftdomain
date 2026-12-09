@@ -253,6 +253,22 @@ TEST(TestEvaluation, AnswersWhatACallPasses) {
             (std::vector<std::string>{"E-RULE-BROKEN p@m::passes is broken for c = p@m::D"}));  // n is no value as written
 }
 
+TEST(TestEvaluation, PlacesABreachOnTheFirstThingTheRuleRangesOverAndTheCountOnTheRule) {
+  FakeFacts facts;
+  for (int i = 0; i < 12; ++i) facts.entities["p@m::K" + std::to_string(10 + i)] = "class";
+  std::map<std::string, Formula> formulas;
+  for (const Formula& f : {bound(facts, "p@m::r", {{"for", "class c, class d"}, {"holds", "c is abstract"}})}) formulas.emplace(f.id, f);
+  const Resolver resolver(facts);
+  std::set<std::string> invalid;
+  std::vector<RuleFinding> out;
+  Evaluation(facts, resolver, formulas).run(invalid, out);
+  ASSERT_EQ(out.size(), 11u);
+  EXPECT_EQ(out[0].message, "p@m::r is broken for c = p@m::C, d = p@m::C");
+  EXPECT_EQ(out[0].at, "p@m::C");  // c: the first range, not d
+  EXPECT_EQ(out[0].subject, "p@m::r");
+  EXPECT_EQ(out[10].at, "");  // how many more: on the rule
+}
+
 TEST(TestEvaluation, TellsTenAndThenHowManyMore) {
   FakeFacts facts;
   for (int i = 0; i < 12; ++i) facts.entities["p@m::K" + std::to_string(10 + i)] = "class";

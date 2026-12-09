@@ -13,7 +13,9 @@ namespace dd {
 void RuleLanguage::run() {
   std::vector<store::rules::Written> written;
   std::map<std::string, int> about;  // the formula's id -> its instance
+  std::map<std::string, int> named;  // each instance by its name, the first of a name
   for (int i = 0; i < workspace_.count(); ++i) {
+    named.emplace(workspace_.instance(i).name, i);
     store::rules::Written w;
     if (!read(i, w)) continue;
     about.emplace(w.id, i);
@@ -23,8 +25,11 @@ void RuleLanguage::run() {
   const store::rules::Tables tables = RuleTables::of(workspace_);
   const store::rules::TableFacts facts(tables);
   const store::rules::Rules rules(facts, written);
-  for (const store::rules::RuleFinding& f : rules.findings())
-    findings_.emit(f.code, workspace_.instance(about.at(f.subject)), f.message);
+  for (const store::rules::RuleFinding& f : rules.findings()) {
+    const auto placed = named.find(f.at);
+    const Instance& subject = workspace_.instance(about.at(f.subject));
+    findings_.emitAt(f.code, subject, placed == named.end() ? subject : workspace_.instance(placed->second), f.message);
+  }
 }
 
 bool RuleLanguage::read(int instance, store::rules::Written& out) const {

@@ -2,6 +2,10 @@
   {
     "code": "E-RULE-RESERVED",
     "subject": "shop@store::kind",
-    "message": "shop@store::kind takes the name 'kind', which a rule reads as kind(x): name it otherwise"
+    "message": "shop@store::kind takes the name 'kind', which a rule reads as kind(x): name it otherwise",
+    "location": {
+      "file": "shop.ds",
+      "line": 6
+    }
   }
 ]

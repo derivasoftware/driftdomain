@@ -2,11 +2,19 @@
   {
     "code": "E-RULE-PATTERN",
     "subject": "shop@store::broken-pattern",
-    "message": "shop@store::broken-pattern matches against \"[A-\", which does not compile: Invalid end of '[x-x]' range in regular expression"
+    "message": "shop@store::broken-pattern matches against \"[A-\", which does not compile: Invalid end of '[x-x]' range in regular expression",
+    "location": {
+      "file": "shop.ds",
+      "line": 14
+    }
   },
   {
     "code": "E-RULE-PATTERN",
     "subject": "shop@store::unquoted-pattern",
-    "message": "shop@store::unquoted-pattern matches against '3', which is no string: write the pattern in quotes"
+    "message": "shop@store::unquoted-pattern matches against '3', which is no string: write the pattern in quotes",
+    "location": {
+      "file": "shop.ds",
+      "line": 19
+    }
   }
 ]
