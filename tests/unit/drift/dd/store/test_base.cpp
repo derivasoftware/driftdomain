@@ -142,6 +142,15 @@ TEST(TestStoreBase, ADomainsOwnCodeAndSeverityReplaceACoreFindingsAboutItsInstan
 
 /// A written name's domain prefix is driftcore's QualifiedNames::split rule, read from the table the engine's and the
 /// generator's tests read too (DS-1004).
+/// Of the instances a name names, a lookup takes the first its ref accepts, else the first (DS-957).
+TEST(TestStoreBase, ALookupTakesTheInstanceItsRefAcceptsAmongThoseThatShareAName) {
+  StoreOfTwo s;
+  s.byName["t:shared"] = {0, 1};
+  EXPECT_EQ(s.lookup("t:shared", [](int id) { return id == 1; }), 1);
+  EXPECT_EQ(s.lookup("t:shared", [](int) { return false; }), 0);
+  EXPECT_EQ(s.lookup("t:none", [](int) { return true; }), -1);
+}
+
 TEST(TestStoreBase, ANamesDomainPrefixIsTheOneTheSharedTableGives) {
   std::ifstream in(std::string(DD_ENGINE_FIXTURES) + "/roots.json");
   const Ojson table = Ojson::parse(in);

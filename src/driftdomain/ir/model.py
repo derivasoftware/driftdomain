@@ -139,8 +139,9 @@ class Model:
         return "" if any(c in prefix for c in " \t@") else prefix
 
     def qualify(self, domain: str, name: str) -> str:
-        """A name as the IR writes it, qualified by the domain it is written in when it is bare."""
-        return name if ":" in name else f"{domain}:{name}"
+        """A name as the IR writes it, qualified by the domain it is written in when it has no domain prefix by the one
+        split rule (root): a path's :: is no domain (DS-957)."""
+        return name if self.root(name) else f"{domain}:{name}"
 
     def _enum(self, domain: str, name: str, trait_enums: dict[str, Enumeration]) -> Enumeration:
         if name in trait_enums:

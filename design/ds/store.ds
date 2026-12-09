@@ -132,7 +132,7 @@ package driftdomain@drift {
       class StoreBase {                    // what every generated Store shares: instances, findings, the document
         @requirement REQ-00904-1
         + many instances: std::vector<Instance>
-        + byName: std::unordered_map<std::string, int>
+        + byName: std::unordered_map<std::string, std::vector<int>>   // a name's instances, in load order (DS-957)
         + many findings: std::vector<StoreFinding>
         + many notRead: std::vector<std::string> { @requirement REQ-00967-1 }   // the domains named and not loaded, first named first
         + loaded: std::set<std::string> { @requirement REQ-00967-1 }   // the domains that declare a kind
@@ -149,7 +149,8 @@ package driftdomain@drift {
         + report_at(code: std::string, severity: std::string, id: int, placed: int, message: std::string) -> void { @requirement REQ-00916-1 }
         + report_placed(code: std::string, severity: std::string, id: int, file: std::string, line: std::int64_t, message: std::string) -> void { @requirement REQ-00916-1 }
         + unread(domain: std::string) -> void { @requirement REQ-00967-1 }   // a domain named and not loaded, once
-        + static root(name: std::string) -> std::string { @requirement REQ-00967-1 }   // driftcore's QualifiedNames::split rule, repeated
+        + static root(name: std::string) -> std::string { @requirement REQ-00967-1 }   // QualifiedRoot's one split rule
+        + lookup(qualified: std::string, takes: Takes) -> int { @requirement REQ-01327-1 }   // of the name's instances, the first takes accepts, else the first
         + external(name: std::string) -> bool { @requirement REQ-00967-1 }   // a name in a domain not loaded, noted
         + report_free(code: std::string, severity: std::string, message: std::string) -> void
         + changed(id: int, key: std::string) -> bool
@@ -161,6 +162,11 @@ package driftdomain@drift {
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
         + document() -> std::string        // sorted, each once, indented by two, a newline at the end
         + static number(v: double) -> std::string
+      }
+
+      class QualifiedRoot {                // the one split rule: a written name's domain prefix, never a path's :: (DS-957)
+        @requirement REQ-01327-1
+        + static of(name: std::string) -> std::string
       }
 
       class Revisions {                    // the kinds whose names carry a revision, each base's latest loaded (DS-961)

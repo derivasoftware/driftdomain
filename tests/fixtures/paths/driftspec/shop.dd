@@ -1,0 +1,22 @@
+// two classes named Location in two modules are two instances, each named by its path as ds names it (DS-957); a ref
+// names a path bare, in its own domain, or with its domain
+structure.package shop {
+  @modules shop@store shop@stock
+}
+structure.module shop@store {
+  language: "cpp"
+  @classes shop@store::Order shop@store::Location
+}
+structure.module shop@stock {
+  language: "cpp"
+  @classes shop@stock::Location
+}
+structure.class shop@store::Order {
+  @inherits shop@store::Location driftspec:shop@stock::Location
+}
+structure.class shop@store::Location {
+}
+// it inherits Order, which inherits it: a cycle through this Location, not through shop@store's
+structure.class shop@stock::Location {
+  @inherits shop@store::Order
+}

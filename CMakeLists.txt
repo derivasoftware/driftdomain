@@ -250,6 +250,21 @@ set_target_properties(test_generated_rules PROPERTIES CXX_STANDARD 20 CXX_STANDA
 target_compile_definitions(test_generated_rules PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
                                                         DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
 add_test(NAME test_generated_rules COMMAND test_generated_rules)
+# instances named by their paths, and a ref among instances that share a name (DS-957): dd check over .dd folders and
+# the generated driftspec and sketch stores over the documents the instance reader makes of them, byte for byte
+add_executable(test_generated_paths tests/integration/drift/dd/generated/test_generated_paths.cpp)
+target_link_libraries(test_generated_paths PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_paths PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_paths PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
+                                                        DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+add_test(NAME test_generated_paths COMMAND test_generated_paths)
+driftdomain_generate(generated_sketch_shared DD ${sketch_dd})
+add_executable(test_generated_shared_names tests/integration/drift/dd/generated/test_generated_shared_names.cpp)
+target_link_libraries(test_generated_shared_names PRIVATE generated_sketch_shared driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_shared_names PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_shared_names PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
+  DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input")
+add_test(NAME test_generated_shared_names COMMAND test_generated_shared_names)
 # an instance written more than once, read as one by dd check and the generated driftspec store alike (DS-955)
 add_executable(test_generated_reopened tests/integration/drift/dd/generated/test_generated_reopened.cpp)
 target_link_libraries(test_generated_reopened PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)

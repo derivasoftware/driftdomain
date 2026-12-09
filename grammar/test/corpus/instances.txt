@@ -82,3 +82,32 @@ requirement REQ-1 { // the first
       (key)
       (string))
     (comment)))
+
+========================================================================
+Instances named by their paths, and links to paths (DS-957)
+========================================================================
+
+class driftcore@drift@core::finding::Location {
+  @uses Bare core::Finding driftspec:driftcore@drift@core::render::Svg
+  title: "x"
+}
+package driftcore@drift {
+}
+
+---
+
+(source_file
+  (instance
+    (name)
+    (path)
+    (link
+      (name)
+      (name)
+      (path)
+      (qualified_path))
+    (field
+      (key)
+      (string)))
+  (instance
+    (name)
+    (path)))

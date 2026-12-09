@@ -12,6 +12,7 @@
 
 #include "drift/dd/store/Instance.hpp"
 #include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/QualifiedRoot.hpp"
 #include "drift/dd/store/Revisions.hpp"
 #include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreFinding.hpp"
@@ -25,7 +26,7 @@ namespace store {
 class StoreBase {
  public:
   std::vector<Instance> instances;
-  std::unordered_map<std::string, int> byName;  ///< qualified name -> id
+  std::unordered_map<std::string, std::vector<int>> byName;  ///< qualified name -> its instances, in load order (DS-957)
   std::vector<StoreFinding> findings;
   std::vector<std::string> notRead;  ///< the domains named and not loaded, first named first (DS-1004)
   std::set<std::string> loaded;      ///< the domains that declare a kind
@@ -140,15 +141,18 @@ class StoreBase {
     if (std::find(notRead.begin(), notRead.end(), domain) == notRead.end()) notRead.push_back(domain);
   }
 
-  /// The domain prefix of a written name, or empty. The same rule as driftcore's QualifiedNames::split, which the
-  /// engine uses (the runtime links no driftcore): the name before the first colon, when that colon is single and
-  /// followed by something other than `/`, and the name has no space, tab or @. Keep the two in step (DS-1004).
-  static std::string root(const std::string& name) {
-    const std::size_t colon = name.find(':');
-    if (colon == std::string::npos || colon == 0 || colon + 1 >= name.size()) return "";
-    if (name[colon + 1] == ':' || name[colon + 1] == '/') return "";
-    const std::string prefix = name.substr(0, colon);
-    return prefix.find_first_of(" \t@") == std::string::npos ? prefix : "";
+  /// The domain prefix of a written name, or empty: QualifiedRoot's one split rule (DS-1004, DS-957).
+  static std::string root(const std::string& name) { return QualifiedRoot::of(name); }
+
+  /// Of the instances a qualified name names, the first `takes` accepts, else the first; -1 when none. Instances of
+  /// different kinds may share a name, as a spec shares its top package's (DS-957): a ref takes the one of its kind.
+  template <class Takes>
+  int lookup(const std::string& qualified, Takes takes) const {
+    const auto found = byName.find(qualified);
+    if (found == byName.end() || found->second.empty()) return -1;
+    for (const int id : found->second)
+      if (takes(id)) return id;
+    return found->second.front();
   }
 
   /// A name in a domain not loaded: noted as not read, true; a name of no domain or of a loaded one, false.

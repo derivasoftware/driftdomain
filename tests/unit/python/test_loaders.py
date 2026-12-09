@@ -31,9 +31,9 @@ class TestLoaders:
         small["domains"][0]["entities"][0]["refs"][0]["target"] = ["item", "far:thing", "t:special"]
         m = Model(small)
         text = loaders(m).resolver(m.kinds["t:item"])
-        assert text.index('byName.find(std::string("t:") + t)') < text.index('if (to < 0) { const auto it = byName.find(std::string("far:") + t)')
+        assert text.index('to = lookup(std::string("t:") + t, takes);') < text.index('if (to < 0) to = lookup(std::string("far:") + t, takes);')
         assert text.count('std::string("t:") + t') == 1  # each domain once
-        assert "      const auto it = byName.find(t);" in text  # a qualified name as written
+        assert "    if (!root(t).empty()) {\n      to = lookup(t, takes);" in text  # a qualified name as written, by the one split rule (DS-957)
 
     def test_a_named_kind_nothing_loaded_declares_takes_an_unloaded_kind_of_its_domain(self, small):
         small["domains"][0]["entities"][0]["refs"][0]["target"] = ["item", "far:thing"]
@@ -45,7 +45,7 @@ class TestLoaders:
         small["domains"][0]["entities"][0]["refs"][0].pop("inverse")  # a ref to * has none (DS-956)
         m = Model(small)
         text = loaders(m).resolver(m.kinds["t:item"])
-        assert "if (!(true))" in text and 'byName.find(std::string("t:") + t)' in text
+        assert "if (!(true))" in text and 'lookup(std::string("t:") + t, takes)' in text
 
     def test_transitions_report_a_move_they_do_not_allow(self):
         text = Loaders.transition_lines("status", {("draft", "approved")})

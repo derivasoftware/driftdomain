@@ -2255,6 +2255,10 @@
           {
             "type": "name",
             "named": true
+          },
+          {
+            "type": "path",
+            "named": true
           }
         ]
       }
@@ -2335,7 +2339,15 @@
             "named": true
           },
           {
+            "type": "path",
+            "named": true
+          },
+          {
             "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "qualified_path",
             "named": true
           }
         ]
@@ -4270,11 +4282,19 @@
     "named": false
   },
   {
+    "type": "path",
+    "named": true
+  },
+  {
     "type": "predicate",
     "named": false
   },
   {
     "type": "qualified_name",
+    "named": true
+  },
+  {
+    "type": "qualified_path",
     "named": true
   },
   {

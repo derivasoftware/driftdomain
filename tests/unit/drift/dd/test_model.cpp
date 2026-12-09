@@ -11,6 +11,9 @@ using namespace drift::dd;
 TEST(TestModel, QualifiesABareNameByItsDomain) {
   EXPECT_EQ(Model::qualify("req", "d"), "d:req");
   EXPECT_EQ(Model::qualify("e:req", "d"), "e:req");
+  // a path's :: is no domain: it is qualified as a bare name is, and one written with its domain is kept (DS-957)
+  EXPECT_EQ(Model::qualify("shop@store::Order", "d"), "d:shop@store::Order");
+  EXPECT_EQ(Model::qualify("e:shop@store::Order", "d"), "e:shop@store::Order");
   EXPECT_TRUE(Model::isBase("static"));
   EXPECT_FALSE(Model::isBase("req"));
 }

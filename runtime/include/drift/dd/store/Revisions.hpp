@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "drift/dd/store/Instance.hpp"
+#include "drift/dd/store/QualifiedRoot.hpp"
 
 namespace drift {
 namespace dd {
@@ -38,8 +39,8 @@ class Revisions {
   /// Where the revision of `name` (bare, or domain:name) starts when it is a pinned name of `kind`; npos otherwise.
   std::size_t pinned(int kind, const std::string& name) const {
     if (!carried(kind)) return std::string::npos;
-    const std::size_t colon = name.find(':');
-    const std::size_t from = colon == std::string::npos ? 0 : colon + 1;
+    const std::string root = QualifiedRoot::of(name);  // a path's :: is no domain (DS-957)
+    const std::size_t from = root.empty() ? 0 : root.size() + 1;
     const std::string bare = name.substr(from);
     std::smatch m;
     if (!std::regex_search(bare, *shapes_[static_cast<std::size_t>(kind)]) ||
@@ -64,7 +65,7 @@ class Revisions {
   /// The instance with the highest revision of a base a ref writes: qualified as written, else bare in each of the
   /// ref's domains in turn; -1 when none is loaded.
   int latest(const std::string& base, std::initializer_list<const char*> domains) const {
-    if (base.find(':') != std::string::npos) return of(base);
+    if (!QualifiedRoot::of(base).empty()) return of(base);
     for (const char* d : domains) {
       const int to = of(std::string(d) + ":" + base);
       if (to >= 0) return to;

@@ -1,0 +1,6 @@
+// the package written first: the same instances, the same findings (DS-957)
+package driftcore {
+}
+spec driftcore {
+  @top driftcore
+}

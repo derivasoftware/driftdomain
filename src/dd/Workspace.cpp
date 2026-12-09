@@ -8,14 +8,19 @@ namespace dd {
 
 int Workspace::add(Instance instance) {
   const int id = count();
-  ids_.emplace(instance.qualified, id);
+  ids_[instance.qualified].push_back(id);
   instances_.push_back(std::move(instance));
   return id;
 }
 
 int Workspace::idOf(const std::string& qualified) const {
+  const std::vector<int>& ids = idsOf(qualified);
+  return ids.empty() ? -1 : ids.front();
+}
+
+const std::vector<int>& Workspace::idsOf(const std::string& qualified) const {
   const auto found = ids_.find(qualified);
-  return found == ids_.end() ? -1 : found->second;
+  return found == ids_.end() ? none_ : found->second;
 }
 
 void Workspace::reset() {

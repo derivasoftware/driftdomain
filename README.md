@@ -42,7 +42,9 @@ against them:
   is refused.
 - `dd read FILE.dd|DIR ...`: the document on stdout.
 - `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json|FILE.dd|DIR`: the instances as a dd-ir/0 document in JSON, or
-  written in .dd files (a file, or a folder of them; a bare kind is the loaded domain's), and the findings on stdout, `{"findings": [...]}`, those of a
+  written in .dd files (a file, or a folder of them; a bare kind is the loaded domain's; an instance may be named by its
+  path as ds names an entity, `shop@store::Order`, and a ref names a path bare or with its domain, DS-957), and the
+  findings on stdout, `{"findings": [...]}`, those of a
   severity the domain declares `kept-apart` after them under `"coverage"`. Exits 1 after writing them when a finding's
   severity fails the check (one the domain declares `fails`, or `error` when it declares none), as `ds check` does;
   2 when it refuses a document, or a .dd file it cannot read or parse; else 0 (DS-963). A generated `dd_check` does the

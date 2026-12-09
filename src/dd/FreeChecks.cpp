@@ -78,15 +78,24 @@ void FreeChecks::refs(int id, const KindDecl& kind) {
 // the instance a name a ref writes names: a qualified name as written; a bare one in the named kinds' domains in their
 // written order, each looked in once (for *, the declaring domain's); -1 when nothing loaded declares it
 int FreeChecks::resolved(const RefDecl& ref, const std::string& name) const {
-  if (ref.anyKind) return workspace_.idOf(ref.domain < 0 ? name : Model::qualify(name, model_.domain(ref.domain).name));
+  if (ref.anyKind) return named(ref, ref.domain < 0 ? name : Model::qualify(name, model_.domain(ref.domain).name));
   for (std::size_t k = 0; k < ref.targets.size(); ++k) {
     bool seen = false;
     for (std::size_t j = 0; j < k && !seen; ++j) seen = ref.targets[j].domain == ref.targets[k].domain;
     if (seen) continue;
-    const int to = workspace_.idOf(Model::qualify(name, model_.domain(ref.targets[k].domain).name));
+    const int to = named(ref, Model::qualify(name, model_.domain(ref.targets[k].domain).name));
     if (to >= 0) return to;
   }
   return -1;
+}
+
+// of the instances a qualified name names, the first of a kind the ref takes: a spec and its top package may share a
+// name (DS-957); when none is of such a kind, the first, so the ref says it names the wrong kind
+int FreeChecks::named(const RefDecl& ref, const std::string& qualified) const {
+  const std::vector<int>& ids = workspace_.idsOf(qualified);
+  for (const int id : ids)
+    if (model_.accepts(ref, workspace_.instance(id).kind, workspace_.instance(id).kindText)) return id;
+  return ids.empty() ? -1 : ids.front();
 }
 
 // a name written against a ref to a kind whose names carry a revision (DS-961), as ds reads a link to an artefact: one
@@ -126,7 +135,7 @@ bool FreeChecks::revisioned(int id, const RefDecl& ref, const std::string& name)
 
 // the instance with the highest revision of a base a ref writes: qualified as written, bare in the named kinds' domains
 int FreeChecks::latest(const RefDecl& ref, const std::string& base) const {
-  if (base.find(':') != std::string::npos) return revisions_->latest(base);
+  if (!drift::core::workspace::QualifiedNames::split(base).root.empty()) return revisions_->latest(base);
   for (std::size_t k = 0; k < ref.targets.size(); ++k) {
     bool seen = false;
     for (std::size_t j = 0; j < k && !seen; ++j) seen = ref.targets[j].domain == ref.targets[k].domain;
