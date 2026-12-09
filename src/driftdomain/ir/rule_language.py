@@ -125,8 +125,10 @@ class RuleLanguage:
 void Store::rule_language() {{
   std::vector<drift::dd::store::rules::Written> written;
   std::map<std::string, int> about;  // a formula's id -> its instance
+  std::map<std::string, int> named;  // each instance by its name, the first of a name
   for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     const Instance& in = at(id);
+    named.emplace(in.name, id);
     drift::dd::store::rules::Written w;
     switch (in.kind) {{
 {cases}
@@ -173,7 +175,10 @@ void Store::rule_language() {{
   }}
   const drift::dd::store::rules::TableFacts facts(tables);
   const drift::dd::store::rules::Rules rules(facts, written);
-  for (const auto& f : rules.findings())
-    report(f.code, f.code.rfind("W-", 0) == 0 ? "warning" : "error", about.at(f.subject), f.message);
+  for (const auto& f : rules.findings()) {{
+    const int subject = about.at(f.subject);
+    const auto placed = named.find(f.at);
+    report_at(f.code, f.code.rfind("W-", 0) == 0 ? "warning" : "error", subject, placed == named.end() ? subject : placed->second, f.message);
+  }}
 }}"""
         return body, "void rule_language();"

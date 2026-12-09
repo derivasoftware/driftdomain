@@ -12,6 +12,10 @@
         "about": [
           "driftspec:p"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 2
       }
     },
     {
@@ -22,6 +26,10 @@
         "modules": [
           "driftspec:p@m"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
       }
     },
     {
@@ -36,6 +44,10 @@
         "sequences": [
           "driftspec:p@m::Client::run::sequence"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 3
       }
     },
     {
@@ -49,6 +61,10 @@
         "methods": [
           "driftspec:p@m::Client::run"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 26
       }
     },
     {
@@ -63,6 +79,10 @@
         "refs": [
           "driftspec:p@m::Link"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 27
       }
     },
     {
@@ -73,7 +93,11 @@
         "returns": "none",
         "visibility": "+"
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 28
+      }
     },
     {
       "kind": "driftspec:behaviour.sequence",
@@ -89,6 +113,10 @@
         "behaviour-of": [
           "driftspec:p@m::Client::run"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 30
       }
     },
     {
@@ -111,6 +139,10 @@
         "calls": [
           "driftspec:p@m::Link::send"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 31
       }
     },
     {
@@ -133,6 +165,10 @@
         "calls": [
           "driftspec:p@m::Link::send"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 32
       }
     },
     {
@@ -143,6 +179,10 @@
         "methods": [
           "driftspec:p@m::Link::send"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 4
       }
     },
     {
@@ -159,6 +199,10 @@
           "driftspec:p@m::Link::send::in-range",
           "driftspec:p@m::Link::send::tagged"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 5
       }
     },
     {
@@ -173,6 +217,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 12
       }
     },
     {
@@ -187,6 +235,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 6
       }
     },
     {
@@ -201,6 +253,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 18
       }
     }
   ]

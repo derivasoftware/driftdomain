@@ -263,7 +263,9 @@ class Evaluation {
       if (!named.empty()) message += " for " + describe(named);
       if (rule.never && !beyond.empty()) message += ": " + describe(beyond);
       if (rule.never) message += through(rule.id, rule.claims.front(), variables, broke.second);
-      out.push_back({"E-RULE-BROKEN", rule.id, rule.id + " " + message});
+      // the finding sits on what breaks the rule, the first thing it ranges over, as ds places it (DS-1016)
+      const std::string* first = rule.ranges.empty() ? nullptr : subject[static_cast<std::size_t>(variables.slotOf(rule.ranges.front().variable))];
+      out.push_back({"E-RULE-BROKEN", rule.id, rule.id + " " + message, first ? *first : std::string()});
     }
     if (broken > kReportsPerRule)
       out.push_back({"E-RULE-BROKEN", rule.id, rule.id + " is broken " + std::to_string(broken - kReportsPerRule) + " more times"});

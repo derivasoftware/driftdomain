@@ -33,13 +33,23 @@ class TestGeneratedRules : public ::testing::TestWithParam<std::string> {
     return out.str();
   }
 
-  /// What a findings document says of the rule language: (code, subject, message).
-  static std::set<std::tuple<std::string, std::string, std::string>> rules(const std::string& document) {
-    std::set<std::tuple<std::string, std::string, std::string>> out;
+  using Said = std::tuple<std::string, std::string, std::string, std::string>;  // code, subject, message, file:line
+
+  /// Where a finding sits: file:line, "" for nowhere or for another code than E-RULE-BROKEN (DS-1016).
+  /// Only a broken rule's: ds places the validator's findings on the line of the clause they read, which an instance
+  /// document does not carry (one place an instance).
+  static std::string place(const drift::dd::store::Ojson& f) {
+    if (!f.contains("location") || f["code"].get<std::string>() != "E-RULE-BROKEN") return "";
+    return f["location"]["file"].get<std::string>() + ":" + std::to_string(f["location"]["line"].get<int>());
+  }
+
+  /// What a findings document says of the rule language: (code, subject, message, place).
+  static std::set<Said> rules(const std::string& document) {
+    std::set<Said> out;
     const drift::dd::store::Ojson parsed = drift::dd::store::Ojson::parse(document);  // alive through the loop
     for (const auto& f : parsed["findings"]) {
       const std::string code = f["code"].get<std::string>();
-      if (code.find("-RULE-") != std::string::npos) out.insert({code, f["subject"].get<std::string>(), f["message"].get<std::string>()});
+      if (code.find("-RULE-") != std::string::npos) out.insert({code, f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)});
     }
     return out;
   }
@@ -55,9 +65,9 @@ TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatDdCheckFindsByteForByte) {
   store.check();
   const std::string generated = store.document();
   EXPECT_EQ(generated, engine.str());
-  std::set<std::tuple<std::string, std::string, std::string>> ds;
+  std::set<Said> ds;
   for (const auto& f : drift::dd::store::Ojson::parse(text(dir / "findings.json")))
-    ds.insert({f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>()});
+    ds.insert({f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)});
   EXPECT_EQ(rules(generated), ds);
 }
 

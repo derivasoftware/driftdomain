@@ -20,6 +20,8 @@ class Findings {
   Findings(const Model& model, const Codes& codes) : model_(model), codes_(codes) {}
 
   void emit(const std::string& code, const Instance& about, const std::string& message);
+  /// A finding about one instance that sits where another is written, when it is (DS-1016); else where `about` is.
+  void emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message);
   void emitFree(const std::string& code, const std::string& message);
   void clear() { reported_.clear(); }
   /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity), each once.

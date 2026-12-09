@@ -2,21 +2,37 @@
   {
     "code": "E-RULE-UNSAFE",
     "subject": "shop@store::unbound",
-    "message": "shop@store::unbound leaves the variable 'd' unbound: a negation or a comparison tests only what a positive literal binds"
+    "message": "shop@store::unbound leaves the variable 'd' unbound: a negation or a comparison tests only what a positive literal binds",
+    "location": {
+      "file": "shop.ds",
+      "line": 14
+    }
   },
   {
     "code": "E-RULE-UNSAFE",
     "subject": "shop@store::unbound",
-    "message": "shop@store::unbound leaves the variable 'x' unbound: a negation or a comparison tests only what a positive literal binds"
+    "message": "shop@store::unbound leaves the variable 'x' unbound: a negation or a comparison tests only what a positive literal binds",
+    "location": {
+      "file": "shop.ds",
+      "line": 14
+    }
   },
   {
     "code": "E-RULE-UNSAFE",
     "subject": "shop@store::bare-text",
-    "message": "shop@store::bare-text leaves the variable 'approved' unbound: a negation or a comparison tests only what a positive literal binds; if it is a text, write \"approved\""
+    "message": "shop@store::bare-text leaves the variable 'approved' unbound: a negation or a comparison tests only what a positive literal binds; if it is a text, write \"approved\"",
+    "location": {
+      "file": "shop.ds",
+      "line": 19
+    }
   },
   {
     "code": "E-RULE-UNSAFE",
     "subject": "shop@store::parent-of",
-    "message": "shop@store::parent-of leaves its parameter 'b' unbound in one of its cases: name it in a positive literal"
+    "message": "shop@store::parent-of leaves its parameter 'b' unbound in one of its cases: name it in a positive literal",
+    "location": {
+      "file": "shop.ds",
+      "line": 22
+    }
   }
 ]

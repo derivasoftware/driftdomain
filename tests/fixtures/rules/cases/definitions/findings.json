@@ -2,16 +2,28 @@
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::roots-are-leaves",
-    "message": "shop@store::roots-are-leaves is broken for c = shop@store::Order"
+    "message": "shop@store::roots-are-leaves is broken for c = shop@store::Order",
+    "location": {
+      "file": "shop.ds",
+      "line": 12
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::no-deep-chains",
-    "message": "shop@store::no-deep-chains is broken for c = shop@store::Basket: d = shop@store::Order (derives: m = shop@store::Cart)"
+    "message": "shop@store::no-deep-chains is broken for c = shop@store::Basket: d = shop@store::Order (derives: m = shop@store::Cart)",
+    "location": {
+      "file": "shop.ds",
+      "line": 16
+    }
   },
   {
     "code": "E-RULE-UNSTRATIFIED",
     "subject": "shop@store::odd",
-    "message": "shop@store::odd negates itself through recursion: no order of evaluation decides it"
+    "message": "shop@store::odd negates itself through recursion: no order of evaluation decides it",
+    "location": {
+      "file": "shop.ds",
+      "line": 33
+    }
   }
 ]

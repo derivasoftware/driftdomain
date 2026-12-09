@@ -44,6 +44,18 @@ TEST(TestStoreBase, TheDocumentListsEachFindingOnceSortedAndLocatedWhereKnown) {
             "        \"line\": 3\n      }\n    }\n  ]\n}\n");
 }
 
+TEST(TestStoreBase, AFindingAboutOneInstanceSitsWhereAnotherIsWrittenWhenItIs) {
+  StoreOfTwo s;
+  s.report_at("W-X", "warning", 0, 1, "placed");  // about b, where a is written
+  s.report_at("W-X", "warning", 1, 0, "kept");    // about a; b is nowhere: where a is
+  ASSERT_EQ(s.findings.size(), 2u);
+  EXPECT_EQ(s.findings[0].subject, "t:b");
+  EXPECT_TRUE(s.findings[0].located);
+  EXPECT_EQ(s.findings[0].line, 3);
+  EXPECT_EQ(s.findings[1].subject, "t:a");
+  EXPECT_EQ(s.findings[1].line, 3);
+}
+
 TEST(TestStoreBase, AKeyChangedWhenTheLastTwoVersionsDifferOnIt) {
   StoreOfTwo s;
   s.instances[0].history = {Ojson{{"x", 1}}, Ojson{{"x", 2}, {"y", 0}}};

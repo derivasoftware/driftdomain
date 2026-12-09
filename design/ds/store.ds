@@ -126,6 +126,7 @@ package driftdomain@drift {
         + shown(id: int, domain: std::string) -> std::string
         + shown(ids: std::vector<int>, domain: std::string) -> std::string
         + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
+        + report_at(code: std::string, severity: std::string, id: int, placed: int, message: std::string) -> void { @requirement REQ-00916-1 }
         + unread(domain: std::string) -> void { @requirement REQ-00967-1 }   // a domain named and not loaded, once
         + static root(name: std::string) -> std::string { @requirement REQ-00967-1 }   // driftcore's QualifiedNames::split rule, repeated
         + external(name: std::string) -> bool { @requirement REQ-00967-1 }   // a name in a domain not loaded, noted
@@ -306,6 +307,7 @@ package driftdomain@drift {
           + code: std::string
           + subject: std::string
           + message: std::string
+          + at: std::string { @requirement REQ-00916-1 }
         }
         class Formula {                    // a rule or a definition read: ranges, where, claims; parameters, cases
           @requirement REQ-00915-1

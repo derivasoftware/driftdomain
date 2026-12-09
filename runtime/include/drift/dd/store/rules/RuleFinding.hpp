@@ -14,6 +14,7 @@ struct RuleFinding {
   std::string code;
   std::string subject;
   std::string message;
+  std::string at;  ///< where it sits: what breaks the rule, the first thing it ranges over; "" for the subject (DS-1016)
 };
 
 }  // namespace rules

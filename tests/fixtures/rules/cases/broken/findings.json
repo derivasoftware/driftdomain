@@ -2,141 +2,253 @@
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::approved",
-    "message": "shop@store::approved is broken for r = REQ-00002-1"
+    "message": "shop@store::approved is broken for r = REQ-00002-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 6
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::titled",
-    "message": "shop@store::titled is broken for r = REQ-00002-1"
+    "message": "shop@store::titled is broken for r = REQ-00002-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 6
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::approved",
-    "message": "shop@store::approved is broken for r = REQ-00003-1"
+    "message": "shop@store::approved is broken for r = REQ-00003-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 9
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::not-draft",
-    "message": "shop@store::not-draft is broken for r = REQ-00003-1"
+    "message": "shop@store::not-draft is broken for r = REQ-00003-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 9
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::no-deep-bases",
-    "message": "shop@store::no-deep-bases is broken for c = shop@store::Basket: d = shop@store::Cart, e = shop@store::Order"
+    "message": "shop@store::no-deep-bases is broken for c = shop@store::Basket: d = shop@store::Cart, e = shop@store::Order",
+    "location": {
+      "file": "shop.ds",
+      "line": 19
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::capitalised",
-    "message": "shop@store::capitalised is broken for c = shop@store::lower"
+    "message": "shop@store::capitalised is broken for c = shop@store::lower",
+    "location": {
+      "file": "shop.ds",
+      "line": 21
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken 2 more times"
+    "message": "shop@store::in-the-store is broken 2 more times",
+    "location": {
+      "file": "shop.ds",
+      "line": 55
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken 4 more times"
+    "message": "shop@store::has-a-base is broken 4 more times",
+    "location": {
+      "file": "shop.ds",
+      "line": 66
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part01"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part01",
+    "location": {
+      "file": "shop.ds",
+      "line": 74
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part01"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part01",
+    "location": {
+      "file": "shop.ds",
+      "line": 74
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part02"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part02",
+    "location": {
+      "file": "shop.ds",
+      "line": 76
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part02"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part02",
+    "location": {
+      "file": "shop.ds",
+      "line": 76
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part03"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part03",
+    "location": {
+      "file": "shop.ds",
+      "line": 78
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part03"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part03",
+    "location": {
+      "file": "shop.ds",
+      "line": 78
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part04"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part04",
+    "location": {
+      "file": "shop.ds",
+      "line": 80
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part04"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part04",
+    "location": {
+      "file": "shop.ds",
+      "line": 80
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part05"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part05",
+    "location": {
+      "file": "shop.ds",
+      "line": 82
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part05"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part05",
+    "location": {
+      "file": "shop.ds",
+      "line": 82
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part06"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part06",
+    "location": {
+      "file": "shop.ds",
+      "line": 84
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part06"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part06",
+    "location": {
+      "file": "shop.ds",
+      "line": 84
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part07"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part07",
+    "location": {
+      "file": "shop.ds",
+      "line": 86
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part07"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part07",
+    "location": {
+      "file": "shop.ds",
+      "line": 86
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part08"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part08",
+    "location": {
+      "file": "shop.ds",
+      "line": 88
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part08"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part08",
+    "location": {
+      "file": "shop.ds",
+      "line": 88
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part09"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part09",
+    "location": {
+      "file": "shop.ds",
+      "line": 90
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part09"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part09",
+    "location": {
+      "file": "shop.ds",
+      "line": 90
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::has-a-base",
-    "message": "shop@store::has-a-base is broken for c = shop@parts::Part10"
+    "message": "shop@store::has-a-base is broken for c = shop@parts::Part10",
+    "location": {
+      "file": "shop.ds",
+      "line": 92
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "shop@store::in-the-store",
-    "message": "shop@store::in-the-store is broken for c = shop@parts::Part10"
+    "message": "shop@store::in-the-store is broken for c = shop@parts::Part10",
+    "location": {
+      "file": "shop.ds",
+      "line": 92
+    }
   }
 ]

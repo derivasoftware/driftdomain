@@ -1,8 +1,9 @@
 // The rules and definitions a document writes, held to ds (DS-960): each case of tests/fixtures/rules/cases is a ds
 // design (tests/fixtures/rules/designs) exported by ds and written as an instance document of the driftspec domain, with
 // ds's findings of the rule language beside it (tools/rule_fixtures.py case). dd check of that document over
-// domains/driftspec gives the same findings of the rule language, code, subject and message, word for word: dd's subject
-// is the instance's, driftspec:<id>, ds's the id.
+// domains/driftspec gives the same findings of the rule language, code, subject, message and place, word for word: dd's
+// subject is the instance's, driftspec:<id>, ds's the id; the place is file:line, the instances placed where ds read them
+// (DS-1016: a broken rule's finding sits on what breaks it).
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -20,7 +21,7 @@
 #include "drift/dd/Commands.hpp"
 
 namespace fs = std::filesystem;
-using Said = std::tuple<std::string, std::string, std::string>;  // code, subject, message
+using Said = std::tuple<std::string, std::string, std::string, std::string>;  // code, subject, message, file:line
 
 class TestRulesOracle : public ::testing::TestWithParam<std::string> {
  public:
@@ -31,10 +32,18 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
     return out;
   }
 
+  /// Where a finding sits: file:line, "" for nowhere or for another code than E-RULE-BROKEN.
+  /// Only a broken rule's: ds places the validator's findings on the line of the clause they read, which an instance
+  /// document does not carry (one place an instance).
+  static std::string place(const nlohmann::json& f) {
+    if (!f.contains("location") || f["code"].get<std::string>() != "E-RULE-BROKEN") return "";
+    return f["location"]["file"].get<std::string>() + ":" + std::to_string(f["location"]["line"].get<int>());
+  }
+
   static std::set<Said> ds(const fs::path& file) {
     std::ifstream in(file);
     std::set<Said> out;
-    for (const auto& f : nlohmann::json::parse(in)) out.insert(Said(f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>()));
+    for (const auto& f : nlohmann::json::parse(in)) out.insert(Said(f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)));
     return out;
   }
 
@@ -44,7 +53,7 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
     std::set<Said> out;
     const nlohmann::json document = nlohmann::json::parse(written);
     for (const auto& f : document["findings"])
-      if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), f["message"].get<std::string>()));
+      if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)));
     return out;
   }
 

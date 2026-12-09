@@ -2,51 +2,91 @@
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::knows-nothing-odd",
-    "message": "shop@store::knows-nothing-odd names the relation 'likes', which the metamodel does not declare"
+    "message": "shop@store::knows-nothing-odd names the relation 'likes', which the metamodel does not declare",
+    "location": {
+      "file": "shop.ds",
+      "line": 18
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::ranges-wrong",
-    "message": "shop@store::ranges-wrong ranges inside 'shop@nowhere', which nothing declares"
+    "message": "shop@store::ranges-wrong ranges inside 'shop@nowhere', which nothing declares",
+    "location": {
+      "file": "shop.ds",
+      "line": 22
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::ranges-wrong",
-    "message": "shop@store::ranges-wrong ranges over 'widget', which is no kind of the language"
+    "message": "shop@store::ranges-wrong ranges over 'widget', which is no kind of the language",
+    "location": {
+      "file": "shop.ds",
+      "line": 22
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::names-nothing",
-    "message": "shop@store::names-nothing names 'REQ-00009-1', which nothing declares"
+    "message": "shop@store::names-nothing names 'REQ-00009-1', which nothing declares",
+    "location": {
+      "file": "shop.ds",
+      "line": 28
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::names-nothing",
-    "message": "shop@store::names-nothing names 'shop@store::Basket', which nothing declares"
+    "message": "shop@store::names-nothing names 'shop@store::Basket', which nothing declares",
+    "location": {
+      "file": "shop.ds",
+      "line": 28
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::names-nothing",
-    "message": "shop@store::names-nothing names the kind 'gadget', which is no kind of the language"
+    "message": "shop@store::names-nothing names the kind 'gadget', which is no kind of the language",
+    "location": {
+      "file": "shop.ds",
+      "line": 28
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::applies-nothing",
-    "message": "shop@store::applies-nothing applies 'reaches', which no definition in scope declares"
+    "message": "shop@store::applies-nothing applies 'reaches', which no definition in scope declares",
+    "location": {
+      "file": "shop.ds",
+      "line": 33
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::reads-odd",
-    "message": "shop@store::reads-odd compares kind(r) with \"klass\", which it never is"
+    "message": "shop@store::reads-odd compares kind(r) with \"klass\", which it never is",
+    "location": {
+      "file": "shop.ds",
+      "line": 38
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::reads-odd",
-    "message": "shop@store::reads-odd compares r.status with \"final\", which it never is"
+    "message": "shop@store::reads-odd compares r.status with \"final\", which it never is",
+    "location": {
+      "file": "shop.ds",
+      "line": 38
+    }
   },
   {
     "code": "E-RULE-UNKNOWN",
     "subject": "shop@store::reads-odd",
-    "message": "shop@store::reads-odd reads the field 'statsu', which no kind declares and nothing writes: it looks like a misspelling of 'status'"
+    "message": "shop@store::reads-odd reads the field 'statsu', which no kind declares and nothing writes: it looks like a misspelling of 'status'",
+    "location": {
+      "file": "shop.ds",
+      "line": 38
+    }
   }
 ]

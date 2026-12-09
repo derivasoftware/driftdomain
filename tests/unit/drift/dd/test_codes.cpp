@@ -47,6 +47,22 @@ TEST(TestFindings, PrintsACoreCodeAsTheInstancesDomainRenamesIt) {
             std::string::npos);
 }
 
+TEST(TestFindings, PlacesAFindingWhereAnotherInstanceIsWrittenWhenItIs) {
+  LoadedDomain loaded;
+  loaded.findings->clear();
+  const Instance& r1 = loaded.workspace.instance(loaded.id("R1"));
+  Instance elsewhere = r1;
+  elsewhere.location.line = 99;
+  const Instance nowhere;
+  loaded.findings->emitAt("E-TRANSITION", r1, elsewhere, "m");
+  loaded.findings->emitAt("E-TRANSITION", r1, nowhere, "n");
+  const std::vector<Reported> sorted = loaded.findings->sorted();
+  ASSERT_EQ(sorted.size(), 2u);
+  EXPECT_EQ(sorted[1].finding.location.line, 99);  // where the other is
+  EXPECT_EQ(sorted[1].finding.subject, sorted[0].finding.subject);  // about r1 both
+  EXPECT_EQ(sorted[0].finding.location.line, r1.location.line);  // the other is nowhere: where r1 is
+}
+
 TEST(TestFindings, SortsThoseWithNoPlaceFirstAndWritesEachOnce) {
   LoadedDomain loaded;
   loaded.findings->clear();

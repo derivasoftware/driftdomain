@@ -19,6 +19,13 @@ void Findings::emit(const std::string& code, const Instance& about, const std::s
   reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(printed), message, about.location, about.qualified), about.located});
 }
 
+void Findings::emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message) {
+  emit(code, about, message);
+  if (!placed.located) return;
+  reported_.back().finding.location = placed.location;
+  reported_.back().located = true;
+}
+
 void Findings::emitFree(const std::string& code, const std::string& message) {
   reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false});
 }

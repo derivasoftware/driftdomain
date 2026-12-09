@@ -2,11 +2,19 @@
   {
     "code": "E-RULE-BROKEN",
     "subject": "p@m::Link::send::in-range",
-    "message": "p@m::Link::send::in-range is broken for k = p@m::Client::run::sequence::m1, v = 150"
+    "message": "p@m::Link::send::in-range is broken for k = p@m::Client::run::sequence::m1, v = 150",
+    "location": {
+      "file": "shop.ds",
+      "line": 32
+    }
   },
   {
     "code": "E-RULE-BROKEN",
     "subject": "p@m::Link::send::tagged",
-    "message": "p@m::Link::send::tagged is broken for k = p@m::Client::run::sequence::m1, t = \"b\""
+    "message": "p@m::Link::send::tagged is broken for k = p@m::Client::run::sequence::m1, t = \"b\"",
+    "location": {
+      "file": "shop.ds",
+      "line": 32
+    }
   }
 ]

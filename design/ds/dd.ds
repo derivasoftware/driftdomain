@@ -234,9 +234,10 @@ package driftdomain@drift {
         is answered as ds's Solver answers it: the most bound ready literal next, a relation's targets in the
         order the document writes them, a field as ds reads it (a list's members joined by ", ", "" when not
         written, a text quoted against a string), name, id and kind as ds gives them, a flag a bool attribute
-        written true, in up and down what holds what. Each breach is E-RULE-BROKEN at the rule: "<rule> is broken
-        for <subject>", and for a never ": <what its first answer binds beyond>", the subjects in the order of
-        their (variable, text) pairs; ten, then "<rule> is broken <n> more times". What a rule applies of its
+        written true, in up and down what holds what. Each breach is E-RULE-BROKEN about the rule, placed as ds
+        places it (DS-1016): where the first thing the rule ranges over is written, when the document says where;
+        else where the rule is. "<rule> is broken for <subject>", and for a never ": <what its first answer binds beyond>", the subjects in the order of
+        their (variable, text) pairs; ten, then "<rule> is broken <n> more times", where the rule is. What a rule applies of its
         definitions and what arg() reads is REQ-00917-1's.
         Where dd differs from ds: a relation word may be a ref's inverse (ds has none); an artefact is in no box
         but what contains it (ds also puts it in the box it is written in).
@@ -247,7 +248,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00916-1
       title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
-      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule.
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016): each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules).
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
@@ -1241,6 +1242,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + Findings(model: Model, codes: Codes)
       + emit(code: std::string, about: Instance, message: std::string) -> void
+      + emitAt(code: std::string, about: Instance, placed: Instance, message: std::string) -> void { @requirement REQ-00916-1 }
       + emitFree(code: std::string, message: std::string) -> void
       + clear() -> void
       + sorted() -> std::vector<Reported>

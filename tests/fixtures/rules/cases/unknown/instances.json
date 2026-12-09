@@ -13,6 +13,10 @@
         "about": [
           "driftspec:shop"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 2
       }
     },
     {
@@ -23,6 +27,10 @@
         "modules": [
           "driftspec:shop@store"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 1
       }
     },
     {
@@ -41,6 +49,10 @@
           "driftspec:shop@store::applies-nothing",
           "driftspec:shop@store::reads-odd"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 7
       }
     },
     {
@@ -53,6 +65,10 @@
         "inherits": [
           "driftspec:shop@store::Order"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 11
       }
     },
     {
@@ -63,6 +79,10 @@
         "methods": [
           "driftspec:shop@store::Order::total"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 8
       }
     },
     {
@@ -73,7 +93,11 @@
         "returns": "int",
         "visibility": "+"
       },
-      "refs": {}
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 9
+      }
     },
     {
       "kind": "driftspec:logic.rule",
@@ -86,6 +110,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 30
       }
     },
     {
@@ -100,6 +128,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 14
       }
     },
     {
@@ -113,6 +145,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 25
       }
     },
     {
@@ -126,6 +162,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 20
       }
     },
     {
@@ -139,6 +179,10 @@
         "satisfies": [
           "driftspec:REQ-00001-1"
         ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 35
       }
     }
   ]
