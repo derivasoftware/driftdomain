@@ -350,6 +350,102 @@ package driftdomain@drift {
           + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
           + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
         }
+        class Tables {                     // what a document's rules read, as plain data both sides fill (phase 4)
+          @requirement REQ-00919-1
+          + many kinds: std::vector<TableKind>
+          + many refs: std::vector<TableRef>
+          + many instances: std::vector<TableInstance>
+        }
+        class TableKind {                  // a kind: short name, parent, attributes, refs by name
+          @requirement REQ-00919-1
+          + word: std::string
+          + parent: int
+          + many attributes: std::vector<TableField>
+          + refs: std::map<std::string, int>
+        }
+        class TableField {                 // an attribute as a rule reads it: flag, closed field
+          @requirement REQ-00919-1
+          + name: std::string
+          + flag: bool
+          + closed: bool
+          + many values: std::vector<std::string>
+        }
+        class TableRef {                   // a ref: name, inverse, contains, what it joins
+          @requirement REQ-00919-1
+          + name: std::string
+          + inverse: std::string
+          + contains: bool
+          + anyKind: bool
+          + many targets: std::vector<int>
+        }
+        class TableValue {                 // an attribute's value as written
+          @requirement REQ-00919-1
+          + text: std::string
+          + quoted: bool
+          + list: bool
+          + many members: std::vector<std::string>
+          + isTrue: bool
+        }
+        class TableInstance {              // an instance: name, kind, attributes, refs' targets as written
+          @requirement REQ-00919-1
+          + name: std::string
+          + kind: int
+          + attributes: std::map<std::string, TableValue>
+          + many refs: std::vector<std::pair<std::string, std::vector<int>>>
+        }
+        class TableFacts : Facts {         // the facts over Tables: the engine's and a generated store's one reading
+          @requirement REQ-00915-1
+          + TableFacts(tables: Tables) { @requirement REQ-00919-1 }
+          + kind(word: std::string) -> bool
+          + kinds() -> std::vector<std::string>
+          + flag(word: std::string) -> bool
+          + relation(word: std::string) -> bool
+          + joins(relation: std::string, kind: std::string, from: bool) -> bool
+          + field(name: std::string) -> FieldSpec
+          + fields() -> std::set<std::string>
+          + declared(id: std::string) -> bool
+          + kindOf(id: std::string) -> std::string
+          + written(field: std::string) -> bool
+          + written(field: std::string, value: std::string) -> bool
+          + writtenFields() -> std::set<std::string>
+          + members(kind: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + targets(relation: std::string, from: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + sources(relation: std::string, to: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + holdersOf(relation: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + parentOf(id: std::string) -> std::string { @requirement REQ-00916-1 }
+          + children(id: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
+          + fieldOf(id: std::string, field: std::string) -> std::string { @requirement REQ-00916-1 }
+          + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
+          + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
+          + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
+          + static parameterNames(params: TableValue) -> std::vector<std::string> { @requirement REQ-00917-1 }
+          + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
+          + static shortName(name: std::string) -> std::string
+          - link(in: TableInstance) -> void
+          - edge(word: std::string, from: std::string, to: std::string) -> void
+          - static listed(by: std::map<std::string, std::vector<std::string>>, key: std::string) -> std::vector<std::string>
+          - find(id: std::string) -> const TableInstance*
+          - isA(kind: int, ancestor: int) -> bool
+          - related(kind: std::vector<int>) -> std::set<int>
+          - stands(r: int, kind: std::vector<int>, declaring: bool) -> bool
+          - tables_: Tables
+          - kinds_: std::map<std::string, std::vector<int>>
+          - many flags_: std::set<std::string>
+          - many fields_: std::set<std::string>
+          - declaring_: std::map<int, std::vector<int>>
+          - instances_: std::map<std::string, int>
+          - written_: std::map<std::string, std::set<std::string>>
+          - members_: std::map<std::string, std::vector<std::string>>
+          - forward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
+          - backward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
+          - parent_: std::map<std::string, std::string>
+          - children_: std::map<std::string, std::vector<std::string>>
+        }
+        class TableValues {                // an attribute's value as written, made what the rules read
+          @requirement REQ-00919-1
+          + static of(written: Ojson) -> TableValue
+          + static text(value: Ojson) -> std::string
+        }
         class Extension {                  // what a definition holds for, each tuple once, by its names (phase 3)
           @requirement REQ-00917-1
           + insert(tuple: Tuple) -> bool

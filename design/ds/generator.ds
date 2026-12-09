@@ -206,6 +206,7 @@ package driftdomain@driftdomain {
         + owner: str
         + held: bool { @requirement REQ-00942-1 }
         + inner_enums: dict
+        + clause: str                       // syntax(<clause>): a clause of the rule language (DS-960)
         + type_text() -> str  // property
       }
     }
@@ -638,7 +639,26 @@ package driftdomain@driftdomain {
         + domain: str
       }
     }
+    module rule_language {
+      class RuleLanguage {                 // the store's rule_language(): Tables filled in memory, the Rules run (DS-960)
+        @requirement REQ-00903-1
+        + refs model: Model
+        + refs members: Members
+        + any() -> bool
+        + formulas() -> list[Kind]
+        + refs() -> list[Ref]
+        + capture() -> str
+        + kinds() -> str
+        + static field(a: Attribute) -> str
+        + ref_rows() -> str
+        + tables() -> str
+        + read(k: Kind) -> str
+        + code() -> tuple[str, str]
+      }
+    }
+
     module store {
+
       class Store {
         @requirement REQ-00903-1
         + refs model: Model
@@ -648,6 +668,7 @@ package driftdomain@driftdomain {
         + loaders: Loaders
         + checks: Checks
         + held: Held { @requirement REQ-00942-1 }
+        + language: RuleLanguage { @requirement REQ-00903-1 }
         + files() -> dict[str, str]
         + reserve() -> str
         - _per_kind(line: str) -> list[str]

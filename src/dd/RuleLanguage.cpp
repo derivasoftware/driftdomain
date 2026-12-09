@@ -3,7 +3,9 @@
 #include <map>
 #include <string>
 
-#include "drift/dd/RuleFacts.hpp"
+#include "drift/dd/RuleTables.hpp"
+#include "drift/dd/store/rules/TableValues.hpp"
+#include "drift/dd/store/rules/TableFacts.hpp"
 
 namespace drift {
 namespace dd {
@@ -18,7 +20,8 @@ void RuleLanguage::run() {
     written.push_back(std::move(w));
   }
   if (written.empty()) return;
-  const RuleFacts facts(workspace_);
+  const store::rules::Tables tables = RuleTables::of(workspace_);
+  const store::rules::TableFacts facts(tables);
   const store::rules::Rules rules(facts, written);
   for (const store::rules::RuleFinding& f : rules.findings())
     findings_.emit(f.code, workspace_.instance(about.at(f.subject)), f.message);
@@ -35,9 +38,9 @@ bool RuleLanguage::read(int instance, store::rules::Written& out) const {
     const auto value = in.values.find(a.name);
     if (value == in.values.end()) continue;
     if (a.clause == "parameters") {
-      for (const Json& p : value->second) out.parameters.push_back(RuleFacts::text(p));
+      for (const Json& p : value->second) out.parameters.push_back(store::rules::TableValues::text(p));
     } else {
-      out.clauses[a.clause] = RuleFacts::text(value->second);
+      out.clauses[a.clause] = store::rules::TableValues::text(value->second);
     }
   }
   out.id = in.name;

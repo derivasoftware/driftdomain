@@ -281,6 +281,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleDefinitions.ComputesTheDefinitionsARuleAppliesAsDsComputesThem
     }
 
+    requirement REQ-00919-1 {
+      status: draft
+      title: The store generated from a domain shall evaluate the rules and definitions an instance document writes, giving dd check's findings document byte for byte
+      text:
+        DS-960, phase 4. What the rules read is one set of plain tables in the runtime (store::rules::Tables): the
+        loaded kinds (short name, parent, attributes as flags and fields, refs by name), the refs (name, inverse,
+        whether contains, what they join), and each instance's attributes as written and each ref's resolved targets in
+        the order written. dd check fills them from its model and workspace (RuleTables), a generated store from its
+        own tables (the kinds and refs as constants, the rest kept while it loads); both in memory, once a run, never
+        written anywhere. Both read them through one store::rules::TableFacts and evaluate with store::rules::Rules,
+        each formula's clauses read from its kind's values, so a generated store finds what dd check finds: its
+        findings document is dd check's byte for byte. A store whose domain has no rule or definition kind (no for or
+        if clause) generates none of this. No speed is claimed: the rule language costs both the same, and a rule over
+        two ranges of one kind, or a definition applied in a recursion, costs the square of the instances it ranges
+        over (ds's selective solving, DS-707 and DS-940, is not ported; DS-999).
+      tags: dd, rules, driftspec, store
+    }
+
+    verification VER-00919-1 {
+      status: draft
+      @requirement REQ-00919-1
+      title: Integration tests confirm the store generated from domains/driftspec gives dd check's findings document byte for byte, and ds's rule findings, on every case of the rules oracle
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRules.TheGeneratedStoreFindsWhatDdCheckFindsByteForByte
+    }
+
     requirement REQ-00913-1 {
       status: draft
       title: The reader shall write the clause of the rule language an attribute's text is read as, when the domain marks it syntax(<clause>), and refuse a name that is no clause
@@ -1337,55 +1364,9 @@ package driftdomain@drift {
       - findings_: Findings
     }
 
-    class RuleFacts : store::rules::Facts {   // what a document's rules read: the domain's words, the instances
-      @requirement REQ-00915-1
-      + RuleFacts(workspace: Workspace)
-      + kind(word: std::string) -> bool
-      + kinds() -> std::vector<std::string>
-      + flag(word: std::string) -> bool
-      + relation(word: std::string) -> bool
-      + joins(relation: std::string, kind: std::string, from: bool) -> bool
-      + field(name: std::string) -> store::rules::FieldSpec
-      + fields() -> std::set<std::string>
-      + declared(id: std::string) -> bool
-      + kindOf(id: std::string) -> std::string
-      + written(field: std::string) -> bool
-      + written(field: std::string, value: std::string) -> bool
-      + writtenFields() -> std::set<std::string>
-      + members(kind: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
-      + targets(relation: std::string, from: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
-      + sources(relation: std::string, to: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
-      + holdersOf(relation: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
-      + parentOf(id: std::string) -> std::string { @requirement REQ-00916-1 }
-      + children(id: std::string) -> std::vector<std::string> { @requirement REQ-00916-1 }
-      + fieldOf(id: std::string, field: std::string) -> std::string { @requirement REQ-00916-1 }
-      + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
-      + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
-      + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
-      + static parameterNames(params: Json) -> std::vector<std::string> { @requirement REQ-00917-1 }
-      + static shortName(name: std::string) -> std::string
-      + static text(value: Json) -> std::string
-      + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
-      - stands(ref: RefDecl, kind: std::vector<int>, declaring: bool) -> bool
-      - related(kind: std::vector<int>) -> std::set<int>
-      - refsOf(relation: std::string, inverted: std::vector<const RefDecl*>) -> std::vector<const RefDecl*>
-      - link(instance: int) -> void
-      - edge(word: std::string, from: std::string, to: std::string) -> void
-      - static listed(by: std::map<std::string, std::vector<std::string>>, key: std::string) -> std::vector<std::string>
-      - find(id: std::string) -> const Instance*
-      - workspace_: Workspace
-      - model_: Model
-      - kinds_: std::map<std::string, std::vector<int>>
-      - many flags_: std::set<std::string>
-      - many fields_: std::set<std::string>
-      - declaring_: std::map<int, std::vector<int>>
-      - instances_: std::map<std::string, int>
-      - written_: std::map<std::string, std::set<std::string>>
-      - members_: std::map<std::string, std::vector<std::string>>
-      - forward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
-      - backward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
-      - parent_: std::map<std::string, std::string>
-      - children_: std::map<std::string, std::vector<std::string>>
+    class RuleTables {                      // what a document's rules read, filled from the model and the workspace
+      @requirement REQ-00919-1
+      + static of(workspace: Workspace) -> store::rules::Tables   // in memory, once a run; read through TableFacts
     }
 
     class CheckRunner {                      // each domain check over every binding of its variables

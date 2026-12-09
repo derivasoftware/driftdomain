@@ -227,6 +227,14 @@ set_target_properties(test_generated_driftspec_spec PROPERTIES CXX_STANDARD 20 C
 target_compile_definitions(test_generated_driftspec_spec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/driftspec"
                                                                  DD_GENERATED_IR="*")
 add_test(NAME test_generated_driftspec_spec COMMAND test_generated_driftspec_spec)
+# the rules a document writes, evaluated by the generated driftspec store as dd check evaluates them, byte for byte,
+# over every case of the rules oracle (DS-960, phase 4)
+add_executable(test_generated_rules tests/integration/drift/dd/generated/test_generated_rules.cpp)
+target_link_libraries(test_generated_rules PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_rules PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_rules PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
+                                                        DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+add_test(NAME test_generated_rules COMMAND test_generated_rules)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
 target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"

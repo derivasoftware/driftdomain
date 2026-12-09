@@ -1,12 +1,18 @@
-// The rules a document writes, read by the engine (DS-960): RuleFacts gives the domain's words and the instances,
+// The rules a document writes, read by the engine (DS-960): RuleTables fills from the model and the workspace what
+// store::rules::TableFacts reads, the domain's words and the instances;
 // RuleLanguage reads every instance of a kind whose attributes are clauses and reports what the rule language finds.
 #include <gtest/gtest.h>
 
 #include "LoadedDomain.hpp"
-#include "drift/dd/RuleFacts.hpp"
+#include "drift/dd/RuleTables.hpp"
+#include "drift/dd/store/rules/TableFacts.hpp"
+#include "drift/dd/store/rules/TableValues.hpp"
 #include "drift/dd/RuleLanguage.hpp"
 
 using namespace drift::dd;
+using drift::dd::store::rules::TableFacts;
+using drift::dd::store::rules::Tables;
+using drift::dd::store::rules::TableValues;
 
 namespace {
 // d: a module holds rules and defs (contains); a req is approved or draft, is flaky or not, and refines a req
@@ -38,9 +44,10 @@ std::string instances() {
 }
 }  // namespace
 
-TEST(TestRuleFacts, GivesTheDomainsWordsAndTheInstances) {
+TEST(TestRuleTables, GivesTheDomainsWordsAndTheInstances) {
   LoadedDomain loaded(domain(), instances());
-  const RuleFacts facts(loaded.workspace);
+  const Tables tables = RuleTables::of(loaded.workspace);
+  const TableFacts facts(tables);
   EXPECT_TRUE(facts.kind("req"));
   EXPECT_FALSE(facts.kind("m.req"));
   EXPECT_TRUE(facts.flag("flaky"));
@@ -64,12 +71,13 @@ TEST(TestRuleFacts, GivesTheDomainsWordsAndTheInstances) {
   EXPECT_TRUE(facts.written("flaky", "true"));
   EXPECT_TRUE(facts.written("status", "draft"));
   EXPECT_FALSE(facts.written("status", "approved"));
-  EXPECT_EQ(RuleFacts::shortName("m.req"), "req");
+  EXPECT_EQ(TableFacts::shortName("m.req"), "req");
 }
 
-TEST(TestRuleFacts, GivesWhatARuleIsEvaluatedOverInTheOrderWritten) {
+TEST(TestRuleTables, GivesWhatARuleIsEvaluatedOverInTheOrderWritten) {
   LoadedDomain loaded(domain(), instances());
-  const RuleFacts facts(loaded.workspace);
+  const Tables tables = RuleTables::of(loaded.workspace);
+  const TableFacts facts(tables);
   EXPECT_EQ(facts.members("rule"), (std::vector<std::string>{"p@m::r", "p@m::s"}));
   EXPECT_EQ(facts.targets("rules", "p@m"), (std::vector<std::string>{"p@m::r", "p@m::s"}));
   EXPECT_EQ(facts.targets("contains", "p@m"), (std::vector<std::string>{"p@m::r", "p@m::s", "p@m::reaches"}));
@@ -87,12 +95,14 @@ TEST(TestRuleFacts, GivesWhatARuleIsEvaluatedOverInTheOrderWritten) {
   EXPECT_EQ(facts.propertyOf("nothing", "id"), "");
   EXPECT_TRUE(facts.flagged("REQ-00001-1", "flaky"));
   EXPECT_FALSE(facts.flagged("p@m::r", "flaky"));
-  EXPECT_EQ(RuleFacts::entityName("shop@store::Cart"), "Cart");
-  EXPECT_EQ(RuleFacts::entityName("shop@store"), "store");
-  EXPECT_EQ(RuleFacts::entityName("shop"), "shop");
-  EXPECT_EQ(RuleFacts::parameterNames(Json("msg: int, tag: string")), (std::vector<std::string>{"msg", "tag"}));
-  EXPECT_EQ(RuleFacts::parameterNames(Json::array({"msg: int", " n"})), (std::vector<std::string>{"msg", "n"}));
-  EXPECT_TRUE(RuleFacts::parameterNames(Json()).empty());
+  EXPECT_EQ(TableFacts::entityName("shop@store::Cart"), "Cart");
+  EXPECT_EQ(TableFacts::entityName("shop@store"), "store");
+  EXPECT_EQ(TableFacts::entityName("shop"), "shop");
+  EXPECT_EQ(TableFacts::parameterNames(TableValues::of(Json("msg: int, tag: string"))), (std::vector<std::string>{"msg", "tag"}));
+  EXPECT_EQ(TableFacts::parameterNames(TableValues::of(Json::array({"msg: int", " n"}))), (std::vector<std::string>{"msg", "n"}));
+  EXPECT_TRUE(TableFacts::parameterNames(TableValues::of(Json())).empty());
+  EXPECT_TRUE(TableFacts::parameterNames(TableValues::of(Json(2))).empty());
+  EXPECT_EQ(TableValues::of(Json::object({{"b", 1}, {"a", 2}})).text, R"({"b":1,"a":2})");  // as written
   EXPECT_TRUE(facts.argsTo("p@m::r").empty());  // it calls nothing
 }
 

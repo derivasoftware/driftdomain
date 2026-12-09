@@ -19,6 +19,7 @@ class Attribute:
     owner: str  # the qualified kind (or trait) that declares it
     held: bool = False  # held down the containment tree (DS-962)
     inner_enums: dict = field(default_factory=dict)  # the enums its type text names inside a collection, by name
+    clause: str = ""  # syntax(<clause>): its text is that clause of the rule language (DS-960)
 
     @property
     def type_text(self) -> str:

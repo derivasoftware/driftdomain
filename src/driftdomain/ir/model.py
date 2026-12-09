@@ -143,7 +143,7 @@ class Model:
         inner = {} if enum else {w: self._enum(domain, w, trait_enums) for w in re.findall(r"[A-Za-z_][\w.\-]*", t)
                                  if w in trait_enums or (domain, w) in self.enums}
         return Attribute(a["name"], t, bool(a.get("optional")), a.get("default"), "default" in a, enum, owner,
-                         bool(a.get("held")), inner)
+                         bool(a.get("held")), inner, a.get("clause", ""))
 
     def _rule(self, r: dict, label_owner: str, domain: str) -> Rule:
         name = r.get("name") or "rule"
