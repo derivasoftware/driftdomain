@@ -320,7 +320,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-01320-1
       title: An integration test confirms the solver's steps for a recursive definition, a never applying it with its first argument bound and a never over two ranges driven from its claim grow at most 2.2 times when the facts double
-      text: DS-1015. n chains of four classes, n = 200 and 400; the findings are ds's (the driven case of the rules oracle holds them against ds, engine and store byte for byte); before DS-1015 the steps grew four times.
+      text: DS-1015. n chains of four classes, n = 200 and 400; the findings are ds's (the driven case of the rules oracle holds them against ds, engine and store byte for byte); before DS-1015 the steps grew four times. ctest stops it after 120 s, should a regression make it hang.
       method: test
       tests:
         tests/integration/drift/dd/store/rules/test_cost.cpp::TestRulesCost.RecursionAndNeversCostStepsThatGrowLinearlyWithTheFacts

@@ -141,6 +141,8 @@ foreach(test_source ${driftdomain_rules_TESTS})
   target_compile_definitions(${test_name} PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+# the counted cost of the rule language (DS-1015): ctest stops it if a regression makes it hang (under 1 s now)
+set_tests_properties(test_rules_cost PROPERTIES TIMEOUT 120)
 
 # The domain generator (DS-966): a domain's C++ generated at build time, held to the engine's findings. One library
 # and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain read
