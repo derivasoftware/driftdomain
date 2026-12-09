@@ -175,9 +175,8 @@ package driftdomain@drift {
         written, a text quoted against a string), name, id and kind as ds gives them, a flag a bool attribute
         written true, in up and down what holds what. Each breach is E-RULE-BROKEN at the rule: "<rule> is broken
         for <subject>", and for a never ": <what its first answer binds beyond>", the subjects in the order of
-        their (variable, text) pairs; ten, then "<rule> is broken <n> more times". A rule whose where or claim
-        applies a definition is not evaluated until definitions are (phase 3), nor one that writes arg() (a
-        sequence's calls are no facts of an instance document yet).
+        their (variable, text) pairs; ten, then "<rule> is broken <n> more times". What a rule applies of its
+        definitions and what arg() reads is REQ-00917-1's.
         Where dd differs from ds: a relation word may be a ref's inverse (ds has none); an artefact is in no box
         but what contains it (ds also puts it in the box it is written in).
       tags: dd, rules, driftspec
@@ -190,8 +189,35 @@ package driftdomain@drift {
       text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule.
       method: test
       tests:
-        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
-        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleCases.CoverEveryFindingOfTheRuleLanguage
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
+    }
+
+    requirement REQ-00917-1 {
+      status: draft
+      title: dd check shall compute the definitions an instance document writes, stratum by stratum to their fixpoint, so that a rule applying one is evaluated over what it holds for, and give a finding for a definition that negates itself through recursion
+      text:
+        DS-960, phase 3. A definition is found from the scope of the formula that applies it outward, as
+        REQ-00915-1 resolves names. Definitions are placed in strata as ds's check::Strata places them (one above
+        each it negates, at least at each it applies); one that negates itself through recursion has none:
+        E-RULE-UNSTRATIFIED "<d> negates itself through recursion: no order of evaluation decides it", and it,
+        what applies it among the definitions, and each rule whose where or claim applies it are not evaluated.
+        Each stratum is computed to its fixpoint, every case solved again until no tuple is added (the tuples ds's
+        semi-naive passes reach); a call answers the definition's tuples in the order of their names. A broken
+        never's finding adds, for each definition its claim applies with arguments the answer binds, the first case
+        that holds for them as what it binds beyond its parameters: " (<d>: m = <id>)". arg(k, p, v) answers the
+        argument a call k passes to the parameter p of the first callable it calls, when it is a number or a
+        string as written.
+      tags: dd, rules, driftspec
+    }
+
+    verification VER-00917-1 {
+      status: draft
+      @requirement REQ-00917-1
+      title: Integration tests confirm dd check gives ds's findings for rules over definitions, recursion, negation, strata and arg() in the cases made from ds designs
+      text: DS-960, phase 3. tests/fixtures/rules/designs/{definitions,applies,args}, exported by ds 0.3.31 into tests/fixtures/rules/cases: a recursive definition in an outer scope, negation across strata, a definition negating itself through recursion and the rule resting on it, a never's through, arg() holding and broken.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleDefinitions.ComputesTheDefinitionsARuleAppliesAsDsComputesThem
     }
 
     requirement REQ-00913-1 {
@@ -1210,6 +1236,8 @@ package driftdomain@drift {
       + fieldOf(id: std::string, field: std::string) -> std::string { @requirement REQ-00916-1 }
       + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
       + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
+      + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
+      + static parameterNames(params: Json) -> std::vector<std::string> { @requirement REQ-00917-1 }
       + static shortName(name: std::string) -> std::string
       + static text(value: Json) -> std::string
       + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }

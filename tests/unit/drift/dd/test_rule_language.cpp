@@ -90,6 +90,10 @@ TEST(TestRuleFacts, GivesWhatARuleIsEvaluatedOverInTheOrderWritten) {
   EXPECT_EQ(RuleFacts::entityName("shop@store::Cart"), "Cart");
   EXPECT_EQ(RuleFacts::entityName("shop@store"), "store");
   EXPECT_EQ(RuleFacts::entityName("shop"), "shop");
+  EXPECT_EQ(RuleFacts::parameterNames(Json("msg: int, tag: string")), (std::vector<std::string>{"msg", "tag"}));
+  EXPECT_EQ(RuleFacts::parameterNames(Json::array({"msg: int", " n"})), (std::vector<std::string>{"msg", "n"}));
+  EXPECT_TRUE(RuleFacts::parameterNames(Json()).empty());
+  EXPECT_TRUE(facts.argsTo("p@m::r").empty());  // it calls nothing
 }
 
 TEST(TestRuleLanguage, ReportsWhatTheRuleLanguageFindsAboutEachRule) {
@@ -100,5 +104,6 @@ TEST(TestRuleLanguage, ReportsWhatTheRuleLanguageFindsAboutEachRule) {
     if (r.finding.code.rfind("E-RULE", 0) == 0) said.push_back(r.finding.code + " " + r.finding.subject + " " + r.finding.message);
   EXPECT_EQ(said, (std::vector<std::string>{
                       "E-RULE-ARITY d:p@m::s p@m::s applies p@m::reaches to 1 arguments; it takes 2",
+                      "E-RULE-BROKEN d:p@m::r p@m::r is broken for q = REQ-00001-1",
                       "E-RULE-UNKNOWN d:p@m::s p@m::s names the relation 'likes', which the metamodel does not declare"}));
 }

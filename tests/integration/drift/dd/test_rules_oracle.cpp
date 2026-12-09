@@ -40,21 +40,43 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
 
   static std::set<Said> dd(const std::string& written) {
     static const std::set<std::string> kCodes = {"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN",
-                                                 "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN"};
+                                                 "E-RULE-RESERVED", "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN", "E-RULE-UNSTRATIFIED"};
     std::set<Said> out;
     const nlohmann::json document = nlohmann::json::parse(written);
     for (const auto& f : document["findings"])
       if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), f["message"].get<std::string>()));
     return out;
   }
+
+  /// dd check over a case's instances: what it finds of the rule language, and what ds found.
+  static std::pair<std::set<Said>, std::set<Said>> both(const std::string& name) {
+    const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / name;
+    std::ostringstream out, err;
+    drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, out, err);
+    EXPECT_TRUE(err.str().empty()) << err.str();
+    return {dd(out.str()), ds(dir / "findings.json")};
+  }
 };
 
 TEST_P(TestRulesOracle, ChecksTheRulesADocumentWritesAsDsChecksThem) {
-  const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / GetParam();
-  std::ostringstream out, err;
-  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, out, err);
-  ASSERT_TRUE(err.str().empty()) << err.str();
-  EXPECT_EQ(dd(out.str()), ds(dir / "findings.json")) << out.str();
+  const auto [found, expected] = both(GetParam());
+  EXPECT_EQ(found, expected);
+}
+
+/// The rules evaluated over the instances (phase 2): every E-RULE-BROKEN ds gives for the cases made to break rules.
+TEST(TestRulesOracleEvaluation, TellsEachRuleTheInstancesBreakAsDsTellsIt) {
+  for (const char* c : {"broken", "relations", "valid"}) {
+    const auto [found, expected] = TestRulesOracle::both(c);
+    EXPECT_EQ(found, expected) << c;
+  }
+}
+
+/// The definitions computed (phase 3): recursion, negation in strata, a definition with none, through, arg().
+TEST(TestRulesOracleDefinitions, ComputesTheDefinitionsARuleAppliesAsDsComputesThem) {
+  for (const char* c : {"definitions", "applies", "args"}) {
+    const auto [found, expected] = TestRulesOracle::both(c);
+    EXPECT_EQ(found, expected) << c;
+  }
 }
 
 INSTANTIATE_TEST_SUITE_P(Cases, TestRulesOracle, ::testing::ValuesIn(TestRulesOracle::cases()),
@@ -66,7 +88,7 @@ TEST(TestRulesOracleCases, CoverEveryFindingOfTheRuleLanguage) {
   for (const std::string& c : TestRulesOracle::cases())
     for (const auto& f : TestRulesOracle::ds(fs::path(DD_RULES_FIXTURES) / "cases" / c / "findings.json")) said.insert(std::get<0>(f));
   EXPECT_EQ(said, (std::set<std::string>{"E-RULE-UNKNOWN", "E-RULE-ARITY", "E-RULE-UNSAFE", "E-RULE-PATTERN", "E-RULE-RESERVED",
-                                         "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN"}));
+                                         "W-RULE-NEVER-MATCHES", "E-RULE-BROKEN", "E-RULE-UNSTRATIFIED"}));
 }
 
 /// The driftspec domain read from its .dd files says which of its attributes are clauses of the rule language: a rule's

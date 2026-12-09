@@ -115,6 +115,43 @@ std::string RuleFacts::propertyOf(const std::string& id, const std::string& prop
   return property == "name" ? entityName(id) : id;
 }
 
+// what ds's Facts::argsTo gives: the first thing the call calls, its parameters by name, each with the argument written
+// in its place
+std::vector<std::pair<std::string, std::string>> RuleFacts::argsTo(const std::string& call) const {
+  std::vector<std::pair<std::string, std::string>> out;
+  const std::vector<std::string> called = targets("calls", call);
+  const Instance* message = find(call);
+  const Instance* op = called.empty() ? nullptr : find(called.front());
+  if (!message || !op || !message->attributes.is_object() || !op->attributes.is_object()) return out;
+  const std::vector<std::string> names = parameterNames(op->attributes.contains("params") ? op->attributes.at("params") : Json());
+  const Json args = message->attributes.contains("args") ? message->attributes.at("args") : Json::array();
+  for (std::size_t i = 0; i < names.size() && args.is_array() && i < args.size(); ++i) out.push_back({names[i], text(args[i])});
+  return out;
+}
+
+std::vector<std::string> RuleFacts::parameterNames(const Json& params) {
+  std::vector<std::string> written;
+  if (params.is_array()) {
+    for (const Json& p : params) written.push_back(text(p));
+  } else if (params.is_string()) {
+    const std::string all = params.get<std::string>();
+    for (std::size_t from = 0; from < all.size();) {
+      const std::size_t comma = all.find(',', from);
+      written.push_back(all.substr(from, comma == std::string::npos ? std::string::npos : comma - from));
+      from = comma == std::string::npos ? all.size() : comma + 1;
+    }
+  }
+  std::vector<std::string> out;
+  for (const std::string& p : written) {
+    const std::size_t start = p.find_first_not_of(' ');
+    const std::size_t colon = p.find(':');
+    if (start != std::string::npos) out.push_back(p.substr(start, (colon == std::string::npos ? p.size() : colon) - start));
+  }
+  for (std::string& name : out)
+    while (!name.empty() && name.back() == ' ') name.pop_back();
+  return out;
+}
+
 bool RuleFacts::flagged(const std::string& id, const std::string& flag) const {
   const Instance* in = find(id);
   return in && in->attributes.is_object() && in->attributes.contains(flag) && in->attributes.at(flag) == true;

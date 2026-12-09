@@ -9,6 +9,18 @@ package p {
           where k calls p@m::Link::send
           holds arg(k, msg, v)
         }
+        rule in-range {
+          @requirement REQ-00001-1
+          for message k
+          where k calls p@m::Link::send, arg(k, msg, v)
+          holds v > 0, v < 100
+        }
+        rule tagged {
+          @requirement REQ-00001-1
+          for message k
+          where k calls p@m::Link::send, arg(k, tag, t)
+          never t = "b"
+        }
       }
     }
     class Client {

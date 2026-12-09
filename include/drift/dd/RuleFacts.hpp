@@ -43,6 +43,9 @@ class RuleFacts : public store::rules::Facts {
   std::string fieldOf(const std::string& id, const std::string& field) const override;
   std::string propertyOf(const std::string& id, const std::string& property) const override;
   bool flagged(const std::string& id, const std::string& flag) const override;
+  std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const override;
+  /// The names of a callable's parameters, from its params ("msg: int, tag: string", or one "name: type" each).
+  static std::vector<std::string> parameterNames(const Json& params);
 
   /// An entity's name as ds names it, from its id: what follows the last ::, else the last @ (shop@store::Cart -> Cart,
   /// shop@store -> store, shop -> shop).
