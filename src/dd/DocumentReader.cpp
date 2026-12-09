@@ -26,6 +26,7 @@ Json DocumentReader::document() {
         merge(out["domains"][first.first->second], part);
     }
   }
+  refuse(domains_.refused());  // every bare name a check reads through no variable, at once (DS-1001)
   applyOrders(out, domains_.orders());
   return out;
 }
@@ -41,6 +42,13 @@ void DocumentReader::merge(Json& whole, const Json& part) {
   std::set<std::string> uses = whole["uses"].get<std::set<std::string>>();
   for (const Json& u : part["uses"]) uses.insert(u.get<std::string>());
   whole["uses"] = Json(std::vector<std::string>(uses.begin(), uses.end()));
+}
+
+void DocumentReader::refuse(const std::vector<std::string>& refused) {
+  if (refused.empty()) return;
+  std::string message;
+  for (const std::string& r : refused) message += (message.empty() ? "" : "\n") + r;
+  throw ReadError(message);
 }
 
 void DocumentReader::applyOrders(Json& document, const Orders& orders) {

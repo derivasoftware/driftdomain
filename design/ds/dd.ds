@@ -324,7 +324,8 @@ package driftdomain@drift {
       - many paths_: std::set<std::string>   // a bare word read as a path, not an enum value
       - self_: bool                            // a rule's instance: a bare attribute name reads from it
       - first_: std::string                    // the first variable bound, shown in a refusal
-      + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>, self: bool)
+      - refused_: std::vector<std::string>     // where refusals are noted; none: the first is thrown
+      + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>, self: bool, refused: std::vector<std::string>)
       + of(node: TSNode) -> Json fails ReadError    // by the node's type, one member each
       - logical(node: TSNode) -> Json
       - negation(node: TSNode) -> Json
@@ -363,6 +364,8 @@ package driftdomain@drift {
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
       + typeText(tree: SyntaxTree, node: TSNode) -> std::string
       + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>, self: bool) -> Expressions
+      + refused() -> std::vector<std::string> { @requirement REQ-00918-1 }
+      - many refused_: std::vector<std::string>
       - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
       - clause(tree: SyntaxTree, node: TSNode) -> std::string { @requirement REQ-00913-1 }
@@ -395,6 +398,7 @@ package driftdomain@drift {
       - items_: std::map<std::string, Item>  // a domain item's reader, by its node's type
       - orders_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>
       + DomainReader(names: Names)
+      + refused() -> std::vector<std::string> { @requirement REQ-00918-1 }
       + domain(tree: SyntaxTree, node: TSNode) -> Json
       + layer(tree: SyntaxTree, node: TSNode) -> Json
       + orders() -> std::map<std::string, std::vector<std::pair<std::string, std::string>>>
@@ -427,6 +431,7 @@ package driftdomain@drift {
       + DocumentReader(trees: std::vector<SyntaxTree>)
       + document() -> Json fails ReadError
       - static merge(whole: Json, part: Json) -> void
+      - static refuse(refused: std::vector<std::string>) -> void fails ReadError { @requirement REQ-00918-1 }
       - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
       - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json
     }
@@ -478,7 +483,8 @@ package driftdomain@drift {
         would read as absent and the check would quietly give nothing (DS-987). So a bare name that is an attribute or
         a ref of the domain, which no variable of the check (its for, or a quantifier around the name) binds, is a
         ReadError at the name, "<file>:<line>:<col>: '<n>' is an attribute or ref, which no variable here binds: a
-        check has no instance of its own, so read it through one (<v>.<n>)", <v> the check's first variable. This
+        check has no instance of its own, so read it through one (<v>.<n>)", <v> the check's first variable; every
+        one in the files read is said at once, one a line, in the order read. This
         holds for a path's first name (n.x) and inside a quantifier's where. Not refused: a variable, `name`, an enum
         value the name reads as, and the enum members() names. A rule keeps reading a bare name from its instance; a
         domain document (IR) is not read through dd read, and dd check reads such a name as absent there.
@@ -491,7 +497,7 @@ package driftdomain@drift {
     verification VER-00918-1 {
       status: draft
       @requirement REQ-00918-1
-      title: Integration tests confirm dd read refuses a check reading an attribute through no variable, at its place, in a path and in a quantifier, and reads an enum named to members()
+      title: Integration tests confirm dd read refuses a check reading an attribute through no variable, at its place, in a path and in a quantifier, every one at once, and reads an enum named to members()
       method: test
       tests:
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.RefusesACheckThatReadsAnAttributeThroughNoVariable

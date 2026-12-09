@@ -28,6 +28,8 @@ class DocumentReader {
 
   /// A later part of a domain into the domain read first.
   static void merge(Json& whole, const Json& part);
+  /// ReadError saying every refusal, one a line; nothing when there is none.
+  static void refuse(const std::vector<std::string>& refused);
   /// Every domain's entities in its order: those listed first, in that order, the rest as read.
   static void applyOrders(Json& document, const Orders& orders);
   /// One domain's entities in its order, the errors of its order added to `errors`.

@@ -22,6 +22,8 @@ namespace dd {
 class DomainReader {
  public:
   explicit DomainReader(const Names& names);
+  /// What the checks read so far refused, each at its place (DS-1001).
+  const std::vector<std::string>& refused() const { return kinds_.refused(); }
 
   Json domain(const SyntaxTree& tree, TSNode node);
   Json layer(const SyntaxTree& tree, TSNode node) const;
