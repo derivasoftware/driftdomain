@@ -45,6 +45,6 @@ class TestStoreReserve:
     def test_load_sizes_every_container_once_before_the_document_loads(self, model):
         source = Store(model).files()["dd_store.cpp"]
         sized = source.index("  instances.reserve(all.size());")
-        assert sized < source.index('  for (const auto& j : doc.at("instances")) {')
+        assert sized < source.index('  for (const auto& j : all) {\n    Instance in;')  # the load, after the sizing
         assert "    t_t_item.reserve(per[0]);" in source and "    t_t_special.reserve(per[1]);" in source
         assert "  rel_t_item_uses.reserve(all.size());" in source

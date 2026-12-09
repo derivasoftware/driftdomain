@@ -5,6 +5,7 @@
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Model.hpp"
 #include "drift/dd/Workspace.hpp"
+#include "drift/dd/store/Reopenings.hpp"
 
 namespace drift {
 namespace dd {
@@ -19,6 +20,8 @@ class InstanceLoader {
   void load(const Json& document);
 
  private:
+  /// How each kind the document writes adds up an instance written again: its text attributes join, its lists gather.
+  store::Reopenings::Specs specs(const Json& document) const;
   Instance instance(const Json& written) const;
   static void refs(const Instance& instance);
   static void location(const Json& written, Instance& instance);

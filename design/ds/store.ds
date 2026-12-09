@@ -112,6 +112,23 @@ package driftdomain@drift {
         - static of(index: std::unordered_map<int, std::vector<int>>, id: int) -> std::vector<int>
       }
 
+      class MergeSpec {                    // how a kind's attributes add up when an instance is written again
+        @requirement REQ-01322-1
+        + joined: std::set<std::string>
+        + listed: std::set<std::string>
+      }
+      class Reopenings {                   // an instance written more than once, read as one (DS-955)
+        @requirement REQ-01321-1
+        + static merged(document: Ojson, specs: Specs, conflicts: Conflicts) -> std::optional<Ojson>
+        + static joined(kept: std::string, value: std::string) -> std::string { @requirement REQ-01322-1 }
+        - static key(in: Ojson) -> std::pair<std::string, std::string>
+        - static add(kept: Ojson, later: Ojson, spec: MergeSpec, at: std::size_t, conflicts: Conflicts) -> void
+        - static attribute(kept: Ojson, later: Ojson, name: std::string, value: Ojson, spec: MergeSpec, at: std::size_t, conflicts: Conflicts) -> void { @requirement REQ-01323-1 }
+        - static gathered(into: Ojson, more: Ojson) -> void
+        - static text(value: Ojson) -> std::string
+        - static place(in: Ojson) -> std::string
+      }
+
       class StoreBase {                    // what every generated Store shares: instances, findings, the document
         @requirement REQ-00904-1
         + many instances: std::vector<Instance>

@@ -318,6 +318,70 @@ package driftdomain@drift {
       tags: dd, rules, driftspec, performance
     }
 
+    requirement REQ-01321-1 {
+      status: draft
+      title: dd check and a generated store shall read an instance written more than once under one kind and one name as one instance, standing where it was first written, whose refs gather the targets every writing names, each once
+      text:
+        DS-955 (gap 3; w2:p3's plan, rules 1, 6, 7), as ds reads a box reopened. One rule, store::Reopenings, which
+        both read the instance document through. The instance stands at its first writing's place in the document
+        and at its location (a later one's when the first has none). Refs gather: each target once, in the order
+        written. The same name under another kind is another instance, as without this. A child written inside its
+        parent is the parent written again with that child among its contains refs, so it gathers by the same rule.
+      tags: dd, driftspec, store
+    }
+
+    verification VER-01321-1 {
+      status: draft
+      @requirement REQ-01321-1
+      title: An integration test confirms a requirement written twice, naming one box each time, is one instance with both, for dd check and the generated driftspec store alike
+      text: DS-955. tests/fixtures/reopened: about takes [0..1]; one instance with both targets breaks it (E-MULTIPLICITY), neither writing alone would. dd check's and the store's documents byte for byte.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.AnInstanceWrittenTwiceIsOneWhoseRefsGatherWhatEachWritingWrites
+    }
+
+    requirement REQ-01322-1 {
+      status: draft
+      title: dd check and a generated store shall join a text attribute an instance writes differently in two writings as ds joins a reopened module's fields, and gather the members of a list or set attribute
+      text:
+        DS-955 (rules 2, 3, 4). Absent in the instance so far: taken. Equal: one. A text (its type text, a type
+        family read as its base) written differently: kept + ", " + new, unless new is already one of the comma
+        parts (ds's Model::addUp). No finding of its own: the domain's checks read the joined value, so
+        domains/driftspec's W-LANGUAGE-UNKNOWN says ds's words for a box in two languages. A list or a set: its
+        members gathered, each once, first seen first.
+      tags: dd, driftspec, store
+    }
+
+    verification VER-01322-1 {
+      status: draft
+      @requirement REQ-01322-1
+      title: An integration test confirms a module reopened in two languages gives ds's W-LANGUAGE-UNKNOWN word for word, and one reopened in the same language gives none, for dd check and the generated driftspec store alike
+      text: DS-955. ds check of the same design says "shop@store says two languages (cpp, python): one box, one language".
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.ATextWrittenTwiceJoinsAsDsJoinsAReopenedModulesFields
+    }
+
+    requirement REQ-01323-1 {
+      status: draft
+      title: dd check and a generated store shall keep the first value of any other attribute an instance writes differently in two writings, and give W-ATTR-REOPENED naming both values and both places
+      text:
+        DS-955 (rule 5). An enum, a number, a bool, a date or a map written differently: the first is read, and the
+        core finding W-ATTR-REOPENED (warning, renamable by a domain as E-ATTR-TYPE is) says "<name> writes <attr>
+        as <first> (<file>:<line>) and as <later> (<file>:<line>)", a place left out where a writing has none. An
+        instance of a kind no loaded domain declares is said nothing of, as the free checks say nothing of it.
+      tags: dd, driftspec, store
+    }
+
+    verification VER-01323-1 {
+      status: draft
+      @requirement REQ-01323-1
+      title: An integration test confirms a status written draft and then approved keeps draft and gives W-ATTR-REOPENED with both places, for dd check and the generated driftspec store alike
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.AnEnumWrittenTwiceDifferentlyKeepsTheFirstAndSaysBothPlaces
+    }
+
     verification VER-01320-1 {
       status: draft
       @requirement REQ-01320-1
@@ -920,6 +984,7 @@ package driftdomain@drift {
       + located: bool
       + location: drift::core::finding::Location
       + values: std::map<std::string, Json>   // the attributes written and well typed, or defaulted
+      + many reopened: std::vector<std::string> { @requirement REQ-01323-1 }
     }
 
     class Absent {                           // Thrown when an expression reads an absent optional
@@ -1178,7 +1243,8 @@ package driftdomain@drift {
     class InstanceLoader {                   // A dd-ir/0 instance document loaded into a workspace
       @requirement REQ-00902-1
       + InstanceLoader(model: Model, workspace: Workspace)
-      + load(document: Json) -> void
+      + load(document: Json) -> void { @requirement REQ-01321-1 }
+      - specs(document: Json) -> store::Reopenings::Specs { @requirement REQ-01322-1 }
       - instance(written: Json) -> Instance fails LoadError { @requirement REQ-00952-1 }   // refuses one of an abstract kind
       - static refs(instance: Instance) -> void
       - static location(written: Json, instance: Instance) -> void

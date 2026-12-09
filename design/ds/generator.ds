@@ -639,6 +639,16 @@ package driftdomain@driftdomain {
         + domain: str
       }
     }
+    module reopening {
+      class Reopening {                    // each kind's MergeSpec and the load's merge, as the engine's loader (DS-955)
+        @requirement REQ-00903-1
+        + refs model: Model
+        + static joins(a: Attribute) -> bool
+        + static gathers(a: Attribute) -> bool
+        + specs() -> str
+        + code() -> tuple[str, str]
+      }
+    }
     module rule_language {
       class RuleLanguage {                 // the store's rule_language(): Tables filled in memory, the Rules run (DS-960)
         @requirement REQ-00903-1

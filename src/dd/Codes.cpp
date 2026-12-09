@@ -24,7 +24,7 @@ Codes::Codes(const Model& model) {
 
 const std::vector<std::pair<std::string, std::string>>& Codes::core() {
   static const std::vector<std::pair<std::string, std::string>> kCore = {
-      {"E-KIND-UNKNOWN", "error"}, {"E-NAME-PATTERN", "error"}, {"E-ATTR-UNKNOWN", "error"}, {"E-ATTR-TYPE", "error"},  {"E-ATTR-MISSING", "error"},
+      {"E-KIND-UNKNOWN", "error"}, {"E-NAME-PATTERN", "error"}, {"E-ATTR-UNKNOWN", "error"}, {"E-ATTR-TYPE", "error"}, {"W-ATTR-REOPENED", "warning"},  {"E-ATTR-MISSING", "error"},
       {"E-MULTIPLICITY", "error"}, {"N-REF-OPEN", "note"},      {"E-REF-KIND", "error"},     {"E-TRANSITION", "error"},
       {"E-REF-UNPINNED", "error"}, {"W-REVISION-DRIFT", "warning"},
       // the rule language's (DS-960)
