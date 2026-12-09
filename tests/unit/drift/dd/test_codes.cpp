@@ -63,6 +63,21 @@ TEST(TestFindings, PlacesAFindingWhereAnotherInstanceIsWrittenWhenItIs) {
   EXPECT_EQ(sorted[0].finding.location.line, r1.location.line);  // the other is nowhere: where r1 is
 }
 
+TEST(TestFindings, PlacesAFindingWhereAPartOfTheInstanceIsWritten) {
+  LoadedDomain loaded;
+  loaded.findings->clear();
+  const Instance& r1 = loaded.workspace.instance(loaded.id("R1"));
+  drift::core::finding::Location part;
+  part.file = "rules.ds";
+  part.line = 7;
+  loaded.findings->emitAt("E-TRANSITION", r1, part, "m");  // a clause line's part (DS-1019)
+  const std::vector<Reported> sorted = loaded.findings->sorted();
+  ASSERT_EQ(sorted.size(), 1u);
+  EXPECT_TRUE(sorted[0].located);
+  EXPECT_EQ(sorted[0].finding.location.file, "rules.ds");
+  EXPECT_EQ(sorted[0].finding.location.line, 7);
+}
+
 TEST(TestFindings, SortsThoseWithNoPlaceFirstAndWritesEachOnce) {
   LoadedDomain loaded;
   loaded.findings->clear();

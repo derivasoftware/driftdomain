@@ -47,7 +47,8 @@ class Safety {
         if (!known(t, bound) && told.insert(t.name()).second) {
           out.push_back({"E-RULE-UNSAFE", id, id + " leaves the variable '" + t.name() +
                                                   "' unbound: a negation or a comparison tests only what a positive literal binds" +
-                                                  (!reads(t) && readsAny(l) ? "; if it is a text, write \"" + t.name() + "\"" : "")});
+                                                  (!reads(t) && readsAny(l) ? "; if it is a text, write \"" + t.name() + "\"" : ""),
+                         "", l.part});
           ok = false;
         }
     return ok;

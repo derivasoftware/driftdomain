@@ -4,6 +4,7 @@
 #include <string>
 
 #include "drift/dd/RuleTables.hpp"
+#include "drift/dd/store/rules/ClauseLines.hpp"
 #include "drift/dd/store/rules/TableValues.hpp"
 #include "drift/dd/store/rules/TableFacts.hpp"
 
@@ -28,8 +29,15 @@ void RuleLanguage::run() {
   const store::rules::TableFacts facts(tables);
   const store::rules::Rules rules(facts, written);
   for (const store::rules::RuleFinding& f : rules.findings()) {
-    const auto placed = named.find(f.at);
     const Instance& subject = workspace_.instance(about.at(f.subject));
+    if (!f.place.file.empty()) {  // on the part it is about, where the clause lines say it is written (DS-1019)
+      drift::core::finding::Location at;
+      at.file = f.place.file;
+      at.line = f.place.line;
+      findings_.emitAt(f.code, subject, at, f.message);
+      continue;
+    }
+    const auto placed = named.find(f.at);
     findings_.emitAt(f.code, subject, placed == named.end() ? subject : workspace_.instance(placed->second), f.message);
   }
 }
@@ -50,6 +58,7 @@ bool RuleLanguage::read(int instance, store::rules::Written& out) const {
       out.clauses[a.clause] = store::rules::TableValues::text(value->second);
     }
   }
+  out.lines = store::rules::ClauseLines::of(in.clauses);
   out.id = in.name;
   out.rule = rule;
   return rule || definition;

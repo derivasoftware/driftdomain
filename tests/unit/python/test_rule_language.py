@@ -49,3 +49,10 @@ class TestRuleLanguage:
         assert "for (const auto& p : v.parameters) w.parameters.push_back(p);" in body
         assert 'if (v.if_) w.clauses["if"] = *v.if_;' in body
         assert body.count("w.rule = true;") == 1 and body.count("w.rule = false;") == 1
+
+    def test_a_formulas_clause_lines_place_what_is_said_of_its_parts(self, rules_model):
+        rl = language(rules_model)
+        assert 'rule_clauses.emplace(rule_written.size() - 1, j["clauses"]);' in rl.capture()
+        body, _ = rl.code()
+        assert "w.lines = drift::dd::store::rules::ClauseLines::of(lines->second);" in body
+        assert "report_placed(f.code, severity, subject, f.place.file, f.place.line, f.message);" in body

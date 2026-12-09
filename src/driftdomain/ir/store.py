@@ -105,7 +105,7 @@ class Store : public drift::dd::store::StoreBase {{
 
 {tables}
 {relations}
-{"  std::vector<drift::dd::store::Ojson> rule_written;  ///< each instance's attributes as written, for the rule language" + chr(10) + "  std::vector<std::vector<std::string>> rule_refs;  ///< each instance's refs, in the order written" if self.language.any() else ""}
+{"  std::vector<drift::dd::store::Ojson> rule_written;  ///< each instance's attributes as written, for the rule language" + chr(10) + "  std::vector<std::vector<std::string>> rule_refs;  ///< each instance's refs, in the order written" + chr(10) + "  std::map<std::size_t, drift::dd::store::Ojson> rule_clauses;  ///< a formula's clause lines, by instance (DS-1019)" if self.language.any() else ""}
 
  private:
 {decls}

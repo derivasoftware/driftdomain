@@ -56,6 +56,16 @@ TEST(TestStoreBase, AFindingAboutOneInstanceSitsWhereAnotherIsWrittenWhenItIs) {
   EXPECT_EQ(s.findings[1].line, 3);
 }
 
+TEST(TestStoreBase, AFindingAboutAnInstanceSitsWhereAPartOfItIsWritten) {
+  StoreOfTwo s;
+  s.report_placed("E-X", "error", 1, "rules.ds", 7, "placed");  // a clause line's part (DS-1019)
+  ASSERT_EQ(s.findings.size(), 1u);
+  EXPECT_EQ(s.findings[0].subject, "t:a");
+  EXPECT_TRUE(s.findings[0].located);
+  EXPECT_EQ(s.findings[0].file, "rules.ds");
+  EXPECT_EQ(s.findings[0].line, 7);
+}
+
 TEST(TestStoreBase, AKeyChangedWhenTheLastTwoVersionsDifferOnIt) {
   StoreOfTwo s;
   s.instances[0].history = {Ojson{{"x", 1}}, Ojson{{"x", 2}, {"y", 0}}};

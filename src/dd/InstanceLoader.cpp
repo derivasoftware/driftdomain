@@ -45,6 +45,7 @@ Instance InstanceLoader::instance(const Json& written) const {
   in.attributes = written.value("attributes", Json::object());
   in.refs = written.value("refs", Json::object());
   in.history = written.value("history", Json::array());
+  in.clauses = written.value("clauses", Json::array());  // a rule's or a definition's clause lines (DS-1019)
   if (!in.attributes.is_object() || !in.refs.is_object() || !in.history.is_array())
     throw LoadError("instance " + in.name + ": attributes, refs or history of the wrong shape");
   refs(in);

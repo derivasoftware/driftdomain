@@ -47,7 +47,8 @@ class RuleLanguage:
                 "drift::dd::store::Ojson::object());\n"
                 "    rule_refs.emplace_back();\n"
                 "    if (j.contains(\"refs\") && j[\"refs\"].is_object()) for (const auto& r : j[\"refs\"].items()) "
-                "rule_refs.back().push_back(r.key());\n")
+                "rule_refs.back().push_back(r.key());\n"
+                "    if (j.contains(\"clauses\")) rule_clauses.emplace(rule_written.size() - 1, j[\"clauses\"]);\n")
 
     def kinds(self) -> str:
         """The kinds as Tables writes them: word, parent, attributes, refs by name."""
@@ -137,6 +138,8 @@ void Store::rule_language() {{
       default: continue;
     }}
     w.id = in.name;
+    const auto lines = rule_clauses.find(static_cast<std::size_t>(id));  // where its parts are written (DS-1019)
+    if (lines != rule_clauses.end()) w.lines = drift::dd::store::rules::ClauseLines::of(lines->second);
     about.emplace(w.id, id);
     written.push_back(std::move(w));
   }}
@@ -179,8 +182,13 @@ void Store::rule_language() {{
   const drift::dd::store::rules::Rules rules(facts, written);
   for (const auto& f : rules.findings()) {{
     const int subject = about.at(f.subject);
+    const std::string severity = f.code.rfind("W-", 0) == 0 ? "warning" : "error";
+    if (!f.place.file.empty()) {{  // on the part it is about, where the clause lines say it is written (DS-1019)
+      report_placed(f.code, severity, subject, f.place.file, f.place.line, f.message);
+      continue;
+    }}
     const auto placed = named.find(f.at);
-    report_at(f.code, f.code.rfind("W-", 0) == 0 ? "warning" : "error", subject, placed == named.end() ? subject : placed->second, f.message);
+    report_at(f.code, severity, subject, placed == named.end() ? subject : placed->second, f.message);
   }}
 }}"""
         return body, "void rule_language();"

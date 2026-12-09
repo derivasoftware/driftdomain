@@ -32,11 +32,10 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
     return out;
   }
 
-  /// Where a finding sits: file:line, "" for nowhere or for another code than E-RULE-BROKEN.
-  /// Only a broken rule's: ds places the validator's findings on the line of the clause they read, which an instance
-  /// document does not carry (one place an instance).
+  /// Where a finding sits: file:line, "" for nowhere. Every code's: a broken rule's on what breaks it (DS-1016), the
+  /// validator's on the clause line it reads, as the instance document writes its clauses' parts (DS-1019).
   static std::string place(const nlohmann::json& f) {
-    if (!f.contains("location") || f["code"].get<std::string>() != "E-RULE-BROKEN") return "";
+    if (!f.contains("location")) return "";
     return f["location"]["file"].get<std::string>() + ":" + std::to_string(f["location"]["line"].get<int>());
   }
 

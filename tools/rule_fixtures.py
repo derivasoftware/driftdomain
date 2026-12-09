@@ -11,7 +11,8 @@
                                                      rule language (E-SYNTAX of a rule's clause aside: dd reads clauses
                                                      ds already parsed); each instance at its place in the
                                                      design, each finding at ds's (file relative to DESIGN, line;
-                                                     DS-1016)
+                                                     DS-1016), each rule's and definition's clause lines with
+                                                     their parts' places (ds 0.3.39 on, DS-1019)
 
 An entity of the export is an instance of the domain's kind of its short name, named by its id; its fields are the
 attributes that kind declares, typed as it declares them (a names field split at its commas), each flag a bool attribute
@@ -119,6 +120,9 @@ class RuleFixtures:
             instance = {"kind": f"{self.domain}:{kind}", "name": e["id"], "attributes": attributes, "refs": {}}
             if e.get("location", {}).get("file"):
                 instance["location"] = self.place(e["location"])
+            if e.get("clauses"):  # a rule's or a definition's clause lines, each part's place (DS-1019)
+                instance["clauses"] = [{"key": c["key"], "location": self.place(c["location"]),
+                                        "parts": [self.place(p) for p in c["parts"]]} for c in e["clauses"]]
             out.append(instance)
         by_name = {i["name"]: i for i in out}
         for r in export["relations"]:

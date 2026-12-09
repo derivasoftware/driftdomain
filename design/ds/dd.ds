@@ -240,8 +240,14 @@ package driftdomain@drift {
         their (variable, text) pairs; ten, then "<rule> is broken <n> more times", where the rule is. What a rule applies of its
         definitions and what arg() reads is REQ-00917-1's.
         An entity nothing contains is in the box it is declared in (its about, as ds's export writes it), and in
-        what holds that box, for a range in a box (DS-1017, ds's DS-268). Where dd differs from ds: a relation
-        word may be a ref's inverse (ds has none).
+        what holds that box, for a range in a box (DS-1017, ds's DS-268). Every other finding of the rule
+        language sits where ds's RuleValidator places it (DS-1019), when the instance writes its clause lines
+        ("clauses": [{key, location, parts: [location]}], as ds export writes them from 0.3.39): one about a
+        range on that range's part, one about a literal on that literal's part, a definition's parameter left
+        unbound on its case's first literal; the n-th range or literal of a key, as dd parses the key's text, is
+        the n-th part across that key's lines, so no text is split to pair them. One about the formula itself
+        (E-RULE-RESERVED, E-RULE-UNSTRATIFIED, E-SYNTAX), or with no clause lines written, stays where the
+        formula is. Where dd differs from ds: a relation word may be a ref's inverse (ds has none).
       tags: dd, rules, driftspec
     }
 
@@ -249,10 +255,11 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00916-1
       title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
-      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules).
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case re-exported by ds 0.3.39 with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
+        tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
     }
 
     requirement REQ-00917-1 {
@@ -348,7 +355,9 @@ package driftdomain@drift {
         family read as its base) written differently: kept + ", " + new, unless new is already one of the comma
         parts (ds's Model::addUp). No finding of its own: the domain's checks read the joined value, so
         domains/driftspec's W-LANGUAGE-UNKNOWN says ds's words for a box in two languages. A list or a set: its
-        members gathered, each once, first seen first.
+        members gathered, each once, first seen first: the first writing's list stays as written, repeats and
+        all; a later writing adds only the members not yet in it, so a repeat it writes is not added again
+        (w2:p23, !33). A list on an instance written once is untouched.
       tags: dd, driftspec, store
     }
 
@@ -984,6 +993,7 @@ package driftdomain@drift {
       + located: bool
       + location: drift::core::finding::Location
       + values: std::map<std::string, Json>   // the attributes written and well typed, or defaulted
+      + clauses: Json { @requirement REQ-00916-1 }
       + many reopened: std::vector<std::string> { @requirement REQ-01323-1 }
     }
 
@@ -1310,6 +1320,7 @@ package driftdomain@drift {
       + Findings(model: Model, codes: Codes)
       + emit(code: std::string, about: Instance, message: std::string) -> void
       + emitAt(code: std::string, about: Instance, placed: Instance, message: std::string) -> void { @requirement REQ-00916-1 }
+      + emitAt(code: std::string, about: Instance, placed: drift::core::finding::Location, message: std::string) -> void { @requirement REQ-00916-1 }
       + emitFree(code: std::string, message: std::string) -> void
       + clear() -> void
       + sorted() -> std::vector<Reported>
