@@ -10,8 +10,23 @@ void CheckLoader::load(const Json& domain, int id) {
   const std::string where = "domain " + model_.domain(id).name;
   for (const Json& r : JsonFields::optionalArray(domain, "renames", where))
     model_.domain(id).renames[JsonFields::text(r, "core", "rename")] = {JsonFields::text(r, "code", "rename"), JsonFields::text(r, "severity", "rename")};
+  for (const Json& s : JsonFields::optionalArray(domain, "severities", where)) severity(s, id);
   for (const Json& p : JsonFields::optionalArray(domain, "predicates", where)) predicate(p, id);
   for (const Json& c : JsonFields::optionalArray(domain, "checks", where)) check(c, id);
+}
+
+// a severity the domain declares, as its row (DS-963): `severity coverage kept-apart editor information`
+void CheckLoader::severity(const Json& written, int domain) {
+  const std::string name = JsonFields::text(written, "name", "severity");
+  const std::string where = "severity " + name;
+  if (!JsonFields::isSeverity(name)) throw LoadError(where + ": bad name");
+  const auto flag = [&](const char* key) {
+    if (!written.contains(key)) return false;
+    if (!written[key].is_boolean()) throw LoadError(where + ": " + key + " is not a bool");
+    return written[key].get<bool>();
+  };
+  const std::string editor = written.contains("editor") ? JsonFields::text(written, "editor", where) : std::string("information");
+  model_.domain(domain).severities.push_back({name, flag("fails"), flag("kept_apart"), editor});
 }
 
 void CheckLoader::predicate(const Json& written, int domain) {

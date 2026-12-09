@@ -1,5 +1,6 @@
 {
-  "findings": [
+  "findings": [],
+  "coverage": [
     {
       "code": "W-REQ-NO-VERIFICATION",
       "severity": "coverage",

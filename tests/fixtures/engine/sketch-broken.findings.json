@@ -1,16 +1,6 @@
 {
   "findings": [
     {
-      "code": "W-REQ-NO-VERIFICATION",
-      "severity": "coverage",
-      "subject": "driftspec:THEME-00021-1",
-      "message": "THEME-00021-1 is approved and nothing verifies it",
-      "location": {
-        "file": "driftcore.dd",
-        "line": 14
-      }
-    },
-    {
       "code": "E-REFINES-CYCLE",
       "severity": "error",
       "subject": "driftspec:REQ-00304-1",
@@ -41,16 +31,6 @@
       }
     },
     {
-      "code": "W-VER-NO-TEST",
-      "severity": "coverage",
-      "subject": "driftspec:VER-00900-1",
-      "message": "VER-00900-1 is verified by test and names no tests",
-      "location": {
-        "file": "finding.dd",
-        "line": 26
-      }
-    },
-    {
       "code": "E-OWNERSHIP-CYCLE",
       "severity": "error",
       "subject": "driftspec:Location",
@@ -78,6 +58,28 @@
       "location": {
         "file": "finding.dd",
         "line": 98
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:THEME-00021-1",
+      "message": "THEME-00021-1 is approved and nothing verifies it",
+      "location": {
+        "file": "driftcore.dd",
+        "line": 14
+      }
+    },
+    {
+      "code": "W-VER-NO-TEST",
+      "severity": "coverage",
+      "subject": "driftspec:VER-00900-1",
+      "message": "VER-00900-1 is verified by test and names no tests",
+      "location": {
+        "file": "finding.dd",
+        "line": 26
       }
     }
   ]

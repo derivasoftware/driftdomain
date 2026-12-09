@@ -1,0 +1,4 @@
+{"ir": "dd-ir/0", "workspace": "quiet", "instances": [
+  {"kind": "flags:item", "name": "IT-01", "attributes": {"size": 50}, "refs": {}, "location": {"file": "items.dd", "line": 1}},
+  {"kind": "flags:item", "name": "IT-02", "attributes": {"size": 5}, "refs": {}, "location": {"file": "items.dd", "line": 4}}
+]}

@@ -1,0 +1,3 @@
+{"ir": "dd-ir/0", "workspace": "blocked", "instances": [
+  {"kind": "flags:item", "name": "IT-01", "attributes": {"size": 500}, "refs": {}, "location": {"file": "items.dd", "line": 1}}
+]}

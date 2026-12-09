@@ -37,6 +37,11 @@ void Findings::emitFree(const std::string& code, const std::string& message) {
   reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false});
 }
 
+bool Findings::fails(const std::vector<Reported>& findings) const {
+  return std::any_of(findings.begin(), findings.end(),
+                     [this](const Reported& r) { return codes_.catalogue().severityOf(r.finding.severity).fails; });
+}
+
 const std::string& Findings::severityName(const Reported& reported) const {
   return codes_.catalogue().severityOf(reported.finding.severity).name;
 }
@@ -61,6 +66,7 @@ std::vector<Reported> Findings::sorted() const {
 std::string Findings::written(const std::vector<Reported>& findings, const std::vector<std::string>& notRead) const {
   Json document = Json::object();
   document["findings"] = Json::array();
+  Json coverage = Json::array();  // a kept-apart severity's findings, apart from the others, as ds writes them (DS-963)
   for (const Reported& r : findings) {
     Json one = Json::object();
     one["code"] = r.finding.code;
@@ -68,8 +74,9 @@ std::string Findings::written(const std::vector<Reported>& findings, const std::
     one["subject"] = r.finding.subject;
     one["message"] = r.finding.message;
     if (r.located) one["location"] = Json::object({{"file", r.finding.location.file}, {"line", r.finding.location.line}});
-    document["findings"].push_back(one);
+    (codes_.catalogue().severityOf(r.finding.severity).keptApart ? coverage : document["findings"]).push_back(one);
   }
+  if (!coverage.empty()) document["coverage"] = coverage;
   if (!notRead.empty()) document["not_read"] = notRead;  // a domain named and not loaded: never a finding (DS-1004)
   return document.dump(2, ' ', false) + "\n";
 }

@@ -33,6 +33,8 @@ class Engine {
   /// {"findings": [...]} as the PoC's engine writes it, and `not_read`: the domains the run named and did not load,
   /// first named first, when there is one (DS-1004).
   std::string written(const std::vector<Reported>& findings) const;
+  /// Whether a finding's severity fails the check: dd check exits 1 (DS-963).
+  bool fails(const std::vector<Reported>& findings) const;
   const Model& model() const { return model_; }
 
  private:

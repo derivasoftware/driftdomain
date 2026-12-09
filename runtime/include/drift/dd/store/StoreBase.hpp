@@ -31,6 +31,8 @@ class StoreBase {
   std::set<std::string> loaded;      ///< the domains that declare a kind
   /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
   std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
+  /// the severities the domains declare: whether a finding of one fails the check, and whether it is kept apart (DS-963)
+  std::map<std::string, std::pair<bool, bool>> severities;
   Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
   std::vector<std::pair<std::string, double>> check_times;  ///< seconds each check took, by code, in run order ("rules" first)
 
@@ -171,6 +173,7 @@ class StoreBase {
     std::sort(findings.begin(), findings.end(), StoreFinding::before);
     findings.erase(std::unique(findings.begin(), findings.end()), findings.end());
     Ojson list = Ojson::array();
+    Ojson coverage = Ojson::array();  // a kept-apart severity's findings, apart, as the engine writes them (DS-963)
     for (const auto& f : findings) {
       Ojson o;
       o["code"] = f.code;
@@ -178,11 +181,25 @@ class StoreBase {
       o["subject"] = f.subject;
       o["message"] = f.message;
       if (f.located) o["location"] = Ojson{{"file", f.file}, {"line", f.line}};
-      list.push_back(o);
+      (keptApart(f.severity) ? coverage : list).push_back(o);
     }
     Ojson out{{"findings", list}};
+    if (!coverage.empty()) out["coverage"] = coverage;
     if (!notRead.empty()) out["not_read"] = notRead;  // as the engine writes it (DS-1004)
     return out.dump(2) + "\n";
+  }
+
+  /// Whether a finding's severity fails the check: the command exits 1, as dd check does (DS-963).
+  bool fails() const {
+    return std::any_of(findings.begin(), findings.end(), [this](const StoreFinding& f) {
+      const auto declared = severities.find(f.severity);
+      return declared != severities.end() ? declared->second.first : f.severity == "error";  // as Codes::severityRow
+    });
+  }
+
+  bool keptApart(const std::string& severity) const {
+    const auto declared = severities.find(severity);
+    return declared != severities.end() && declared->second.second;
   }
 
   static std::string number(double v) {

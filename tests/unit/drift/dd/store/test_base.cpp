@@ -66,6 +66,25 @@ TEST(TestStoreBase, AFindingAboutAnInstanceSitsWhereAPartOfItIsWritten) {
   EXPECT_EQ(s.findings[0].line, 7);
 }
 
+TEST(TestStoreBase, ASeverityTheDomainsDeclareDecidesWhatFailsAndWhatIsKeptApart) {
+  StoreOfTwo s;
+  s.severities = {{"error", {false, false}}, {"blocker", {true, false}}, {"coverage", {false, true}}};  // (DS-963)
+  s.report("E-X", "error", 0, "declared not to fail");
+  s.report("C-X", "coverage", 1, "kept apart");
+  EXPECT_FALSE(s.fails());
+  EXPECT_TRUE(s.keptApart("coverage"));
+  EXPECT_FALSE(s.keptApart("warning"));  // declared by none: not apart
+  const std::string written = s.document();
+  EXPECT_NE(written.find("\"coverage\": ["), std::string::npos);
+  EXPECT_LT(written.find("E-X"), written.find("\"coverage\""));
+  EXPECT_GT(written.find("C-X"), written.find("\"coverage\""));
+  s.report("B-X", "blocker", 0, "fails");
+  EXPECT_TRUE(s.fails());
+  StoreOfTwo plain;
+  plain.report("E-X", "error", 0, "no row declared");
+  EXPECT_TRUE(plain.fails());  // an error fails by its name when no domain declares it
+}
+
 TEST(TestStoreBase, AKeyChangedWhenTheLastTwoVersionsDifferOnIt) {
   StoreOfTwo s;
   s.instances[0].history = {Ojson{{"x", 1}}, Ojson{{"x", 2}, {"y", 0}}};

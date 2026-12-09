@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
   }
   store.check();
   std::cout << store.document();
-  return 0;
+  return store.fails() ? 1 : 0;  // a finding of a severity that fails the check, as dd check (DS-963)
 }
 """
 

@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "code": "E-ITEM-BIG",
+      "severity": "error",
+      "subject": "flags:IT-01",
+      "message": "IT-01 is big",
+      "location": {
+        "file": "items.dd",
+        "line": 1
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "code": "O-ITEM-SMALL",
+      "severity": "open",
+      "subject": "flags:IT-02",
+      "message": "IT-02 is small: is it all there?",
+      "location": {
+        "file": "items.dd",
+        "line": 4
+      }
+    }
+  ]
+}

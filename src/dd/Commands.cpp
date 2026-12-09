@@ -34,7 +34,9 @@ int Commands::check(const std::vector<std::string>& named, std::ostream& out, st
     Engine engine;
     engine.loadIr(domain(std::vector<std::string>(named.begin(), named.end() - 1)));
     engine.loadInstances(json(named.back()));
-    out << engine.written(engine.run());
+    const std::vector<Reported> found = engine.run();
+    out << engine.written(found);
+    if (engine.fails(found)) return 1;  // a finding of a severity that fails the check, as ds check does (DS-963)
   } catch (const ReadError& error) {
     err << error.what() << "\n";
     return 1;

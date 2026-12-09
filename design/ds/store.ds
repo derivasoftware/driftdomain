@@ -136,6 +136,9 @@ package driftdomain@drift {
         + many findings: std::vector<StoreFinding>
         + many notRead: std::vector<std::string> { @requirement REQ-00967-1 }   // the domains named and not loaded, first named first
         + loaded: std::set<std::string> { @requirement REQ-00967-1 }   // the domains that declare a kind
+        + severities: std::map<std::string, std::pair<bool, bool>> { @requirement REQ-01325-1 }   // declared: (fails, kept apart)
+        + fails() -> bool { @requirement REQ-01325-1 }
+        + keptApart(severity: std::string) -> bool { @requirement REQ-01325-1 }
         + revisions: Revisions
         + renames: std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>>
         + many check_times: std::vector<std::pair<std::string, double>>

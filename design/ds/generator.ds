@@ -557,6 +557,7 @@ package driftdomain@driftdomain {
         + predicates: dict[str, tuple[str, dict]]
         + families: dict[tuple[str, str], str]
         + renames: dict[tuple[str, str], tuple[str, str]]
+        + severities: dict[str, tuple[bool, bool]] { @requirement REQ-00903-1 }
         + domains: list[str]
         + externals: list[str]   // the domains an extend names and the document does not load
         + order: list[Kind]
