@@ -16,6 +16,7 @@ const char* kDomain = R"(domain d {
   trait named { attribute title: text }
   entity base { attribute owner: text? }
   entity req : base { trait named  attribute status: text? }
+  entity sreq : req { attribute level: text? }
 })";
 
 std::string clashes(const std::string& layer) {
@@ -49,4 +50,28 @@ TEST(TestExtensionClashes, RefusesEachAttributeTheEntityAlreadyHasNamingWhereItH
   EXPECT_NE(said.find("l.dd:5:15: extend d:req declares title, which d:req already has from trait named"), std::string::npos) << said;
   EXPECT_EQ(said.find("added"), std::string::npos) << said;
   EXPECT_EQ(clashes("layer l uses far {\n  extend far:thing {\n    attribute title: text\n  }\n}"), "");
+}
+
+/// An entity a domain that is read does not declare is refused at the extend: a misspelling never passes in silence.
+TEST(TestExtensionClashes, RefusesAnEntityTheDomainReadDoesNotDeclareAtTheExtend) {
+  const std::string said = clashes("layer l uses d {\n  extend d:reqq {\n    attribute added: text?\n  }\n}");
+  EXPECT_NE(said.find("l.dd:2:10: extend d:reqq names no entity of d, which is read"), std::string::npos) << said;
+}
+
+/// A descendant that declares the attribute, and a second extension of the entity, an ancestor or a descendant adding
+/// it, clash at the later extension's attribute, naming the other.
+TEST(TestExtensionClashes, RefusesAnAttributeADescendantOrAnotherExtensionAlreadyAdds) {
+  const std::string said = clashes(R"(layer l uses d {
+  extend d:req {
+    attribute level: text
+    attribute added: text?
+  }
+  extend d:sreq {
+    attribute added: text?
+  }
+})");
+  EXPECT_NE(said.find("l.dd:3:15: extend d:req declares level, which d:req already has from entity d:sreq"), std::string::npos) << said;
+  EXPECT_NE(said.find("l.dd:7:15: extend d:sreq declares added, which d:sreq already has from extend d:req at l.dd:4:15"),
+            std::string::npos)
+      << said;
 }

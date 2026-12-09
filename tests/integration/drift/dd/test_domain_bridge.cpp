@@ -59,6 +59,17 @@ TEST_F(TestDomainBridge, AnExtensionThatRedeclaresAnAttributeIsRefusedWhereItIsW
   EXPECT_EQ(dd({"read", at("cinema-min").string(), at("bridge-clash").string()}, out, err), 0) << err;
 }
 
+/// An extend of an entity driftspec does not declare, with driftspec read, is refused at the extend: a misspelt entity
+/// never passes in silence; with driftspec not read it is an external dependency (REQ-00966-1).
+TEST_F(TestDomainBridge, AnExtendOfAnEntityTheDomainReadDoesNotDeclareIsRefusedAtTheExtend) {
+  std::string out, err;
+  EXPECT_NE(dd({"read", driftspec(), at("bridge-missing").string()}, out, err), 0);
+  EXPECT_NE(err.find("missing.dd:2:10: extend driftspec:artefacts.requirment names no entity of driftspec, which is read"),
+            std::string::npos)
+      << err;
+  EXPECT_EQ(dd({"read", at("cinema-min").string(), at("bridge-missing").string()}, out, err), 0) << err;
+}
+
 /// With driftspec not loaded, its kinds are an external dependency: no finding for them, the bridge's extension and
 /// relations into it take nothing, and driftspec is listed in not_read; a misspelt domain shows there and only there
 /// (REQ-00967-1).

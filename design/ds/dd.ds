@@ -104,8 +104,10 @@ package driftdomain@drift {
         write `extend domain:entity { attribute ... }`. The entity and every kind derived from it then take those
         attributes, with the two domains loaded and neither edited. An extension adds and never changes: an
         attribute the entity already has, its own, a parent's or a trait's, is refused when the files are read,
-        every one at once, each where the extension writes it and naming where the entity has it. An entity of a
-        domain that is not loaded takes nothing and clashes with nothing.
+        every one at once, each where the extension writes it and naming where the entity has it; so is one a
+        descendant declares or another extension of the entity, an ancestor or a descendant already adds. An
+        entity the domain read does not declare is refused at the extend. An entity of a domain that is not loaded
+        takes nothing and clashes with nothing.
       rationale:
         Owner, 2026-12-08 (DS-1004, DS-1006): specs are composed from outside, open/closed; a composition takes
         domains, extends their types and adds the relations between them. Refusing instead of replacing keeps a
@@ -121,6 +123,7 @@ package driftdomain@drift {
       tests:
         tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingBothUntouched
         tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtensionThatRedeclaresAnAttributeIsRefusedWhereItIsWrittenEveryClashAtOnce
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtendOfAnEntityTheDomainReadDoesNotDeclareIsRefusedAtTheExtend
     }
 
     requirement REQ-00967-1 {
@@ -475,14 +478,26 @@ package driftdomain@drift {
       - static append(out: Json, key: const char*, item: Json) -> void
     }
 
+    class AddedAttribute {                   // An attribute a layer's extension adds to an entity of another domain, and where
+      @requirement REQ-00966-1
+      + domain: std::string
+      + entity: std::string                  // the entity extended, its name in domain
+      + attribute: std::string
+      + place: std::string                   // file:line:column of the attribute's name
+    }
+
     class ExtensionClashes {                 // a layer's extension that redeclares an attribute, every one at once
       @requirement REQ-00966-1
       - document_: Json
       - many errors_: std::vector<std::string>
+      - many added_: std::vector<AddedAttribute>   // the extensions' attributes met so far, each where it is written
       + static check(trees: std::vector<SyntaxTree>, document: Json) -> void fails ReadError
       - ExtensionClashes(document: Json)
       - extension(tree: SyntaxTree, node: TSNode) -> void
       - declarer(domain: std::string, entity: std::string, attribute: std::string, depth: int) -> std::string   // "<kind> <name>" that has it, or empty
+      - descendant(domain: std::string, entity: std::string, attribute: std::string) -> std::string   // "entity <qualified>" that declares it, or empty
+      - derives(domain: std::string, entity: std::string, from: std::string, depth: int) -> bool
+      - read(domain: std::string) -> bool
       - find(domain: std::string, key: const char*, name: std::string) -> Json
     }
 

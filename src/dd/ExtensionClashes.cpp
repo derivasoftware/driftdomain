@@ -1,5 +1,6 @@
 #include "drift/dd/ExtensionClashes.hpp"
 
+#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -17,17 +18,31 @@ void ExtensionClashes::check(const std::vector<SyntaxTree>& trees, const Json& d
 }
 
 void ExtensionClashes::extension(const SyntaxTree& tree, TSNode node) {
-  const std::string written = tree.text(SyntaxTree::field(node, "entity"));
-  const std::size_t colon = written.find(':');
-  if (colon == std::string::npos) return;  // a layer names other domains' entities qualified
-  const std::string domain = written.substr(0, colon), entity = written.substr(colon + 1);
-  if (!find(domain, "entities", entity)) return;  // a domain not read, or no such entity: nothing to clash with
+  const TSNode named = SyntaxTree::field(node, "entity");
+  const std::string written = tree.text(named);
+  const auto split = drift::core::workspace::QualifiedNames::split(written);
+  if (split.root.empty()) return;  // a layer names other domains' entities qualified
+  const std::string& domain = split.root;
+  const std::string& entity = split.local;
+  if (!read(domain)) return;  // a domain not read: an external dependency, nothing to clash with (DS-947)
+  if (!find(domain, "entities", entity)) {
+    errors_.push_back(tree.place(named) + ": extend " + written + " names no entity of " + domain + ", which is read");
+    return;
+  }
   for (const TSNode attribute : SyntaxTree::named(node, {"attribute"})) {
     const TSNode name = SyntaxTree::field(attribute, "name");
-    const std::string had = declarer(domain, entity, tree.text(name), 0);
+    const std::string said = tree.text(name);
+    std::string had = declarer(domain, entity, said, 0);
+    if (had.empty()) had = descendant(domain, entity, said);
+    for (const AddedAttribute& a : added_)
+      if (had.empty() && a.domain == domain && a.attribute == said &&
+          (derives(domain, entity, a.entity, 0) || derives(domain, a.entity, entity, 0)))
+        had = "extend " + domain + ":" + a.entity + " at " + a.place;
     if (!had.empty())
-      errors_.push_back(tree.place(name) + ": extend " + written + " declares " + tree.text(name) + ", which " + written +
+      errors_.push_back(tree.place(name) + ": extend " + written + " declares " + said + ", which " + written +
                         " already has from " + had + "; an extension adds, it never changes the entity");
+    else
+      added_.push_back({domain, entity, said, tree.place(name)});
   }
 }
 
@@ -49,6 +64,34 @@ std::string ExtensionClashes::declarer(const std::string& domain, const std::str
   }
   const std::string parent = e->value("parent", "");
   return parent.empty() ? "" : declarer(domain, parent, attribute, depth + 1);  // static, logic... are no entity
+}
+
+std::string ExtensionClashes::descendant(const std::string& domain, const std::string& entity,
+                                          const std::string& attribute) const {
+  for (const Json& d : document_["domains"]) {
+    if (d.value("name", "") != domain || !d.contains("entities")) continue;
+    for (const Json& e : d["entities"]) {
+      const std::string name = e.value("name", "");
+      if (name == entity || !derives(domain, name, entity, 0)) continue;
+      for (const Json& a : e["attributes"])
+        if (a.value("name", "") == attribute) return "entity " + domain + ":" + name;
+    }
+  }
+  return "";
+}
+
+bool ExtensionClashes::derives(const std::string& domain, const std::string& entity, const std::string& from, int depth) const {
+  if (entity == from) return true;
+  const Json* e = find(domain, "entities", entity);
+  if (!e || depth > 64) return false;
+  const std::string parent = e->value("parent", "");
+  return !parent.empty() && derives(domain, parent, from, depth + 1);
+}
+
+bool ExtensionClashes::read(const std::string& domain) const {
+  for (const Json& d : document_["domains"])
+    if (d.value("name", "") == domain) return true;
+  return false;
 }
 
 const Json* ExtensionClashes::find(const std::string& domain, const char* key, const std::string& name) const {

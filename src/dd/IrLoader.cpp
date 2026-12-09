@@ -8,6 +8,7 @@
 #include "drift/dd/JsonFields.hpp"
 #include "drift/dd/KindMerger.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/UnreadDomains.hpp"
 
 namespace drift {
 namespace dd {
@@ -132,7 +133,9 @@ void IrLoader::layer(const Json& written) {
   for (const Json& extension : JsonFields::optionalArray(written, "extensions", where)) {
     const std::string entity = JsonFields::text(extension, "entity", where);
     const int kind = model_.findKind(entity, -1);
-    if (kind < 0) continue;
+    if (kind < 0 && !UnreadDomains(model_).refer(drift::core::workspace::QualifiedNames::split(entity).root))
+      continue;  // a domain not loaded: an external dependency, nothing to extend (DS-947)
+    if (kind < 0) throw LoadError(where + ": extend " + entity + " names no entity of a domain that is loaded");
     for (const Json& a : JsonFields::array(extension, "attributes", where)) {
       const AttributeDecl decl = DeclReader(model_).attribute(a, -1, model_.kind(kind).domain, where + " extend " + entity);
       for (int k = 0; k < model_.kindCount(); ++k) {
