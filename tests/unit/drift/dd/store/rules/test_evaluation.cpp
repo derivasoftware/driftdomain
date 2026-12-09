@@ -5,6 +5,7 @@
 
 #include "FakeFacts.hpp"
 #include "drift/dd/store/rules/Binder.hpp"
+#include "drift/dd/store/rules/DistinctAnswers.hpp"
 #include "drift/dd/store/rules/Evaluation.hpp"
 #include "drift/dd/store/rules/Extension.hpp"
 #include "drift/dd/store/rules/Naming.hpp"
@@ -82,6 +83,34 @@ TEST(TestSolver, AnswersABodyInTheOrderTheFactsGiveIt) {
   EXPECT_FALSE(Solver::number("2a", n));
 }
 
+TEST(TestSolver, SolvesASetCheapestFirstAndOneAnswerForEachTupleOfItsSlots) {
+  FakeFacts facts;
+  facts.pairs["uses"] = {{"p@m::D", "p@m::C"}, {"p@m::C", "p@m::D"}, {"p@m::C", "p@m::C"}};
+  const Formula f = bound(facts, "p@m::r", {{"for", "class c"}, {"holds", "c uses d, d uses e, e is class"}});
+  const Variables v(f);
+  const Resolver resolver(facts);
+  Texts texts;
+  const std::map<std::string, Extension> derived;
+  Solver solver(facts, resolver, texts, derived);
+  const auto set = [&](const std::vector<Variables::Bindings>& answers) {
+    std::set<std::vector<std::string>> out;
+    for (const auto& a : answers) {
+      std::vector<std::string> row;
+      for (const std::string* b : a) row.push_back(b ? *b : "");
+      out.insert(row);
+    }
+    return out;
+  };
+  const Variables::Bindings none(v.size(), nullptr);
+  const auto all = solver.solve(f.id, f.claims.front(), v, none, false);
+  EXPECT_EQ(set(solver.solve(f.id, f.claims.front(), v, none, false, true)), set(all));  // the same answers, in any order
+  const std::size_t before = solver.steps();
+  const auto distinct = solver.solveDistinct(f.id, f.claims.front(), v, {v.slotOf("c")}, nullptr);
+  EXPECT_GT(solver.steps(), before);
+  ASSERT_EQ(distinct.size(), 2u);  // one answer for C, one for D
+  EXPECT_NE(distinct[0][static_cast<std::size_t>(v.slotOf("c"))], distinct[1][static_cast<std::size_t>(v.slotOf("c"))]);
+}
+
 TEST(TestSolver, ReadsFieldsFlagsAndContainment) {
   FakeFacts facts;
   facts.flagged_ = {"p@m::D"};
@@ -118,6 +147,59 @@ TEST(TestExtension, KeepsEachTupleOnceInTheOrderOfItsNames) {
   EXPECT_EQ(e.size(), 2u);
   EXPECT_EQ(e.arity(), 2u);
   EXPECT_EQ(e.rows().begin()->front(), "p@m::C");
+}
+
+TEST(TestExtension, FindsTheTuplesThatBeginWithANameAndThoseWithANameAtAPlace) {
+  Extension e;
+  for (const Extension::Tuple& t : std::vector<Extension::Tuple>{{"b", "x"}, {"a", "y"}, {"a", "x"}, {"c", "x"}}) e.insert(t);
+  EXPECT_EQ(e.inserted(0), (Extension::Tuple{"b", "x"}));
+  EXPECT_EQ(e.inserted(2), (Extension::Tuple{"a", "x"}));
+  std::vector<Extension::Tuple> a;
+  for (auto it = e.lowerBound("a"); it != e.rows().end() && it->front() == "a"; ++it) a.push_back(*it);
+  EXPECT_EQ(a, (std::vector<Extension::Tuple>{{"a", "x"}, {"a", "y"}}));  // in the order a full pass meets them
+  EXPECT_EQ(*e.lowerBound("bb"), (Extension::Tuple{"c", "x"}));
+  EXPECT_EQ(e.with(1, "x"), (std::vector<std::size_t>{0, 2, 3}));
+  e.insert({"d", "x"});
+  EXPECT_EQ(e.with(1, "x"), (std::vector<std::size_t>{0, 2, 3, 4}));  // brought up to date
+  EXPECT_TRUE(e.with(0, "z").empty());
+  EXPECT_TRUE(e.with(5, "x").empty());
+}
+
+TEST(TestDistinctAnswers, TellsABindingWhoseSlotsWereAnswered) {
+  Texts texts;
+  const std::string* a = texts.text("a");
+  const std::string* b = texts.text("b");
+  const std::string* y = texts.text("y");
+  DistinctAnswers distinct({0});
+  EXPECT_FALSE(distinct.bound({nullptr, y}));
+  EXPECT_FALSE(distinct.answered({a, nullptr}));
+  EXPECT_TRUE(distinct.keep({a, y}));
+  EXPECT_FALSE(distinct.keep({a, nullptr}));  // the same slot: not the first
+  EXPECT_TRUE(distinct.answered({a, nullptr}));
+  EXPECT_FALSE(distinct.answered({b, y}));
+}
+
+TEST(TestFacts, CountsWhatTheSolverWeighsALiteralBy) {
+  FakeFacts facts;
+  facts.pairs["uses"] = {{"p@m::D", "p@m::C"}, {"p@m::C", "p@m::D"}, {"p@m::C", "p@m::C"}};
+  const Facts& read = facts;
+  EXPECT_EQ(read.pairs("uses"), 3u);
+  EXPECT_EQ(read.count("class"), 2u);
+  EXPECT_EQ(read.heldCount("p"), 5u);  // p@m, and the four things p@m holds
+  EXPECT_EQ(read.heldCount("p@m::C"), 0u);
+}
+
+TEST(TestStrata, OrdersAStratumByWhatEachAppliesAndNoneWithRecursion) {
+  FakeFacts facts;
+  for (const char* d : {"p@m::base", "p@m::top", "p@m::rec"}) facts.entities[d] = "definition";
+  std::map<std::string, Formula> formulas;
+  for (const Formula& f : {bound(facts, "p@m::top", {{"if", "base(a, b)"}}, {"a", "b"}), bound(facts, "p@m::base", {{"if", "a uses b"}}, {"a", "b"}),
+                           bound(facts, "p@m::rec", {{"if", "a uses b; a uses m, rec(m, b)"}}, {"a", "b"})})
+    formulas.emplace(f.id, f);
+  const Resolver resolver(facts);
+  const Strata strata(formulas, resolver);
+  EXPECT_EQ(strata.dependencyOrder({"p@m::top", "p@m::base"}), (std::vector<std::string>{"p@m::base", "p@m::top"}));
+  EXPECT_TRUE(strata.dependencyOrder({"p@m::rec"}).empty());
 }
 
 TEST(TestStrata, PlacesADefinitionAboveWhatItNegatesAndRefusesANegationThroughRecursion) {

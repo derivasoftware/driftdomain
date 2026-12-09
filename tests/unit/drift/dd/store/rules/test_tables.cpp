@@ -81,6 +81,13 @@ TEST(TestTableFacts, GivesTheInstancesTheirRefsInTheOrderWritten) {
   EXPECT_EQ(facts.propertyOf("p@m::r", "kind"), "rule");
   EXPECT_TRUE(facts.flagged("REQ-1", "flaky"));
   EXPECT_FALSE(facts.flagged("REQ-2", "flaky"));
+  EXPECT_EQ(facts.count("rule"), 2u);
+  EXPECT_EQ(facts.count("nothing"), 0u);
+  EXPECT_EQ(facts.pairs("rules"), 2u);
+  EXPECT_EQ(facts.pairs("contains"), 2u);
+  EXPECT_EQ(facts.pairs("nothing"), 0u);
+  EXPECT_EQ(facts.heldCount("p@m"), 2u);
+  EXPECT_EQ(facts.heldCount("REQ-1"), 0u);
   EXPECT_EQ(TableFacts::parameterNames(TableValues::of(Ojson("msg: int, tag: string"))), (std::vector<std::string>{"msg", "tag"}));
   EXPECT_EQ(TableFacts::entityName("shop@store"), "store");
   EXPECT_EQ(TableFacts::shortName("logic.rule"), "rule");

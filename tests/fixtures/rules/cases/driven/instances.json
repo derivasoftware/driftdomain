@@ -1,0 +1,245 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "rules",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "title": "The store shall keep its orders"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00002-1",
+      "attributes": {
+        "title": "The store shall keep its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00003-1",
+      "attributes": {
+        "title": "The store shall price its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ],
+        "refines": [
+          "driftspec:REQ-00002-1",
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00004-1",
+      "attributes": {
+        "title": "The store shall total its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ],
+        "refines": [
+          "driftspec:REQ-00003-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00005-1",
+      "attributes": {
+        "title": "The store shall tax its carts"
+      },
+      "refs": {
+        "about": [
+          "driftspec:shop"
+        ],
+        "refines": [
+          "driftspec:REQ-00004-1",
+          "driftspec:REQ-00002-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {},
+      "refs": {
+        "definitions": [
+          "driftspec:shop@above"
+        ],
+        "modules": [
+          "driftspec:shop@store"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@above",
+      "attributes": {
+        "if": "a refines b; a refines m, above(m, b)",
+        "parameters": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "shop@store",
+      "attributes": {},
+      "refs": {
+        "classes": [
+          "driftspec:shop@store::Order",
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Basket",
+          "driftspec:shop@store::Bag"
+        ],
+        "definitions": [
+          "driftspec:shop@store::near"
+        ],
+        "rules": [
+          "driftspec:shop@store::refined-twice",
+          "driftspec:shop@store::far-above",
+          "driftspec:shop@store::near-is-refined",
+          "driftspec:shop@store::no-grand-bases",
+          "driftspec:shop@store::above-from-the-top"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Bag",
+      "attributes": {
+        "bases": "Basket"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Basket"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Basket",
+      "attributes": {
+        "bases": "Cart"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Cart"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Cart",
+      "attributes": {
+        "bases": "Order"
+      },
+      "refs": {
+        "inherits": [
+          "driftspec:shop@store::Order"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "shop@store::Order",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::above-from-the-top",
+      "attributes": {
+        "for": "requirement r, requirement q",
+        "never": "above(r, q), above(q, p), not r refines p"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::far-above",
+      "attributes": {
+        "for": "requirement r",
+        "never": "above(r, q), not r refines q"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "shop@store::near",
+      "attributes": {
+        "if": "a refines b; above(a, b)",
+        "parameters": [
+          "a",
+          "b"
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::near-is-refined",
+      "attributes": {
+        "for": "requirement r",
+        "holds": "r refines q",
+        "where": "near(r, q)"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::no-grand-bases",
+      "attributes": {
+        "for": "class c, class d",
+        "never": "c inherits d, d inherits e"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "shop@store::refined-twice",
+      "attributes": {
+        "for": "requirement r, requirement q",
+        "never": "r refines q, q refines p"
+      },
+      "refs": {
+        "satisfies": [
+          "driftspec:REQ-00001-1"
+        ]
+      }
+    }
+  ]
+}

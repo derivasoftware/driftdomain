@@ -262,8 +262,8 @@ package driftdomain@drift {
         each it negates, at least at each it applies); one that negates itself through recursion has none:
         E-RULE-UNSTRATIFIED "<d> negates itself through recursion: no order of evaluation decides it", and it,
         what applies it among the definitions, and each rule whose where or claim applies it are not evaluated.
-        Each stratum is computed to its fixpoint, every case solved again until no tuple is added (the tuples ds's
-        semi-naive passes reach); a call answers the definition's tuples in the order of their names. A broken
+        Each stratum is computed to its fixpoint, as REQ-01320-1 says how; a call answers the definition's tuples in
+        the order of their names. A broken
         never's finding adds, for each definition its claim applies with arguments the answer binds, the first case
         that holds for them as what it binds beyond its parameters: " (<d>: m = <id>)". arg(k, p, v) answers the
         argument a call k passes to the parameter p of the first callable it calls, when it is a number or a
@@ -293,10 +293,37 @@ package driftdomain@drift {
         written anywhere. Both read them through one store::rules::TableFacts and evaluate with store::rules::Rules,
         each formula's clauses read from its kind's values, so a generated store finds what dd check finds: its
         findings document is dd check's byte for byte. A store whose domain has no rule or definition kind (no for or
-        if clause) generates none of this. No speed is claimed: the rule language costs both the same, and a rule over
-        two ranges of one kind, or a definition applied in a recursion, costs the square of the instances it ranges
-        over (ds's selective solving, DS-707 and DS-940, is not ported; DS-999).
+        if clause) generates none of this. The rule language costs both the same, as REQ-01320-1 says.
       tags: dd, rules, driftspec, store
+    }
+
+    requirement REQ-01320-1 {
+      status: draft
+      title: dd check and a store generated from a domain shall evaluate the rules and definitions a document writes by ds's own means, so that their solver's steps grow linearly with the facts wherever ds's do
+      text:
+        DS-1015. ds's check::Solver and check::Evaluator, ported as they are; none changes a finding, a witness or
+        their order, each being used only where the order is a full pass's or the answers are a set. A call with its
+        first argument bound reads only the tuples that begin with it, in the order a full pass meets them (ds's
+        DS-338). A stratum where no definition reaches itself through the others is computed in one pass, each
+        definition after those of the stratum it applies; a recursive one by a first pass and then passes in which
+        each call to a definition of the stratum reads only what the pass before found, another call with a bound
+        argument reading the tuples listed with it (ds's REQ-00755-1, REQ-00756-1). A definition's case keeps one
+        answer for each tuple of its parameters, no other way to it walked (ds's REQ-00720-1), and is solved
+        cheapest literal first. A never whose where or claim has a relation or a call with fewer facts than the
+        product of what its ranges walk is solved from that side, the ranges' kinds and the scopes tested on each
+        answer (ds's DS-707). What ds does not do is not done here either: a rule over two ranges walks their
+        product, as ds's does.
+      tags: dd, rules, driftspec, performance
+    }
+
+    verification VER-01320-1 {
+      status: draft
+      @requirement REQ-01320-1
+      title: An integration test confirms the solver's steps for a recursive definition, a never applying it with its first argument bound and a never over two ranges driven from its claim grow at most 2.2 times when the facts double
+      text: DS-1015. n chains of four classes, n = 200 and 400; the findings are ds's (the driven case of the rules oracle holds them against ds, engine and store byte for byte); before DS-1015 the steps grew four times.
+      method: test
+      tests:
+        tests/integration/drift/dd/store/rules/test_cost.cpp::TestRulesCost.RecursionAndNeversCostStepsThatGrowLinearlyWithTheFacts
     }
 
     verification VER-00919-1 {

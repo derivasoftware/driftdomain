@@ -9,6 +9,10 @@ the rules' own share in each (with - without).
 
     python tools/rule_bench.py --dd build/dd --store build/generated_driftspec_check --domain domains/driftspec \
         --case tests/fixtures/rules/cases/definitions --sizes 250 500 1000 2000 4000
+
+With --ds DS --design DIR (the case's design, tests/fixtures/rules/designs/<case>), ds itself is timed the same way on
+the design grown alike (DS-1015): its first module gains the same chains, `ds check` runs on it with its rules and
+definitions and without them, and a row gives classes, ds with, ds without, and the rules' share.
 """
 from __future__ import annotations
 
@@ -18,6 +22,7 @@ import json
 import subprocess
 import tempfile
 import time
+import re
 from pathlib import Path
 
 FORMULAS = ("driftspec:logic.rule", "driftspec:logic.definition")
@@ -46,6 +51,44 @@ def without_formulas(doc: dict) -> dict:
     return out
 
 
+def grown_design(text: str, chains: int) -> str:
+    """The design with `chains` chains of four classes, each inheriting the one before, in its first module."""
+    module = re.search(r"^\s*module [^{]*\{\n", text, re.M)
+    classes = "".join(f"    class G{c}x{s}{f' : G{c}x{s - 1}' if s else ''} {{\n    }}\n" for c in range(chains) for s in range(4))
+    return text[:module.end()] + classes + text[module.end():]
+
+
+def without_design_formulas(text: str) -> str:
+    """The design with no rule and no definition block."""
+    out, depth, skipping = [], 0, False
+    for line in text.splitlines(keepends=True):
+        if not skipping and re.match(r"^\s*(rule|definition) ", line):
+            skipping, depth = True, 0
+        if skipping:
+            depth += line.count("{") - line.count("}")
+            skipping = depth > 0
+            continue
+        out.append(line)
+    return "".join(out)
+
+
+def ds_rows(ds: str, design: Path, sizes: list[int], runs: int) -> None:
+    """ds's own times on the design grown alike."""
+    print("classes  ds+rules  ds-rules  ds-rule-share")
+    sources = {f.name: f.read_text() for f in sorted(design.glob("*.ds"))}
+    with tempfile.TemporaryDirectory() as tmp:
+        for chains in sizes:
+            t = {}
+            for label, strip in (("with", False), ("without", True)):
+                folder = Path(tmp) / label
+                folder.mkdir(exist_ok=True)
+                for i, (name, text) in enumerate(sources.items()):
+                    text = grown_design(text, chains) if i == 0 else text
+                    (folder / name).write_text(without_design_formulas(text) if strip else text)
+                t[label] = timed([ds, "check", str(folder)], runs)
+            print(f"{4 * chains:7d}  {t['with']:8.3f}  {t['without']:8.3f}  {t['with'] - t['without']:13.3f}", flush=True)
+
+
 def timed(command: list[str], runs: int) -> float:
     """The best wall time of `runs` runs, in seconds; the command must exit 0 or 1 (findings)."""
     best = float("inf")
@@ -60,13 +103,18 @@ def timed(command: list[str], runs: int) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dd", required=True)
-    parser.add_argument("--store", required=True)
-    parser.add_argument("--domain", required=True)
-    parser.add_argument("--case", required=True)
+    parser.add_argument("--dd")
+    parser.add_argument("--store")
+    parser.add_argument("--domain")
+    parser.add_argument("--case")
+    parser.add_argument("--ds", help="time ds itself on --design grown alike")
+    parser.add_argument("--design")
     parser.add_argument("--sizes", type=int, nargs="+", default=[250, 500, 1000, 2000, 4000])
     parser.add_argument("--runs", type=int, default=3)
     args = parser.parse_args()
+    if args.ds:
+        ds_rows(args.ds, Path(args.design), args.sizes, args.runs)
+        return
     case = json.loads((Path(args.case) / "instances.json").read_text())
     print("classes  dd+rules  dd-rules  store+rules  store-rules  dd-rule-share  store-rule-share")
     with tempfile.TemporaryDirectory() as tmp:

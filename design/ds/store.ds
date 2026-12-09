@@ -349,6 +349,9 @@ package driftdomain@drift {
           + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
           + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
           + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
+          + count(kind: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + pairs(relation: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + heldCount(id: std::string) -> std::size_t { @requirement REQ-01320-1 }
         }
         class Tables {                     // what a document's rules read, as plain data both sides fill (phase 4)
           @requirement REQ-00919-1
@@ -418,6 +421,9 @@ package driftdomain@drift {
           + propertyOf(id: std::string, property: std::string) -> std::string { @requirement REQ-00916-1 }
           + flagged(id: std::string, flag: std::string) -> bool { @requirement REQ-00916-1 }
           + argsTo(call: std::string) -> std::vector<std::pair<std::string, std::string>> { @requirement REQ-00917-1 }
+          + count(kind: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + pairs(relation: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + heldCount(id: std::string) -> std::size_t { @requirement REQ-01320-1 }
           + static parameterNames(params: TableValue) -> std::vector<std::string> { @requirement REQ-00917-1 }
           + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
           + static shortName(name: std::string) -> std::string
@@ -440,6 +446,8 @@ package driftdomain@drift {
           - backward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
           - parent_: std::map<std::string, std::string>
           - children_: std::map<std::string, std::vector<std::string>>
+          - pairs_: std::map<std::string, std::size_t> { @requirement REQ-01320-1 }
+          - held_: std::map<std::string, std::size_t> { @requirement REQ-01320-1 }
         }
         class TableValues {                // an attribute's value as written, made what the rules read
           @requirement REQ-00919-1
@@ -451,8 +459,30 @@ package driftdomain@drift {
           + insert(tuple: Tuple) -> bool
           + size() -> std::size_t
           + arity() -> std::size_t
-          + rows() -> std::set<Tuple>
-          - many tuples_: std::set<Tuple>
+          + rows() -> Rows
+          + inserted(k: std::size_t) -> Tuple { @requirement REQ-01320-1 }
+          + lowerBound(first: std::string) -> Rows::const_iterator { @requirement REQ-01320-1 }
+          + with(position: std::size_t, name: std::string) -> std::vector<std::size_t> { @requirement REQ-01320-1 }
+          - many tuples_: Rows
+          - many inserted_: std::vector<const Tuple*>
+          - many byName_: std::vector<std::map<std::string, std::vector<std::size_t>>>
+          - many indexed_: std::vector<std::size_t>
+        }
+        class FreshRows {                  // what a recursive pass's call reads: the tuples the pass before found
+          @requirement REQ-01320-1
+          + literal: std::size_t
+          + from: std::size_t
+          + to: std::size_t
+        }
+        class DistinctAnswers {            // one answer for each tuple of some slots
+          @requirement REQ-01320-1
+          + DistinctAnswers(slots: std::vector<int>)
+          + bound(bindings: std::vector<const std::string*>) -> bool
+          + answered(bindings: std::vector<const std::string*>) -> bool
+          + keep(bindings: std::vector<const std::string*>) -> bool
+          - key(bindings: std::vector<const std::string*>) -> std::vector<const std::string*>
+          - many slots_: std::vector<int>
+          - kept_: std::set<std::vector<const std::string*>>
         }
         class Strata {                     // the order definitions are computed in, as ds's Strata gives it
           @requirement REQ-00917-1
@@ -460,6 +490,8 @@ package driftdomain@drift {
           + definitionOf(owner: std::string, name: std::string) -> std::string
           + stratify(invalid: std::set<std::string>) -> std::vector<std::string>
           + levels(invalid: std::set<std::string>) -> std::map<int, std::vector<std::string>>
+          + dependencyOrder(definitions: std::vector<std::string>) -> std::vector<std::string> { @requirement REQ-01320-1 }
+          - static visit(d: std::string, applies: std::map<std::string, std::vector<std::string>>, state: std::map<std::string, int>, order: std::vector<std::string>, cycle: bool) -> void { @requirement REQ-01320-1 }
           - pass(definitions: std::vector<std::string>, ceiling: int, invalid: std::set<std::string>) -> bool
           - rests_(owner: std::string, body: std::vector<Literal>, invalid: std::set<std::string>) -> bool
           - formulas_: std::map<std::string, Formula>
@@ -484,14 +516,24 @@ package driftdomain@drift {
         class Solver {                     // a body's answers over the facts, in ds's order
           @requirement REQ-00916-1
           + Solver(facts: Facts, resolver: Resolver, texts: Texts, derived: std::map<std::string, Extension>)
-          + solve(owner: std::string, body: std::vector<Literal>, variables: Variables, bindings: Bindings, first: bool) -> std::vector<Bindings>
+          + solve(owner: std::string, body: std::vector<Literal>, variables: Variables, bindings: Bindings, first: bool, selective: bool) -> std::vector<Bindings>
+          + solveDistinct(owner: std::string, body: std::vector<Literal>, variables: Variables, slots: std::vector<int>, fresh: const FreshRows*) -> std::vector<Bindings> { @requirement REQ-01320-1 }
+          + steps() -> std::size_t { @requirement REQ-01320-1 }
           + static number(text: std::string, out: double) -> bool
           + static asCompared(field: std::string) -> std::string
           + static compares(l: Literal) -> bool
           - compiled(owner: std::string, body: std::vector<Literal>, variables: Variables) -> CompiledBody
           - static pattern(written: std::string) -> std::regex
           - from(s: Search) -> bool
+          - ended(s: Search) -> bool
+          - refuted(s: Search, at: std::size_t) -> bool
+          - walked(s: Search, at: std::size_t) -> bool { @requirement REQ-01320-1 }
           - next(s: Search) -> int
+          - unknown(s: Search, i: std::size_t) -> std::size_t
+          - extent(s: Search, at: std::size_t) -> std::size_t { @requirement REQ-01320-1 }
+          - generates(s: Search, at: std::size_t, known: std::size_t) -> std::size_t { @requirement REQ-01320-1 }
+          - kUncounted: std::size_t
+          - kLookup: std::size_t
           - static known(t: Term, slot: int, b: Bindings) -> std::size_t
           - static ready(l: Literal, slots: std::vector<int>, b: Bindings) -> bool
           - value(t: Term, slot: int, constant: const std::string*, b: Bindings) -> const std::string*
@@ -504,6 +546,10 @@ package driftdomain@drift {
           - in(s: Search, at: std::size_t, next: Next) -> bool
           - compare(s: Search, at: std::size_t, next: Next) -> bool
           - call(s: Search, at: std::size_t, next: Next) -> bool { @requirement REQ-00917-1 }
+          - fresh(s: Search, at: std::size_t, ext: Extension, fixed: Fixed, next: Next) -> bool { @requirement REQ-01320-1 }
+          - listed(s: Search, at: std::size_t, ext: Extension, fixed: Fixed, next: Next) -> bool { @requirement REQ-01320-1 }
+          - beginning(s: Search, at: std::size_t, ext: Extension, fixed: Fixed, next: Next) -> bool { @requirement REQ-01320-1 }
+          - tried(s: Search, at: std::size_t, tuple: Extension::Tuple, fixed: Fixed, next: Next) -> bool { @requirement REQ-01320-1 }
           - arg(s: Search, at: std::size_t, next: Next) -> bool { @requirement REQ-00917-1 }
           - static written(text: std::string) -> bool
           - static holds(op: std::string, a: std::string, z: std::string) -> bool
@@ -512,6 +558,7 @@ package driftdomain@drift {
           - texts_: Texts
           - derived_: std::map<std::string, Extension>
           - compiled_: std::map<const void*, CompiledBody>
+          - steps_: std::size_t
         }
         class CompiledBody {               // a body's terms read once for the solver
           @requirement REQ-00916-1
@@ -529,14 +576,26 @@ package driftdomain@drift {
           + many bindings: std::vector<const std::string*>
           + first: bool
           + many out: std::vector<std::vector<const std::string*>>
+          + selective: bool { @requirement REQ-01320-1 }
+          + distinct: DistinctAnswers { @requirement REQ-01320-1 }
+          + fresh: FreshRows { @requirement REQ-01320-1 }
         }
         class Evaluation {                 // a rule over the facts: E-RULE-BROKEN as ds tells it
           @requirement REQ-00916-1
           + Evaluation(facts: Facts, resolver: Resolver, formulas: std::map<std::string, Formula>)
           + run(invalid: std::set<std::string>, out: std::vector<RuleFinding>) -> void
+          + steps() -> std::size_t { @requirement REQ-01320-1 }
           - fixpoint(definitions: std::vector<std::string>) -> void { @requirement REQ-00917-1 }
-          - derive(definition: Formula) -> bool { @requirement REQ-00917-1 }
+          - passes(definitions: std::vector<std::string>) -> void { @requirement REQ-01320-1 }
+          - pass(definition: Formula, from: std::map<std::string, std::size_t>, to: std::map<std::string, std::size_t>) -> void { @requirement REQ-01320-1 }
+          - derive(definition: Formula, body: std::vector<Literal>, fresh: const FreshRows*) -> void { @requirement REQ-00917-1 }
           - evaluate(rule: Formula, out: std::vector<RuleFinding>) -> void
+          - claimDrives(rule: Formula) -> bool { @requirement REQ-01320-1 }
+          - counted(owner: std::string, l: Literal) -> double { @requirement REQ-01320-1 }
+          - breakers(rule: Formula, variables: Variables) -> std::vector<Bindings> { @requirement REQ-01320-1 }
+          - driven(rule: Formula) -> std::vector<Literal> { @requirement REQ-01320-1 }
+          - inside(rule: Formula, r: Range) -> std::set<const std::string*> { @requirement REQ-01320-1 }
+          - static fits(scoped: std::vector<std::pair<int, std::set<const std::string*>>>, answer: Bindings) -> bool { @requirement REQ-01320-1 }
           - walk(rule: Formula, variables: Variables, i: std::size_t, b: Bindings, tryClaim: std::function<void(Bindings)>) -> void
           - walked(rule: Formula, r: Range) -> std::vector<std::string>
           - holds(box: std::string, inner: std::string) -> bool
@@ -552,6 +611,7 @@ package driftdomain@drift {
           - strata_: Strata
           - texts_: Texts
           - derived_: std::map<std::string, Extension>
+          - drives_: std::map<std::string, std::vector<Literal>>
           - solver_: Solver
         }
         class Names {                      // the rule language's names: qualified, artefacts, scopes

@@ -192,6 +192,32 @@ class TableFacts : public Facts {
     const std::size_t at = trimmed.rfind('@');
     return at == std::string::npos ? trimmed : trimmed.substr(at + 1);
   }
+  std::size_t count(const std::string& kind) const override {
+    const auto it = members_.find(kind);
+    return it == members_.end() ? 0 : it->second.size();
+  }
+  /// How many pairs a relation holds, counted on the first ask.
+  std::size_t pairs(const std::string& relation) const override {
+    const auto known = pairs_.find(relation);
+    if (known != pairs_.end()) return known->second;
+    std::size_t n = 0;
+    const auto word = forward_.find(relation);
+    if (word != forward_.end())
+      for (const auto& from : word->second) n += from.second.size();
+    return pairs_.emplace(relation, n).first->second;
+  }
+  /// How many things an entity holds at any depth, counted on the first ask; a loop ends the count early.
+  std::size_t heldCount(const std::string& id) const override {
+    const auto known = held_.find(id);
+    if (known != held_.end()) return known->second;
+    held_[id] = 0;  // while it is counted: a loop back to it adds nothing
+    std::size_t n = 0;
+    const auto kids = children_.find(id);
+    if (kids != children_.end())
+      for (const std::string& kid : kids->second) n += 1 + heldCount(kid);
+    return held_[id] = n;
+  }
+
   /// A kind's short name: logic.rule -> rule.
   static std::string shortName(const std::string& name) {
     const std::size_t dot = name.rfind('.');
@@ -270,6 +296,8 @@ class TableFacts : public Facts {
   std::map<std::string, std::map<std::string, std::vector<std::string>>> backward_;  // word -> to -> from
   std::map<std::string, std::string> parent_;                 // held -> its holder, the first
   std::map<std::string, std::vector<std::string>> children_;  // holder -> what it holds, as written
+  mutable std::map<std::string, std::size_t> pairs_;          // word -> how many pairs, once asked
+  mutable std::map<std::string, std::size_t> held_;           // holder -> how many it holds at any depth, once asked
 };
 
 }  // namespace rules
