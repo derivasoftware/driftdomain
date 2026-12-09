@@ -1,0 +1,95 @@
+// driftcore's finding module: its requirements, verifications and classes (design/ds/finding.ds).
+
+requirement REQ-00304-1 {
+  title: "The core shall make every finding of a language from that language's catalogue, one row per code in the order of its codes over a severity table the language hands it, and refuse a catalogue it cannot read"
+  status: approved
+  @refines THEME-00021-1
+}
+
+requirement REQ-00900-1 {
+  title: "The core shall make every finding of a language whose codes are data from a catalogue of the rows it reads, each code the place of its row, checked as a catalogue of an enum is"
+  status: draft
+  @refines THEME-00021-1
+}
+
+verification VER-00327-3 {
+  title: "Integration tests confirm a fixture language's catalogue finds rows by code and by printed code, makes findings, and refuses a missing row, a row out of order and a severity outside its table"
+  status: approved
+  method: test
+  level: integration
+  tests: ["tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ALanguagesCatalogueHoldsItsRowsAndItsSeverities",
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ARowIsFoundByItsCodeAndByItsPrintedCode",
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ACatalogueMissingARowIsNotMade"]
+  @verifies REQ-00304-1
+}
+
+verification VER-00900-1 {
+  title: "Integration tests confirm a catalogue of codes read at run time finds its rows by place and by printed code, makes findings from them, and refuses a code past its rows"
+  status: draft
+  method: test
+  level: integration
+  tests: ["tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ALanguageWhoseCodesAreDataHasACatalogueOfItsRows",
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ACodeThatIsDataPastTheRowsIsRefusedNotRead"]
+  @verifies REQ-00900-1
+}
+
+class SeverityId {
+  stereotypes: ["equatable"]
+  @in finding
+  @satisfies REQ-00304-1
+}
+
+class CodeId {
+  stereotypes: ["equatable"]
+  @in finding
+  @satisfies REQ-00900-1
+}
+
+class SeverityRow {
+  dataclass: true
+  @in finding
+  @satisfies REQ-00304-1
+}
+
+class SeverityTable {
+  @in finding
+  @owns SeverityRow
+  @satisfies REQ-00304-1
+}
+
+class CodeRow {
+  dataclass: true
+  @in finding
+  @satisfies REQ-00304-1
+}
+
+class Location {
+  dataclass: true
+  @in finding
+  @satisfies REQ-00304-1
+}
+
+class Finding {
+  dataclass: true
+  @in finding
+  @owns Location
+  @satisfies REQ-00304-1
+}
+
+class Catalogue {
+  @in finding
+  @owns SeverityTable CodeRow
+  @satisfies REQ-00304-1 REQ-00900-1
+}
+
+method Catalogue-finding {
+  returns: "Finding"
+  @of Catalogue
+  @uses Finding Location
+}
+
+method Catalogue-rowOf {
+  returns: "Row"
+  fails: ["std::out_of_range"]
+  @of Catalogue
+}

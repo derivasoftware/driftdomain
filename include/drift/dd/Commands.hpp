@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/dd/Engine.hpp"
 #include "drift/dd/Json.hpp"
 
 namespace drift {
@@ -23,6 +24,7 @@ class Commands {
   static int check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
   /// A domain document: a .json parsed, else the .dd files and folders read.
   static Json domain(const std::vector<std::string>& named);
+  static Json instances(const Engine& engine, const std::string& path);
   static Json json(const std::string& path);
 };
 

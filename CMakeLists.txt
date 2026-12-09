@@ -115,7 +115,8 @@ foreach(test_source ${driftdomain_TESTS})
   target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
                                                     DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine"
                                                     DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains"
-                                                    DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules")
+                                                    DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
+                                                    DD_INSTANCE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/instances")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 

@@ -372,6 +372,37 @@ package driftdomain@drift {
         tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.ATextWrittenTwiceJoinsAsDsJoinsAReopenedModulesFields
     }
 
+    requirement REQ-01324-1 {
+      status: draft
+      title: dd check shall read an instance document written in .dd files, a file or a folder of them, as the PoC's instance reader reads it
+      text:
+        DS-963 (gap 10: instances were read by the PoC's Python reader, the C++ reader read domains only). dd check's
+        last argument may be a .dd file or a folder besides an instance document in JSON. InstanceReader reads it
+        as spike/dd-poc-syntax's dd_read.py `instances` does, key for key and in its order: each instance block's
+        kind (a bare kind is of the one domain loaded; with several loaded it is refused, naming its file and
+        line, to be written domain:kind), name, fields as attributes (a literal or a list; a key written again
+        keeps its first place and its last value), links as refs (each target in order), and its place: the file
+        relative to the folder read (a file read alone by its name) and the line. A folder's .dd files are read
+        by folder, then by name: every folder is walked, a hidden one too, and a file whose own name starts with
+        a dot is left out, as the PoC walks them; the PoC reads every such file, not only .dd ones, which differs
+        only where a folder holds other files. A file that cannot be read or does not parse refuses the document: dd check exits 2, as for any document it refuses, never 1, which says a finding fails. History
+        (--before) is not read: DS-1022.
+      tags: dd, driftspec
+    }
+
+    verification VER-01324-1 {
+      status: draft
+      @requirement REQ-01324-1
+      title: An integration test confirms the instance reader writes the PoC reader's document of the driftspec sketch's project and broken folders byte for byte, and dd check gives of each folder what it gives of that document
+      text: DS-963. tests/fixtures/instances: the PoC sketch's driftcore slice and its domain, and dd_read.py's documents of them (the oracle). With dd check's last argument read as JSON alone, the folder cases fail.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDd.WritesTheInstanceDocumentThePocsReaderWritesByteForByte
+        tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDd.DdCheckReadsAFolderOfInstancesAsItReadsTheirDocument
+        tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDdOne.NamesAFileReadAloneByItsNameAndRefusesABareKindWhenSeveralDomainsAreLoaded
+        tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDdOne.DdCheckRefusesInstancesItCannotReadWithTwoNotOne
+    }
+
     requirement REQ-01325-1 {
       status: draft
       title: dd check and a generated command shall read each severity's flags from the domain's severity rows, exit 1 after writing their findings when a finding's severity fails, and write the findings of a kept-apart severity under coverage, apart from the others, as ds does
@@ -1735,6 +1766,14 @@ package driftdomain@drift {
       - loaded(name: std::string) -> bool    // a domain that declares a kind
     }
 
+    class InstanceReader {                   // instances written in .dd files, read as the PoC's reader reads them (DS-963)
+      @requirement REQ-01324-1
+      + static document(path: std::string, domain: std::string) -> Json fails ReadError, LoadError
+      - static files(path: std::string) -> std::vector<std::pair<std::string, std::string>>
+      - static read(tree: SyntaxTree, relative: std::string, domain: std::string, out: Json) -> void fails LoadError
+      - static value(tree: SyntaxTree, node: TSNode) -> Json
+    }
+
     class Commands {                         // The dd CLI's commands
       @requirement REQ-00902-1
       @requirement REQ-00911-1
@@ -1742,6 +1781,7 @@ package driftdomain@drift {
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static domain(named: std::vector<std::string>) -> Json
+      - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json
     }
   }

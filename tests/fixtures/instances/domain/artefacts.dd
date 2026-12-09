@@ -1,0 +1,50 @@
+// DriftSpec's own vocabulary as a driftdomain domain: the artefacts. Kinds, fields and closed values are ds 0.3's
+// (`ds manual requirement|verification|constraint`); each check below cites the ds code it mirrors.
+
+domain driftspec {
+  enum status { draft, approved, obsolete }
+  enum method { test, review, analysis, inspection }
+  enum level { unit, integration, system }
+
+  // what every artefact carries (ds: title, text, rationale, status, tags, owner)
+  trait artefact {
+    attribute title: text
+    attribute text: text?
+    attribute rationale: text?
+    attribute status: status = draft
+    attribute tags: set<text>?
+    attribute owner: text?
+  }
+
+  // a requirement or a constraint: what a verification proves (ds: verifies -> requirement, constraint)
+  entity provable : logic {
+    trait artefact
+  }
+
+  entity requirement : provable {
+    name matches "^(REQ|THEME)-\d{5}-\d+$"
+    attribute parent: text?               // ds reads it not: nesting or @refines say it (W-PARENT-IGNORED)
+    ref refines -> requirement [0..*] : traces  inverse refined-by
+  }
+
+  // a theme: the HLD's promise, THEME-NNNNN-R
+  entity theme : requirement {
+    name matches "^THEME-\d{5}-\d+$"
+  }
+
+  entity constraint : provable {
+    name matches "^CST-\d{5}-\d+$"
+    attribute category: text?
+    attribute bok: set<text>?
+  }
+
+  entity verification : logic {
+    trait artefact
+    name matches "^S?VER-\d{5}-\d+$"
+    attribute method: method?
+    attribute level: level?
+    attribute tests: list<text> = []        // empty unless written, so W-VER-NO-TEST reads it
+    attribute evidence: text?
+    ref verifies -> provable [1..*] : traces  inverse verified-by
+  }
+}
