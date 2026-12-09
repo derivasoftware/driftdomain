@@ -1,3 +1,6 @@
+import pytest
+
+from driftdomain.ir.model import Model
 from driftdomain.ir.store import Store
 
 __covers__ = (Store,)
@@ -48,3 +51,16 @@ class TestStoreReserve:
         assert sized < source.index('  for (const auto& j : all) {\n    Instance in;')  # the load, after the sizing
         assert "    t_t_item.reserve(per[0]);" in source and "    t_t_special.reserve(per[1]);" in source
         assert "  rel_t_item_uses.reserve(all.size());" in source
+
+
+class TestStoreSeverities:
+    def test_load_holds_the_severities_the_domains_declare(self, small):
+        small["domains"][0]["severities"] = [{"name": "error", "fails": True, "kept_apart": False, "editor": "error"},
+                                             {"name": "coverage", "fails": False, "kept_apart": True, "editor": "information"}]
+        source = Store(Model(small)).files()["dd_store.cpp"]
+        assert '  severities = {{"coverage", {false, true}}, {"error", {true, false}}};' in source
+
+    def test_a_severity_declared_twice_differently_is_refused(self, small):
+        small["domains"][0]["severities"] = [{"name": "error", "fails": True}, {"name": "error", "fails": False}]
+        with pytest.raises(ValueError, match="severity error is declared twice, differently"):
+            Model(small)

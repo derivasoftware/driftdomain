@@ -29,6 +29,24 @@ TEST(TestCodes, HoldsTheCoreCodesAndEachCheckOverItsSeverities) {
   EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-REF-UNPINNED")).severity).fails);
 }
 
+TEST(TestCodes, TakesASeverityTheDomainDeclaresAsItsRowNotFromItsName) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "severities": [{"name": "error", "fails": false, "kept_apart": false, "editor": "warning"},
+      {"name": "coverage", "fails": false, "kept_apart": true, "editor": "information"}],
+    "checks": [{"code": "C-GAP", "severity": "coverage", "message": "m", "for": []}])"));
+  const Codes& codes = *loaded.codes;
+  const auto& error = codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("E-ATTR-TYPE")).severity);
+  EXPECT_FALSE(error.fails);  // declared without fails (DS-963)
+  EXPECT_EQ(error.editor, "warning");
+  EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("C-GAP")).severity).keptApart);
+  EXPECT_TRUE(codes.catalogue().severityOf(codes.catalogue().rowOf(codes.of("W-REVISION-DRIFT")).severity).editor == "warning");
+}
+
+TEST(TestCodes, RefusesASeverityDeclaredTwiceDifferently) {
+  EXPECT_THROW(LoadedDomain(LoadedDomain::ir(R"(, "severities": [{"name": "error", "fails": true}, {"name": "error", "fails": false}])")),
+               LoadError);
+  EXPECT_THROW(LoadedDomain(LoadedDomain::ir(R"(, "severities": [{"name": "error", "fails": "yes"}])")), LoadError);
+}
+
 TEST(TestCodes, RefusesOneCodePrintedWithTwoSeverities) {
   EXPECT_THROW(LoadedDomain(LoadedDomain::ir(R"(, "renames": [{"core": "E-ATTR-TYPE", "code": "N-REF-OPEN", "severity": "error"}])")), LoadError);
 }
@@ -76,6 +94,20 @@ TEST(TestFindings, PlacesAFindingWhereAPartOfTheInstanceIsWritten) {
   EXPECT_TRUE(sorted[0].located);
   EXPECT_EQ(sorted[0].finding.location.file, "rules.ds");
   EXPECT_EQ(sorted[0].finding.location.line, 7);
+}
+
+TEST(TestFindings, WritesAKeptApartSeverityUnderCoverageAndSaysWhetherAnyFails) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "severities": [{"name": "coverage", "kept_apart": true}],
+    "checks": [{"code": "C-GAP", "severity": "coverage", "message": "m", "for": []}])"));
+  loaded.findings->clear();
+  const Instance& r1 = loaded.workspace.instance(loaded.id("R1"));
+  loaded.findings->emitFree("C-GAP", "open");
+  EXPECT_FALSE(loaded.findings->fails(loaded.findings->sorted()));
+  const std::string apart = loaded.findings->written(loaded.findings->sorted());
+  EXPECT_NE(apart.find(R"("findings": [],
+  "coverage": [)"), std::string::npos);
+  loaded.findings->emit("E-TRANSITION", r1, "m");
+  EXPECT_TRUE(loaded.findings->fails(loaded.findings->sorted()));  // an error, no row declared: fails by its name
 }
 
 TEST(TestFindings, SortsThoseWithNoPlaceFirstAndWritesEachOnce) {

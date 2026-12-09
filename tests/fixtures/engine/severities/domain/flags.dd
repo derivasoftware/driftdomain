@@ -1,0 +1,30 @@
+// severities (DS-963): a domain's own severity rows decide what fails dd check and what is kept apart, not their names.
+
+domain flags {
+  severity blocker fails editor error
+  severity error editor warning
+  severity open kept-apart editor information
+
+  entity item : static {
+    name matches "^IT-\d{2}$"
+    attribute size: int
+  }
+
+  check B-ITEM-HUGE : blocker {
+    for item i
+    never i.size > 100
+    message "{i} is huge"
+  }
+
+  check E-ITEM-BIG : error {
+    for item i
+    never i.size > 10 and i.size <= 100
+    message "{i} is big"
+  }
+
+  check O-ITEM-SMALL : open {
+    for item i
+    never i.size < 10
+    message "{i} is small: is it all there?"
+  }
+}

@@ -372,6 +372,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.ATextWrittenTwiceJoinsAsDsJoinsAReopenedModulesFields
     }
 
+    requirement REQ-01325-1 {
+      status: draft
+      title: dd check and a generated command shall read each severity's flags from the domain's severity rows, exit 1 after writing their findings when a finding's severity fails, and write the findings of a kept-apart severity under coverage, apart from the others, as ds does
+      text:
+        DS-963 (gap 10). A domain declares `severity <name> [fails] [kept-apart] editor <how>`; dd read writes
+        each row under the domain's severities, and the engine read none of them: a severity's flags came from
+        its name (error fails, nothing kept apart). Now a declared row is the severity: whether a finding of it
+        fails the check, whether it is written apart, how an editor shows it. A severity no domain declares is
+        read from its name as before. One declared twice differently, or a flag that is no bool, is refused.
+        After writing its document, dd check, and the command generated from the domain, exits 1 when a finding's
+        severity fails, as ds check exits 1 on an error; else 0 (2 stays a document refused). The findings of a
+        kept-apart severity are written in their order under "coverage", after "findings", when there is one,
+        as ds export writes its coverage apart; ds check prints them as open items and they fail nothing.
+      tags: dd, store, driftspec
+    }
+
+    verification VER-01325-1 {
+      status: draft
+      @requirement REQ-01325-1
+      title: An integration test confirms a domain declaring a severity that fails, an error that does not and a kept-apart one gets exit 1 exactly on the failing one and its kept-apart findings under coverage, from dd check and its generated command byte for byte
+      text: DS-963. tests/fixtures/engine/severities: blocker fails, error does not, open is kept apart. quiet (an error, an open finding) exits 0 with the open one under coverage; blocked (a blocker alone) exits 1. With the engine's or the store's reading of the rows switched off, both cases fail.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_severities.cpp::TestGeneratedSeverities.AnErrorOfASeverityThatDoesNotFailExitsZeroAndAnOpenFindingIsKeptApart
+        tests/integration/drift/dd/generated/test_generated_severities.cpp::TestGeneratedSeverities.AFindingOfASeverityThatFailsExitsOneAfterWritingItsFindings
+    }
+
     requirement REQ-01323-1 {
       status: draft
       title: dd check and a generated store shall keep the first value of any other attribute an instance writes differently in two writings, and give W-ATTR-REOPENED naming both values and both places
@@ -678,7 +705,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00902-1
       title: Integration tests confirm the engine gives every PoC engine golden and the parcels proof byte for byte, from a domain document and from its .dd files, and refuses the PoC's rejects and a code printed with two severities
-      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent in a domain document; dd read refuses such a check in .dd files (REQ-00918-1).
+      text: DS-963 moved the coverage findings of the goldens whose domain declares coverage kept apart (sketch-project, sketch-broken, bridge, driftspec/spec) under "coverage" (REQ-01325-1); the findings are the PoC's, each once. DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent in a domain document; dd read refuses such a check in .dd files (REQ-00918-1).
       method: test
       tests:
         tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
@@ -968,6 +995,7 @@ package driftdomain@drift {
       + types: std::map<std::string, std::string>   // a field type family -> its base type
       + many enums: std::vector<int>
       + many traits: std::vector<int>
+      + many severities: std::vector<drift::core::finding::SeverityRow> { @requirement REQ-01325-1 }
     }
 
     class Relation {                         // One ref's relation table
@@ -1138,6 +1166,7 @@ package driftdomain@drift {
       + CheckLoader(model: Model)
       + load(domain: Json, id: int) -> void
       + resolveQuantifiers(expr: Json, domain: int, where: std::string) -> void { @requirement REQ-00950-1 }
+      - severity(written: Json, domain: int) -> void fails LoadError { @requirement REQ-01325-1 }
       - predicate(written: Json, domain: int) -> void
       - check(written: Json, domain: int) -> void
       - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
@@ -1307,6 +1336,7 @@ package driftdomain@drift {
       - static upper(text: std::string) -> std::string
       - many rows_: std::vector<Row>
       - many severities_: std::vector<drift::core::finding::SeverityRow>
+      - declared_: std::map<std::string, drift::core::finding::SeverityRow> { @requirement REQ-01325-1 }
       - owns catalogue_: std::unique_ptr<Catalogue>
     }
 
@@ -1326,6 +1356,7 @@ package driftdomain@drift {
       + clear() -> void
       + sorted() -> std::vector<Reported>
       + written(findings: std::vector<Reported>, notRead: std::vector<std::string>) -> std::string { @requirement REQ-00967-1 }
+      + fails(findings: std::vector<Reported>) -> bool { @requirement REQ-01325-1 }
       - before(a: Reported, b: Reported) -> bool
       - same(a: Reported, b: Reported) -> bool
       - severityName(reported: Reported) -> std::string
@@ -1683,6 +1714,7 @@ package driftdomain@drift {
       + loadInstances(document: Json) -> void
       + run() -> std::vector<Reported>
       + written(findings: std::vector<Reported>) -> std::string { @requirement REQ-00967-1 }   // and not_read, when it lists a domain
+      + fails(findings: std::vector<Reported>) -> bool { @requirement REQ-01325-1 }
       + model() -> Model
       - model_: Model
       - workspace_: Workspace

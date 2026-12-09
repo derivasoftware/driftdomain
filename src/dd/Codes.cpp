@@ -14,6 +14,14 @@ using drift::core::finding::SeverityRow;
 using drift::core::finding::SeverityTable;
 
 Codes::Codes(const Model& model) {
+  // the severities the domains declare, each as written; one declared twice must be declared alike (DS-963)
+  for (int d = 0; d < model.domainCount(); ++d)
+    for (const SeverityRow& row : model.domain(d).severities) {
+      const auto [kept, added] = declared_.emplace(row.name, row);
+      const SeverityRow& was = kept->second;
+      if (!added && (was.fails != row.fails || was.keptApart != row.keptApart || was.editor != row.editor))
+        throw LoadError("severity " + row.name + " is declared twice, differently");
+    }
   for (const auto& code : core()) add(code.first, code.second);
   for (const RuleDecl& rule : model.rules()) add(ofRule(rule), rule.severity);
   for (const CheckDecl& check : model.checks()) add(check.code, check.severity);
@@ -58,11 +66,12 @@ void Codes::add(const std::string& code, const std::string& severity) {
 SeverityId Codes::severity(const std::string& name) {
   for (std::size_t i = 0; i < severities_.size(); ++i)
     if (severities_[i].name == name) return SeverityId{i};
-  severities_.push_back(severityRow(name));
+  const auto declared = declared_.find(name);
+  severities_.push_back(declared != declared_.end() ? declared->second : severityRow(name));
   return SeverityId{severities_.size() - 1};
 }
 
-// a severity the domain names: an error fails the check; an editor shows an error, a warning, or else information
+// a severity no domain declares, by its name: an error fails the check; an editor shows an error, a warning, or else information
 SeverityRow Codes::severityRow(const std::string& name) {
   const bool shown = name == "error" || name == "warning";
   return SeverityRow{name, name == "error", false, shown ? name : std::string("information")};

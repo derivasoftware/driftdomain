@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_CODES_HPP
 #define DRIFTDOMAIN_DD_CODES_HPP
 
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -43,6 +44,7 @@ class Codes {
 
   std::vector<Row> rows_;
   std::vector<drift::core::finding::SeverityRow> severities_;
+  std::map<std::string, drift::core::finding::SeverityRow> declared_;  ///< by name, as the domains declare them
   std::unique_ptr<Catalogue> catalogue_;
 };
 

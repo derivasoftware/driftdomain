@@ -134,6 +134,8 @@ class Store : public drift::dd::store::StoreBase {{
         externals = "".join(f"  unread({json.dumps(d)});\n" for d in m.externals)
         renames = ", ".join(f"{{{{{json.dumps(d)}, {json.dumps(core)}}}, {{{json.dumps(code)}, {json.dumps(sev)}}}}}"
                             for (d, core), (code, sev) in m.renames.items())
+        severities = ", ".join(f"{{{json.dumps(name)}, {{{'true' if fails else 'false'}, {'true' if apart else 'false'}}}}}"
+                               for name, (fails, apart) in sorted(m.severities.items()))
         dispatch = "\n".join(self.load_case(k) for k in m.order)
         reserve = self.reserve()
         reopen_before, reopen_after = Reopening(m).code()
@@ -168,6 +170,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
   loaded = {{{loaded}}};  // the domains that declare a kind
 {externals}
   renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
+  severities = {{{severities}}};  // the severities the domains declare: (fails, kept apart) (DS-963)
 {reopen_before}{reserve}  for (const auto& j : all) {{
     Instance in;
     const std::string kind = j.value("kind", "");

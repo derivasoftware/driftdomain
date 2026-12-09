@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "B-ITEM-HUGE",
+      "severity": "blocker",
+      "subject": "flags:IT-01",
+      "message": "IT-01 is huge",
+      "location": {
+        "file": "items.dd",
+        "line": 1
+      }
+    }
+  ]
+}

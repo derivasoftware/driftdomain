@@ -21,6 +21,7 @@ class CheckLoader {
   void resolveQuantifiers(Json& expr, int domain, const std::string& where) const;
 
  private:
+  void severity(const Json& written, int domain);
   void predicate(const Json& written, int domain);
   void check(const Json& written, int domain);
   void binding(const Json& written, int domain, const std::string& where, CheckDecl& check) const;

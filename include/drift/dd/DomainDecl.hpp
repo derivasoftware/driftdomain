@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "drift/core/finding/SeverityRow.hpp"
+
 namespace drift {
 namespace dd {
 
@@ -16,6 +18,8 @@ struct DomainDecl {
   std::map<std::string, std::string> types;                            ///< a field type family -> its base type
   std::vector<int> enums;
   std::vector<int> traits;
+  /// the severities it declares: whether a finding of one fails the check, is kept apart, and how an editor shows it
+  std::vector<drift::core::finding::SeverityRow> severities;
 };
 
 }  // namespace dd

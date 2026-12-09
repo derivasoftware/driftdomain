@@ -29,6 +29,7 @@ class Model:
         self.checks: list[tuple[str, dict]] = []
         self.predicates: dict[str, tuple[str, dict]] = {}  # by name: its domain and its declaration
         self.renames: dict[tuple[str, str], tuple[str, str]] = {}  # (domain, core code) -> its own code and severity
+        self.severities: dict[str, tuple[bool, bool]] = {}  # a declared severity -> (fails, kept apart) (DS-963)
         self.families: dict[tuple[str, str], str] = {}  # a domain's type family: (domain, name) -> the type it names
         self.domains: list[str] = [d["name"] for d in doc["domains"]]
         self.externals: list[str] = []  # the domains a layer's extend names and the document does not load (DS-1004)
@@ -74,6 +75,10 @@ class Model:
             self.families[(d["name"], f["name"])] = f["base"]
         for r in d.get("renames", []):
             self.renames[(d["name"], r["core"])] = (r["code"], r["severity"])
+        for s in d.get("severities", []):  # (fails, kept apart), as the engine's Codes reads them (DS-963)
+            row = (bool(s.get("fails", False)), bool(s.get("kept_apart", False)))
+            if self.severities.setdefault(s["name"], row) != row:
+                raise ValueError(f"severity {s['name']} is declared twice, differently")
 
     def expand(self, domain: str, text: str, depth: int = 0) -> str:
         """A type text with each of the domain's type families in it replaced by the type it names, at any depth

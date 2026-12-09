@@ -38,7 +38,8 @@ TEST_F(TestRevisionLinks, FindsUnpinnedAndDriftedLinksAndRelatesADriftedOneToThe
   std::ostringstream out;
   std::ostringstream err;
   const int code = drift::dd::Commands::run({"check", engine("revisions.ir.json").string(), engine("revisions.instances.json").string()}, out, err);
-  EXPECT_EQ(code, 0) << err.str();
+  // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
+  EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(engine("revisions.findings.json")));
 }
 

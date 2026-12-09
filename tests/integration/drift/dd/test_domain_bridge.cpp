@@ -40,7 +40,8 @@ TEST_F(TestDomainBridge, ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingB
       << err;
   EXPECT_EQ(out, text(at("bridge.findings.json")));
   // without the bridge, what it adds is unknown: its relations and its attribute exist only with it
-  ASSERT_EQ(dd({"check", driftspec(), at("cinema-min").string(), at("bridge.instances.json").string()}, out, err), 0) << err;
+  // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
+  ASSERT_EQ(dd({"check", driftspec(), at("cinema-min").string(), at("bridge.instances.json").string()}, out, err), 1) << err;
   for (const char* unknown : {"writes satisfies", "writes verifies", "writes observes", "writes owner-process"})
     EXPECT_NE(out.find(unknown), std::string::npos) << unknown;
 }

@@ -27,7 +27,8 @@ TEST_F(TestCheckDomains, ChecksADomainReadFromItsDdFilesAsThePocsEngine) {
   std::ostringstream err;
   const int code = drift::dd::Commands::run(
       {"check", (fs::path(DD_FIXTURES) / "domain-parcels" / "input").string(), (proof / "parcels-proof.instances.json").string()}, out, err);
-  EXPECT_EQ(code, 0) << err.str();
+  // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
+  EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
 }
 
@@ -39,7 +40,7 @@ TEST_F(TestCheckDomains, ChecksADomainDocumentAsThePocsEngine) {
   const fs::path written = fs::path(::testing::TempDir()) / "parcels.ir.json";
   std::ofstream(written, std::ios::binary) << ir.str();
   std::ostringstream out;
-  EXPECT_EQ(drift::dd::Commands::run({"check", written.string(), (proof / "parcels-proof.instances.json").string()}, out, err), 0) << err.str();
+  EXPECT_EQ(drift::dd::Commands::run({"check", written.string(), (proof / "parcels-proof.instances.json").string()}, out, err), 1) << err.str();
   EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
 }
 
@@ -78,7 +79,8 @@ TEST_F(TestCheckDomains, ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays) {
   std::ostringstream err;
   const int code = drift::dd::Commands::run(
       {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "spec.instances.json").string()}, out, err);
-  EXPECT_EQ(code, 0) << err.str();
+  // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
+  EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(dir / "spec.findings.json"));
 }
 

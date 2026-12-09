@@ -38,6 +38,8 @@ std::vector<Reported> Engine::run() {
   return findings_->sorted();
 }
 
+bool Engine::fails(const std::vector<Reported>& findings) const { return findings_->fails(findings); }
+
 std::string Engine::written(const std::vector<Reported>& findings) const { return findings_->written(findings, unread_.names()); }
 
 }  // namespace dd
