@@ -19,7 +19,8 @@ class Expressions {
  public:
   /// Expressions of `tree` read in `scope`, the variables `bound` besides every attribute and ref name.
   /// With `self` (a rule's instance), a bare name is a path when an attribute or ref of the domain is so named; in a
-  /// check there is no instance to read one from, so a bare name is a path only when it is a variable bound.
+  /// check there is no instance to read one from, so a bare name is a path only when it is a variable bound; one that
+  /// names an attribute or ref, which no variable binds, is refused at its place (DS-1001): it would read as absent.
   Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound,
               bool self = true);
 
@@ -37,12 +38,18 @@ class Expressions {
   Json parenthesized(TSNode node) const;
   Json literal(TSNode node) const;
   Json name(TSNode node) const;
+  /// A bare name as a path or an enum value, whether or not a variable binds it.
+  Json unbound(TSNode node) const;
   Json path(TSNode node) const;
+  /// Refuses, at `node`, a bare name read with no instance of its own that names an attribute or ref no variable binds.
+  void bound(TSNode node, const std::string& written) const;
 
   const SyntaxTree& tree_;
   const Names& names_;
   const Scope& scope_;
   std::set<std::string> paths_;
+  bool self_;
+  std::string first_;  ///< the first variable bound, which a refusal shows a name read through
 };
 
 }  // namespace dd

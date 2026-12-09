@@ -322,6 +322,8 @@ package driftdomain@drift {
       - names_: Names
       - scope_: Scope
       - many paths_: std::set<std::string>   // a bare word read as a path, not an enum value
+      - self_: bool                            // a rule's instance: a bare attribute name reads from it
+      - first_: std::string                    // the first variable bound, shown in a refusal
       + Expressions(tree: SyntaxTree, names: Names, scope: Scope, bound: std::vector<std::string>, self: bool)
       + of(node: TSNode) -> Json fails ReadError    // by the node's type, one member each
       - logical(node: TSNode) -> Json
@@ -335,7 +337,9 @@ package driftdomain@drift {
       - parenthesized(node: TSNode) -> Json
       - literal(node: TSNode) -> Json
       - name(node: TSNode) -> Json
+      - unbound(node: TSNode) -> Json            // a bare name as a path or an enum value, bound or not
       - path(node: TSNode) -> Json
+      - bound(node: TSNode, written: std::string) -> void fails ReadError { @requirement REQ-00918-1 }
     }
 
     class Duplicates {                       // a name declared twice, at both places
@@ -455,7 +459,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00902-1
       title: Integration tests confirm the engine gives every PoC engine golden and the parcels proof byte for byte, from a domain document and from its .dd files, and refuses the PoC's rejects and a code printed with two severities
-      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent.
+      text: DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent in a domain document; dd read refuses such a check in .dd files (REQ-00918-1).
       method: test
       tests:
         tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
@@ -464,6 +468,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksADomainDocumentAsThePocsEngine
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.ACodePrintedWithTwoSeverities
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ReadsANameNoVariableBindsInACheckAsAbsent
+    }
+
+    requirement REQ-00918-1 {
+      status: draft
+      title: dd read shall refuse a check that reads an attribute or ref through no variable of its for, at the name's file, line and column
+      text:
+        DS-1001. A check has no instance of its own: a bare name in it is read through a variable it binds, else it
+        would read as absent and the check would quietly give nothing (DS-987). So a bare name that is an attribute or
+        a ref of the domain, which no variable of the check (its for, or a quantifier around the name) binds, is a
+        ReadError at the name, "<file>:<line>:<col>: '<n>' is an attribute or ref, which no variable here binds: a
+        check has no instance of its own, so read it through one (<v>.<n>)", <v> the check's first variable. This
+        holds for a path's first name (n.x) and inside a quantifier's where. Not refused: a variable, `name`, an enum
+        value the name reads as, and the enum members() names. A rule keeps reading a bare name from its instance; a
+        domain document (IR) is not read through dd read, and dd check reads such a name as absent there.
+      rationale:
+        DS-987 made dd check read such a name as absent instead of reading past its instances; the check still says
+        nothing, and its writer is never told. Refusing it where it is written tells them.
+      tags: dd, checks
+    }
+
+    verification VER-00918-1 {
+      status: draft
+      @requirement REQ-00918-1
+      title: Integration tests confirm dd read refuses a check reading an attribute through no variable, at its place, in a path and in a quantifier, and reads an enum named to members()
+      method: test
+      tests:
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.RefusesACheckThatReadsAnAttributeThroughNoVariable
     }
 
     requirement REQ-00920-1 {
