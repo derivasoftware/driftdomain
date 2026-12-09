@@ -36,8 +36,10 @@ class KindReader {
   /// What the expressions read so far refused, each at its place, in the order read (DS-1001).
   const std::vector<std::string>& refused() const { return refused_; }
 
- private:
+  /// An attribute as an entity writes it; a layer's extension reads its attributes so (DS-1004).
   Json attribute(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
+
+ private:
   Json defaultOf(const SyntaxTree& tree, TSNode node) const;
   std::string clause(const SyntaxTree& tree, TSNode node) const;
   std::pair<Json, bool> type(const SyntaxTree& tree, TSNode node, const Scope& scope) const;

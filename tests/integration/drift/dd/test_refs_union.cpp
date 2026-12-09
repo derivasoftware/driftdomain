@@ -34,6 +34,9 @@ TEST_F(TestRefsUnion, ReadsAUnionAndAnyKindFromTheDdFiles) {
   EXPECT_EQ(ir.str(), text(engine("refs-union.ir.json")));
 }
 
+// refs-union.findings.json re-recorded for DS-1004 (the Owner's rule 3): F1 of far:thing and A1 of away:thing are of
+// domains not loaded, an external dependency, no longer E-KIND-UNKNOWN; the two domains are listed in not_read, first
+// named first. The PoC gave the two errors; every other finding is as it was, byte for byte.
 TEST_F(TestRefsUnion, ChecksRefsNamingSeveralKindsOrAnyKind) {
   std::ostringstream out;
   std::ostringstream err;

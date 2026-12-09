@@ -31,6 +31,7 @@ class Model:
         self.renames: dict[tuple[str, str], tuple[str, str]] = {}  # (domain, core code) -> its own code and severity
         self.families: dict[tuple[str, str], str] = {}  # a domain's type family: (domain, name) -> the type it names
         self.domains: list[str] = [d["name"] for d in doc["domains"]]
+        self.externals: list[str] = []  # the domains a layer's extend names and the document does not load (DS-1004)
         self._read_domains(doc["domains"])
         for layer in doc.get("layers", []):
             self._read_layer(layer)
@@ -90,6 +91,40 @@ class Model:
             most = None if rel["to"].get("many", True) else 1
             self.kinds[source].own_refs.append(
                 Ref(rel["name"], rel["to"]["entity"], 0, most, rel["base"], None, source, layer["name"]))
+        for ext in layer.get("extensions", []):
+            self._extend(layer["name"], ext)
+
+    def _extend(self, layer: str, ext: dict) -> None:
+        """An extend: the entity of a loaded domain takes the attributes, its descendants through it; of a domain not
+        loaded, the domain is listed as not read; as the engine's IrLoader (DS-1004)."""
+        entity = ext["entity"]
+        domain = self.root(entity)
+        if not domain:
+            raise ValueError(f"layer {layer}: extend {entity} names no domain; a layer extends another domain's entity, domain:entity")
+        if entity not in self.kinds:
+            if domain not in {k.domain for k in self.kinds.values()}:
+                if domain not in self.externals:
+                    self.externals.append(domain)
+                return
+            raise ValueError(f"layer {layer}: extend {entity} names no entity of a domain that is loaded")
+        k = self.kinds[entity]
+        for a in ext.get("attributes", []):
+            had = [q for q in self.kinds.values() if k in self.chain(q) or q in self.chain(k)
+                   if any(x.name == a["name"] for x in q.own_attributes)]
+            if had:
+                raise ValueError(f"layer {layer}: extend {entity} declares {a['name']}, which {had[0].qname} already has")
+            self._attributes_into(k, [a], k.name, {})
+
+    @staticmethod
+    def root(name: str) -> str:
+        """The domain prefix of a written name, or empty: driftcore's QualifiedNames::split rule, as the engine reads it
+        and the runtime's StoreBase::root repeats it (the name before a single colon not followed by /, with no space,
+        tab or @). Keep the three in step."""
+        colon = name.find(":")
+        if colon <= 0 or colon + 1 >= len(name) or name[colon + 1] in ":/":
+            return ""
+        prefix = name[:colon]
+        return "" if any(c in prefix for c in " \t@") else prefix
 
     def qualify(self, domain: str, name: str) -> str:
         """A name as the IR writes it, qualified by the domain it is written in when it is bare."""

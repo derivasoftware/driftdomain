@@ -10,6 +10,7 @@
 #include "drift/dd/Findings.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Model.hpp"
+#include "drift/dd/UnreadDomains.hpp"
 #include "drift/dd/Reported.hpp"
 #include "drift/dd/Workspace.hpp"
 
@@ -21,7 +22,7 @@ namespace dd {
 /// driftcore's catalogue of the codes the domain declares.
 class Engine {
  public:
-  Engine() : workspace_(model_) {}
+  Engine() : workspace_(model_), unread_(model_) {}
 
   /// LoadError when the document breaks the contract, or prints one code with two severities.
   void loadIr(const Json& ir);
@@ -29,7 +30,8 @@ class Engine {
   void loadInstances(const Json& document);
   /// The findings, sorted, each once.
   std::vector<Reported> run();
-  /// {"findings": [...]} as the PoC's engine writes it.
+  /// {"findings": [...]} as the PoC's engine writes it, and `not_read`: the domains the run named and did not load,
+  /// first named first, when there is one (DS-1004).
   std::string written(const std::vector<Reported>& findings) const;
   const Model& model() const { return model_; }
 
@@ -39,6 +41,7 @@ class Engine {
   std::unique_ptr<Codes> codes_;
   std::unique_ptr<Findings> findings_;
   std::set<std::string> inProgress_;
+  UnreadDomains unread_;  ///< the domains the last run named and did not load (DS-1004)
 };
 
 }  // namespace dd

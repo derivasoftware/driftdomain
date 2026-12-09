@@ -1,11 +1,14 @@
 #include "drift/dd/IrLoader.hpp"
 
+#include "drift/core/workspace/QualifiedNames.hpp"
+
 #include "drift/dd/CheckLoader.hpp"
 #include "drift/dd/DeclReader.hpp"
 #include "drift/dd/ExpressionTyper.hpp"
 #include "drift/dd/JsonFields.hpp"
 #include "drift/dd/KindMerger.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/UnreadDomains.hpp"
 
 namespace drift {
 namespace dd {
@@ -46,6 +49,9 @@ void IrLoader::heldHaveATree() const {
 
 void IrLoader::domain(const Json& written) {
   const std::string name = JsonFields::text(written, "name", "domain");
+  // a domain is named from outside as name:kind, read by driftcore's one splitter: a name it cannot read is refused
+  if (!drift::core::workspace::QualifiedNames::isRootName(name))
+    throw LoadError("domain " + name + ": no name:kind could reach it; a domain's name is not empty and holds no space, @ or colon");
   const int id = model_.internDomain(name);
   const std::string where = "domain " + name;
   for (const Json& e : JsonFields::optionalArray(written, "enums", where)) {
@@ -121,6 +127,28 @@ void IrLoader::layer(const Json& written) {
     const int id = model_.addRef(decl);
     for (int k = 0; k < model_.kindCount(); ++k)
       if (model_.isA(k, fromKind)) model_.kind(k).refs.push_back(id);
+  }
+  // DS-1004: an extension gives an entity of another domain attributes, it and its descendants; a domain not
+  // loaded takes none (DS-947's silence); an attribute the entity already has is refused, never replaced
+  for (const Json& extension : JsonFields::optionalArray(written, "extensions", where)) {
+    const std::string entity = JsonFields::text(extension, "entity", where);
+    const int kind = model_.findKind(entity, -1);
+    const std::string domain = drift::core::workspace::QualifiedNames::split(entity).root;
+    if (domain.empty()) throw LoadError(where + ": extend " + entity + " names no domain; a layer extends another domain's entity, domain:entity");
+    if (kind < 0 && !UnreadDomains(model_).refer(domain)) {
+      model_.nameExternal(domain);  // a domain not loaded: an external dependency, listed as not read (DS-947)
+      continue;
+    }
+    if (kind < 0) throw LoadError(where + ": extend " + entity + " names no entity of a domain that is loaded");
+    for (const Json& a : JsonFields::array(extension, "attributes", where)) {
+      const AttributeDecl decl = DeclReader(model_).attribute(a, -1, model_.kind(kind).domain, where + " extend " + entity);
+      for (int k = 0; k < model_.kindCount(); ++k) {
+        if (!model_.isA(k, kind)) continue;
+        for (const AttributeDecl& had : model_.kind(k).attributes)
+          if (had.name == decl.name) throw LoadError(where + ": extend " + entity + " declares " + decl.name + ", which " + model_.kind(k).qualified + " already has");
+        model_.kind(k).attributes.push_back(decl);
+      }
+    }
   }
 }
 

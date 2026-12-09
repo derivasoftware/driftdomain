@@ -9,6 +9,7 @@
 #include "drift/dd/Evaluator.hpp"
 #include "drift/dd/Findings.hpp"
 #include "drift/dd/FreeChecks.hpp"
+#include "drift/dd/UnreadDomains.hpp"
 #include "drift/dd/InstanceLoader.hpp"
 #include "drift/dd/IrLoader.hpp"
 #include "drift/dd/Json.hpp"
@@ -37,12 +38,12 @@ class LoadedDomain {
       {"kind": "d:sub", "name": "R3", "attributes": {"status": "draft"}, "refs": {"parent": ["R2"]}}]})";
   }
 
-  explicit LoadedDomain(const std::string& domain = ir(), const std::string& written = instances()) : workspace(model) {
+  explicit LoadedDomain(const std::string& domain = ir(), const std::string& written = instances()) : workspace(model), unread(model) {
     drift::dd::IrLoader(model).load(drift::dd::Json::parse(domain));
     drift::dd::InstanceLoader(model, workspace).load(drift::dd::Json::parse(written));
     codes = std::make_unique<drift::dd::Codes>(model);
     findings = std::make_unique<drift::dd::Findings>(model, *codes);
-    drift::dd::FreeChecks(model, workspace, *findings).run();
+    drift::dd::FreeChecks(model, workspace, *findings, unread).run();
   }
 
   drift::dd::Evaluator evaluator() { return drift::dd::Evaluator(workspace, inProgress); }
@@ -55,6 +56,7 @@ class LoadedDomain {
 
   drift::dd::Model model;
   drift::dd::Workspace workspace;
+  drift::dd::UnreadDomains unread;  ///< the domains the instances name and the document does not declare (DS-1004)
   std::unique_ptr<drift::dd::Codes> codes;
   std::unique_ptr<drift::dd::Findings> findings;
   std::set<std::string> inProgress;

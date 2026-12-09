@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from driftdomain.ir.model import Model
@@ -37,6 +40,31 @@ class TestModel:
         m = Model(small)
         about = m.ref("t:item", "about")
         assert (about.layer, about.max) == ("l", 1)
+
+    def test_an_extend_adds_to_a_loaded_entity_lists_a_domain_not_loaded_and_refuses_as_the_engine(self, small):
+        # DS-1004: as the engine's IrLoader; the descendant t:special takes the attribute through t:item
+        def layer(*extensions):
+            doc = dict(small)
+            doc["layers"] = [{"name": "l", "relations": [], "extensions": list(extensions)}]
+            return doc
+
+        added = {"name": "added", "type": "text", "optional": True, "rules": []}
+        m = Model(layer({"entity": "t:item", "attributes": [added]}, {"entity": "far:x", "attributes": [added]},
+                        {"entity": "away:y", "attributes": []}, {"entity": "far:z", "attributes": []}))
+        assert "added" in [a.name for a in m.attributes(m.kinds["t:special"])]
+        assert m.externals == ["far", "away"]
+        with pytest.raises(ValueError, match="extend item names no domain"):
+            Model(layer({"entity": "item", "attributes": []}))
+        with pytest.raises(ValueError, match="extend t:itme names no entity of a domain that is loaded"):
+            Model(layer({"entity": "t:itme", "attributes": []}))
+        with pytest.raises(ValueError, match="extend t:item declares owner, which t:item already has"):
+            Model(layer({"entity": "t:item", "attributes": [dict(added, name="owner")]}))
+
+    def test_a_name_s_domain_prefix_is_read_as_driftcore_splits_it(self):
+        # the table the engine's QualifiedNames::split and the runtime's StoreBase::root are held to (DS-1004)
+        table = Path(__file__).resolve().parents[2] / "fixtures" / "engine" / "roots.json"
+        cases = json.loads(table.read_text(encoding="utf-8"))["roots"]
+        assert {n: Model.root(n) for n in cases} == cases
 
     def test_a_held_attribute_is_carried(self, small):
         first = small["domains"][0]["entities"][0]["attributes"][0]

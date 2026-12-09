@@ -44,7 +44,7 @@ std::vector<Reported> Findings::sorted() const {
   return out;
 }
 
-std::string Findings::written(const std::vector<Reported>& findings) const {
+std::string Findings::written(const std::vector<Reported>& findings, const std::vector<std::string>& notRead) const {
   Json document = Json::object();
   document["findings"] = Json::array();
   for (const Reported& r : findings) {
@@ -56,6 +56,7 @@ std::string Findings::written(const std::vector<Reported>& findings) const {
     if (r.located) one["location"] = Json::object({{"file", r.finding.location.file}, {"line", r.finding.location.line}});
     document["findings"].push_back(one);
   }
+  if (!notRead.empty()) document["not_read"] = notRead;  // a domain named and not loaded: never a finding (DS-1004)
   return document.dump(2, ' ', false) + "\n";
 }
 

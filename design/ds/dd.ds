@@ -96,6 +96,67 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomainsRefuses.AnInstanceOfAnAbstractKindButNotOneOfAKindDerivedFromIt
     }
 
+    requirement REQ-00966-1 {
+      status: draft
+      title: A layer shall extend an entity of a domain it uses with attributes from outside, the domain left as it is written, and refuse an attribute the entity already has where the layer writes it
+      text:
+        A third domain file composes two (DS-1004): its layer, beside relations between the domains it uses, may
+        write `extend domain:entity { attribute ... }`. The entity and every kind derived from it then take those
+        attributes, with the two domains loaded and neither edited. An extension adds and never changes: an
+        attribute the entity already has, its own, a parent's or a trait's, is refused when the files are read,
+        every one at once, each where the extension writes it and naming where the entity has it; so is one a
+        descendant declares or another extension of the entity, an ancestor or a descendant already adds. An
+        entity the domain read does not declare is refused at the extend, and so is an extend naming no domain. An entity of a domain that is not loaded
+        takes nothing and clashes with nothing.
+      rationale:
+        Owner, 2026-12-08 (DS-1004, DS-1006): specs are composed from outside, open/closed; a composition takes
+        domains, extends their types and adds the relations between them. Refusing instead of replacing keeps a
+        bridge from changing what it does not own (w2:p2C: KindMerger's replace is the same-owner case, as DS-955).
+      tags: dd, domain, composition
+    }
+
+    verification VER-00966-1 {
+      status: draft
+      @requirement REQ-00966-1
+      title: Integration tests confirm a bridge relates driftspec's domain and a cinema domain and extends driftspec's requirement, what it adds unknown without it, and an extension that redeclares attributes refused at each, all at once
+      method: test
+      tests:
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingBothUntouched
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtensionThatRedeclaresAnAttributeIsRefusedWhereItIsWrittenEveryClashAtOnce
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtendOfAnEntityTheDomainReadDoesNotDeclareIsRefusedAtTheExtend
+    }
+
+    requirement REQ-00967-1 {
+      status: draft
+      title: dd shall take an instance of a kind of a domain not loaded as an external dependency, no finding, and list each such domain once in its output, the first named first
+      text:
+        An instance whose kind is written domain:kind, of a domain no loaded document declares, is outside what
+        was read: no finding is made of it; so is a ref's target written domain:name into such a domain, and an
+        extend of such a domain's entity. A bare name a ref writes stays N-REF-OPEN: with no prefix dd cannot
+        tell which domain it belongs to, so it has none to list, and a note is no failure. dd check writes the domains named and not loaded in its output as
+        not_read, each once, the first named first (the extends' domains, then the instances' kinds and refs),
+        where a misspelt domain shows; with none, the output is as it
+        was. A domain prefix is read by driftcore's one splitter (QualifiedNames), and a domain whose name it could
+        not read is refused when the document is loaded. The generated store does the same.
+      rationale:
+        Owner, 2026-12-08 (DS-1006, rule 3): a type from a workspace not loaded never fails; DS-947's list of what
+        was not read is the visible trace, never an error. dd keeps its own list with driftcore's UnreadRoots' rules:
+        its paths do not map one to one to domains (w2:p2C). Externality is read from the long id, domain:name: a
+        bare name carries no domain, so it cannot be known as external and stays N-REF-OPEN, a note and never a
+        failure (Owner's rule, code-f3, 2026-12-09; DS-1014).
+      tags: dd, domain, composition
+    }
+
+    verification VER-00967-1 {
+      status: draft
+      @requirement REQ-00967-1
+      title: Integration tests confirm instances of driftspec's kinds with driftspec not loaded are no finding and driftspec is listed in not_read, and a misspelt domain shows there and only there
+      method: test
+      tests:
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.KindsOfADomainNotLoadedAreNoFindingAndTheDomainIsListedNotRead
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtendOrARefIntoADomainNotLoadedListsTheDomainAndIsNoFinding
+    }
+
     requirement REQ-00911-1 {
       status: draft
       title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
@@ -366,7 +427,7 @@ package driftdomain@drift {
       + expressions(tree: SyntaxTree, scope: Scope, bound: std::vector<std::string>, self: bool) -> Expressions
       + refused() -> std::vector<std::string> { @requirement REQ-00918-1 }
       - many refused_: std::vector<std::string>
-      - attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + attribute(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-00966-1 }   // a layer's extension reads its attributes as an entity's
       - defaultOf(tree: SyntaxTree, node: TSNode) -> Json
       - clause(tree: SyntaxTree, node: TSNode) -> std::string { @requirement REQ-00913-1 }
       - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>
@@ -421,6 +482,29 @@ package driftdomain@drift {
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
       - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
       - static append(out: Json, key: const char*, item: Json) -> void
+    }
+
+    class AddedAttribute {                   // An attribute a layer's extension adds to an entity of another domain, and where
+      @requirement REQ-00966-1
+      + domain: std::string
+      + entity: std::string                  // the entity extended, its name in domain
+      + attribute: std::string
+      + place: std::string                   // file:line:column of the attribute's name
+    }
+
+    class ExtensionClashes {                 // a layer's extension that redeclares an attribute, every one at once
+      @requirement REQ-00966-1
+      - document_: Json
+      - many errors_: std::vector<std::string>
+      - many added_: std::vector<AddedAttribute>   // the extensions' attributes met so far, each where it is written
+      + static found(trees: std::vector<SyntaxTree>, document: Json) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - ExtensionClashes(document: Json)
+      - extension(tree: SyntaxTree, node: TSNode) -> void
+      - declarer(domain: std::string, entity: std::string, attribute: std::string, depth: int) -> std::string   // "<kind> <name>" that has it, or empty
+      - descendant(domain: std::string, entity: std::string, attribute: std::string) -> std::string   // "entity <qualified>" that declares it, or empty
+      - derives(domain: std::string, entity: std::string, from: std::string, depth: int) -> bool
+      - read(domain: std::string) -> bool
+      - find(domain: std::string, key: const char*, name: std::string) -> Json
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
@@ -817,6 +901,8 @@ package driftdomain@drift {
       + domainId(name: std::string) -> int
       + domain(id: int) -> DomainDecl
       + domainCount() -> int
+      + nameExternal(name: std::string) -> void { @requirement REQ-00967-1 }   // a domain an extend names and the document does not load
+      + externals() -> std::vector<std::string> { @requirement REQ-00967-1 }
       + addEnum(enumeration: Enumeration) -> int
       + enumAt(id: int) -> Enumeration
       + addTrait(trait: TraitDecl) -> int
@@ -850,6 +936,7 @@ package driftdomain@drift {
       - traitIn(traits: std::vector<int>, name: std::string) -> int
       - enumIn(enums: std::vector<int>, name: std::string) -> int
       - many domains_: std::vector<DomainDecl>
+      - many externals_: std::vector<std::string>
       - domainIds_: std::unordered_map<std::string, int>
       - many enums_: std::vector<Enumeration>
       - many traits_: std::vector<TraitDecl>
@@ -1054,7 +1141,7 @@ package driftdomain@drift {
 
     class FreeChecks {                       // The checks every domain has without writing them, over each instance
       @requirement REQ-00902-1
-      + FreeChecks(model: Model, workspace: Workspace, findings: Findings)
+      + FreeChecks(model: Model, workspace: Workspace, findings: Findings, unread: UnreadDomains)
       + run() -> void
       - instance(id: int) -> void
       - attributes(instance: Instance, kind: KindDecl) -> void
@@ -1068,6 +1155,7 @@ package driftdomain@drift {
       - model_: Model
       - workspace_: Workspace
       - findings_: Findings
+      - unread_: UnreadDomains { @requirement REQ-00967-1 }   // the domains named and not loaded
       - revisions_: Revisions   // while run() runs, when any kind's names carry a revision
     }
 
@@ -1102,7 +1190,7 @@ package driftdomain@drift {
       + emitFree(code: std::string, message: std::string) -> void
       + clear() -> void
       + sorted() -> std::vector<Reported>
-      + written(findings: std::vector<Reported>) -> std::string
+      + written(findings: std::vector<Reported>, notRead: std::vector<std::string>) -> std::string { @requirement REQ-00967-1 }
       - before(a: Reported, b: Reported) -> bool
       - same(a: Reported, b: Reported) -> bool
       - severityName(reported: Reported) -> std::string
@@ -1505,13 +1593,25 @@ package driftdomain@drift {
       + loadIr(ir: Json) -> void
       + loadInstances(document: Json) -> void
       + run() -> std::vector<Reported>
-      + written(findings: std::vector<Reported>) -> std::string
+      + written(findings: std::vector<Reported>) -> std::string { @requirement REQ-00967-1 }   // and not_read, when it lists a domain
       + model() -> Model
       - model_: Model
       - workspace_: Workspace
       - owns codes_: std::unique_ptr<Codes>
       - owns findings_: std::unique_ptr<Findings>
       - many inProgress_: std::set<std::string>
+      - owns unread_: UnreadDomains
+    }
+
+    class UnreadDomains {                    // the domains a run names and did not load, with UnreadRoots' rules
+      @requirement REQ-00967-1
+      - model_: Model
+      - many names_: std::vector<std::string>
+      + UnreadDomains(model: Model)
+      + refer(name: std::string) -> bool     // loaded; one not loaded noted once; "" is dd's own
+      + names() -> std::vector<std::string>
+      + clear() -> void
+      - loaded(name: std::string) -> bool    // a domain that declares a kind
     }
 
     class Commands {                         // The dd CLI's commands

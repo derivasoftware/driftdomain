@@ -142,7 +142,9 @@ module.exports = grammar({
     palette_entry: $ => seq(field('key', $.key), field('colour', $.name), optional(',')),
 
     // ---- layer: relations between domains loaded together ------------------------------------------------------------
-    layer: $ => seq('layer', field('name', $.name), 'uses', $.name, repeat(seq(',', $.name)), '{', repeat($.relation), '}'),
+    layer: $ => seq('layer', field('name', $.name), 'uses', $.name, repeat(seq(',', $.name)), '{', repeat(choice($.relation, $.extension)), '}'),
+    // DS-1004: an entity of a domain the layer uses, given attributes from outside; the domain is not edited
+    extension: $ => seq('extend', field('entity', $._type_name), '{', repeat($.attribute), '}'),
     // a relation of a layer, or (PROVISIONAL) of a domain: a relation kind with its meaning and the kinds it joins
     relation: $ => seq('relation', field('name', $.name), optional(seq(':', field('base', $.name))),
       optional(field('meaning', $.doc)), optional(seq('{', $.relation_end, $.relation_end, '}'))),

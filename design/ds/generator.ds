@@ -557,6 +557,7 @@ package driftdomain@driftdomain {
         + families: dict[tuple[str, str], str]
         + renames: dict[tuple[str, str], tuple[str, str]]
         + domains: list[str]
+        + externals: list[str]   // the domains an extend names and the document does not load
         + order: list[Kind]
         + static read(path: Path) -> Model
         - _read_domains(domains: list[dict]) -> None
@@ -564,6 +565,8 @@ package driftdomain@driftdomain {
         - _apart() -> None
         - _read_names(d: dict) -> None
         - _read_layer(layer: dict) -> None
+        - _extend(layer: str, ext: dict) -> None   // as the engine's IrLoader
+        + static root(name: str) -> str   // driftcore's QualifiedNames::split rule, repeated
         + qualify(domain: str, name: str) -> str
         - _enum(domain: str, name: str, trait_enums: dict[str, Enumeration]) -> Enumeration
         - _attribute(domain: str, a: dict, owner: str, trait_enums: dict[str, Enumeration]) -> Attribute

@@ -3,6 +3,7 @@
 #include <set>
 
 #include "drift/dd/Duplicates.hpp"
+#include "drift/dd/ExtensionClashes.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -26,7 +27,11 @@ Json DocumentReader::document() {
         merge(out["domains"][first.first->second], part);
     }
   }
-  refuse(domains_.refused());  // every bare name a check reads through no variable, at once (DS-1001)
+  // every bare name a check reads through no variable (DS-1001) and every extend that would change another domain's
+  // entity or names none (DS-1004), all at once
+  std::vector<std::string> refused = domains_.refused();
+  for (std::string& clash : ExtensionClashes::found(trees_, out)) refused.push_back(std::move(clash));
+  refuse(refused);
   applyOrders(out, domains_.orders());
   return out;
 }

@@ -28,7 +28,9 @@ std::vector<Reported> Engine::run() {
   findings_->clear();
   workspace_.reset();
   inProgress_.clear();
-  FreeChecks(model_, workspace_, *findings_).run();
+  unread_.clear();
+  for (const std::string& external : model_.externals()) unread_.refer(external);  // the extends' domains not loaded
+  FreeChecks(model_, workspace_, *findings_, unread_).run();
   HeldValues(model_, workspace_).run();  // after the written values and the relations, before any rule reads one
   RuleRunner(workspace_, *findings_, inProgress_).run();
   RuleLanguage(workspace_, *findings_).run();  // the rules and definitions the document writes (DS-960)
@@ -36,7 +38,7 @@ std::vector<Reported> Engine::run() {
   return findings_->sorted();
 }
 
-std::string Engine::written(const std::vector<Reported>& findings) const { return findings_->written(findings); }
+std::string Engine::written(const std::vector<Reported>& findings) const { return findings_->written(findings, unread_.names()); }
 
 }  // namespace dd
 }  // namespace drift

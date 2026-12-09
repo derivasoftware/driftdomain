@@ -1,18 +1,6 @@
 {
   "findings": [
     {
-      "code": "E-KIND-UNKNOWN",
-      "severity": "error",
-      "subject": "away:A1",
-      "message": "A1 is of kind away:thing, which no loaded domain declares"
-    },
-    {
-      "code": "E-KIND-UNKNOWN",
-      "severity": "error",
-      "subject": "far:F1",
-      "message": "F1 is of kind far:thing, which no loaded domain declares"
-    },
-    {
       "code": "E-REF-KIND",
       "severity": "error",
       "subject": "shop:O1",
@@ -54,5 +42,9 @@
       "subject": "shop:O1",
       "message": "O1 carries K1, which weighs more than 10"
     }
+  ],
+  "not_read": [
+    "far",
+    "away"
   ]
 }

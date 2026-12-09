@@ -34,6 +34,10 @@ class Model {
   DomainDecl& domain(int id) { return domains_[static_cast<std::size_t>(id)]; }
   const DomainDecl& domain(int id) const { return domains_[static_cast<std::size_t>(id)]; }
   int domainCount() const { return static_cast<int>(domains_.size()); }
+  /// Notes a domain a layer's extend names and the document does not load, once, the first named first (DS-1004).
+  void nameExternal(const std::string& name);
+  /// The domains a layer's extend names and the document does not load: each run lists them as not read.
+  const std::vector<std::string>& externals() const { return externals_; }
 
   int addEnum(Enumeration enumeration);
   const Enumeration& enumAt(int id) const { return enums_[static_cast<std::size_t>(id)]; }
@@ -101,6 +105,7 @@ class Model {
   int enumIn(const std::vector<int>& enums, const std::string& name) const;
 
   std::vector<DomainDecl> domains_;
+  std::vector<std::string> externals_;
   std::unordered_map<std::string, int> domainIds_;
   std::vector<Enumeration> enums_;
   std::vector<TraitDecl> traits_;

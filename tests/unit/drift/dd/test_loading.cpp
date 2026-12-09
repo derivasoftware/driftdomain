@@ -141,6 +141,42 @@ TEST(TestIrLoader, RefusesWhatIsNoDdIrDocument) {
   EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/1", "domains": []})")), LoadError);
 }
 
+// a domain is named from outside as name:kind, by driftcore's one splitter: a name it cannot read is refused (DS-1004)
+TEST(TestIrLoader, RefusesADomainNoNameKindCouldReach) {
+  for (const char* name : {"a b", "pkg@m", "a:b", ""}) {
+    Model model;
+    EXPECT_THROW(IrLoader(model).load(Json::parse(std::string(R"({"ir": "dd-ir/0", "domains": [{"name": ")") + name + R"(", "entities": []}]})")),
+                 LoadError)
+        << name;
+  }
+  Model model;
+  EXPECT_NO_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "cinema-min", "entities": []}]})")));
+}
+
+// an extend of an entity a loaded domain does not declare is refused; of a domain not loaded, it extends nothing (DS-1004)
+TEST(TestIrLoader, RefusesAnExtendOfAnEntityALoadedDomainDoesNotDeclare) {
+  const auto ir = [](const std::string& entity) {
+    return Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+      {"name": "req", "parent": "static", "traits": [], "attributes": [], "refs": [], "rules": []}]}],
+      "layers": [{"name": "l", "uses": ["d"], "relations": [], "extensions": [{"entity": ")" + entity +
+                       R"(", "attributes": []}]}]})");
+  };
+  Model missing;
+  try {
+    IrLoader(missing).load(ir("d:reqq"));
+    ADD_FAILURE() << "d:reqq loaded";
+  } catch (const LoadError& e) {
+    EXPECT_NE(std::string(e.what()).find("extend d:reqq names no entity of a domain that is loaded"), std::string::npos) << e.what();
+  }
+  Model away;
+  EXPECT_NO_THROW(IrLoader(away).load(ir("far:req")));
+  EXPECT_EQ(away.externals(), std::vector<std::string>{"far"});  // listed as not read by each run
+  Model bare;
+  EXPECT_THROW(IrLoader(bare).load(ir("req")), LoadError);
+  Model found;
+  EXPECT_NO_THROW(IrLoader(found).load(ir("d:req")));
+}
+
 TEST(TestIrLoader, RefusesParentsThatFormACycle) {
   Model model;
   EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [

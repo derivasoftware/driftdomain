@@ -41,7 +41,14 @@ Json DomainReader::layer(const SyntaxTree& tree, TSNode node) const {
   for (std::size_t i = 1; i < names.size(); ++i) uses.push_back(tree.text(names[i]));
   Json relations = Json::array();
   for (const TSNode r : SyntaxTree::named(node, {"relation"})) relations.push_back(relation(tree, r, Scope(), false));
-  return Json::object({{"name", tree.text(names[0])}, {"uses", uses}, {"relations", relations}});
+  Json out = Json::object({{"name", tree.text(names[0])}, {"uses", uses}, {"relations", relations}});
+  // DS-1004: `extend domain:entity { attribute ... }`, its attributes read as an entity's
+  for (const TSNode e : SyntaxTree::named(node, {"extension"})) {
+    Json attributes = Json::array();
+    for (const TSNode a : SyntaxTree::named(e, {"attribute"})) attributes.push_back(kinds_.attribute(tree, a, Scope()));
+    out["extensions"].push_back(Json::object({{"entity", tree.text(SyntaxTree::field(e, "entity"))}, {"attributes", attributes}}));
+  }
+  return out;
 }
 
 void DomainReader::items(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
