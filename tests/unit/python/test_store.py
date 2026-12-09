@@ -64,3 +64,12 @@ class TestStoreSeverities:
         small["domains"][0]["severities"] = [{"name": "error", "fails": True}, {"name": "error", "fails": False}]
         with pytest.raises(ValueError, match="severity error is declared twice, differently"):
             Model(small)
+
+    def test_a_severity_declared_twice_with_another_editor_or_a_flag_that_is_no_bool_is_refused(self, small):
+        small["domains"][0]["severities"] = [{"name": "error", "fails": True, "editor": "error"},
+                                             {"name": "error", "fails": True, "editor": "warning"}]
+        with pytest.raises(ValueError, match="severity error is declared twice, differently"):
+            Model(small)
+        small["domains"][0]["severities"] = [{"name": "error", "fails": "yes"}]
+        with pytest.raises(ValueError, match="severity error: fails is not a bool"):
+            Model(small)

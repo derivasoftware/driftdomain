@@ -41,7 +41,10 @@ against them:
   catalogue of the codes the domain declares (`finding::CodeId`). A domain that prints one code with two severities
   is refused.
 - `dd read FILE.dd|DIR ...`: the document on stdout.
-- `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json`: the findings on stdout, `{"findings": [...]}`.
+- `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json`: the findings on stdout, `{"findings": [...]}`, those of a
+  severity the domain declares `kept-apart` after them under `"coverage"`. Exits 1 after writing them when a finding's
+  severity fails the check (one the domain declares `fails`, or `error` when it declares none), as `ds check` does;
+  2 when it refuses the document; else 0 (DS-963). A generated `dd_check` does the same.
 
 ```bash
 cmake -S . -B build && cmake --build build && (cd build && ctest)
