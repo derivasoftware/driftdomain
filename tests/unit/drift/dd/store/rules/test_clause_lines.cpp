@@ -66,3 +66,25 @@ TEST(TestRules, PlacesAFindingAboutAPartWhereItsClauseLinesWriteIt) {
   EXPECT_EQ(rules.findings()[1].place.file, "a.ds");
   EXPECT_EQ(rules.findings()[1].place.line, 4);
 }
+
+TEST(TestClauseLines, CountsThePartsEveryLineOfAKeyWrites) {
+  const auto lines = ClauseLines::of(Ojson::parse(R"([
+    {"key": "where", "location": {"file": "a.ds", "line": 4}, "parts": [{"file": "a.ds", "line": 4}]},
+    {"key": "where", "location": {"file": "a.ds", "line": 6}, "parts": [{"file": "a.ds", "line": 6}, {"file": "a.ds", "line": 6}]}])"));
+  EXPECT_EQ(ClauseLines::parts(lines, "where"), 3u);
+  EXPECT_EQ(ClauseLines::parts(lines, "holds"), 0u);
+}
+
+TEST(TestRules, PlacesNothingOfAKeyWhosePartsDdReadsOtherwiseThanTheLinesWriteThem) {
+  const FakeFacts facts;
+  // the holds reads two literals; its lines write three parts: pairing them by position could place one on another's line
+  Written t{"p@m::t", true, {{"for", "class c"}, {"holds", "c uses d; c likes d"}}, {}, {}};
+  t.lines = ClauseLines::of(Ojson::parse(R"([
+    {"key": "for", "location": {"file": "a.ds", "line": 2}, "parts": [{"file": "a.ds", "line": 2}]},
+    {"key": "holds", "location": {"file": "a.ds", "line": 3}, "parts": [{"file": "a.ds", "line": 3}, {"file": "a.ds", "line": 3}]},
+    {"key": "holds", "location": {"file": "a.ds", "line": 4}, "parts": [{"file": "a.ds", "line": 4}]}])"));
+  const Rules rules(facts, {t});
+  ASSERT_EQ(rules.findings().size(), 1u);
+  EXPECT_EQ(rules.findings()[0].code, "E-RULE-UNKNOWN");
+  EXPECT_TRUE(rules.findings()[0].place.file.empty());  // where the rule is, not line 3
+}

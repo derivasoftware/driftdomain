@@ -33,6 +33,13 @@ class ClauseLines {
     return out;
   }
 
+  /// How many parts the lines of a key write, every line of it counted.
+  static std::size_t parts(const std::vector<WrittenClause>& lines, const std::string& key) {
+    std::size_t n = 0;
+    for (const WrittenClause& line : lines) n += line.key == key ? line.parts.size() : 0;
+    return n;
+  }
+
   /// Where a part is written: the index-th part of its key, every line of the key counted in order; null when the lines
   /// do not hold it (none written, or a formula read otherwise than ds read it).
   static const ClausePlace* place(const std::vector<WrittenClause>& lines, const Part& part) {

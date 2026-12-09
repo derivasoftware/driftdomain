@@ -245,7 +245,8 @@ package driftdomain@drift {
         ("clauses": [{key, location, parts: [location]}], as ds export writes them from 0.3.39): one about a
         range on that range's part, one about a literal on that literal's part, a definition's parameter left
         unbound on its case's first literal; the n-th range or literal of a key, as dd parses the key's text, is
-        the n-th part across that key's lines, so no text is split to pair them. One about the formula itself
+        the n-th part across that key's lines, so no text is split to pair them; a key whose parts dd reads in
+        another number than its lines write places none of its findings (w2:pC, !34). One about the formula itself
         (E-RULE-RESERVED, E-RULE-UNSTRATIFIED, E-SYNTAX), or with no clause lines written, stays where the
         formula is. Where dd differs from ds: a relation word may be a ref's inverse (ds has none).
       tags: dd, rules, driftspec

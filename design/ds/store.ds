@@ -324,6 +324,8 @@ package driftdomain@drift {
         }
         class RuleFinding {                    // what the rule language finds of a rule or a definition
           @requirement REQ-00915-1
+          + RuleFinding()
+          + RuleFinding(code_: std::string, subject_: std::string, message_: std::string, at_: std::string, part_: Part)
           + code: std::string
           + subject: std::string
           + message: std::string
@@ -350,6 +352,7 @@ package driftdomain@drift {
         class ClauseLines {                // a formula's clause lines from the document, and a part's place among them
           @requirement REQ-00916-1
           + static of(clauses: Ojson) -> std::vector<WrittenClause>
+          + static parts(lines: std::vector<WrittenClause>, key: std::string) -> std::size_t
           + static place(lines: std::vector<WrittenClause>, part: Part) -> ClausePlace
           - static placeOf(location: Ojson) -> ClausePlace
         }
@@ -766,6 +769,7 @@ package driftdomain@drift {
           + formulas() -> std::map<std::string, Formula>
           + valid(id: std::string) -> bool
           - placed(written: std::vector<Written>) -> void { @requirement REQ-00916-1 }
+          - static parts(f: Formula, key: std::string) -> std::size_t { @requirement REQ-00916-1 }
         }
         class Written {                    // a rule or a definition as the document writes it
           @requirement REQ-00915-1

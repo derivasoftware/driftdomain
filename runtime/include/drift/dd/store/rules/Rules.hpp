@@ -64,9 +64,24 @@ class Rules {
     for (const Written& w : written) by.emplace(w.id, &w);
     for (RuleFinding& f : found_) {
       const auto w = by.find(f.subject);
-      if (w == by.end()) continue;
+      if (w == by.end() || f.part.index < 0) continue;
+      // a key whose parts dd reads other than ds wrote them is placed by none of them: no part is paired with another's
+      const auto formula = formulas_.find(f.subject);
+      if (formula == formulas_.end() || parts(formula->second, f.part.key) != ClauseLines::parts(w->second->lines, f.part.key))
+        continue;
       if (const ClausePlace* p = ClauseLines::place(w->second->lines, f.part)) f.place = *p;
     }
+  }
+
+  // how many ranges or literals of a key the formula reads
+  static std::size_t parts(const Formula& f, const std::string& key) {
+    std::size_t n = 0;
+    for (const Range& r : f.ranges) n += r.part.key == key;
+    for (const Literal& l : f.where) n += l.part.key == key;
+    for (const auto* bodies : {&f.claims, &f.cases})
+      for (const auto& body : *bodies)
+        for (const Literal& l : body) n += l.part.key == key;
+    return n;
   }
 
   Resolver resolver_;
