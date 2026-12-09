@@ -120,6 +120,8 @@ class Store : public drift::dd::store::StoreBase {{
         m = self.model
         kinds = "\n".join(f"    {{{json.dumps(k.qname)}, {self.members.kind_index(k)}}}," for k in m.order)
         loaded = ", ".join(json.dumps(d) for d in sorted({k.qname.split(":")[0] for k in m.order}))
+        # the domains a layer's extend names and does not load, listed first, as the engine's IrLoader notes them
+        externals = "".join(f"  unread({json.dumps(d)});\n" for d in m.externals)
         renames = ", ".join(f"{{{{{json.dumps(d)}, {json.dumps(core)}}}, {{{json.dumps(code)}, {json.dumps(sev)}}}}}"
                             for (d, core), (code, sev) in m.renames.items())
         dispatch = "\n".join(self.load_case(k) for k in m.order)
@@ -152,7 +154,8 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
   static const std::map<std::string, int> kKinds{{
 {kinds}
   }};
-  static const std::set<std::string> kLoaded{{{loaded}}};  // the domains that declare a kind
+  loaded = {{{loaded}}};  // the domains that declare a kind
+{externals}
   renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
 {reserve}  for (const auto& j : doc.at("instances")) {{
     Instance in;
@@ -173,8 +176,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
     switch (in.kind) {{
 {dispatch}
       default:  // a kind of a domain not loaded is an external dependency, listed in not_read (DS-1004, the Owner's rule 3)
-        if (kind.find(':') != std::string::npos && !kLoaded.count(in.domain)) unread(in.domain);
-        else report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
+        if (!external(kind)) report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
     }}
   }}
 {carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{

@@ -133,8 +133,12 @@ void IrLoader::layer(const Json& written) {
   for (const Json& extension : JsonFields::optionalArray(written, "extensions", where)) {
     const std::string entity = JsonFields::text(extension, "entity", where);
     const int kind = model_.findKind(entity, -1);
-    if (kind < 0 && !UnreadDomains(model_).refer(drift::core::workspace::QualifiedNames::split(entity).root))
-      continue;  // a domain not loaded: an external dependency, nothing to extend (DS-947)
+    const std::string domain = drift::core::workspace::QualifiedNames::split(entity).root;
+    if (domain.empty()) throw LoadError(where + ": extend " + entity + " names no domain; a layer extends another domain's entity, domain:entity");
+    if (kind < 0 && !UnreadDomains(model_).refer(domain)) {
+      model_.nameExternal(domain);  // a domain not loaded: an external dependency, listed as not read (DS-947)
+      continue;
+    }
     if (kind < 0) throw LoadError(where + ": extend " + entity + " names no entity of a domain that is loaded");
     for (const Json& a : JsonFields::array(extension, "attributes", where)) {
       const AttributeDecl decl = DeclReader(model_).attribute(a, -1, model_.kind(kind).domain, where + " extend " + entity);

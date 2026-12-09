@@ -29,6 +29,7 @@ std::vector<Reported> Engine::run() {
   workspace_.reset();
   inProgress_.clear();
   unread_.clear();
+  for (const std::string& external : model_.externals()) unread_.refer(external);  // the extends' domains not loaded
   FreeChecks(model_, workspace_, *findings_, unread_).run();
   HeldValues(model_, workspace_).run();  // after the written values and the relations, before any rule reads one
   RuleRunner(workspace_, *findings_, inProgress_).run();

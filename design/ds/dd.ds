@@ -106,7 +106,7 @@ package driftdomain@drift {
         attribute the entity already has, its own, a parent's or a trait's, is refused when the files are read,
         every one at once, each where the extension writes it and naming where the entity has it; so is one a
         descendant declares or another extension of the entity, an ancestor or a descendant already adds. An
-        entity the domain read does not declare is refused at the extend. An entity of a domain that is not loaded
+        entity the domain read does not declare is refused at the extend, and so is an extend naming no domain. An entity of a domain that is not loaded
         takes nothing and clashes with nothing.
       rationale:
         Owner, 2026-12-08 (DS-1004, DS-1006): specs are composed from outside, open/closed; a composition takes
@@ -131,8 +131,10 @@ package driftdomain@drift {
       title: dd shall take an instance of a kind of a domain not loaded as an external dependency, no finding, and list each such domain once in its output, the first named first
       text:
         An instance whose kind is written domain:kind, of a domain no loaded document declares, is outside what
-        was read: no finding is made of it. dd check writes the domains named and not loaded in its output as
-        not_read, each once, the first named first, where a misspelt domain shows; with none, the output is as it
+        was read: no finding is made of it; so is a ref's target written domain:name into such a domain, and an
+        extend of such a domain's entity. dd check writes the domains named and not loaded in its output as
+        not_read, each once, the first named first (the extends' domains, then the instances' kinds and refs),
+        where a misspelt domain shows; with none, the output is as it
         was. A domain prefix is read by driftcore's one splitter (QualifiedNames), and a domain whose name it could
         not read is refused when the document is loaded. The generated store does the same.
       rationale:
@@ -149,6 +151,7 @@ package driftdomain@drift {
       method: test
       tests:
         tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.KindsOfADomainNotLoadedAreNoFindingAndTheDomainIsListedNotRead
+        tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.AnExtendOrARefIntoADomainNotLoadedListsTheDomainAndIsNoFinding
     }
 
     requirement REQ-00911-1 {
@@ -895,6 +898,8 @@ package driftdomain@drift {
       + domainId(name: std::string) -> int
       + domain(id: int) -> DomainDecl
       + domainCount() -> int
+      + nameExternal(name: std::string) -> void { @requirement REQ-00967-1 }   // a domain an extend names and the document does not load
+      + externals() -> std::vector<std::string> { @requirement REQ-00967-1 }
       + addEnum(enumeration: Enumeration) -> int
       + enumAt(id: int) -> Enumeration
       + addTrait(trait: TraitDecl) -> int
@@ -928,6 +933,7 @@ package driftdomain@drift {
       - traitIn(traits: std::vector<int>, name: std::string) -> int
       - enumIn(enums: std::vector<int>, name: std::string) -> int
       - many domains_: std::vector<DomainDecl>
+      - many externals_: std::vector<std::string>
       - domainIds_: std::unordered_map<std::string, int>
       - many enums_: std::vector<Enumeration>
       - many traits_: std::vector<TraitDecl>

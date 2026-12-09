@@ -80,3 +80,19 @@ TEST_F(TestDomainBridge, KindsOfADomainNotLoadedAreNoFindingAndTheDomainIsListed
   ASSERT_EQ(dd({"check", driftspec(), at("cinema-min").string(), at("misspelt.instances.json").string()}, out, err), 0) << err;
   EXPECT_EQ(out, text(at("misspelt.findings.json")));
 }
+
+/// A domain an extend names and that is not loaded is listed in not_read with no instance naming it; a ref's target
+/// written domain:name into a domain not loaded is no finding and its domain is listed, where a name into a loaded
+/// domain that declares no such instance, and a bare name, are still N-REF-OPEN (REQ-00967-1).
+TEST_F(TestDomainBridge, AnExtendOrARefIntoADomainNotLoadedListsTheDomainAndIsNoFinding) {
+  std::string out, err;
+  ASSERT_EQ(dd({"check", at("cinema-min").string(), at("bridge").string(),
+                (fs::path(DD_ENGINE_FIXTURES) / "empty.json").string()},
+               out, err),
+            0)
+      << err;
+  EXPECT_NE(out.find("\"not_read\": [\n    \"driftspec\"\n  ]"), std::string::npos) << out;
+  ASSERT_EQ(dd({"check", at("cinema-min").string(), at("bridge").string(), at("external.instances.json").string()}, out, err), 0)
+      << err;
+  EXPECT_EQ(out, text(at("external.findings.json")));
+}

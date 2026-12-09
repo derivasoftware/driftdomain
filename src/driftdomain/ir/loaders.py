@@ -95,6 +95,7 @@ class Loaders:
                 f"  for (const auto& t : {written}) {{\n"
                 f"{self.revision_lines(r)}"
                 f"{self.resolve_lines(r)}"
+                f"    if (to < 0 && external(t)) continue;  // a name in a domain not loaded: listed as not read (DS-1004)\n"
                 f"    if (to < 0) {{ report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
                 f"    if (!({self.accepts(r)})) {{ report(\"E-REF-KIND\", \"error\", id, n + \".\" + {name} + \" names \" + t + \", which is no \" + {Names.string(r.target)}); continue; }}\n"
                 f"    {r.table}.add(id, to);\n  }}"]

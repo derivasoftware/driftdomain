@@ -144,6 +144,8 @@ void FreeChecks::targets(int id, const RefDecl& ref, const Json& written) {
     const std::string name = target.get<std::string>();
     if (revisions_ && revisioned(id, ref, name)) continue;
     const int to = resolved(ref, name);
+    if (to < 0 && !unread_.refer(drift::core::workspace::QualifiedNames::split(name).root))
+      continue;  // a name in a domain not loaded: an external dependency, listed as not read (DS-1004)
     if (to < 0) {
       findings_.emit("N-REF-OPEN", in, in.name + "." + ref.name + " names " + name + ", which nothing loaded declares");
       continue;

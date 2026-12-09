@@ -170,6 +170,9 @@ TEST(TestIrLoader, RefusesAnExtendOfAnEntityALoadedDomainDoesNotDeclare) {
   }
   Model away;
   EXPECT_NO_THROW(IrLoader(away).load(ir("far:req")));
+  EXPECT_EQ(away.externals(), std::vector<std::string>{"far"});  // listed as not read by each run
+  Model bare;
+  EXPECT_THROW(IrLoader(bare).load(ir("req")), LoadError);
   Model found;
   EXPECT_NO_THROW(IrLoader(found).load(ir("d:req")));
 }

@@ -21,7 +21,10 @@ void ExtensionClashes::extension(const SyntaxTree& tree, TSNode node) {
   const TSNode named = SyntaxTree::field(node, "entity");
   const std::string written = tree.text(named);
   const auto split = drift::core::workspace::QualifiedNames::split(written);
-  if (split.root.empty()) return;  // a layer names other domains' entities qualified
+  if (split.root.empty()) {  // a layer extends another domain's entity, named domain:entity
+    errors_.push_back(tree.place(named) + ": extend " + written + " names no domain; a layer extends another domain's entity, domain:entity");
+    return;
+  }
   const std::string& domain = split.root;
   const std::string& entity = split.local;
   if (!read(domain)) return;  // a domain not read: an external dependency, nothing to clash with (DS-947)

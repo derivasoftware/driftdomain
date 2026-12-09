@@ -75,3 +75,11 @@ TEST(TestExtensionClashes, RefusesAnAttributeADescendantOrAnotherExtensionAlread
             std::string::npos)
       << said;
 }
+
+/// An extend with no domain prefix is refused at the extend: a layer extends another domain's entity, domain:entity.
+TEST(TestExtensionClashes, RefusesAnExtendThatNamesNoDomainAtTheExtend) {
+  const std::string said = clashes("layer l uses d {\n  extend req {\n    attribute added: text?\n  }\n}");
+  EXPECT_NE(said.find("l.dd:2:10: extend req names no domain; a layer extends another domain's entity, domain:entity"),
+            std::string::npos)
+      << said;
+}

@@ -1,5 +1,7 @@
 #include "drift/dd/Model.hpp"
 
+#include <algorithm>
+
 #include <utility>
 
 #include "drift/dd/LoadError.hpp"
@@ -22,6 +24,10 @@ int Model::internDomain(const std::string& name) {
   domains_.push_back(DomainDecl{name, {}, {}, {}, {}});
   domainIds_[name] = id;
   return id;
+}
+
+void Model::nameExternal(const std::string& name) {
+  if (std::find(externals_.begin(), externals_.end(), name) == externals_.end()) externals_.push_back(name);
 }
 
 int Model::domainId(const std::string& name) const {

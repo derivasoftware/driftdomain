@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -26,7 +27,8 @@ class StoreBase {
   std::vector<Instance> instances;
   std::unordered_map<std::string, int> byName;  ///< qualified name -> id
   std::vector<StoreFinding> findings;
-  std::vector<std::string> notRead;  ///< the domains the instances name and no loaded domain is, first named first (DS-1004)
+  std::vector<std::string> notRead;  ///< the domains named and not loaded, first named first (DS-1004)
+  std::set<std::string> loaded;      ///< the domains that declare a kind
   /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
   std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
   Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
@@ -115,6 +117,25 @@ class StoreBase {
   /// Notes a domain named and not loaded, once, the first named first: an external dependency, never a finding.
   void unread(const std::string& domain) {
     if (std::find(notRead.begin(), notRead.end(), domain) == notRead.end()) notRead.push_back(domain);
+  }
+
+  /// The domain prefix of a written name, or empty. The same rule as driftcore's QualifiedNames::split, which the
+  /// engine uses (the runtime links no driftcore): the name before the first colon, when that colon is single and
+  /// followed by something other than `/`, and the name has no space, tab or @. Keep the two in step (DS-1004).
+  static std::string root(const std::string& name) {
+    const std::size_t colon = name.find(':');
+    if (colon == std::string::npos || colon == 0 || colon + 1 >= name.size()) return "";
+    if (name[colon + 1] == ':' || name[colon + 1] == '/') return "";
+    const std::string prefix = name.substr(0, colon);
+    return prefix.find_first_of(" \t@") == std::string::npos ? prefix : "";
+  }
+
+  /// A name in a domain not loaded: noted as not read, true; a name of no domain or of a loaded one, false.
+  bool external(const std::string& name) {
+    const std::string domain = root(name);
+    if (domain.empty() || loaded.count(domain)) return false;
+    unread(domain);
+    return true;
   }
 
   static bool contains(const std::vector<int>& set, int id) { return std::find(set.begin(), set.end(), id) != set.end(); }
