@@ -66,7 +66,7 @@ cpp-pinned:
     BUILD_DIR: build-pinned
     GIT_CONFIG_COUNT: "1"
     GIT_CONFIG_KEY_0: "url.${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}:${CI_SERVER_PORT}/.insteadOf"
-    GIT_CONFIG_VALUE_0: "${CI_SERVER_URL}/"
+    GIT_CONFIG_VALUE_0: "https://${CI_SERVER_HOST}/"
   script:
     - |
       set -euo pipefail
