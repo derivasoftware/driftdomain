@@ -113,20 +113,63 @@ TEST_F(TestCheckDomainsRefuses, AnInstanceOfAnAbstractKindButNotOneOfAKindDerive
 }
 
 
-// A check that reads an attribute through no variable of its for (`n`, not `r.n`): dd check does not read instance -1;
-// the name reads as absent, so those checks give nothing, and the check beside them still fires (DS-987).
+// A check that reads an attribute through no variable of its for (`m`, not `r.m`) has no instance to read it from. From
+// its .dd files, dd read refuses it at its place (DS-1001); a domain document written elsewhere is not read through
+// that reader, so dd check reads the name as absent there: those checks give nothing, and the check beside them still
+// fires, instead of reading instance -1 (DS-987).
 TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
   const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-attribute";
   fs::create_directories(dir / "d");
-  std::ofstream(dir / "d" / "d.dd") << "domain d {\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n  }\n"
-                                       "  check W-BARE : warning {\n    for req r\n    never n > 1\n    message \"{r} bare\"\n  }\n"
-                                       "  check W-BARE-WRITTEN : warning {\n    for req r\n    never written(n)\n    message \"{r} bare written\"\n  }\n"
+  std::ofstream(dir / "d" / "d.dd") << "domain d {\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
+                                       "    attribute m: int? \"another\"\n  }\n"
+                                       "  check W-BARE : warning {\n    for req r\n    never r.m > 1\n    message \"{r} bare\"\n  }\n"
+                                       "  check W-BARE-WRITTEN : warning {\n    for req r\n    never written(r.m)\n    message \"{r} bare written\"\n  }\n"
                                        "  check W-BOUND : warning {\n    for req r\n    never r.n > 1\n    message \"{r} bound\"\n  }\n}\n";
+  std::ostringstream read;
+  std::ostringstream readErr;
+  ASSERT_EQ(drift::dd::Commands::run({"read", (dir / "d").string()}, read, readErr), 0) << readErr.str();
+  std::string document = nlohmann::json::parse(read.str()).dump();
+  for (std::size_t at = document.find(R"(["r","m"])"); at != std::string::npos; at = document.find(R"(["r","m"])"))
+    document.replace(at, 9, R"(["m"])");  // what no .dd reads to: the bare name
+  std::ofstream(dir / "d.json") << document;
   std::ofstream(dir / "i.json")
-      << R"({"ir": "dd-ir/0", "workspace": "t", "instances": [{"kind": "d:req", "name": "R1", "attributes": {"n": 2}}]})";
+      << R"({"ir": "dd-ir/0", "workspace": "t", "instances": [{"kind": "d:req", "name": "R1", "attributes": {"n": 2, "m": 2}}]})";
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "d").string(), (dir / "i.json").string()}, out, err), 0) << err.str();
+  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "d.json").string(), (dir / "i.json").string()}, out, err), 0) << err.str();
   EXPECT_NE(out.str().find("W-BOUND"), std::string::npos) << out.str() << err.str();
   EXPECT_EQ(out.str().find("W-BARE"), std::string::npos) << out.str();
+}
+
+// The same check written in a .dd file: dd read refuses it at the name's file, line and column, saying how to read it
+// (DS-1001); a bare name in a quantifier's where is refused alike, and an enum named to members() is not.
+TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
+  const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-refused";
+  const std::string head = "domain d {\n  enum level { low, high }\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
+                           "    attribute l: level = low \"a level\"\n    ref parts -> req [0..*]\n  }\n";
+  const auto refused = [&](const std::string& name, const std::string& check) {
+    fs::create_directories(dir / name);
+    std::ofstream(dir / name / "d.dd") << head << check << "}\n";
+    std::ostringstream out;
+    std::ostringstream err;
+    EXPECT_EQ(drift::dd::Commands::run({"read", (dir / name).string()}, out, err), 1) << name;
+    return err.str();
+  };
+  EXPECT_EQ(refused("bare", "  check W-BARE : warning {\n    for req r\n    never n > 1\n    message \"{r}\"\n  }\n"),
+            (dir / "bare" / "d.dd").string() +
+                ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it "
+                "through one (r.n)\n");
+  EXPECT_NE(refused("member", "  check W-BARE : warning {\n    for req r\n    never parts.n > 1\n    message \"{r}\"\n  }\n")
+                .find(":10:11: 'parts' is an attribute or ref"),
+            std::string::npos);
+  EXPECT_NE(refused("inner", "  check W-BARE : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n")
+                .find(":10:34: 'n' is an attribute or ref"),
+            std::string::npos);
+  fs::create_directories(dir / "enum");
+  std::ofstream(dir / "enum" / "d.dd") << head
+                                       << "  check W-LEVEL : warning {\n    for req r\n    never not (r.l in members(level)) or r.l == high\n"
+                                          "    message \"{r}\"\n  }\n}\n";
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(drift::dd::Commands::run({"read", (dir / "enum").string()}, out, err), 0) << err.str();
 }

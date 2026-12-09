@@ -9,7 +9,7 @@ namespace dd {
 
 Expressions::Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound,
                          bool self)
-    : tree_(tree), names_(names), scope_(scope), paths_(self ? names.paths() : std::set<std::string>{"name"}) {
+    : tree_(tree), names_(names), scope_(scope), paths_(self ? names.paths() : std::set<std::string>{"name"}), self_(self), first_(bound.empty() ? std::string() : bound.front()) {
   paths_.insert(bound.begin(), bound.end());
 }
 
@@ -62,11 +62,13 @@ Json Expressions::first(TSNode node) const {
 
 Json Expressions::call(TSNode node) const {
   const TSNode function = SyntaxTree::field(node, "function");
+  const bool members = tree_.text(function) == "members";
   Json args = Json::array();
   for (const TSNode arg : SyntaxTree::kids(node))
-    if (!ts_node_eq(arg, function)) args.push_back(of(arg));
+    if (!ts_node_eq(arg, function))  // members(e) names an enum, never an attribute: no variable need bind it
+      args.push_back(members && SyntaxTree::type(arg) == "name" ? unbound(arg) : of(arg));
   // members(e): e is an enum, named as an attribute's type names it, from the module the check is in (DS-973)
-  if (tree_.text(function) == "members" && args.size() == 1 && args[0].contains("path") && args[0].at("path").size() == 1)
+  if (members && args.size() == 1 && args[0].contains("path") && args[0].at("path").size() == 1)
     args[0]["path"][0] = names_.resolve(args[0].at("path")[0].get<std::string>(), "enum", scope_);
   return Json::object({{"call", tree_.text(function)}, {"args", args}});
 }
@@ -88,7 +90,9 @@ Json Expressions::quantifier(TSNode node) const {
   if (!SyntaxTree::absent(where)) {
     std::vector<std::string> inner(paths_.begin(), paths_.end());
     inner.push_back(variable);
-    out["where"] = Expressions(tree_, names_, scope_, inner).of(where);
+    Expressions within(tree_, names_, scope_, inner, self_);
+    within.first_ = first_;
+    out["where"] = within.of(where);
   }
   return out;
 }
@@ -104,16 +108,31 @@ Json Expressions::parenthesized(TSNode node) const { return of(SyntaxTree::kids(
 Json Expressions::literal(TSNode node) const { return Json::object({{"lit", tree_.literal(node)}}); }
 
 Json Expressions::name(TSNode node) const {
+  Json read = unbound(node);
+  if (read.contains("path")) bound(node, tree_.text(node));  // an enum value is no attribute read
+  return read;
+}
+
+Json Expressions::unbound(TSNode node) const {
   const std::string written = tree_.text(node);
   if (names_.enumValues().count(written) && !paths_.count(written)) return Json::object({{"enum", written}});
   return Json::object({{"path", Json::array({written})}});
 }
 
 Json Expressions::path(TSNode node) const {
-  if (SyntaxTree::type(node) != "member") return Json::array({tree_.text(node)});
+  if (SyntaxTree::type(node) != "member") {
+    bound(node, tree_.text(node));
+    return Json::array({tree_.text(node)});
+  }
   Json out = path(SyntaxTree::field(node, "object"));
   out.push_back(tree_.text(SyntaxTree::field(node, "member")));
   return out;
+}
+
+void Expressions::bound(TSNode node, const std::string& written) const {
+  if (self_ || paths_.count(written) || !names_.paths().count(written)) return;
+  throw ReadError(tree_.place(node) + ": '" + written + "' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it through one" +
+                  (first_.empty() ? std::string() : " (" + first_ + "." + written + ")"));
 }
 
 }  // namespace dd
