@@ -1,0 +1,42 @@
+// A real slice of driftcore's design (driftcore main e8c5ec79, design/hld.ds and design/ds/finding.ds) written as
+// instances of the driftspec domain: the spec, its boxes, the library it builds, and the theme.
+
+// DS-894 names a spec after its top package; here names are one namespace, so it carries a suffix (README)
+spec driftcore-spec {
+  @top driftcore
+}
+
+package driftcore {
+  language: "cpp"
+  @satisfies THEME-00021-1
+}
+
+theme THEME-00021-1 {
+  title: "The system shall give every tool of the drift family the parts that know no language, as one library a tool builds into its own"
+  status: approved
+}
+
+package drift {
+  @in driftcore
+}
+
+module core {
+  @in drift
+}
+
+module finding {
+  @in core
+  @exposes finding-api
+  @satisfies REQ-00304-1
+}
+
+interface finding-api {
+  kind: library
+  @in finding
+}
+
+// what driftcore builds (CMake target driftcore, a static library); no version by hand, as DS-894 recommends
+deployment driftcore-lib {
+  kind: library
+  @captures core
+}

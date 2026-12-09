@@ -1,0 +1,430 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "broken",
+  "instances": [
+    {
+      "kind": "driftspec:spec",
+      "name": "driftcore-spec",
+      "attributes": {},
+      "refs": {
+        "top": [
+          "driftcore"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "driftspec:package",
+      "name": "driftcore",
+      "attributes": {
+        "language": "cpp"
+      },
+      "refs": {
+        "satisfies": [
+          "THEME-00021-1"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 9
+      }
+    },
+    {
+      "kind": "driftspec:theme",
+      "name": "THEME-00021-1",
+      "attributes": {
+        "title": "The system shall give every tool of the drift family the parts that know no language, as one library a tool builds into its own",
+        "status": "approved"
+      },
+      "refs": {},
+      "location": {
+        "file": "driftcore.dd",
+        "line": 14
+      }
+    },
+    {
+      "kind": "driftspec:package",
+      "name": "drift",
+      "attributes": {},
+      "refs": {
+        "in": [
+          "driftcore"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 19
+      }
+    },
+    {
+      "kind": "driftspec:module",
+      "name": "core",
+      "attributes": {},
+      "refs": {
+        "in": [
+          "drift"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 23
+      }
+    },
+    {
+      "kind": "driftspec:module",
+      "name": "finding",
+      "attributes": {},
+      "refs": {
+        "in": [
+          "core"
+        ],
+        "exposes": [
+          "finding-api"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 27
+      }
+    },
+    {
+      "kind": "driftspec:interface",
+      "name": "finding-api",
+      "attributes": {
+        "kind": "library"
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 33
+      }
+    },
+    {
+      "kind": "driftspec:deployment",
+      "name": "driftcore-lib",
+      "attributes": {
+        "kind": "library"
+      },
+      "refs": {
+        "captures": [
+          "core"
+        ]
+      },
+      "location": {
+        "file": "driftcore.dd",
+        "line": 39
+      }
+    },
+    {
+      "kind": "driftspec:requirement",
+      "name": "REQ-00304-1",
+      "attributes": {
+        "title": "The core shall make every finding of a language from that language's catalogue, one row per code in the order of its codes over a severity table the language hands it, and refuse a catalogue it cannot read",
+        "status": "approved"
+      },
+      "refs": {
+        "refines": [
+          "THEME-00021-1",
+          "REQ-00900-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 3
+      }
+    },
+    {
+      "kind": "driftspec:requirement",
+      "name": "REQ-00900-1",
+      "attributes": {
+        "title": "The core shall make every finding of a language whose codes are data from a catalogue of the rows it reads, each code the place of its row, checked as a catalogue of an enum is",
+        "status": "draft"
+      },
+      "refs": {
+        "refines": [
+          "THEME-00021-1",
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 9
+      }
+    },
+    {
+      "kind": "driftspec:verification",
+      "name": "VER-00327-3",
+      "attributes": {
+        "title": "Integration tests confirm a fixture language's catalogue finds rows by code and by printed code, makes findings, and refuses a missing row, a row out of order and a severity outside its table",
+        "status": "approvd",
+        "method": "test",
+        "level": "integration",
+        "tests": [
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ALanguagesCatalogueHoldsItsRowsAndItsSeverities",
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ARowIsFoundByItsCodeAndByItsPrintedCode",
+          "tests/integration/drift/core/finding/test_findings_catalogue.cpp::TestFindingsCatalogue.ACatalogueMissingARowIsNotMade"
+        ]
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 15
+      }
+    },
+    {
+      "kind": "driftspec:verification",
+      "name": "VER-00900-1",
+      "attributes": {
+        "title": "Integration tests confirm a catalogue of codes read at run time finds its rows by place and by printed code, makes findings from them, and refuses a code past its rows",
+        "status": "draft",
+        "method": "test",
+        "level": "integration"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00900-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 26
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "SeverityId",
+      "attributes": {
+        "stereotypes": [
+          "equatable"
+        ]
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 35
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "CodeId",
+      "attributes": {
+        "stereotypes": [
+          "equatable"
+        ]
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "satisfies": [
+          "REQ-00900-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 41
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "SeverityRow",
+      "attributes": {
+        "dataclass": true
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 47
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "SeverityTable",
+      "attributes": {},
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "owns": [
+          "SeverityRow"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 53
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "CodeRow",
+      "attributes": {
+        "dataclass": true
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 59
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Location",
+      "attributes": {
+        "dataclass": true
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "owns": [
+          "Finding"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 65
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Finding",
+      "attributes": {
+        "dataclass": true
+      },
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "owns": [
+          "Location"
+        ],
+        "satisfies": [
+          "REQ-00304-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 72
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Catalogue",
+      "attributes": {},
+      "refs": {
+        "in": [
+          "finding"
+        ],
+        "owns": [
+          "SeverityTable",
+          "CodeRow"
+        ],
+        "satisfies": [
+          "REQ-00304-1",
+          "REQ-00900-1"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 79
+      }
+    },
+    {
+      "kind": "driftspec:method",
+      "name": "Catalogue-finding",
+      "attributes": {
+        "returns": "Finding"
+      },
+      "refs": {
+        "of": [
+          "Catalogue"
+        ],
+        "uses": [
+          "Finding",
+          "Location"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 85
+      }
+    },
+    {
+      "kind": "driftspec:method",
+      "name": "Catalogue-rowOf",
+      "attributes": {
+        "returns": "Row",
+        "fails": [
+          "std::out_of_range"
+        ]
+      },
+      "refs": {
+        "of": [
+          "Catalogue"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 91
+      }
+    },
+    {
+      "kind": "driftspec:method",
+      "name": "Finding-describe",
+      "attributes": {
+        "abstract": true,
+        "returns": "std::string"
+      },
+      "refs": {
+        "of": [
+          "Finding"
+        ]
+      },
+      "location": {
+        "file": "finding.dd",
+        "line": 98
+      }
+    }
+  ]
+}
