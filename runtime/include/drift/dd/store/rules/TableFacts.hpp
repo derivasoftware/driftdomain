@@ -120,6 +120,15 @@ class TableFacts : public Facts {
     return it == parent_.end() ? "" : it->second;
   }
   std::vector<std::string> children(const std::string& id) const override { return listed(children_, id); }
+  /// The box an entity is declared in: the first target of its `about`, the ref by which ds's export says where an
+  /// artefact is written (DS-1017); "" for none.
+  std::string declaredIn(const std::string& id) const override {
+    const auto word = forward_.find(kDeclaredIn);
+    if (word == forward_.end()) return "";
+    const auto from = word->second.find(id);
+    return from == word->second.end() || from->second.empty() ? "" : from->second.front();
+  }
+  static constexpr const char* kDeclaredIn = "about";
   /// What ds's Entity::field gives: the text written, a list's members joined by ", "; "" for one not written.
   std::string fieldOf(const std::string& id, const std::string& field) const override {
     const TableInstance* in = find(id);

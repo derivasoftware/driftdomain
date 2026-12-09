@@ -354,6 +354,7 @@ package driftdomain@drift {
           + count(kind: std::string) -> std::size_t { @requirement REQ-01320-1 }
           + pairs(relation: std::string) -> std::size_t { @requirement REQ-01320-1 }
           + heldCount(id: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + declaredIn(id: std::string) -> std::string { @requirement REQ-00916-1 }
         }
         class Tables {                     // what a document's rules read, as plain data both sides fill (phase 4)
           @requirement REQ-00919-1
@@ -426,6 +427,8 @@ package driftdomain@drift {
           + count(kind: std::string) -> std::size_t { @requirement REQ-01320-1 }
           + pairs(relation: std::string) -> std::size_t { @requirement REQ-01320-1 }
           + heldCount(id: std::string) -> std::size_t { @requirement REQ-01320-1 }
+          + declaredIn(id: std::string) -> std::string { @requirement REQ-00916-1 }
+          + kDeclaredIn: const char* { @requirement REQ-00916-1 }
           + static parameterNames(params: TableValue) -> std::vector<std::string> { @requirement REQ-00917-1 }
           + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
           + static shortName(name: std::string) -> std::string

@@ -190,6 +190,7 @@ TEST(TestFacts, CountsWhatTheSolverWeighsALiteralBy) {
   EXPECT_EQ(read.count("class"), 2u);
   EXPECT_EQ(read.heldCount("p"), 5u);  // p@m, and the four things p@m holds
   EXPECT_EQ(read.heldCount("p@m::C"), 0u);
+  EXPECT_EQ(read.declaredIn("REQ-00001-1"), "");  // a box it is declared in: none unless the facts say
 }
 
 TEST(TestStrata, OrdersAStratumByWhatEachAppliesAndNoneWithRecursion) {

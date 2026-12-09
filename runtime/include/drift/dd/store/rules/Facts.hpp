@@ -57,6 +57,12 @@ class Facts {
   virtual std::vector<std::string> holdersOf(const std::string& relation) const = 0;
   /// What holds an entity (a ref whose base is contains reaches it); "" when nothing does.
   virtual std::string parentOf(const std::string& id) const = 0;
+  /// The box an entity is declared in, where a range `in` a box finds it when nothing contains it (DS-1017, ds's
+  /// DS-268); "" for none.
+  virtual std::string declaredIn(const std::string& id) const {
+    static_cast<void>(id);  // no box but what contains it, unless the facts say
+    return "";
+  }
   /// What an entity holds, in the order written.
   virtual std::vector<std::string> children(const std::string& id) const = 0;
   /// A field of an entity as ds reads it: its name, its id, or the text of an attribute it writes (a list's members

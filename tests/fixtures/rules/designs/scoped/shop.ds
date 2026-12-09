@@ -1,0 +1,41 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+    status: approved
+  }
+
+  module store {
+    requirement REQ-00002-1 {
+      title: The store shall keep its carts
+    }
+    requirement REQ-00003-1 {
+      status: approved
+      @refines REQ-00001-1
+    }
+
+    class Order {
+    }
+
+    rule store-approved {
+      @requirement REQ-00001-1
+      for requirement r in shop@store
+      holds r.status = "approved"
+    }
+    rule shop-titled {
+      @requirement REQ-00001-1
+      for requirement r in shop
+      holds r.title != ""
+    }
+    rule store-untitled-pairs {
+      @requirement REQ-00001-1
+      for requirement r in shop@store, requirement q in shop
+      never r refines q
+      where r.title = ""
+    }
+    rule classes-in-store {
+      @requirement REQ-00001-1
+      for class c in shop@store
+      holds c.name = "Order"
+    }
+  }
+}
