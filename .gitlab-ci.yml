@@ -54,19 +54,14 @@ cpp-test:
 
 # The build anyone makes outside the fleet's CI (DS-1018): fleet_package() takes driftcore at the pin CMakeLists.txt
 # declares, on deriva's GitLab, instead of the same change's branch, so a change that needs more of driftcore than its
-# pin fails in its own merge request. FLEET_GIT and FLEET_CHANGE are emptied for this job alone; git reaches GitLab
-# with the job token through job-scoped configuration (GIT_CONFIG_*), so nothing is written on the runner. It builds
-# the library, the CLI and the tests, and runs none: cpp-test runs them.
+# pin fails in its own merge request. FLEET_PINNED takes it at the pin from the group
+# cpp-test clones from, with the job token (cmake/fleet.cmake). It builds the library, the CLI and the tests, and runs none: cpp-test runs them.
 cpp-pinned:
   extends: [.on-mr]
   stage: test
   variables:
-    FLEET_GIT: ""
-    FLEET_CHANGE: ""
+    FLEET_PINNED: "1"
     BUILD_DIR: build-pinned
-    GIT_CONFIG_COUNT: "1"
-    GIT_CONFIG_KEY_0: "url.${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}:${CI_SERVER_PORT}/.insteadOf"
-    GIT_CONFIG_VALUE_0: "https://${CI_SERVER_HOST}/"
   script:
     - |
       set -euo pipefail

@@ -12,6 +12,8 @@
 #      the fleet's CI, and CI's cpp-pinned job (DS-1018). The fleet is taken from deriva's GitLab (the
 #      Owner, 2026-12-09: repositories on GitLab use GitLab). The pin moves at a release. Without them, the
 #      fleet's GitLab, as in 2.
+#   FLEET_PINNED, when set with FLEET_GIT, takes the library under FLEET_GIT at its PIN instead of the change's
+#      branch: CI's cpp-pinned builds what anyone outside CI builds, with the job token (DS-1018).
 #
 # third_party(<name> VERSION <v> ARCHIVE <file> SHA256 <hash> ORIGIN <url>): a library from outside the fleet,
 #   pinned by version and hash. With FLEET_REGISTRY set it comes from the group's generic package registry,
@@ -32,6 +34,9 @@ set(FLEET_GIT
       "where the fleet's repositories are cloned from; empty takes a public pin when there is one"
 )
 set(FLEET_GIT_DEFAULT "https://gitlab.semantiqa.dev/deriva/drift")
+set(FLEET_PINNED
+    "$ENV{FLEET_PINNED}"
+    CACHE STRING "set: under FLEET_GIT, each library at its PIN, not the change's branch")
 set(FLEET_REGISTRY
     "$ENV{FLEET_REGISTRY}"
     CACHE STRING "the generic package registry of third-party archives")
@@ -79,11 +84,19 @@ function(fleet_package name)
       endif()
     endif()
     set(origin "${repo} @ ${ref}")
+    set(shallow TRUE)
+    if(FLEET_PINNED AND fp_PIN)
+      set(ref "${fp_PIN}")
+      set(origin "${repo} @ ${ref} (pinned)")
+      if(fp_PIN MATCHES "^[0-9a-f]+$")
+        set(shallow FALSE)
+      endif()
+    endif()
     FetchContent_Declare(
       ${name}
       GIT_REPOSITORY "${repo}"
       GIT_TAG "${ref}"
-      GIT_SHALLOW TRUE)
+      GIT_SHALLOW ${shallow})
   endif()
   FetchContent_MakeAvailable(${name})
   message(STATUS "fleet: ${name} from ${origin}")
