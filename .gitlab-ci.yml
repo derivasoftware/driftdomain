@@ -68,10 +68,12 @@ cpp-pinned:
     GIT_CONFIG_KEY_0: "url.${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}:${CI_SERVER_PORT}/.insteadOf"
     GIT_CONFIG_VALUE_0: "${CI_SERVER_URL}/"
   script:
-    - cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
-    - grep -E "fleet:" "$BUILD_DIR.configure.log"
-    - grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
-    - cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+    - |
+      set -euo pipefail
+      cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
+      grep -E "fleet:" "$BUILD_DIR.configure.log"
+      grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
+      cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 
 # the argos diagnose gate: errors fail, warnings are printed; it reads the build's tests, so it waits for them.
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
