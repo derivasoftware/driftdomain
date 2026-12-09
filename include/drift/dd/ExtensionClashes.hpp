@@ -18,8 +18,9 @@ namespace dd {
 /// said at once. An entity of a domain not read is not looked at (DS-947).
 class ExtensionClashes {
  public:
-  /// ReadError naming every clash of `trees`' extensions against `document`, the domains read.
-  static void check(const std::vector<SyntaxTree>& trees, const Json& document);
+  /// Every clash of `trees`' extensions against `document`, the domains read, each at its place, in the order read;
+  /// the document's reader refuses them with its other refusals, at once.
+  static std::vector<std::string> found(const std::vector<SyntaxTree>& trees, const Json& document);
 
  private:
   explicit ExtensionClashes(const Json& document) : document_(document) {}

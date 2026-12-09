@@ -1,20 +1,16 @@
 #include "drift/dd/ExtensionClashes.hpp"
 
 #include "drift/core/workspace/QualifiedNames.hpp"
-#include "drift/dd/ReadError.hpp"
 
 namespace drift {
 namespace dd {
 
-void ExtensionClashes::check(const std::vector<SyntaxTree>& trees, const Json& document) {
+std::vector<std::string> ExtensionClashes::found(const std::vector<SyntaxTree>& trees, const Json& document) {
   ExtensionClashes clashes(document);
   for (const SyntaxTree& tree : trees)
     for (const TSNode layer : SyntaxTree::named(tree.root(), {"layer"}))
       for (const TSNode extension : SyntaxTree::named(layer, {"extension"})) clashes.extension(tree, extension);
-  if (clashes.errors_.empty()) return;
-  std::string message;
-  for (const std::string& error : clashes.errors_) message += (message.empty() ? "" : "\n") + error;
-  throw ReadError(message);
+  return clashes.errors_;
 }
 
 void ExtensionClashes::extension(const SyntaxTree& tree, TSNode node) {

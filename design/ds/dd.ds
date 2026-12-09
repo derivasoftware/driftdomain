@@ -495,7 +495,7 @@ package driftdomain@drift {
       - document_: Json
       - many errors_: std::vector<std::string>
       - many added_: std::vector<AddedAttribute>   // the extensions' attributes met so far, each where it is written
-      + static check(trees: std::vector<SyntaxTree>, document: Json) -> void fails ReadError
+      + static found(trees: std::vector<SyntaxTree>, document: Json) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
       - ExtensionClashes(document: Json)
       - extension(tree: SyntaxTree, node: TSNode) -> void
       - declarer(domain: std::string, entity: std::string, attribute: std::string, depth: int) -> std::string   // "<kind> <name>" that has it, or empty

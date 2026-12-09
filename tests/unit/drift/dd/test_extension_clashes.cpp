@@ -22,10 +22,8 @@ const char* kDomain = R"(domain d {
 std::string clashes(const std::string& layer) {
   ParsedDd parsed;
   const auto trees = parsed.trees({{"d.dd", kDomain}, {"l.dd", layer}});
-  Json document;
   try {
-    document = DocumentReader(trees).document();  // reading the set runs the check after the document is made
-    ExtensionClashes::check(trees, document);     // and so does calling it on its own
+    DocumentReader(trees).document();  // reading the set refuses what found() says, with its other refusals
   } catch (const ReadError& e) {
     return e.what();
   }
@@ -82,4 +80,24 @@ TEST(TestExtensionClashes, RefusesAnExtendThatNamesNoDomainAtTheExtend) {
   EXPECT_NE(said.find("l.dd:2:10: extend req names no domain; a layer extends another domain's entity, domain:entity"),
             std::string::npos)
       << said;
+}
+
+/// A file with a bare name a check reads and a clash says both at once, one a line, in one refusal (DS-1001's and
+/// DS-1004's refusals together).
+TEST(TestExtensionClashes, ARefusalHoldsTheClashesWithTheBareNamesAChecksReads) {
+  const std::string said = clashes(R"(layer l uses d {
+  extend d:req {
+    attribute status: text
+  }
+}
+domain e {
+  entity thing { attribute n: int? }
+  check W-BARE : warning {
+    for thing t
+    never n > 1
+    message "{t}"
+  }
+})");
+  EXPECT_NE(said.find("'n' is an attribute or ref, which no variable here binds"), std::string::npos) << said;
+  EXPECT_NE(said.find("\nl.dd:3:15: extend d:req declares status"), std::string::npos) << said;
 }
