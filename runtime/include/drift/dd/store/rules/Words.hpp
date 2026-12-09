@@ -29,7 +29,7 @@ class Words {
   bool check(const std::string& id, const Literal& l, std::vector<RuleFinding>& out) const {
     bool ok = true;
     const auto tell = [&](const std::string& code, const std::string& message) {
-      out.push_back({code, id, id + " " + message});
+      out.push_back({code, id, id + " " + message, "", l.part});
       ok = false;
     };
     if (l.form == Literal::Form::Relation && !facts_.relation(l.word))

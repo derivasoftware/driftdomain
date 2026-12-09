@@ -23,6 +23,7 @@ struct Instance {
   bool located = false;
   drift::core::finding::Location location;
   std::map<std::string, Json> values;  ///< the attributes written and well typed, or defaulted
+  Json clauses;                        ///< a rule's or a definition's clause lines, as the document writes them (DS-1019)
   std::vector<std::string> reopened;   ///< what its writings say differently that cannot add up (DS-955)
 };
 

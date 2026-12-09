@@ -144,6 +144,7 @@ package driftdomain@drift {
         + shown(ids: std::vector<int>, domain: std::string) -> std::string
         + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
         + report_at(code: std::string, severity: std::string, id: int, placed: int, message: std::string) -> void { @requirement REQ-00916-1 }
+        + report_placed(code: std::string, severity: std::string, id: int, file: std::string, line: std::int64_t, message: std::string) -> void { @requirement REQ-00916-1 }
         + unread(domain: std::string) -> void { @requirement REQ-00967-1 }   // a domain named and not loaded, once
         + static root(name: std::string) -> std::string { @requirement REQ-00967-1 }   // driftcore's QualifiedNames::split rule, repeated
         + external(name: std::string) -> bool { @requirement REQ-00967-1 }   // a name in a domain not loaded, noted
@@ -265,6 +266,7 @@ package driftdomain@drift {
           + many terms: std::vector<Term>
           + definition: Term
           + column: int
+          + part: Part { @requirement REQ-00916-1 }
         }
         class Range {                      // a range of a for: its kind, its variable, its box
           @requirement REQ-00915-1
@@ -273,6 +275,7 @@ package driftdomain@drift {
           + scoped: bool
           + scope: Term
           + column: int
+          + part: Part { @requirement REQ-00916-1 }
         }
         class Lexer {                      // a clause's tokens
           @requirement REQ-00915-1
@@ -325,6 +328,30 @@ package driftdomain@drift {
           + subject: std::string
           + message: std::string
           + at: std::string { @requirement REQ-00916-1 }
+          + part: Part { @requirement REQ-00916-1 }
+          + place: ClausePlace { @requirement REQ-00916-1 }
+        }
+        class Part {                       // which part of a formula as written: its clause's key, its place among it
+          @requirement REQ-00916-1
+          + key: std::string
+          + index: int
+        }
+        class ClausePlace {                // where something of a formula is written: file and line
+          @requirement REQ-00916-1
+          + file: std::string
+          + line: int
+        }
+        class WrittenClause {              // one clause line as ds export writes it: key, place, its parts' places
+          @requirement REQ-00916-1
+          + key: std::string
+          + location: ClausePlace
+          + many parts: std::vector<ClausePlace>
+        }
+        class ClauseLines {                // a formula's clause lines from the document, and a part's place among them
+          @requirement REQ-00916-1
+          + static of(clauses: Ojson) -> std::vector<WrittenClause>
+          + static place(lines: std::vector<WrittenClause>, part: Part) -> ClausePlace
+          - static placeOf(location: Ojson) -> ClausePlace
         }
         class Formula {                    // a rule or a definition read: ranges, where, claims; parameters, cases
           @requirement REQ-00915-1
@@ -689,7 +716,7 @@ package driftdomain@drift {
           + Reads(facts: Facts)
           + check(id: std::string, l: Literal, out: std::vector<RuleFinding>) -> bool
           - specOf(t: Term) -> FieldSpec
-          - misspelling(id: std::string, field: std::string, out: std::vector<RuleFinding>) -> bool
+          - misspelling(id: std::string, l: Literal, field: std::string, out: std::vector<RuleFinding>) -> bool
           - misspelt(field: std::string) -> std::string
           - values(id: std::string, l: Literal, t: Term, spec: FieldSpec, out: std::vector<RuleFinding>) -> bool
         }
@@ -738,6 +765,7 @@ package driftdomain@drift {
           + findings() -> std::vector<RuleFinding>
           + formulas() -> std::map<std::string, Formula>
           + valid(id: std::string) -> bool
+          - placed(written: std::vector<Written>) -> void { @requirement REQ-00916-1 }
         }
         class Written {                    // a rule or a definition as the document writes it
           @requirement REQ-00915-1
@@ -745,6 +773,7 @@ package driftdomain@drift {
           + rule: bool
           + clauses: std::map<std::string, std::string>
           + many parameters: std::vector<std::string>
+          + many lines: std::vector<WrittenClause> { @requirement REQ-00916-1 }
         }
       }
     }

@@ -72,6 +72,15 @@ class StoreBase {
     findings.back().located = true;
   }
 
+  /// A finding about an instance, placed where something of it is written: a clause line's part (DS-1019).
+  void report_placed(const std::string& code, const std::string& severity, int id, const std::string& file, std::int64_t line,
+                     const std::string& message) {
+    report(code, severity, id, message);
+    findings.back().file = file;
+    findings.back().line = line;
+    findings.back().located = true;
+  }
+
   /// The one finding of a check with no for: no subject, no location.
   void report_free(const std::string& code, const std::string& severity, const std::string& message) {
     findings.push_back({code, severity, "", message, "", 0, false});

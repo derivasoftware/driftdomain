@@ -57,7 +57,22 @@
       "location": {
         "file": "shop.ds",
         "line": 6
-      }
+      },
+      "clauses": [
+        {
+          "key": "if",
+          "location": {
+            "file": "shop.ds",
+            "line": 7
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 7
+            }
+          ]
+        }
+      ]
     }
   ]
 }

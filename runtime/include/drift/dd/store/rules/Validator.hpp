@@ -40,11 +40,11 @@ class Validator {
     bool ok = true;
     for (const Range& r : f.ranges) {
       if (!facts_.kind(r.kind)) {
-        out.push_back({"E-RULE-UNKNOWN", f.id, f.id + " ranges over '" + r.kind + "', which is no kind of the language"});
+        out.push_back({"E-RULE-UNKNOWN", f.id, f.id + " ranges over '" + r.kind + "', which is no kind of the language", "", r.part});
         ok = false;
       }
       if (r.scoped && resolver_.resolve(r.scope.text, Names::outer(f.id)).empty()) {
-        out.push_back({"E-RULE-UNKNOWN", f.id, f.id + " ranges inside '" + r.scope.text + "', which nothing declares"});
+        out.push_back({"E-RULE-UNKNOWN", f.id, f.id + " ranges inside '" + r.scope.text + "', which nothing declares", "", r.part});
         ok = false;
       }
       bound.insert(r.variable);
@@ -80,7 +80,8 @@ class Validator {
       ok = body(f.id, c, Safety::usedAgain({&c}, f.parameters), inCase, toldInCase, out) && ok;
       for (const std::string& p : f.parameters) {
         if (inCase.count(p) || toldInCase.count(p) || c.empty()) continue;
-        out.push_back({"E-RULE-UNSAFE", f.id, f.id + " leaves its parameter '" + p + "' unbound in one of its cases: name it in a positive literal"});
+        out.push_back({"E-RULE-UNSAFE", f.id, f.id + " leaves its parameter '" + p + "' unbound in one of its cases: name it in a positive literal",
+                       "", c.front().part});  // on the case's first literal, as ds places it
         ok = false;
       }
     }

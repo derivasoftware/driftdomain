@@ -6,6 +6,8 @@
 
 #include "drift/dd/store/rules/Term.hpp"
 
+#include "drift/dd/store/rules/Part.hpp"
+
 namespace drift {
 namespace dd {
 namespace store {
@@ -21,6 +23,7 @@ struct Literal {
   std::vector<Term> terms;   // in the order written; a call's arguments
   Term definition;           // a call's definition, as a qualified name
   int column = 0;
+  Part part;                 // where it is written among its clause's parts (DS-1019)
 };
 
 }  // namespace rules

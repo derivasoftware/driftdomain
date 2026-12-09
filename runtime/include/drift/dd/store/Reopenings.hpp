@@ -50,7 +50,8 @@ class Reopenings {
     return out;
   }
 
-  /// A text written again, as ds adds it up: taken when none is kept, else joined by ", " unless it is one of the parts.
+  /// A text written again, as ds adds it up: taken when none is kept, else joined by ", " unless it is one of the parts
+  /// (a whole comma part: "c" is not one of "cpp, python").
   static std::string joined(const std::string& kept, const std::string& value) {
     if (kept.empty()) return value;
     if (kept == value || (", " + kept + ",").find(", " + value + ",") != std::string::npos) return kept;

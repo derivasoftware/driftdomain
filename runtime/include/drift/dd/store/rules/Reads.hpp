@@ -28,7 +28,7 @@ class Reads {
       if (!t.variable || (t.field().empty() && t.property() != "kind")) continue;
       const FieldSpec spec = specOf(t);
       if (!spec.declared) {
-        ok = misspelling(id, t.field(), out) && ok;
+        ok = misspelling(id, l, t.field(), out) && ok;
       } else if (spec.closed && l.form == Literal::Form::Compare && (l.word == "=" || l.word == "!=")) {
         ok = values(id, l, t, spec, out) && ok;
       }
@@ -48,12 +48,13 @@ class Reads {
   }
 
   // a field nobody writes may come later: it is told only when it looks like a misspelling of one that exists
-  bool misspelling(const std::string& id, const std::string& field, std::vector<RuleFinding>& out) const {
+  bool misspelling(const std::string& id, const Literal& l, const std::string& field, std::vector<RuleFinding>& out) const {
     if (facts_.written(field)) return true;
     const std::string near = misspelt(field);
     if (near.empty()) return true;
     out.push_back({"E-RULE-UNKNOWN", id, id + " reads the field '" + field +
-                                             "', which no kind declares and nothing writes: it looks like a misspelling of '" + near + "'"});
+                                             "', which no kind declares and nothing writes: it looks like a misspelling of '" + near + "'",
+                  "", l.part});
     return false;
   }
 
@@ -77,7 +78,7 @@ class Reads {
       const std::string value = written.substr(1, written.size() - 2);
       if (spec.values.count(value) || facts_.written(t.field(), value)) continue;  // a value the design writes can be
       out.push_back({"E-RULE-UNKNOWN", id, id + " compares " + (t.field().empty() ? "kind(" + t.name() + ")" : t.name() + "." + t.field()) +
-                                               " with \"" + value + "\", which it never is"});
+                                               " with \"" + value + "\", which it never is", "", l.part});
       ok = false;
     }
     return ok;

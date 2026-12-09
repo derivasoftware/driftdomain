@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "drift/dd/store/rules/Binder.hpp"
+#include "drift/dd/store/rules/ClauseLines.hpp"
 #include "drift/dd/store/rules/Evaluation.hpp"
 #include "drift/dd/store/rules/Facts.hpp"
 #include "drift/dd/store/rules/RuleFinding.hpp"
@@ -49,6 +50,7 @@ class Rules {
       vacuity.check(f, found_);
     }
     Evaluation(facts, resolver_, formulas_).run(invalid_, found_);  // then the definitions and every valid rule
+    placed(written);
   }
 
   const std::vector<RuleFinding>& findings() const { return found_; }
@@ -56,6 +58,17 @@ class Rules {
   bool valid(const std::string& id) const { return formulas_.count(id) && !invalid_.count(id); }
 
  private:
+  // each finding about a part on the place its formula's clause lines write for it, when they do (DS-1019)
+  void placed(const std::vector<Written>& written) {
+    std::map<std::string, const Written*> by;
+    for (const Written& w : written) by.emplace(w.id, &w);
+    for (RuleFinding& f : found_) {
+      const auto w = by.find(f.subject);
+      if (w == by.end()) continue;
+      if (const ClausePlace* p = ClauseLines::place(w->second->lines, f.part)) f.place = *p;
+    }
+  }
+
   Resolver resolver_;
   std::map<std::string, Formula> formulas_;
   std::set<std::string> invalid_;

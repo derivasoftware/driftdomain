@@ -5,6 +5,8 @@
 
 #include "drift/dd/store/rules/Term.hpp"
 
+#include "drift/dd/store/rules/Part.hpp"
+
 namespace drift {
 namespace dd {
 namespace store {
@@ -18,6 +20,7 @@ struct Range {
   bool scoped = false;
   Term scope;
   int column = 0;
+  Part part;  // where it is written among the for's parts (DS-1019)
 };
 
 }  // namespace rules

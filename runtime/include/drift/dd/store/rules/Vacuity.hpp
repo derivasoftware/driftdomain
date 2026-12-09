@@ -65,7 +65,7 @@ class Vacuity {
         out.push_back({"W-RULE-NEVER-MATCHES", f.id,
                        f.id + " writes '" + l.terms[0].text + " " + l.word + " " + l.terms[1].text + "', and " + l.word +
                            (end == 0 ? " never leaves " : " never reaches ") + kind + " (" + l.terms[end].text +
-                           "): the literal matches nothing"});
+                           "): the literal matches nothing", "", l.part});
         break;
       }
     }

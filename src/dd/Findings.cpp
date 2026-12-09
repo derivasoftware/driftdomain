@@ -26,6 +26,13 @@ void Findings::emitAt(const std::string& code, const Instance& about, const Inst
   reported_.back().located = true;
 }
 
+void Findings::emitAt(const std::string& code, const Instance& about, const drift::core::finding::Location& placed,
+                      const std::string& message) {
+  emit(code, about, message);
+  reported_.back().finding.location = placed;
+  reported_.back().located = true;
+}
+
 void Findings::emitFree(const std::string& code, const std::string& message) {
   reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false});
 }

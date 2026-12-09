@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "drift/dd/store/rules/WrittenClause.hpp"
+
 namespace drift {
 namespace dd {
 namespace store {
@@ -17,6 +19,7 @@ struct Written {
   bool rule = true;
   std::map<std::string, std::string> clauses;
   std::vector<std::string> parameters;
+  std::vector<WrittenClause> lines;  ///< its clause lines and their parts' places, when the document writes them (DS-1019)
 };
 
 }  // namespace rules

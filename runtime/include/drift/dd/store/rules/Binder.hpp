@@ -47,15 +47,27 @@ class Binder {
   }
 
  private:
+  // each range and literal numbered among its key's parts, every line of the key in the order written, as ds export
+  // writes the parts of its clause lines (DS-1019)
   void read(const std::string& clause, const std::string& text, Formula& f) const {
+    int part = 0;
     if (clause == "for") {
-      for (const Range& r : Parser::ranges(text)) f.ranges.push_back(r);
+      for (Range r : Parser::ranges(text)) {
+        r.part = {clause, part++};
+        f.ranges.push_back(r);
+      }
     } else if (clause == "where") {
-      for (const Literal& l : Parser::literals(text)) f.where.push_back(flagged(l));
+      for (const Literal& l : Parser::literals(text)) {
+        f.where.push_back(flagged(l));
+        f.where.back().part = {clause, part++};
+      }
     } else {
       std::vector<std::vector<Literal>>& into = clause == "if" ? f.cases : f.claims;
       for (std::vector<Literal>& body : Parser::cases(text)) {
-        for (Literal& l : body) l = flagged(l);
+        for (Literal& l : body) {
+          l = flagged(l);
+          l.part = {clause, part++};
+        }
         into.push_back(std::move(body));
       }
       if (clause != "if") f.never = clause == "never";

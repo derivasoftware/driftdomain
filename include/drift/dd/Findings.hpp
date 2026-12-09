@@ -22,6 +22,9 @@ class Findings {
   void emit(const std::string& code, const Instance& about, const std::string& message);
   /// A finding about one instance that sits where another is written, when it is (DS-1016); else where `about` is.
   void emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message);
+  /// A finding about an instance, placed where something of it is written: a clause line's part (DS-1019).
+  void emitAt(const std::string& code, const Instance& about, const drift::core::finding::Location& placed,
+              const std::string& message);
   void emitFree(const std::string& code, const std::string& message);
   void clear() { reported_.clear(); }
   /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity), each once.

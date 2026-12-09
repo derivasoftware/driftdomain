@@ -114,7 +114,35 @@
       "location": {
         "file": "shop.ds",
         "line": 30
-      }
+      },
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "file": "shop.ds",
+            "line": 32
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 32
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "file": "shop.ds",
+            "line": 33
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 33
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "driftspec:logic.rule",
@@ -132,7 +160,35 @@
       "location": {
         "file": "shop.ds",
         "line": 14
-      }
+      },
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "file": "shop.ds",
+            "line": 17
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "file": "shop.ds",
+            "line": 18
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 18
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "driftspec:logic.rule",
@@ -149,7 +205,43 @@
       "location": {
         "file": "shop.ds",
         "line": 25
-      }
+      },
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "file": "shop.ds",
+            "line": 27
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "key": "never",
+          "location": {
+            "file": "shop.ds",
+            "line": 28
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 28
+            },
+            {
+              "file": "shop.ds",
+              "line": 28
+            },
+            {
+              "file": "shop.ds",
+              "line": 28
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "driftspec:logic.rule",
@@ -166,7 +258,35 @@
       "location": {
         "file": "shop.ds",
         "line": 20
-      }
+      },
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "file": "shop.ds",
+            "line": 22
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 22
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "file": "shop.ds",
+            "line": 23
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 23
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "driftspec:logic.rule",
@@ -183,7 +303,43 @@
       "location": {
         "file": "shop.ds",
         "line": 35
-      }
+      },
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "file": "shop.ds",
+            "line": 37
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "key": "never",
+          "location": {
+            "file": "shop.ds",
+            "line": 38
+          },
+          "parts": [
+            {
+              "file": "shop.ds",
+              "line": 38
+            },
+            {
+              "file": "shop.ds",
+              "line": 38
+            },
+            {
+              "file": "shop.ds",
+              "line": 38
+            }
+          ]
+        }
+      ]
     }
   ]
 }

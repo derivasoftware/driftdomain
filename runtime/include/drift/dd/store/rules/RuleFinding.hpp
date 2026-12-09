@@ -3,6 +3,9 @@
 
 #include <string>
 
+#include "drift/dd/store/rules/ClausePlace.hpp"
+#include "drift/dd/store/rules/Part.hpp"
+
 namespace drift {
 namespace dd {
 namespace store {
@@ -15,6 +18,8 @@ struct RuleFinding {
   std::string subject;
   std::string message;
   std::string at;  ///< where it sits: what breaks the rule, the first thing it ranges over; "" for the subject (DS-1016)
+  Part part;           ///< or the range or literal it is about, as ds's RuleValidator places it (DS-1019)
+  ClausePlace place;   ///< that part's place, when the document writes its clauses; else no file
 };
 
 }  // namespace rules
