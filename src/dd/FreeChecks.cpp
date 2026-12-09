@@ -1,5 +1,7 @@
 #include "drift/dd/FreeChecks.hpp"
 
+#include "drift/core/workspace/QualifiedNames.hpp"
+
 #include <regex>
 
 #include "drift/dd/Value.hpp"
@@ -18,6 +20,9 @@ void FreeChecks::run() {
 void FreeChecks::instance(int id) {
   Instance& in = workspace_.instance(id);
   if (in.kind < 0) {
+    // a kind of a domain not loaded is an external dependency, read from its name; never a finding, the domain listed
+    // in the output (DS-1004, the Owner's rule 3; the prefix read by driftcore's one splitter)
+    if (!unread_.refer(drift::core::workspace::QualifiedNames::split(in.kindText).root)) return;
     findings_.emit("E-KIND-UNKNOWN", in, in.name + " is of kind " + in.kindText + ", which no loaded domain declares");
     return;
   }

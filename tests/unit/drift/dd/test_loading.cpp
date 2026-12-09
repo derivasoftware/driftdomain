@@ -141,6 +141,18 @@ TEST(TestIrLoader, RefusesWhatIsNoDdIrDocument) {
   EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/1", "domains": []})")), LoadError);
 }
 
+// a domain is named from outside as name:kind, by driftcore's one splitter: a name it cannot read is refused (DS-1004)
+TEST(TestIrLoader, RefusesADomainNoNameKindCouldReach) {
+  for (const char* name : {"a b", "pkg@m", "a:b", ""}) {
+    Model model;
+    EXPECT_THROW(IrLoader(model).load(Json::parse(std::string(R"({"ir": "dd-ir/0", "domains": [{"name": ")") + name + R"(", "entities": []}]})")),
+                 LoadError)
+        << name;
+  }
+  Model model;
+  EXPECT_NO_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "cinema-min", "entities": []}]})")));
+}
+
 TEST(TestIrLoader, RefusesParentsThatFormACycle) {
   Model model;
   EXPECT_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [

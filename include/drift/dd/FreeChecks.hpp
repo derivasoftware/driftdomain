@@ -8,6 +8,7 @@
 #include "drift/dd/KindDecl.hpp"
 #include "drift/dd/Model.hpp"
 #include "drift/dd/Revisions.hpp"
+#include "drift/dd/UnreadDomains.hpp"
 #include "drift/dd/Workspace.hpp"
 
 namespace drift {
@@ -19,7 +20,8 @@ namespace dd {
 /// fill the instances' effective values and the relation tables the rules and checks then read.
 class FreeChecks {
  public:
-  FreeChecks(const Model& model, Workspace& workspace, Findings& findings) : model_(model), workspace_(workspace), findings_(findings) {}
+  FreeChecks(const Model& model, Workspace& workspace, Findings& findings, UnreadDomains& unread)
+      : model_(model), workspace_(workspace), findings_(findings), unread_(unread) {}
 
   void run();
 
@@ -37,6 +39,7 @@ class FreeChecks {
   const Model& model_;
   Workspace& workspace_;
   Findings& findings_;
+  UnreadDomains& unread_;  ///< the domains named and not loaded (DS-1004)
   const Revisions* revisions_ = nullptr;  ///< while run() runs
 };
 

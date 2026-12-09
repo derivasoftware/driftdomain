@@ -117,6 +117,7 @@ package driftdomain@drift {
         + many instances: std::vector<Instance>
         + byName: std::unordered_map<std::string, int>
         + many findings: std::vector<StoreFinding>
+        + many notRead: std::vector<std::string> { @requirement REQ-00967-1 }   // the domains named and not loaded, first named first
         + revisions: Revisions
         + renames: std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>>
         + many check_times: std::vector<std::pair<std::string, double>>
@@ -124,6 +125,7 @@ package driftdomain@drift {
         + shown(id: int, domain: std::string) -> std::string
         + shown(ids: std::vector<int>, domain: std::string) -> std::string
         + report(code: std::string, severity: std::string, id: int, message: std::string) -> void
+        + unread(domain: std::string) -> void { @requirement REQ-00967-1 }   // a domain named and not loaded, once
         + report_free(code: std::string, severity: std::string, message: std::string) -> void
         + changed(id: int, key: std::string) -> bool
         + folder(id: int) -> std::string fails Skip

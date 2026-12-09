@@ -1,0 +1,52 @@
+// A layer's extension adds to an entity it does not own and never changes it (DS-1004).
+#include <gtest/gtest.h>
+
+#include <string>
+
+#include "ParsedDd.hpp"
+#include "drift/dd/DocumentReader.hpp"
+#include "drift/dd/ExtensionClashes.hpp"
+#include "drift/dd/ReadError.hpp"
+
+using namespace drift::dd;
+
+namespace {
+
+const char* kDomain = R"(domain d {
+  trait named { attribute title: text }
+  entity base { attribute owner: text? }
+  entity req : base { trait named  attribute status: text? }
+})";
+
+std::string clashes(const std::string& layer) {
+  ParsedDd parsed;
+  const auto trees = parsed.trees({{"d.dd", kDomain}, {"l.dd", layer}});
+  Json document;
+  try {
+    document = DocumentReader(trees).document();  // reading the set runs the check after the document is made
+    ExtensionClashes::check(trees, document);     // and so does calling it on its own
+  } catch (const ReadError& e) {
+    return e.what();
+  }
+  return "";
+}
+
+}  // namespace
+
+/// An attribute the entity has, its own, a parent's or a trait's, is a clash at the extension's attribute, naming where
+/// the entity has it; every one at once. A new attribute, or an entity of a domain not read, is none.
+TEST(TestExtensionClashes, RefusesEachAttributeTheEntityAlreadyHasNamingWhereItHasIt) {
+  const std::string said = clashes(R"(layer l uses d {
+  extend d:req {
+    attribute status: text
+    attribute owner: text
+    attribute title: text
+    attribute added: text?
+  }
+})");
+  EXPECT_NE(said.find("l.dd:3:15: extend d:req declares status, which d:req already has from entity d:req"), std::string::npos) << said;
+  EXPECT_NE(said.find("l.dd:4:15: extend d:req declares owner, which d:req already has from entity d:base"), std::string::npos) << said;
+  EXPECT_NE(said.find("l.dd:5:15: extend d:req declares title, which d:req already has from trait named"), std::string::npos) << said;
+  EXPECT_EQ(said.find("added"), std::string::npos) << said;
+  EXPECT_EQ(clashes("layer l uses far {\n  extend far:thing {\n    attribute title: text\n  }\n}"), "");
+}

@@ -26,6 +26,7 @@ class StoreBase {
   std::vector<Instance> instances;
   std::unordered_map<std::string, int> byName;  ///< qualified name -> id
   std::vector<StoreFinding> findings;
+  std::vector<std::string> notRead;  ///< the domains the instances name and no loaded domain is, first named first (DS-1004)
   /// A domain's own code and severity for a core finding about its instances: (domain, core code) -> (code, severity)
   std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> renames;
   Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
@@ -111,6 +112,11 @@ class StoreBase {
     return id;
   }
 
+  /// Notes a domain named and not loaded, once, the first named first: an external dependency, never a finding.
+  void unread(const std::string& domain) {
+    if (std::find(notRead.begin(), notRead.end(), domain) == notRead.end()) notRead.push_back(domain);
+  }
+
   static bool contains(const std::vector<int>& set, int id) { return std::find(set.begin(), set.end(), id) != set.end(); }
   static bool same(std::vector<int> a, std::vector<int> b) {
     std::sort(a.begin(), a.end());
@@ -134,7 +140,9 @@ class StoreBase {
       if (f.located) o["location"] = Ojson{{"file", f.file}, {"line", f.line}};
       list.push_back(o);
     }
-    return Ojson{{"findings", list}}.dump(2) + "\n";
+    Ojson out{{"findings", list}};
+    if (!notRead.empty()) out["not_read"] = notRead;  // as the engine writes it (DS-1004)
+    return out.dump(2) + "\n";
   }
 
   static std::string number(double v) {

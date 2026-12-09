@@ -3,6 +3,7 @@
 #include <set>
 
 #include "drift/dd/Duplicates.hpp"
+#include "drift/dd/ExtensionClashes.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -28,6 +29,7 @@ Json DocumentReader::document() {
   }
   refuse(domains_.refused());  // every bare name a check reads through no variable, at once (DS-1001)
   applyOrders(out, domains_.orders());
+  ExtensionClashes::check(trees_, out);  // a layer extends, never changes, another domain's entity (DS-1004)
   return out;
 }
 

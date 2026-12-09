@@ -25,7 +25,8 @@ class Findings {
   /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity), each once.
   std::vector<Reported> sorted() const;
   /// {"findings": [...]} indented by two, a newline at the end.
-  std::string written(const std::vector<Reported>& findings) const;
+  /// `not_read` follows the findings when it lists a domain: the domains named and not loaded (DS-1004).
+  std::string written(const std::vector<Reported>& findings, const std::vector<std::string>& notRead = {}) const;
 
  private:
   bool before(const Reported& a, const Reported& b) const;
