@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from driftdomain.ir.model import Model
@@ -58,7 +61,9 @@ class TestModel:
             Model(layer({"entity": "t:item", "attributes": [dict(added, name="owner")]}))
 
     def test_a_name_s_domain_prefix_is_read_as_driftcore_splits_it(self):
-        cases = {"d:x": "d", "a:b:c": "a", "x": "", "a::b": "", "http://h": "", "a b:c": "", ":x": "", "x:": "", "p@m:x": ""}
+        # the table the engine's QualifiedNames::split and the runtime's StoreBase::root are held to (DS-1004)
+        table = Path(__file__).resolve().parents[2] / "fixtures" / "engine" / "roots.json"
+        cases = json.loads(table.read_text(encoding="utf-8"))["roots"]
         assert {n: Model.root(n) for n in cases} == cases
 
     def test_a_held_attribute_is_carried(self, small):

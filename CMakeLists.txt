@@ -125,6 +125,7 @@ foreach(test_source ${driftdomain_store_TESTS})
   add_executable(${test_name} ${test_source})
   target_include_directories(${test_name} PRIVATE runtime/include)
   target_link_libraries(${test_name} PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+  target_compile_definitions(${test_name} PRIVATE DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 

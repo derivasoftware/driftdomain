@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -96,4 +97,12 @@ TEST(TestStoreBase, ADomainsOwnCodeAndSeverityReplaceACoreFindingsAboutItsInstan
   EXPECT_EQ(s.findings[0].code, "W-FIELD-VALUE");
   EXPECT_EQ(s.findings[0].severity, "warning");
   EXPECT_EQ(s.findings[1].code, "E-ATTR-TYPE");  // another domain's instance keeps the core code
+}
+
+/// A written name's domain prefix is driftcore's QualifiedNames::split rule, read from the table the engine's and the
+/// generator's tests read too (DS-1004).
+TEST(TestStoreBase, ANamesDomainPrefixIsTheOneTheSharedTableGives) {
+  std::ifstream in(std::string(DD_ENGINE_FIXTURES) + "/roots.json");
+  const Ojson table = Ojson::parse(in);
+  for (const auto& [name, root] : table.at("roots").items()) EXPECT_EQ(StoreBase::root(name), root.get<std::string>()) << name;
 }

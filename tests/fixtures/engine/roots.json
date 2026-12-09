@@ -1,0 +1,19 @@
+{
+  "about": "A written name and its domain prefix, empty for none: driftcore's QualifiedNames::split rule, which the engine uses, StoreBase::root (the runtime links no driftcore) and the generator's Model.root repeat. One table keeps the three in step (DS-1004).",
+  "roots": {
+    "d:x": "d",
+    "driftspec:artefacts.requirement": "driftspec",
+    "a:b:c": "a",
+    "x": "",
+    "a::b": "",
+    "a::b:c": "",
+    "http://host": "",
+    "driftspec:/x": "",
+    "a b:c": "",
+    "a\tb:c": "",
+    "p@m:x": "",
+    ":x": "",
+    "x:": "",
+    "": ""
+  }
+}
