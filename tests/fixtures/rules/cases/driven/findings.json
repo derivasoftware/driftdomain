@@ -1,0 +1,67 @@
+[
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::above-from-the-top",
+    "message": "shop@store::above-from-the-top is broken for q = REQ-00003-1, r = REQ-00004-1: p = REQ-00001-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::far-above",
+    "message": "shop@store::far-above is broken for r = REQ-00004-1: q = REQ-00001-1 (above: m = REQ-00003-1)"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::near-is-refined",
+    "message": "shop@store::near-is-refined is broken for q = REQ-00001-1, r = REQ-00004-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::near-is-refined",
+    "message": "shop@store::near-is-refined is broken for q = REQ-00002-1, r = REQ-00004-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::refined-twice",
+    "message": "shop@store::refined-twice is broken for q = REQ-00003-1, r = REQ-00004-1: p = REQ-00002-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::above-from-the-top",
+    "message": "shop@store::above-from-the-top is broken for q = REQ-00003-1, r = REQ-00005-1: p = REQ-00001-1 (above: m = REQ-00004-1)"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::above-from-the-top",
+    "message": "shop@store::above-from-the-top is broken for q = REQ-00004-1, r = REQ-00005-1: p = REQ-00001-1 (above: m = REQ-00003-1)"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::far-above",
+    "message": "shop@store::far-above is broken for r = REQ-00005-1: q = REQ-00001-1 (above: m = REQ-00004-1)"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::near-is-refined",
+    "message": "shop@store::near-is-refined is broken for q = REQ-00001-1, r = REQ-00005-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::near-is-refined",
+    "message": "shop@store::near-is-refined is broken for q = REQ-00003-1, r = REQ-00005-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::refined-twice",
+    "message": "shop@store::refined-twice is broken for q = REQ-00004-1, r = REQ-00005-1: p = REQ-00003-1"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::no-grand-bases",
+    "message": "shop@store::no-grand-bases is broken for c = shop@store::Basket, d = shop@store::Cart: e = shop@store::Order"
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::no-grand-bases",
+    "message": "shop@store::no-grand-bases is broken for c = shop@store::Bag, d = shop@store::Basket: e = shop@store::Cart"
+  }
+]

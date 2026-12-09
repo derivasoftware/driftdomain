@@ -1,0 +1,70 @@
+package shop {
+  requirement REQ-00001-1 {
+    title: The store shall keep its orders
+  }
+  requirement REQ-00002-1 {
+    title: The store shall keep its carts
+  }
+  requirement REQ-00003-1 {
+    title: The store shall price its carts
+    @refines REQ-00002-1
+    @refines REQ-00001-1
+  }
+  requirement REQ-00004-1 {
+    title: The store shall total its carts
+    @refines REQ-00003-1
+  }
+  requirement REQ-00005-1 {
+    title: The store shall tax its carts
+    @refines REQ-00004-1
+    @refines REQ-00002-1
+  }
+
+  definition above(a, b) {
+    if a refines b
+    if a refines m, above(m, b)
+  }
+
+  module store {
+    class Order {
+    }
+    class Cart : Order {
+    }
+    class Basket : Cart {
+    }
+    class Bag : Basket {
+    }
+
+    definition near(a, b) {
+      if a refines b
+      if above(a, b)
+    }
+
+    rule refined-twice {
+      @requirement REQ-00001-1
+      for requirement r, requirement q
+      never r refines q, q refines p
+    }
+    rule far-above {
+      @requirement REQ-00001-1
+      for requirement r
+      never above(r, q), not r refines q
+    }
+    rule near-is-refined {
+      @requirement REQ-00001-1
+      for requirement r
+      where near(r, q)
+      holds r refines q
+    }
+    rule no-grand-bases {
+      @requirement REQ-00001-1
+      for class c, class d
+      never c inherits d, d inherits e
+    }
+    rule above-from-the-top {
+      @requirement REQ-00001-1
+      for requirement r, requirement q
+      never above(r, q), above(q, p), not r refines p
+    }
+  }
+}

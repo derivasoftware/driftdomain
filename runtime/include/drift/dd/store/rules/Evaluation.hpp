@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_STORE_RULES_EVALUATION_HPP
 #define DRIFTDOMAIN_DD_STORE_RULES_EVALUATION_HPP
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <set>
@@ -11,6 +12,7 @@
 #include "drift/dd/store/rules/Extension.hpp"
 #include "drift/dd/store/rules/Facts.hpp"
 #include "drift/dd/store/rules/Formula.hpp"
+#include "drift/dd/store/rules/FreshRows.hpp"
 #include "drift/dd/store/rules/Names.hpp"
 #include "drift/dd/store/rules/Resolver.hpp"
 #include "drift/dd/store/rules/RuleFinding.hpp"
@@ -28,7 +30,9 @@ namespace rules {
 /// the definitions placed in strata and computed, stratum by stratum, to their fixpoint; then each rule, every binding
 /// of its ranges in their order and of its where, kept when its holds has no answer or its never has one; the subjects
 /// told in the order of their (variable, text) pairs, ten findings and then how many more, each naming what the never's
-/// first answer binds beyond the subject and the case of each definition it went through.
+/// first answer binds beyond the subject and the case of each definition it went through. It costs what ds's does
+/// (DS-1015): a stratum with no recursion in one pass, a recursive one by passes that each read what the pass before
+/// found, and a never whose claim has fewer facts than its ranges' product found from the claim's side.
 class Evaluation {
  public:
   using Bindings = Variables::Bindings;
@@ -38,6 +42,9 @@ class Evaluation {
 
   /// E-RULE-UNSTRATIFIED for each definition with no stratum, then E-RULE-BROKEN for each subject that breaks a valid
   /// rule, into `out`; `invalid` gains what rests on an invalid definition.
+  /// How many steps the solver has taken (DS-1015): what the cost tests count, as ds's Solver::steps.
+  std::size_t steps() const { return solver_.steps(); }
+
   void run(std::set<std::string>& invalid, std::vector<RuleFinding>& out) {
     for (const std::string& d : strata_.stratify(invalid))
       out.push_back({"E-RULE-UNSTRATIFIED", d, d + " negates itself through recursion: no order of evaluation decides it"});
@@ -49,29 +56,57 @@ class Evaluation {
  private:
   static constexpr std::size_t kReportsPerRule = 10;
 
-  // the definitions of a stratum, every case solved again until none holds for a tuple more
+  // the definitions of a stratum: where none reaches itself through the others, one pass, each after those of the
+  // stratum it applies; with recursion, a first pass and then passes until one finds nothing
   void fixpoint(const std::vector<std::string>& definitions) {
     for (const std::string& d : definitions) derived_[d];
-    for (bool grew = true; grew;) {
-      grew = false;
-      for (const std::string& d : definitions) grew = derive(formulas_.at(d)) || grew;
+    const std::vector<std::string> order = strata_.dependencyOrder(definitions);
+    const bool recursive = order.empty() && !definitions.empty();
+    for (const std::string& d : recursive ? definitions : order)
+      for (const auto& c : formulas_.at(d).cases) derive(formulas_.at(d), c, nullptr);
+    if (recursive) passes(definitions);
+  }
+
+  // each pass solves a case once for each of its calls to a definition of the stratum, that call reading what the pass
+  // before found and no more (ds's REQ-00755-1)
+  void passes(const std::vector<std::string>& definitions) {
+    std::map<std::string, std::size_t> from;  // where what the pass before found begins; at first, all there is
+    for (const std::string& d : definitions) from[d] = 0;
+    for (bool found = true; found;) {
+      std::map<std::string, std::size_t> to;
+      for (const std::string& d : definitions) to[d] = derived_[d].size();
+      for (const std::string& d : definitions) pass(formulas_.at(d), from, to);
+      found = false;
+      for (const std::string& d : definitions) found = found || derived_[d].size() > to[d];
+      from = to;
     }
   }
 
-  bool derive(const Formula& definition) {
-    const Variables variables(definition);
-    bool grew = false;
+  void pass(const Formula& definition, const std::map<std::string, std::size_t>& from, const std::map<std::string, std::size_t>& to) {
     for (const auto& c : definition.cases)
-      for (const Bindings& b : solver_.solve(definition.id, c, variables, Bindings(variables.size(), nullptr), false)) {
-        Extension::Tuple tuple;
-        for (const std::string& p : definition.parameters) {
-          const int slot = variables.slotOf(p);
-          if (slot < 0 || !b[static_cast<std::size_t>(slot)]) break;
-          tuple.push_back(*b[static_cast<std::size_t>(slot)]);
-        }
-        if (tuple.size() == definition.parameters.size()) grew = derived_[definition.id].insert(std::move(tuple)) || grew;
+      for (std::size_t i = 0; i < c.size(); ++i) {
+        if (c[i].negated || c[i].form != Literal::Form::Call) continue;
+        const auto end = to.find(strata_.definitionOf(definition.id, c[i].word));
+        if (end == to.end() || from.at(end->first) == end->second) continue;
+        const FreshRows fresh{i, from.at(end->first), end->second};
+        derive(definition, c, &fresh);
       }
-    return grew;
+  }
+
+  // a case's answers, one for each tuple of the parameters, kept as what the definition holds for
+  void derive(const Formula& definition, const std::vector<Literal>& body, const FreshRows* fresh) {
+    const Variables variables(definition);
+    std::vector<int> parameters;
+    for (const std::string& p : definition.parameters) parameters.push_back(variables.slotOf(p));
+    if (std::find(parameters.begin(), parameters.end(), -1) != parameters.end()) return;  // the validator says so
+    for (const Bindings& b : solver_.solveDistinct(definition.id, body, variables, parameters, fresh)) {
+      Extension::Tuple tuple;
+      for (const int p : parameters) {
+        if (!b[static_cast<std::size_t>(p)]) break;
+        tuple.push_back(*b[static_cast<std::size_t>(p)]);
+      }
+      if (tuple.size() == parameters.size()) derived_[definition.id].insert(std::move(tuple));
+    }
   }
 
   /// E-RULE-BROKEN for each subject that breaks the rule, into `out`.
@@ -87,8 +122,95 @@ class Evaluation {
       Bindings answer = rule.never ? found.front() : Bindings();
       breaking.emplace(std::move(subject), std::move(answer));
     };
-    walk(rule, variables, 0, Bindings(variables.size(), nullptr), tryClaim);
+    // a never is broken only where its claim has an answer: those bindings, found from the claim's side when it has
+    // fewer facts than the ranges bind (ds's DS-707); anything else, every binding of the ranges, then of where
+    if (rule.never && claimDrives(rule)) {
+      for (Bindings& b : breakers(rule, variables)) tryClaim(std::move(b));
+    } else {
+      walk(rule, variables, 0, Bindings(variables.size(), nullptr), tryClaim);
+    }
     tell(rule, variables, breaking, out);
+  }
+
+  // whether a literal of the where or the claim has fewer facts than the product of what the ranges walk
+  bool claimDrives(const Formula& rule) const {
+    double walked = 1;
+    for (const Range& r : rule.ranges) walked *= static_cast<double>(this->walked(rule, r).size());
+    double fewest = -1;
+    for (const std::vector<Literal>* body : {&rule.where, &rule.claims.front()})
+      for (const Literal& l : *body) {
+        const double n = counted(rule.id, l);
+        if (n >= 0 && (fewest < 0 || n < fewest)) fewest = n;
+      }
+    return fewest >= 0 && fewest < walked;
+  }
+
+  // how many facts a relation or a call has; -1 for any other literal, or a negated one
+  double counted(const std::string& owner, const Literal& l) const {
+    if (l.negated) return -1;
+    if (l.form == Literal::Form::Relation) return static_cast<double>(facts_.pairs(l.word));
+    if (l.form != Literal::Form::Call) return -1;
+    const auto found = derived_.find(resolver_.resolve(l.word, Names::outer(owner)));
+    return found == derived_.end() ? 0 : static_cast<double>(found->second.size());
+  }
+
+  // the subjects the claim's answers give: the ranges as the kinds they range over, the where and the claim solved as
+  // one body in whatever order is cheapest; a scoped range's answer kept when its scope holds it; each subject once,
+  // bound as walking the ranges and solving the where would bind it
+  std::vector<Bindings> breakers(const Formula& rule, const Variables& variables) {
+    const std::vector<Literal>& body = driven(rule);
+    std::vector<bool> subject(variables.size(), false);
+    for (const Range& r : rule.ranges) subject[static_cast<std::size_t>(variables.slotOf(r.variable))] = true;
+    for (const Literal& l : rule.where)
+      for (const Term& t : l.terms)
+        if (t.variable && variables.slotOf(t.name()) >= 0) subject[static_cast<std::size_t>(variables.slotOf(t.name()))] = true;
+    std::vector<std::pair<int, std::set<const std::string*>>> scoped;  // a scoped range: the slot, and what its scope holds
+    for (const Range& r : rule.ranges)
+      if (r.scoped) scoped.push_back({variables.slotOf(r.variable), inside(rule, r)});
+    std::vector<Bindings> out;
+    std::set<Bindings> seen;
+    for (Bindings& answer : solver_.solve(rule.id, body, variables, Bindings(variables.size(), nullptr), false, true)) {
+      if (!fits(scoped, answer)) continue;
+      for (std::size_t s = 0; s < answer.size(); ++s)
+        if (!subject[s]) answer[s] = nullptr;
+      if (seen.insert(answer).second) out.push_back(std::move(answer));
+    }
+    return out;
+  }
+
+  // the body a never is driven by, made once: the solver keeps what it compiles by the body's place
+  const std::vector<Literal>& driven(const Formula& rule) {
+    const auto made = drives_.find(rule.id);
+    if (made != drives_.end()) return made->second;
+    std::vector<Literal> body;
+    for (const Range& r : rule.ranges) {
+      Literal kind;
+      kind.form = Literal::Form::Kind;
+      kind.word = r.kind;
+      Term term;
+      term.text = r.variable;
+      term.parts = {r.variable};
+      term.variable = true;
+      kind.terms.push_back(term);
+      body.push_back(kind);
+    }
+    body.insert(body.end(), rule.where.begin(), rule.where.end());
+    body.insert(body.end(), rule.claims.front().begin(), rule.claims.front().end());
+    return drives_.emplace(rule.id, std::move(body)).first->second;
+  }
+
+  std::set<const std::string*> inside(const Formula& rule, const Range& r) {
+    std::set<const std::string*> out;
+    for (const std::string& e : walked(rule, r)) out.insert(texts_.text(e));
+    return out;
+  }
+
+  static bool fits(const std::vector<std::pair<int, std::set<const std::string*>>>& scoped, const Bindings& answer) {
+    for (const auto& s : scoped) {
+      const std::string* at = answer[static_cast<std::size_t>(s.first)];
+      if (!at || !s.second.count(at)) return false;
+    }
+    return true;
   }
 
   // every binding of the ranges from the i-th, then of the where, each tried
@@ -209,6 +331,7 @@ class Evaluation {
   Strata strata_;
   Texts texts_;
   std::map<std::string, Extension> derived_;  ///< what each definition holds for, as computed
+  std::map<std::string, std::vector<Literal>> drives_;  ///< by rule: the body a never is driven by from its claim
   Solver solver_;
 };
 

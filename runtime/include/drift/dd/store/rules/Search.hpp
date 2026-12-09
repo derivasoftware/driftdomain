@@ -5,6 +5,8 @@
 #include <vector>
 
 #include "drift/dd/store/rules/CompiledBody.hpp"
+#include "drift/dd/store/rules/DistinctAnswers.hpp"
+#include "drift/dd/store/rules/FreshRows.hpp"
 #include "drift/dd/store/rules/Literal.hpp"
 
 namespace drift {
@@ -21,6 +23,9 @@ struct Search {
   std::vector<const std::string*>& bindings;
   bool first;
   std::vector<std::vector<const std::string*>>& out;
+  bool selective = false;              ///< the order of the answers is free: the cheapest ready literal next (DS-1015)
+  DistinctAnswers* distinct = nullptr;  ///< one answer for each tuple of some slots, no other way to it walked
+  const FreshRows* fresh = nullptr;     ///< a recursive pass: one call reads what the pass before found
 };
 
 }  // namespace rules

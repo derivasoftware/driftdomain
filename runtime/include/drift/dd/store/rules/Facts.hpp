@@ -69,6 +69,29 @@ class Facts {
   /// What a call passes, as arg() reads it (phase 3): each parameter of the first thing it calls, by name, with the
   /// argument written in its place, in order; none when it calls nothing.
   virtual std::vector<std::pair<std::string, std::string>> argsTo(const std::string& call) const = 0;
+
+  // What the solver weighs a literal by when the order of its answers is free (DS-1015), as ds's check::Facts counts
+  // it: estimates for the solver alone, never part of an answer.
+  /// How many entities a kind has.
+  virtual std::size_t count(const std::string& kind) const { return members(kind).size(); }
+  /// How many pairs a relation holds.
+  virtual std::size_t pairs(const std::string& relation) const {
+    std::size_t n = 0;
+    for (const std::string& from : holdersOf(relation)) n += targets(relation, from).size();
+    return n;
+  }
+  /// How many things an entity holds at any depth; a loop ends the count early.
+  virtual std::size_t heldCount(const std::string& id) const {
+    std::set<std::string> seen{id};
+    std::vector<std::string> stack{id};
+    while (!stack.empty()) {
+      const std::string box = stack.back();
+      stack.pop_back();
+      for (const std::string& kid : children(box))
+        if (seen.insert(kid).second) stack.push_back(kid);
+    }
+    return seen.size() - 1;
+  }
 };
 
 }  // namespace rules

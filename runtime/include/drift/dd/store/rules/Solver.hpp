@@ -25,7 +25,8 @@ namespace rules {
 
 /// Answers a body over the facts as ds's check::Solver does: every binding of its variables that makes each literal
 /// true, the most bound ready literal next, each literal's answers in the order the facts give them, so the first
-/// answer is ds's first (the witness of a broken never).
+/// answer is ds's first (the witness of a broken never). Where the answers are a set, the cheapest ready literal next,
+/// one answer for each tuple a definition keeps, and a recursive pass reading what the pass before found (DS-1015).
 class Solver {
  public:
   using Bindings = Variables::Bindings;
@@ -35,15 +36,30 @@ class Solver {
       : facts_(facts), resolver_(resolver), texts_(texts), derived_(derived) {}
 
   /// Every answer of `body`, a body of the formula `owner`, that extends `bindings`; `first` stops at the first.
+  /// `selective`: the order of the answers is free, so the cheapest ready literal goes next.
   std::vector<Bindings> solve(const std::string& owner, const std::vector<Literal>& body, const Variables& variables,
-                              const Bindings& bindings, bool first) {
+                              const Bindings& bindings, bool first, bool selective = false) {
     std::vector<Bindings> out;
     std::vector<bool> done(body.size(), false);
     Bindings work = bindings;
-    Search search{body, compiled(owner, body, variables), done, work, first, out};
+    Search search{body, compiled(owner, body, variables), done, work, first, out, selective};
     from(search);
     return out;
   }
+  /// The answers of a definition's case, one for each tuple of the `slots` (its parameters), in no order that matters;
+  /// `fresh`, in a recursive pass, the call that reads only what the pass before found.
+  std::vector<Bindings> solveDistinct(const std::string& owner, const std::vector<Literal>& body, const Variables& variables,
+                                      const std::vector<int>& slots, const FreshRows* fresh) {
+    std::vector<Bindings> out;
+    DistinctAnswers distinct(slots);
+    std::vector<bool> done(body.size(), false);
+    Bindings work(variables.size(), nullptr);
+    Search search{body, compiled(owner, body, variables), done, work, false, out, true, &distinct, fresh};
+    from(search);
+    return out;
+  }
+  /// How many steps its solves have taken: a body looked at for its next literal, or a candidate tried for a literal.
+  std::size_t steps() const { return steps_; }
 
   /// A number written as such, read whole.
   static bool number(const std::string& text, double& out) {
@@ -94,43 +110,109 @@ class Solver {
 
   // the answers of what is left of the body: the most bound ready literal next, its answers bound, continued, undone
   bool from(Search& s) {
+    ++steps_;
     if (s.first && !s.out.empty()) return false;
+    if (s.distinct && s.distinct->answered(s.bindings)) return true;  // another way to an answer kept already
     const int best = next(s);
-    if (best < 0) {
-      if (std::find(s.done.begin(), s.done.end(), false) == s.done.end()) s.out.push_back(s.bindings);
-      return !(s.first && !s.out.empty());
-    }
+    if (best < 0) return ended(s);
     const auto at = static_cast<std::size_t>(best);
     s.done[at] = true;
-    bool go = true;
-    if (s.body[at].negated) {
-      bool any = false;
-      answers(s, at, [&any]() {
-        any = true;
-        return false;
-      });
-      if (!any) go = from(s);
-    } else {
-      go = answers(s, at, [&]() { return from(s); });
-    }
+    const bool go = s.body[at].negated ? refuted(s, at) : walked(s, at);
     s.done[at] = false;
     return go;
   }
 
-  int next(const Search& s) const {
+  // every literal done: the binding is an answer, unless one with its slots is kept already
+  bool ended(Search& s) {
+    if (std::find(s.done.begin(), s.done.end(), false) == s.done.end() && (!s.distinct || s.distinct->keep(s.bindings)))
+      s.out.push_back(s.bindings);
+    return !(s.first && !s.out.empty());
+  }
+
+  // a negation: one answer of its literal is enough to know the rest of the body has none here
+  bool refuted(Search& s, std::size_t at) {
+    bool any = false;
+    answers(s, at, [&any]() {
+      any = true;
+      return false;
+    });
+    return any || from(s);
+  }
+
+  // each answer of the literal, the rest of the body continued from it; once the slots that tell answers apart are bound
+  // and answered, no other way to that answer is walked
+  bool walked(Search& s, std::size_t at) {
+    const bool fixed = s.distinct && s.distinct->bound(s.bindings);
+    bool enough = false;
+    const bool go = answers(s, at, [&]() {
+      const bool on = from(s);
+      enough = fixed && s.distinct->answered(s.bindings);
+      return on && !enough;
+    });
+    return go || enough;  // this walk has what it was for; the one around it goes on
+  }
+
+  // the ready literal to answer next: a recursive pass's fresh call first; else the cheapest where the order is free,
+  // the most bound where it is not, the first written of equals
+  int next(Search& s) {
     int best = -1;
-    std::size_t bestKnown = 0;
+    std::size_t bestCost = 0;
     for (std::size_t i = 0; i < s.body.size(); ++i) {
       if (s.done[i] || !ready(s.body[i], s.compiled.slots[i], s.bindings)) continue;
-      std::size_t known = 0;
-      for (std::size_t k = 0; k < s.body[i].terms.size(); ++k) known += this->known(s.body[i].terms[k], s.compiled.slots[i][k], s.bindings);
-      if (s.body[i].negated) known += s.body[i].terms.size() + 1;
-      if (best < 0 || known > bestKnown) {
+      if (s.fresh && s.fresh->literal == i) return static_cast<int>(i);
+      const std::size_t cost = s.selective ? extent(s, i) : unknown(s, i);
+      if (best < 0 || cost < bestCost) {
         best = static_cast<int>(i);
-        bestKnown = known;
+        bestCost = cost;
       }
     }
     return best;
+  }
+
+  // the fewer of its terms are bound, the later a literal comes where the order is not free; a negation after all
+  std::size_t unknown(const Search& s, std::size_t i) const {
+    static constexpr std::size_t kAll = 1u << 20;
+    const Literal& l = s.body[i];
+    std::size_t known = 0;
+    for (std::size_t k = 0; k < l.terms.size(); ++k) known += this->known(l.terms[k], s.compiled.slots[i][k], s.bindings);
+    if (l.negated) known += l.terms.size() + 1;
+    return kAll - known;
+  }
+
+  static constexpr std::size_t kUncounted = static_cast<std::size_t>(-1) / 2;
+  static constexpr std::size_t kLookup = 2;
+
+  // how many answers a literal makes from what is bound, as ds weighs it: a test none beyond what it keeps, a lookup a
+  // few, a walk all it walks
+  std::size_t extent(Search& s, std::size_t at) {
+    const Literal& l = s.body[at];
+    if (l.form == Literal::Form::Compare && l.word == "matches") return 1;  // a test, but a pattern costs more than a lookup
+    if (l.negated) return 1;                                                 // a test that answers a body of its own
+    if (l.form == Literal::Form::Compare || compares(l)) return 0;
+    std::size_t known = 0;
+    for (std::size_t k = 0; k < l.terms.size(); ++k) known += this->known(l.terms[k], s.compiled.slots[at][k], s.bindings);
+    if (known == l.terms.size()) return 0;
+    return generates(s, at, known);
+  }
+
+  // what a literal that binds something walks: a lookup from a bound end, else every pair, member, tuple or held thing
+  std::size_t generates(Search& s, std::size_t at, std::size_t known) {
+    const Literal& l = s.body[at];
+    switch (l.form) {
+      case Literal::Form::Relation: return known > 0 ? kLookup : facts_.pairs(l.word);
+      case Literal::Form::Kind: return facts_.count(l.word);
+      case Literal::Form::Call: {
+        if (known > 0) return kLookup;
+        const auto found = derived_.find(s.compiled.calls[at]);
+        return found == derived_.end() ? 0 : found->second.size();
+      }
+      case Literal::Form::In: {
+        if (term(s, at, 0)) return 8;  // what holds a: as deep as the boxes go
+        const std::string* box = l.terms.size() > 1 && l.terms[1].form == Term::Form::Name ? term(s, at, 1) : nullptr;
+        return box ? facts_.heldCount(*box) : kUncounted;
+      }
+      default: return kUncounted;
+    }
   }
 
   static std::size_t known(const Term& t, int slot, const Bindings& b) { return (!t.variable || (slot >= 0 && b[slot])) ? 1 : 0; }
@@ -171,6 +253,7 @@ class Solver {
 
   // one answer offered: the terms given unified, `next` continued, the slots it bound undone
   bool offer(Search& s, std::size_t at, const std::vector<std::pair<std::size_t, const std::string*>>& given, const Next& next) {
+    ++steps_;
     const Literal& l = s.body[at];
     std::vector<int> touched;
     bool fits = true;
@@ -210,19 +293,64 @@ class Solver {
     }
   }
 
-  // each tuple the definition holds for, in the order of its names, that agrees with what is bound
+  using Fixed = std::vector<std::pair<std::size_t, const std::string*>>;
+
+  // each tuple the definition holds for, in the order of its names, that agrees with what is bound: what the bindings
+  // fix tested before anything is offered, and a fixed first argument visiting only the tuples that begin with it, in
+  // the order a full pass meets them (ds's DS-338). A recursive pass's fresh call reads what the pass before found;
+  // another of its calls with a fixed argument reads the tuples listed with it, the fewest (ds's REQ-00755-1)
   bool call(Search& s, std::size_t at, const Next& next) {
     const Literal& l = s.body[at];
     const auto found = derived_.find(s.compiled.calls[at]);
     if (found == derived_.end()) return true;
     const Extension& ext = found->second;
     if (ext.size() > 0 && ext.arity() != l.terms.size()) return true;
-    for (const Extension::Tuple& tuple : ext.rows()) {
-      std::vector<std::pair<std::size_t, const std::string*>> given;
-      for (std::size_t i = 0; i < tuple.size(); ++i) given.push_back({i, texts_.text(tuple[i])});
-      if (!offer(s, at, given, next)) return false;
-    }
+    Fixed fixed;
+    for (std::size_t i = 0; i < l.terms.size(); ++i)
+      if (const std::string* v = term(s, at, i)) fixed.push_back({i, v});
+    if (s.fresh && s.fresh->literal == at && !l.negated) return fresh(s, at, ext, fixed, next);
+    const bool byFirst = !fixed.empty() && fixed.front().first == 0;
+    if (s.fresh && !byFirst && !l.negated && !fixed.empty()) return listed(s, at, ext, fixed, next);
+    if (byFirst) return beginning(s, at, ext, fixed, next);
+    for (const Extension::Tuple& tuple : ext.rows())
+      if (!tried(s, at, tuple, fixed, next)) return false;
     return true;
+  }
+
+  bool fresh(Search& s, std::size_t at, const Extension& ext, const Fixed& fixed, const Next& next) {
+    for (std::size_t k = s.fresh->from; k < s.fresh->to; ++k)
+      if (!tried(s, at, ext.inserted(k), fixed, next)) return false;
+    return true;
+  }
+
+  bool listed(Search& s, std::size_t at, const Extension& ext, const Fixed& fixed, const Next& next) {
+    const std::vector<std::size_t>* fewest = nullptr;
+    for (const auto& f : fixed) {
+      const std::vector<std::size_t>& rows = ext.with(f.first, *f.second);
+      if (!fewest || rows.size() < fewest->size()) fewest = &rows;
+    }
+    for (const std::size_t k : *fewest)
+      if (!tried(s, at, ext.inserted(k), fixed, next)) return false;
+    return true;
+  }
+
+  bool beginning(Search& s, std::size_t at, const Extension& ext, const Fixed& fixed, const Next& next) {
+    const std::string& first = *fixed.front().second;
+    for (auto it = ext.lowerBound(first); it != ext.rows().end() && it->front() == first; ++it)
+      if (!tried(s, at, *it, fixed, next)) return false;
+    return true;
+  }
+
+  // a tuple offered when it agrees with what is fixed
+  bool tried(Search& s, std::size_t at, const Extension::Tuple& tuple, const Fixed& fixed, const Next& next) {
+    for (const auto& f : fixed)
+      if (tuple[f.first] != *f.second) {
+        ++steps_;
+        return true;
+      }
+    Fixed given;
+    for (std::size_t i = 0; i < tuple.size(); ++i) given.push_back({i, texts_.text(tuple[i])});
+    return offer(s, at, given, next);
   }
 
   // arg(k, p, v): the value a call passes to the parameter named, when it is a value as written (a number, a string)
@@ -322,6 +450,7 @@ class Solver {
   Texts& texts_;
   const std::map<std::string, Extension>& derived_;
   std::map<const void*, CompiledBody> compiled_;  ///< by the body's address: the formulas do not move while they are evaluated
+  std::size_t steps_ = 0;                         ///< counted, never read by a solve
 };
 
 }  // namespace rules
