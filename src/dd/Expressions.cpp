@@ -8,8 +8,8 @@ namespace drift {
 namespace dd {
 
 Expressions::Expressions(const SyntaxTree& tree, const Names& names, const Scope& scope, const std::vector<std::string>& bound,
-                         bool self)
-    : tree_(tree), names_(names), scope_(scope), paths_(self ? names.paths() : std::set<std::string>{"name"}), self_(self), first_(bound.empty() ? std::string() : bound.front()) {
+                         bool self, std::vector<std::string>* refused)
+    : tree_(tree), names_(names), scope_(scope), paths_(self ? names.paths() : std::set<std::string>{"name"}), self_(self), first_(bound.empty() ? std::string() : bound.front()), refused_(refused) {
   paths_.insert(bound.begin(), bound.end());
 }
 
@@ -90,7 +90,7 @@ Json Expressions::quantifier(TSNode node) const {
   if (!SyntaxTree::absent(where)) {
     std::vector<std::string> inner(paths_.begin(), paths_.end());
     inner.push_back(variable);
-    Expressions within(tree_, names_, scope_, inner, self_);
+    Expressions within(tree_, names_, scope_, inner, self_, refused_);
     within.first_ = first_;
     out["where"] = within.of(where);
   }
@@ -131,8 +131,11 @@ Json Expressions::path(TSNode node) const {
 
 void Expressions::bound(TSNode node, const std::string& written) const {
   if (self_ || paths_.count(written) || !names_.paths().count(written)) return;
-  throw ReadError(tree_.place(node) + ": '" + written + "' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it through one" +
-                  (first_.empty() ? std::string() : " (" + first_ + "." + written + ")"));
+  const std::string refusal = tree_.place(node) + ": '" + written +
+                              "' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it through one" +
+                              (first_.empty() ? std::string() : " (" + first_ + "." + written + ")");
+  if (!refused_) throw ReadError(refusal);
+  refused_->push_back(refusal);
 }
 
 }  // namespace dd

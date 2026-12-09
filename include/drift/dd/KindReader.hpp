@@ -33,6 +33,8 @@ class KindReader {
   /// instance's attribute by its bare name.
   Expressions expressions(const SyntaxTree& tree, const Scope& scope, const std::vector<std::string>& bound = {},
                           bool self = true) const;
+  /// What the expressions read so far refused, each at its place, in the order read (DS-1001).
+  const std::vector<std::string>& refused() const { return refused_; }
 
  private:
   Json attribute(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
@@ -49,6 +51,7 @@ class KindReader {
   static Json each(TSNode node, const char* type, Read read);
 
   const Names& names_;
+  mutable std::vector<std::string> refused_;  ///< the expressions' refusals, said at once by the document's reader
 };
 
 template <typename Read>

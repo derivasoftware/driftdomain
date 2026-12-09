@@ -142,7 +142,8 @@ TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
 }
 
 // The same check written in a .dd file: dd read refuses it at the name's file, line and column, saying how to read it
-// (DS-1001); a bare name in a quantifier's where is refused alike, and an enum named to members() is not.
+// (DS-1001); a bare name in a quantifier's where is refused alike, every one said at once, and an enum named to
+// members() is not.
 TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
   const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-refused";
   const std::string head = "domain d {\n  enum level { low, high }\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
@@ -165,6 +166,14 @@ TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
   EXPECT_NE(refused("inner", "  check W-BARE : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n")
                 .find(":10:34: 'n' is an attribute or ref"),
             std::string::npos);
+  // every one at once, in the order read, one a line
+  EXPECT_EQ(refused("every", "  check W-BARE : warning {\n    for req r\n    never n > 1 or l == high\n    message \"{r}\"\n  }\n"
+                             "  check W-INNER : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n"),
+            (dir / "every" / "d.dd").string() + ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no " +
+                "instance of its own, so read it through one (r.n)\n" + (dir / "every" / "d.dd").string() +
+                ":10:20: 'l' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
+                "through one (r.l)\n" + (dir / "every" / "d.dd").string() + ":15:34: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
+                "through one (r.n)\n");
   fs::create_directories(dir / "enum");
   std::ofstream(dir / "enum" / "d.dd") << head
                                        << "  check W-LEVEL : warning {\n    for req r\n    never not (r.l in members(level)) or r.l == high\n"

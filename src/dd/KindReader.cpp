@@ -9,7 +9,7 @@ namespace dd {
 
 Expressions KindReader::expressions(const SyntaxTree& tree, const Scope& scope, const std::vector<std::string>& bound,
                                     bool self) const {
-  return Expressions(tree, names_, scope, bound, self);
+  return Expressions(tree, names_, scope, bound, self, &refused_);
 }
 
 Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
