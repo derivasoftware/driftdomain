@@ -1,3 +1,4 @@
+#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/Revisions.hpp"
 
 namespace drift {
@@ -27,8 +28,8 @@ Revisions::Revisions(const Model& model, const Workspace& workspace) {
 
 std::size_t Revisions::pinned(int kind, const std::string& name) const {
   if (!carried(kind)) return std::string::npos;
-  const std::size_t colon = name.find(':');
-  const std::size_t from = colon == std::string::npos ? 0 : colon + 1;
+  const std::string root = drift::core::workspace::QualifiedNames::split(name).root;  // a path's :: is no domain (DS-957)
+  const std::size_t from = root.empty() ? 0 : root.size() + 1;
   const std::string bare = name.substr(from);
   std::smatch m;
   if (!std::regex_search(bare, *shapes_[static_cast<std::size_t>(kind)]) ||

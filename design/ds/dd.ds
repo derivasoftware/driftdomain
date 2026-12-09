@@ -403,6 +403,42 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_instances_in_dd.cpp::TestInstancesInDdOne.DdCheckRefusesInstancesItCannotReadWithTwoNotOne
     }
 
+    requirement REQ-01327-1 {
+      status: draft
+      title: dd shall read an instance written with its path as ds names an entity, and a ref shall name the instance of the path it writes, of a kind it takes
+      text:
+        DS-957 (gap 1 of driftspec-domain: identity is a path in ds, one flat namespace per domain in .dd). In a .dd
+        file an instance's name and a link's target may be a path as ds writes an entity's id: its packages after @,
+        then its modules and names after :: (driftcore@drift@core::finding::Location); a target may carry its domain
+        before it (driftspec:shop@stock::Location). A name has a domain prefix by one split rule, the same in dd
+        check, the generated store's runtime (QualifiedRoot) and the generator, held to one table
+        (tests/fixtures/engine/roots.json): the name before a single colon, never a path's ::. So two instances of
+        one name in two modules are two, and a ref to a path names the instance of that path, written bare (in the
+        ref's domains, as any bare name) or with its domain. Instances of different kinds may share a name, as a
+        spec carries its top package's (DS-894): a ref takes, of the instances its name names, the first of a kind
+        it takes, whichever is written first; when none is of such a kind, the first, so the ref says it names the
+        wrong kind. Two of a kind the ref takes stay as before: the first written. A method's signature, an operator
+        or a destructor in its id (f(int), operator==, ~C) is not written in .dd yet. Spec-qualified ids
+        (driftspec:driftcore:REQ-...) are MR2 of DS-957, by the Owner's decision: the domain always first.
+      rationale:
+        DS-957. A hand-written instance named by its path was a syntax error; a ref to a path the converter writes
+        bare (p@m::C) was read as of domain p@m, so the conversion always qualified it; and `spec driftcore { @top
+        driftcore }` beside `package driftcore` gave E-REF-KIND when the spec was written first, and nothing when
+        the package was, as a name found the first instance written.
+      tags: dd, driftspec
+    }
+
+    verification VER-01327-1 {
+      status: draft
+      @requirement REQ-01327-1
+      title: Integration tests confirm dd check and the generated stores read instances named by their paths and resolve a ref by its path and by the kind it takes, byte for byte alike
+      text: DS-957. tests/fixtures/paths. With a ref's name qualified at any colon, or a name's first instance taken whatever its kind, in dd check or in the generated store, a case fails.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_paths.cpp::TestGeneratedPaths.TwoInstancesOfOneNameInTwoModulesAreTwoAndARefFindsTheOneItsPathNames
+        tests/integration/drift/dd/generated/test_generated_shared_names.cpp::TestGeneratedSharedNames.ARefTakesTheInstanceOfItsKindAmongThoseThatShareItsName
+    }
+
     requirement REQ-01325-1 {
       status: draft
       title: dd check and a generated command shall read each severity's flags from the domain's severity rows, exit 1 after writing their findings when a finding's severity fails, and write the findings of a kept-apart severity under coverage, apart from the others, as ds does
@@ -1296,6 +1332,7 @@ package driftdomain@drift {
       + instance(id: int) -> Instance
       + count() -> int
       + idOf(qualified: std::string) -> int
+      + idsOf(qualified: std::string) -> std::vector<int> { @requirement REQ-01327-1 }   // every instance of the name, as added
       + reset() -> void
       + relation(ref: int) -> Relation
       + navigate(instance: int, ref: std::string) -> std::vector<int>
@@ -1307,7 +1344,8 @@ package driftdomain@drift {
       - inverse(instance: int, name: std::string, out: std::vector<int>) -> void
       - model_: Model
       - many instances_: std::vector<Instance>
-      - ids_: std::unordered_map<std::string, int>
+      - ids_: std::unordered_map<std::string, std::vector<int>>   // a name's instances, as added (DS-957)
+      - none_: std::vector<int>   // what idsOf gives for a name no instance has
       - many relations_: std::vector<Relation>
     }
 
@@ -1342,6 +1380,7 @@ package driftdomain@drift {
       - refs(id: int, kind: KindDecl) -> void
       - targets(id: int, ref: RefDecl, written: Json) -> void
       - resolved(ref: RefDecl, name: std::string) -> int   // a bare name in the named kinds' domains, in written order, each once
+      - named(ref: RefDecl, qualified: std::string) -> int { @requirement REQ-01327-1 }   // of the name's instances, the first of a kind the ref takes
       - revisioned(id: int, ref: RefDecl, name: std::string) -> bool   // E-REF-UNPINNED, W-REVISION-DRIFT; true when settled there
       - latest(ref: RefDecl, base: std::string) -> int   // a base in the named kinds' domains, its highest revision loaded
       - transitions(instance: Instance, kind: KindDecl) -> void

@@ -1,5 +1,5 @@
 {
-  "about": "A written name and its domain prefix, empty for none: driftcore's QualifiedNames::split rule, which the engine uses, StoreBase::root (the runtime links no driftcore) and the generator's Model.root repeat. One table keeps the three in step (DS-1004).",
+  "about": "A written name and its domain prefix, empty for none: driftcore's QualifiedNames::split rule, which the engine uses, the runtime's QualifiedRoot::of (it links no driftcore) and the generator's Model.root repeat. One table keeps the three in step (DS-1004); a path as ds names an entity has no domain prefix, and one written with its domain has that one (DS-957).",
   "roots": {
     "d:x": "d",
     "driftspec:artefacts.requirement": "driftspec",
@@ -12,6 +12,10 @@
     "a b:c": "",
     "a\tb:c": "",
     "p@m:x": "",
+    "driftcore@drift@core::finding::Location": "",
+    "driftcore@drift": "",
+    "driftspec:driftcore@drift@core::finding::Location": "driftspec",
+    "shop@store::Order::Order": "",
     ":x": "",
     "x:": "",
     "": ""

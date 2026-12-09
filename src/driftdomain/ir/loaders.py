@@ -135,7 +135,7 @@ class Loaders:
             "        continue;",
             "      }",
             f"      const int to = cut == std::string::npos ? -1 : revisions.latest(t.substr(0, cut), {domains});",
-            '      if (to >= 0 && (t.find(\':\') != std::string::npos ? t : at(to).domain + ":" + t) != at(to).qname() &&',
+            '      if (to >= 0 && (!root(t).empty() ? t : at(to).domain + ":" + t) != at(to).qname() &&',
             f"          ({self.accepts(r)})) {{",
             '        report("W-REVISION-DRIFT", "warning", id, n + " refers to " + t + " but the workspace declares " + at(to).name + '
             '": the link is behind the artefact");',
@@ -147,16 +147,17 @@ class Loaders:
         return "\n".join(lines) + "\n"
 
     def resolve_lines(self, r: Ref) -> str:
-        """`to`: the instance a written name `t` names, -1 when nothing loaded declares it. A qualified name is looked up
-        as written; a bare one in each of the ref's domains in turn, the first that declares it."""
+        """`to`: the instance a written name `t` names, -1 when nothing loaded declares it. A name with a domain prefix
+        (the one split rule: a path's :: is none) is looked up as written; a bare one in each of the ref's domains in
+        turn, the first that declares it. Of the instances a name names, the one of a kind the ref takes (DS-957)."""
         bare = []
         for d in self.domains(r):
-            find = (f"const auto it = byName.find(std::string({json.dumps(d + ':')}) + t); "
-                    f"if (it != byName.end()) to = it->second;")
-            bare.append(f"      {{ {find} }}" if not bare else f"      if (to < 0) {{ {find} }}")
-        return ("    int to = -1;\n"
-                "    if (t.find(':') != std::string::npos) {\n"
-                "      const auto it = byName.find(t);\n      if (it != byName.end()) to = it->second;\n"
+            find = f"to = lookup(std::string({json.dumps(d + ':')}) + t, takes);"
+            bare.append(f"      {find}" if not bare else f"      if (to < 0) {find}")
+        return (f"    const auto takes = [&](int to) {{ static_cast<void>(to); return {self.accepts(r)}; }};\n"
+                "    int to = -1;\n"
+                "    if (!root(t).empty()) {\n"
+                "      to = lookup(t, takes);\n"
                 "    } else {\n" + "\n".join(bare) + "\n    }\n")
 
     def accepts(self, r: Ref) -> str:

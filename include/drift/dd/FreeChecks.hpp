@@ -32,6 +32,8 @@ class FreeChecks {
   void refs(int id, const KindDecl& kind);
   void targets(int id, const RefDecl& ref, const Json& written);
   int resolved(const RefDecl& ref, const std::string& name) const;
+  /// Of the instances `qualified` names, the first of a kind `ref` takes, else the first; -1 when none (DS-957).
+  int named(const RefDecl& ref, const std::string& qualified) const;
   bool revisioned(int id, const RefDecl& ref, const std::string& name);
   int latest(const RefDecl& ref, const std::string& base) const;
   void transitions(const Instance& instance, const KindDecl& kind);

@@ -24,8 +24,11 @@ class Workspace {
   Instance& instance(int id) { return instances_.at(static_cast<std::size_t>(id)); }
   const Instance& instance(int id) const { return instances_.at(static_cast<std::size_t>(id)); }
   int count() const { return static_cast<int>(instances_.size()); }
-  /// The id of the instance a qualified name names; -1 when none.
+  /// The id of the instance a qualified name names, the first added of that name; -1 when none.
   int idOf(const std::string& qualified) const;
+  /// Every instance a qualified name names, in the order added: instances of different kinds may share a name, as a
+  /// spec shares its top package's (DS-957). Empty when none.
+  const std::vector<int>& idsOf(const std::string& qualified) const;
   /// Every instance's effective values cleared and a relation table made empty for every ref of the model.
   void reset();
   Relation& relation(int ref) { return relations_[static_cast<std::size_t>(ref)]; }
@@ -44,7 +47,8 @@ class Workspace {
 
   const Model& model_;
   std::vector<Instance> instances_;
-  std::unordered_map<std::string, int> ids_;
+  std::unordered_map<std::string, std::vector<int>> ids_;
+  std::vector<int> none_;  ///< what idsOf gives for a name no instance has
   std::vector<Relation> relations_;
 };
 

@@ -1,3 +1,4 @@
+#include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/Model.hpp"
 
 #include <algorithm>
@@ -14,7 +15,8 @@ bool Model::isBase(const std::string& name) {
 }
 
 std::string Model::qualify(const std::string& written, const std::string& domain) {
-  return written.find(':') == std::string::npos ? domain + ":" + written : written;
+  // qualified when it has a domain prefix by the one split rule, so a path's :: is no domain (DS-957)
+  return drift::core::workspace::QualifiedNames::split(written).root.empty() ? domain + ":" + written : written;
 }
 
 int Model::internDomain(const std::string& name) {

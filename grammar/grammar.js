@@ -4,6 +4,9 @@
 // a `key:` (a name with its colon, no space between) starts an entry, so nothing depends on where a line ends.
 
 const NAME = /[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z0-9_]+)*/;
+// a ds identity's tail after its first name (DS-957): its packages after @, then its modules and names after ::, as ds
+// writes it (driftcore@drift@core::finding::Location); at least one @ or ::, so a plain name stays a name
+const PATH_TAIL = choice(seq(repeat1(seq('@', NAME)), repeat(seq('::', NAME))), repeat1(seq('::', NAME)));
 
 module.exports = grammar({
   name: 'dd',
@@ -26,6 +29,10 @@ module.exports = grammar({
     // a name through modules of this domain, searched from the current module outwards: structure.class
     dotted_name: _ => token(seq(NAME, repeat1(seq('.', NAME)))),
     _type_name: $ => choice($.qualified_name, $.dotted_name, $.name),
+    // an instance named by its path, as ds names an entity (DS-957): two Locations in two modules are two instances
+    path: _ => token(seq(NAME, PATH_TAIL)),
+    // a path in another domain, written with its domain and no space: driftspec:driftcore@drift@core::finding::Location
+    qualified_path: _ => token(seq(NAME, ':', NAME, PATH_TAIL)),
     // a name and its colon, written together: the start of an entry (words, notation, palette, an instance field)
     key: _ => token(seq(NAME, ':')),
 
@@ -157,10 +164,10 @@ module.exports = grammar({
       optional(seq('fix', field('fix', $.doc)))),
 
     // ---- instances: the generic block syntax, no grammar of their own ----------------------------------------------
-    instance: $ => seq(field('kind', $._type_name), field('name', $.name), '{', repeat(choice($.field, $.link)), '}'),
+    instance: $ => seq(field('kind', $._type_name), field('name', choice($.name, $.path)), '{', repeat(choice($.field, $.link)), '}'),
     field: $ => seq(field('key', $.key), field('value', $._value)),
     // @ref target [target ...]: one link names one or several targets
-    link: $ => seq('@', field('relation', $.name), repeat1(field('target', $._type_name))),
+    link: $ => seq('@', field('relation', $.name), repeat1(field('target', choice($._type_name, $.path, $.qualified_path)))),
     _value: $ => choice($._literal, $.list),
     list: $ => seq('[', optional(seq($._literal, repeat(seq(',', $._literal)), optional(','))), ']'),
     // a map default: {} or { key: literal, ... }

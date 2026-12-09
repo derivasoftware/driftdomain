@@ -186,7 +186,7 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
     in.kind = k == kKinds.end() ? -1 : k->second;
     const int id = static_cast<int>(instances.size());
     instances.push_back(in);
-    byName.emplace(instances.back().qname(), id);
+    byName[instances.back().qname()].push_back(id);
 {self.language.capture()}
     switch (in.kind) {{
 {dispatch}

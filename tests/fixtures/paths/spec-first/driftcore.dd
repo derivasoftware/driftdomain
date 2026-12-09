@@ -1,0 +1,6 @@
+// a spec named as its top package, written before it: its top is the package, a kind it takes (DS-957)
+spec driftcore {
+  @top driftcore
+}
+package driftcore {
+}
