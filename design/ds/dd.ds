@@ -141,7 +141,9 @@ package driftdomain@drift {
       rationale:
         Owner, 2026-12-08 (DS-1006, rule 3): a type from a workspace not loaded never fails; DS-947's list of what
         was not read is the visible trace, never an error. dd keeps its own list with driftcore's UnreadRoots' rules:
-        its paths do not map one to one to domains (w2:p2C).
+        its paths do not map one to one to domains (w2:p2C). Externality is read from the long id, domain:name: a
+        bare name carries no domain, so it cannot be known as external and stays N-REF-OPEN, a note and never a
+        failure (Owner's rule, code-f3, 2026-12-09; DS-1014).
       tags: dd, domain, composition
     }
 
