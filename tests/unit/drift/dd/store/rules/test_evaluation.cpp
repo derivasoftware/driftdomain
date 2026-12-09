@@ -177,6 +177,9 @@ TEST(TestDistinctAnswers, TellsABindingWhoseSlotsWereAnswered) {
   EXPECT_FALSE(distinct.keep({a, nullptr}));  // the same slot: not the first
   EXPECT_TRUE(distinct.answered({a, nullptr}));
   EXPECT_FALSE(distinct.answered({b, y}));
+  const std::string elsewhere = "a";  // the same text kept at another place: the same answer
+  EXPECT_TRUE(distinct.answered({&elsewhere, nullptr}));
+  EXPECT_FALSE(distinct.keep({&elsewhere, y}));
 }
 
 TEST(TestFacts, CountsWhatTheSolverWeighsALiteralBy) {

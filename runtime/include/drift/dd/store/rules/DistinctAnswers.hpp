@@ -3,6 +3,7 @@
 
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -12,8 +13,8 @@ namespace store {
 namespace rules {
 
 /// What a solve has answered already, told apart by some slots of a binding, as ds's check::DistinctAnswers tells it: a
-/// binding whose slots were answered has nothing new to give, however the others end (DS-1015). A binding's texts are
-/// kept once (Texts), so their places tell them apart.
+/// binding whose slots were answered has nothing new to give, however the others end (DS-1015). Answers are told apart by
+/// their texts, not by where they are kept: one text at two places is still one answer.
 class DistinctAnswers {
  public:
   explicit DistinctAnswers(std::vector<int> slots) : slots_(std::move(slots)) {}
@@ -32,14 +33,14 @@ class DistinctAnswers {
   bool keep(const std::vector<const std::string*>& bindings) { return kept_.insert(key(bindings)).second; }
 
  private:
-  std::vector<const std::string*> key(const std::vector<const std::string*>& bindings) const {
-    std::vector<const std::string*> out;
-    for (const int slot : slots_) out.push_back(bindings[static_cast<std::size_t>(slot)]);
+  std::vector<std::string_view> key(const std::vector<const std::string*>& bindings) const {
+    std::vector<std::string_view> out;
+    for (const int slot : slots_) out.push_back(*bindings[static_cast<std::size_t>(slot)]);
     return out;
   }
 
   std::vector<int> slots_;
-  std::set<std::vector<const std::string*>> kept_;
+  std::set<std::vector<std::string_view>> kept_;  ///< views of the bindings' texts, which outlive the solve
 };
 
 }  // namespace rules

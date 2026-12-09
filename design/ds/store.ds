@@ -480,9 +480,9 @@ package driftdomain@drift {
           + bound(bindings: std::vector<const std::string*>) -> bool
           + answered(bindings: std::vector<const std::string*>) -> bool
           + keep(bindings: std::vector<const std::string*>) -> bool
-          - key(bindings: std::vector<const std::string*>) -> std::vector<const std::string*>
+          - key(bindings: std::vector<const std::string*>) -> std::vector<std::string_view>
           - many slots_: std::vector<int>
-          - kept_: std::set<std::vector<const std::string*>>
+          - kept_: std::set<std::vector<std::string_view>>
         }
         class Strata {                     // the order definitions are computed in, as ds's Strata gives it
           @requirement REQ-00917-1
