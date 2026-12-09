@@ -42,6 +42,18 @@ TEST(TestTableValues, MakesAWrittenValueWhatTheRulesRead) {
   EXPECT_EQ(TableValues::of(Ojson::parse(R"({"b": 1, "a": 2})")).text, R"({"b":1,"a":2})");  // its keys as written
 }
 
+TEST(TestTableFacts, GivesTheBoxAnEntityIsDeclaredInByItsAbout) {
+  Tables t;
+  t.kinds = {{"package", -1, {}, {}}, {"req", -1, {}, {{"about", 0}}}};
+  t.refs = {{"about", "", false, true, {}}};
+  t.instances = {{"shop", 0, {}, {}}, {"REQ-1", 1, {}, {{"about", {0}}}}, {"REQ-2", 1, {}, {}}};
+  const TableFacts facts(t);
+  EXPECT_EQ(facts.declaredIn("REQ-1"), "shop");
+  EXPECT_EQ(facts.declaredIn("REQ-2"), "");  // it says none
+  EXPECT_EQ(facts.parentOf("REQ-1"), "");     // about is no containment
+  EXPECT_EQ(TableFacts(tables()).declaredIn("p@m::r"), "");  // no about at all
+}
+
 TEST(TestTableFacts, GivesTheWordsOfTheTables) {
   const Tables t = tables();
   const TableFacts facts(t);

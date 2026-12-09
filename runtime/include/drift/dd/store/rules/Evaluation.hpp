@@ -241,8 +241,12 @@ class Evaluation {
     return inside;
   }
 
+  // whether a box holds an entity: what contains it, outward; an entity nothing contains is in the box it is declared
+  // in, and in what holds that box, as ds's Facts::eachBoxAround reads it (DS-1017)
   bool holds(const std::string& box, const std::string& inner) const {
-    for (std::string up = facts_.parentOf(inner); !up.empty(); up = facts_.parentOf(up))
+    std::string up = facts_.parentOf(inner);
+    if (up.empty()) up = facts_.declaredIn(inner);
+    for (; !up.empty(); up = facts_.parentOf(up))
       if (up == box) return true;
     return false;
   }

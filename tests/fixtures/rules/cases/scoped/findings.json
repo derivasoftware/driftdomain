@@ -1,0 +1,29 @@
+[
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::store-approved",
+    "message": "shop@store::store-approved is broken for r = REQ-00002-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 8
+    }
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::shop-titled",
+    "message": "shop@store::shop-titled is broken for r = REQ-00003-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 11
+    }
+  },
+  {
+    "code": "E-RULE-BROKEN",
+    "subject": "shop@store::store-untitled-pairs",
+    "message": "shop@store::store-untitled-pairs is broken for q = REQ-00001-1, r = REQ-00003-1",
+    "location": {
+      "file": "shop.ds",
+      "line": 11
+    }
+  }
+]
