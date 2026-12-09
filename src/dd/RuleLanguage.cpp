@@ -13,7 +13,9 @@ namespace dd {
 void RuleLanguage::run() {
   std::vector<store::rules::Written> written;
   std::map<std::string, int> about;  // the formula's id -> its instance
-  std::map<std::string, int> named;  // each instance by its name, the first of a name
+  // each instance by its name, the first of a name: the one TableFacts reads by that name, so a finding is placed on the
+  // instance the rule bound (DS-1016)
+  std::map<std::string, int> named;
   for (int i = 0; i < workspace_.count(); ++i) {
     named.emplace(workspace_.instance(i).name, i);
     store::rules::Written w;

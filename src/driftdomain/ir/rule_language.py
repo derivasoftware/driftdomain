@@ -125,7 +125,9 @@ class RuleLanguage:
 void Store::rule_language() {{
   std::vector<drift::dd::store::rules::Written> written;
   std::map<std::string, int> about;  // a formula's id -> its instance
-  std::map<std::string, int> named;  // each instance by its name, the first of a name
+  // each instance by its name, the first of a name: the one TableFacts reads by that name, so a finding is placed on the
+  // instance the rule bound (DS-1016)
+  std::map<std::string, int> named;
   for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     const Instance& in = at(id);
     named.emplace(in.name, id);
