@@ -41,11 +41,56 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="no call no-cycle"):
             DsChecks(ds_domain, "C").functions("E-CYCLE")
 
-    def test_a_check_placed_apart_from_its_subject_is_refused_until_members_and_cycles_bind(self, ds_domain):
-        """DS-1048: place at P needs a member or a cycle binding, which ds checks do not have yet: refused, named."""
-        ds_domain.domain["checks"][0]["place"] = {"path": ["r"]}
-        with pytest.raises(ValueError, match="W-REQ-NO-VERIFICATION is placed apart from its subject"):
+    def test_a_check_placed_but_at_a_member_it_binds_is_refused_until_cycles_bind(self, ds_domain):
+        """DS-1049: a finding is placed at its subject or at a member the check binds; at a cycle's edge, not yet."""
+        ds_domain.domain["checks"][0]["place"] = {"call": "closing", "args": [{"path": ["r"]}]}
+        with pytest.raises(ValueError, match="W-REQ-NO-VERIFICATION is placed at .* not at a cycle's closing edge yet"):
             DsChecks(ds_domain, "C").functions("W-REQ-NO-VERIFICATION")
+
+    HELD = {"code": "E-HELD", "severity": "error",
+            "for": [{"var": "r", "entity": "artefacts.requirement"}, {"var": "v", "in": {"path": ["r", "verifications"]}}],
+            "where": {"path": ["r", "extension"]},
+            "assert": {"mode": "never", "expr": {"op": "==", "l": {"path": ["v", "method"]}, "r": {"lit": "test"}}},
+            "place": {"path": ["v"]},
+            "values": {"member": {"call": "first", "args": [{"call": "rest", "args": [
+                {"call": "split", "args": [{"path": ["v"]}, {"lit": "."}]}]}]}},
+            "message": "{r} holds {member}"}
+
+    def test_a_member_binding_is_a_loop_over_the_members_the_holder_holds_by_the_ref(self, ds_domain):
+        """DS-1049: for K c, m in c.R: the check over c, then over each m c's R holds, from an index made once."""
+        ds_domain.domain["checks"].append(self.HELD)
+        [(member, _, text, reads, kinds)] = DsChecks(ds_domain, "C").functions("E-HELD")
+        assert (member, kinds) == ("held", ["Requirement"])
+        assert reads == {"verifications_held": ("members", ("contains", "Verification"))}
+        assert ("const std::unordered_map<std::string_view, std::vector<const model::Entity*>>& verifications_held, "
+                "const model::Entity& r,") in text
+        assert "  if (!(r.has(kExtension))) return;\n" in text  # a bool attribute is a flag, as ds keeps it
+        assert text.index("r.has(kExtension)") < text.index("const auto held = verifications_held.find(r.id);")
+        assert "  for (const model::Entity* found : held->second) {\n    const model::Entity& v = *found;\n" in text
+        assert "    if (v_method_at == v.fields.end()) continue;" in text  # a member's field read in its loop
+        assert ('finding(model::Code::E_HELD, r.id + " holds " + member, v.location, r.id));') in text
+        assert "const auto& member = v.name;" in text  # the member's own name, ds's Entity::name
+
+    def test_run_makes_each_holders_members_once_and_hands_them_to_the_check(self, ds_domain):
+        ds_domain.domain["checks"].append(self.HELD)
+        c = DsChecks(ds_domain, "C")
+        text = c.source(["E-HELD"], "drift/ds/check/C.hpp")
+        run = text[text.index("void C::run("):text.index("// E-HELD")]
+        assert run.count("std::unordered_map<std::string_view, std::vector<const model::Entity*>> verifications_held;") == 1
+        assert "index.visitOfKind(kContains, [&model, &verifications_held](const model::Relation& relation) {" in run
+        assert "member->kind == model::Kind::Verification) verifications_held[relation.from].push_back(member);" in run
+        assert "held(context, verifications_held, e, out);" in run
+        assert "#include <unordered_map>" in text and "#include <unordered_map>" in c.header(["E-HELD"], "drift/ds/check/C.hpp")
+        assert "#include <unordered_map>" not in DsChecks(ds_domain, "C").header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
+
+    def test_rest_but_of_a_members_name_or_a_ref_to_no_one_kind_is_refused(self, ds_domain):
+        ds_domain.domain["checks"].append({**self.HELD, "values": {"member": {"call": "first", "args": [
+            {"call": "rest", "args": [{"call": "split", "args": [{"path": ["r"]}, {"lit": "."}]}]}]}}})
+        with pytest.raises(ValueError, match="no rest but first"):
+            DsChecks(ds_domain, "C").functions("E-HELD")
+        ds_domain.domain["checks"][-1] = {**self.HELD, "for": [self.HELD["for"][0], {"var": "v", "in": {"path": ["r", "none"]}}]}
+        with pytest.raises(ValueError, match="E-HELD binds other than one entity"):
+            DsChecks(ds_domain, "C").functions("E-HELD")
 
     def test_a_binding_named_as_the_members_own_names_is_refused(self, ds_domain):
         ds_domain.domain["checks"][0]["for"][0]["var"] = "model"

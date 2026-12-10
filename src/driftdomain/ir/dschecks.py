@@ -23,7 +23,7 @@ class DsChecks:
     generator cannot translate, is refused."""
 
     FINDING = "std::vector<drift::core::finding::Finding>& out"
-    TAKEN = {"context", "index", "out", "model", "entry", "e", "relation", "absent"}  # the names the generated members declare
+    TAKEN = {"context", "index", "out", "model", "entry", "e", "relation", "absent", "held", "found"}  # the names the generated members declare
     MODEL = {"identity": "Identity", "spelling": "Spelling"}  # ds's model headers a use needs beside the Metamodel
 
     def __init__(self, domain: DsDomain, name: str, module: str | None = None):
@@ -56,13 +56,26 @@ class DsChecks:
         """The check, refused when it binds other than one entity of ds by a name of its own, and after it, at most the
         fields that entity writes and its kind does not declare (k in unknown(x), DS-1031)."""
         bound = c.get("for", [])
-        if not 1 <= len(bound) <= 2 or "entity" not in bound[0] or (len(bound) == 2 and not self.unknown(bound)):
+        second = len(bound) == 2 and (self.unknown(bound) or self.holding(c) is not None)
+        if not 1 <= len(bound) <= 2 or "entity" not in bound[0] or (len(bound) == 2 and not second):
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
         if not self.domain.kinds(c["for"][0]["entity"]):
             raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds nor a base of one")
         return c
+
+    def holding(self, c: dict) -> tuple[str, dict, str] | None:
+        """m in c.R, c the first binding and R a ref of its entity to one kind of ds: (m, R, the kind it reaches) (DS-1049)."""
+        bound = c["for"]
+        path = bound[1].get("in", {}).get("path", []) if len(bound) == 2 else []
+        if len(path) != 2 or path[0] != bound[0]["var"]:
+            return None
+        ref = self.domain.member(bound[0].get("entity", ""), "refs", path[1])
+        targets = self.domain.targets(ref) if ref is not None else []
+        if len(targets) != 1 or len(self.domain.kinds(targets[0])) != 1:
+            return None
+        return bound[1]["var"], ref, targets[0]
 
     @staticmethod
     def unknown(bound: list) -> bool:
@@ -81,18 +94,20 @@ class DsChecks:
         return cond if cond.startswith("(") else f"({cond})"
 
     @staticmethod
-    def read(name: str, var: str, key: str, default: str | None) -> str:
+    def read(name: str, var: str, key: str, default: str | None, skip: str = "return") -> str:
         at = f"{name}_at"
         line = f"  const auto {at} = {var}.fields.find({key});\n"
         if default is None:
-            return line + f"  if ({at} == {var}.fields.end()) return;  // absent: the binding is skipped\n" \
+            return line + f"  if ({at} == {var}.fields.end()) {skip};  // absent: the binding is skipped\n" \
                           f"  const std::string& {name} = {at}->second;\n"
         return line + f"  const std::string& {name} = {at} == {var}.fields.end() ? {default} : {at}->second;\n"
 
     SET = "const std::unordered_set<std::string_view>&"
+    HELD = "const std::unordered_map<std::string_view, std::vector<const model::Entity*>>&"
 
-    def parameters(self, var: str, sets: list[str]) -> str:
-        held = "".join(f"{self.SET} {name}, " for name in sets)
+    def parameters(self, var: str, reads: dict) -> str:
+        """The check's parameters: each set it reads, and each holder's members by id (DS-1049), in name order."""
+        held = "".join(f"{self.HELD if reads[n][0] == 'members' else self.SET} {n}, " for n in sorted(reads))
         return f"const Context& context, {held}const model::Entity& {var}, {self.FINDING}"
 
     def functions(self, code: str) -> list[tuple[str, str, str, dict, str]]:
@@ -103,19 +118,22 @@ class DsChecks:
     def function(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         var = c["for"][0]["var"]
-        if "place" in c:  # placed apart from its subject: by a member or a cycle, bindings ds checks do not have yet
-            raise ValueError(f"{code} is placed apart from its subject: ds checks place it once they bind members "
-                             "and cycles (DS-1049, DS-1051)")
+        holding = self.holding(c)
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
+        if holding is not None:
+            x.env[holding[0]] = holding[2]
+            x.held.add(holding[0])
+        at = self.placed(code, c, holding)
         x.diagram_names = code in self.domain.diagram_name_codes
-        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 else None
+        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
         values = {self.named(code, n, x): x.expr(e) for n, e in c.get("values", {}).items()}
         broken = self.broken(c, x)
         message = x.message(c["message"])
-        later = {n: r for n, r in x.reads.items() if n not in first}
+        later = {n: r for n, r in x.reads.items() if n not in first and (holding is None or r[0] != holding[0])}
+        inner = {n: r for n, r in x.reads.items() if n not in first and n not in later}  # the member's: in its loop
         if x.absent and over:
             raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
@@ -125,11 +143,38 @@ class DsChecks:
         body += "".join(self.read(n, *r) for n, r in later.items())
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
-        body += self.report(code, var, over, values, broken, message, x.absent)
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
-        params = self.parameters(var, sorted(reads))
+        said = self.report(code, var, over, values, broken, message, x.absent, at)
+        if holding is not None:
+            name = f"{holding[1]['name'].replace('-', '_')}_held"
+            self.uses.add("held")
+            reads[name] = ("members", (holding[1].get("base") or holding[1]["name"], self.domain.kinds(holding[2])[0]))
+            said = self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + said)
+        body += said
+        params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    @staticmethod
+    def placed(code: str, c: dict, holding: tuple | None) -> str:
+        """The variable whose place the finding is at: the subject's, or a member's the check places it at (DS-1049);
+        at a cycle's closing edge, not yet (DS-1051)."""
+        var = c["for"][0]["var"]
+        if "place" not in c:
+            return var
+        path = c["place"].get("path", [])
+        if holding is not None and path == [holding[0]]:
+            return holding[0]
+        raise ValueError(f"{code} is placed at {json.dumps(c['place'])[:60]}: ds checks place a finding at its subject "
+                         "or at a member it binds, not at a cycle's closing edge yet (DS-1051)")
+
+    @staticmethod
+    def loop(name: str, var: str, member: str, said: str) -> str:
+        """The check over each member var holds by the ref, from the holders' index made once (DS-1049)."""
+        inner = "".join("  " + line + "\n" for line in said.splitlines())
+        return (f"  const auto held = {name}.find({var}.id);\n  if (held == {name}.end()) return;  // it holds none\n"
+                f"  for (const model::Entity* found : held->second) {{\n    const model::Entity& {member} = *found;\n"
+                f"{inner}  }}\n")
 
     @staticmethod
     def statics(x: DsExpressions) -> str:
@@ -157,12 +202,12 @@ class DsChecks:
         return cond if c["assert"]["mode"] == "never" else f"!({cond})"
 
     def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str,
-               absent: bool = False) -> str:
+               absent: bool = False, at: str | None = None) -> str:
         """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031);
         none when a value read is absent (DS-1033)."""
         pad = "    " if over else "  "
         said = (f"{pad}{'if (!absent) ' if absent else ''}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
-                f"{message}, {var}.location, {var}.id));\n")
+                f"{message}, {at or var}.location, {var}.id));\n")
         read = {n for n in values if broken and re.search(rf"\b{n}\b", broken)}  # built before the test that reads them
         before = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n in read)
         after = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n not in read)
@@ -197,11 +242,13 @@ class DsChecks:
                 if every.setdefault(n, v) != v:
                     raise ValueError(f"two checks of {self.name} read {n} as two different sets")
         closures = {n: v[1] for n, v in every.items() if v[0] == "closure"}
-        sets = {n: v for n, v in every.items() if v[0] != "closure"}
+        holders = {n: v[1] for n, v in every.items() if v[0] == "members"}
+        sets = {n: v for n, v in every.items() if v[0] not in ("closure", "members")}
         for spec in closures.values():
             sets.update(dict(spec[7]))
         kinds = "".join(f"  static const std::string k{Names.pascal(kind)}({json.dumps(kind)});\n"
-                        for kind in sorted({kind for kind, _ in sets.values()} | {spec[1] for spec in closures.values()}))
+                        for kind in sorted({kind for kind, _ in sets.values()} | {spec[1] for spec in closures.values()}
+                                           | {kind for kind, _ in holders.values()}))
         made = kinds + "".join(
             f"  std::unordered_set<std::string_view> {n};\n  std::size_t {n}_count = 0;\n"
             f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}_count](const model::Relation&) {{ ++{n}_count; }});\n"
@@ -209,10 +256,21 @@ class DsChecks:
             f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}](const model::Relation& relation) {{ {n}.insert(relation.{end}); }});\n"
             for n, (kind, end) in sorted(sets.items()))
         made += "".join(self.closure(n, spec) for n, spec in sorted(closures.items()))
-        index = "  const model::Index index = model.index();\n" if sets or closures else ""
+        made += "".join(self.holders(n, kind, target) for n, (kind, target) in sorted(holders.items()))
+        index = "  const model::Index index = model.index();\n" if sets or closures or holders else ""
         return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
                 f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
                 f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
+
+    @staticmethod
+    def holders(name: str, kind: str, target: str) -> str:
+        """Each holder's members by R, the relation ds keeps R as (its base: contains), made once per walk: one pass
+        over that relation's own, each member found by its id and kept when of R's kind (DS-1049)."""
+        return (f"  std::unordered_map<std::string_view, std::vector<const model::Entity*>> {name};  // made once: each holder's\n"
+                f"  index.visitOfKind(k{Names.pascal(kind)}, [&model, &{name}](const model::Relation& relation) {{\n"
+                f"    const model::Entity* member = model.find(relation.to);\n"
+                f"    if (member != nullptr && member->kind == model::Kind::{target}) {name}[relation.from].push_back(member);\n"
+                f"  }});\n")
 
     @staticmethod
     def closure(name: str, spec: tuple) -> str:
@@ -242,7 +300,8 @@ class DsChecks:
         members = "".join(f[1] for code in codes for f in self.functions(code))
         helpers = DsHelpers(self.uses)
         members += helpers.declarations()
-        std = "".join(f"#include <{h}>\n" for h in sorted({"string_view", "unordered_set", "vector", *helpers.headers()}))
+        held = ["unordered_map"] if "held" in self.uses else []  # a member binding's index (DS-1049)
+        std = "".join(f"#include <{h}>\n" for h in sorted({"string_view", "unordered_set", "vector", *held, *helpers.headers()}))
         return (f"#ifndef {guard}\n#define {guard}\n\n{std}\n#include \"drift/core/finding/Finding.hpp\"\n"
                 f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
@@ -255,6 +314,7 @@ class DsChecks:
         functions = "\n".join(definition for _, _, definition, _, _ in made)
         functions += DsHelpers(self.uses).definitions(self.name)
         needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"], "members": ["algorithm", "vector"],
+                 "held": ["unordered_map", "vector"],
                  "parts": ["set"]}
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
             h for use in sorted(self.uses) for h in needs.get(use, [])]))

@@ -2,8 +2,10 @@
 #ifndef DRIFTDOMAIN_DSDOUBLE_MODEL_ENTITY_HPP
 #define DRIFTDOMAIN_DSDOUBLE_MODEL_ENTITY_HPP
 
+#include <algorithm>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "drift/core/finding/Location.hpp"
 #include "drift/ds/model/Kind.hpp"
@@ -12,7 +14,7 @@ namespace drift {
 namespace ds {
 namespace model {
 
-/// An entity as the generated checks read it: its kind, identity, written fields, place and name.
+/// An entity as the generated checks read it: its kind, identity, written fields, place, name and flags.
 struct Entity {
   Kind kind = Kind::Package;
   std::string id;
@@ -20,6 +22,10 @@ struct Entity {
   drift::core::finding::Location location;
   bool expected = false;
   std::string name;  ///< as written: what a message names it by when not its identity (a diagram's, DS-1029)
+  std::vector<std::string> flags;  ///< a bool attribute written true, as ds keeps it (R19): dataclass, abstract (DS-1049)
+
+  /// Whether it carries `flag`, as ds's Entity::has.
+  bool has(const std::string& flag) const { return std::find(flags.begin(), flags.end(), flag) != flags.end(); }
 };
 
 }  // namespace model

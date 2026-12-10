@@ -4,6 +4,7 @@
 
 #include <map>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -25,6 +26,11 @@ class Model {
   void relate(Relation relation) { relations_.push_back(std::move(relation)); }
 
   const std::map<std::string, Entity>& entities() const { return entities_; }
+  /// The entity of `id`, or none, as ds's Model::find (DS-1049).
+  const Entity* find(std::string_view id) const {
+    const auto found = entities_.find(std::string(id));
+    return found == entities_.end() ? nullptr : &found->second;
+  }
   Index index() const { return Index(relations_); }
 
  private:
