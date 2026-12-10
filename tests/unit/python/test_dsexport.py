@@ -101,12 +101,38 @@ class TestDsExport:
         assert rec["about"].startswith("ds check of w.ds, recorded with ds 0.3.44 (driftspec abc):")
         assert rec["findings"] == [{"code": "W-X", "subject": "shop@store::Point", "message": "m", "line": 3}]
 
-    def test_two_ids_of_one_name_are_refused(self):
+    def test_ids_that_share_a_short_name_are_named_in_full_and_the_others_keep_theirs(self):
+        """REQ-01491-1: two packages' modules of one name, as driftcore and driftspec hold them (DS-1045)."""
         twice = dict(EXPORT, entities=EXPORT["entities"] + [
             {"id": "other@store::Point", "kind": "class", "fields": {}, "flags": [], "location": loc(9)},
             {"id": "other@store", "kind": "module", "fields": {}, "flags": [], "location": loc(8)}])
-        with pytest.raises(ValueError, match="two of ds's ids give one dd name"):
-            DsExport(twice, "w.ds").names()
+        x = DsExport(twice, "w.ds")
+        assert x.short("other@store::Point") == x.short("shop@store::Point") == "Point"
+        assert x.shared() == {"shop@store::Point", "other@store::Point", "shop@store", "other@store"}  # the modules too
+        assert x.name("shop@store::Point") == "shop.store.Point"
+        assert x.name("other@store::Point") == "other.store.Point"
+        assert x.name("shop@store::Point::norm") == "Point.norm"  # no other id is named so: short
+        assert len(set(x.names().values())) == len(x.kinds)
+
+    def test_a_field_the_domain_types_a_list_or_a_set_is_split_and_a_visibility_is_named(self):
+        """REQ-01492-1: ds writes them as one text and a sign; the domain types them (DS-1045)."""
+        x = DsExport(EXPORT, "w.ds")
+        assert x.listed("message", "args", "a, f(b, c)") == ["a", "f(b, c)"]  # commas inside brackets are no parts
+        assert x.listed("message", "args", "") == []
+        assert x.listed("class", "stereotypes", "value") == ["value"]
+        assert x.listed("message", "fails", "Oops") == "Oops"  # a message's fails is one name
+        assert x.listed("class", "visibility", "+") == "public"
+        assert x.listed("method", "visibility", "-") == "private"
+        assert x.listed("class", "note", "a, b") == "a, b"
+
+    def test_a_sequence_is_the_behaviour_of_its_subject(self):
+        """REQ-01492-1: behaviour-of, as the domain's sequence holds it (DS-1045)."""
+        seq = dict(EXPORT, entities=EXPORT["entities"] + [
+            {"id": "shop@store::Point::norm::sequence", "kind": "sequence", "fields": {}, "flags": [], "location": loc(9)}],
+            relations=EXPORT["relations"] + [
+            {"kind": "behaviour-of", "from": "shop@store::Point::norm::sequence", "to": "shop@store::Point::norm"}])
+        by = {i["name"]: i for i in DsExport(seq, "w.ds").instances("w")["instances"]}
+        assert by["Point.norm.sequence"]["refs"] == {"behaviour-of": ["Point.norm"]}
 
     def test_main_writes_the_three_files_under_out(self, tmp_path):
         export = tmp_path / "e.json"
