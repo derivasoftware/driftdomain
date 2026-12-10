@@ -5,7 +5,9 @@
 // - a code of several checks, and a field a kind does not declare (DS-1028): W-PARENT-IGNORED (a requirement's parent:,
 //   and a verification's or a constraint's undeclared one) and W-DEFINITION-NO-CASE (no if, or an empty one);
 // - the text forms (DS-1029): W-RULE-NO-CLAIM (if, count, split, > over numbers) and W-DIAGRAM-DEPTH (matches);
-// - any over a closure (DS-1030): W-USECASE-UNREALISED (realised, or a use case specialising it at any depth is).
+// - any over a closure (DS-1030): W-USECASE-UNREALISED (realised, or a use case specialising it at any depth is);
+// - a binding over unknown(x), values and kind(x) (DS-1031): W-FIELD-UNKNOWN's checks over a kind of ds (outcome,
+//   view, sequence, message, frame, state, rule, definition, diagram, step), each field ds does not declare said.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -19,6 +21,7 @@
 #include <nlohmann/json.hpp>
 
 #include "drift/ds/check/ArtefactChecks.hpp"
+#include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/LogicChecks.hpp"
 #include "drift/ds/check/ViewChecks.hpp"
 
@@ -56,7 +59,14 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:logic.definition", model::Kind::Definition},
         {"driftspec:logic.rule", model::Kind::Rule},
         {"driftspec:views.diagram", model::Kind::Diagram},
-        {"driftspec:artefacts.usecase", model::Kind::UseCase}};
+        {"driftspec:artefacts.usecase", model::Kind::UseCase},
+        {"driftspec:artefacts.outcome", model::Kind::Outcome},
+        {"driftspec:behaviour.view", model::Kind::View},
+        {"driftspec:behaviour.sequence", model::Kind::Sequence},
+        {"driftspec:behaviour.message", model::Kind::Message},
+        {"driftspec:behaviour.frame", model::Kind::Frame},
+        {"driftspec:logic.state", model::Kind::State},
+        {"driftspec:views.step", model::Kind::Step}};
     std::map<std::string, std::string> idOf;
     const Json names = read("shop.names.json");
     for (const auto& [id, name] : names.items()) idOf[name.get<std::string>()] = id;
@@ -80,6 +90,23 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return m;
   }
 
+  /// The ids of the workspace's entities of the kinds asked.
+  static std::set<std::string> of(const std::set<model::Kind>& kinds) {
+    const model::Model m = workspace();
+    std::set<std::string> out;
+    for (const auto& [id, e] : m.entities())
+      if (kinds.count(e.kind)) out.insert(id);
+    return out;
+  }
+
+  /// Only the findings about the subjects asked.
+  static Seen about(const Seen& seen, const std::set<std::string>& subjects) {
+    Seen out;
+    for (const auto& f : seen)
+      if (subjects.count(std::get<1>(f))) out.insert(f);
+    return out;
+  }
+
   /// What the generated checks give on the workspace, of the codes asked.
   static Seen given(const std::set<std::string>& codes) {
     const model::Model m = workspace();
@@ -87,6 +114,7 @@ class TestDsGeneratedChecks : public ::testing::Test {
     drift::ds::check::ArtefactChecks::run(Context(m), found);
     drift::ds::check::LogicChecks::run(Context(m), found);
     drift::ds::check::ViewChecks::run(Context(m), found);
+    drift::ds::check::BehaviourChecks::run(Context(m), found);
     Seen out;
     for (const auto& f : found)
       if (codes.count(f.code)) out.insert({f.code, f.subject, f.message, static_cast<int>(f.location.line)});
@@ -123,4 +151,14 @@ TEST_F(TestDsGeneratedChecks, AnyOverAClosureGivesWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-USECASE-UNREALISED"};
   EXPECT_EQ(recorded(codes).size(), 5u);
   EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-FIELD-UNKNOWN"};
+  const std::set<std::string> subjects = of({model::Kind::Outcome, model::Kind::View, model::Kind::Sequence,
+                                             model::Kind::Message, model::Kind::Frame, model::Kind::State,
+                                             model::Kind::Rule, model::Kind::Definition, model::Kind::Diagram,
+                                             model::Kind::Step});
+  EXPECT_EQ(about(recorded(codes), subjects).size(), 5u);  // deep; RULE-9, DEF-9, Till::open's sequence, WALK_Odd's step
+  EXPECT_EQ(given(codes), about(recorded(codes), subjects));
 }

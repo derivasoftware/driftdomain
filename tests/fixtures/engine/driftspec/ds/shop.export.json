@@ -571,6 +571,48 @@
         "kind": "walkthrough"
       },
       "flags": [],
+      "id": "diagram:WALK_Odd",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 195
+        },
+        "file": "./shop.ds",
+        "line": 188
+      },
+      "name": "WALK_Odd",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "show": "classes",
+        "text": "a step"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Odd::1",
+      "kind": "step",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 194
+        },
+        "file": "./shop.ds",
+        "line": 190
+      },
+      "name": "Only",
+      "scope": "diagram:WALK_Odd"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "walkthrough"
+      },
+      "flags": [],
       "id": "diagram:WALK_Shop",
       "kind": "diagram",
       "location": {
@@ -741,13 +783,130 @@
         "column": 1,
         "end": {
           "column": 2,
-          "line": 166
+          "line": 186
         },
         "file": "./shop.ds",
         "line": 142
       },
       "name": "extra",
       "scope": ""
+    },
+    {
+      "clauses": [
+        {
+          "key": "if",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 18,
+              "line": 174
+            },
+            "file": "./shop.ds",
+            "line": 174
+          },
+          "parts": [
+            {
+              "column": 8,
+              "end": {
+                "column": 18,
+                "line": 174
+              },
+              "file": "./shop.ds",
+              "line": 174
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "if": "x is class",
+        "parameters": "x"
+      },
+      "flags": [],
+      "id": "extra@DEF-9",
+      "kind": "definition",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 176
+        },
+        "file": "./shop.ds",
+        "line": 173
+      },
+      "name": "DEF-9",
+      "scope": "extra@"
+    },
+    {
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 16,
+              "line": 169
+            },
+            "file": "./shop.ds",
+            "line": 169
+          },
+          "parts": [
+            {
+              "column": 9,
+              "end": {
+                "column": 16,
+                "line": 169
+              },
+              "file": "./shop.ds",
+              "line": 169
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 170
+            },
+            "file": "./shop.ds",
+            "line": 170
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 170
+              },
+              "file": "./shop.ds",
+              "line": 170
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "for": "class c",
+        "holds": "c is class"
+      },
+      "flags": [],
+      "id": "extra@RULE-9",
+      "kind": "rule",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 172
+        },
+        "file": "./shop.ds",
+        "line": 167
+      },
+      "name": "RULE-9",
+      "scope": "extra@"
     },
     {
       "expected": false,
@@ -789,6 +948,113 @@
       },
       "name": "serve",
       "scope": "extra@desk"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "extra@till",
+      "kind": "module",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 185
+        },
+        "file": "./shop.ds",
+        "line": 177
+      },
+      "name": "till",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "extra@till::Till",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 180
+        },
+        "file": "./shop.ds",
+        "line": 178
+      },
+      "name": "Till",
+      "scope": "extra@till"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "",
+        "returns": "void",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "extra@till::Till::open",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 179
+        },
+        "file": "./shop.ds",
+        "line": 179
+      },
+      "name": "open",
+      "scope": "extra@till::Till"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "subject": "Till::open"
+      },
+      "flags": [],
+      "id": "extra@till::Till::open::sequence",
+      "kind": "sequence",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 181
+      },
+      "name": "Till::open",
+      "scope": "extra@till"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "argc": "0",
+        "args": "",
+        "expands": "extra@till::Till::open::sequence",
+        "from": "self",
+        "op": "open",
+        "result_scope": "extra@till",
+        "result_type": "void",
+        "to": "self",
+        "type": "extra@till::Till"
+      },
+      "flags": [],
+      "id": "extra@till::Till::open::sequence::m0",
+      "kind": "message",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 183
+        },
+        "file": "./shop.ds",
+        "line": 183
+      },
+      "name": "self.open",
+      "scope": "extra@till::Till::open::sequence"
     },
     {
       "expected": false,
@@ -1995,6 +2261,66 @@
       "message": "extra@desk::serve realises UC-00009-1 but takes and gives (int) -> int, not () -> int",
       "severity": "warning",
       "subject": "extra@desk::serve"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 172
+        },
+        "file": "./shop.ds",
+        "line": 167
+      },
+      "message": "rule extra@RULE-9 has a field 'colour' that a rule does not declare",
+      "severity": "warning",
+      "subject": "extra@RULE-9"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 176
+        },
+        "file": "./shop.ds",
+        "line": 173
+      },
+      "message": "definition extra@DEF-9 has a field 'colour' that a definition does not declare",
+      "severity": "warning",
+      "subject": "extra@DEF-9"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 181
+      },
+      "message": "sequence extra@till::Till::open::sequence has a field 'colour' that a sequence does not declare",
+      "severity": "warning",
+      "subject": "extra@till::Till::open::sequence"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 194
+        },
+        "file": "./shop.ds",
+        "line": 190
+      },
+      "message": "step WALK_Odd::1 has a field 'colour' that a step does not declare",
+      "severity": "warning",
+      "subject": "diagram:WALK_Odd::1"
     }
   ],
   "format": 1,
@@ -4786,6 +5112,118 @@
       "to": "extra@desk::serve"
     },
     {
+      "from": "extra",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 172
+        },
+        "file": "./shop.ds",
+        "line": 167
+      },
+      "to": "extra@RULE-9"
+    },
+    {
+      "from": "extra",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 176
+        },
+        "file": "./shop.ds",
+        "line": 173
+      },
+      "to": "extra@DEF-9"
+    },
+    {
+      "from": "extra",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 185
+        },
+        "file": "./shop.ds",
+        "line": 177
+      },
+      "to": "extra@till"
+    },
+    {
+      "from": "extra@till",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 180
+        },
+        "file": "./shop.ds",
+        "line": 178
+      },
+      "to": "extra@till::Till"
+    },
+    {
+      "from": "extra@till::Till",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 179
+        },
+        "file": "./shop.ds",
+        "line": 179
+      },
+      "to": "extra@till::Till::open"
+    },
+    {
+      "from": "extra@till",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 181
+      },
+      "to": "extra@till::Till::open::sequence"
+    },
+    {
+      "from": "extra@till::Till::open::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 183
+        },
+        "file": "./shop.ds",
+        "line": 183
+      },
+      "to": "extra@till::Till::open::sequence::m0"
+    },
+    {
+      "from": "diagram:WALK_Odd",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 194
+        },
+        "file": "./shop.ds",
+        "line": 190
+      },
+      "to": "diagram:WALK_Odd::1"
+    },
+    {
       "from": "REQ-00003-1",
       "kind": "refines",
       "location": {
@@ -5052,6 +5490,48 @@
       "to": "UC-00009-1"
     },
     {
+      "from": "extra@RULE-9",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 168
+        },
+        "file": "./shop.ds",
+        "line": 168
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "extra@till::Till::open::sequence",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 181
+      },
+      "to": "extra@till::Till::open"
+    },
+    {
+      "from": "diagram:WALK_Odd::1",
+      "kind": "shows",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 194
+        },
+        "file": "./shop.ds",
+        "line": 190
+      },
+      "to": "diagram:classes"
+    },
+    {
       "from": "shop@store::Desk::sell::sequence::m0",
       "kind": "calls",
       "location": {
@@ -5092,6 +5572,34 @@
         "line": 100
       },
       "to": "shop@store::pad"
+    },
+    {
+      "from": "extra@till::Till::open::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 183
+        },
+        "file": "./shop.ds",
+        "line": 183
+      },
+      "to": "extra@till::Till::open"
+    },
+    {
+      "from": "extra@till::Till::open::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 183
+        },
+        "file": "./shop.ds",
+        "line": 183
+      },
+      "to": "extra@till::Till::open::sequence"
     }
   ],
   "version": "0.3.44",
@@ -5100,6 +5608,25 @@
       "id": "diagram:WALK_Empty",
       "name": "WALK_Empty",
       "steps": [],
+      "title": ""
+    },
+    {
+      "id": "diagram:WALK_Odd",
+      "name": "WALK_Odd",
+      "steps": [
+        {
+          "at": "",
+          "diagram": "diagram:classes",
+          "focus": [],
+          "highlight": [],
+          "id": "diagram:WALK_Odd::1",
+          "n": 1,
+          "scenario": "",
+          "show": "classes",
+          "text": "a step",
+          "title": "Only"
+        }
+      ],
       "title": ""
     },
     {

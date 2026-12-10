@@ -124,6 +124,51 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="two checks of C read x as two different sets"):
             c.run([("a", {"x": ("verifies", "to")}, "Requirement"), ("b", {"x": ("verifies", "from")}, "Verification")])
 
+    UNKNOWN = {"code": "W-FIELD-UNKNOWN", "severity": "warning",
+               "for": [{"var": "v", "entity": "artefacts.verification"},
+                       {"var": "k", "in": {"call": "unknown", "args": [{"path": ["v"]}]}}],
+               "values": {"kind": {"call": "kind", "args": [{"path": ["v"]}]}},
+               "message": "{kind} {v} has a field '{k}' that a {kind} does not declare"}
+
+    def test_a_binding_over_unknown_is_a_loop_over_the_fields_the_metamodel_does_not_declare(self, ds_domain):
+        """DS-1031: no assertion, so each binding is said; values are locals the message reads."""
+        ds_domain.domain["checks"].append(dict(self.UNKNOWN))
+        [(_, _, text, _, _)] = DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+        assert ("  for (const auto& field : v.fields) {\n"
+                "    if (context.metamodel().fieldOf(v.kind, field.first) != nullptr) continue;  // declared\n"
+                "    const std::string& k = field.first;\n"
+                "    const auto& kind = context.metamodel().nameOf(v.kind);\n"
+                "    out.push_back(context.metamodel().finding(model::Code::W_FIELD_UNKNOWN, kind + \" \" + v.id + "
+                "\" has a field '\" + k + \"' that a \" + kind + \" does not declare\", v.location, v.id));\n  }\n") in text
+        assert " if " not in text.split("continue;")[1]  # nothing asserted: every binding said
+
+    def test_an_assertion_under_a_binding_over_unknown_is_asked_of_each_field(self, ds_domain):
+        never = {"mode": "never", "expr": {"op": "==", "l": {"path": ["k"]}, "r": {"lit": "parent"}}}
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "assert": never})
+        [(_, _, text, _, _)] = DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+        assert '    if (k == "parent")\n      out.push_back(' in text
+
+    def test_any_other_second_binding_or_a_name_the_member_takes_is_refused(self, ds_domain):
+        other = {"var": "k", "in": {"call": "unknown", "args": [{"path": ["w"]}]}}
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [self.UNKNOWN["for"][0], other]})
+        with pytest.raises(ValueError, match="binds other than one entity"):
+            DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+        ds_domain.domain["checks"][-1] = {**self.UNKNOWN, "values": {"field": {"call": "kind", "args": [{"path": ["v"]}]}}}
+        with pytest.raises(ValueError, match="names field, a name the generated member takes"):
+            DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+
+    def test_a_module_takes_a_codes_checks_over_its_own_kinds(self, ds_domain):
+        """DS-1031: W-FIELD-UNKNOWN is checked in every module, each module its own kinds."""
+        ds_domain.domain["checks"].append(dict(self.UNKNOWN))
+        assert len(DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")) == 1
+        with pytest.raises(ValueError, match="the domain has 0 checks of W-FIELD-UNKNOWN"):
+            DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
+
+    def test_identity_is_included_only_where_a_message_names_a_kind_by_its_diagram_name(self, ds_domain):
+        ds_domain.diagram_named = {"Verification"}
+        assert '#include "drift/ds/model/Identity.hpp"' in DsChecks(ds_domain, "C").source(["W-VER-NO-TEST"], "c.hpp")
+        assert "Identity.hpp" not in DsChecks(ds_domain, "C").source(["W-REQ-NO-VERIFICATION"], "c.hpp")
+
     def test_an_if_takes_its_condition_in_one_pair_of_parentheses(self):
         assert DsChecks.bare("(a == 0)") == "(a == 0)"
         assert DsChecks.bare("(a) && (b)") == "((a) && (b))"

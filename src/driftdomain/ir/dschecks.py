@@ -32,9 +32,10 @@ class DsChecks:
               "    if (part.find_first_not_of(\" \\t\") != std::string_view::npos) ++n;\n"
               "    if (at == std::string_view::npos) return n;\n    from = at + sep.size();\n  }}\n}}\n")
 
-    def __init__(self, domain: DsDomain, name: str):
+    def __init__(self, domain: DsDomain, name: str, module: str | None = None):
         self.domain: DsDomain = domain
         self.name: str = name
+        self.module: str | None = module  # a code's checks are those over this module's kinds; None, all (DS-1031)
         self.uses: set = set()  # what the checks written so far need beside them: "pieces", "regex" (DS-1029)
 
     @staticmethod
@@ -44,7 +45,7 @@ class DsChecks:
 
     def checks_of(self, code: str) -> list[tuple[str, dict]]:
         """The code's checks in the domain's order, each with its member's name; one alone keeps the code's."""
-        found = [c for c in self.domain.domain["checks"] if c["code"] == code]
+        found = [c for c in self.domain.domain["checks"] if c["code"] == code and self.within(c)]
         if not found:
             raise ValueError(f"the domain has 0 checks of {code}")
         name = self.member(code)
@@ -52,15 +53,28 @@ class DsChecks:
             return [(name, self.checked(code, found[0]))]
         return [(f"{name}{i}", self.checked(code, c)) for i, c in enumerate(found, 1)]
 
+    def within(self, c: dict) -> bool:
+        """Whether the check is over a kind of the module asked: W-FIELD-UNKNOWN is checked in every module (DS-1031)."""
+        entity = self.domain.entities.get(c.get("for", [{}])[0].get("entity"), {})
+        return self.module is None or entity.get("module", [None])[0] == self.module
+
     def checked(self, code: str, c: dict) -> dict:
-        """The check, refused when it binds other than one entity of ds by a name of its own."""
-        if len(c.get("for", [])) != 1 or "entity" not in c["for"][0]:
+        """The check, refused when it binds other than one entity of ds by a name of its own, and after it, at most the
+        fields that entity writes and its kind does not declare (k in unknown(x), DS-1031)."""
+        bound = c.get("for", [])
+        if not 1 <= len(bound) <= 2 or "entity" not in bound[0] or (len(bound) == 2 and not self.unknown(bound)):
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
         if self.domain.kind(c["for"][0]["entity"]) is None:
             raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds")
         return c
+
+    @staticmethod
+    def unknown(bound: list) -> bool:
+        """Whether the second binding is k in unknown(x), x the first (DS-1031)."""
+        inner = bound[1].get("in", {})
+        return inner.get("call") == "unknown" and inner.get("args") == [{"path": [bound[0]["var"]]}]
 
     @staticmethod
     def bare(cond: str) -> str:
@@ -96,10 +110,11 @@ class DsChecks:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         var = c["for"][0]["var"]
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
+        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 else None
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
-        cond = x.expr(c["assert"]["expr"])
-        broken = cond if c["assert"]["mode"] == "never" else f"!({cond})"
+        values = {self.named(code, n, x): x.expr(e) for n, e in c.get("values", {}).items()}
+        broken = self.broken(c, x)
         message = x.message(c["message"])
         later = {n: r for n, r in x.reads.items() if n not in first}
         self.uses |= x.uses
@@ -109,12 +124,39 @@ class DsChecks:
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += f"  if (!{self.bare(where)}) return;\n" if where else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
-        body += (f"  if {self.bare(broken)}\n    out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
-                 f"{message}, {var}.location, {var}.id));\n")
+        body += self.report(code, var, over, values, broken, message)
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
         params = self.parameters(var, sorted(reads))
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    def named(self, code: str, name: str, x: DsExpressions) -> str:
+        """A text the check names, a binding over unknown(x) or a value, as a C++ local of its name (DS-1031)."""
+        if name in self.TAKEN or name in x.env or name in x.texts or name == "field":
+            raise ValueError(f"{code} names {name}, a name the generated member takes")
+        x.texts[name] = name
+        return name
+
+    def broken(self, c: dict, x: DsExpressions) -> str | None:
+        """The condition a binding breaks the check by; None when it has no assertion and every binding is said."""
+        if "assert" not in c:
+            return None
+        cond = x.expr(c["assert"]["expr"])
+        return cond if c["assert"]["mode"] == "never" else f"!({cond})"
+
+    def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str) -> str:
+        """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031)."""
+        pad = "    " if over else "  "
+        said = (f"{pad}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
+                f"{message}, {var}.location, {var}.id));\n")
+        if broken:
+            said = f"{pad}if {self.bare(broken)}\n  {said}"
+        said = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items()) + said
+        if not over:
+            return said
+        return (f"  for (const auto& field : {var}.fields) {{\n"
+                f"    if (context.metamodel().fieldOf({var}.kind, field.first) != nullptr) continue;  // declared\n"
+                f"    const std::string& {over} = field.first;\n{said}  }}\n")
 
     def run(self, made: list[tuple[str, dict, str]]) -> str:
         """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the
@@ -191,6 +233,7 @@ class DsChecks:
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
             h for use in sorted(self.uses) for h in needs.get(use, [])]))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
-        return (f"#include \"{header}\"\n\n{includes}\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
+        identity = "#include \"drift/ds/model/Identity.hpp\"\n" if "identity" in self.uses else ""
+        return (f"#include \"{header}\"\n\n{includes}\n{identity}#include \"drift/ds/model/Metamodel.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
                 f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")

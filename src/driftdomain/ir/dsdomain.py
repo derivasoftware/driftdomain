@@ -14,6 +14,7 @@ class DsDomain:
         self.enums: dict = {e["name"]: e["values"] for e in self.domain.get("enums", [])}
         self.identity: list[str] = list(mapping.get("identity", []))
         self.parents_order: dict = dict(mapping.get("parents", {}))
+        self.diagram_named: set = set(mapping.get("diagram_named", []))  # ds names them without diagram: (DS-1031)
 
     def kind(self, entity: str) -> str | None:
         """The Kind enumerator an entity is, matched by its last segment (usecase is UseCase); None when ds has none."""

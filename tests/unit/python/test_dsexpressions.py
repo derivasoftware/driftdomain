@@ -131,3 +131,20 @@ class TestDsExpressionsClosure:
             x.expr({"quant": "any", "in": {"path": ["r", "refines"]}, "var": "s", "where": {"lit": True}})
         with pytest.raises(ValueError, match="no path v.method"):  # W reads s alone
             x.expr(any_over("refines", {"call": "written", "args": [{"path": ["v", "method"]}]}))
+
+
+class TestDsExpressionsTexts:
+    def test_kind_is_the_metamodels_name_and_a_named_text_its_local(self, x):
+        """DS-1031: kind(x) is nameOf(x.kind); a binding over unknown(x) or a value is read by its name."""
+        assert x.expr({"call": "kind", "args": [{"path": ["v"]}]}) == "context.metamodel().nameOf(v.kind)"
+        x.texts["k"] = "k"
+        assert x.message("{v} has '{k}'") == 'v.id + " has \'" + k + "\'"'
+        with pytest.raises(ValueError, match="ds checks have no kind of"):
+            x.expr({"call": "kind", "args": [{"path": ["v", "method"]}]})
+
+    def test_a_kind_ds_names_without_diagram_is_named_by_its_diagram_name(self, ds_domain):
+        """DS-1031: the mapping's diagram_named kinds, as ds's messages write them (Identity::diagramName)."""
+        ds_domain.diagram_named = {"Verification"}
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification", "r": "artefacts.requirement"})
+        assert x.message("{v} and {r}") == 'model::Identity(v.id).diagramName() + " and " + r.id'
+        assert x.uses == {"identity"}

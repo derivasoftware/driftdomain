@@ -27,7 +27,7 @@ class DsGenerator:
                  revision: str | None = None, formatter: Formatter | None = None):
         self.domain: DsDomain = domain
         self.module: str = module
-        self.checks: DsChecks = DsChecks(domain, name)
+        self.checks: DsChecks = DsChecks(domain, name, module)
         self.codes: list[str] = codes
         self.source: str = Generator.relative(source)
         self.revision: str | None = revision

@@ -156,6 +156,30 @@
       "subject": "extra@desk::serve",
       "message": "extra@desk::serve realises UC-00009-1 but takes and gives (int) -> int, not () -> int",
       "line": 164
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "extra@RULE-9",
+      "message": "rule extra@RULE-9 has a field 'colour' that a rule does not declare",
+      "line": 167
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "extra@DEF-9",
+      "message": "definition extra@DEF-9 has a field 'colour' that a definition does not declare",
+      "line": 173
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "extra@till::Till::open::sequence",
+      "message": "sequence extra@till::Till::open::sequence has a field 'colour' that a sequence does not declare",
+      "line": 181
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "diagram:WALK_Odd::1",
+      "message": "step WALK_Odd::1 has a field 'colour' that a step does not declare",
+      "line": 190
     }
   ],
   "coverage": [

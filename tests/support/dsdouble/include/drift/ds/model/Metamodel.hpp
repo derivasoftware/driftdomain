@@ -20,9 +20,9 @@ struct FieldSpec {
   std::string name;
 };
 
-/// Makes a finding from a code, as ds's Metamodel::finding does through its catalogue, and says which fields a kind
-/// declares, as ds's Metamodel::fieldOf does: the fields of the kinds the double has, from ds's tables (driftspec
-/// 62456d72, include/drift/ds/model/Metamodel.hpp and the artefact and logic tables).
+/// Makes a finding from a code, as ds's Metamodel::finding does through its catalogue, says which fields a kind declares,
+/// as ds's Metamodel::fieldOf does, and names a kind, as its nameOf does: the kinds the double has, from ds's tables
+/// (driftspec 62456d72, include/drift/ds/model/Metamodel.hpp and the artefact, behaviour, logic and views tables).
 class Metamodel {
  public:
   drift::core::finding::Finding finding(Code code, std::string message, drift::core::finding::Location location,
@@ -33,12 +33,25 @@ class Metamodel {
                                                        {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE"},
                                                        {Code::W_RULE_NO_CLAIM, "W-RULE-NO-CLAIM"},
                                                        {Code::W_DIAGRAM_DEPTH, "W-DIAGRAM-DEPTH"},
-                                                       {Code::W_USECASE_UNREALISED, "W-USECASE-UNREALISED"}};
+                                                       {Code::W_USECASE_UNREALISED, "W-USECASE-UNREALISED"},
+                                                       {Code::W_FIELD_UNKNOWN, "W-FIELD-UNKNOWN"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }
 
-  /// The field `key` declares on `kind`, or nullptr when it declares none.
+  /// The word a message names `kind` by, as ds's Metamodel::nameOf writes it: its keyword (Metamodel::buildNames, DS-1031).
+  const std::string& nameOf(Kind kind) const {
+    static const std::map<Kind, std::string> kNames = {
+        {Kind::Package, "package"},     {Kind::Requirement, "requirement"}, {Kind::Verification, "verification"},
+        {Kind::Constraint, "constraint"}, {Kind::Definition, "definition"},   {Kind::Rule, "rule"},
+        {Kind::Diagram, "diagram"},     {Kind::UseCase, "usecase"},        {Kind::Outcome, "outcome"},
+        {Kind::View, "view"},           {Kind::Sequence, "sequence"},       {Kind::Message, "message"},
+        {Kind::Frame, "frame"},         {Kind::State, "state"},     {Kind::Step, "step"}};
+    return kNames.at(kind);
+  }
+
+  /// The field `key` declares on `kind`, or nullptr when it declares none; a name ending in * is a family, matching
+  /// any suffix (local.* takes local.x), as ds's.
   const FieldSpec* fieldOf(Kind kind, const std::string& key) const {
     static const std::map<Kind, std::set<std::string>> kDeclared = {
         {Kind::Requirement, {"title", "status", "text", "rationale", "tags", "owner", "parent"}},
@@ -46,11 +59,29 @@ class Metamodel {
          {"title", "status", "text", "rationale", "tags", "owner", "method", "tests", "test", "evidence", "level", "precondition",
           "postcondition"}},
         {Kind::Constraint, {"title", "status", "text", "rationale", "tags", "owner", "category", "bok"}},
-        {Kind::Definition, {"title", "parameters", "if", "rationale"}}};
+        {Kind::Definition, {"title", "parameters", "if", "rationale"}},
+        {Kind::Outcome, {"text", "returns", "fails"}},
+        {Kind::View, {"text"}},
+        {Kind::Sequence, {"subject", "scenario", "local.*"}},
+        {Kind::Message,
+         {"from", "to", "op", "args", "argc", "result", "return", "fails", "scenario", "type", "from-type", "result_type",
+          "result_scope", "expands", "expands-path"}},
+        {Kind::Frame, {"kind", "condition", "failure", "scenario"}},
+        {Kind::State, {"initial", "final", "transitions", "rules"}},
+        {Kind::Rule, {"title", "for", "where", "holds", "never", "verified-by", "rationale"}},
+        {Kind::Diagram,
+         {"kind", "title", "include", "exclude", "open", "close", "cut", "depth", "unfold", "fold", "show", "hide",
+          "neighbours", "for", "where"}},
+        {Kind::Step, {"show", "scenario", "focus", "highlight", "at", "text"}}};
     static std::map<std::string, FieldSpec> specs;
     const auto declared = kDeclared.find(kind);
-    if (declared == kDeclared.end() || declared->second.count(key) == 0) return nullptr;
-    return &specs.emplace(key, FieldSpec{key}).first->second;
+    if (declared == kDeclared.end()) return nullptr;
+    for (const std::string& name : declared->second) {
+      const bool family = !name.empty() && name.back() == '*';
+      if (family ? key.compare(0, name.size() - 1, name, 0, name.size() - 1) == 0 : key == name)
+        return &specs.emplace(name, FieldSpec{name}).first->second;
+    }
+    return nullptr;
   }
 };
 
