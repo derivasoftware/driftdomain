@@ -6,8 +6,8 @@ namespace drift {
 namespace ds {
 namespace model {
 
-/// The codes the generated artefact checks report.
-enum class Code { W_REQ_NO_VERIFICATION, W_VER_NO_TEST };
+/// The codes the generated checks report: the artefact checks', and DS-1028's.
+enum class Code { W_REQ_NO_VERIFICATION, W_VER_NO_TEST, W_PARENT_IGNORED, W_DEFINITION_NO_CASE };
 
 }  // namespace model
 }  // namespace ds

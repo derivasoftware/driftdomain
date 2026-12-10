@@ -13,7 +13,8 @@ class DsChecks:
     `run(const Context& context, std::vector<drift::core::finding::Finding>& out)`, walks `context.model().entities()`
     once (an expected entity is none) and hands each entity to the checks of its kind; each check is a private
     static member over that one entity, named by its code's words after the severity (W-REQ-NO-VERIFICATION is
-    reqNoVerification), reporting with `context.metamodel().finding(Code, message, location, subject)`. A field
+    reqNoVerification; a code of several checks numbers them in the domain's order, parentIgnored1, DS-1028),
+    reporting with `context.metamodel().finding(Code, message, location, subject)`. A field
     the `where` does not read is read after it holds; the ids a check reads through a ref are gathered once, before
     the walk, as views into the model's own relations (nothing copied) in a hash set reserved to their count, so
     each lookup is constant and nothing grows faster than the model. A code the domain has no check for, or whose check the
@@ -31,11 +32,18 @@ class DsChecks:
         words = code.lower().split("-")[1:]
         return words[0] + "".join(w.capitalize() for w in words[1:])
 
-    def check_of(self, code: str) -> dict:
+    def checks_of(self, code: str) -> list[tuple[str, dict]]:
+        """The code's checks in the domain's order, each with its member's name; one alone keeps the code's."""
         found = [c for c in self.domain.domain["checks"] if c["code"] == code]
-        if len(found) != 1:
-            raise ValueError(f"the domain has {len(found)} checks of {code}: the generator takes one")
-        c = found[0]
+        if not found:
+            raise ValueError(f"the domain has 0 checks of {code}")
+        name = self.member(code)
+        if len(found) == 1:
+            return [(name, self.checked(code, found[0]))]
+        return [(f"{name}{i}", self.checked(code, c)) for i, c in enumerate(found, 1)]
+
+    def checked(self, code: str, c: dict) -> dict:
+        """The check, refused when it binds other than one entity of ds by a name of its own."""
         if len(c.get("for", [])) != 1 or "entity" not in c["for"][0]:
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
@@ -69,9 +77,13 @@ class DsChecks:
         held = "".join(f"{self.SET} {name}, " for name in sets)
         return f"const Context& context, {held}const model::Entity& {var}, {self.FINDING}"
 
-    def function(self, code: str) -> tuple[str, str, dict]:
+    def functions(self, code: str) -> list[tuple[str, str, str, dict, str]]:
+        """Per check of the code: (its member, declaration, definition, the sets it reads, the kind it is over)."""
+        return [(member, *self.function(code, c, member), self.domain.kind(c["for"][0]["entity"]))
+                for member, c in self.checks_of(code)]
+
+    def function(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
-        c = self.check_of(code)
         var = c["for"][0]["var"]
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
         where = x.expr(c["where"]) if c.get("where") else None
@@ -87,19 +99,19 @@ class DsChecks:
         body += (f"  if {self.bare(broken)}\n    out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
                  f"{message}, {var}.location, {var}.id));\n")
         params = self.parameters(var, sorted(x.sets))
-        return (f"  /// {code}\n  static void {self.member(code)}({params});\n",
-                f"// {code}\nvoid {self.name}::{self.member(code)}({params}) {{\n{body}}}\n", x.sets)
+        return (f"  /// {code}\n  static void {member}({params});\n",
+                f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", x.sets)
 
-    def run(self, codes: list[str], sets_of: dict) -> str:
+    def run(self, made: list[tuple[str, dict, str]]) -> str:
         """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the
-        order the codes are asked."""
+        order the codes are asked and each code's checks in the domain's. `made`: (member, its sets, its kind)."""
         by_kind: dict = {}
-        for code in codes:
-            by_kind.setdefault(self.domain.kind(self.check_of(code)["for"][0]["entity"]), []).append(code)
+        for member, sets_of, kind in made:
+            by_kind.setdefault(kind, []).append((member, sets_of))
         cases = "".join(f"      case model::Kind::{kind}:\n" + "".join(
-            f"        {self.member(code)}(context, {''.join(n + ', ' for n in sorted(sets_of[code]))}e, out);\n" for code in cs)
-            + "        break;\n" for kind, cs in by_kind.items())
-        sets = {n: v for code in codes for n, v in sets_of[code].items()}
+            f"        {member}(context, {''.join(n + ', ' for n in sorted(sets_of))}e, out);\n" for member, sets_of in ms)
+            + "        break;\n" for kind, ms in by_kind.items())
+        sets = {n: v for _, sets_of, _ in made for n, v in sets_of.items()}
         kinds = "".join(f"  static const std::string k{Names.pascal(kind)}({json.dumps(kind)});\n"
                         for kind in sorted({kind for kind, _ in sets.values()}))
         made = kinds + "".join(
@@ -115,7 +127,7 @@ class DsChecks:
 
     def header(self, codes: list[str], path: str) -> str:
         guard = path.replace("drift/ds/", "driftspec/", 1).upper().replace("/", "_").replace(".", "_")  # ds's own guards
-        members = "".join(self.function(code)[0] for code in codes)
+        members = "".join(f[1] for code in codes for f in self.functions(code))
         return (f"#ifndef {guard}\n#define {guard}\n\n#include <string_view>\n#include <unordered_set>\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
                 f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
@@ -124,9 +136,9 @@ class DsChecks:
                 f"{members}}};\n\n}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n\n#endif  // {guard}\n")
 
     def source(self, codes: list[str], header: str) -> str:
-        made = {code: self.function(code) for code in codes}
-        functions = "\n".join(definition for _, definition, _ in made.values())
-        run = self.run(codes, {code: sets for code, (_, _, sets) in made.items()})
+        made = [f for code in codes for f in self.functions(code)]
+        functions = "\n".join(definition for _, _, definition, _, _ in made)
+        run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
         return (f"#include \"{header}\"\n\n#include <cstddef>\n#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
                 f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")
