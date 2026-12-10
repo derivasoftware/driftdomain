@@ -52,7 +52,8 @@ class TestDsExport:
         assert by["Point"]["kind"] == "driftspec:structure.class"
         assert by["Point"]["attributes"] == {"dataclass": True}
         assert by["Point"]["refs"] == {"methods": ["Point.norm"]}  # contains, by the kinds it joins; about is none
-        assert by["Point.norm"]["attributes"] == {"params": ["a: int", "b: int"], "abstract": True}
+        assert by["Point.norm"]["attributes"] == {"params": [{"name": "a", "type": "int"}, {"name": "b", "type": "int"}],
+                                                  "abstract": True}
         assert by["Desk.sell.m0"]["attributes"] == {"argc": 2}
         assert by["Desk.sell.m0"]["refs"] == {"calls": ["Point.norm"]}
         assert by["WALK"]["refs"] == {"steps": ["WALK.1"]}
@@ -60,11 +61,22 @@ class TestDsExport:
         assert by["Point"]["location"] == {"file": "w.ds", "line": 3}
 
     def test_a_language_held_from_the_container_is_not_written_and_written_puts_back_what_the_export_leaves_out(self):
-        doc = DsExport(EXPORT, "w.ds", {"Point.norm": {"params": ["a: int", "b: int = 0"]}}).instances("w")
+        b = {"default": "0", "name": "b", "type": "int"}
+        doc = DsExport(EXPORT, "w.ds", {"Point.norm": {"params": [{"name": "a", "type": "int"}, b]}}).instances("w")
         by = {i["name"]: i for i in doc["instances"]}
         assert by["shop"]["attributes"] == {"language": "go"}
         assert by["store"]["attributes"] == {}
-        assert by["Point.norm"]["attributes"]["params"] == ["a: int", "b: int = 0"]
+        assert by["Point.norm"]["attributes"]["params"][1] == b
+
+    def test_params_are_the_exports_records_when_it_writes_them_else_the_texts_parts_with_no_default(self):
+        """REQ-01429-1: ds's param_records as they are (DS-1053); an older export's text, each part a name and a type."""
+        records = [{"name": "a", "type": "int"}, {"default": "0", "name": "b", "type": "int"}]
+        assert DsExport.parameters({"params": "a: int, b: int", "param_records": records}) == records
+        assert DsExport.parameters({"params": "a: int, T"}) == [{"name": "a", "type": "int"}, {"name": "T"}]
+        assert DsExport.parameters({"params": ""}) == []
+        doc = DsExport(dict(EXPORT, entities=[dict(EXPORT["entities"][3], fields={"params": "a: int, b: int", "param_records": records})]),
+                       "w.ds").instances("w")
+        assert doc["instances"][0]["attributes"] == {"params": records, "abstract": True}  # no param_records of its own
 
     def test_the_record_keeps_each_findings_code_subject_message_and_line(self):
         rec = DsExport(EXPORT, "w.ds", revision="driftspec abc").record()

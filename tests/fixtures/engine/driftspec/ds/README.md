@@ -3,7 +3,7 @@
 `test_driftspec_as_ds` holds what `dd check` gives over `domains/driftspec` to what ds gives on one workspace. The test reads these files:
 
 - **`shop.ds`**: one case of each of the domain's 15 codes, as ds writes it. This is the only file written by hand.
-- **`shop.written.json`**: what ds's export leaves out, as the author wrote it: a parameter's default, and a box's language that ds's `Derivation::fillLanguages` rewrites to its first part (`langs`, `f`) before the export.
+- **`shop.written.json`**: what ds's export leaves out, as the author wrote it: a box's language that ds's `Derivation::fillLanguages` rewrites to its first part (`langs`, `f`) before the export.
 - **`shop.export.json`**: ds's export of the workspace, kept so the recording below can be replayed without ds.
 - **`shop.instances.json`**: the workspace as dd reads it.
 - **`shop.names.json`**: ds's ids as dd names them.
@@ -17,4 +17,4 @@ PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec
   --stem shop --written tests/fixtures/engine/driftspec/ds/shop.written.json --revision "driftspec <commit>"
 ```
 
-`tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.44 (driftspec 62456d72).
+`tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.50 (driftspec 7119c227), whose export writes each parameter as a record, param_records, with its default (DS-1053).

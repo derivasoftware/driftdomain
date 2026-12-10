@@ -32,6 +32,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -127,6 +131,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -206,6 +214,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -273,6 +285,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -349,6 +365,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -447,6 +467,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -705,6 +729,10 @@
           "named": true
         },
         {
+          "type": "count",
+          "named": true
+        },
+        {
           "type": "first",
           "named": true
         },
@@ -802,6 +830,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -919,6 +951,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -986,6 +1022,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -1137,6 +1177,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -1242,6 +1286,248 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "implies",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member",
+            "named": true
+          },
+          {
+            "type": "name",
+            "named": true
+          },
+          {
+            "type": "not",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "or",
+            "named": true
+          },
+          {
+            "type": "parenthesized",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "count",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "all",
+            "named": true
+          },
+          {
+            "type": "and",
+            "named": true
+          },
+          {
+            "type": "any",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "implies",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member",
+            "named": true
+          },
+          {
+            "type": "name",
+            "named": true
+          },
+          {
+            "type": "not",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "or",
+            "named": true
+          },
+          {
+            "type": "parenthesized",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
+      "collection": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "all",
+            "named": true
+          },
+          {
+            "type": "and",
+            "named": true
+          },
+          {
+            "type": "any",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "implies",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member",
+            "named": true
+          },
+          {
+            "type": "name",
+            "named": true
+          },
+          {
+            "type": "not",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "or",
+            "named": true
+          },
+          {
+            "type": "parenthesized",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
+      "variable": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "all",
+            "named": true
+          },
+          {
+            "type": "and",
+            "named": true
+          },
+          {
+            "type": "any",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -1459,6 +1745,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -1758,6 +2048,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -1825,6 +2119,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -1905,6 +2203,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -1996,6 +2298,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -2113,6 +2419,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -2180,6 +2490,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -2622,6 +2936,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -2757,6 +3075,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -2824,6 +3146,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -2967,6 +3293,10 @@
           "named": true
         },
         {
+          "type": "count",
+          "named": true
+        },
+        {
           "type": "first",
           "named": true
         },
@@ -3039,6 +3369,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -3388,6 +3722,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -3488,6 +3826,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -3555,6 +3897,10 @@
           },
           {
             "type": "comparison",
+            "named": true
+          },
+          {
+            "type": "count",
             "named": true
           },
           {
@@ -3928,6 +4274,10 @@
             "named": true
           },
           {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "first",
             "named": true
           },
@@ -4140,6 +4490,10 @@
     "type": "comment",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "count",
+    "named": false
   },
   {
     "type": "cycle",

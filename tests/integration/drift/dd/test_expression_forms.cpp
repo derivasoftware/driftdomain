@@ -46,6 +46,16 @@ TEST_F(TestExpressionForms, FirstWhereGivesTheFirstMemberThatPassesAndNothingWhe
   EXPECT_EQ(messages("W-FIRST-WHERE"), (std::vector<std::string>{"a has y as its first tag other than z"}));
 }
 
+TEST_F(TestExpressionForms, CountWhereCountsTheMembersThatPassAndNotOneThatReadsAnAbsent) {
+  // a: x, y = 1, z = 2; b: x. A record with no default is required; one that writes none is not left as 1 (DS-1052)
+  EXPECT_EQ(messages("W-COUNT-WHERE"), (std::vector<std::string>{"a takes 1 to 3, 1 left as 1", "b takes 1 to 1, 0 left as 1"}));
+}
+
+TEST_F(TestExpressionForms, WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt) {
+  // a's y writes default 1, the first that does; b's x writes none (DS-1052)
+  EXPECT_EQ(messages("W-WRITTEN-FIELD"), (std::vector<std::string>{R"(a writes a default first in {"default":"1","name":"y"})"}));
+}
+
 TEST_F(TestExpressionForms, IfGivesOneSideAndNeverEvaluatesTheOther) {
   EXPECT_EQ(messages("W-IF"), (std::vector<std::string>{"a says b, a ,, b", "b says nothing", "c says nothing"}));
 }

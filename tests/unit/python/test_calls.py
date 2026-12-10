@@ -29,6 +29,11 @@ class TestCalls:
         with pytest.raises(ValueError, match="written takes a path to an attribute or a ref"):
             x.calls.call({"call": "written", "args": [{"path": []}]}, ENV, "t")
 
+    def test_written_of_a_bound_records_field_asks_the_record(self, x):
+        env = {"p": ("q1_p", ("json",)), "": ("id", "t:item")}
+        assert x.calls.call({"call": "written", "args": [{"path": ["p", "default"]}]}, env, "t") == (
+            '(q1_p.is_object() && q1_p.contains("default") && !q1_p.at("default").is_null())', ("bool",))
+
     def test_base_reads_a_text_or_an_entity_only(self, x):
         assert x.calls.call({"call": "base", "args": [{"path": []}]}, ENV, "t") == ("drift::dd::store::Values::baseOf(at(id).name)", ("text",))
         with pytest.raises(ValueError, match="revision takes a text or an entity"):

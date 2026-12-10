@@ -1004,8 +1004,7 @@ domain d {
         (key)
         (call
           (name)
-          (call
-            (name)
+          (count
             (member
               (name)
               (name)))
@@ -1237,3 +1236,42 @@ domain d {
           (name))
         (doc
           (string))))))
+
+========================================================================
+How many members pass, and count(x) the call (DS-1052)
+========================================================================
+
+domain d {
+  check E-ARITY : error {
+    for operation o
+    never count(p in o.params where not written(p.default)) > count(o.params)
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (comparison
+        (count
+          (name)
+          (member
+            (name)
+            (name))
+          (not
+            (call
+              (name)
+              (member
+                (name)
+                (name)))))
+        (count
+          (member
+            (name)
+            (name)))))))

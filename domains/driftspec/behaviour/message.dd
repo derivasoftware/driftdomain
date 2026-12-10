@@ -20,15 +20,22 @@ domain driftspec {
       ref expands-to -> sequence [0..1] : depends  inverse expanded-from
     }
 
+    // BehaviourTyping::call: the finding is the operation's; a parameter with a default may be left out, so a call
+    // passes at least those with none and at most all (Entity::takes, DS-333, DS-1052)
     check E-MSG-ARITY : error {
-      for message m, o in m.calls where written(m.argc)
-      // BehaviourTyping::call: the finding is the operation's; a parameter with a default may be left out, which the
-      // language cannot count (no count of the members that pass), so an operation with a default is not judged here
-      // (DS-1027)
-      always m.argc == count(o.params) or join(o.params, ",") matches "="
+      for message m, o in m.calls where written(m.argc) and count(p in o.params where not written(p.default)) == count(o.params)
+      always m.argc == count(o.params)
       values { most: count(o.params), s: plural(count(o.params), "", "s") }
       report at o
       message "{o} takes {most} parameter{s}, {m.argc} given"
+    }
+
+    check E-MSG-ARITY : error {
+      for message m, o in m.calls where written(m.argc) and count(p in o.params where not written(p.default)) < count(o.params)
+      always m.argc >= count(p in o.params where not written(p.default)) and m.argc <= count(o.params)
+      values { least: count(p in o.params where not written(p.default)), most: count(o.params), s: plural(count(o.params), "", "s") }
+      report at o
+      message "{o} takes {least} to {most} parameter{s}, {m.argc} given"
     }
   }
 }

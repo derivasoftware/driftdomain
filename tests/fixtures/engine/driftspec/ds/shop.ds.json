@@ -1,5 +1,5 @@
 {
-  "about": "ds check of shop.ds, recorded with ds 0.3.44 (driftspec 62456d72): its export's findings and coverage, each with its line (DS-1027)",
+  "about": "ds check of shop.ds, recorded with ds 0.3.50 (driftspec 7119c227): its export's findings and coverage, each with its line (DS-1027)",
   "findings": [
     {
       "code": "W-LANGUAGE-UNKNOWN",

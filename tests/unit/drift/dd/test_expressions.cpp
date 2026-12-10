@@ -64,3 +64,21 @@ TEST(TestExpressions, NamesAnEnumInMembersFromTheModuleItIsIn) {
   EXPECT_EQ(exprs.of(SyntaxTree::field(check, "where")).dump(),
             R"({"op":"in","l":{"path":["x","l"]},"r":{"call":"members","args":[{"path":["m.language"]}]}})");
 }
+
+/// `count` with a variable is the quantifier; count(x) stays the call it always was (DS-1052).
+TEST(TestExpressions, WritesCountAsAQuantifierWithAVariableAndAsACallWithout) {
+  ParsedDd parsed;
+  const std::vector<SyntaxTree> trees = parsed.trees(
+      {{"a.dd",
+        "domain d {\n  entity r {\n    attribute tags: list<text>\n  }\n"
+        "  check C : error {\n    for r x\n    where count(x.tags) > 1\n"
+        "    always count(t in x.tags where t != \"b\") == 1\n  }\n}\n"}});
+  const Names names(trees);
+  const Scope scope("d", {});
+  const Expressions exprs(trees[0], names, scope, {"x"});
+  const TSNode check = ParsedDd::first(trees[0].root(), "check");
+  EXPECT_EQ(exprs.of(SyntaxTree::field(check, "where")).dump(),
+            R"({"op":">","l":{"call":"count","args":[{"path":["x","tags"]}]},"r":{"lit":1}})");
+  EXPECT_EQ(exprs.of(SyntaxTree::field(check, "condition")).dump(),
+            R"({"op":"==","l":{"quant":"count","in":{"path":["x","tags"]},"var":"t","where":{"op":"!=","l":{"path":["t"]},"r":{"lit":"b"}}},"r":{"lit":1}})");
+}

@@ -75,6 +75,72 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
     }
 
+    requirement REQ-01426-1 {
+      status: draft
+      title: The expression language shall count the members of a collection that pass a condition
+      text:
+        count(k in c where e) walks the collection c and counts the members for which e holds; a member whose e reads
+        an absent value is not counted, as any and all do not pass it. Over a kind it is refused when the domain is
+        loaded: it takes a collection. count(x), the call, stays what it was.
+      rationale:
+        DS-1052, DS-953 C4 (the Owner-approved language-gaps proposal, gap 3): E-MSG-ARITY counts the parameters a call
+        may not leave out, those with no default, as ds's Entity::required does.
+      tags: dd, expressions
+    }
+
+    verification VER-01426-1 {
+      status: draft
+      @requirement REQ-01426-1
+      title: An integration test confirms, through dd check on the forms fixture, that count(k in c where e) counts the members that pass and not one whose condition reads an absent value
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.CountWhereCountsTheMembersThatPassAndNotOneThatReadsAnAbsent
+    }
+
+    requirement REQ-01427-1 {
+      status: draft
+      title: The expression language shall tell whether a record bound in a collection writes a field
+      text:
+        written(p.f), p bound to a record (a member of a list of maps), holds when the record holds f with a value; it
+        is false when it holds none, never absent, so not written(p.default) picks the members with no default.
+      rationale:
+        DS-1052: a parameter's default is a record's field; written() read only an instance's attributes and refs.
+      tags: dd, expressions
+    }
+
+    verification VER-01427-1 {
+      status: draft
+      @requirement REQ-01427-1
+      title: An integration test confirms, through dd check on the forms fixture, that written() of a bound record's field holds when the record writes it and not otherwise
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt
+    }
+
+    requirement REQ-01430-1 {
+      status: draft
+      title: The driftspec domain shall judge a call to an operation whose parameters have defaults as ds does, taking at least those with none and at most all
+      text:
+        DS-1052. A parameter is a record, name, type and default, as ds's Param. E-MSG-ARITY is two checks of one code:
+        an operation whose parameters all lack a default takes exactly their count ("takes N parameters"); one with a
+        default takes from the count of those with none to all ("takes L to N parameters"), as ds's Entity::takes, in
+        ds's words. REQ-01330-1's "a call to an operation with a default parameter, not judged" no longer holds.
+      rationale:
+        DS-953 C4: the last of ds's findings on the conformance case dd did not give (pad takes 1 to 2 parameters, 3
+        given). The proposal's option (b), records, chosen by the Owner over counting text.
+      tags: dd, driftspec, domain
+    }
+
+    verification VER-01430-1 {
+      status: draft
+      @requirement REQ-01430-1
+      title: Integration tests confirm dd check over the driftspec domain gives every E-MSG-ARITY finding ds 0.3.50 gives on the conformance case, pad's included, and the spec document's call that leaves out a default gives none
+      method: test
+      tests:
+        tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays
+    }
+
     requirement REQ-00946-1 {
       status: draft
       title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
@@ -683,7 +749,7 @@ package driftdomain@drift {
       - call(node: TSNode) -> Json
       - member(node: TSNode) -> Json
       - quantifier(node: TSNode) -> Json        // its where sees its variable
-      - first(node: TSNode) -> Json { @requirement REQ-00944-1 }   // the quantifier with a variable, else the call first(x)
+      - wordOrCall(node: TSNode) -> Json { @requirement REQ-00944-1 @requirement REQ-01426-1 }   // first or count: the quantifier with a variable, else the call
       - list(node: TSNode) -> Json
       - parenthesized(node: TSNode) -> Json
       - literal(node: TSNode) -> Json
@@ -1522,6 +1588,7 @@ package driftdomain@drift {
       - all(expr: Json) -> Value
       - anyIn(expr: Json) -> Value
       - firstIn(expr: Json) -> Value { @requirement REQ-00944-1 }
+      - countIn(expr: Json) -> Value { @requirement REQ-01426-1 }
       - anyOf(expr: Json) -> Value
       - operation(expr: Json) -> Value
       - among(l: Value, r: Value) -> Value
@@ -1554,7 +1621,7 @@ package driftdomain@drift {
       - matches(args: Json) -> Value
       - changed(args: Json) -> Value
       - noCycle(args: Json) -> Value
-      - written(args: Json) -> Value
+      - written(args: Json) -> Value { @requirement REQ-01427-1 }   // a bound record's field too
       - intersects(args: Json) -> Value
       - baseOrRevision(args: Json) -> Value
       - spelling(args: Json) -> Value
@@ -1884,7 +1951,7 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
-      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 }   // over domains/driftspec: what ds reports
+      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

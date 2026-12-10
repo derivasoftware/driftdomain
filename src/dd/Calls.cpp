@@ -104,6 +104,13 @@ Value Calls::noCycle(const Json& args) {
 
 // the instance's file writes the attribute, whatever its value (a default never counts), or one target of the ref
 Value Calls::written(const Json& args) {
+  // a field of a bound record, p.default: written when the record holds it, not null (DS-1052)
+  const Json& path = args[0].at("path");
+  const Value* bound = path.size() == 2 ? ev_.val(path[0].get<std::string>()) : nullptr;
+  if (bound && bound->form == Value::Form::List && bound->raw.is_object()) {
+    const std::string field = path[1].get<std::string>();
+    return Value::boolean(bound->raw.contains(field) && !bound->raw.at(field).is_null());
+  }
   const auto located = ev_.locate(args[0].at("path"));
   const std::string& m = located.second;
   const Instance& in = ev_.workspace().instance(located.first);
