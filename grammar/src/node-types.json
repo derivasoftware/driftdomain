@@ -805,7 +805,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -879,7 +879,7 @@
         ]
       },
       "fix": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -889,7 +889,7 @@
         ]
       },
       "message": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -899,7 +899,7 @@
         ]
       },
       "place": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -953,7 +953,7 @@
         ]
       },
       "quantifier": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -977,7 +977,7 @@
         ]
       },
       "subject": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1051,7 +1051,7 @@
         ]
       },
       "where": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {

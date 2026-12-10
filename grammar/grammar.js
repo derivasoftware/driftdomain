@@ -117,20 +117,24 @@ module.exports = grammar({
     chain: $ => seq($.name, repeat1(seq('->', $.name))),
 
     check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), '{',
-      // no `for`: one evaluation over the workspace, a finding with no subject; no never/always: every binding
-      // that passes `where` is a finding
+      // no `for`: one evaluation over the workspace, a finding with no subject
       optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
-      optional(seq('where', field('where', $._expression))),
-      optional(seq(field('quantifier', choice('never', 'always')), field('condition', $._expression))),
-      // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
-      optional(seq('values', '{', repeat($.value_entry), '}')),
-      // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
-      optional(seq('report', 'at', field('subject', $._expression))),
-      // PROVISIONAL: `place at P`: where the finding is written, apart from its subject: an entity's line, or
-      // closing(c), where the ref that closes a cycle is written; none, absent or unwritten: the subject's (DS-1048)
-      optional(seq('place', 'at', field('place', $._primary))),
-      optional(seq('message', field('message', $.string))),
-      optional(seq('fix', field('fix', $.string))), '}'),
+      // the clauses after for, as one repeat of alternatives: CheckReader holds them to this order, each once (where,
+      // never/always, values, report at, place at, message, fix), so the texts read are a seq of optionals' alone; a
+      // seq of optionals copies each expression's states per set of clauses that may follow it (DS-1054)
+      repeat(choice(
+        seq('where', field('where', $._expression)),
+        // no never/always: every binding that passes `where` is a finding
+        seq(field('quantifier', choice('never', 'always')), field('condition', $._expression)),
+        // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
+        seq('values', '{', repeat($.value_entry), '}'),
+        // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
+        seq('report', 'at', field('subject', $._expression)),
+        // PROVISIONAL: `place at P`: where the finding is written, apart from its subject: an entity's line, or
+        // closing(c), where the ref that closes a cycle is written; none, absent or unwritten: the subject's (DS-1048)
+        seq('place', 'at', field('place', $._primary)),
+        seq('message', field('message', $.string)),
+        seq('fix', field('fix', $.string)))), '}'),
     _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),
     // PROVISIONAL: `group g of class c by c.name`: each group of instances with the same key, in instance order
     group_binding: $ => seq('group', field('variable', $.name), 'of', field('kind', $._type_name), field('member', $.name),
