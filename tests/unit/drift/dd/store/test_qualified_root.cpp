@@ -27,4 +27,5 @@ TEST(TestQualifiedRoot, ANamesLocalPartIsWhatFollowsItsDomainAndItsSpec) {
   EXPECT_EQ(QualifiedRoot::local("driftspec:shop@store::Order"), "shop@store::Order");
   EXPECT_EQ(QualifiedRoot::local("shop@store::Order"), "shop@store::Order");
   EXPECT_EQ(QualifiedRoot::local("http://host"), "http://host");
+  EXPECT_EQ(QualifiedRoot::local("a:b:c:REQ-1"), "c:REQ-1");  // a domain and a spec at most
 }

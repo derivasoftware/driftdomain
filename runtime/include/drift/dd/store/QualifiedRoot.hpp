@@ -26,9 +26,15 @@ class QualifiedRoot {
 
   /// A name without its domain and its spec, each a prefix by the same rule (DS-957): what a kind's name pattern and its
   /// revision read. driftspec:alpha:REQ-00001-1 and alpha:REQ-00001-1 are REQ-00001-1; a path keeps its :: (shop@store::Order).
+  /// Two prefixes at most, a domain and a spec: a third is the local part's own, so a:b:c:REQ-1 is c:REQ-1, which no
+  /// kind's pattern of a bare id matches (w2:pC, !39).
   static std::string local(const std::string& name) {
     std::string rest = name;
-    for (std::string root = of(rest); !root.empty(); root = of(rest)) rest = rest.substr(root.size() + 1);
+    for (int taken = 0; taken < 2; ++taken) {
+      const std::string root = of(rest);
+      if (root.empty()) break;
+      rest = rest.substr(root.size() + 1);
+    }
     return rest;
   }
 };
