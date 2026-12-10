@@ -167,6 +167,7 @@ package driftdomain@drift {
       class QualifiedRoot {                // the one split rule: a written name's domain prefix, never a path's :: (DS-957)
         @requirement REQ-01327-1
         + static of(name: std::string) -> std::string
+        + static local(name: std::string) -> std::string { @requirement REQ-01328-1 }   // after its domain and its spec
       }
 
       class Revisions {                    // the kinds whose names carry a revision, each base's latest loaded (DS-961)

@@ -265,6 +265,13 @@ set_target_properties(test_generated_shared_names PROPERTIES CXX_STANDARD 20 CXX
 target_compile_definitions(test_generated_shared_names PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input")
 add_test(NAME test_generated_shared_names COMMAND test_generated_shared_names)
+# another spec's ids, their domain first (DS-957, MR2): dd check and the generated revisions store alike
+add_executable(test_generated_spec_ids tests/integration/drift/dd/generated/test_generated_spec_ids.cpp)
+target_link_libraries(test_generated_spec_ids PRIVATE generated_revisions driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_spec_ids PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_spec_ids PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
+                                                           DD_REVISIONS_IR="${engine_fixtures}/revisions.ir.json")
+add_test(NAME test_generated_spec_ids COMMAND test_generated_spec_ids)
 # an instance written more than once, read as one by dd check and the generated driftspec store alike (DS-955)
 add_executable(test_generated_reopened tests/integration/drift/dd/generated/test_generated_reopened.cpp)
 target_link_libraries(test_generated_reopened PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)

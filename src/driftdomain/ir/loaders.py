@@ -63,12 +63,13 @@ class Loaders:
         return lines
 
     def pattern_lines(self, k: Kind) -> list[str]:
-        """E-NAME-PATTERN, when the kind or an ancestor has a name pattern."""
+        """E-NAME-PATTERN, when the kind or an ancestor has a name pattern: over the name's local part, so an instance of
+        another spec (alpha:REQ-00001-1) is held to it as one of this one (DS-957)."""
         pat = self.x.model.pattern(k)
         if not pat:
             return []
         return [f"  static const std::regex kPattern({Names.string(pat)});",
-                f"  if (!std::regex_search(in.name, kPattern)) report(\"E-NAME-PATTERN\", \"error\", id, in.name + "
+                f"  if (!std::regex_search(drift::dd::store::QualifiedRoot::local(in.name), kPattern)) report(\"E-NAME-PATTERN\", \"error\", id, in.name + "
                 f"\" does not match \" + {Names.string(pat)});"]
 
     # ---- resolve ---------------------------------------------------------------------------------------------------

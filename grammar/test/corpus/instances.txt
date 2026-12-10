@@ -111,3 +111,27 @@ package driftcore@drift {
   (instance
     (name)
     (path)))
+
+========================================================================
+Ids of another spec, their domain first (DS-957)
+========================================================================
+
+requirement spec:alpha:REQ-00001-1 {
+  @refines spec:beta:REQ-00002-1 alpha:REQ-00003-1
+}
+requirement spec:REQ-00004-1 {
+}
+
+---
+
+(source_file
+  (instance
+    (name)
+    (spec_name)
+    (link
+      (name)
+      (spec_name)
+      (qualified_name)))
+  (instance
+    (name)
+    (qualified_name)))

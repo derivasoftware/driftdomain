@@ -39,8 +39,8 @@ class Revisions {
   /// Where the revision of `name` (bare, or domain:name) starts when it is a pinned name of `kind`; npos otherwise.
   std::size_t pinned(int kind, const std::string& name) const {
     if (!carried(kind)) return std::string::npos;
-    const std::string root = QualifiedRoot::of(name);  // a path's :: is no domain (DS-957)
-    const std::size_t from = root.empty() ? 0 : root.size() + 1;
+    // its local part, after its domain and its spec, each by the one split rule; a path's :: is neither (DS-957)
+    const std::size_t from = name.size() - QualifiedRoot::local(name).size();
     const std::string bare = name.substr(from);
     std::smatch m;
     if (!std::regex_search(bare, *shapes_[static_cast<std::size_t>(kind)]) ||

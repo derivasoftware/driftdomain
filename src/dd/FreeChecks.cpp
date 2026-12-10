@@ -1,6 +1,7 @@
 #include "drift/dd/FreeChecks.hpp"
 
 #include "drift/core/workspace/QualifiedNames.hpp"
+#include "drift/dd/store/QualifiedRoot.hpp"
 
 #include <regex>
 
@@ -28,7 +29,8 @@ void FreeChecks::instance(int id) {
   }
   for (const std::string& said : in.reopened) findings_.emit("W-ATTR-REOPENED", in, said);
   const KindDecl& kind = model_.kind(in.kind);
-  if (kind.pattern && !std::regex_search(in.name, std::regex(*kind.pattern)))
+  // its local part: an instance of another spec (alpha:REQ-00001-1) is held to its kind's pattern as one of this one (DS-957)
+  if (kind.pattern && !std::regex_search(drift::dd::store::QualifiedRoot::local(in.name), std::regex(*kind.pattern)))
     findings_.emit("E-NAME-PATTERN", in, in.name + " does not match " + *kind.pattern);
   attributes(in, kind);
   defaults(in, kind);

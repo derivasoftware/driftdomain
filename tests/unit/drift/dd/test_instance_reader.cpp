@@ -7,6 +7,7 @@
 #include <string>
 
 #include "drift/dd/InstanceReader.hpp"
+#include "drift/dd/LoadError.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace fs = std::filesystem;
@@ -50,6 +51,26 @@ TEST_F(TestInstanceReader, WalksEveryFolderByFolderThenByNameLeavingOutHiddenAnd
   std::string names;
   for (const auto& i : read["instances"]) names += i["name"].get<std::string>() + "@" + i["location"]["file"].get<std::string>() + " ";
   EXPECT_EQ(names, "A@a.dd B@b.dd K@.kept/k.dd AZ@a/z.dd ");  // the folder's own files, then its folders'
+}
+
+/// Another spec's id is written with its domain first (DS-957): the kind's domain is taken off the name, and a name of
+/// another domain is refused, saying how to write it.
+TEST_F(TestInstanceReader, TakesItsKindsDomainOffANameAndRefusesAnotherDomain) {
+  write("x.dd", "item d:alpha:IT-1 {\n  @uses d:beta:IT-2 beta:IT-3\n}\nitem d:IT-4 {\n}\nitem shop@store::Order {\n}\n");
+  const drift::dd::Json read = drift::dd::InstanceReader::document(root_.string(), "d");
+  ASSERT_EQ(read["instances"].size(), 3u);
+  EXPECT_EQ(read["instances"][0]["name"], "alpha:IT-1");
+  EXPECT_EQ(read["instances"][0]["refs"].dump(), R"({"uses":["d:beta:IT-2","beta:IT-3"]})");  // targets as written
+  EXPECT_EQ(read["instances"][1]["name"], "IT-4");
+  EXPECT_EQ(read["instances"][2]["name"], "shop@store::Order");
+  write("x.dd", "item alpha:IT-1 {\n}\n");
+  try {
+    drift::dd::InstanceReader::document(root_.string(), "d");
+    ADD_FAILURE() << "a name of another domain is read";
+  } catch (const drift::dd::LoadError& e) {
+    EXPECT_EQ(std::string(e.what()), (root_ / "x.dd").string() + ":1:1: alpha:IT-1 is written in the domain alpha, and its kind d:item "
+                                      "is of d: write another spec's id with its domain first, d:alpha:IT-1");
+  }
 }
 
 TEST_F(TestInstanceReader, RefusesAFileThatDoesNotParse) {

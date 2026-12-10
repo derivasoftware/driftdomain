@@ -8,6 +8,7 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/dd/DdLanguage.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/store/QualifiedRoot.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -80,11 +81,25 @@ void InstanceReader::read(const SyntaxTree& tree, const std::string& relative, c
     }
     const int line = static_cast<int>(ts_node_start_point(node).row) + 1;
     out.push_back(Json::object({{"kind", kind},
-                                {"name", tree.text(SyntaxTree::field(node, "name"))},
+                                {"name", name(tree, node, kind)},
                                 {"attributes", attributes},
                                 {"refs", refs},
                                 {"location", Json::object({{"file", relative}, {"line", line}})}}));
   }
+}
+
+// its name as the document writes it: one written with its domain (driftspec:alpha:REQ-00001-1, DS-957) has it taken
+// off when it is its kind's, and is refused when it is another; the domain always comes first, so alpha:REQ-00001-1 is
+// of the domain alpha
+std::string InstanceReader::name(const SyntaxTree& tree, TSNode node, const std::string& kind) {
+  const std::string written = tree.text(SyntaxTree::field(node, "name"));
+  const std::string root = store::QualifiedRoot::of(written);
+  if (root.empty()) return written;
+  const std::string own = store::QualifiedRoot::of(kind);
+  if (root != own)
+    throw LoadError(tree.place(node) + ": " + written + " is written in the domain " + root + ", and its kind " + kind + " is of " +
+                    own + ": write another spec's id with its domain first, " + own + ":" + written);
+  return written.substr(root.size() + 1);
 }
 
 // a literal, or a list of them

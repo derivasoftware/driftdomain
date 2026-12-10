@@ -2259,6 +2259,14 @@
           {
             "type": "path",
             "named": true
+          },
+          {
+            "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "spec_name",
+            "named": true
           }
         ]
       }
@@ -2348,6 +2356,10 @@
           },
           {
             "type": "qualified_path",
+            "named": true
+          },
+          {
+            "type": "spec_name",
             "named": true
           }
         ]
@@ -4324,6 +4336,10 @@
   {
     "type": "severity",
     "named": false
+  },
+  {
+    "type": "spec_name",
+    "named": true
   },
   {
     "type": "string",

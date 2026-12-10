@@ -23,6 +23,14 @@ class QualifiedRoot {
     const std::string prefix = name.substr(0, colon);
     return prefix.find_first_of(" \t@") == std::string::npos ? prefix : "";
   }
+
+  /// A name without its domain and its spec, each a prefix by the same rule (DS-957): what a kind's name pattern and its
+  /// revision read. driftspec:alpha:REQ-00001-1 and alpha:REQ-00001-1 are REQ-00001-1; a path keeps its :: (shop@store::Order).
+  static std::string local(const std::string& name) {
+    std::string rest = name;
+    for (std::string root = of(rest); !root.empty(); root = of(rest)) rest = rest.substr(root.size() + 1);
+    return rest;
+  }
 };
 
 }  // namespace store
