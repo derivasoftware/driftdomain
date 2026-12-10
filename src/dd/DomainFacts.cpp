@@ -29,7 +29,8 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
                {"rule", Perspective::Logic},        {"transition", Perspective::Dynamic}, {"check", Perspective::Logic},
                {"code", Perspective::Logic},        {"relation", Perspective::Static},  {"type", Perspective::Static},
                {"words", Perspective::View},        {"notation", Perspective::View},    {"palette", Perspective::View}};
-  for (const auto& k : kinds) out.kind(k.name, k.perspective, Containment::Keyed);
+  for (const auto& k : kinds)  // an attribute's rules are known by their place
+    out.kind(k.name, k.perspective, std::string(k.name) == "attribute" ? Containment::Ordered : Containment::Keyed);
   out.relationKind("inherits", false);
   out.relationKind("ref", false);
 
@@ -50,7 +51,7 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
         const std::string key = unique(d + ":" + x.at("name").get<std::string>());
         declare(out, key, kind, d, x, {"name", "attributes", "refs", "rules", "transitions"});  // those are its children
         if (x.contains("parent") && x.at("parent").is_string() && !x.at("parent").get<std::string>().empty())
-          out.relation("inherits", key, d + ":" + x.at("parent").get<std::string>(), "");
+          out.relation("inherits", key, qualified(d, x.at("parent").get<std::string>()), "");
         for (const Json& a : member(x, "attributes")) {
           const std::string at = unique(key + "." + a.at("name").get<std::string>());
           declare(out, at, "attribute", key, a, {"name", "rules"});
@@ -60,10 +61,10 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
         for (const Json& r : member(x, "refs")) {
           declare(out, unique(key + "." + r.at("name").get<std::string>()), "ref", key, r, {"name", "rules"});
           const Json& target = r.contains("target") ? r.at("target") : Json();
-          if (target.is_string()) out.relation("ref", key, d + ":" + target.get<std::string>(), "");
+          if (target.is_string()) out.relation("ref", key, qualified(d, target.get<std::string>()), "");
           if (target.is_array())  // a union: one relation to each kind it names
             for (const Json& t : target)
-              if (t.is_string()) out.relation("ref", key, d + ":" + t.get<std::string>(), "");
+              if (t.is_string()) out.relation("ref", key, qualified(d, t.get<std::string>()), "");
         }
         for (const Json& t : member(x, "transitions")) declare(out, unique(key + "~" + text(t)), "transition", key, Json{{"t", t}}, {});
         for (const Json& rule : member(x, "rules")) declare(out, unique(key + "#rule:" + text(rule)), "rule", key, Json{{"body", rule}}, {});
@@ -99,6 +100,10 @@ void DomainFacts::field(FactBase& out, const std::string& key, const char* kind,
   if (value.is_null()) return;  // written null: no value
   if (out.fieldNamed(kind, name) == FactBase::none()) out.field(kind, name, classOf(name));
   out.value(key, name, text(value));
+}
+
+std::string DomainFacts::qualified(const std::string& domain, const std::string& written) {
+  return written.find(':') == std::string::npos ? domain + ":" + written : written;
 }
 
 FieldClass DomainFacts::classOf(const std::string& field) {

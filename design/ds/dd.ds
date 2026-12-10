@@ -1800,6 +1800,7 @@ package driftdomain@drift {
       - static declare(out: drift::core::facts::FactBase, key: std::string, kind: char, parent: std::string, written: Json, skip: std::initializer_list<const char*>) -> void
       - static field(out: drift::core::facts::FactBase, key: std::string, kind: char, name: std::string, value: Json) -> void
       - static member(written: Json, name: char) -> Json   // an empty list when it writes none
+      - static qualified(domain: std::string, written: std::string) -> std::string   // as written when it names its domain
       - static classOf(field: std::string) -> drift::core::facts::FieldClass
       - static text(value: Json) -> std::string
     }

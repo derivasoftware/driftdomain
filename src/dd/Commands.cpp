@@ -67,7 +67,8 @@ int Commands::facts(const std::vector<std::string>& named, std::istream& in, std
     Engine engine;
     std::string revision;
     bool asModel = std::find(named.begin(), named.end(), "--domain") != named.end();
-    if (named.back() == "--stdin" && named.size() <= 2 && (named.size() == 1 || asModel)) {
+    const bool fromStdin = std::find(named.begin(), named.end(), "--stdin") != named.end();
+    if (fromStdin && named.size() <= 2 && (named.size() == 1 || asModel)) {
       const Json given = Json::parse(in);
       std::vector<std::pair<std::string, std::string>> texts;
       for (const Json& file : given.at("domain")) texts.emplace_back(file.at(0).get<std::string>(), file.at(1).get<std::string>());

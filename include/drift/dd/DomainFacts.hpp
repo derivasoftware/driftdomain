@@ -17,8 +17,10 @@ namespace dd {
 /// delta reads a domain's history: the domain `d`; its enums, traits and entities `d:name`; an entity's or trait's
 /// attributes and refs `d:name.member`, an attribute's rules `d:name.member#rule<i>`, its transitions `d:name~<t>` and
 /// its rules `d:name#rule:<body>`; checks `d:check:<code>`, codes `d:code:<code>`, relations `d:relation:<name>`, types
-/// `d:type:<name>`, and words, notation and palette `d:<part>:<key>`. Each sits in what declares it; an entity inherits
-/// its parent and a ref reaches its target, each kind of a union target, all relations. A field is what the document
+/// `d:type:<name>`, and words, notation and palette `d:<part>:<key>`. Each sits in what declares it, an attribute's
+/// rules in their order (its children are ordered, the rest keyed); an entity inherits
+/// its parent and a ref reaches its target, each kind of a union target, all relations, a kind named with its domain
+/// as written. A field is what the document
 /// writes of the declaration but its name and its children, as text (a string as it is, anything else as JSON); its
 /// meaning, a check's message and a code's fix are prose, the rest semantic; a value written null is none. A key
 /// declared again is told apart by its place, `key#2`, so no declaration is lost.
@@ -35,6 +37,8 @@ class DomainFacts {
                     const Json& value);
   /// What the document writes under a name, an empty list when it writes none.
   static const Json& member(const Json& written, const char* name);
+  /// A kind's key: bare in the declaring domain, as written when it names its domain (another's).
+  static std::string qualified(const std::string& domain, const std::string& written);
   static drift::core::facts::FieldClass classOf(const std::string& field);
   static std::string text(const Json& value);
 };

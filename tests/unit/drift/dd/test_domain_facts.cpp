@@ -28,7 +28,8 @@ Json document() {
                       {"name": "owns", "type": "name"}],
        "refs": [{"name": "owns", "target": ["m.box", "m.part"], "min": 0, "max": null, "base": "contains"}],
        "transitions": ["draft -> done"], "rules": ["size >= 0"]},
-      {"name": "m.part", "parent": "m.box"}],
+      {"name": "m.part", "parent": "m.box", "refs": [{"name": "far", "target": "e:thing", "base": "about"}]},
+      {"name": "m.far", "parent": "e:base"}],
     "checks": [{"code": "W-X", "severity": "warning", "message": "first"}, {"code": "W-X", "severity": "warning", "message": "second"}],
     "codes": [{"code": "W-X", "severity": "warning", "meaning": "it", "fix": "do"}],
     "relations": [{"name": "refers", "base": "about", "from": {"entity": "*"}}],
@@ -84,6 +85,8 @@ TEST(TestDomainFacts, RelatesAnEntityToItsParentAndEachKindItsRefsName) {
   EXPECT_EQ(targets(facts, "inherits", "d:m.part"), std::vector<std::string>{"d:m.box"});
   EXPECT_EQ(targets(facts, "inherits", "d:m.box"), std::vector<std::string>{"d:static"});
   EXPECT_EQ(targets(facts, "ref", "d:m.box"), (std::vector<std::string>{"d:m.box", "d:m.part"}));
+  EXPECT_EQ(targets(facts, "ref", "d:m.part"), std::vector<std::string>{"e:thing"});  // another domain's, as written
+  EXPECT_EQ(targets(facts, "inherits", "d:m.far"), std::vector<std::string>{"e:base"});
 }
 
 TEST(TestDomainFacts, KeepsWhatTheDocumentWritesButNamesAndChildrenWithTheirClasses) {
@@ -108,6 +111,8 @@ TEST(TestDomainFacts, GivesEachKindOfDeclarationItsPerspectiveAndTheFrame) {
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("check")), Perspective::Logic);
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("transition")), Perspective::Dynamic);
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("palette")), Perspective::View);
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("attribute")), drift::core::facts::Containment::Ordered);  // rules by place
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("entity")), drift::core::facts::Containment::Keyed);
   EXPECT_EQ(facts.frame().tool, "driftdomain");
   EXPECT_EQ(facts.frame().revision, "r9");
   EXPECT_EQ(facts.frame().roots, std::vector<std::string>{"d"});

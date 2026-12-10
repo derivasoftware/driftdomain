@@ -72,7 +72,7 @@ TEST(TestCommands, WritesADomainsDeclarationsAsTheModelFromStdin) {
   std::istringstream in(R"({"domain": [["m.dd", "domain d {\n  module m {\n    entity box : static {}\n  }\n}\n"]], "revision": "r3"})");
   std::ostringstream out;
   std::ostringstream err;
-  ASSERT_EQ(Commands::run({"facts", "--domain", "--stdin"}, in, out, err), 0) << err.str();
+  ASSERT_EQ(Commands::run({"facts", "--stdin", "--domain"}, in, out, err), 0) << err.str();  // in either order
   const drift::dd::Json facts = drift::dd::Json::parse(out.str());
   EXPECT_EQ(facts["frame"]["revision"], "r3");
   std::vector<std::string> keys;
