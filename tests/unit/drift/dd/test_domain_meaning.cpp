@@ -91,3 +91,15 @@ TEST_F(TestDomainMeaning, ReadsARequiredHeldAttributeAddedAsBreakingAnInstanceNo
   EXPECT_EQ(changes[0].key, "d:box.lang");
   EXPECT_EQ(changes[0].verdict, Verdict::Breaking);  // which instances, MeaningCount says (DS-1061)
 }
+
+TEST_F(TestDomainMeaning, ReadsEachMemberOfAMergeAsAMoveAndALiftedOneAsNeutral) {
+  const auto changes = MeaningFixture::laddered("merge-before.json", "merge-after.json");
+  ASSERT_EQ(changes.size(), 2u);
+  for (const auto& c : changes) {
+    EXPECT_EQ(c.key, "d:box.lang");
+    EXPECT_EQ(c.change, "moved");
+    EXPECT_EQ(c.rule, "lifted");
+    EXPECT_EQ(c.verdict, Verdict::Neutral);
+  }
+  EXPECT_EQ(changes[0].from == "d:crate.lang" ? changes[1].from : changes[0].from, "d:sack.lang");
+}

@@ -21,7 +21,8 @@
 /// instances: A (note, size 3, holds B and C), B (colour blue), C (colour red), W (weight heavy), O (an old). The lift
 /// pair (lift-*.json): box's size renamed bulk, crate's stamp moved up to box; K, a crate, writes both. The held pair
 /// (held-*.json): box gains lang, required and held; P writes it and holds Q, which writes none; R, held by nothing,
-/// writes none.
+/// writes none. The merge pair (merge-*.json): crate's lang and sack's lang moved up to box, which both derive from; K, a
+/// crate, and S, a sack, write it.
 using drift::dd::Json;
 
 class MeaningFixture {
@@ -42,7 +43,7 @@ class MeaningFixture {
     const auto b = drift::dd::DomainFacts::of(read(before), "");
     const auto a = drift::dd::DomainFacts::of(read(after), "");
     const drift::core::exec::SequentialExecutor executor;
-    const drift::dd::DomainHints hints;
+    const drift::dd::DomainHints hints(a);
     return drift::dd::DomainMeaning::of(
         b, a, drift::core::delta::Print::diff(drift::core::delta::Print(b), drift::core::delta::Print(a)),
         drift::core::delta::Ladder(executor, hints).match(b, a));

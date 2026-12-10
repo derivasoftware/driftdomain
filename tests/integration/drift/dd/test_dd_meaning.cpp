@@ -81,6 +81,19 @@ TEST_F(TestDdMeaning, SaysTheSameOfTheDriftspecDomainOnStdinAsOnDisk) {
   EXPECT_EQ(fromDisk["counts"]["observed"], 0);
 }
 
+TEST_F(TestDdMeaning, ReadsMembersMovedUpFromTwoKindsToTheirCommonParentAsOneMergeBreakingNothing) {
+  const Json m = meaning({"meaning", fixture("merge-before.json").string(), fixture("merge-after.json").string(),
+                          "--instances", fixture("merge-instances.json").string()});
+  ASSERT_EQ(m["changes"].size(), 2u);
+  for (const auto& c : m["changes"]) {
+    EXPECT_EQ(c["rule"], "lifted");
+    EXPECT_EQ(c["verdict"], "neutral");
+  }
+  EXPECT_EQ(m["verdicts"]["breaking"], 0);
+  EXPECT_TRUE(m["predicted"].empty());
+  EXPECT_EQ(m["counts"]["observed"], 0);
+}
+
 TEST_F(TestDdMeaning, PairsARenameAndALiftThroughTheLadder) {
   const Json m = meaning({"meaning", fixture("lift-before.json").string(), fixture("lift-after.json").string(), "--instances",
                           fixture("lift-instances.json").string()});
