@@ -41,14 +41,22 @@ class TestDriftspecAsDs : public ::testing::Test {
   /// "code | subject | message" of each finding of the domain's codes, the line beside it.
   using Said = std::multimap<std::string, int>;
 
-  /// ds's findings and coverage, its ids written as dd names them.
+  /// ds's findings and coverage, its ids written as dd names them: an id, or a diagram's or a step's as ds's messages
+  /// write it, without diagram: (Identity::diagramName, DS-1031), where that is not dd's name already.
   static Said ds() {
     const Json recorded = read(dir() / "shop.ds.json");
     const Json names = read(dir() / "shop.names.json");  // longest id first, so no id is replaced inside a longer one
+    const auto replaced = [](std::string& text, const std::string& id, const std::string& name) {
+      for (std::size_t at = text.find(id); at != std::string::npos; at = text.find(id, at + name.size()))
+        text.replace(at, id.size(), name);
+    };
     const auto named = [&](std::string text) {
-      for (const auto& [id, name] : names.items())
-        for (std::size_t at = text.find(id); at != std::string::npos; at = text.find(id, at + name.get<std::string>().size()))
-          text.replace(at, id.size(), name.get<std::string>());
+      static const std::string kDiagram = "diagram:";
+      for (const auto& [id, name] : names.items()) {
+        replaced(text, id, name.get<std::string>());
+        if (id.rfind(kDiagram, 0) == 0 && id.substr(kDiagram.size()) != name.get<std::string>())
+          replaced(text, id.substr(kDiagram.size()), name.get<std::string>());
+      }
       return text;
     };
     Said out;
@@ -88,7 +96,7 @@ class TestDriftspecAsDs : public ::testing::Test {
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
-  ASSERT_EQ(ds.size(), 32u);
+  ASSERT_EQ(ds.size(), 36u);  // 32, and DS-1031's four fields no kind declares (a rule, a definition, a sequence, a step)
   const std::set<std::string> ds_alone = {"E-MSG-ARITY | pad | pad takes 1 to 2 parameters, 3 given"};
   ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
   const std::map<std::string, std::string> unsaid = {  // ds's message -> dd's: the step's written name

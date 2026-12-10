@@ -295,6 +295,40 @@
     },
     {
       "kind": "driftspec:views.diagram",
+      "name": "WALK_Odd",
+      "attributes": {
+        "kind": "walkthrough"
+      },
+      "refs": {
+        "steps": [
+          "WALK_Odd.1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 188
+      }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "WALK_Odd.1",
+      "attributes": {
+        "colour": "red",
+        "show": "classes",
+        "text": "a step"
+      },
+      "refs": {
+        "shows": [
+          "classes"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 190
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
       "name": "WALK_Shop",
       "attributes": {
         "kind": "walkthrough"
@@ -420,6 +454,38 @@
       }
     },
     {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-9",
+      "attributes": {
+        "colour": "red",
+        "if": "x is class",
+        "parameters": "x"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 173
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-9",
+      "attributes": {
+        "colour": "red",
+        "for": "class c",
+        "holds": "c is class"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 167
+      }
+    },
+    {
       "kind": "driftspec:structure.interface",
       "name": "desk",
       "attributes": {
@@ -452,6 +518,81 @@
       "location": {
         "file": "shop.ds",
         "line": 164
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "till",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 177
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Till",
+      "attributes": {},
+      "refs": {
+        "methods": [
+          "Till.open"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 178
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Till.open",
+      "attributes": {
+        "params": [],
+        "returns": "void",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 179
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.sequence",
+      "name": "Till.open.sequence",
+      "attributes": {
+        "colour": "red",
+        "subject": "Till::open"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 181
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "Till.open.m0",
+      "attributes": {
+        "argc": 0,
+        "args": "",
+        "expands": "extra@till::Till::open::sequence",
+        "from": "self",
+        "op": "open",
+        "result_scope": "extra@till",
+        "result_type": "void",
+        "to": "self",
+        "type": "extra@till::Till"
+      },
+      "refs": {
+        "calls": [
+          "Till.open"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 183
       }
     },
     {

@@ -28,6 +28,7 @@ class DsExpressions:
         self.guards: list = []  # the fields an enclosing if's condition finds written: (variable, field)
         self.branch: int = 0  # how many if branches the expression is in
         self.closures: dict = {}  # C++ name -> the set any over a closure reads, made once per walk (DS-1030)
+        self.texts: dict = {}  # a text the check names (a binding over unknown(x), a value) -> its C++ local (DS-1031)
 
     @staticmethod
     def q(text: str) -> str:
@@ -96,15 +97,24 @@ class DsExpressions:
 
     def path(self, path: list) -> str:
         """A variable's id, one of its fields, or a bare word: an enum value written where a value goes."""
+        if len(path) == 1 and path[0] in self.texts:
+            return self.texts[path[0]]
         if path[0] not in self.env:
             if len(path) == 1:
                 return self.q(path[0])
             raise ValueError(f"ds checks have no path {'.'.join(path)}")
         if len(path) == 1:
-            return f"{path[0]}.id"
+            return self.identity(path[0])
         if len(path) > 2:
             raise ValueError(f"ds checks have no path {'.'.join(path)}")
         return self.field(path[0], path[1])
+
+    def identity(self, var: str) -> str:
+        """A variable as a message names it: its id, without diagram: for a kind ds names so (Identity::diagramName)."""
+        if self.domain.kind(self.env[var]) not in self.domain.diagram_named:
+            return f"{var}.id"
+        self.uses.add("identity")
+        return f"model::Identity({var}.id).diagramName()"
 
     def field(self, var: str, step: str) -> str:
         if step in ("id", "name"):
@@ -187,7 +197,7 @@ class DsExpressions:
 
     def call(self, e: dict) -> str:
         fn, args = e["call"], e["args"]
-        text = {"if": self.choice, "count": self.count, "matches": self.matches}.get(fn)
+        text = {"if": self.choice, "count": self.count, "matches": self.matches, "kind": self.kind}.get(fn)
         if text is not None:
             return text(args)
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
@@ -215,6 +225,13 @@ class DsExpressions:
         otherwise = self.expr(args[2])
         self.branch -= 1
         return f"({cond} ? {then} : {otherwise})"
+
+    def kind(self, args: list) -> str:
+        """kind(x): the word ds names x's kind by, its metamodel's nameOf (DS-1031)."""
+        path = args[0].get("path", []) if len(args) == 1 else []
+        if len(path) != 1 or path[0] not in self.env:
+            raise ValueError(f"ds checks have no kind of {json.dumps(args)[:60]}")
+        return f"context.metamodel().nameOf({path[0]}.kind)"
 
     def count(self, args: list) -> str:
         """count(split(t, sep)): the parts of t at sep with more than spaces, counted in one pass with no copy, as many

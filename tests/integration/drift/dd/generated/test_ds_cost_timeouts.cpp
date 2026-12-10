@@ -48,6 +48,6 @@ TEST_F(TestDsCostTimeouts, EveryCostTestHasATimeout) {
     const double seconds = timeout(test);
     EXPECT_GT(seconds, 0) << name << " has no TIMEOUT: a runaway in it hangs the run";
   }
-  EXPECT_GE(costs, 5u);  // test_rules_cost, test_ds_artefact_cost, test_ds_text_cost, test_ds_closure_cost,
+  EXPECT_GE(costs, 6u);  // test_rules_cost, test_ds_artefact_cost, test_ds_text_cost, test_ds_closure_cost, test_ds_fields_cost,
                          // test_generated_cost: the listing was read
 }

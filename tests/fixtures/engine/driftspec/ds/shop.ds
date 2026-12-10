@@ -163,4 +163,33 @@ package extra {
     kind: cli
     operation serve(x: int) -> int : UC-00009-1
   }
+  // DS-1031: a field its kind does not declare, on a rule, a definition and a sequence
+  rule RULE-9 {
+    @requirement REQ-00001-1
+    for class c
+    holds c is class
+    colour: red
+  }
+  definition DEF-9(x) {
+    if x is class
+    colour: red
+  }
+  module till {
+    class Till {
+      + open() -> void
+    }
+    sequence Till::open {
+      colour: red
+      self -> open()
+    }
+  }
+}
+// DS-1031: and on a walkthrough step
+diagram WALK_Odd {
+  kind: walkthrough
+  step Only {
+    show: classes
+    text: a step
+    colour: red
+  }
 }

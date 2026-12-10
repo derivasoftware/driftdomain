@@ -385,28 +385,34 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # The checks the generator writes, generated from domains/driftspec, compiled against the double of ds's model and run
 # on the conformance case's workspace, give what ds 0.3.44 recorded of it: a code of several checks and a field a kind
 # does not declare (DS-1028: W-PARENT-IGNORED, W-DEFINITION-NO-CASE), the text forms (DS-1029: W-RULE-NO-CLAIM,
-# W-DIAGRAM-DEPTH), any over a closure (DS-1030: W-USECASE-UNREALISED)
+# W-DIAGRAM-DEPTH), any over a closure (DS-1030: W-USECASE-UNREALISED), a binding over unknown(x), values and kind(x)
+# (DS-1031: W-FIELD-UNKNOWN's checks over a kind of ds, in every module)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
 add_custom_command(
   OUTPUT "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
-         "${ds_several}/src/ds/check/ViewChecks.cpp"
+         "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
   BYPRODUCTS "${ds_several}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_several}/include/drift/ds/check/LogicChecks.hpp"
-             "${ds_several}/include/drift/ds/check/ViewChecks.hpp"
+             "${ds_several}/include/drift/ds/check/ViewChecks.hpp" "${ds_several}/include/drift/ds/check/BehaviourChecks.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
-          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED --out "${ds_several}" --source domains/driftspec
+          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN --out "${ds_several}"
+          --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only logic
-          --class LogicChecks --codes W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM --out "${ds_several}" --source domains/driftspec
+          --class LogicChecks --codes W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-FIELD-UNKNOWN --out "${ds_several}"
+          --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only views
-          --class ViewChecks --codes W-DIAGRAM-DEPTH --out "${ds_several}" --source domains/driftspec
+          --class ViewChecks --codes W-DIAGRAM-DEPTH,W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only behaviour
+          --class BehaviourChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
 add_executable(test_ds_generated_checks tests/integration/drift/dd/generated/test_ds_generated_checks.cpp
                                         "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
-                                        "${ds_several}/src/ds/check/ViewChecks.cpp")
+                                        "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp")
 target_include_directories(test_ds_generated_checks PRIVATE "${ds_several}/include"
                                                           "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
 target_link_libraries(test_ds_generated_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
@@ -432,6 +438,17 @@ endif()
 target_link_libraries(test_ds_closure_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_closure_cost COMMAND test_ds_closure_cost)
 set_tests_properties(test_ds_closure_cost PROPERTIES TIMEOUT 60)
+# a binding over unknown(x) costs in proportion to the model (DS-1031), counted as test_ds_artefact_cost counts
+add_executable(test_ds_fields_cost tests/integration/drift/dd/generated/test_ds_fields_cost.cpp
+                                   "${ds_several}/src/ds/check/BehaviourChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
+                                   "${ds_several}/src/ds/check/ViewChecks.cpp")
+target_include_directories(test_ds_fields_cost PRIVATE "${ds_several}/include" "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_fields_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_fields_cost PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_fields_cost COMMAND test_ds_fields_cost)
+set_tests_properties(test_ds_fields_cost PROPERTIES TIMEOUT 60)
 # Every cost test has its hang guard: ctest lists each with a TIMEOUT (DS-1029)
 add_executable(test_ds_cost_timeouts tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp)
 target_link_libraries(test_ds_cost_timeouts PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)

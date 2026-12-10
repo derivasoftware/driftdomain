@@ -145,6 +145,37 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01335-1 {
+      status: draft
+      title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
+      text:
+        DS-1031. for x, k in unknown(x) is a loop over x's fields, each one the metamodel declares (fieldOf) passed,
+        k the field's name, by reference. A check with no assertion says each binding. values {n: e} are locals of
+        their names, read by the message, inside the loop when the check binds one. kind(x) is the metamodel's
+        nameOf(x.kind), the kind's keyword. A module takes a code's checks over its own kinds, so W-FIELD-UNKNOWN is
+        checked in every module. {x} of a kind the mapping lists in diagram_named (Diagram, Step: ids that begin with
+        diagram:) is Identity(x.id).diagramName(), as ds's messages name them. A second binding other than unknown of
+        the first, and a binding or a value named as the member's own names, are refused, named. ds checks every
+        entity, expected ones too; an expected entity never writes a field (ExtensionBinder, Linker), so the walk
+        that passes them says the same.
+      rationale:
+        DS-953, W-FIELD-UNKNOWN, card 1 of 2 (code-f3): 10 of its 12 checks generate, those over a kind of ds; the
+        two over a base, common.artefact and common.structure, are card 2.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01335-1 {
+      status: draft
+      @requirement REQ-01335-1
+      title: Integration tests confirm W-FIELD-UNKNOWN's checks over a kind of ds, generated and run on the conformance case's workspace, give ds 0.3.44's findings for those kinds word for word, and cost in proportion to the model
+      text: DS-1031. The five findings for deep, RULE-9, DEF-9, Till::open's sequence and WALK_Odd's step, by code, subject, message and line; their instructions from 6000 to 12000 rules, steps and messages grow less than 2^1.5 times (2.00 measured).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.FindsWhatTheSizedModelBreaks
+        tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.GrowsLinearlyWithTheModel
+    }
+
     requirement REQ-01334-1 {
       status: draft
       title: The ds generator shall write any over a closure as a set made once per walk, so that W-USECASE-UNREALISED generates as ds reports it, in proportion to the model
@@ -835,12 +866,14 @@ package driftdomain@driftdomain {
     module dsdomain {
       class DsDomain {
         @requirement REQ-00905-1
+        @requirement REQ-01335-1
         + domain: dict
         + entities: dict
         + traits: dict
         + enums: dict
         + identity: list[str]
         + parents_order: dict
+        + diagram_named: set
         + kind(entity: str) -> str | None
         + chain(entity: str) -> list[dict]
         + descends(entity: str, ancestor: str) -> bool
@@ -871,6 +904,7 @@ package driftdomain@driftdomain {
         @requirement REQ-00905-1
         @requirement REQ-01333-1
         @requirement REQ-01334-1
+        @requirement REQ-01335-1
         + refs domain: DsDomain
         + env: dict
         + reads: dict
@@ -881,6 +915,7 @@ package driftdomain@driftdomain {
         + guards: list
         + branch: int
         + closures: dict
+        + texts: dict
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
@@ -891,6 +926,8 @@ package driftdomain@driftdomain {
         + path(path: list) -> str
         + field(var: str, step: str) -> str
         + guarded(var: str, step: str) -> str
+        + identity(var: str) -> str
+        + kind(args: list) -> str
         + quantifier(e: dict) -> str
         + closed(e: dict) -> tuple[str, str]
         + within(entity: str, step: str) -> tuple[str, str, str]
@@ -909,17 +946,24 @@ package driftdomain@driftdomain {
         @requirement REQ-01332-1
         @requirement REQ-01333-1
         @requirement REQ-01334-1
+        @requirement REQ-01335-1
         + refs domain: DsDomain
         + name: str
+        + module: str | None
         + uses: set
         + static member(code: str) -> str
         + checks_of(code: str) -> list[tuple[str, dict]]
+        + within(c: dict) -> bool
         + checked(code: str, c: dict) -> dict
+        + static unknown(bound: list) -> bool
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None) -> str
         + parameters(var: str, sets: list[str]) -> str
         + functions(code: str) -> list[tuple[str, str, str, dict, str]]
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + named(code: str, name: str, x: DsExpressions) -> str
+        + broken(c: dict, x: DsExpressions) -> str | None
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
