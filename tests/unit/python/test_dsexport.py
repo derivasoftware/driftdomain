@@ -1,0 +1,84 @@
+import json
+
+import pytest
+
+from driftdomain.ir.dsexport import DsExport
+
+__covers__ = (DsExport,)
+
+
+def loc(line):
+    return {"file": "./w.ds", "line": line, "column": 1}
+
+
+EXPORT = {
+    "version": "0.3.44",
+    "entities": [
+        {"id": "shop", "kind": "package", "fields": {"language": "go"}, "flags": [], "location": loc(1)},
+        {"id": "shop@store", "kind": "module", "fields": {"language": "go"}, "flags": [], "location": loc(2)},
+        {"id": "shop@store::Point", "kind": "class", "fields": {}, "flags": ["dataclass"], "location": loc(3)},
+        {"id": "shop@store::Point::norm", "kind": "method", "fields": {"params": "a: int, b: int"}, "flags": ["abstract"],
+         "location": loc(4)},
+        {"id": "shop@store::Desk::sell::sequence::m0", "kind": "message", "fields": {"argc": "2"}, "flags": [],
+         "location": loc(5)},
+        {"id": "diagram:WALK::1", "kind": "step", "fields": {"text": "t"}, "flags": [], "location": loc(6)},
+        {"id": "diagram:WALK", "kind": "diagram", "fields": {"kind": "walkthrough"}, "flags": [], "location": loc(7)},
+    ],
+    "relations": [
+        {"kind": "contains", "from": "shop", "to": "shop@store"},
+        {"kind": "contains", "from": "shop@store", "to": "shop@store::Point"},
+        {"kind": "contains", "from": "shop@store::Point", "to": "shop@store::Point::norm"},
+        {"kind": "contains", "from": "diagram:WALK", "to": "diagram:WALK::1"},
+        {"kind": "calls", "from": "shop@store::Desk::sell::sequence::m0", "to": "shop@store::Point::norm"},
+        {"kind": "about", "from": "shop@store::Point", "to": "shop"},
+    ],
+    "findings": [{"code": "W-X", "subject": "shop@store::Point", "message": "m", "location": loc(3)}],
+    "coverage": [],
+}
+
+
+class TestDsExport:
+    def test_a_name_leaves_out_the_package_and_a_declared_module_and_joins_members_by_dots(self):
+        x = DsExport(EXPORT, "w.ds")
+        assert x.name("shop@store::Point::norm") == "Point.norm"
+        assert x.name("shop@store::Desk::sell::sequence::m0") == "Desk.sell.m0"
+        assert x.name("diagram:WALK::1") == "WALK.1"
+        assert x.name("shop@other::Thing") == "other.Thing"  # no module of that name: kept
+        assert list(x.names())[0] == "shop@store::Desk::sell::sequence::m0"  # the longest first
+
+    def test_an_entity_is_an_instance_of_the_domains_kind_its_fields_flags_and_relations_as_written(self):
+        doc = DsExport(EXPORT, "w.ds").instances("w")
+        by = {i["name"]: i for i in doc["instances"]}
+        assert by["Point"]["kind"] == "driftspec:structure.class"
+        assert by["Point"]["attributes"] == {"dataclass": True}
+        assert by["Point"]["refs"] == {"methods": ["Point.norm"]}  # contains, by the kinds it joins; about is none
+        assert by["Point.norm"]["attributes"] == {"params": ["a: int", "b: int"], "abstract": True}
+        assert by["Desk.sell.m0"]["attributes"] == {"argc": 2}
+        assert by["Desk.sell.m0"]["refs"] == {"calls": ["Point.norm"]}
+        assert by["WALK"]["refs"] == {"steps": ["WALK.1"]}
+        assert by["Point"]["location"] == {"file": "w.ds", "line": 3}
+
+    def test_a_language_held_from_the_container_is_not_written_and_written_puts_back_what_the_export_leaves_out(self):
+        doc = DsExport(EXPORT, "w.ds", {"Point.norm": {"params": ["a: int", "b: int = 0"]}}).instances("w")
+        by = {i["name"]: i for i in doc["instances"]}
+        assert by["shop"]["attributes"] == {"language": "go"}
+        assert by["store"]["attributes"] == {}
+        assert by["Point.norm"]["attributes"]["params"] == ["a: int", "b: int = 0"]
+
+    def test_the_record_keeps_each_findings_code_subject_message_and_line(self):
+        rec = DsExport(EXPORT, "w.ds", revision="driftspec abc").record()
+        assert rec["about"].startswith("ds check of w.ds, recorded with ds 0.3.44 (driftspec abc):")
+        assert rec["findings"] == [{"code": "W-X", "subject": "shop@store::Point", "message": "m", "line": 3}]
+
+    def test_two_ids_of_one_name_are_refused(self):
+        twice = dict(EXPORT, entities=EXPORT["entities"] + [
+            {"id": "other@store::Point", "kind": "class", "fields": {}, "flags": [], "location": loc(9)},
+            {"id": "other@store", "kind": "module", "fields": {}, "flags": [], "location": loc(8)}])
+        with pytest.raises(ValueError, match="two of ds's ids give one dd name"):
+            DsExport(twice, "w.ds").names()
+
+    def test_main_writes_the_three_files_under_out(self, tmp_path):
+        export = tmp_path / "e.json"
+        export.write_text(json.dumps(EXPORT))
+        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
+        assert sorted(p.name for p in tmp_path.glob("w.*.json")) == ["w.ds.json", "w.instances.json", "w.names.json"]
