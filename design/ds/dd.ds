@@ -860,6 +860,8 @@ package driftdomain@drift {
       - kindOf(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::string
       - groups(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json
       - tail(tree: SyntaxTree, node: TSNode, exprs: Expressions, out: Json) -> void
+      - static clauses(tree: SyntaxTree, node: TSNode) -> void fails ReadError   // its clauses after for in their order, each once (DS-1054)
+      - static rank(keyword: std::string) -> int
     }
 
     class DomainReader {                     // one domain block, or one layer

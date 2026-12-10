@@ -1,6 +1,9 @@
 #include "drift/dd/CheckReader.hpp"
 
+#include <map>
 #include <utility>
+
+#include "drift/dd/ReadError.hpp"
 
 namespace drift {
 namespace dd {
@@ -18,8 +21,34 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["code"] = tree.text(SyntaxTree::field(node, "code"));
   out["severity"] = tree.text(SyntaxTree::field(node, "severity"));
   out["for"] = bindings;
+  clauses(tree, node);
   tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
   return out;
+}
+
+// the grammar reads a check's clauses after for as a repeat, any order and any number: here they are held to one order,
+// each once, so the texts read are those the grammar's seq of optionals read (DS-1054)
+void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
+  static const char* const kNames[] = {"where", "never/always", "values", "report at", "place at", "message", "fix"};
+  int last = -1;
+  for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
+    const TSNode child = ts_node_child(node, i);
+    const int at = ts_node_is_named(child) ? -1 : rank(ts_node_type(child));
+    if (at < 0) continue;
+    const std::string where = tree.place(child) + ": check " + tree.text(SyntaxTree::field(node, "code"));
+    if (at == last) throw ReadError(where + " writes " + kNames[at] + " twice: a check writes each clause once");
+    if (at < last)
+      throw ReadError(where + " writes " + kNames[at] + " after " + kNames[last] +
+                      ": a check's clauses go where, never/always, values, report at, place at, message, fix");
+    last = at;
+  }
+}
+
+int CheckReader::rank(const std::string& keyword) {
+  static const std::map<std::string, int> kRank = {{"where", 0},  {"never", 1},   {"always", 1}, {"values", 2},
+                                                   {"report", 3}, {"place", 4},   {"message", 5}, {"fix", 6}};
+  const auto found = kRank.find(keyword);
+  return found == kRank.end() ? -1 : found->second;
 }
 
 Json CheckReader::predicate(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
