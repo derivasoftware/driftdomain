@@ -41,10 +41,11 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="no call no-cycle"):
             DsChecks(ds_domain, "C").functions("E-CYCLE")
 
-    def test_a_check_placed_but_at_a_member_it_binds_is_refused_until_cycles_bind(self, ds_domain):
-        """DS-1049: a finding is placed at its subject or at a member the check binds; at a cycle's edge, not yet."""
+    def test_a_check_placed_but_at_a_member_it_binds_is_refused_and_closing_only_under_a_cycle_binding(self, ds_domain):
+        """DS-1049: a finding is placed at its subject or at a member the check binds; closing(c) places a cycle
+        binding's finding (DS-1051), refused under any other binding."""
         ds_domain.domain["checks"][0]["place"] = {"call": "closing", "args": [{"path": ["r"]}]}
-        with pytest.raises(ValueError, match="W-REQ-NO-VERIFICATION is placed at .* not at a cycle's closing edge yet"):
+        with pytest.raises(ValueError, match="W-REQ-NO-VERIFICATION is placed at .* closing\\(c\\) places only a cycle binding's"):
             DsChecks(ds_domain, "C").functions("W-REQ-NO-VERIFICATION")
 
     HELD = {"code": "E-HELD", "severity": "error",

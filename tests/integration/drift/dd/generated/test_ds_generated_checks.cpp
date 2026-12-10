@@ -63,7 +63,8 @@ class TestDsGeneratedChecks : public ::testing::Test {
   }
 
   /// The workspace's entities of the kinds the double has, each by ds's id, with its fields, its flags and its line;
-  /// every instance's refs as ds's relations of that name, from it to each it names (DS-1030), and a class's members
+  /// every instance's refs as ds's relations of that name, from it to each it names, at the line it writes it (DS-1030,
+  /// DS-1051), and a class's members
   /// also as ds's contains, the relation its MemberBinder relates them by (DS-1049).
   static model::Model workspace() {
     static const std::map<std::string, model::Kind> kKinds = {
@@ -119,7 +120,11 @@ class TestDsGeneratedChecks : public ::testing::Test {
       const std::string from = idOf.at(i["name"].get<std::string>());
       for (const auto& [ref, names] : i["refs"].items())
         for (const auto& name : names) {
-          m.relate({ref, from, idOf.at(name.get<std::string>())});
+          // where the ref writes it, from the instance's ref_locations (DS-1048): a cycle's place (DS-1051)
+          drift::core::finding::Location at;
+          if (i.contains("ref_locations") && i["ref_locations"].contains(ref) && i["ref_locations"][ref].contains(name.get<std::string>()))
+            at.line = i["ref_locations"][ref][name.get<std::string>()]["line"].get<int>();
+          m.relate({ref, from, idOf.at(name.get<std::string>()), at});
           if (kHeld.count(ref)) m.relate({"contains", from, idOf.at(name.get<std::string>())});
         }
     }
@@ -221,5 +226,14 @@ TEST_F(TestDsGeneratedChecks, WalkthroughsGiveWhatDsGivesWordForWord) {
 TEST_F(TestDsGeneratedChecks, AMemberBindingGivesWhatDsGivesWordForWordAtTheMember) {
   const std::set<std::string> codes = {"E-DATACLASS-ABSTRACT"};
   EXPECT_EQ(recorded(codes).size(), 1u);  // store::Point's abstract norm, at its line (92), not the class's (90)
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+// The cycle binding (DS-1051): ds's walk, one per cycle check, at the edge that closes the cycle. The workspace's three
+// cycles ds 0.3.44 recorded: two requirements refining each other, two use cases, and two classes deriving from each
+// other, each from where ds's walk enters it.
+TEST_F(TestDsGeneratedChecks, TheCycleCodesAreDsWordForWordAtTheEdgeThatClosesEachCycle) {
+  const std::set<std::string> codes = {"E-REFINES-CYCLE", "E-INHERITANCE-CYCLE"};
+  EXPECT_EQ(recorded(codes).size(), 3u);  // REQ-00003-1, UC-00001-1, shop@store::Left
   EXPECT_EQ(given(codes), recorded(codes));
 }

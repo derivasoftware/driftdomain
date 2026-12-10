@@ -411,7 +411,7 @@ add_custom_command(
              "${ds_several}/include/drift/ds/check/StructureChecks.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
-          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN --out "${ds_several}"
+          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN,E-REFINES-CYCLE,E-INHERITANCE-CYCLE --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only logic
@@ -426,7 +426,7 @@ add_custom_command(
           --class BehaviourChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
-          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT --out "${ds_several}"
+          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE --out "${ds_several}"
           --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
@@ -450,6 +450,16 @@ endif()
 target_link_libraries(test_ds_text_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_text_cost COMMAND test_ds_text_cost)
 set_tests_properties(test_ds_text_cost PROPERTIES TIMEOUT 60)  # the hang guard, as test_ds_artefact_cost's
+# the cycle walk (DS-1051): one per cycle check over its kinds, as ds's one walk finds them; its cost counted as above
+add_executable(test_ds_cycle_walk tests/integration/drift/dd/generated/test_ds_cycle_walk.cpp
+                                  "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/StructureChecks.cpp")
+target_include_directories(test_ds_cycle_walk PRIVATE "${ds_several}/include" "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_cycle_walk SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_cycle_walk PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_cycle_walk COMMAND test_ds_cycle_walk)
+set_tests_properties(test_ds_cycle_walk PROPERTIES TIMEOUT 60)  # the hang guard
 # any over a closure costs in proportion to the model (DS-1030), counted as test_ds_artefact_cost counts
 add_executable(test_ds_closure_cost tests/integration/drift/dd/generated/test_ds_closure_cost.cpp
                                     "${ds_several}/src/ds/check/ArtefactChecks.cpp")
