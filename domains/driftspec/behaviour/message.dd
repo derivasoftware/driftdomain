@@ -5,7 +5,7 @@ domain driftspec {
       attribute to: name? syntax "who receives it"
       attribute op: name? syntax "the operation called"
       attribute args: names = [] syntax "the arguments"
-      attribute argc: number? syntax "how many arguments"
+      attribute argc: int? syntax "how many arguments"
       attribute result: name? syntax "the value it produces"
       attribute return: text? syntax "what a return gives back"
       attribute fails: name? syntax "the failure a path ends with: fail <Failure>"
@@ -22,8 +22,13 @@ domain driftspec {
 
     check E-MSG-ARITY : error {
       for message m, o in m.calls where written(m.argc)
-      always count(o.params) == m.argc
-      message "{m} passes {m.argc} arguments to {o}, which takes another number."
+      // BehaviourTyping::call: the finding is the operation's; a parameter with a default may be left out, which the
+      // language cannot count (no count of the members that pass), so an operation with a default is not judged here
+      // (DS-1027)
+      always m.argc == count(o.params) or join(o.params, ",") matches "="
+      values { most: count(o.params), s: plural(count(o.params), "", "s") }
+      report at o
+      message "{o} takes {most} parameter{s}, {m.argc} given"
     }
   }
 }

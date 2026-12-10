@@ -42,6 +42,39 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
+    requirement REQ-01330-1 {
+      status: draft
+      title: The driftspec domain shall give, for each of the codes it checks, the findings ds gives, with ds's subjects, messages, counts and conditions, save what its language cannot say
+      text:
+        DS-1027, under DS-953; ds's semantics are the reference (code-f3). For E-DATACLASS-ABSTRACT, E-INHERITANCE-CYCLE,
+        E-MSG-ARITY, E-REFINES-CYCLE, W-DEFINITION-NO-CASE, W-DIAGRAM-DEPTH, W-FIELD-UNKNOWN, W-LANGUAGE-UNKNOWN,
+        W-PARENT-IGNORED, W-REQ-NO-VERIFICATION, W-RULE-NO-CLAIM, W-RULE-NO-REQUIREMENT, W-USECASE-UNREALISED,
+        W-VER-NO-TEST and W-WALK-EMPTY, dd check over domains/driftspec gives, on an instance document of a workspace,
+        the findings ds check gives on it: each cycle once with its path, from where the walk enters it; every kind's
+        unknown fields, named by kind; a parent: field on a requirement, a verification or a constraint; a use case
+        realised through a specialisation at any depth; a definition or a step absent or empty; a walkthrough with no
+        step; a depth that is neither a number nor *, which the domain holds as text (type number); an arity at the
+        called operation. What its language cannot say is named: a step's name as written after step; a call to an
+        operation with a default parameter, not judged, as no count of the members that pass exists; and where ds
+        places a finding whose subject is another entity (a cycle's closing ref, a dataclass's abstract member, an
+        arity's message). ds's generated files are unchanged.
+      rationale:
+        DS-953 measured: of the domain's 15 codes, 9 said something other than ds (a cycle once per member, three of
+        W-FIELD-UNKNOWN's kinds' groups with another message, the use case's specialisations, W-WALK-EMPTY's
+        condition, a depth's *), so a check generated from them would change what ds reports.
+      tags: dd, driftspec, domain
+    }
+
+    verification VER-01330-1 {
+      status: draft
+      @requirement REQ-01330-1
+      title: An integration test confirms dd check over the driftspec domain gives the findings ds 0.3.44 gives on one workspace of every code, word for word and at their lines, save the named differences
+      text: DS-1027. tests/fixtures/engine/driftspec/ds: shop.ds, the case as ds writes it; shop.instances.json, the same from ds's export; shop.ds.json, what ds 0.3.44 reports; shop.names.json, ds's ids as dd names them. Restoring any of the domain's files as they were fails it.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
+    }
+
     requirement REQ-00946-1 {
       status: draft
       title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
@@ -1851,7 +1884,7 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
-      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 }   // over domains/driftspec: what ds reports
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

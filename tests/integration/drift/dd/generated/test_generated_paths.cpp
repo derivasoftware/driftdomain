@@ -39,11 +39,13 @@ class TestGeneratedPaths : public ::testing::Test {
 };
 
 /// A ref to a path finds the instance of that path (REQ-01327-1): the cycle runs through shop@stock::Location, which
-/// Order names with its domain, and not through shop@store::Location, which Order names bare; nothing is open.
+/// Order names with its domain, and not through shop@store::Location, which Order names bare; nothing is open. The cycle
+/// is one finding, its path as ds writes it (DS-1027).
 TEST_F(TestGeneratedPaths, TwoInstancesOfOneNameInTwoModulesAreTwoAndARefFindsTheOneItsPathNames) {
   const auto [engine, generated] = both();
   EXPECT_EQ(generated, engine);
-  EXPECT_EQ(said(engine), (std::vector<std::string>{"E-INHERITANCE-CYCLE driftspec:shop@store::Order",
-                                                    "E-INHERITANCE-CYCLE driftspec:shop@stock::Location"}))
+  EXPECT_EQ(said(engine), (std::vector<std::string>{"E-INHERITANCE-CYCLE driftspec:shop@stock::Location"})) << engine;
+  EXPECT_NE(engine.find("a cycle: shop@stock::Location derives from shop@store::Order derives from shop@stock::Location"),
+            std::string::npos)
       << engine;
 }

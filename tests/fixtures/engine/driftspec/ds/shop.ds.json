@@ -1,0 +1,217 @@
+{
+  "about": "ds check of shop.ds, recorded with ds 0.3.44 (driftspec 62456d72): its export's findings and coverage, each with its line (DS-1027)",
+  "findings": [
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "subject": "shop",
+      "message": "shop is written in 'rusy', which looks like a misspelling of rust",
+      "line": 4
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "REQ-00002-1",
+      "message": "requirement REQ-00002-1 has a field 'colour' that a requirement does not declare",
+      "line": 10
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "subject": "REQ-00002-1",
+      "message": "REQ-00002-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "line": 10
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "subject": "REQ-00003-1",
+      "message": "a cycle: REQ-00003-1 refines REQ-00004-1 refines REQ-00003-1",
+      "line": 22
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "subject": "UC-00001-1",
+      "message": "a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1",
+      "line": 38
+    },
+    {
+      "code": "W-USECASE-SIGNATURE",
+      "subject": "shop@api::run",
+      "message": "shop@api::run realises UC-00004-1 but takes and gives (int) -> int, not () -> int",
+      "line": 55
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "subject": "shop@RULE-1",
+      "message": "shop@RULE-1 says more than one claim: write one holds or one never",
+      "line": 57
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "subject": "shop@RULE-3",
+      "message": "shop@RULE-3 says neither what holds nor what must never happen",
+      "line": 67
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "subject": "shop@RULE-4",
+      "message": "shop@RULE-4 says more than one claim: write one holds or one never",
+      "line": 71
+    },
+    {
+      "code": "W-DEFINITION-NO-CASE",
+      "subject": "shop@DEF-3",
+      "message": "shop@DEF-3 says no case in which it holds: write if <literals>",
+      "line": 80
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "subject": "shop@store::Left",
+      "message": "a cycle: shop@store::Left derives from shop@store::Right derives from shop@store::Left",
+      "line": 86
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "shop@store::Point",
+      "message": "class shop@store::Point has a field 'colour' that a class does not declare",
+      "line": 89
+    },
+    {
+      "code": "E-DATACLASS-ABSTRACT",
+      "subject": "shop@store::Point",
+      "message": "shop@store::Point is a dataclass: a value type has no abstract methods (norm)",
+      "line": 91
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "subject": "shop@store::add",
+      "message": "shop@store::add takes 2 parameters, 1 given",
+      "line": 98
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "subject": "shop@store::pad",
+      "message": "shop@store::pad takes 1 to 2 parameters, 3 given",
+      "line": 100
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "subject": "diagram:deep",
+      "message": "deep asks for depth 'deep': a number, or * for every level",
+      "line": 117
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "diagram:deep",
+      "message": "diagram deep has a field 'colour' that a diagram does not declare",
+      "line": 117
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "subject": "diagram:back",
+      "message": "back asks for depth '-3': a number, or * for every level",
+      "line": 122
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "subject": "diagram:WALK_Empty",
+      "message": "diagram:WALK_Empty has no step: write step <title> { ... }",
+      "line": 126
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "subject": "diagram:WALK_Shop::2",
+      "message": "diagram:WALK_Shop::2 (Second) says nothing: write text: <a sentence>",
+      "line": 135
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "subject": "diagram:WALK_Shop::3",
+      "message": "diagram:WALK_Shop::3 (Third) shows no diagram: write show: <diagram>",
+      "line": 138
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "CST-00001-1",
+      "message": "constraint CST-00001-1 has a field 'parent' that a constraint does not declare",
+      "line": 143
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "subject": "CST-00001-1",
+      "message": "CST-00001-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "line": 143
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "subject": "VER-00009-1",
+      "message": "verification VER-00009-1 has a field 'parent' that a verification does not declare",
+      "line": 147
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "subject": "VER-00009-1",
+      "message": "VER-00009-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "line": 147
+    }
+  ],
+  "coverage": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "subject": "REQ-00002-1",
+      "message": "REQ-00002-1 is approved and nothing verifies it",
+      "line": 10
+    },
+    {
+      "code": "W-REQ-UNREALISED",
+      "subject": "REQ-00002-1",
+      "message": "REQ-00002-1 is approved and nothing satisfies it, by itself or through its refinements",
+      "line": 10
+    },
+    {
+      "code": "W-VER-NO-TEST",
+      "subject": "VER-00002-1",
+      "message": "VER-00002-1 verifies by test but names no tests",
+      "line": 30
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "subject": "UC-00001-1",
+      "message": "UC-00001-1 is realised by no interface operation, nor is any use case that specialises it",
+      "line": 35
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "subject": "UC-00002-1",
+      "message": "UC-00002-1 is realised by no interface operation, nor is any use case that specialises it",
+      "line": 38
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "subject": "UC-00003-1",
+      "message": "UC-00003-1 is realised by no interface operation, nor is any use case that specialises it",
+      "line": 41
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "subject": "UC-00005-1",
+      "message": "UC-00005-1 is realised by no interface operation, nor is any use case that specialises it",
+      "line": 47
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "subject": "UC-00006-1",
+      "message": "UC-00006-1 is realised by no interface operation, nor is any use case that specialises it",
+      "line": 50
+    },
+    {
+      "code": "W-OPERATION-NO-BEHAVIOUR",
+      "subject": "shop@api::run",
+      "message": "shop@api::run has no sequence that says how it is handled",
+      "line": 55
+    },
+    {
+      "code": "W-RULE-NO-REQUIREMENT",
+      "subject": "shop@RULE-1",
+      "message": "shop@RULE-1 answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>",
+      "line": 57
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+// The ds side of the driftspec domain's conformance case (DS-1027): one case of each of the domain's 15 codes, as ds
+// writes them; shop.instances.json is the same workspace as dd reads it, shop.ds.json what ds 0.3.44 reports of it.
+// shop.instances.json is ds export's, save pad's params, written as here: the export leaves a parameter's default out.
+package shop {
+  language: rusy
+  requirement REQ-00001-1 {
+    title: The shop shall sell
+    status: approved
+  }
+  requirement REQ-00002-1 {
+    title: The shop shall bill
+    status: approved
+    parent: REQ-00001-1
+    colour: red
+  }
+  requirement REQ-00003-1 {
+    title: The shop shall count
+    @refines REQ-00004-1
+  }
+  requirement REQ-00004-1 {
+    title: The shop shall total
+    @refines REQ-00003-1
+  }
+  verification VER-00001-1 {
+    title: A test sells
+    method: test
+    tests: t.cpp::T.A
+    @requirement REQ-00001-1
+  }
+  verification VER-00002-1 {
+    title: A test counts
+    method: test
+    @requirement REQ-00003-1
+  }
+  usecase UC-00001-1 greet() -> int : UC-00002-1 {
+    title: One
+  }
+  usecase UC-00002-1 greet() -> int : UC-00001-1 {
+    title: Two
+  }
+  usecase UC-00003-1 greet() -> int {
+    title: Three
+  }
+  usecase UC-00004-1 greet() -> int {
+    title: Four
+  }
+  usecase UC-00005-1 greet() -> int {
+    title: Five, generic
+  }
+  usecase UC-00006-1 greet() -> int : UC-00005-1 {
+    title: Six, specific and unrealised
+  }
+  interface api {
+    kind: cli
+    operation run(x: int) -> int : UC-00004-1
+  }
+  rule RULE-1 {
+    for class c
+    holds c is class
+    never c is class
+  }
+  rule RULE-2 {
+    @requirement REQ-00001-1
+    for class c
+    holds c is class
+  }
+  rule RULE-3 {
+    @requirement REQ-00001-1
+    for class c
+  }
+  rule RULE-4 {
+    @requirement REQ-00001-1
+    for class c
+    holds c is class
+    holds c is class
+  }
+  definition DEF-1(x) {
+    if x is class
+  }
+  definition DEF-3(x) {
+  }
+  module store {
+    class Left : Right {
+      + go() -> void
+    }
+    class Right : Left {
+      + stop() -> void
+    }
+    dataclass Point {
+      colour: red
+      + abstract norm() -> double
+      + size(unit: string) -> int
+    }
+    class Desk {
+      + sell(item: string) -> int
+    }
+    sequence Desk::sell {
+      self -> add(1) -> a
+      self -> add(1, 2) -> b
+      self -> pad(1, 2, 3) -> c
+      return 0
+    }
+    function add(a: int, b: int) -> int {
+    }
+    function pad(a: int, b: int = 0) -> int {
+    }
+  }
+}
+diagram classes {
+  kind: class
+  depth: 3
+}
+diagram calls {
+  kind: class
+  depth: *
+}
+diagram deep {
+  kind: class
+  depth: deep
+  colour: red
+}
+diagram back {
+  kind: class
+  depth: -3
+}
+diagram WALK_Empty {
+  kind: walkthrough
+}
+diagram WALK_Shop {
+  kind: walkthrough
+  step First {
+    show: classes
+    text: the classes
+  }
+  step Second {
+    show: classes
+  }
+  step Third {
+    text: nothing shown
+  }
+}
+package extra {
+  constraint CST-00001-1 {
+    title: A bound
+    parent: REQ-00001-1
+  }
+  verification VER-00009-1 {
+    title: A review
+    method: review
+    parent: REQ-00001-1
+  }
+}

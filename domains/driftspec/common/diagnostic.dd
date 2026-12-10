@@ -1,5 +1,69 @@
 domain driftspec {
   module common {
+    // StructureCheck::checkFields (W-FIELD-UNKNOWN): every entity, each field its kind does not declare, once. A check
+    // binds one kind (and what derives from it), and no kind holds them all: one check per group, together every kind
+    // of ds, each once (DS-1027)
+    check W-FIELD-UNKNOWN : warning {
+      for common.artefact x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for common.structure x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for artefacts.outcome x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for behaviour.view x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for behaviour.sequence x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for behaviour.message x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for behaviour.frame x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for logic.state x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for logic.rule x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for logic.definition x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for views.diagram x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for views.step x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+
     // what ds reports -> finding
     entity diagnostic : finding {
       attribute code: name

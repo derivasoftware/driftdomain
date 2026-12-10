@@ -13,16 +13,18 @@ domain driftspec {
       ref inherits -> usecase [0..*] : depends  inverse specialised-by
     }
 
+    // StructureCheck::checkCycles over inherits: each cycle once; a use case's cycle is of use cases alone (DS-1027)
     check E-INHERITANCE-CYCLE : error {
-      for usecase u
-      always no-cycle(u.inherits)
-      message "{u} specialises itself through a cycle."
+      for cycle c in inherits of usecase
+      values { path: join(c, " derives from ") }
+      message "a cycle: {path}"
     }
 
     check W-USECASE-UNREALISED : coverage {
       for usecase u
-      never empty(u.realised-by) and empty(u.specialised-by)
-      message "No interface operation realises {u}, nor any use case that specialises it."
+      // UseCaseContracts: realised by an operation, or a specialisation at any depth is (DS-1027)
+      always not empty(u.realised-by) or any(s in closure(u.specialised-by) where not empty(s.realised-by))
+      message "{u} is realised by no interface operation, nor is any use case that specialises it"
     }
 
     words {

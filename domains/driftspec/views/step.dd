@@ -13,10 +13,28 @@ domain driftspec {
       ref points-at -> * [0..1] : shows       // any entity
     }
 
+    // WalkthroughCheck: a step that shows no diagram and one that says nothing, each its own finding, absent or empty
+    // (two checks each, as a condition that reads an absent field is skipped); ds names the step by its id and the name
+    // written after step, which the domain does not hold (DS-1027)
     check W-WALK-EMPTY : warning {
       for step s
-      never not written(s.shows) or not written(s.text)
-      message "{s} shows no diagram or says nothing."
+      never not written(s.show)
+      message "{s} shows no diagram: write show: <diagram>"
+    }
+    check W-WALK-EMPTY : warning {
+      for step s where written(s.show)
+      never empty(s.show)
+      message "{s} shows no diagram: write show: <diagram>"
+    }
+    check W-WALK-EMPTY : warning {
+      for step s
+      never not written(s.text)
+      message "{s} says nothing: write text: <a sentence>"
+    }
+    check W-WALK-EMPTY : warning {
+      for step s where written(s.text)
+      never empty(s.text)
+      message "{s} says nothing: write text: <a sentence>"
     }
 
     words {

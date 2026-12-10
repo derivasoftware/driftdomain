@@ -1,16 +1,10 @@
 {
   "findings": [
     {
-      "code": "E-ATTR-TYPE",
+      "code": "E-ATTR-UNKNOWN",
       "severity": "error",
-      "subject": "driftspec:calls",
-      "message": "calls.depth is not a int"
-    },
-    {
-      "code": "E-ATTR-TYPE",
-      "severity": "error",
-      "subject": "driftspec:deep",
-      "message": "deep.depth is not a int"
+      "subject": "driftspec:CST-00001-1",
+      "message": "CST-00001-1 writes parent, which driftspec:artefacts.constraint does not declare"
     },
     {
       "code": "E-ATTR-UNKNOWN",
@@ -27,6 +21,12 @@
     {
       "code": "E-ATTR-UNKNOWN",
       "severity": "error",
+      "subject": "driftspec:VER-00009-1",
+      "message": "VER-00009-1 writes parent, which driftspec:artefacts.verification does not declare"
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
       "subject": "driftspec:deep",
       "message": "deep writes colour, which driftspec:views.diagram does not declare"
     },
@@ -34,49 +34,37 @@
       "code": "E-DATACLASS-ABSTRACT",
       "severity": "error",
       "subject": "driftspec:Point",
-      "message": "Dataclass Point declares the abstract method Point.norm: a value type has no abstract behaviour."
+      "message": "Point is a dataclass: a value type has no abstract methods (norm)"
     },
     {
       "code": "E-INHERITANCE-CYCLE",
       "severity": "error",
       "subject": "driftspec:Left",
-      "message": "Left derives from itself through a cycle."
-    },
-    {
-      "code": "E-INHERITANCE-CYCLE",
-      "severity": "error",
-      "subject": "driftspec:Right",
-      "message": "Right derives from itself through a cycle."
+      "message": "a cycle: Left derives from Right derives from Left"
     },
     {
       "code": "E-INHERITANCE-CYCLE",
       "severity": "error",
       "subject": "driftspec:UC-1",
-      "message": "UC-1 specialises itself through a cycle."
-    },
-    {
-      "code": "E-INHERITANCE-CYCLE",
-      "severity": "error",
-      "subject": "driftspec:UC-2",
-      "message": "UC-2 specialises itself through a cycle."
+      "message": "a cycle: UC-1 derives from UC-2 derives from UC-1"
     },
     {
       "code": "E-MSG-ARITY",
       "severity": "error",
-      "subject": "driftspec:m1",
-      "message": "m1 passes 1 arguments to add, which takes another number."
+      "subject": "driftspec:add",
+      "message": "add takes 2 parameters, 1 given"
     },
     {
       "code": "E-REFINES-CYCLE",
       "severity": "error",
       "subject": "driftspec:REQ-00003-1",
-      "message": "REQ-00003-1 refines itself through a cycle: a requirement cannot detail itself."
+      "message": "a cycle: REQ-00003-1 refines REQ-00004-1 refines REQ-00003-1"
     },
     {
-      "code": "E-REFINES-CYCLE",
-      "severity": "error",
-      "subject": "driftspec:REQ-00004-1",
-      "message": "REQ-00004-1 refines itself through a cycle: a requirement cannot detail itself."
+      "code": "W-DEFINITION-NO-CASE",
+      "severity": "warning",
+      "subject": "driftspec:DEF-1",
+      "message": "DEF-1 says no case in which it holds: write if <literals>"
     },
     {
       "code": "W-DEFINITION-NO-CASE",
@@ -88,25 +76,43 @@
       "code": "W-DIAGRAM-DEPTH",
       "severity": "warning",
       "subject": "driftspec:back",
-      "message": "back asks for depth -3, which is neither a number nor *."
+      "message": "back asks for depth '-3': a number, or * for every level"
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "severity": "warning",
+      "subject": "driftspec:deep",
+      "message": "deep asks for depth 'deep': a number, or * for every level"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:CST-00001-1",
+      "message": "constraint CST-00001-1 has a field 'parent' that a constraint does not declare"
     },
     {
       "code": "W-FIELD-UNKNOWN",
       "severity": "warning",
       "subject": "driftspec:Point",
-      "message": "Point writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+      "message": "class Point has a field 'colour' that a class does not declare"
     },
     {
       "code": "W-FIELD-UNKNOWN",
       "severity": "warning",
       "subject": "driftspec:REQ-00002-1",
-      "message": "REQ-00002-1 writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+      "message": "requirement REQ-00002-1 has a field 'colour' that a requirement does not declare"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "severity": "warning",
+      "subject": "driftspec:VER-00009-1",
+      "message": "verification VER-00009-1 has a field 'parent' that a verification does not declare"
     },
     {
       "code": "W-FIELD-UNKNOWN",
       "severity": "warning",
       "subject": "driftspec:deep",
-      "message": "deep writes the field 'colour', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+      "message": "diagram deep has a field 'colour' that a diagram does not declare"
     },
     {
       "code": "W-LANGUAGE-UNKNOWN",
@@ -117,8 +123,20 @@
     {
       "code": "W-PARENT-IGNORED",
       "severity": "warning",
+      "subject": "driftspec:CST-00001-1",
+      "message": "CST-00001-1 carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "severity": "warning",
       "subject": "driftspec:REQ-00002-1",
       "message": "REQ-00002-1 carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "severity": "warning",
+      "subject": "driftspec:VER-00009-1",
+      "message": "VER-00009-1 carries a parent: field; nest it in its parent or write @refines <id-revision>"
     },
     {
       "code": "W-RULE-NO-CLAIM",
@@ -133,10 +151,28 @@
       "message": "RULE-3 says neither what holds nor what must never happen"
     },
     {
+      "code": "W-RULE-NO-CLAIM",
+      "severity": "warning",
+      "subject": "driftspec:RULE-4",
+      "message": "RULE-4 says more than one claim: write one holds or one never"
+    },
+    {
       "code": "W-WALK-EMPTY",
       "severity": "warning",
       "subject": "driftspec:deep.2",
-      "message": "deep.2 shows no diagram or says nothing."
+      "message": "deep.2 says nothing: write text: <a sentence>"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "severity": "warning",
+      "subject": "driftspec:deep.3",
+      "message": "deep.3 shows no diagram: write show: <diagram>"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "severity": "warning",
+      "subject": "driftspec:empty",
+      "message": "empty has no step: write step <title> { ... }"
     }
   ],
   "coverage": [
@@ -155,8 +191,32 @@
     {
       "code": "W-USECASE-UNREALISED",
       "severity": "coverage",
+      "subject": "driftspec:UC-1",
+      "message": "UC-1 is realised by no interface operation, nor is any use case that specialises it"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:UC-2",
+      "message": "UC-2 is realised by no interface operation, nor is any use case that specialises it"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
       "subject": "driftspec:UC-3",
-      "message": "No interface operation realises UC-3, nor any use case that specialises it."
+      "message": "UC-3 is realised by no interface operation, nor is any use case that specialises it"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:UC-5",
+      "message": "UC-5 is realised by no interface operation, nor is any use case that specialises it"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "severity": "coverage",
+      "subject": "driftspec:UC-6",
+      "message": "UC-6 is realised by no interface operation, nor is any use case that specialises it"
     },
     {
       "code": "W-VER-NO-TEST",
