@@ -1,5 +1,5 @@
 {
- "about": "DriftSpec's generator-side orders (Owner, 2026-11-28: moved out of the .dd). identity: the Kind enumerators' order, the kinds' identities, append only; parents: a kind's parents in the order its table lists them, where that is not the containment's own order; diagram_named: the kinds whose ids ds writes with diagram: before them and whose messages name them without it, Identity::diagramName (DS-1031). C++ names (the generator's side).",
+ "about": "DriftSpec's generator-side orders (Owner, 2026-11-28: moved out of the .dd). identity: the Kind enumerators' order, the kinds' identities, append only; parents: a kind's parents in the order its table lists them, where that is not the containment's own order; diagram_name_codes: the codes whose messages name an entity by Identity::diagramName, its id without diagram: (StructureCheck::checkFields, DS-1031; WalkthroughCheck writes the id itself, DS-1047); written_name: a kind's attribute that ds keeps as Entity::name, the name written after its keyword, not in its fields (DS-1047). C++ names (the generator's side).",
  "identity": [
   "Package",
   "Module",
@@ -57,8 +57,10 @@
    "Operator"
   ]
  },
- "diagram_named": [
-  "Diagram",
-  "Step"
- ]
+ "diagram_name_codes": [
+  "W-FIELD-UNKNOWN"
+ ],
+ "written_name": {
+  "Step": "label"
+ }
 }

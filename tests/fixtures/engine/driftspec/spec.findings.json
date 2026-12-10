@@ -160,13 +160,13 @@
       "code": "W-WALK-EMPTY",
       "severity": "warning",
       "subject": "driftspec:deep.2",
-      "message": "deep.2 says nothing: write text: <a sentence>"
+      "message": "deep.2 (Second) says nothing: write text: <a sentence>"
     },
     {
       "code": "W-WALK-EMPTY",
       "severity": "warning",
       "subject": "driftspec:deep.3",
-      "message": "deep.3 shows no diagram: write show: <diagram>"
+      "message": "deep.3 (Third) shows no diagram: write show: <diagram>"
     },
     {
       "code": "W-WALK-EMPTY",

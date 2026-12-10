@@ -33,6 +33,7 @@ class DsExpressions:
         self.lists: dict = {}  # C++ name -> (variable, field, separator): unique(split(x.f, sep)), made once per binding
         self.members: dict = {}  # C++ constant -> an enum's values, in the domain's order, made once (DS-1033)
         self.absent: bool = False  # whether a value may be absent, so the binding said nothing (first of none)
+        self.diagram_names: bool = False  # whether the check's messages name an entity without diagram: (DS-1047)
 
     @staticmethod
     def q(text: str) -> str:
@@ -123,8 +124,9 @@ class DsExpressions:
         return self.field(path[0], path[1])
 
     def identity(self, var: str) -> str:
-        """A variable as a message names it: its id, without diagram: for a kind ds names so (Identity::diagramName)."""
-        if not self.domain.diagram_named & set(self.domain.kinds(self.env[var])):
+        """A variable as a message names it: its id, without diagram: in a code whose messages ds writes so
+        (Identity::diagramName, which leaves any other id as it is; DS-1047)."""
+        if not self.diagram_names:
             return f"{var}.id"
         self.uses.add("identity")
         return f"model::Identity({var}.id).diagramName()"
@@ -132,6 +134,8 @@ class DsExpressions:
     def field(self, var: str, step: str) -> str:
         if step in ("id", "name"):
             return f"{var}.{step}"
+        if self.domain.written_name.get(self.domain.kind(self.env[var])) == step:
+            return f"{var}.name"  # ds keeps it as Entity::name, always written (DS-1047)
         a = self.domain.member(self.env[var], "attributes", step)
         if a is None:
             raise ValueError(f"{self.env[var]} has no attribute {step}")
@@ -359,7 +363,9 @@ class DsExpressions:
         return text.replace("}}", "}")
 
     def message(self, template: str) -> str:
-        """The message: its text, and each {key} as a path reads it; {{ and }} write a brace (DS-1028)."""
+        """The message: its text, and each {key} as a path reads it; {{ and }} write a brace (DS-1028). A key names a
+        variable, one of its fields or a value, never a call: whatever may be absent is a value, made, and absent
+        tested, before the finding is pushed (DS-1033)."""
         parts, i, text = [], 0, ""
         while (j := template.find("{", i)) >= 0:
             if template[j + 1:j + 2] == "{":

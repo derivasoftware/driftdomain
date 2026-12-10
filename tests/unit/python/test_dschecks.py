@@ -230,8 +230,8 @@ class TestDsChecks:
         plain = DsChecks(ds_domain, "C").source(["W-REQ-NO-VERIFICATION"], "c.hpp")
         assert "<set>" not in plain and "parts(" not in plain and "<algorithm>" not in plain
 
-    def test_identity_is_included_only_where_a_message_names_a_kind_by_its_diagram_name(self, ds_domain):
-        ds_domain.diagram_named = {"Verification"}
+    def test_identity_is_included_only_where_a_code_names_by_the_diagram_name(self, ds_domain):
+        ds_domain.diagram_name_codes = {"W-VER-NO-TEST"}
         assert '#include "drift/ds/model/Identity.hpp"' in DsChecks(ds_domain, "C").source(["W-VER-NO-TEST"], "c.hpp")
         assert "Identity.hpp" not in DsChecks(ds_domain, "C").source(["W-REQ-NO-VERIFICATION"], "c.hpp")
 

@@ -88,9 +88,9 @@ class TestDriftspecAsDs : public ::testing::Test {
   }
 };
 
-/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), save what the domain cannot say: a step's
-/// name as written after step, which the domain does not hold; a call to an operation with a default parameter, as the
-/// language has no count of the members that pass, so the domain does not judge it; and the place of a finding whose
+/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), a step by its label too (DS-1047), save
+/// what the domain cannot say: a call to an operation with a default parameter, as the language has no count of the
+/// members that pass, so the domain does not judge it; and the place of a finding whose
 /// subject is not where ds reports it (a cycle at the ref that closes it, a dataclass at the abstract member, an arity
 /// at the message), as a finding's subject and its place are one entity in the domain's language.
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
@@ -99,11 +99,6 @@ TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   ASSERT_EQ(ds.size(), 39u);  // 32, DS-1031's four fields no kind declares, DS-1033's three languages
   const std::set<std::string> ds_alone = {"E-MSG-ARITY | pad | pad takes 1 to 2 parameters, 3 given"};
   ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
-  const std::map<std::string, std::string> unsaid = {  // ds's message -> dd's: the step's written name
-      {"W-WALK-EMPTY | WALK_Shop.2 | WALK_Shop.2 (Second) says nothing: write text: <a sentence>",
-       "W-WALK-EMPTY | WALK_Shop.2 | WALK_Shop.2 says nothing: write text: <a sentence>"},
-      {"W-WALK-EMPTY | WALK_Shop.3 | WALK_Shop.3 (Third) shows no diagram: write show: <diagram>",
-       "W-WALK-EMPTY | WALK_Shop.3 | WALK_Shop.3 shows no diagram: write show: <diagram>"}};
   const std::set<std::string> elsewhere = {  // reported at its subject: ds's line is another entity's
       "E-REFINES-CYCLE | REQ-00003-1 | a cycle: REQ-00003-1 refines REQ-00004-1 refines REQ-00003-1",
       "E-INHERITANCE-CYCLE | UC-00001-1 | a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1",
@@ -116,12 +111,10 @@ TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
       EXPECT_EQ(dd.count(said), 0u) << said;
       continue;
     }
-    const auto renamed = unsaid.find(said);
-    const std::string expected = renamed == unsaid.end() ? said : renamed->second;
-    const auto found = dd.find(expected);
+    const auto found = dd.find(said);
     ASSERT_NE(found, dd.end()) << "dd does not say: " << said;
-    EXPECT_EQ(dd.count(expected), ds.count(said)) << said;
-    if (found->second != line) lines_apart.insert(expected);
+    EXPECT_EQ(dd.count(said), ds.count(said)) << said;
+    if (found->second != line) lines_apart.insert(said);
   }
   EXPECT_EQ(lines_apart, elsewhere);
 }
