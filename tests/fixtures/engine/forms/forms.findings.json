@@ -1,6 +1,16 @@
 {
   "findings": [
     {
+      "code": "W-COUNT-WHERE",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a takes 1 to 3, 1 left as 1",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
       "code": "W-FIRST-OF-LIST",
       "severity": "warning",
       "subject": "forms:a",
@@ -58,6 +68,26 @@
       "location": {
         "file": "forms.ds",
         "line": 1
+      }
+    },
+    {
+      "code": "W-WRITTEN-FIELD",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a writes a default first in {\"default\":\"1\",\"name\":\"y\"}",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-COUNT-WHERE",
+      "severity": "warning",
+      "subject": "forms:b",
+      "message": "b takes 1 to 1, 0 left as 1",
+      "location": {
+        "file": "forms.ds",
+        "line": 2
       }
     },
     {

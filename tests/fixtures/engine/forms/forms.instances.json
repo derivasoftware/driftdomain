@@ -10,6 +10,19 @@
         "tags": [
           "z",
           "y"
+        ],
+        "params": [
+          {
+            "name": "x"
+          },
+          {
+            "default": "1",
+            "name": "y"
+          },
+          {
+            "default": "2",
+            "name": "z"
+          }
         ]
       },
       "refs": {},
@@ -24,6 +37,11 @@
       "attributes": {
         "tags": [
           "z"
+        ],
+        "params": [
+          {
+            "name": "x"
+          }
         ]
       },
       "refs": {},

@@ -36,6 +36,10 @@ class Engine {
   /// Whether a finding's severity fails the check: dd check exits 1 (DS-963).
   bool fails(const std::vector<Reported>& findings) const;
   const Model& model() const { return model_; }
+  /// The instances and their relations the last run read (DS-1044).
+  const Workspace& workspace() const { return workspace_; }
+  /// A finding's severity by the name the domain gives it (DS-1044).
+  std::string severityName(const Reported& reported) const;
 
  private:
   Model model_;

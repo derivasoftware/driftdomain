@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_COMMANDS_HPP
 #define DRIFTDOMAIN_DD_COMMANDS_HPP
 
+#include <istream>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -18,10 +19,17 @@ namespace dd {
 class Commands {
  public:
   static int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err);
+  /// As run, reading what `facts --stdin` is given from `in`.
+  static int run(const std::vector<std::string>& args, std::istream& in, std::ostream& out, std::ostream& err);
 
  private:
   static int read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
   static int check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
+  /// `facts [--revision R] [--instances PATH] DOMAIN...`, or `facts --stdin` (DS-1044): the run's facts as FactsJson
+  /// writes them. From stdin it reads {"domain": [[path, text], ...], "instances": document?, "revision": R?}, so a
+  /// version read from git is never written to disk. With `--domain`, the domain's declarations as the model
+  /// (DomainFacts), from the files named or from stdin. A --revision or --instances that names nothing is refused.
+  static int facts(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err);
   /// A domain document: a .json parsed, else the .dd files and folders read.
   static Json domain(const std::vector<std::string>& named);
   static Json instances(const Engine& engine, const std::string& path);

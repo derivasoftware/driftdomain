@@ -1,6 +1,6 @@
 // The driftspec domain says what ds reports (DS-1027): tests/fixtures/engine/driftspec/ds holds one case of each of the
 // domain's 15 codes as ds writes it (shop.ds), the same workspace as dd reads it (shop.instances.json, from ds's export),
-// what ds 0.3.44 reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
+// what ds 0.3.50 reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
 // domains/driftspec gives the findings ds gives, each with ds's code, subject, message and line, save the differences
 // the domain's language cannot say, each named here with its reason.
 #include <gtest/gtest.h>
@@ -88,15 +88,14 @@ class TestDriftspecAsDs : public ::testing::Test {
   }
 };
 
-/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), a step by its label too (DS-1047), save
-/// what the domain cannot say: a call to an operation with a default parameter, as the language has no count of the
-/// members that pass, so the domain does not judge it. A finding placed apart from its subject is at ds's line too: a
-/// cycle at the ref that closes it, a dataclass at the abstract member, an arity at the message (place at, DS-1048).
+/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), a step by its label too (DS-1047), an
+/// arity judged with the defaults ds's export gives (DS-1052), and a finding placed apart from its subject at ds's line
+/// too: a cycle at the ref that closes it, a dataclass at the abstract member, an arity at the message (DS-1048).
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
   ASSERT_EQ(ds.size(), 39u);  // 32, DS-1031's four fields no kind declares, DS-1033's three languages
-  const std::set<std::string> ds_alone = {"E-MSG-ARITY | pad | pad takes 1 to 2 parameters, 3 given"};
+  const std::set<std::string> ds_alone = {};  // pad's default, a record since DS-1052, is counted: none left
   ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
   for (const auto& [said, line] : ds) {
     if (ds_alone.count(said)) {

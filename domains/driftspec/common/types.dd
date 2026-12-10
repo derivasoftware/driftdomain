@@ -3,7 +3,7 @@ domain driftspec {
   type name : text
   type names : list<text>
   type type : text
-  type params : list<text>
+  type params : list<map<text, text>>  // each: name, type when written, default when it has one (ds's Param, DS-1052)
   type number : text  // ds reads it as a number, or * where the field says so (FieldType::Number, DS-1027)
   type status : text
   type patterns : list<text>

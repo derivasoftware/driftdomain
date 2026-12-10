@@ -49,7 +49,12 @@ class TestDsGeneratedChecks : public ::testing::Test {
       out = value.get<std::string>();
     } else if (value.is_array()) {
       out.clear();
-      for (const auto& item : value) out += (out.empty() ? "" : ", ") + item.get<std::string>();
+      for (const auto& item : value) {  // a parameter's record as ds's params text writes it, name: type (DS-1052)
+        const std::string text = !item.is_object() ? item.get<std::string>()
+                                 : item.contains("type") ? item["name"].get<std::string>() + ": " + item["type"].get<std::string>()
+                                                         : item["name"].get<std::string>();
+        out += (out.empty() ? "" : ", ") + text;
+      }
     } else {
       out = value.dump();
     }

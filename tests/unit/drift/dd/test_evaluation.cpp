@@ -35,6 +35,25 @@ TEST(TestEvaluator, FindsTheFirstMemberThatPassesInTheCollectionsOrder) {
   EXPECT_THROW(loaded.eval(R"({"quant": "first", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "==", "l": {"path": ["t"]}, "r": {"lit": "z"}}})", r1), Absent);
 }
 
+TEST(TestEvaluator, CountsTheMembersThatPassAndNotOneWhoseWhereReadsAnAbsent) {
+  LoadedDomain loaded;
+  const int r1 = loaded.id("R1");  // tags a, b
+  EXPECT_EQ(loaded.eval(R"({"quant": "count", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "!=", "l": {"path": ["t"]}, "r": {"lit": "a"}}})", r1).raw, 1);
+  EXPECT_EQ(loaded.eval(R"({"quant": "count", "var": "t", "in": {"path": ["tags"]}, "where": {"op": "==", "l": {"path": ["t"]}, "r": {"lit": "z"}}})", r1).raw, 0);
+  // a record that does not write the field: its where reads an absent, so it does not pass
+  const std::string params = R"({"lit": [{"name": "a"}, {"name": "b", "default": "0"}, {"name": "c", "default": "1"}]})";
+  EXPECT_EQ(loaded.eval(R"({"quant": "count", "var": "p", "in": )" + params + R"(, "where": {"op": "==", "l": {"path": ["p", "default"]}, "r": {"lit": "0"}}})").raw, 1);
+}
+
+TEST(TestEvaluator, SaysARecordsFieldIsWrittenWhenTheRecordHoldsIt) {
+  LoadedDomain loaded;
+  const std::string params = R"({"lit": [{"name": "a", "type": "int"}, {"name": "b", "type": "int", "default": "0"}]})";
+  const std::string required =
+      R"({"quant": "count", "var": "p", "in": )" + params + R"(, "where": {"op": "not", "e": {"call": "written", "args": [{"path": ["p", "default"]}]}}})";
+  EXPECT_EQ(loaded.eval(required).raw, 1);
+  EXPECT_EQ(loaded.eval(R"({"quant": "count", "var": "p", "in": )" + params + R"(, "where": {"call": "written", "args": [{"path": ["p", "type"]}]}})").raw, 2);
+}
+
 TEST(TestEvaluator, EvaluatesBothSidesSoAnAbsentAnywhereSkips) {
   LoadedDomain loaded;
   EXPECT_THROW(loaded.eval(R"({"op": "or", "l": {"lit": true}, "r": {"path": ["n"]}})", loaded.id("R2")), Absent);

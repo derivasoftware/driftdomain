@@ -1,8 +1,14 @@
 #include "drift/dd/Commands.hpp"
 
+#include <algorithm>
 #include <fstream>
+#include <iostream>
+#include <utility>
 
+#include "drift/dd/DomainFacts.hpp"
 #include "drift/dd/Engine.hpp"
+#include "drift/dd/FactsJson.hpp"
+#include "drift/dd/FactsOf.hpp"
 #include "drift/dd/InstanceReader.hpp"
 #include "drift/dd/LoadError.hpp"
 #include "drift/dd/ReadError.hpp"
@@ -12,11 +18,19 @@ namespace drift {
 namespace dd {
 
 int Commands::run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
+  return run(args, std::cin, out, err);
+}
+
+int Commands::run(const std::vector<std::string>& args, std::istream& in, std::ostream& out, std::ostream& err) {
   const std::vector<std::string> rest(args.size() > 1 ? args.begin() + 1 : args.end(), args.end());
   if (!args.empty() && args[0] == "read" && !rest.empty()) return read(rest, out, err);
   if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
+  if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
   err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
-         "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n";
+         "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
+         "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
+         "       dd facts [--domain] --stdin\n"
+         "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n";
   return 2;
 }
 
@@ -43,6 +57,58 @@ int Commands::check(const std::vector<std::string>& named, std::ostream& out, st
     return 2;
   } catch (const LoadError& error) {
     err << "dd: " << error.what() << "\n";
+    return 2;
+  }
+  return 0;
+}
+
+int Commands::facts(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err) {
+  try {
+    Engine engine;
+    std::string revision;
+    bool asModel = std::find(named.begin(), named.end(), "--domain") != named.end();
+    const bool fromStdin = std::find(named.begin(), named.end(), "--stdin") != named.end();
+    if (fromStdin && named.size() <= 2 && (named.size() == 1 || asModel)) {
+      const Json given = Json::parse(in);
+      std::vector<std::pair<std::string, std::string>> texts;
+      for (const Json& file : given.at("domain")) texts.emplace_back(file.at(0).get<std::string>(), file.at(1).get<std::string>());
+      if (asModel) {
+        out << FactsJson::of(DomainFacts::of(Reader::documentOf(texts), given.value("revision", std::string())), {}).dump(2, ' ', false) << "\n";
+        return 0;
+      }
+      engine.loadIr(Reader::documentOf(texts));
+      if (given.contains("instances") && !given.at("instances").is_null()) engine.loadInstances(given.at("instances"));
+      revision = given.value("revision", std::string());
+    } else {
+      std::vector<std::string> domainFiles;
+      std::string instancesPath;
+      for (std::size_t i = 0; i < named.size(); ++i) {
+        const bool flag = named[i] == "--revision" || named[i] == "--instances";
+        if (flag && i + 1 == named.size()) throw LoadError("facts: " + named[i] + " names nothing");
+        if (named[i] == "--revision") revision = named[++i];
+        else if (named[i] == "--instances") instancesPath = named[++i];
+        else if (named[i] == "--domain") asModel = true;
+        else domainFiles.push_back(named[i]);
+      }
+      if (domainFiles.empty()) throw LoadError("facts: no domain named");
+      if (asModel) {  // the domain's declarations as the model: dd read's document, nothing run
+        out << FactsJson::of(DomainFacts::of(domain(domainFiles), revision), {}).dump(2, ' ', false) << "\n";
+        return 0;
+      }
+      engine.loadIr(domain(domainFiles));
+      if (!instancesPath.empty()) engine.loadInstances(instances(engine, instancesPath));
+    }
+    const std::vector<Reported> found = engine.run();
+    const drift::core::facts::FactBase facts = FactsOf::of(engine, found, revision);
+    out << FactsJson::of(facts, FactsOf::lineage(engine)).dump(2, ' ', false) << "\n";
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+    return 2;
+  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
+    return 2;
+  } catch (const std::exception& error) {  // a stdin that is not the file set, or facts the base refuses
+    err << "dd: facts: " << error.what() << "\n";
     return 2;
   }
   return 0;

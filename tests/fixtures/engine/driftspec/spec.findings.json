@@ -55,6 +55,12 @@
       "message": "add takes 2 parameters, 1 given"
     },
     {
+      "code": "E-MSG-ARITY",
+      "severity": "error",
+      "subject": "driftspec:pad",
+      "message": "pad takes 1 to 2 parameters, 3 given"
+    },
+    {
       "code": "E-REFINES-CYCLE",
       "severity": "error",
       "subject": "driftspec:REQ-00003-1",

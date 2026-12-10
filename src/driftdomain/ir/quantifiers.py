@@ -9,10 +9,11 @@ from driftdomain.ir.names import Names
 class Quantifiers:
     """A quantifier as an immediately called lambda over one loop, as the engine's Evaluator evaluates it: over every
     instance of a kind, or the members of a collection (a ref's instances, a list's values). `any` holds at the first
-    member whose where holds; `all` fails at the first whose where does not. A where that reads an absent value does
-    not hold, for either (Evaluator::passes); a collection that reads one makes the whole expression absent."""
+    member whose where holds; `all` fails at the first whose where does not; `count` counts the members whose where
+    holds. A where that reads an absent value does not hold, for any of them (Evaluator::passes); a collection that
+    reads one makes the whole expression absent."""
 
-    QUANTIFIERS = ("any", "all", "first")
+    QUANTIFIERS = ("any", "all", "first", "count")
 
     def __init__(self, expressions: Expressions):
         self.x: Expressions = expressions
@@ -37,6 +38,9 @@ class Quantifiers:
             got = ("entity", kind) if isinstance(kind, str) else kind
             return (f"[&]() {{ {loop} {{ try {{ if ({where}) return {var}; }} catch (const drift::dd::store::Skip&) {{}} }} "
                     f"throw drift::dd::store::Skip{{}}; }}()"), got
+        if e["quant"] == "count":  # how many members pass, one whose where reads an absent not among them (Evaluator::countIn)
+            return (f"[&]() -> int {{ int n = 0; {loop} {{ try {{ if ({where}) ++n; }} catch (const drift::dd::store::Skip&) {{}} }} "
+                    f"return n; }}()"), ("int",)
         if e["quant"] == "any":
             body, end = f"try {{ if ({where}) return true; }} catch (const drift::dd::store::Skip&) {{}}", "return false;"
         else:

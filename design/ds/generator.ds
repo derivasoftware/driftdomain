@@ -506,7 +506,7 @@ package driftdomain@driftdomain {
         + count(args: list, env: dict, domain: str)
         + matches(args: list, env: dict, domain: str)
         + changed(args: list, env: dict, domain: str)
-        + written(args: list, env: dict, domain: str)
+        + written(args: list, env: dict, domain: str) { @requirement REQ-01428-1 }   // a bound record's field too (DS-1052)
         + intersects(args: list, env: dict, domain: str)
         - _name_text(fn: str, args: list, env: dict, domain: str) -> str
         + base(args: list, env: dict, domain: str)
@@ -619,7 +619,7 @@ package driftdomain@driftdomain {
         + refs x: Expressions
         + made: int
         + owns keyed: KeyedAny
-        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple] { @requirement REQ-00951-1 }   // first(k in c where e) too (DS-973)
+        + quantifier(e: dict, env: dict, domain: str) -> tuple[str, tuple] { @requirement REQ-00951-1 @requirement REQ-01428-1 }   // first and count over a collection too (DS-973, DS-1052)
         + loop(e: dict, env: dict, domain: str, var: str) -> tuple[str, object]
         + ok(var: str, kind: str) -> str
         + element(list_type: str) -> tuple
@@ -765,6 +765,53 @@ package driftdomain@driftdomain {
         00950-1 (members). The forms are written in DS-964 part 2 (driftdomain !18); this holds them, by a golden over
         tests/fixtures/engine/forms (one check per form), to the engine's findings byte for byte.
       tags: dd, generator
+    }
+
+    requirement REQ-01428-1 {
+      status: draft
+      title: The generator shall write count(k in c where e) and written() of a bound record's field as C++ that gives what the engine gives
+      text:
+        DS-1052. count(k in c where e) is one loop, as first's, that counts the members whose where holds; a where that
+        throws Skip (reads an absent) is not counted. written(p.f), p a record, holds when the record holds f, not
+        null. Both are held, by the forms golden, to the engine's findings byte for byte.
+      rationale:
+        The generator's side of REQ-01426-1 and REQ-01427-1: domains/driftspec is generated whole at build time, so
+        its E-MSG-ARITY must generate as soon as the domain says it.
+      tags: dd, generator
+    }
+
+    verification VER-01428-1 {
+      status: draft
+      @requirement REQ-01428-1
+      title: Integration tests confirm the store generated from the forms fixture and from the driftspec domain find byte for byte what dd check finds, count where and written of a record's field included
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_expression_forms.cpp::TestGeneratedExpressionForms.EachFormGeneratedFindsWhatTheEngineFindsByteForByte
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreIsHeldTo
+    }
+
+    requirement REQ-01429-1 {
+      status: draft
+      title: driftdomain shall read a ds export's parameters as records, name, type and default, from its param_records when it writes them
+      text:
+        DS-1052. dsexport writes each callable's and template's params as the domain's records: ds's param_records
+        (DS-1053, ds 0.3.50) as they are; from an export without them, each part of the params text split at its
+        top-level commas (map<text, text> stays one type), its name and the type after its colon, with no default,
+        which that text leaves out. param_records is not written as an
+        attribute of its own.
+      rationale:
+        DS-953 C4, route A (code-f3): ds's export now carries the parameters its binder parsed, so no reader parses the
+        text again and a default reaches dd from ds, not from a hand-written overlay.
+      tags: dsexport, driftspec
+    }
+
+    verification VER-01429-1 {
+      status: draft
+      @requirement REQ-01429-1
+      title: An integration test confirms dsexport, with no written overlay, reads pad's parameters from ds 0.3.50's param_records, its default among them, and writes no param_records attribute
+      method: test
+      tests:
+        tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_a_default_comes_from_the_exports_param_records_not_from_the_written_overlay
     }
 
     verification VER-00951-1 {
@@ -1132,6 +1179,8 @@ package driftdomain@driftdomain {
         + name(id_: str) -> str
         + names() -> dict[str, str]
         + held(id_: str, field: str) -> bool
+        + static parameters(fields: dict) -> list[dict] { @requirement REQ-01429-1 }   // param_records, else the text's parts
+        + static top_level(text: str) -> list[str]   // split at the commas outside brackets
         + attributes(e: dict) -> dict
         + refs() -> dict[str, dict[str, list[str]]]
         + ref_locations() -> dict[str, dict[str, dict[str, dict]]]

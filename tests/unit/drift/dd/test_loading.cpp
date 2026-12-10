@@ -123,6 +123,8 @@ TEST(TestCheckLoader, ReadsAnEnumsMembersInTheOrderDeclaredAndAFirstOnlyOverACol
   EXPECT_THROW(CheckLoader(model).resolveQuantifiers(none, 0, "here"), LoadError);
   Json overKind = Json::parse(R"({"quant": "first", "var": "r", "entity": "req"})");
   EXPECT_THROW(CheckLoader(model).resolveQuantifiers(overKind, 0, "here"), LoadError);
+  Json countOverKind = Json::parse(R"({"quant": "count", "var": "r", "entity": "req"})");  // count, too, is over a collection (DS-1052)
+  EXPECT_THROW(CheckLoader(model).resolveQuantifiers(countOverKind, 0, "here"), LoadError);
 }
 
 TEST(TestCheckLoader, ReadsADomainsChecksRenamesAndPredicates) {

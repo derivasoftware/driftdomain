@@ -25,7 +25,7 @@ class DsExport:
             "method": "structure.members.method", "function": "structure.function",
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step"}
-    LISTS = {"params", "tests"}
+    LISTS = {"tests"}
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
     REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises"}
 
@@ -61,10 +61,41 @@ class DsExport:
         up = self.parents.get(id_)
         return field == "language" and up is not None and self.fields.get(up, {}).get(field) == self.fields[id_][field]
 
+    @staticmethod
+    def parameters(fields: dict) -> list[dict]:
+        """A callable's or a template's parameters as records, name, type and default, as ds's binder holds them
+        (Param): the export's param_records when it writes them (DS-1053), else each of the params text's parts, a name
+        and the type after its colon, with no default, which that text leaves out (DS-1052)."""
+        if "param_records" in fields:
+            return fields["param_records"]
+        out = []
+        for part in (x.strip() for x in DsExport.top_level(fields.get("params", ""))):
+            if part:
+                name, colon, type_ = part.partition(":")
+                out.append({"name": name.strip(), "type": type_.strip()} if colon else {"name": part})
+        return out
+
+    @staticmethod
+    def top_level(text: str) -> list[str]:
+        """A parameter list's parts, split at the commas outside brackets, so map<text, text> stays one type; the > of -> is no
+        bracket."""
+        parts, depth, start = [], 0, 0
+        for i, c in enumerate(text):
+            depth += c in "<([{"
+            depth -= c in ")]}" or (c == ">" and text[i - 1:i] != "-")  # the > of -> closes nothing
+            if c == "," and depth == 0:
+                parts.append(text[start:i])
+                start = i + 1
+        return parts + [text[start:]]
+
     def attributes(self, e: dict) -> dict:
         out = {}
         for f, v in e["fields"].items():
-            if not self.held(e["id"], f):
+            if f == "param_records" or self.held(e["id"], f):
+                continue  # the records are read as params
+            if f == "params":
+                out[f] = self.parameters(e["fields"])
+            else:
                 out[f] = [x.strip() for x in v.split(",") if x.strip()] if f in self.LISTS else v
         for flag in e.get("flags", []):
             out[flag] = True
