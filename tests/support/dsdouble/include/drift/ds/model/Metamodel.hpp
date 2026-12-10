@@ -30,7 +30,9 @@ class Metamodel {
     static const std::map<Code, std::string> kNames = {{Code::W_REQ_NO_VERIFICATION, "W-REQ-NO-VERIFICATION"},
                                                        {Code::W_VER_NO_TEST, "W-VER-NO-TEST"},
                                                        {Code::W_PARENT_IGNORED, "W-PARENT-IGNORED"},
-                                                       {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE"}};
+                                                       {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE"},
+                                                       {Code::W_RULE_NO_CLAIM, "W-RULE-NO-CLAIM"},
+                                                       {Code::W_DIAGRAM_DEPTH, "W-DIAGRAM-DEPTH"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }

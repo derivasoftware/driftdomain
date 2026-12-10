@@ -32,10 +32,10 @@ class TestDsArtefactCost : public ::testing::Test {
     model::Model m;
     for (int i = 1; i <= n; ++i) {
       const std::string req = "REQ-" + std::to_string(i) + "-1";
-      m.declare({model::Kind::Requirement, req, {{"status", i % 7 == 0 ? "draft" : "approved"}}, {}, false});
+      m.declare({model::Kind::Requirement, req, {{"status", i % 7 == 0 ? "draft" : "approved"}}, {}, false, req});
       if (i % 5 == 0) continue;
       const std::string ver = "VER-" + std::to_string(i) + "-1";
-      model::Entity v{model::Kind::Verification, ver, {{"method", "test"}}, {}, false};
+      model::Entity v{model::Kind::Verification, ver, {{"method", "test"}}, {}, false, ver};
       if (i % 3 != 0) v.fields["tests"] = "t.cpp::T.Thing" + std::to_string(i);
       m.declare(v);
       m.relate({"verifies", ver, req});

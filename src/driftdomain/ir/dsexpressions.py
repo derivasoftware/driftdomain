@@ -21,6 +21,10 @@ class DsExpressions:
         self.reads: dict = {}  # C++ name -> (variable, key constant, default constant or None)
         self.keys: dict = {}  # C++ constant -> its text
         self.sets: dict = {}  # C++ name -> (relation kind, the end it collects: from or to)
+        self.patterns: dict = {}  # C++ constant -> a regex's text, built once (DS-1029)
+        self.uses: set = set()  # what the class writes beside the checks: "pieces", "regex"
+        self.guards: list = []  # the fields an enclosing if's condition finds written: (variable, field)
+        self.branch: int = 0  # how many if branches the expression is in
 
     @staticmethod
     def q(text: str) -> str:
@@ -64,7 +68,17 @@ class DsExpressions:
             return f"({left} {op} {right})"
         if op == "in":
             return self.undeclared(e)
+        if op in (">", "<", ">=", "<="):
+            return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+
+    def number(self, e: dict) -> str:
+        """A number: a whole literal, or a count (DS-1029)."""
+        if isinstance(e.get("lit"), int) and not isinstance(e["lit"], bool):
+            return str(e["lit"])
+        if e.get("call") == "count":
+            return self.call(e)
+        raise ValueError(f"ds checks have no number {json.dumps(e)[:80]}")
 
     def undeclared(self, e: dict) -> str:
         """`"k" in unknown(x)`: x writes the field k and its kind does not declare it (DS-1028), as ds's metamodel says."""
@@ -97,9 +111,18 @@ class DsExpressions:
         if "default" in a:
             d = a["default"]
             default = self.key("" if isinstance(d, (list, dict)) else str(d).lower() if isinstance(d, bool) else str(d))
+        if self.branch:
+            return self.guarded(var, step)
         name = f"{var}_{step.replace('-', '_')}"
         self.reads.setdefault(name, (var, self.key(step), default))
         return name
+
+    def guarded(self, var: str, step: str) -> str:
+        """A field an if's branch reads: found where it is read, as the engine reads only the side chosen; the branch
+        must be one an enclosing written(var.step) chose, so it is there (DS-1029)."""
+        if (var, step) not in self.guards:
+            raise ValueError(f"ds checks have no read of {var}.{step} in an if branch no written({var}.{step}) chose")
+        return f"{var}.fields.find({self.key(step)})->second"
 
     def related(self, var: str, step: str) -> str | None:
         """The set of ids `var`'s ref `step` leaves from, or that its inverse `step` reaches; None when neither."""
@@ -117,6 +140,9 @@ class DsExpressions:
 
     def call(self, e: dict) -> str:
         fn, args = e["call"], e["args"]
+        text = {"if": self.choice, "count": self.count, "matches": self.matches}.get(fn)
+        if text is not None:
+            return text(args)
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
             raise ValueError(f"ds checks have no call {fn}({json.dumps(args)[:60]})")
         var, step = args[0]["path"]
@@ -126,6 +152,38 @@ class DsExpressions:
         if fn == "written":
             return f"({var}.fields.find({self.key(step)}) != {var}.fields.end())"
         return f"{self.field(var, step)}.empty()"
+
+    def choice(self, args: list) -> str:
+        """if(c, a, b): a ternary, so only the side chosen is evaluated, as the engine's Calls::choice (DS-1029)."""
+        if len(args) != 3:
+            raise ValueError("ds checks have no if but if(condition, then, else)")
+        cond = self.expr(args[0])
+        path = args[0].get("args", [{}])[0].get("path", []) if args[0].get("call") == "written" else []
+        self.branch += 1
+        self.guards.append(tuple(path) if len(path) == 2 else None)
+        then = self.expr(args[1])
+        self.guards.pop()
+        otherwise = self.expr(args[2])
+        self.branch -= 1
+        return f"({cond} ? {then} : {otherwise})"
+
+    def count(self, args: list) -> str:
+        """count(split(t, sep)): the parts of t at sep with more than spaces, counted in one pass with no copy, as many
+        as the engine's Values::split gives (DS-1029)."""
+        inner = args[0] if len(args) == 1 else {}
+        if inner.get("call") != "split" or len(inner["args"]) != 2 or not isinstance(inner["args"][1].get("lit"), str):
+            raise ValueError(f"ds checks have no count of {json.dumps(args)[:60]}")
+        self.uses.add("pieces")
+        return f"pieces({self.expr(inner['args'][0])}, {self.q(inner['args'][1]['lit'])})"
+
+    def matches(self, args: list) -> str:
+        """matches(t, "re"): std::regex_search, as the engine's, over a regex built once (DS-1029)."""
+        if len(args) != 2 or not isinstance(args[1].get("lit"), str):
+            raise ValueError(f"ds checks have no matches of {json.dumps(args)[:60]}")
+        name = f"kPattern{len(self.patterns) + 1}"
+        self.patterns[name] = args[1]["lit"]
+        self.uses.add("regex")
+        return f"std::regex_search({self.expr(args[0])}, {name})"
 
     @staticmethod
     def plain(text: str) -> str:
