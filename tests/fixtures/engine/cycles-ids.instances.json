@@ -1,0 +1,110 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "cycles-ids",
+  "instances": [
+    {
+      "kind": "driftspec:class",
+      "name": "A",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "B"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 1
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "B",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "A"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 2
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Point",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "ids.ds",
+        "line": 3
+      }
+    },
+    {
+      "kind": "driftspec:interface",
+      "name": "Point",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "Line"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 4
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Line",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "Point"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 5
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "Q",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "R"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 6
+      }
+    },
+    {
+      "kind": "driftspec:class",
+      "name": "R",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "Q"
+        ]
+      },
+      "location": {
+        "file": "ids.ds",
+        "line": 7
+      }
+    },
+    {
+      "kind": "driftspec:interface",
+      "name": "Q",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "ids.ds",
+        "line": 8
+      }
+    }
+  ]
+}
