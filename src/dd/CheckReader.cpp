@@ -81,6 +81,8 @@ void CheckReader::tail(const SyntaxTree& tree, TSNode node, const Expressions& e
     out["assert"] = Json::object({{"mode", tree.text(quantifier)}, {"expr", exprs.of(SyntaxTree::field(node, "condition"))}});
   const TSNode subject = SyntaxTree::field(node, "subject");
   if (!SyntaxTree::absent(subject)) out["subject"] = exprs.of(subject);  // PROVISIONAL: report at E
+  const TSNode place = SyntaxTree::field(node, "place");
+  if (!SyntaxTree::absent(place)) out["place"] = exprs.of(place);  // PROVISIONAL: place at P (DS-1048)
   const std::vector<TSNode> entries = SyntaxTree::named(node, {"value_entry"});
   if (!entries.empty()) {  // values { name: expr }: placeholders for the message
     Json values = Json::object();

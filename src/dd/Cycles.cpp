@@ -8,6 +8,7 @@ namespace dd {
 std::vector<Value> Cycles::of(const Json& cycles) {
   next_.clear();
   idOf_.clear();
+  placeOf_.clear();
   out_.clear();
   reported_.clear();
   done_.clear();
@@ -29,6 +30,7 @@ void Cycles::edges(int kind, const std::string& ref) {
         const Instance& target = workspace_.instance(t);
         if (t == i || (target.name != written.get<std::string>() && target.qualified != written.get<std::string>())) continue;
         next_[in.name].push_back(t);
+        placeOf_.emplace(std::make_pair(in.name, t), in.refLocations.value(ref, Json::object()).value(written.get<std::string>(), Json()));
         idOf_[in.name] = i;
         idOf_[target.name] = t;
       }
@@ -62,6 +64,7 @@ void Cycles::found(const std::string& to) {
   for (const std::string& s : cycle) v.raw.push_back(s);
   v.raw.push_back(to);
   v.entity = idOf_[cycle.front()];
+  v.place = placeOf_[std::make_pair(path_.back(), idOf_[to])];  // the edge that closes it, from the path's last
   out_.push_back(v);
 }
 

@@ -1,0 +1,127 @@
+{
+ "ir": "dd-ir/0",
+ "workspace": "places",
+ "instances": [
+  {
+   "kind": "p:box",
+   "name": "A",
+   "attributes": {},
+   "refs": {
+    "inside": [
+     "B"
+    ]
+   },
+   "location": {
+    "file": "p.txt",
+    "line": 1
+   },
+   "ref_locations": {
+    "inside": {
+     "B": {
+      "file": "p.txt",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "kind": "p:box",
+   "name": "B",
+   "attributes": {},
+   "refs": {
+    "inside": [
+     "A"
+    ]
+   },
+   "location": {
+    "file": "p.txt",
+    "line": 3
+   },
+   "ref_locations": {
+    "inside": {
+     "A": {
+      "file": "p.txt",
+      "line": 4
+     }
+    }
+   }
+  },
+  {
+   "kind": "p:box",
+   "name": "C",
+   "attributes": {},
+   "refs": {
+    "inside": [
+     "D"
+    ]
+   },
+   "location": {
+    "file": "p.txt",
+    "line": 5
+   }
+  },
+  {
+   "kind": "p:box",
+   "name": "D",
+   "attributes": {},
+   "refs": {
+    "inside": [
+     "C"
+    ]
+   },
+   "location": {
+    "file": "p.txt",
+    "line": 6
+   }
+  },
+  {
+   "kind": "p:box",
+   "name": "P",
+   "attributes": {
+    "dataclass": true
+   },
+   "refs": {
+    "parts": [
+     "P.m",
+     "P.n"
+    ]
+   },
+   "location": {
+    "file": "p.txt",
+    "line": 7
+   }
+  },
+  {
+   "kind": "p:part",
+   "name": "P.m",
+   "attributes": {
+    "abstract": true
+   },
+   "refs": {},
+   "location": {
+    "file": "p.txt",
+    "line": 8
+   }
+  },
+  {
+   "kind": "p:part",
+   "name": "P.n",
+   "attributes": {
+    "abstract": true
+   },
+   "refs": {}
+  },
+  {
+   "kind": "p:box",
+   "name": "Q",
+   "attributes": {
+    "dataclass": true
+   },
+   "refs": {},
+   "location": {
+    "file": "p.txt",
+    "line": 9
+   }
+  }
+ ]
+}

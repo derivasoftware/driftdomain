@@ -181,6 +181,11 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
       in.line = j["location"].value("line", 0L);
       in.located = true;
     }}
+    if (j.contains("ref_locations") && j["ref_locations"].is_object())  // where each ref writes each target (DS-1048)
+      for (const auto& [ref, at] : j["ref_locations"].items())
+        if (at.is_object())
+          for (const auto& [t, l] : at.items())
+            if (l.is_object()) in.wroteAt[ref][t] = {{l.value("file", ""), l.value("line", 0L)}};
     if (j.contains("history") && j["history"].is_array()) for (const auto& h : j["history"]) in.history.push_back(h);
     auto k = kKinds.find(kind);
     in.kind = k == kKinds.end() ? -1 : k->second;

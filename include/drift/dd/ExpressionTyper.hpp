@@ -27,6 +27,8 @@ class ExpressionTyper {
  private:
   void checkRules() const;
   void checkChecks() const;
+  /// place at P: an entity, or closing(c) of one of the check's cycle bindings (DS-1048).
+  void place(const CheckDecl& check, const TypingScope& scope, const std::string& where) const;
   static StaticType literal(const Json& expr, const std::string& where);
   StaticType path(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType member(const TypingScope& scope, int kind, const std::vector<AttributeDecl>* attributes, const std::string& name,

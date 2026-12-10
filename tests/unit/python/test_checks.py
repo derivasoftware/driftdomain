@@ -111,6 +111,23 @@ class TestChecks:
         with pytest.raises(ValueError, match="cycles over t:item: it has no ref note"):
             Checks(Expressions(model, Members(model))).check("t", dict(c, **{"for": [{"var": "c", "cycles": {"entity": "item", "ref": "note"}}]}), 8)
 
+    def test_place_at_writes_the_finding_where_the_closing_ref_or_an_entity_is_else_at_its_subject(self, model):
+        """DS-1048: closing(c), the cycle's place when written, else its subject; an entity's line, its subject when
+        the entity reads an absent; a place that is no instance is refused, named."""
+        cycle = {"code": "E-CYCLE", "severity": "error", "message": "cycle",
+                 "for": [{"var": "c", "cycles": {"entity": "item", "ref": "uses"}}],
+                 "place": {"call": "closing", "args": [{"path": ["c"]}]}}
+        text = Checks(Expressions(model, Members(model))).check("t", cycle, 8)
+        assert 'if (v_c.placed) report_placed("E-CYCLE", "error", v_c.at, v_c.file, v_c.line, ' in text
+        assert 'else report("E-CYCLE", "error", v_c.at, ' in text
+        one = {"code": "N-AT", "severity": "note", "message": "m",
+               "for": [{"var": "a", "entity": "item"}, {"var": "b", "in": {"path": ["a", "uses"]}}]}
+        text = Checks(Expressions(model, Members(model))).check("t", dict(one, place={"path": ["b"]}), 9)
+        assert "int placed = v_a;" in text and "placed = drift::dd::store::StoreBase::entity(v_b);" in text
+        assert 'report_at("N-AT", "note", v_a, placed, ' in text
+        with pytest.raises(ValueError, match="N-AT: place at a text, which is no instance"):
+            Checks(Expressions(model, Members(model))).check("t", dict(one, place={"path": ["a", "note"]}), 9)
+
     def test_report_at_names_the_subject_an_entity_or_a_refs_owner(self, model):
         base = {"code": "N-AT", "severity": "note", "message": "m",
                 "for": [{"var": "g", "groups": {"entity": "item", "member": "i", "by": {"path": ["i", "note"]}}},

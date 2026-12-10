@@ -42,6 +42,37 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
+    requirement REQ-01411-1 {
+      status: draft
+      title: A domain check shall write its finding where place at P puts it, an entity's line or where the ref that closes a cycle is written, apart from its subject, in dd check and the generated store alike, and at its subject when the place is unwritten
+      text:
+        DS-1048, gap 2 of the language-gaps proposal (Owner, 2026-12-10). `place at P` follows `report at`: P is an
+        entity, at its line, or closing(c) of a cycle binding c, where the ref that closes the cycle is written. With
+        no place, a place that reads an absent, or one unwritten, the finding stays at its subject: it is never
+        dropped. Any other place is refused at load, named. The subject, and so the message and the subject printed,
+        are unchanged. An instance document says where each ref writes each target, `ref_locations: {ref: {target:
+        {file, line}}}`, optional; dsexport writes it from ds's relations, and an instance written twice keeps the
+        first. dd's own reader does not write it yet: its document is the PoC reader's, byte for byte. The cycle walk keeps, for each edge, where it is written, and a
+        cycle's place is its closing edge's.
+      rationale:
+        DS-953 consolidation, C2 (code-f3): ds keeps a finding's subject and its place apart (StructureCheck's cycles
+        at the closing ref, a dataclass at its abstract member, an arity at the message); the driftspec domain's five
+        such findings move to ds's lines.
+      tags: dd, engine, store, driftspec
+    }
+
+    verification VER-01411-1 {
+      status: draft
+      @requirement REQ-01411-1
+      title: Integration tests confirm the driftspec domain's findings are at ds 0.3.44's lines, each placed one too, and unit tests confirm place at is read, typed, generated and falls back to the subject
+      text: DS-1048. test_driftspec_as_ds holds every finding at ds's line, no list of findings elsewhere. The engine case places (a cycle whose closing ref is written and one whose is not, a part written and one not, a place absent) gives the same findings in dd check and the generated store, byte for byte.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
+        tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
+        tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
+    }
+
     requirement REQ-01330-1 {
       status: draft
       title: The driftspec domain shall give, for each of the codes it checks, the findings ds gives, with ds's subjects, messages, counts and conditions, save what its language cannot say
@@ -1179,6 +1210,8 @@ package driftdomain@drift {
       + many values: std::vector<std::pair<std::string, Json>>   // values { name: expr }: what the message reads as {name}
       + hasSubject: bool   // report at E: the finding's subject, or a ref's owner
       + subject: Json
+      + hasPlace: bool { @requirement REQ-01411-1 }
+      + place: Json { @requirement REQ-01411-1 }
     }
 
     class PredicateDecl {                    // A domain's predicate, callable in its checks; a call back into itself reads as false.
@@ -1218,6 +1251,7 @@ package driftdomain@drift {
       + domain: int
       + attributes: Json
       + refs: Json
+      + refLocations: Json { @requirement REQ-01411-1 }   // {ref: {target: {file, line}}}
       + history: Json
       + located: bool
       + location: drift::core::finding::Location
@@ -1242,6 +1276,7 @@ package driftdomain@drift {
       + many set: std::vector<int>   // instance ids, sorted, each once
       + many seq: std::vector<int>   // instance ids in order: a group's members
       + raw: Json   // as written: a number, a list, a record
+      + place: Json { @requirement REQ-01411-1 }   // a cycle: where the ref that closes it is written
       + static boolean(truth: bool) -> Value
       + static ofEntity(instance: int) -> Value
       + static ofSet(instances: std::vector<int>) -> Value
@@ -1415,6 +1450,7 @@ package driftdomain@drift {
       + model() -> Model
       - checkRules() -> void
       - checkChecks() -> void
+      - place(check: CheckDecl, scope: TypingScope, where: std::string) -> void fails LoadError { @requirement REQ-01411-1 }   // an entity, or closing(c) of a cycle binding
       - static literal(expr: Json, where: std::string) -> StaticType
       - path(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string, where: std::string) -> StaticType
@@ -1489,6 +1525,8 @@ package driftdomain@drift {
       - specs(document: Json) -> store::Reopenings::Specs { @requirement REQ-01322-1 }
       - instance(written: Json) -> Instance fails LoadError { @requirement REQ-00952-1 }   // refuses one of an abstract kind
       - static refs(instance: Instance) -> void
+      - static refLocations(instance: Instance) -> void fails LoadError { @requirement REQ-01411-1 }
+      - static located(location: Json) -> bool { @requirement REQ-01411-1 }
       - static location(written: Json, instance: Instance) -> void
       - model_: Model
       - workspace_: Workspace
@@ -1681,6 +1719,7 @@ package driftdomain@drift {
       - workspace_: Workspace
       - next_: std::map<std::string, std::vector<int>>   // by name, as driftspec's std::map by id
       - idOf_: std::map<std::string, int>
+      - placeOf_: std::map<std::pair<std::string, int>, Json> { @requirement REQ-01411-1 }   // an edge: where its ref writes it
       - many out_: std::vector<Value>
       - many reported_: std::set<std::string>
       - many done_: std::set<std::string>
@@ -1857,6 +1896,8 @@ package driftdomain@drift {
       - finding() -> void
       - reports(ev: Evaluator) -> bool
       - subject(ev: Evaluator) -> int
+      - place(ev: Evaluator, about: Instance, message: std::string) -> void { @requirement REQ-01411-1 }   // place at P, else at the subject
+      - static location(written: Json) -> drift::core::finding::Location { @requirement REQ-01411-1 }
       - workspace_: Workspace
       - findings_: Findings
       - inProgress_: std::set<std::string>   // shared by every evaluator of a run

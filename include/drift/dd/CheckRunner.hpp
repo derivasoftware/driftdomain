@@ -34,6 +34,9 @@ class CheckRunner {
   bool reports(Evaluator& ev) const;
   /// The instance it reports about; -1 when the subject reads an absent or names no entity.
   int subject(Evaluator& ev) const;
+  /// The finding, where `place at` puts it, else at its subject (DS-1048).
+  void place(Evaluator& ev, const Instance& about, const std::string& message) const;
+  static drift::core::finding::Location location(const Json& written);
 
   const Workspace& workspace_;
   Findings& findings_;

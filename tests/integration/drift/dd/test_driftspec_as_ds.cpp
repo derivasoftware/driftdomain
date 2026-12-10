@@ -88,24 +88,15 @@ class TestDriftspecAsDs : public ::testing::Test {
   }
 };
 
-/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), a step by its label too (DS-1047), save
-/// what the domain cannot say: the place of a finding whose subject is not where ds reports it (a cycle at the ref that
-/// closes it, a dataclass at the abstract member, an arity at the message), as a finding's subject and its place are
-/// one entity in the domain's language. An arity is judged with the defaults ds's export gives (DS-1052).
+/// Each of ds's findings is dd's, word for word and at its line (REQ-01330-1), a step by its label too (DS-1047), an
+/// arity judged with the defaults ds's export gives (DS-1052), and a finding placed apart from its subject at ds's line
+/// too: a cycle at the ref that closes it, a dataclass at the abstract member, an arity at the message (DS-1048).
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
   ASSERT_EQ(ds.size(), 39u);  // 32, DS-1031's four fields no kind declares, DS-1033's three languages
   const std::set<std::string> ds_alone = {};  // pad's default, a record since DS-1052, is counted: none left
   ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
-  const std::set<std::string> elsewhere = {  // reported at its subject: ds's line is another entity's
-      "E-REFINES-CYCLE | REQ-00003-1 | a cycle: REQ-00003-1 refines REQ-00004-1 refines REQ-00003-1",
-      "E-INHERITANCE-CYCLE | UC-00001-1 | a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1",
-      "E-INHERITANCE-CYCLE | Left | a cycle: Left derives from Right derives from Left",
-      "E-DATACLASS-ABSTRACT | Point | Point is a dataclass: a value type has no abstract methods (norm)",
-      "E-MSG-ARITY | add | add takes 2 parameters, 1 given",
-      "E-MSG-ARITY | pad | pad takes 1 to 2 parameters, 3 given"};
-  std::set<std::string> lines_apart;
   for (const auto& [said, line] : ds) {
     if (ds_alone.count(said)) {
       EXPECT_EQ(dd.count(said), 0u) << said;
@@ -114,7 +105,6 @@ TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
     const auto found = dd.find(said);
     ASSERT_NE(found, dd.end()) << "dd does not say: " << said;
     EXPECT_EQ(dd.count(said), ds.count(said)) << said;
-    if (found->second != line) lines_apart.insert(said);
+    EXPECT_EQ(found->second, line) << said;
   }
-  EXPECT_EQ(lines_apart, elsewhere);
 }

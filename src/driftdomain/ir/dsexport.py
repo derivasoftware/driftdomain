@@ -6,12 +6,15 @@ import json
 import sys
 from pathlib import Path
 
+from driftdomain.installed import Installed
+
 
 class DsExport:
     """ds export's model of a workspace as dd reads it over domains/driftspec: an instance document (each entity an
     instance of the domain's kind, its fields as attributes, its flags as true, its relations as the domain's refs), the
     table from ds's ids to dd's names, and what ds reported (its findings and coverage, each with its line). A field ds
-    holds from the container (a module's language) is not written; a step's written name is its label (DS-1047);
+    holds from the container (a module's language) is not written; a step's written name is its label (DS-1047), as the
+    mapping's written_name says; each ref's targets are located where ds's relation is (ref_locations, DS-1048);
     `written` puts back what the export leaves out, as
     the author wrote it (a parameter's default): {name: {attribute: value}}."""
 
@@ -23,12 +26,13 @@ class DsExport:
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step"}
     LISTS = {"tests"}
-    NAMED = {"step": "label"}  # a kind whose written name the domain holds as an attribute (DS-1047)
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
     REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises"}
 
-    def __init__(self, export: dict, file: str, written: dict | None = None, revision: str | None = None):
+    def __init__(self, export: dict, file: str, written: dict | None = None, revision: str | None = None,
+                 named: dict | None = None):
         self.export: dict = export
+        self.named: dict[str, str] = named or {}  # ds's kind keyword -> the attribute that holds its written name
         self.revision: str | None = revision
         self.file: str = file
         self.written: dict = written or {}
@@ -97,27 +101,47 @@ class DsExport:
             out[flag] = True
         if e["kind"] == "message":
             out["argc"] = int(out["argc"])
-        if e["kind"] in self.NAMED:
-            out[self.NAMED[e["kind"]]] = e["name"]
+        if e["kind"] in self.named:
+            out[self.named[e["kind"]]] = e["name"]
         out.update(self.written.get(self.name(e["id"]), {}))
         return out
 
     def refs(self) -> dict[str, dict[str, list[str]]]:
         out: dict[str, dict[str, list[str]]] = {}
+        for r, kind in self.relations():
+            out.setdefault(r["from"], {}).setdefault(kind, []).append(self.name(r["to"]))
+        return out
+
+    def ref_locations(self) -> dict[str, dict[str, dict[str, dict]]]:
+        """Where each ref writes each target, as ds's relation is located: the first, when written twice (DS-1048)."""
+        out: dict[str, dict[str, dict[str, dict]]] = {}
+        for r, kind in self.relations():
+            if "location" in r:
+                at = out.setdefault(r["from"], {}).setdefault(kind, {})
+                at.setdefault(self.name(r["to"]), {"file": self.file, "line": r["location"]["line"]})
+        return out
+
+    def relations(self) -> list[tuple[dict, str]]:
+        """Each relation the domain holds as a ref, with that ref's name."""
+        out = []
         for r in self.export["relations"]:
             kind = r["kind"] if r["kind"] in self.REFS else None
             if r["kind"] == "contains":
                 kind = self.CONTAINS.get((self.kinds.get(r["from"]), self.kinds.get(r["to"])))
             if kind and r["from"] in self.kinds and r["to"] in self.kinds:
-                out.setdefault(r["from"], {}).setdefault(kind, []).append(self.name(r["to"]))
+                out.append((r, kind))
         return out
 
     def instances(self, workspace: str) -> dict:
-        refs = self.refs()
-        return {"ir": "dd-ir/0", "workspace": workspace, "instances": [
-            {"kind": "driftspec:" + self.KIND[e["kind"]], "name": self.name(e["id"]), "attributes": self.attributes(e),
-             "refs": refs.get(e["id"], {}), "location": {"file": self.file, "line": e["location"]["line"]}}
-            for e in self.export["entities"]]}
+        refs, places = self.refs(), self.ref_locations()
+        out = []
+        for e in self.export["entities"]:
+            one = {"kind": "driftspec:" + self.KIND[e["kind"]], "name": self.name(e["id"]), "attributes": self.attributes(e),
+                   "refs": refs.get(e["id"], {}), "location": {"file": self.file, "line": e["location"]["line"]}}
+            if e["id"] in places:
+                one["ref_locations"] = places[e["id"]]
+            out.append(one)
+        return {"ir": "dd-ir/0", "workspace": workspace, "instances": out}
 
     def record(self) -> dict:
         """What ds reported: its findings and coverage, each its code, subject, message and line."""
@@ -131,6 +155,11 @@ class DsExport:
                 "coverage": [kept(f) for f in self.export["coverage"]]}
 
     @staticmethod
+    def named_of(mapping: dict) -> dict[str, str]:
+        """The mapping's written_name, the one place it is said (DS-1048): ds's Kind Step is its keyword step."""
+        return {kind.lower(): attribute for kind, attribute in mapping.get("written_name", {}).items()}
+
+    @staticmethod
     def main(argv: list[str] | None = None) -> int:
         """<export.json> --out <dir> --stem <name> [--written <json>] [--revision R]: writes <stem>.instances.json, <stem>.names.json and
         <stem>.ds.json in out, from `ds export <folder>` of a folder holding <stem>.ds."""
@@ -140,9 +169,12 @@ class DsExport:
         ap.add_argument("--stem", required=True)
         ap.add_argument("--written", type=Path)
         ap.add_argument("--revision", help="the ds the record was made with, beside its version: driftspec 62456d72")
+        ap.add_argument("--mapping", type=Path, default=Installed().mappings() / "driftspec.json",
+                        help="its written_name: Kind -> attribute; the generator's, in its wheel or its checkout")
         args = ap.parse_args(argv)
         written = json.loads(args.written.read_text()) if args.written else {}
-        x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision)
+        x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision,
+                     DsExport.named_of(json.loads(args.mapping.read_text())))
         for suffix, doc in (("instances", x.instances(args.stem)), ("names", x.names()), ("ds", x.record())):
             (args.out / f"{args.stem}.{suffix}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
         return 0

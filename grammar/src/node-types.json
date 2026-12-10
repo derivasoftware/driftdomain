@@ -898,6 +898,60 @@
           }
         ]
       },
+      "place": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "all",
+            "named": true
+          },
+          {
+            "type": "any",
+            "named": true
+          },
+          {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "member",
+            "named": true
+          },
+          {
+            "type": "name",
+            "named": true
+          },
+          {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "parenthesized",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      },
       "quantifier": {
         "multiple": false,
         "required": false,
@@ -4664,6 +4718,10 @@
   {
     "type": "path",
     "named": true
+  },
+  {
+    "type": "place",
+    "named": false
   },
   {
     "type": "predicate",

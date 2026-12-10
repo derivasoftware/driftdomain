@@ -22,6 +22,7 @@ struct Value {
   std::vector<int> set;  ///< instance ids, sorted, each once
   std::vector<int> seq;  ///< instance ids in order: a group's members
   Json raw;              ///< as written: a number, a list, a record
+  Json place;            ///< a cycle: where the ref that closes it is written, {file, line}; null: unwritten (DS-1048)
 
   static Value boolean(bool truth);
   static Value ofEntity(int instance);

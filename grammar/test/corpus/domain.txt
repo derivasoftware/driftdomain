@@ -1275,3 +1275,50 @@ domain d {
           (member
             (name)
             (name)))))))
+
+========================================================================
+Place at an entity and at the ref that closes a cycle (DS-1048)
+========================================================================
+
+domain d {
+  check E-A : error {
+    for class c, m in c.methods
+    never m.abstract
+    place at m
+  }
+  check E-C : error {
+    for cycle c in inherits of class
+    place at closing(c)
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (check
+      (name)
+      (name)
+      (binding
+        (name)
+        (name))
+      (element_binding
+        (name)
+        (member
+          (name)
+          (name)))
+      (member
+        (name)
+        (name))
+      (name))
+    (check
+      (name)
+      (name)
+      (cycle_binding
+        (name)
+        (name)
+        (name))
+      (call
+        (name)
+        (name)))))

@@ -91,6 +91,7 @@ package driftdomain@drift {
         + many present: std::set<std::string>
         + many history: std::vector<Ojson>
         + written: std::map<std::string, std::vector<std::string>>
+        + wroteAt: std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> { @requirement REQ-01411-1 }
         + many keys: std::set<std::string>
         + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + qname() -> std::string
@@ -189,6 +190,9 @@ package driftdomain@drift {
         + at: int
         + many ids: std::vector<int>
         + many names: std::vector<std::string>
+        + file: std::string { @requirement REQ-01411-1 }   // a cycle: where the ref that closes it is written
+        + line: std::int64_t { @requirement REQ-01411-1 }
+        + placed: bool { @requirement REQ-01411-1 }
       }
 
       class Cycles {                       // the cycles a ref makes, each once, walked as the engine's Cycles
@@ -196,6 +200,7 @@ package driftdomain@drift {
         - refs store_: StoreBase
         - next_: std::map<std::string, std::vector<int>>
         - idOf_: std::map<std::string, int>
+        - placeOf_: std::map<std::pair<std::string, int>, const std::pair<std::string, std::int64_t>*> { @requirement REQ-01411-1 }
         - many out_: std::vector<Group>
         - many reported_: std::set<std::string>
         - many done_: std::set<std::string>
@@ -204,6 +209,7 @@ package driftdomain@drift {
         + Cycles(store: StoreBase)
         + of(candidates: std::vector<int>, relation: Relation, ref: std::string) -> std::vector<Group>
         - edges(candidates: std::vector<int>, relation: Relation, ref: std::string) -> void
+        - where(id: int, ref: std::string, target: std::string) -> const std::pair<std::string, std::int64_t>* { @requirement REQ-01411-1 }
         - walk(node: std::string) -> void
         - found(to: std::string) -> void
       }

@@ -182,6 +182,25 @@ class Checks:
         # a check with no for reports once, with no subject and no location (CheckRunner::finding, emitFree)
         about = f"{self.subject(c, env, domain)}, " if c["for"] else ""
         report = "report" if c["for"] else "report_free"
+        said = f"{json.dumps(c['code'])}, {json.dumps(c['severity'])}, {about}"
+        out = self.placed(c, env, domain, said, msg, f"{indent}    ") if "place" in c else f"{indent}    {report}({said}{msg});\n"
         return (f"{indent}try {{\n{indent}  const bool w = {where};\n{indent}  const bool b = {broken};  "
-                f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) {{\n{locals_}{indent}    {report}({json.dumps(c['code'])}, "
-                f"{json.dumps(c['severity'])}, {about}{msg});\n{indent}  }}\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")
+                f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) {{\n{locals_}{out}"
+                f"{indent}  }}\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")
+
+    def placed(self, c: dict, env: dict, domain: str, said: str, msg: str, indent: str) -> str:
+        """place at P (CheckRunner::place): closing(c), where the ref that closes the cycle is written, or an entity's
+        line; one unwritten, or an entity that reads an absent, leaves the finding at its subject (DS-1048)."""
+        at = c["place"]
+        if at.get("call") == "closing":
+            cycle = env[at["args"][0]["path"][0]][0]
+            return (f"{indent}if ({cycle}.placed) report_placed({said}{cycle}.file, {cycle}.line, {msg});\n"
+                    f"{indent}else report({said}{msg});\n")
+        code, t = self.x.expr(at, env, domain)
+        if t[0] != "entity":
+            raise ValueError(f"{c['code']}: place at a {t[0]}, which is no instance")
+        entity = f"drift::dd::store::StoreBase::entity({code})" if code in self.x.named else code
+        subject = self.subject(c, env, domain)
+        return (f"{indent}int placed = {subject};\n{indent}try {{\n{indent}  placed = {entity};\n"
+                f"{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}\n"
+                f"{indent}report_at({said}placed, {msg});\n")

@@ -84,7 +84,31 @@ void CheckRunner::finding() {
   }
   const int about = subject(ev);
   if (about < 0) return;
-  findings_.emit(check_->code, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about));
+  place(ev, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about));
+}
+
+// place at P: an entity's line, or closing(c), where the ref that closes the cycle is written; with none, or one
+// absent or unwritten, the finding is at its subject, never dropped (DS-1048)
+void CheckRunner::place(Evaluator& ev, const Instance& about, const std::string& message) const {
+  try {
+    const Json& at = check_->place;
+    if (check_->hasPlace && at.value("call", "") == "closing") {
+      const Value cycle = ev.eval(at.at("args")[0]);
+      if (!cycle.place.is_null()) return findings_.emitAt(check_->code, about, location(cycle.place), message);
+    } else if (check_->hasPlace) {
+      const Value v = ev.eval(at);
+      if (v.form == Value::Form::Entity && v.entity >= 0) return findings_.emitAt(check_->code, about, workspace_.instance(v.entity), message);
+    }
+  } catch (const Absent&) {
+  }
+  findings_.emit(check_->code, about, message);
+}
+
+drift::core::finding::Location CheckRunner::location(const Json& written) {
+  drift::core::finding::Location out;
+  out.file = written.at("file").get<std::string>();
+  out.line = written.at("line").get<int>();
+  return out;
 }
 
 // report at E: an entity, or a ref (its owner); else the first binding (a cycle or group: where it starts)

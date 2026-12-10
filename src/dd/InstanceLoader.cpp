@@ -46,9 +46,11 @@ Instance InstanceLoader::instance(const Json& written) const {
   in.refs = written.value("refs", Json::object());
   in.history = written.value("history", Json::array());
   in.clauses = written.value("clauses", Json::array());  // a rule's or a definition's clause lines (DS-1019)
+  in.refLocations = written.value("ref_locations", Json::object());  // where each ref writes each target (DS-1048)
   if (!in.attributes.is_object() || !in.refs.is_object() || !in.history.is_array())
     throw LoadError("instance " + in.name + ": attributes, refs or history of the wrong shape");
   refs(in);
+  refLocations(in);
   location(written, in);
   in.kind = model_.kindId(in.kindText);
   if (in.kind >= 0 && model_.kind(in.kind).abstract)  // only a kind derived from it has instances (DS-974)
@@ -66,12 +68,24 @@ void InstanceLoader::refs(const Instance& instance) {
   }
 }
 
+void InstanceLoader::refLocations(const Instance& instance) {
+  const Json& by = instance.refLocations;
+  bool shaped = by.is_object();
+  for (auto ref = by.begin(); shaped && ref != by.end(); ++ref) {
+    shaped = ref.value().is_object();
+    for (auto at = ref.value().begin(); shaped && at != ref.value().end(); ++at) shaped = located(at.value());
+  }
+  if (!shaped) throw LoadError("instance " + instance.name + ": ref_locations is not {ref: {target: {file, line}}}");
+}
+
+bool InstanceLoader::located(const Json& l) {
+  return l.is_object() && l.contains("file") && l.at("file").is_string() && l.contains("line") && l.at("line").is_number_integer();
+}
+
 void InstanceLoader::location(const Json& written, Instance& instance) {
   if (!written.contains("location")) return;
   const Json& l = written.at("location");
-  const bool shaped =
-      l.is_object() && l.contains("file") && l.at("file").is_string() && l.contains("line") && l.at("line").is_number_integer();
-  if (!shaped) throw LoadError("instance " + instance.name + ": bad location");
+  if (!located(l)) throw LoadError("instance " + instance.name + ": bad location");
   instance.located = true;
   instance.location.file = l.at("file").get<std::string>();
   instance.location.line = l.at("line").get<int>();

@@ -26,6 +26,8 @@ struct CheckDecl {
   std::vector<std::pair<std::string, Json>> values;  ///< values { name: expr }: what the message reads as {name}
   bool hasSubject = false;                           ///< report at E: the finding's subject, or a ref's owner
   Json subject;
+  bool hasPlace = false;  ///< place at P: where the finding is written, an entity or closing(c) (DS-1048)
+  Json place;
 };
 
 }  // namespace dd

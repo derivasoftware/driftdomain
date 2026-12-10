@@ -19,6 +19,7 @@ struct Instance {
   int domain = -1;
   Json attributes;
   Json refs;
+  Json refLocations;  ///< where each ref writes each target, {ref: {target: {file, line}}}; may be empty (DS-1048)
   Json history;
   bool located = false;
   drift::core::finding::Location location;

@@ -28,10 +28,12 @@ domain driftspec {
       message "{c} carries a parent: field; nest it in its parent or write @refines <id-revision>"
     }
 
-    // StructureCheck::checkCycles: each cycle once, its path from where the walk enters it (DS-1027)
+    // StructureCheck::checkCycles: each cycle once, its path from where the walk enters it (DS-1027), at the refines
+    // that closes it (DS-1048)
     check E-REFINES-CYCLE : error {
       for cycle c in refines of requirement
       values { path: join(c, " refines ") }
+      place at closing(c)
       message "a cycle: {path}"
     }
 

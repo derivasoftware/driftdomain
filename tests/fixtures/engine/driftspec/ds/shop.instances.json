@@ -57,6 +57,14 @@
       "location": {
         "file": "shop.ds",
         "line": 17
+      },
+      "ref_locations": {
+        "refines": {
+          "REQ-00004-1": {
+            "file": "shop.ds",
+            "line": 19
+          }
+        }
       }
     },
     {
@@ -73,6 +81,14 @@
       "location": {
         "file": "shop.ds",
         "line": 21
+      },
+      "ref_locations": {
+        "refines": {
+          "REQ-00003-1": {
+            "file": "shop.ds",
+            "line": 23
+          }
+        }
       }
     },
     {
@@ -92,6 +108,14 @@
       "location": {
         "file": "shop.ds",
         "line": 36
+      },
+      "ref_locations": {
+        "inherits": {
+          "UC-00002-1": {
+            "file": "shop.ds",
+            "line": 36
+          }
+        }
       }
     },
     {
@@ -111,6 +135,14 @@
       "location": {
         "file": "shop.ds",
         "line": 39
+      },
+      "ref_locations": {
+        "inherits": {
+          "UC-00001-1": {
+            "file": "shop.ds",
+            "line": 39
+          }
+        }
       }
     },
     {
@@ -175,6 +207,14 @@
       "location": {
         "file": "shop.ds",
         "line": 51
+      },
+      "ref_locations": {
+        "inherits": {
+          "UC-00005-1": {
+            "file": "shop.ds",
+            "line": 51
+          }
+        }
       }
     },
     {
@@ -209,6 +249,14 @@
       "location": {
         "file": "shop.ds",
         "line": 157
+      },
+      "ref_locations": {
+        "inherits": {
+          "UC-00007-1": {
+            "file": "shop.ds",
+            "line": 157
+          }
+        }
       }
     },
     {
@@ -228,6 +276,14 @@
       "location": {
         "file": "shop.ds",
         "line": 160
+      },
+      "ref_locations": {
+        "inherits": {
+          "UC-00008-1": {
+            "file": "shop.ds",
+            "line": 160
+          }
+        }
       }
     },
     {
@@ -248,6 +304,14 @@
       "location": {
         "file": "shop.ds",
         "line": 25
+      },
+      "ref_locations": {
+        "verifies": {
+          "REQ-00001-1": {
+            "file": "shop.ds",
+            "line": 29
+          }
+        }
       }
     },
     {
@@ -265,6 +329,14 @@
       "location": {
         "file": "shop.ds",
         "line": 31
+      },
+      "ref_locations": {
+        "verifies": {
+          "REQ-00003-1": {
+            "file": "shop.ds",
+            "line": 34
+          }
+        }
       }
     },
     {
@@ -307,6 +379,14 @@
       "location": {
         "file": "shop.ds",
         "line": 189
+      },
+      "ref_locations": {
+        "steps": {
+          "WALK_Odd.1": {
+            "file": "shop.ds",
+            "line": 191
+          }
+        }
       }
     },
     {
@@ -326,6 +406,14 @@
       "location": {
         "file": "shop.ds",
         "line": 191
+      },
+      "ref_locations": {
+        "shows": {
+          "classes": {
+            "file": "shop.ds",
+            "line": 191
+          }
+        }
       }
     },
     {
@@ -344,6 +432,22 @@
       "location": {
         "file": "shop.ds",
         "line": 130
+      },
+      "ref_locations": {
+        "steps": {
+          "WALK_Shop.1": {
+            "file": "shop.ds",
+            "line": 132
+          },
+          "WALK_Shop.2": {
+            "file": "shop.ds",
+            "line": 136
+          },
+          "WALK_Shop.3": {
+            "file": "shop.ds",
+            "line": 139
+          }
+        }
       }
     },
     {
@@ -362,6 +466,14 @@
       "location": {
         "file": "shop.ds",
         "line": 132
+      },
+      "ref_locations": {
+        "shows": {
+          "classes": {
+            "file": "shop.ds",
+            "line": 132
+          }
+        }
       }
     },
     {
@@ -379,6 +491,14 @@
       "location": {
         "file": "shop.ds",
         "line": 136
+      },
+      "ref_locations": {
+        "shows": {
+          "classes": {
+            "file": "shop.ds",
+            "line": 136
+          }
+        }
       }
     },
     {
@@ -487,6 +607,14 @@
       "location": {
         "file": "shop.ds",
         "line": 168
+      },
+      "ref_locations": {
+        "satisfies": {
+          "REQ-00001-1": {
+            "file": "shop.ds",
+            "line": 169
+          }
+        }
       }
     },
     {
@@ -503,6 +631,14 @@
       "location": {
         "file": "shop.ds",
         "line": 163
+      },
+      "ref_locations": {
+        "operations": {
+          "desk.serve": {
+            "file": "shop.ds",
+            "line": 165
+          }
+        }
       }
     },
     {
@@ -525,6 +661,14 @@
       "location": {
         "file": "shop.ds",
         "line": 165
+      },
+      "ref_locations": {
+        "realises": {
+          "UC-00009-1": {
+            "file": "shop.ds",
+            "line": 165
+          }
+        }
       }
     },
     {
@@ -549,6 +693,14 @@
       "location": {
         "file": "shop.ds",
         "line": 179
+      },
+      "ref_locations": {
+        "methods": {
+          "Till.open": {
+            "file": "shop.ds",
+            "line": 180
+          }
+        }
       }
     },
     {
@@ -600,6 +752,14 @@
       "location": {
         "file": "shop.ds",
         "line": 184
+      },
+      "ref_locations": {
+        "calls": {
+          "Till.open": {
+            "file": "shop.ds",
+            "line": 184
+          }
+        }
       }
     },
     {
@@ -740,6 +900,14 @@
       "location": {
         "file": "shop.ds",
         "line": 63
+      },
+      "ref_locations": {
+        "satisfies": {
+          "REQ-00001-1": {
+            "file": "shop.ds",
+            "line": 64
+          }
+        }
       }
     },
     {
@@ -756,6 +924,14 @@
       "location": {
         "file": "shop.ds",
         "line": 68
+      },
+      "ref_locations": {
+        "satisfies": {
+          "REQ-00001-1": {
+            "file": "shop.ds",
+            "line": 69
+          }
+        }
       }
     },
     {
@@ -773,6 +949,14 @@
       "location": {
         "file": "shop.ds",
         "line": 72
+      },
+      "ref_locations": {
+        "satisfies": {
+          "REQ-00001-1": {
+            "file": "shop.ds",
+            "line": 73
+          }
+        }
       }
     },
     {
@@ -789,6 +973,14 @@
       "location": {
         "file": "shop.ds",
         "line": 54
+      },
+      "ref_locations": {
+        "operations": {
+          "api.run": {
+            "file": "shop.ds",
+            "line": 56
+          }
+        }
       }
     },
     {
@@ -811,6 +1003,14 @@
       "location": {
         "file": "shop.ds",
         "line": 56
+      },
+      "ref_locations": {
+        "realises": {
+          "UC-00004-1": {
+            "file": "shop.ds",
+            "line": 56
+          }
+        }
       }
     },
     {
@@ -835,6 +1035,14 @@
       "location": {
         "file": "shop.ds",
         "line": 95
+      },
+      "ref_locations": {
+        "methods": {
+          "Desk.sell": {
+            "file": "shop.ds",
+            "line": 96
+          }
+        }
       }
     },
     {
@@ -890,6 +1098,14 @@
       "location": {
         "file": "shop.ds",
         "line": 99
+      },
+      "ref_locations": {
+        "calls": {
+          "add": {
+            "file": "shop.ds",
+            "line": 99
+          }
+        }
       }
     },
     {
@@ -914,6 +1130,14 @@
       "location": {
         "file": "shop.ds",
         "line": 100
+      },
+      "ref_locations": {
+        "calls": {
+          "add": {
+            "file": "shop.ds",
+            "line": 100
+          }
+        }
       }
     },
     {
@@ -938,6 +1162,14 @@
       "location": {
         "file": "shop.ds",
         "line": 101
+      },
+      "ref_locations": {
+        "calls": {
+          "pad": {
+            "file": "shop.ds",
+            "line": 101
+          }
+        }
       }
     },
     {
@@ -975,6 +1207,20 @@
       "location": {
         "file": "shop.ds",
         "line": 84
+      },
+      "ref_locations": {
+        "methods": {
+          "Left.go": {
+            "file": "shop.ds",
+            "line": 85
+          }
+        },
+        "inherits": {
+          "Right": {
+            "file": "shop.ds",
+            "line": 84
+          }
+        }
       }
     },
     {
@@ -1008,6 +1254,18 @@
       "location": {
         "file": "shop.ds",
         "line": 90
+      },
+      "ref_locations": {
+        "methods": {
+          "Point.norm": {
+            "file": "shop.ds",
+            "line": 92
+          },
+          "Point.size": {
+            "file": "shop.ds",
+            "line": 93
+          }
+        }
       }
     },
     {
@@ -1061,6 +1319,20 @@
       "location": {
         "file": "shop.ds",
         "line": 87
+      },
+      "ref_locations": {
+        "methods": {
+          "Right.stop": {
+            "file": "shop.ds",
+            "line": 88
+          }
+        },
+        "inherits": {
+          "Left": {
+            "file": "shop.ds",
+            "line": 87
+          }
+        }
       }
     },
     {

@@ -2013,6 +2013,35 @@
               "members": [
                 {
                   "type": "STRING",
+                  "value": "place"
+                },
+                {
+                  "type": "STRING",
+                  "value": "at"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "place",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_primary"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
                   "value": "message"
                 },
                 {

@@ -23,10 +23,12 @@ domain driftspec {
       ref bounded-by -> class [0..*] : depends  inverse bounds
     }
 
-    // StructureCheck::checkCycles over inherits: each cycle once; a class's cycle is of classes alone (DS-1027)
+    // StructureCheck::checkCycles over inherits: each cycle once; a class's cycle is of classes alone (DS-1027),
+    // at the inherits that closes it (DS-1048)
     check E-INHERITANCE-CYCLE : error {
       for cycle c in inherits of class
       values { path: join(c, " derives from ") }
+      place at closing(c)
       message "a cycle: {path}"
     }
 
@@ -34,6 +36,7 @@ domain driftspec {
       for class c, m in c.methods where c.dataclass
       never m.abstract
       values { member: first(rest(split(m, "."))) }  // MemberBinder: the member's own name (DS-1027)
+      place at m  // ModelCheck: at the abstract member (DS-1048)
       message "{c} is a dataclass: a value type has no abstract methods ({member})"
     }
 
