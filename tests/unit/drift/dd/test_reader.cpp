@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 
 using drift::dd::Json;
@@ -24,4 +25,12 @@ TEST(TestReader, TakesAFolderAsItsDdFilesSorted) {
 TEST(TestReader, WritesTheDocumentAsThePocDoes) {
   const Json document = Json::object({{"ir", "dd-ir/0"}, {"traits", Json::array()}, {"name", "señal"}});
   EXPECT_EQ(Reader::written(document), "{\n  \"ir\": \"dd-ir/0\",\n  \"traits\": [],\n  \"name\": \"señal\"\n}\n");
+}
+
+/// Files given as text are read as the same files on disk are, and none is touched (DS-1044).
+TEST(TestReader, ReadsADocumentFromFilesGivenAsText) {
+  const Json document = Reader::documentOf({{"m.dd", "domain d {\n  module m {\n    entity box : static {}\n  }\n}\n"}});
+  ASSERT_TRUE(document.contains("domains"));
+  EXPECT_EQ(document["domains"][0]["name"], "d");
+  EXPECT_THROW(Reader::documentOf({{"bad.dd", "domain d {"}}), drift::dd::ReadError);
 }

@@ -24,7 +24,9 @@ class Revisions {
   /// Whether any kind declares a revision; when none, nothing here is asked again.
   bool any() const { return any_; }
   /// Whether `kind`'s names carry a revision.
-  bool carried(int kind) const { return kind >= 0 && patterns_[static_cast<std::size_t>(kind)].has_value(); }
+  bool carried(int kind) const {  // nothing is allocated when no kind carries one (DS-1044)
+    return kind >= 0 && static_cast<std::size_t>(kind) < patterns_.size() && patterns_[static_cast<std::size_t>(kind)].has_value();
+  }
   /// Where the revision of `name` (bare, or qualified domain:name) starts when it is a pinned name of `kind`: it has
   /// the kind's name pattern and the revision pattern splits it; npos otherwise.
   std::size_t pinned(int kind, const std::string& name) const;

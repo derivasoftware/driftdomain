@@ -61,3 +61,11 @@ TEST(TestRevisions, AsksNothingMoreWhenNoKindCarriesARevision) {
   LoadedDomain loaded;
   EXPECT_FALSE(Revisions(loaded.model, loaded.workspace).any());
 }
+
+TEST(TestRevisions, SaysNoKindCarriesOneWhenNoneDeclaresIt) {  // nothing allocated, nothing read past it (DS-1044)
+  LoadedDomain loaded(LoadedDomain::ir(), LoadedDomain::instances());
+  const Revisions revisions(loaded.model, loaded.workspace);
+  EXPECT_FALSE(revisions.any());
+  EXPECT_FALSE(revisions.carried(loaded.model.kindId("d:req")));
+  EXPECT_EQ(revisions.pinned(loaded.model.kindId("d:req"), "R1"), std::string::npos);
+}
