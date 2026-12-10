@@ -2,7 +2,8 @@
 // generated check: W-RULE-NO-CLAIM (count(split(...)) in one pass, no copy) and W-DIAGRAM-DEPTH (a regex built once),
 // generated from domains/driftspec and compiled against the double of ds's model, run on models of N and 2N rules and
 // diagrams whose text grows with them: their instructions grow less than 2^1.5 times, by prueba's counter
-// (DDEV-1655), never timed. Where nothing counts the test skips naming why; the hang guard runs on every machine.
+// (DDEV-1655), never timed. Where nothing counts the test skips naming why. The hang guard is ctest's TIMEOUT on every
+// machine (CMakeLists.txt): a runaway never reaches the bound below, which only reports a run that ended too slow.
 #include <gtest/gtest.h>
 
 #include <chrono>

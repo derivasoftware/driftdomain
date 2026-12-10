@@ -167,12 +167,13 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01333-1
       title: Integration tests confirm W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH, generated and run on the conformance case's workspace, give ds 0.3.44's findings word for word, and cost in proportion to the model
-      text: DS-1029. The five findings of these codes in shop.ds.json (RULE-1, RULE-3, RULE-4, deep, back) by code, subject, message and line; their instructions from 4000 to 8000 rules and diagrams grow less than 2^1.5 times (1.96 measured).
+      text: DS-1029. The five findings of these codes in shop.ds.json (RULE-1, RULE-3, RULE-4, deep, back) by code, subject, message and line; their instructions from 4000 to 8000 rules and diagrams grow less than 2^1.5 times (1.96 measured). Every cost test has ctest's TIMEOUT for its hang guard, a runaway never reaching its own bound (test_ds_cost_timeouts).
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheTextFormsGiveWhatDsGivesWordForWord
         tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.FindsWhatTheSizedModelBreaks
         tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.GrowsLinearlyWithTheModel
+        tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp::TestDsCostTimeouts.EveryCostTestHasATimeout
     }
 
     requirement REQ-01332-1 {

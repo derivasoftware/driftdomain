@@ -2,8 +2,9 @@
 // build time, compiled against a double of ds's model (tests/support/dsdouble, ds's names and signatures), and run on
 // models of N and 2N artefacts, their instructions grow less than 2^1.5 times, the generic complexity recogniser's
 // bound for a superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), never timed;
-// where the machine or the build cannot count, the test skips naming why. A hang guard runs first on every machine,
-// counter or not, so a runaway still fails in CI: far over what the two runs take (about 0.05 s).
+// where the machine or the build cannot count, the test skips naming why. The hang guard is ctest's TIMEOUT on every
+// machine, counter or not (CMakeLists.txt): a runaway never reaches the bound below, which only reports a run that
+// ended far over what the two runs take (about 0.05 s).
 #include <gtest/gtest.h>
 
 #include <chrono>
@@ -24,7 +25,7 @@ namespace model = drift::ds::model;
 
 class TestDsArtefactCost : public ::testing::Test {
  public:
-  /// The hang guard: the two counted runs take about 0.05 s; a quadratic check at these sizes took over 1 s.
+  /// A run that ended too slow: the two counted runs take about 0.05 s; a quadratic check at these sizes took over 1 s.
   static constexpr double kHangSeconds = 10;
 
   /// n requirements, one in seven a draft; a verification for four in five, by test, one in three naming no tests.

@@ -379,6 +379,8 @@ if(PRUEBA_INCLUDE_DIR)
 endif()
 target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
+# the hang guard: a runaway never reaches the test's own bound, so ctest stops it (about 0.1 s taken; w2:p23 on !46)
+set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 
 # The checks the generator writes, generated from domains/driftspec, compiled against the double of ds's model and run
 # on the conformance case's workspace, give what ds 0.3.44 recorded of it: a code of several checks and a field a kind
@@ -419,6 +421,12 @@ if(PRUEBA_INCLUDE_DIR)
 endif()
 target_link_libraries(test_ds_text_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_text_cost COMMAND test_ds_text_cost)
+set_tests_properties(test_ds_text_cost PROPERTIES TIMEOUT 60)  # the hang guard, as test_ds_artefact_cost's
+# Every cost test has its hang guard: ctest lists each with a TIMEOUT (DS-1029)
+add_executable(test_ds_cost_timeouts tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp)
+target_link_libraries(test_ds_cost_timeouts PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_ds_cost_timeouts PRIVATE DS_CTEST="${CMAKE_CTEST_COMMAND}" DS_BUILD="${CMAKE_BINARY_DIR}")
+add_test(NAME test_ds_cost_timeouts COMMAND test_ds_cost_timeouts)
 
 # What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
