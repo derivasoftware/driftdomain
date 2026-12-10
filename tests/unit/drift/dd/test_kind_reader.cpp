@@ -76,3 +76,17 @@ TEST(TestKindReader, WritesTheProductionASyntaxAttributeIsReadAs) {
   const KindReader wrongKinds(wrongNames);
   EXPECT_THROW(wrongKinds.entity(wrong[0], ParsedDd::first(wrong[0].root(), "entity"), Scope("d", {})), drift::dd::ReadError);
 }
+
+/// A contains ref marked ordered says so in the document; one not marked writes nothing of it (DS-1044).
+TEST(TestKindReader, WritesAnOrderedContainsRefAsOrdered) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  entity s : dynamic {\n    ref steps -> s [0..*] : contains ordered inverse holder\n"
+                "    ref parts -> s [0..*] : contains\n  }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const Json entity = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
+  EXPECT_EQ(entity["refs"][0]["ordered"], true);
+  EXPECT_EQ(entity["refs"][0]["inverse"], "holder");
+  EXPECT_FALSE(entity["refs"][1].contains("ordered"));
+}

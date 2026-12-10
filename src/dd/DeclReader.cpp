@@ -121,6 +121,9 @@ RefDecl DeclReader::ref(const Json& written, int domain, const std::string& wher
   if (written.contains("inverse") && !written.at("inverse").is_null()) decl.inverse = JsonFields::text(written, "inverse", where);
   if (decl.anyKind && !decl.inverse.empty())  // no kind carries it, so nothing could navigate it (DS-956)
     throw LoadError(where + ": ref " + decl.name + " names any kind, so it has no inverse " + decl.inverse);
+  decl.ordered = written.value("ordered", false);
+  if (decl.ordered && decl.base != "contains")  // only what a ref holds has a place among its siblings (DS-1044)
+    throw LoadError(where + ": ref " + decl.name + " is ordered but does not contain");
   return decl;
 }
 

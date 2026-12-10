@@ -17,7 +17,7 @@ domain driftspec {
       attribute neighbours: number? "how many steps of neighbours it adds"
       attribute for: text? syntax "the rows of a table: what it ranges over, as a rule does"
       attribute where: text? syntax "the rows of a table that stay: the literals each must answer"
-      ref steps -> step [0..*] : contains  inverse holder
+      ref steps -> step [0..*] : contains ordered  inverse holder
     }
 
 

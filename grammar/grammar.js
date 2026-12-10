@@ -91,9 +91,11 @@ module.exports = grammar({
     type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
       optional(field('optional', '?'))),
 
-    // PROVISIONAL: a target may be a union (a | b) or any kind (*); a meaning after it
+    // PROVISIONAL: a target may be a union (a | b) or any kind (*); a meaning after it. `ordered` after a contains
+    // base: what it holds is known by its place, not its name (DS-1044)
     ref: $ => seq('ref', field('name', $.name), '->', field('target', $._target), field('multiplicity', $.multiplicity),
-      optional(seq(':', field('base', $.name))), optional(seq('inverse', field('inverse', $.name))),
+      optional(seq(':', field('base', $.name), optional(field('ordered', 'ordered')))),
+      optional(seq('inverse', field('inverse', $.name))),
       optional(field('meaning', $.doc)), optional($.rule_block)),
     _target: $ => choice($._type_name, $.union, $.any_kind),
     union: $ => seq($._type_name, repeat1(seq('|', $._type_name))),

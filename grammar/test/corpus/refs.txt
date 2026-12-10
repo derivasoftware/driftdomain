@@ -1,0 +1,51 @@
+========================================================================
+A contains ref whose targets are known by their place (DS-1044)
+========================================================================
+
+domain d {
+  entity seq : dynamic {
+    ref steps -> step [0..*] : contains ordered inverse holder
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number))
+        (name)
+        (name)))))
+
+========================================================================
+An ordered mark with no base is not a ref's
+========================================================================
+
+domain d {
+  entity seq : dynamic {
+    ref steps -> step [0..*] ordered
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number)))
+      (ERROR
+        (name)))))

@@ -204,6 +204,8 @@ class Model:
         target = r["target"] if isinstance(r["target"], str) else "|".join(r["target"])
         if target == "*" and r.get("inverse"):  # no kind carries it, so nothing could navigate it (DS-956, DeclReader)
             raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
+        if r.get("ordered") and r["base"] != "contains":  # only what a ref holds has a place (DS-1044, DeclReader)
+            raise ValueError(f"{where}: ref {r['name']} is ordered but does not contain")
         if target != "*":  # * names any kind (DS-956), qualified by nothing
             target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])

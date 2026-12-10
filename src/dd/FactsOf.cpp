@@ -21,7 +21,7 @@ FactBase FactsOf::of(const Engine& engine, const std::vector<Reported>& findings
   FactBase out;
   for (int k = 0; k < model.kindCount(); ++k) {
     const KindDecl& kind = model.kind(k);
-    out.kind(kind.qualified, perspective(kind.base), Containment::Keyed);
+    out.kind(kind.qualified, perspective(kind.base), containment(model, kind));
     for (const AttributeDecl& a : kind.attributes) out.field(kind.qualified, a.name, fieldClass(a));
   }
   for (const RefDecl& r : model.refs()) out.relationKind(r.name, false);
@@ -78,6 +78,17 @@ std::map<std::string, std::string> FactsOf::lineage(const Engine& engine) {
     if (at != std::string::npos) out.emplace(in.qualified, in.qualified.substr(0, at));
   }
   return out;
+}
+
+Containment FactsOf::containment(const Model& model, const KindDecl& kind) {
+  bool contains = false;
+  for (const int r : kind.refs) {
+    const RefDecl& ref = model.ref(r);
+    if (ref.base != "contains") continue;
+    if (!ref.ordered) return Containment::Keyed;  // one keyed holding: its children are known by name
+    contains = true;
+  }
+  return contains ? Containment::Ordered : Containment::Keyed;
 }
 
 Perspective FactsOf::perspective(const std::string& base) {

@@ -2,8 +2,8 @@
 domain driftspec {
   module behaviour {
     trait sequenced {
-      ref messages -> message [0..*] : contains  inverse holder
-      ref frames -> frame [0..*] : contains  inverse holder
+      ref messages -> message [0..*] : contains ordered  inverse holder
+      ref frames -> frame [0..*] : contains ordered  inverse holder
     }
   }
 }
