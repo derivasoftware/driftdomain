@@ -30,6 +30,11 @@ class CheckReader {
   Json groups(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const;
   /// The parts of a check after its bindings: where, assert, subject, place, values, message, fix.
   void tail(const SyntaxTree& tree, TSNode node, const Expressions& exprs, Json& out) const;
+  /// Its clauses after for in their order, each once: where, never/always, values, report at, place at, message,
+  /// fix; else a ReadError naming the clause, as the grammar's seq of optionals refused it (DS-1054).
+  static void clauses(const SyntaxTree& tree, TSNode node);
+  /// A clause's place in that order, by the keyword it begins with; -1 for any other token.
+  static int rank(const std::string& keyword);
 
   const Names& names_;
   const KindReader& kinds_;
