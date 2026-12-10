@@ -345,6 +345,14 @@ target_link_libraries(test_ds_modules PRIVATE GTest::gtest_main)
 add_dependencies(test_ds_modules ds_modules_generate)
 target_compile_definitions(test_ds_modules PRIVATE DS_MODULES="${ds_modules}/src/ds/model")
 add_test(NAME test_ds_modules COMMAND test_ds_modules)
+# The five modules linked into one program against a double of ds's Metamodel (DS-1026): they link once
+add_executable(test_ds_modules_link tests/integration/drift/dd/generated/test_ds_modules_link.cpp
+                                    "${ds_artefacts}/src/ds/model/MetamodelArtefacts.cpp" ${ds_module_outputs})
+add_dependencies(test_ds_modules_link ds_artefacts_generate ds_modules_generate)
+target_include_directories(test_ds_modules_link PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/dstables/include")
+target_link_libraries(test_ds_modules_link PRIVATE GTest::gtest_main)
+set_target_properties(test_ds_modules_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+add_test(NAME test_ds_modules_link COMMAND test_ds_modules_link)
 
 # The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
 add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)
