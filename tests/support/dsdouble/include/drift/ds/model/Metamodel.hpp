@@ -22,7 +22,7 @@ struct FieldSpec {
 
 /// Makes a finding from a code, as ds's Metamodel::finding does through its catalogue, says which fields a kind declares,
 /// as ds's Metamodel::fieldOf does, and names a kind, as its nameOf does: the kinds the double has, from ds's tables
-/// (driftspec 62456d72, include/drift/ds/model/Metamodel.hpp and the artefact, behaviour, logic and views tables).
+/// (driftspec 62456d72, include/drift/ds/model/Metamodel.hpp and the artefact, structure, behaviour, logic and views tables).
 class Metamodel {
  public:
   drift::core::finding::Finding finding(Code code, std::string message, drift::core::finding::Location location,
@@ -46,12 +46,15 @@ class Metamodel {
         {Kind::Constraint, "constraint"}, {Kind::Definition, "definition"},   {Kind::Rule, "rule"},
         {Kind::Diagram, "diagram"},     {Kind::UseCase, "usecase"},        {Kind::Outcome, "outcome"},
         {Kind::View, "view"},           {Kind::Sequence, "sequence"},       {Kind::Message, "message"},
-        {Kind::Frame, "frame"},         {Kind::State, "state"},     {Kind::Step, "step"}};
+        {Kind::Frame, "frame"},         {Kind::State, "state"},     {Kind::Step, "step"},
+        {Kind::Module, "module"},       {Kind::Interface, "interface"}, {Kind::Operation, "operation"},
+        {Kind::Class, "class"},         {Kind::Enum, "enum"},           {Kind::Function, "function"},
+        {Kind::Method, "method"},       {Kind::Attribute, "attribute"}, {Kind::Operator, "operator"}};
     return kNames.at(kind);
   }
 
   /// The field `key` declares on `kind`, or nullptr when it declares none; a name ending in * is a family, matching
-  /// any suffix (local.* takes local.x), as ds's.
+  /// suffix of one character or more (local.* takes local.x, not local.), as ds's Metamodel::matches.
   const FieldSpec* fieldOf(Kind kind, const std::string& key) const {
     static const std::map<Kind, std::set<std::string>> kDeclared = {
         {Kind::Requirement, {"title", "status", "text", "rationale", "tags", "owner", "parent"}},
@@ -59,13 +62,26 @@ class Metamodel {
          {"title", "status", "text", "rationale", "tags", "owner", "method", "tests", "test", "evidence", "level", "precondition",
           "postcondition"}},
         {Kind::Constraint, {"title", "status", "text", "rationale", "tags", "owner", "category", "bok"}},
+        {Kind::UseCase,
+         {"title", "status", "text", "rationale", "tags", "owner", "operation", "params", "returns", "escapes", "escape.*"}},
+        {Kind::Package, {"title", "owner", "language"}},
+        {Kind::Module, {"visibility", "language"}},
+        {Kind::Interface, {"kind", "transport", "encoding"}},
+        {Kind::Operation,
+         {"params", "returns", "fails", "escapes", "escape.*", "command", "stdout", "stderr", "exit *"}},
+        {Kind::Class, {"visibility", "note", "stereotypes", "params", "operators", "bound.*", "bases"}},
+        {Kind::Enum, {"visibility", "values"}},
+        {Kind::Function, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template"}},
+        {Kind::Method, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template"}},
+        {Kind::Attribute, {"type", "visibility", "default"}},
+        {Kind::Operator, {"symbol", "params", "returns"}},
         {Kind::Definition, {"title", "parameters", "if", "rationale"}},
         {Kind::Outcome, {"text", "returns", "fails"}},
         {Kind::View, {"text"}},
         {Kind::Sequence, {"subject", "scenario", "local.*"}},
         {Kind::Message,
          {"from", "to", "op", "args", "argc", "result", "return", "fails", "scenario", "type", "from-type", "result_type",
-          "result_scope", "expands", "expands-path"}},
+          "result_scope", "expands", "expands-path", "from-outside"}},
         {Kind::Frame, {"kind", "condition", "failure", "scenario"}},
         {Kind::State, {"initial", "final", "transitions", "rules"}},
         {Kind::Rule, {"title", "for", "where", "holds", "never", "verified-by", "rationale"}},
@@ -78,7 +94,7 @@ class Metamodel {
     if (declared == kDeclared.end()) return nullptr;
     for (const std::string& name : declared->second) {
       const bool family = !name.empty() && name.back() == '*';
-      if (family ? key.compare(0, name.size() - 1, name, 0, name.size() - 1) == 0 : key == name)
+      if (family ? key.compare(0, name.size() - 1, name, 0, name.size() - 1) == 0 && key.size() >= name.size() : key == name)
         return &specs.emplace(name, FieldSpec{name}).first->second;
     }
     return nullptr;

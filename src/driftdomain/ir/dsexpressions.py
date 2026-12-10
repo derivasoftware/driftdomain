@@ -111,7 +111,7 @@ class DsExpressions:
 
     def identity(self, var: str) -> str:
         """A variable as a message names it: its id, without diagram: for a kind ds names so (Identity::diagramName)."""
-        if self.domain.kind(self.env[var]) not in self.domain.diagram_named:
+        if not self.domain.diagram_named & set(self.domain.kinds(self.env[var])):
             return f"{var}.id"
         self.uses.add("identity")
         return f"model::Identity({var}.id).diagramName()"

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.dsexpressions import DsExpressions
@@ -54,9 +55,9 @@ class DsChecks:
         return [(f"{name}{i}", self.checked(code, c)) for i, c in enumerate(found, 1)]
 
     def within(self, c: dict) -> bool:
-        """Whether the check is over a kind of the module asked: W-FIELD-UNKNOWN is checked in every module (DS-1031)."""
-        entity = self.domain.entities.get(c.get("for", [{}])[0].get("entity"), {})
-        return self.module is None or entity.get("module", [None])[0] == self.module
+        """Whether the check is over a kind of the module asked, or a base of one: W-FIELD-UNKNOWN is checked in every
+        module (DS-1031), a check over a base in the module of the kinds descending from it (DS-1032)."""
+        return self.module is None or bool(self.domain.kinds(c.get("for", [{}])[0].get("entity", ""), self.module))
 
     def checked(self, code: str, c: dict) -> dict:
         """The check, refused when it binds other than one entity of ds by a name of its own, and after it, at most the
@@ -66,8 +67,8 @@ class DsChecks:
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
-        if self.domain.kind(c["for"][0]["entity"]) is None:
-            raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds")
+        if not self.domain.kinds(c["for"][0]["entity"]):
+            raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds nor a base of one")
         return c
 
     @staticmethod
@@ -102,8 +103,8 @@ class DsChecks:
         return f"const Context& context, {held}const model::Entity& {var}, {self.FINDING}"
 
     def functions(self, code: str) -> list[tuple[str, str, str, dict, str]]:
-        """Per check of the code: (its member, declaration, definition, the sets it reads, the kind it is over)."""
-        return [(member, *self.function(code, c, member), self.domain.kind(c["for"][0]["entity"]))
+        """Per check of the code: (its member, declaration, definition, the sets it reads, the kinds it is asked of)."""
+        return [(member, *self.function(code, c, member), self.domain.kinds(c["for"][0]["entity"], self.module))
                 for member, c in self.checks_of(code)]
 
     def function(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
@@ -149,9 +150,17 @@ class DsChecks:
         pad = "    " if over else "  "
         said = (f"{pad}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
                 f"{message}, {var}.location, {var}.id));\n")
-        if broken:
+        read = {n for n in values if broken and re.search(rf"\b{n}\b", broken)}  # built before the test that reads them
+        before = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n in read)
+        after = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n not in read)
+        if broken and after:  # the rest only when the check is broken
+            inner = "".join("  " + line + "\n" for line in (after + said).splitlines())
+            said = f"{pad}if {self.bare(broken)} {{\n{inner}{pad}}}\n"
+        elif broken:
             said = f"{pad}if {self.bare(broken)}\n  {said}"
-        said = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items()) + said
+        else:
+            said = after + said
+        said = before + said
         if not over:
             return said
         return (f"  for (const auto& field : {var}.fields) {{\n"
@@ -160,10 +169,12 @@ class DsChecks:
 
     def run(self, made: list[tuple[str, dict, str]]) -> str:
         """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the
-        order the codes are asked and each code's checks in the domain's. `made`: (member, its sets, its kind)."""
+        order the codes are asked and each code's checks in the domain's; a check over a base, under each kind it is
+        asked of (DS-1032). `made`: (member, its sets, its kinds)."""
         by_kind: dict = {}
-        for member, sets_of, kind in made:
-            by_kind.setdefault(kind, []).append((member, sets_of))
+        for member, sets_of, kinds in made:
+            for kind in kinds:
+                by_kind.setdefault(kind, []).append((member, sets_of))
         cases = "".join(f"      case model::Kind::{kind}:\n" + "".join(
             f"        {member}(context, {''.join(n + ', ' for n in sorted(sets_of))}e, out);\n" for member, sets_of in ms)
             + "        break;\n" for kind, ms in by_kind.items())

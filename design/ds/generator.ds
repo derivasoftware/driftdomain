@@ -145,6 +145,32 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01336-1 {
+      status: draft
+      title: The ds generator shall ask a check over a base kind, one no kind of ds is, of every kind of ds descending from it in the module generated, so that W-FIELD-UNKNOWN's checks over common.artefact and common.structure generate as ds reports them
+      text:
+        DS-1032. A check over an entity no kind of ds is (common.artefact, common.structure) is asked of every kind of
+        ds descending from it, in the identity order: the walk dispatches its member under each. A module takes it
+        when one of those kinds is the module's, and asks it of those alone. {x} over a base is a diagram's name when
+        a kind descending from it is one ds names so. A base no kind of ds descends from is refused, named.
+      rationale:
+        DS-953, W-FIELD-UNKNOWN, card 2 of 2 (code-f3): its 12 checks generate, and the code conforms: conforming
+        codes that generate, 8 to 9.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01336-1 {
+      status: draft
+      @requirement REQ-01336-1
+      title: Integration tests confirm W-FIELD-UNKNOWN's 12 checks, generated and run on the conformance case's workspace, give all of ds 0.3.44's W-FIELD-UNKNOWN findings word for word, and cost in proportion to the model
+      text: DS-1032. The nine findings, four of them over a base (REQ-00002-1, CST-00001-1, VER-00009-1, store::Point), by code, subject, message and line; their instructions from 6000 to 12000 rules, steps, messages and classes grow less than 2^1.5 times (2.00 measured).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.FindsWhatTheSizedModelBreaks
+        tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.GrowsLinearlyWithTheModel
+    }
+
     requirement REQ-01335-1 {
       status: draft
       title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
@@ -867,6 +893,7 @@ package driftdomain@driftdomain {
       class DsDomain {
         @requirement REQ-00905-1
         @requirement REQ-01335-1
+        @requirement REQ-01336-1
         + domain: dict
         + entities: dict
         + traits: dict
@@ -875,6 +902,7 @@ package driftdomain@driftdomain {
         + parents_order: dict
         + diagram_named: set
         + kind(entity: str) -> str | None
+        + kinds(entity: str, module: str | None) -> list[str]
         + chain(entity: str) -> list[dict]
         + descends(entity: str, ancestor: str) -> bool
         + members(entity: str, what: str, own: bool) -> list[dict]
@@ -905,6 +933,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01333-1
         @requirement REQ-01334-1
         @requirement REQ-01335-1
+        @requirement REQ-01336-1
         + refs domain: DsDomain
         + env: dict
         + reads: dict
@@ -947,6 +976,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01333-1
         @requirement REQ-01334-1
         @requirement REQ-01335-1
+        @requirement REQ-01336-1
         + refs domain: DsDomain
         + name: str
         + module: str | None

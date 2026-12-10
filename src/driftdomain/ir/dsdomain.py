@@ -21,6 +21,14 @@ class DsDomain:
         short = entity.split(".")[-1].replace("-", "")
         return next((k for k in self.identity if k.lower() == short), None)
 
+    def kinds(self, entity: str, module: str | None = None) -> list[str]:
+        """The kinds of ds a check over `entity` is asked of, in the identity order: its own, or, over a base that is
+        none, every kind descending from it (DS-1032); with `module`, only those of that module."""
+        own = self.kind(entity)
+        names = [entity] if own else [n for n in self.entities if self.kind(n) and self.descends(n, entity)]
+        found = {self.kind(n) for n in names if module is None or self.entities[n].get("module", [None])[0] == module}
+        return [k for k in self.identity if k in found]
+
     def chain(self, entity: str) -> list[dict]:
         """The entity and its ancestors in the domain, the root first."""
         out = []

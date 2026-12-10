@@ -11,7 +11,7 @@ class TestDsChecks:
 
     def test_a_member_checks_one_entity_and_reports_with_the_metamodels_finding(self, ds_domain):
         [(member, decl, text, sets, kind)] = DsChecks(ds_domain, "ArtefactChecks").functions("W-REQ-NO-VERIFICATION")
-        assert (member, kind) == ("reqNoVerification", "Requirement")
+        assert (member, kind) == ("reqNoVerification", ["Requirement"])
         assert ("void ArtefactChecks::reqNoVerification(const Context& context, const std::unordered_set<std::string_view>& "
                 "verifies_to, const model::Entity& r, std::vector<drift::core::finding::Finding>& out) {") in text
         assert '  static const std::string kStatus("status");' in text
@@ -60,7 +60,7 @@ class TestDsChecks:
                                                "assert": {"mode": "never", "expr": parent}, "message": "{x} has it"})
         c = DsChecks(ds_domain, "ArtefactChecks")
         assert [(m, k) for m, _, _, _, k in c.functions("W-PARENT-IGNORED")] == [
-            ("parentIgnored1", "Requirement"), ("parentIgnored2", "Verification")]
+            ("parentIgnored1", ["Requirement"]), ("parentIgnored2", ["Verification"])]
         text = c.source(["W-VER-NO-TEST", "W-PARENT-IGNORED"], "drift/ds/check/ArtefactChecks.hpp")
         assert "      case model::Kind::Verification:\n        verNoTest(context, e, out);\n" \
                "        parentIgnored2(context, e, out);\n        break;\n" in text
@@ -122,7 +122,7 @@ class TestDsChecks:
     def test_two_checks_reading_one_name_as_two_sets_are_refused(self, ds_domain):
         c = DsChecks(ds_domain, "C")
         with pytest.raises(ValueError, match="two checks of C read x as two different sets"):
-            c.run([("a", {"x": ("verifies", "to")}, "Requirement"), ("b", {"x": ("verifies", "from")}, "Verification")])
+            c.run([("a", {"x": ("verifies", "to")}, ["Requirement"]), ("b", {"x": ("verifies", "from")}, ["Verification"])])
 
     UNKNOWN = {"code": "W-FIELD-UNKNOWN", "severity": "warning",
                "for": [{"var": "v", "entity": "artefacts.verification"},
@@ -146,7 +146,15 @@ class TestDsChecks:
         never = {"mode": "never", "expr": {"op": "==", "l": {"path": ["k"]}, "r": {"lit": "parent"}}}
         ds_domain.domain["checks"].append({**self.UNKNOWN, "assert": never})
         [(_, _, text, _, _)] = DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
-        assert '    if (k == "parent")\n      out.push_back(' in text
+        assert ('    if (k == "parent") {\n      const auto& kind = context.metamodel().nameOf(v.kind);\n'
+                '      out.push_back(') in text  # a value the test does not read is built only when broken
+
+    def test_a_value_the_assertion_reads_is_built_before_it(self, ds_domain):
+        never = {"mode": "never", "expr": {"op": "==", "l": {"path": ["kind"]}, "r": {"lit": "rule"}}}
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "assert": never})
+        [(_, _, text, _, _)] = DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+        assert ('    const auto& kind = context.metamodel().nameOf(v.kind);\n    if (kind == "rule")\n'
+                '      out.push_back(') in text
 
     def test_any_other_second_binding_or_a_name_the_member_takes_is_refused(self, ds_domain):
         other = {"var": "k", "in": {"call": "unknown", "args": [{"path": ["w"]}]}}
@@ -163,6 +171,26 @@ class TestDsChecks:
         assert len(DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")) == 1
         with pytest.raises(ValueError, match="the domain has 0 checks of W-FIELD-UNKNOWN"):
             DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
+
+    def test_a_check_over_a_base_is_asked_of_every_kind_descending_from_it_in_its_module(self, ds_domain):
+        """DS-1032: common.artefact is no kind of ds; its check runs under requirement and verification."""
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [{"var": "v", "entity": "common.artefact"},
+                                                                   self.UNKNOWN["for"][1]]})
+        [(member, _, _, _, kinds)] = DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")
+        assert kinds == ["Requirement", "Verification"]
+        run = DsChecks(ds_domain, "C").run([(member, {}, kinds)])
+        assert ("      case model::Kind::Requirement:\n        fieldUnknown(context, e, out);\n        break;\n"
+                "      case model::Kind::Verification:\n        fieldUnknown(context, e, out);\n") in run
+        with pytest.raises(ValueError, match="the domain has 0 checks of W-FIELD-UNKNOWN"):
+            DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
+
+    def test_a_base_no_kind_of_ds_descends_from_is_refused(self, ds_domain):
+        ds_domain.domain["entities"].append({"name": "common.lonely", "module": ["common"], "attributes": [], "refs": []})
+        ds_domain.entities["common.lonely"] = ds_domain.domain["entities"][-1]
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [{"var": "v", "entity": "common.lonely"},
+                                                                   self.UNKNOWN["for"][1]]})
+        with pytest.raises(ValueError, match="over common.lonely, which is no kind of ds nor a base of one"):
+            DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
 
     def test_identity_is_included_only_where_a_message_names_a_kind_by_its_diagram_name(self, ds_domain):
         ds_domain.diagram_named = {"Verification"}

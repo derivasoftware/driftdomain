@@ -148,3 +148,9 @@ class TestDsExpressionsTexts:
         x = DsExpressions(ds_domain, {"v": "artefacts.verification", "r": "artefacts.requirement"})
         assert x.message("{v} and {r}") == 'model::Identity(v.id).diagramName() + " and " + r.id'
         assert x.uses == {"identity"}
+
+    def test_a_base_with_a_kind_ds_names_without_diagram_below_it_is_named_so(self, ds_domain):
+        """DS-1032: over a base, {x} is a diagram's name when any kind descending from it is one ds names so."""
+        ds_domain.diagram_named = {"Verification"}
+        x = DsExpressions(ds_domain, {"a": "common.artefact"})
+        assert x.message("{a}") == "model::Identity(a.id).diagramName()"
