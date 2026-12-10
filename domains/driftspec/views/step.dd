@@ -1,6 +1,7 @@
 domain driftspec {
   module views {
     entity step : view "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says" {
+      attribute label: name syntax "the name written after step"  // ds's Entity::name, always written (DS-1047)
       attribute show: name? "the diagram it shows, or DIAGRAM / scenario"  // the diagram, or DIAGRAM / scenario
       attribute scenario: name? syntax "the scenario of the diagram's behaviour it shows, read from show:"
       attribute focus: names = [] "what it is about: framed, and the rest dimmed"
@@ -15,26 +16,26 @@ domain driftspec {
 
     // WalkthroughCheck: a step that shows no diagram and one that says nothing, each its own finding, absent or empty
     // (two checks each, as a condition that reads an absent field is skipped); ds names the step by its id and the name
-    // written after step, which the domain does not hold (DS-1027)
+    // written after step, its label (DS-1027, DS-1047)
     check W-WALK-EMPTY : warning {
       for step s
       never not written(s.show)
-      message "{s} shows no diagram: write show: <diagram>"
+      message "{s} ({s.label}) shows no diagram: write show: <diagram>"
     }
     check W-WALK-EMPTY : warning {
       for step s where written(s.show)
       never empty(s.show)
-      message "{s} shows no diagram: write show: <diagram>"
+      message "{s} ({s.label}) shows no diagram: write show: <diagram>"
     }
     check W-WALK-EMPTY : warning {
       for step s
       never not written(s.text)
-      message "{s} says nothing: write text: <a sentence>"
+      message "{s} ({s.label}) says nothing: write text: <a sentence>"
     }
     check W-WALK-EMPTY : warning {
       for step s where written(s.text)
       never empty(s.text)
-      message "{s} says nothing: write text: <a sentence>"
+      message "{s} ({s.label}) says nothing: write text: <a sentence>"
     }
 
     words {

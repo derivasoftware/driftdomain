@@ -104,6 +104,7 @@ class DsChecks:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         var = c["for"][0]["var"]
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
+        x.diagram_names = code in self.domain.diagram_name_codes
         over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 else None
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None

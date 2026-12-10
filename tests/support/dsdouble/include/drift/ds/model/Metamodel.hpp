@@ -35,7 +35,8 @@ class Metamodel {
                                                        {Code::W_DIAGRAM_DEPTH, "W-DIAGRAM-DEPTH"},
                                                        {Code::W_USECASE_UNREALISED, "W-USECASE-UNREALISED"},
                                                        {Code::W_FIELD_UNKNOWN, "W-FIELD-UNKNOWN"},
-                                                       {Code::W_LANGUAGE_UNKNOWN, "W-LANGUAGE-UNKNOWN"}};
+                                                       {Code::W_LANGUAGE_UNKNOWN, "W-LANGUAGE-UNKNOWN"},
+                                                       {Code::W_WALK_EMPTY, "W-WALK-EMPTY"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }

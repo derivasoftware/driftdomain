@@ -315,7 +315,8 @@
       "attributes": {
         "colour": "red",
         "show": "classes",
-        "text": "a step"
+        "text": "a step",
+        "label": "Only"
       },
       "refs": {
         "shows": [
@@ -350,7 +351,8 @@
       "name": "WALK_Shop.1",
       "attributes": {
         "show": "classes",
-        "text": "the classes"
+        "text": "the classes",
+        "label": "First"
       },
       "refs": {
         "shows": [
@@ -366,7 +368,8 @@
       "kind": "driftspec:views.step",
       "name": "WALK_Shop.2",
       "attributes": {
-        "show": "classes"
+        "show": "classes",
+        "label": "Second"
       },
       "refs": {
         "shows": [
@@ -382,7 +385,8 @@
       "kind": "driftspec:views.step",
       "name": "WALK_Shop.3",
       "attributes": {
-        "text": "nothing shown"
+        "text": "nothing shown",
+        "label": "Third"
       },
       "refs": {},
       "location": {

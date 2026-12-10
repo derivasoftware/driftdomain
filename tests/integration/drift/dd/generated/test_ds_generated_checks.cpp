@@ -12,7 +12,8 @@
 //   every kind of ds descending from it, so its 12 checks give what ds gives over every entity;
 // - unique, stem, an enum's members, first over them, one-edit-apart and a value that may be absent (DS-1033):
 //   W-LANGUAGE-UNKNOWN (two languages, no language's name, a misspelling; a version, a short name, nothing near and a
-//   language held from the box around said nothing).
+//   language held from the box around said nothing);
+// - a step's label, the name written after step, as ds's Entity::name (DS-1047): W-WALK-EMPTY.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -91,11 +92,13 @@ class TestDsGeneratedChecks : public ::testing::Test {
     for (const auto& i : instances["instances"]) {
       const auto kind = kKinds.find(i["kind"].get<std::string>());
       if (kind == kKinds.end()) continue;
-      model::Entity e{kind->second, idOf.at(i["name"].get<std::string>()), {}, {}, false, i["name"].get<std::string>()};
+      // ds's Entity::name: a step's label, the name written after step (DS-1047); else dd's name, the same for the rest
+      const Json& label = i["attributes"].contains("label") ? i["attributes"]["label"] : i["name"];
+      model::Entity e{kind->second, idOf.at(i["name"].get<std::string>()), {}, {}, false, label.get<std::string>()};
       e.location.line = i["location"]["line"].get<int>();
       std::string text;
       for (const auto& [key, value] : i["attributes"].items())
-        if (field(value, text)) e.fields[key] = text;
+        if (key != "label" && field(value, text)) e.fields[key] = text;  // the label is its name, not a field
       m.declare(e);
     }
     for (const auto& i : instances["instances"]) {
@@ -189,5 +192,11 @@ TEST_F(TestDsGeneratedChecks, EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWor
 TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-LANGUAGE-UNKNOWN"};
   EXPECT_EQ(recorded(codes).size(), 4u);  // shop's rusy; langs' two; langs@a's Rust!; spelt's pythn
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, WalkthroughsGiveWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-WALK-EMPTY"};
+  EXPECT_EQ(recorded(codes).size(), 3u);  // WALK_Empty has no step; WALK_Shop's Second says nothing, its Third shows none
   EXPECT_EQ(given(codes), recorded(codes));
 }

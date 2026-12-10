@@ -21,7 +21,7 @@ EXPORT = {
          "location": loc(4)},
         {"id": "shop@store::Desk::sell::sequence::m0", "kind": "message", "fields": {"argc": "2"}, "flags": [],
          "location": loc(5)},
-        {"id": "diagram:WALK::1", "kind": "step", "fields": {"text": "t"}, "flags": [], "location": loc(6)},
+        {"id": "diagram:WALK::1", "kind": "step", "name": "Only", "fields": {"text": "t"}, "flags": [], "location": loc(6)},
         {"id": "diagram:WALK", "kind": "diagram", "fields": {"kind": "walkthrough"}, "flags": [], "location": loc(7)},
     ],
     "relations": [
@@ -56,6 +56,7 @@ class TestDsExport:
         assert by["Desk.sell.m0"]["attributes"] == {"argc": 2}
         assert by["Desk.sell.m0"]["refs"] == {"calls": ["Point.norm"]}
         assert by["WALK"]["refs"] == {"steps": ["WALK.1"]}
+        assert by["WALK.1"]["attributes"] == {"text": "t", "label": "Only"}  # its written name (DS-1047)
         assert by["Point"]["location"] == {"file": "w.ds", "line": 3}
 
     def test_a_language_held_from_the_container_is_not_written_and_written_puts_back_what_the_export_leaves_out(self):

@@ -11,7 +11,8 @@ class DsExport:
     """ds export's model of a workspace as dd reads it over domains/driftspec: an instance document (each entity an
     instance of the domain's kind, its fields as attributes, its flags as true, its relations as the domain's refs), the
     table from ds's ids to dd's names, and what ds reported (its findings and coverage, each with its line). A field ds
-    holds from the container (a module's language) is not written; `written` puts back what the export leaves out, as
+    holds from the container (a module's language) is not written; a step's written name is its label (DS-1047);
+    `written` puts back what the export leaves out, as
     the author wrote it (a parameter's default): {name: {attribute: value}}."""
 
     KIND = {"package": "structure.package", "module": "structure.module", "requirement": "artefacts.requirement",
@@ -22,6 +23,7 @@ class DsExport:
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step"}
     LISTS = {"params", "tests"}
+    NAMED = {"step": "label"}  # a kind whose written name the domain holds as an attribute (DS-1047)
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
     REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises"}
 
@@ -64,6 +66,8 @@ class DsExport:
             out[flag] = True
         if e["kind"] == "message":
             out["argc"] = int(out["argc"])
+        if e["kind"] in self.NAMED:
+            out[self.NAMED[e["kind"]]] = e["name"]
         out.update(self.written.get(self.name(e["id"]), {}))
         return out
 

@@ -398,6 +398,7 @@
       "kind": "driftspec:views.step",
       "name": "deep.1",
       "attributes": {
+        "label": "First",
         "text": "the classes",
         "show": "classes"
       },
@@ -411,6 +412,7 @@
       "kind": "driftspec:views.step",
       "name": "deep.2",
       "attributes": {
+        "label": "Second",
         "show": "classes"
       },
       "refs": {
@@ -423,6 +425,7 @@
       "kind": "driftspec:views.step",
       "name": "deep.3",
       "attributes": {
+        "label": "Third",
         "text": "nothing shown"
       },
       "refs": {}
