@@ -1,16 +1,24 @@
 #include "drift/dd/Commands.hpp"
 
+#include "drift/core/delta/Ladder.hpp"
+#include "drift/core/delta/Print.hpp"
+#include "drift/core/exec/SequentialExecutor.hpp"
+
 #include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <utility>
 
 #include "drift/dd/DomainFacts.hpp"
+#include "drift/dd/DomainHints.hpp"
+#include "drift/dd/DomainMeaning.hpp"
 #include "drift/dd/Engine.hpp"
 #include "drift/dd/FactsJson.hpp"
 #include "drift/dd/FactsOf.hpp"
 #include "drift/dd/InstanceReader.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/MeaningCount.hpp"
+#include "drift/dd/MeaningJson.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 
@@ -26,11 +34,14 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   if (!args.empty() && args[0] == "read" && !rest.empty()) return read(rest, out, err);
   if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
   if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
+  if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
   err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
-         "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n";
+         "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n"
+         "       dd meaning BEFORE.json|FILE.dd|DIR AFTER.json|FILE.dd|DIR --instances INSTANCES.json|FILE.dd|DIR\n"
+         "       dd meaning --stdin\n";
   return 2;
 }
 
@@ -109,6 +120,66 @@ int Commands::facts(const std::vector<std::string>& named, std::istream& in, std
     return 2;
   } catch (const std::exception& error) {  // a stdin that is not the file set, or facts the base refuses
     err << "dd: facts: " << error.what() << "\n";
+    return 2;
+  }
+  return 0;
+}
+
+int Commands::meaning(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err) {
+  try {
+    Json before;
+    Json after;
+    Json document;
+    std::string instancesPath;
+    if (named.size() == 1 && named[0] == "--stdin") {
+      const Json given = Json::parse(in);
+      const auto texts = [&given](const char* which) {
+        std::vector<std::pair<std::string, std::string>> out;
+        for (const Json& file : given.at(which)) out.emplace_back(file.at(0).get<std::string>(), file.at(1).get<std::string>());
+        return Reader::documentOf(out);
+      };
+      before = texts("before");
+      after = texts("after");
+      document = given.at("instances");
+    } else {
+      std::vector<std::string> domains;
+      for (std::size_t i = 0; i < named.size(); ++i) {
+        if (named[i] != "--instances") domains.push_back(named[i]);
+        else if (i + 1 == named.size()) throw LoadError("meaning: --instances names nothing");
+        else instancesPath = named[++i];
+      }
+      if (domains.size() != 2 || instancesPath.empty()) throw LoadError("meaning: name two versions of a domain and --instances");
+      before = domain({domains[0]});
+      after = domain({domains[1]});
+    }
+    Engine was;
+    Engine is;
+    was.loadIr(before);
+    is.loadIr(after);
+    was.loadInstances(instancesPath.empty() ? document : instances(was, instancesPath));
+    is.loadInstances(instancesPath.empty() ? document : instances(is, instancesPath));
+    const std::vector<Reported> found = was.run();
+    const std::vector<Reported> now = is.run();
+    const drift::core::facts::FactBase earlier = DomainFacts::of(before, "");
+    const drift::core::facts::FactBase later = DomainFacts::of(after, "");
+    const drift::core::exec::SequentialExecutor executor;
+    const DomainHints hints;
+    const std::vector<DomainChange> changes = DomainMeaning::of(
+        earlier, later, drift::core::delta::Print::diff(drift::core::delta::Print(earlier), drift::core::delta::Print(later)),
+        drift::core::delta::Ladder(executor, hints).match(earlier, later));
+    const std::vector<InstanceHit> hits = MeaningCount::predicted(was, is, changes);
+    const std::vector<InstanceHit> reached = MeaningCount::reached(was, is, changes);
+    std::vector<NewFinding> added = MeaningCount::observed(found, now);
+    MeaningCount::attribute(added, hits, reached, changes);
+    out << MeaningJson::of(changes, hits, reached, added, MeaningCount::unobserved(hits, added)).dump(2, ' ', false) << "\n";
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+    return 2;
+  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
+    return 2;
+  } catch (const std::exception& error) {
+    err << "dd: meaning: " << error.what() << "\n";
     return 2;
   }
   return 0;
