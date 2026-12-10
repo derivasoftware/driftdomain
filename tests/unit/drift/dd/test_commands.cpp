@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "drift/dd/Commands.hpp"
 
@@ -53,4 +55,27 @@ TEST(TestCommands, RefusesFactsWithNoDomainOrAStdinThatIsNotAFileSet) {
   EXPECT_EQ(Commands::run({"facts", "--stdin"}, in, out, err), 2);
   EXPECT_EQ(err.str().rfind("dd: facts: ", 0), 0u);
   EXPECT_EQ(Commands::run({"facts"}, in, out, err), 2);  // nothing named: the usage
+}
+
+TEST(TestCommands, RefusesARevisionOrInstancesThatNamesNothing) {  // not taken for a domain file
+  std::istringstream in;
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(Commands::run({"facts", "domains", "--revision"}, in, out, err), 2);
+  EXPECT_EQ(err.str(), "dd: facts: --revision names nothing\n");
+  err.str("");
+  EXPECT_EQ(Commands::run({"facts", "domains", "--instances"}, in, out, err), 2);
+  EXPECT_EQ(err.str(), "dd: facts: --instances names nothing\n");
+}
+
+TEST(TestCommands, WritesADomainsDeclarationsAsTheModelFromStdin) {
+  std::istringstream in(R"({"domain": [["m.dd", "domain d {\n  module m {\n    entity box : static {}\n  }\n}\n"]], "revision": "r3"})");
+  std::ostringstream out;
+  std::ostringstream err;
+  ASSERT_EQ(Commands::run({"facts", "--stdin", "--domain"}, in, out, err), 0) << err.str();  // in either order
+  const drift::dd::Json facts = drift::dd::Json::parse(out.str());
+  EXPECT_EQ(facts["frame"]["revision"], "r3");
+  std::vector<std::string> keys;
+  for (const auto& e : facts["entities"]) keys.push_back(e["key"].get<std::string>());
+  EXPECT_EQ(keys, (std::vector<std::string>{"d", "d:m.box"}));
 }

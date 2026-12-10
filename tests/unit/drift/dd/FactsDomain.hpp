@@ -10,7 +10,7 @@
 
 /// A small domain for the facts tests (DS-1044): d's box (static, a text note, a derived size, a contains ref holds and
 /// a ref uses), step (dynamic), rule (logic) and chart (view); A holds B and C, C held by B too, A uses B then C, D is of
-/// a kind no domain declares, B writes a field box does not declare, and E is written twice (its writings add up).
+/// a kind no domain declares, B writes a field box does not declare, E is written twice (its writings add up), and C writes its note null.
 class FactsDomain {
  public:
   static std::string ir() {
@@ -27,7 +27,7 @@ class FactsDomain {
       {"kind": "d:box", "name": "A", "attributes": {"note": "the top"}, "refs": {"holds": ["B", "C"], "uses": ["B", "C"]},
        "location": {"file": "a.dd", "line": 2}},
       {"kind": "d:box", "name": "B", "attributes": {"colour": "red"}, "refs": {"holds": ["C"]}},
-      {"kind": "d:box", "name": "C", "attributes": {"size": 3}},
+      {"kind": "d:box", "name": "C", "attributes": {"size": 3, "note": null}},
       {"kind": "d:widget", "name": "D"},
       {"kind": "d:box", "name": "E", "attributes": {"note": "first"}},
       {"kind": "d:box", "name": "E", "attributes": {"note": "second"}, "refs": {"uses": ["A"]}}]})";

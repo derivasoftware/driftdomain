@@ -1764,6 +1764,47 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_facts.cpp::TestDdFacts.GivesADomainsFactsWithNoInstances
     }
 
+    requirement REQ-01462-1 {
+      status: draft
+      title: dd facts shall give a domain's declarations as the model, each declaration of the document dd read gives one entity of the fact base
+      text:
+        DS-1044, delta step 10: a domain's history as driftcore reads a model's. DomainFacts fills the base from the
+        dd-ir/0 document, keyed as the proof of concept keyed it (driftdelta-poc's driftdomain_tool.py): the domain d;
+        its enums, traits and entities d:name; their attributes and refs d:name.member, an attribute's rules
+        d:name.member#rule<i>, an entity's transitions d:name~<t> and rules d:name#rule:<body>; checks d:check:<code>,
+        codes d:code:<code>, relations d:relation:<name>, types d:type:<name>, words, notation and palette
+        d:<part>:<key>. Each sits in what declares it; an entity inherits its parent, and a ref reaches each kind it
+        names, a union's included, as relations. A field is what the document writes of a declaration but its name and
+        its children; meaning, a check's message and a code's fix are prose, the rest semantic; a value written null is
+        none. A key declared again (an attribute and a ref of one name, two checks of one code) is told apart by its
+        place, key#2, so no declaration is lost. Perspectives: rules, checks and codes logic, transitions dynamic, words,
+        notation and palette view, the rest static. Nothing is checked: the facts of any version the grammar parses.
+        `dd facts --domain` writes them, from files or from stdin.
+      tags: dd, facts, delta
+    }
+
+    verification VER-01462-1 {
+      status: draft
+      @requirement REQ-01462-1
+      title: Integration tests confirm dd facts --domain holds every declaration of the driftspec domain as one entity and each kind its refs name, alike from disk and from stdin
+      text: DS-1044. domains/driftspec: per kind of declaration, as many entities as dd read's document writes; one ref relation per kind each ref names; the same files on stdin give the same facts.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_facts_domain.cpp::TestDdFactsDomain.HoldsEveryDeclarationOfTheDriftspecDomainAsOneEntity
+        tests/integration/drift/dd/test_dd_facts_domain.cpp::TestDdFactsDomain.GivesTheSameFactsFromFilesOnDiskAndOnStdin
+    }
+
+    class DomainFacts {                     // a domain's declarations as the model (DS-1044)
+      @requirement REQ-01462-1
+      + static of(document: Json, revision: std::string) -> drift::core::facts::FactBase
+      - static declare(out: drift::core::facts::FactBase, key: std::string, kind: char, parent: std::string, written: Json, skip: std::initializer_list<const char*>) -> void
+      - static field(out: drift::core::facts::FactBase, key: std::string, kind: char, name: std::string, value: Json) -> void
+      - static member(written: Json, name: char) -> Json   // an empty list when it writes none
+      - static qualified(domain: std::string, written: std::string) -> std::string   // as written when it names its domain
+      - static classOf(field: std::string) -> drift::core::facts::FieldClass
+      - static text(value: Json) -> std::string
+    }
+
     class FactsOf {                         // a checked run as driftcore's fact base (DS-1044)
       @requirement REQ-01460-1
       + static of(engine: Engine, findings: std::vector<Reported>, revision: std::string) -> drift::core::facts::FactBase
@@ -2026,7 +2067,7 @@ package driftdomain@drift {
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
-      - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
+      - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

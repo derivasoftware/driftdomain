@@ -92,9 +92,12 @@ class TestFactsOfTables : public ::testing::Test {
       std::map<std::string, std::string> values;
       for (const auto& [field, text] : facts.values(e)) values.emplace(std::string(facts.fieldName(field)), std::string(text));
       std::map<std::string, std::string> expected;
-      for (const auto& [field, value] : in.attributes.items()) expected.emplace(field, FactsOf::text(value));
+      std::size_t written = 0;  // a value written null is none
+      for (const auto& [field, value] : t.attributes) written += value.text == "null" && !value.quoted ? 0 : 1;
+      for (const auto& [field, value] : in.attributes.items())
+        if (!value.is_null()) expected.emplace(field, FactsOf::text(value));
       EXPECT_EQ(values, expected) << in.qualified;
-      EXPECT_EQ(values.size(), t.attributes.size()) << in.qualified;
+      EXPECT_EQ(values.size(), written) << in.qualified;
     }
     for (const auto& [at, to] : targets) {
       std::vector<std::string> got;

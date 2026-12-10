@@ -50,6 +50,7 @@ TEST(TestFactsOf, ClassesEachFieldAndKeepsOneItsKindDoesNotDeclare) {
   EXPECT_EQ(facts.classOf(facts.fieldNamed("d:box", "colour")), FieldClass::Semantic);
   EXPECT_EQ(facts.valueOf(facts.entityOf("d:B"), "colour"), std::optional<std::string_view>("red"));
   EXPECT_EQ(facts.valueOf(facts.entityOf("d:C"), "size"), std::optional<std::string_view>("3"));
+  EXPECT_FALSE(facts.valueOf(facts.entityOf("d:C"), "note").has_value());  // written null: no value
 }
 
 TEST(TestFactsOf, PutsEachInstanceInItsHolderAndASecondHoldingAmongTheRelations) {

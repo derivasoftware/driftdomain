@@ -1,9 +1,11 @@
 #include "drift/dd/Commands.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <utility>
 
+#include "drift/dd/DomainFacts.hpp"
 #include "drift/dd/Engine.hpp"
 #include "drift/dd/FactsJson.hpp"
 #include "drift/dd/FactsOf.hpp"
@@ -27,7 +29,8 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
-         "       dd facts --stdin\n";
+         "       dd facts [--domain] --stdin\n"
+         "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n";
   return 2;
 }
 
@@ -63,10 +66,16 @@ int Commands::facts(const std::vector<std::string>& named, std::istream& in, std
   try {
     Engine engine;
     std::string revision;
-    if (named.size() == 1 && named[0] == "--stdin") {
+    bool asModel = std::find(named.begin(), named.end(), "--domain") != named.end();
+    const bool fromStdin = std::find(named.begin(), named.end(), "--stdin") != named.end();
+    if (fromStdin && named.size() <= 2 && (named.size() == 1 || asModel)) {
       const Json given = Json::parse(in);
       std::vector<std::pair<std::string, std::string>> texts;
       for (const Json& file : given.at("domain")) texts.emplace_back(file.at(0).get<std::string>(), file.at(1).get<std::string>());
+      if (asModel) {
+        out << FactsJson::of(DomainFacts::of(Reader::documentOf(texts), given.value("revision", std::string())), {}).dump(2, ' ', false) << "\n";
+        return 0;
+      }
       engine.loadIr(Reader::documentOf(texts));
       if (given.contains("instances") && !given.at("instances").is_null()) engine.loadInstances(given.at("instances"));
       revision = given.value("revision", std::string());
@@ -74,12 +83,18 @@ int Commands::facts(const std::vector<std::string>& named, std::istream& in, std
       std::vector<std::string> domainFiles;
       std::string instancesPath;
       for (std::size_t i = 0; i < named.size(); ++i) {
-        const bool valued = i + 1 < named.size();
-        if (named[i] == "--revision" && valued) revision = named[++i];
-        else if (named[i] == "--instances" && valued) instancesPath = named[++i];
+        const bool flag = named[i] == "--revision" || named[i] == "--instances";
+        if (flag && i + 1 == named.size()) throw LoadError("facts: " + named[i] + " names nothing");
+        if (named[i] == "--revision") revision = named[++i];
+        else if (named[i] == "--instances") instancesPath = named[++i];
+        else if (named[i] == "--domain") asModel = true;
         else domainFiles.push_back(named[i]);
       }
       if (domainFiles.empty()) throw LoadError("facts: no domain named");
+      if (asModel) {  // the domain's declarations as the model: dd read's document, nothing run
+        out << FactsJson::of(DomainFacts::of(domain(domainFiles), revision), {}).dump(2, ' ', false) << "\n";
+        return 0;
+      }
       engine.loadIr(domain(domainFiles));
       if (!instancesPath.empty()) engine.loadInstances(instances(engine, instancesPath));
     }

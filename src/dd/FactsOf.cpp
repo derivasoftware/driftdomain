@@ -34,6 +34,7 @@ FactBase FactsOf::of(const Engine& engine, const std::vector<Reported>& findings
     out.entity(in.qualified, kind, holder >= 0 ? workspace.instance(holder).qualified : std::string());
     if (!in.attributes.is_object()) continue;
     for (const auto& [field, written] : in.attributes.items()) {
+      if (written.is_null()) continue;  // written null: no value
       if (out.fieldNamed(kind, field) == FactBase::none()) out.field(kind, field, FieldClass::Semantic);  // undeclared
       out.value(in.qualified, field, text(written));
     }
