@@ -1139,6 +1139,7 @@ package driftdomain@drift {
       + max: int   // -1: no bound (*)
       + base: std::string
       + inverse: std::string   // empty: none
+      + ordered: bool { @requirement REQ-01463-1 }   // a contains ref whose targets are known by their place
       + kindText(k: std::size_t) -> std::string   // the kth named kind, qualified
     }
 
@@ -1833,6 +1834,29 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_facts_domain.cpp::TestDdFactsDomain.GivesTheSameFactsFromFilesOnDiskAndOnStdin
     }
 
+    requirement REQ-01463-1 {
+      status: draft
+      title: A domain shall mark a contains ref ordered when what it holds is known by its place, and dd's facts shall know such a kind's children by their place
+      text:
+        DS-1044, delta step 10 (the roadmap's keyed/ordered containment). `ref steps -> step [0..*] : contains ordered`:
+        the reader writes "ordered": true in the dd-ir/0 document; the loader, and the generator alike, refuse it on a
+        ref whose base is not contains. FactsOf gives a kind ordered children when every contains ref it has, its
+        parent's and traits' included, is ordered, and keyed children otherwise, a kind with one keyed holding being
+        known by name. The driftspec domain marks a sequence's messages and frames and a diagram's steps ordered.
+      tags: dd, facts, delta, grammar
+    }
+
+    verification VER-01463-1 {
+      status: draft
+      @requirement REQ-01463-1
+      title: Integration tests confirm the driftspec domain's ordered refs give a sequence, a frame and a diagram ordered children, and an ordered ref that does not contain is refused
+      text: DS-1044. domains/driftspec through dd read and dd facts; a domain written on stdin marking an about ref ordered.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.KnowsASequencesAndADiagramsChildrenByTheirPlace
+        tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.RefusesADomainThatMarksARefOrderedThatDoesNotContain
+    }
+
     class DomainFacts {                     // a domain's declarations as the model (DS-1044)
       @requirement REQ-01462-1
       + static of(document: Json, revision: std::string) -> drift::core::facts::FactBase
@@ -1848,6 +1872,7 @@ package driftdomain@drift {
       @requirement REQ-01460-1
       + static of(engine: Engine, findings: std::vector<Reported>, revision: std::string) -> drift::core::facts::FactBase
       + static lineage(engine: Engine) -> std::map<std::string, std::string>   // key -> the base its name revises
+      + static containment(model: Model, kind: KindDecl) -> drift::core::facts::Containment { @requirement REQ-01463-1 }
       + static perspective(base: std::string) -> drift::core::facts::Perspective
       + static fieldClass(attribute: AttributeDecl) -> drift::core::facts::FieldClass
       + static text(written: Json) -> std::string   // a string as it is, anything else as compact JSON

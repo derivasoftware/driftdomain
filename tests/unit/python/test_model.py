@@ -117,6 +117,17 @@ class TestModel:
         with pytest.raises(ValueError, match=r"^trait kept: ref about names any kind, so it has no inverse concerned-by$"):
             Model(small)
 
+    def test_an_ordered_ref_that_does_not_contain_is_refused_as_the_engine_refuses_it(self, small):
+        ref = small["domains"][0]["entities"][0]["refs"][0]
+        ref["ordered"] = True  # DS-1044: only what a ref holds has a place among its siblings
+        with pytest.raises(ValueError, match=r"^entity t:item: ref uses is ordered but does not contain$"):
+            Model(small)
+
+    def test_an_ordered_contains_ref_is_read(self, small):
+        small["domains"][0]["traits"][0]["refs"] = [
+            {"name": "holds", "target": "item", "min": 0, "max": None, "base": "contains", "ordered": True, "rules": []}]
+        assert Model(small).ref("t:item", "holds").base == "contains"
+
     def test_an_enum_declared_nowhere_is_refused(self, small):
         small["domains"][0]["entities"][0]["attributes"][0]["type"] = {"enum": "missing"}
         with pytest.raises(ValueError, match="enum missing is declared nowhere in t"):

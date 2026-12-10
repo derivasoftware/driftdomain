@@ -1405,6 +1405,22 @@
                     "type": "SYMBOL",
                     "name": "name"
                   }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "ordered",
+                      "content": {
+                        "type": "STRING",
+                        "value": "ordered"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },

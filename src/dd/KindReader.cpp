@@ -144,6 +144,7 @@ Json KindReader::ref(const SyntaxTree& tree, TSNode node, const Scope& scope) co
   out["min"] = low;
   out["max"] = SyntaxTree::absent(high) ? low : (tree.text(high) == "*" ? Json(nullptr) : tree.number(high));
   out["base"] = SyntaxTree::absent(base) ? std::string("about") : tree.text(base);
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "ordered"))) out["ordered"] = true;  // DS-1044
   if (!SyntaxTree::absent(SyntaxTree::field(node, "inverse"))) out["inverse"] = tree.text(SyntaxTree::field(node, "inverse"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   out["rules"] = rulesOf(tree, node, scope, out["name"].get<std::string>());

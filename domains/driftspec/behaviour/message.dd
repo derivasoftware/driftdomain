@@ -36,6 +36,7 @@ domain driftspec {
       always m.argc >= count(p in o.params where not written(p.default)) and m.argc <= count(o.params)
       values { least: count(p in o.params where not written(p.default)), most: count(o.params), s: plural(count(o.params), "", "s") }
       report at o
+      place at m  // at the message that calls it (DS-1048)
       message "{o} takes {least} to {most} parameter{s}, {m.argc} given"
     }
   }

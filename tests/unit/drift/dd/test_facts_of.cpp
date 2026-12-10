@@ -9,6 +9,7 @@
 #include "drift/core/facts/FactBase.hpp"
 #include "drift/dd/AttributeDecl.hpp"
 #include "drift/dd/FactsOf.hpp"
+#include "drift/dd/LoadError.hpp"
 
 using drift::core::facts::Containment;
 using drift::core::facts::FactBase;
@@ -122,4 +123,29 @@ TEST(TestFactsOf, WritesAStringAsItIsAndAnyOtherValueAsJson) {
   EXPECT_EQ(FactsOf::text(Json("plain")), "plain");
   EXPECT_EQ(FactsOf::text(Json(3)), "3");
   EXPECT_EQ(FactsOf::text(Json::array({"a", "b"})), R"(["a","b"])");
+}
+
+TEST(TestFactsOf, KnowsAKindsChildrenByPlaceOnlyWhenEveryRefHoldingThemIsOrdered) {
+  Engine engine;
+  engine.loadIr(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "seq", "parent": "dynamic", "refs": [
+      {"name": "steps", "target": "seq", "min": 0, "max": null, "base": "contains", "ordered": true}]},
+    {"name": "mixed", "parent": "static", "refs": [
+      {"name": "steps", "target": "seq", "min": 0, "max": null, "base": "contains", "ordered": true},
+      {"name": "parts", "target": "seq", "min": 0, "max": null, "base": "contains"}]},
+    {"name": "leaf", "parent": "static"}]}]})"));
+  engine.loadInstances(Json::parse(R"({"ir": "dd-ir/0", "instances": []})"));
+  const auto found = engine.run();
+  const FactBase facts = FactsOf::of(engine, found, "");
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("d:seq")), Containment::Ordered);
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("d:mixed")), Containment::Keyed);  // one keyed holding: known by name
+  EXPECT_EQ(facts.childrenOf(facts.kindNamed("d:leaf")), Containment::Keyed);
+}
+
+TEST(TestFactsOf, RefusesAnOrderedRefThatDoesNotContain) {  // the loader refuses it, as the generator does (DS-1044)
+  Engine engine;
+  EXPECT_THROW(engine.loadIr(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "seq", "parent": "dynamic", "refs": [
+      {"name": "next", "target": "seq", "min": 0, "max": null, "base": "about", "ordered": true}]}]}]})")),
+               drift::dd::LoadError);
 }
