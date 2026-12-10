@@ -17,6 +17,26 @@ class TestMetamodelTables:
         escape = ds_domain.member("artefacts.verification", "attributes", "escape")
         assert MetamodelTables(ds_domain).field(escape) == 'derived("escape.*", FieldType::Text, "how it escapes")'
 
+    @pytest.mark.parametrize("type_, ftype", [("number", "Number"), ("patterns", "Patterns"), ("records", "Records")])
+    def test_the_domains_number_patterns_and_records_are_ds_field_types(self, ds_domain, type_, ftype):
+        a = {"name": "x", "type": type_, "meaning": "m"}
+        assert MetamodelTables(ds_domain).field(a) == f'writtenField("x", FieldType::{ftype}, "m")'
+
+    def test_a_set_of_an_enum_is_names_closed_over_its_values_when_written(self, ds_domain):
+        t = MetamodelTables(ds_domain)
+        a = {"name": "x", "type": "set<artefacts.method>", "meaning": "m"}
+        assert t.field(a) == 'closed("x", FieldType::Names, "m", {"test", "review"})'
+        assert t.field(dict(a, source="derived")) == 'derived("x", FieldType::Names, "m")'  # ds sets it: not closed
+
+    def test_a_set_of_no_enum_is_refused(self, ds_domain):
+        with pytest.raises(ValueError, match="ds has no field type for x: set<nothing>"):
+            MetamodelTables(ds_domain).field({"name": "x", "type": "set<nothing>"})
+
+    def test_another_module_appends_its_own_kinds_and_leaves_artefact_to_artefacts(self, ds_domain):
+        text = MetamodelTables(ds_domain).source("views")
+        assert "void Metamodel::appendViews(std::vector<KindSpec>& k) {" in text
+        assert "Metamodel::artefact()" not in text  # one definition, however many modules ds links
+
     def test_a_type_ds_has_no_field_for_is_refused(self, ds_domain):
         with pytest.raises(ValueError, match="ds has no field type for x: date"):
             MetamodelTables(ds_domain).field({"name": "x", "type": "date"})

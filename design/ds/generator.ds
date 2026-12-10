@@ -145,6 +145,34 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01329-1 {
+      status: draft
+      title: The ds generator shall write every module of the driftspec domain as ds's Metamodel tables, its field types mapped to ds's, each module appending its own kinds
+      text:
+        DS-1026, under DS-953. dsgenerator --only <module> writes src/ds/model/Metamodel<Module>.cpp for each module of
+        the driftspec domain: artefacts, structure, behaviour, logic and views. The domain's types map to ds's
+        FieldType: number to Number, patterns to Patterns, records to Records, and a set<E> of an enum to Names, closed
+        over E's values. A field ds sets (syntax or derived) takes its own builder, closed only when written, as ds
+        writes stereotypes. Each module defines Metamodel::append<Module> and only artefacts defines
+        Metamodel::artefact(), so any set of modules links once. Asked no codes, it writes the tables alone; --codes
+        needs --class. What it writes for artefacts is unchanged.
+      rationale:
+        DS-953 measured today: ds runs 2 of its 89 codes on generated code; of the 15 codes the domain writes, 9 were
+        refused before their checks were read, because four whole modules had a field type the generator did not map.
+        Every module defined artefact() and appendArtefacts, so two could not have linked together.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01329-1 {
+      status: draft
+      @requirement REQ-01329-1
+      title: An integration test confirms the structure, behaviour, logic and views modules are generated at build time as Metamodel tables holding the builders ds writes for their fields of each mapped type
+      text: DS-1026. The build generates each module's tables alone from domains/driftspec. Without a type's mapping the build is refused; with a derived field closed, artefact() in every module or appendArtefacts in every module, the case fails.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_modules.cpp::TestDsModules.AModulesTablesHoldItsFieldsAsDsWritesThem
+    }
+
     requirement REQ-00905-1 {
       status: draft
       title: The generator shall write a module of the driftspec domain as ds's own C++, its kinds as the metamodel's builders and the checks of the codes asked as one checker class, so that ds built with them gives the findings it gives with its hand-written ones
@@ -714,12 +742,13 @@ package driftdomain@driftdomain {
         @requirement REQ-00905-1
         + refs domain: DsDomain
         + static q(text: str) -> str
-        + field_type(a: dict) -> tuple[str, str, list[str]]
-        + field(a: dict) -> str
+        + field_type(a: dict) -> tuple[str, str, list[str]] { @requirement REQ-01329-1 }   // number, patterns, records, set<enum>
+        + field(a: dict) -> str { @requirement REQ-01329-1 }   // closed only when written
         + static flag(a: dict) -> bool
         + fields_of(entity: str) -> str
         + kind_row(entity: str) -> str
-        + source(module: str) -> str
+        + artefact(module: str) -> str { @requirement REQ-01329-1 }   // artefacts' alone
+        + source(module: str) -> str { @requirement REQ-01329-1 }   // append<Module>
       }
     }
     module dsexpressions {
@@ -769,7 +798,7 @@ package driftdomain@driftdomain {
         + revision: str | None
         + refs formatter: Formatter
         + header() -> str
-        + files() -> dict[str, str]
+        + files() -> dict[str, str] { @requirement REQ-01329-1 }   // the tables alone when asked no codes
         + write(out: Path) -> list[Path]
         + static main(argv: list[str] | None) -> int
       }
