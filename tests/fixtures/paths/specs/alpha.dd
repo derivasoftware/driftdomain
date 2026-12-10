@@ -1,0 +1,3 @@
+// a requirement of the spec alpha, its id written with its domain first (DS-957, the Owner's decision)
+requirement spec:alpha:REQ-00009-3 {
+}

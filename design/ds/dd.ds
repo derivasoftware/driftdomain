@@ -439,6 +439,38 @@ package driftdomain@drift {
         tests/integration/drift/dd/generated/test_generated_shared_names.cpp::TestGeneratedSharedNames.ARefTakesTheInstanceOfItsKindAmongThoseThatShareItsName
     }
 
+    requirement REQ-01328-1 {
+      status: draft
+      title: dd shall read another spec's id written with its domain first as that spec's instance, held to its kind's pattern and revision by its id within its spec
+      text:
+        DS-957, MR2 (gap 9: ds names an artefact of another spec loaded beside it alpha:REQ-00001-1, and two loaded
+        specs could not be told apart in one domain's instances). By the Owner's decision, in .dd another spec's id
+        always carries its domain first: an instance written requirement driftspec:alpha:REQ-00001-1 is alpha's
+        REQ-00001-1 (its name alpha:REQ-00001-1, as ds exports it), and a ref to it is written
+        driftspec:alpha:REQ-00001-1. A name with one colon (alpha:REQ-00001-1) is always of the domain before it,
+        whatever is loaded: a ref so written names the domain alpha, and an instance so named is refused, saying to
+        write it with its domain first, as is one written in a domain other than its kind's. A name's local part,
+        after its domain and its spec (each a prefix by the one split rule of REQ-01327-1), is what its kind's name
+        pattern and revision read, in dd check and in the generated store alike: alpha:REQ-00001-1 is held to
+        ^REQ-... as REQ-00001-1 is, a ref to an older revision of alpha's is W-REVISION-DRIFT naming the one loaded,
+        and one without a revision is E-REF-UNPINNED.
+      rationale:
+        DS-957 MR2. Before, an instance named alpha:REQ-00009-3 was E-NAME-PATTERN against ^S?REQ-..., and every ref
+        to another spec's requirement E-REF-UNPINNED, its revision read on the whole name. The Owner chose the
+        domain first with no fallback on which domains are loaded, so a name's meaning never depends on them.
+      tags: dd, driftspec
+    }
+
+    verification VER-01328-1 {
+      status: draft
+      @requirement REQ-01328-1
+      title: An integration test confirms dd check and the generated store read another spec's ids written with their domain first, pinned, drifted and unpinned as this spec's, and a bare one as of a domain
+      text: DS-957 MR2. tests/fixtures/paths/specs over the revisions domain. With the pattern or the revision read on the whole name, in dd check or in the generated store, or the domain left on the name the reader writes, the case fails.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_spec_ids.cpp::TestGeneratedSpecIds.AnotherSpecsIdWrittenWithItsDomainFirstIsPinnedAsOneOfThisSpec
+    }
+
     requirement REQ-01325-1 {
       status: draft
       title: dd check and a generated command shall read each severity's flags from the domain's severity rows, exit 1 after writing their findings when a finding's severity fails, and write the findings of a kept-apart severity under coverage, apart from the others, as ds does
@@ -1810,6 +1842,7 @@ package driftdomain@drift {
       + static document(path: std::string, domain: std::string) -> Json fails ReadError, LoadError
       - static files(path: std::string) -> std::vector<std::pair<std::string, std::string>>
       - static read(tree: SyntaxTree, relative: std::string, domain: std::string, out: Json) -> void fails LoadError
+      - static name(tree: SyntaxTree, node: TSNode, kind: std::string) -> std::string fails LoadError { @requirement REQ-01328-1 }   // its kind's domain taken off, another refused
       - static value(tree: SyntaxTree, node: TSNode) -> Json
     }
 

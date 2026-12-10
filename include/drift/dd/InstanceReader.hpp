@@ -27,6 +27,7 @@ class InstanceReader {
  private:
   static std::vector<std::pair<std::string, std::string>> files(const std::string& path);
   static void read(const SyntaxTree& tree, const std::string& relative, const std::string& domain, Json& out);
+  static std::string name(const SyntaxTree& tree, TSNode node, const std::string& kind);
   static Json value(const SyntaxTree& tree, TSNode node);
 };
 

@@ -1,0 +1,14 @@
+// the spec beta's requirements, each refining alpha's (DS-957): an older revision drifts, one with none is unpinned,
+// the one loaded is pinned; alpha:REQ-00009-3 with no domain first names the domain alpha, which is not loaded
+requirement spec:beta:REQ-00001-1 {
+  @refines spec:alpha:REQ-00009-2
+}
+requirement spec:beta:REQ-00002-1 {
+  @refines spec:alpha:REQ-00009
+}
+requirement spec:beta:REQ-00003-1 {
+  @refines spec:alpha:REQ-00009-3
+}
+requirement spec:beta:REQ-00004-1 {
+  @refines alpha:REQ-00009-3
+}

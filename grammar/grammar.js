@@ -33,6 +33,9 @@ module.exports = grammar({
     path: _ => token(seq(NAME, PATH_TAIL)),
     // a path in another domain, written with its domain and no space: driftspec:driftcore@drift@core::finding::Location
     qualified_path: _ => token(seq(NAME, ':', NAME, PATH_TAIL)),
+    // an id of another spec, its domain always first (DS-957, the Owner): driftspec:alpha:REQ-00001-1; a bare
+    // alpha:REQ-00001-1 is a name of the domain alpha, whatever is loaded
+    spec_name: _ => token(seq(NAME, ':', NAME, ':', NAME, optional(PATH_TAIL))),
     // a name and its colon, written together: the start of an entry (words, notation, palette, an instance field)
     key: _ => token(seq(NAME, ':')),
 
@@ -164,10 +167,10 @@ module.exports = grammar({
       optional(seq('fix', field('fix', $.doc)))),
 
     // ---- instances: the generic block syntax, no grammar of their own ----------------------------------------------
-    instance: $ => seq(field('kind', $._type_name), field('name', choice($.name, $.path)), '{', repeat(choice($.field, $.link)), '}'),
+    instance: $ => seq(field('kind', $._type_name), field('name', choice($.name, $.path, $.qualified_name, $.spec_name)), '{', repeat(choice($.field, $.link)), '}'),
     field: $ => seq(field('key', $.key), field('value', $._value)),
     // @ref target [target ...]: one link names one or several targets
-    link: $ => seq('@', field('relation', $.name), repeat1(field('target', choice($._type_name, $.path, $.qualified_path)))),
+    link: $ => seq('@', field('relation', $.name), repeat1(field('target', choice($._type_name, $.path, $.qualified_path, $.spec_name)))),
     _value: $ => choice($._literal, $.list),
     list: $ => seq('[', optional(seq($._literal, repeat(seq(',', $._literal)), optional(','))), ']'),
     // a map default: {} or { key: literal, ... }

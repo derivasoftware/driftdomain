@@ -18,3 +18,13 @@ TEST(TestQualifiedRoot, ANamesDomainPrefixIsTheOneTheSharedTableGives) {
   EXPECT_EQ(QualifiedRoot::of("driftspec:shop@store::Order"), "driftspec");
   EXPECT_EQ(QualifiedRoot::of("shop@store::Order"), "");
 }
+
+/// A name's local part, after its domain and its spec (DS-957): what a kind's pattern and its revision read.
+TEST(TestQualifiedRoot, ANamesLocalPartIsWhatFollowsItsDomainAndItsSpec) {
+  EXPECT_EQ(QualifiedRoot::local("REQ-00001-1"), "REQ-00001-1");
+  EXPECT_EQ(QualifiedRoot::local("alpha:REQ-00001-1"), "REQ-00001-1");
+  EXPECT_EQ(QualifiedRoot::local("driftspec:alpha:REQ-00001-1"), "REQ-00001-1");
+  EXPECT_EQ(QualifiedRoot::local("driftspec:shop@store::Order"), "shop@store::Order");
+  EXPECT_EQ(QualifiedRoot::local("shop@store::Order"), "shop@store::Order");
+  EXPECT_EQ(QualifiedRoot::local("http://host"), "http://host");
+}
