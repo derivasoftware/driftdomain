@@ -23,7 +23,8 @@ namespace dd {
 /// its qualified name inside its container's, with the attributes it writes and the targets of each ref it writes, in
 /// the order written, save what it contains, which are its children (one another instance holds first is a relation); each finding with its subject bound; and the frame dd and the caller give. An instance of a kind
 /// no loaded domain declares keeps that kind's name as written, and an attribute its kind does not declare is a
-/// semantic field of it: the facts hold what the instances write, as the rules' tables do. A name two instances write
+/// semantic field of it: the facts hold what the instances write, as the rules' tables do, save a value written null,
+/// which is none. A name two instances write
 /// is one entity, the first's, as a ref naming it resolves; the second's refs are kept.
 class FactsOf {
  public:
