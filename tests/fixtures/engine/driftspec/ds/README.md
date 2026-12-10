@@ -3,7 +3,7 @@
 `test_driftspec_as_ds` holds what `dd check` gives over `domains/driftspec` to what ds gives on one workspace. The test reads these files:
 
 - **`shop.ds`**: one case of each of the domain's 15 codes, as ds writes it. This is the only file written by hand.
-- **`shop.written.json`**: what ds's export leaves out, as the author wrote it (a parameter's default).
+- **`shop.written.json`**: what ds's export leaves out, as the author wrote it: a parameter's default, and a box's language that ds's `Derivation::fillLanguages` rewrites to its first part (`langs`, `f`) before the export.
 - **`shop.export.json`**: ds's export of the workspace, kept so the recording below can be replayed without ds.
 - **`shop.instances.json`**: the workspace as dd reads it.
 - **`shop.names.json`**: ds's ids as dd names them.

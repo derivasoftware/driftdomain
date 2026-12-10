@@ -29,6 +29,10 @@ class DsExpressions:
         self.branch: int = 0  # how many if branches the expression is in
         self.closures: dict = {}  # C++ name -> the set any over a closure reads, made once per walk (DS-1030)
         self.texts: dict = {}  # a text the check names (a binding over unknown(x), a value) -> its C++ local (DS-1031)
+        self.sure: set = set()  # the fields the check's where finds written: (variable, field), readable anywhere (DS-1033)
+        self.lists: dict = {}  # C++ name -> (variable, field, separator): unique(split(x.f, sep)), made once per binding
+        self.members: dict = {}  # C++ constant -> an enum's values, in the domain's order, made once (DS-1033)
+        self.absent: bool = False  # whether a value may be absent, so the binding said nothing (first of none)
 
     @staticmethod
     def q(text: str) -> str:
@@ -73,7 +77,7 @@ class DsExpressions:
                 left, right = right, left  # the text on the left: std::string == const char*
             return f"({left} {op} {right})"
         if op == "in":
-            return self.undeclared(e)
+            return self.among(e)
         if op in (">", "<", ">=", "<="):
             return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
@@ -85,6 +89,15 @@ class DsExpressions:
         if e.get("call") == "count":
             return self.call(e)
         raise ValueError(f"ds checks have no number {json.dumps(e)[:80]}")
+
+    def among(self, e: dict) -> str:
+        """`t in members(E)`: t is one of E's values, found in the constant made once (DS-1033); any other in is
+        `"k" in unknown(x)`."""
+        if e["r"].get("call") != "members":
+            return self.undeclared(e)
+        m = self.enum(e["r"]["args"])
+        self.uses.add("members")
+        return f"(std::find({m}.begin(), {m}.end(), {self.expr(e['l'])}) != {m}.end())"
 
     def undeclared(self, e: dict) -> str:
         """`"k" in unknown(x)`: x writes the field k and its kind does not declare it (DS-1028), as ds's metamodel says."""
@@ -126,11 +139,23 @@ class DsExpressions:
         if "default" in a:
             d = a["default"]
             default = self.key("" if isinstance(d, (list, dict)) else str(d).lower() if isinstance(d, bool) else str(d))
-        if self.branch:
+        if self.branch and (var, step) not in self.sure:
             return self.guarded(var, step)
         name = f"{var}_{step.replace('-', '_')}"
         self.reads.setdefault(name, (var, self.key(step), default))
         return name
+
+    def assure(self, where: dict | None) -> None:
+        """The fields the where finds written, written(x.f) and each and of them: read as any field, in an if branch
+        too, as the binding holds only where they are (DS-1033)."""
+        if not where:
+            return
+        if where.get("op") == "and":
+            self.assure(where["l"])
+            self.assure(where["r"])
+        path = where.get("args", [{}])[0].get("path", []) if where.get("call") == "written" else []
+        if len(path) == 2 and path[0] in self.env:
+            self.sure.add(tuple(path))
 
     def guarded(self, var: str, step: str) -> str:
         """A field an if's branch reads: found where it is read, as the engine reads only the side chosen; the branch
@@ -143,6 +168,8 @@ class DsExpressions:
         """any(s in closure(x.R) where W(s)): whether x reaches, at one step or more along R, an s where W holds, as the
         engine's closure reaches (the start only on a cycle). The ids from which one is reached are a set made once per
         walk, by one pass backwards along R from where W holds (DS-1030); W reads s alone, its fields only by written."""
+        if e.get("quant") == "first":
+            return self.first_of(e)
         var, step = self.closed(e)
         entity = self.env[var]
         kind, key, value = self.within(entity, step)
@@ -157,6 +184,32 @@ class DsExpressions:
         self.closures[name] = spec
         self.uses.add("closure")
         return f"({name}.count({var}.id) != 0)"
+
+    def first_of(self, e: dict) -> str:
+        """first(k in members(E) where W(k)): the first of E's values, in the domain's order, where W holds; none, and
+        the binding is absent (DS-1033). Asked only when read: a lambda, called where it stands."""
+        inner = e.get("in", {})
+        k = e.get("var", "")
+        if inner.get("call") != "members":
+            raise ValueError(f"ds checks have no first over {json.dumps(inner)[:60]}")
+        if k in self.env or k in self.texts or k in self.CLOSURE:
+            raise ValueError(f"first binds {k}, a name the check already takes")
+        m = self.enum(inner["args"])
+        self.texts[k] = k
+        where = self.expr(e["where"]) if e.get("where") else "true"
+        del self.texts[k]
+        self.absent = True
+        return (f"[&]() -> const std::string& {{ for (const auto& {k} : {m}) if ({where}) return {k}; "
+                f"absent = true; return {self.key('')}; }}()")
+
+    def enum(self, args: list) -> str:
+        """members(E): E's values in the domain's order, a constant made once."""
+        path = args[0].get("path", []) if len(args) == 1 else []
+        if len(path) != 1 or path[0] not in self.domain.enums:
+            raise ValueError(f"ds checks have no members of {json.dumps(args)[:60]}")
+        name = "kMembers" + Names.pascal(path[0])
+        self.members[name] = list(self.domain.enums[path[0]])
+        return name
 
     def closed(self, e: dict) -> tuple[str, str]:
         """The variable and the ref of any(s in closure(x.R) ...), refusing, named, any other shape (DS-1030)."""
@@ -197,7 +250,8 @@ class DsExpressions:
 
     def call(self, e: dict) -> str:
         fn, args = e["call"], e["args"]
-        text = {"if": self.choice, "count": self.count, "matches": self.matches, "kind": self.kind}.get(fn)
+        text = {"if": self.choice, "count": self.count, "matches": self.matches, "kind": self.kind, "unique": self.unique,
+                "first": self.first, "stem": self.stem, "one-edit-apart": self.spelling}.get(fn)
         if text is not None:
             return text(args)
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
@@ -237,16 +291,64 @@ class DsExpressions:
         """count(split(t, sep)): the parts of t at sep with more than spaces, counted in one pass with no copy, as many
         as the engine's Values::split gives (DS-1029)."""
         inner = args[0] if len(args) == 1 else {}
+        if inner.get("call") == "unique":
+            return f"{self.unique(inner['args'])}.size()"
         if inner.get("call") != "split" or len(inner["args"]) != 2 or not isinstance(inner["args"][1].get("lit"), str):
             raise ValueError(f"ds checks have no count of {json.dumps(args)[:60]}")
         self.uses.add("pieces")
         return f"pieces({self.expr(inner['args'][0])}, {self.q(inner['args'][1]['lit'])})"
 
+    def unique(self, args: list) -> str:
+        """unique(split(x.f, sep)): x.f's parts at sep, each once and sorted, a set made once per binding (DS-1033). In
+        an if branch only of a field the where finds written: the set is made before the branch is chosen."""
+        path, sep = self.split_of(args)
+        if self.branch and tuple(path) not in self.sure:
+            raise ValueError(f"ds checks have no unique of {'.'.join(path)} in an if branch: the where does not find it written")
+        spec = (self.field(*path), sep)
+        name = f"{path[0]}_{path[1].replace('-', '_')}_parts"
+        while name in self.lists and self.lists[name] != spec:
+            name += "_"
+        self.lists[name] = spec
+        self.uses.add("parts")
+        return name
+
+    def split_of(self, args: list) -> tuple[list, str]:
+        """The field and the separator of unique(split(x.f, sep)), refusing, named, any other shape (DS-1033)."""
+        inner = args[0] if len(args) == 1 else {}
+        parts = inner.get("args", []) if inner.get("call") == "split" else []
+        path = parts[0].get("path", []) if len(parts) == 2 and isinstance(parts[1].get("lit"), str) else []
+        if len(path) != 2 or path[0] not in self.env:
+            raise ValueError(f"ds checks have no unique of {json.dumps(args)[:60]}")
+        return path, parts[1]["lit"]
+
+    def first(self, args: list) -> str:
+        """first(unique(...)): the set's first; none, and the binding is absent (DS-1033)."""
+        if len(args) != 1 or args[0].get("call") != "unique":
+            raise ValueError(f"ds checks have no first of {json.dumps(args)[:60]}")
+        self.uses.add("first")
+        self.absent = True
+        return f"first({self.unique(args[0]['args'])}, absent)"
+
+    def stem(self, args: list) -> str:
+        """stem(t): t without its trailing version (DS-1033)."""
+        if len(args) != 1:
+            raise ValueError(f"ds checks have no stem of {json.dumps(args)[:60]}")
+        self.uses.add("stem")
+        return f"stem({self.expr(args[0])})"
+
+    def spelling(self, args: list) -> str:
+        """one-edit-apart(a, b): ds's own Spelling::oneEditApart, which the engine's mirrors (DS-1033)."""
+        if len(args) != 2:
+            raise ValueError(f"ds checks have no one-edit-apart of {json.dumps(args)[:60]}")
+        self.uses.add("spelling")
+        return f"model::Spelling::oneEditApart({self.expr(args[0])}, {self.expr(args[1])})"
+
     def matches(self, args: list) -> str:
-        """matches(t, "re"): std::regex_search, as the engine's, over a regex built once (DS-1029)."""
+        """matches(t, "re"): std::regex_search, as the engine's, over a regex built once (DS-1029), one per pattern."""
         if len(args) != 2 or not isinstance(args[1].get("lit"), str):
             raise ValueError(f"ds checks have no matches of {json.dumps(args)[:60]}")
-        name = f"kPattern{len(self.patterns) + 1}"
+        made = [n for n, t in self.patterns.items() if t == args[1]["lit"]]  # one regex per pattern (DS-1033)
+        name = made[0] if made else f"kPattern{len(self.patterns) + 1}"
         self.patterns[name] = args[1]["lit"]
         self.uses.add("regex")
         return f"std::regex_search({self.expr(args[0])}, {name})"

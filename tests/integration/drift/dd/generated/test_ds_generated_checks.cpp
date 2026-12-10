@@ -9,7 +9,10 @@
 // - a binding over unknown(x), values and kind(x) (DS-1031): W-FIELD-UNKNOWN's checks over a kind of ds (outcome,
 //   view, sequence, message, frame, state, rule, definition, diagram, step), each field ds does not declare said;
 // - a check over a base (DS-1032): W-FIELD-UNKNOWN's checks over common.artefact and common.structure, each asked of
-//   every kind of ds descending from it, so its 12 checks give what ds gives over every entity.
+//   every kind of ds descending from it, so its 12 checks give what ds gives over every entity;
+// - unique, stem, an enum's members, first over them, one-edit-apart and a value that may be absent (DS-1033):
+//   W-LANGUAGE-UNKNOWN (two languages, no language's name, a misspelling; a version, a short name, nothing near and a
+//   language held from the box around said nothing).
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -180,5 +183,11 @@ TEST_F(TestDsGeneratedChecks, FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordFo
 TEST_F(TestDsGeneratedChecks, EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-FIELD-UNKNOWN"};
   EXPECT_EQ(recorded(codes).size(), 9u);  // the five over a kind of ds; REQ-2, CST-1 and VER-9, and store::Point, over a base
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-LANGUAGE-UNKNOWN"};
+  EXPECT_EQ(recorded(codes).size(), 4u);  // shop's rusy; langs' two; langs@a's Rust!; spelt's pythn
   EXPECT_EQ(given(codes), recorded(codes));
 }

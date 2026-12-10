@@ -6,6 +6,7 @@ import re
 
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.dsexpressions import DsExpressions
+from driftdomain.ir.dshelpers import DsHelpers
 from driftdomain.ir.names import Names
 
 
@@ -22,16 +23,8 @@ class DsChecks:
     generator cannot translate, is refused."""
 
     FINDING = "std::vector<drift::core::finding::Finding>& out"
-    TAKEN = {"context", "index", "out", "model", "entry", "e", "relation"}  # the names the generated members declare themselves
-
-    PIECES = ("  /// count(split(t, sep)): the parts of t at sep with more than spaces, as many as split gives (DS-1029).\n"
-              "  static std::size_t pieces(std::string_view t, std::string_view sep);\n",
-              "std::size_t {name}::pieces(std::string_view t, std::string_view sep) {{\n"
-              "  std::size_t n = 0;\n  std::size_t from = 0;\n  while (true) {{\n"
-              "    const std::size_t at = sep.empty() ? std::string_view::npos : t.find(sep, from);\n"
-              "    const std::string_view part = t.substr(from, at == std::string_view::npos ? std::string_view::npos : at - from);\n"
-              "    if (part.find_first_not_of(\" \\t\") != std::string_view::npos) ++n;\n"
-              "    if (at == std::string_view::npos) return n;\n    from = at + sep.size();\n  }}\n}}\n")
+    TAKEN = {"context", "index", "out", "model", "entry", "e", "relation", "absent"}  # the names the generated members declare
+    MODEL = {"identity": "Identity", "spelling": "Spelling"}  # ds's model headers a use needs beside the Metamodel
 
     def __init__(self, domain: DsDomain, name: str, module: str | None = None):
         self.domain: DsDomain = domain
@@ -112,24 +105,38 @@ class DsChecks:
         var = c["for"][0]["var"]
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
         over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 else None
+        x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
         values = {self.named(code, n, x): x.expr(e) for n, e in c.get("values", {}).items()}
         broken = self.broken(c, x)
         message = x.message(c["message"])
         later = {n: r for n, r in x.reads.items() if n not in first}
+        if x.absent and over:
+            raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
-        body = "".join(f"  static const std::string {k}({json.dumps(t)});\n" for k, t in sorted(x.keys.items()))
-        body += "".join(f"  static const std::regex {k}({json.dumps(t, ensure_ascii=False)});  // built once\n"
-                        for k, t in sorted(x.patterns.items()))
+        body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += f"  if (!{self.bare(where)}) return;\n" if where else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
-        body += self.report(code, var, over, values, broken, message)
+        body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
+                        for n, (t, sep) in x.lists.items())
+        body += self.report(code, var, over, values, broken, message, x.absent)
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
         params = self.parameters(var, sorted(reads))
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    @staticmethod
+    def statics(x: DsExpressions) -> str:
+        """The constants the check reads, each made once: keys, regexes, an enum's values (DS-1033); and, when a value
+        may be absent, whether it is."""
+        out = "".join(f"  static const std::string {k}({json.dumps(t)});\n" for k, t in sorted(x.keys.items()))
+        out += "".join(f"  static const std::regex {k}({json.dumps(t, ensure_ascii=False)});  // built once\n"
+                       for k, t in sorted(x.patterns.items()))
+        out += "".join(f"  static const std::vector<std::string> {k} = {{{', '.join(json.dumps(v) for v in vs)}}};  // made once\n"
+                       for k, vs in sorted(x.members.items()))
+        return out + ("  bool absent = false;  // a value read of none: the binding says nothing\n" if x.absent else "")
 
     def named(self, code: str, name: str, x: DsExpressions) -> str:
         """A text the check names, a binding over unknown(x) or a value, as a C++ local of its name (DS-1031)."""
@@ -145,10 +152,12 @@ class DsChecks:
         cond = x.expr(c["assert"]["expr"])
         return cond if c["assert"]["mode"] == "never" else f"!({cond})"
 
-    def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str) -> str:
-        """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031)."""
+    def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str,
+               absent: bool = False) -> str:
+        """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031);
+        none when a value read is absent (DS-1033)."""
         pad = "    " if over else "  "
-        said = (f"{pad}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
+        said = (f"{pad}{'if (!absent) ' if absent else ''}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
                 f"{message}, {var}.location, {var}.id));\n")
         read = {n for n in values if broken and re.search(rf"\b{n}\b", broken)}  # built before the test that reads them
         before = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n in read)
@@ -227,9 +236,10 @@ class DsChecks:
     def header(self, codes: list[str], path: str) -> str:
         guard = path.replace("drift/ds/", "driftspec/", 1).upper().replace("/", "_").replace(".", "_")  # ds's own guards
         members = "".join(f[1] for code in codes for f in self.functions(code))
-        members += self.PIECES[0] if "pieces" in self.uses else ""
-        size = "#include <cstddef>\n" if "pieces" in self.uses else ""
-        return (f"#ifndef {guard}\n#define {guard}\n\n{size}#include <string_view>\n#include <unordered_set>\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
+        helpers = DsHelpers(self.uses)
+        members += helpers.declarations()
+        std = "".join(f"#include <{h}>\n" for h in sorted({"string_view", "unordered_set", "vector", *helpers.headers()}))
+        return (f"#ifndef {guard}\n#define {guard}\n\n{std}\n#include \"drift/core/finding/Finding.hpp\"\n"
                 f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
                 f"/// Checks generated from the driftspec domain's .dd: every code asked, in one walk of the model.\n"
@@ -239,12 +249,14 @@ class DsChecks:
     def source(self, codes: list[str], header: str) -> str:
         made = [f for code in codes for f in self.functions(code)]
         functions = "\n".join(definition for _, _, definition, _, _ in made)
-        functions += "\n" + self.PIECES[1].format(name=self.name) if "pieces" in self.uses else ""
-        needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"]}
+        functions += DsHelpers(self.uses).definitions(self.name)
+        needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"], "members": ["algorithm", "vector"],
+                 "parts": ["set"]}
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
             h for use in sorted(self.uses) for h in needs.get(use, [])]))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
-        identity = "#include \"drift/ds/model/Identity.hpp\"\n" if "identity" in self.uses else ""
-        return (f"#include \"{header}\"\n\n{includes}\n{identity}#include \"drift/ds/model/Metamodel.hpp\"\n\n"
+        model = "".join(f"#include \"drift/ds/model/{h}.hpp\"\n" for h in sorted(
+            {"Metamodel"} | {self.MODEL[use] for use in self.uses if use in self.MODEL}))
+        return (f"#include \"{header}\"\n\n{includes}\n{model}\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
                 f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")
