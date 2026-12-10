@@ -2036,10 +2036,11 @@ package driftdomain@drift {
     verification VER-00948-1 {
       status: draft
       @requirement REQ-00948-1
-      title: An integration test confirms, through dd check on the forms fixture, that first of a list gives its first value and nothing for an empty list
+      title: An integration test confirms, through dd check on the forms fixture, that first of a list gives its first value and nothing for an empty list, and that first of a ref's set is refused at load
       method: test
       tests:
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.FirstOfAListGivesItsFirstValueAndNothingForAnEmptyList
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.FirstOfARefsSetIsRefusedAtLoadNamed
     }
 
     requirement REQ-00949-1 {

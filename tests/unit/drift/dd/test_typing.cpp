@@ -53,3 +53,10 @@ TEST_F(TestCallTyper, RefusesAnUnknownCallAndTheWrongArguments) {
   EXPECT_THROW(type(R"({"call": "intersects", "args": [{"lit": 1}, {"path": ["parent"]}]})"), LoadError);
   EXPECT_THROW(type(R"({"call": "count"})"), LoadError);
 }
+
+// a set has no order a reader can see: first and rest over one are refused, as the generator refuses them (DS-1056)
+TEST_F(TestCallTyper, RefusesFirstAndRestOfASet) {
+  EXPECT_THROW(type(R"({"call": "first", "args": [{"path": ["parent"]}]})"), LoadError);
+  EXPECT_THROW(type(R"({"call": "rest", "args": [{"path": ["children"]}]})"), LoadError);
+  EXPECT_NO_THROW(type(R"({"call": "first", "args": [{"call": "names", "args": [{"path": ["parent"]}]}]})"));
+}

@@ -77,3 +77,13 @@ TEST_F(TestExpressionForms, TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreI
   expected << golden.rdbuf();
   EXPECT_EQ(out.str(), expected.str());
 }
+
+// first of a ref's set is refused at load, named, as the generator refuses it: a set has no order a reader can see,
+// and first(x in S where e) is the ordered form (DS-1056). It was typed an entity and was always absent.
+TEST_F(TestExpressionForms, FirstOfARefsSetIsRefusedAtLoadNamed) {
+  const fs::path dir(DD_ENGINE_FIXTURES);
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "refused" / "first-of-a-set.ir.json").string(), (dir / "empty.json").string()}, out, err), 2);
+  EXPECT_EQ(err.str(), "dd: check W-FIRST-PARENT values f: first takes a list, not a set: write first(x in S where ...)\n");
+}

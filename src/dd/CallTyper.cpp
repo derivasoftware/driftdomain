@@ -63,6 +63,9 @@ StaticType CallTyper::key(const Json& expr, const TypingScope& scope, const std:
 StaticType CallTyper::firstOrRest(const Json& expr, const TypingScope& scope, const std::string& where) const {
   arguments(expr, 1, where);
   const Form of = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  // a set has no order a reader can see: refused, as the generator refuses it; first(x in S where e) is the ordered form
+  if (of == Form::Set)
+    throw LoadError(where + ": " + name(expr) + " takes a list, not a set: write " + name(expr) + "(x in S where ...)");
   if (name(expr) == "first" && of == Form::List) return {Form::Unknown};  // the first of a list of values (DS-973)
   return name(expr) == "first" ? StaticType{Form::Entity} : StaticType{Form::List};
 }
