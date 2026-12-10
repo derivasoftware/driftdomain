@@ -65,11 +65,23 @@ class DsExport:
         if "param_records" in fields:
             return fields["param_records"]
         out = []
-        for part in (x.strip() for x in fields.get("params", "").split(",")):
+        for part in (x.strip() for x in DsExport.top_level(fields.get("params", ""))):
             if part:
                 name, colon, type_ = part.partition(":")
                 out.append({"name": name.strip(), "type": type_.strip()} if colon else {"name": part})
         return out
+
+    @staticmethod
+    def top_level(text: str) -> list[str]:
+        """A parameter list's parts, split at the commas outside brackets, so map<text, text> stays one type."""
+        parts, depth, start = [], 0, 0
+        for i, c in enumerate(text):
+            depth += c in "<([{"
+            depth -= c in ">)]}"
+            if c == "," and depth == 0:
+                parts.append(text[start:i])
+                start = i + 1
+        return parts + [text[start:]]
 
     def attributes(self, e: dict) -> dict:
         out = {}

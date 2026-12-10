@@ -769,8 +769,9 @@ package driftdomain@driftdomain {
       title: driftdomain shall read a ds export's parameters as records, name, type and default, from its param_records when it writes them
       text:
         DS-1052. dsexport writes each callable's and template's params as the domain's records: ds's param_records
-        (DS-1053, ds 0.3.50) as they are; from an export without them, each part of the params text, its name and the
-        type after its colon, with no default, which that text leaves out. param_records is not written as an
+        (DS-1053, ds 0.3.50) as they are; from an export without them, each part of the params text split at its
+        top-level commas (map<text, text> stays one type), its name and the type after its colon, with no default,
+        which that text leaves out. param_records is not written as an
         attribute of its own.
       rationale:
         DS-953 C4, route A (code-f3): ds's export now carries the parameters its binder parsed, so no reader parses the
@@ -1151,6 +1152,7 @@ package driftdomain@driftdomain {
         + names() -> dict[str, str]
         + held(id_: str, field: str) -> bool
         + static parameters(fields: dict) -> list[dict] { @requirement REQ-01429-1 }   // param_records, else the text's parts
+        + static top_level(text: str) -> list[str]   // split at the commas outside brackets
         + attributes(e: dict) -> dict
         + refs() -> dict[str, dict[str, list[str]]]
         + instances(workspace: str) -> dict

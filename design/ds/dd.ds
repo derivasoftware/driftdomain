@@ -54,10 +54,9 @@ package driftdomain@drift {
         unknown fields, named by kind; a parent: field on a requirement, a verification or a constraint; a use case
         realised through a specialisation at any depth; a definition or a step absent or empty; a walkthrough with no
         step; a depth that is neither a number nor *, which the domain holds as text (type number); an arity at the
-        called operation. What its language cannot say is named: a step's name as written after step; a call to an
-        operation with a default parameter, not judged, as no count of the members that pass exists; and where ds
-        places a finding whose subject is another entity (a cycle's closing ref, a dataclass's abstract member, an
-        arity's message). ds's generated files are unchanged.
+        called operation, a parameter with a default left out (REQ-01430-1). What its language cannot say is named: a
+        step's name as written after step; and where ds places a finding whose subject is another entity (a cycle's
+        closing ref, a dataclass's abstract member, an arity's message). ds's generated files are unchanged.
       rationale:
         DS-953 measured: of the domain's 15 codes, 9 said something other than ds (a cycle once per member, three of
         W-FIELD-UNKNOWN's kinds' groups with another message, the use case's specialisations, W-WALK-EMPTY's
@@ -124,7 +123,7 @@ package driftdomain@drift {
         DS-1052. A parameter is a record, name, type and default, as ds's Param. E-MSG-ARITY is two checks of one code:
         an operation whose parameters all lack a default takes exactly their count ("takes N parameters"); one with a
         default takes from the count of those with none to all ("takes L to N parameters"), as ds's Entity::takes, in
-        ds's words. REQ-01330-1's "a call to an operation with a default parameter, not judged" no longer holds.
+        ds's words.
       rationale:
         DS-953 C4: the last of ds's findings on the conformance case dd did not give (pad takes 1 to 2 parameters, 3
         given). The proposal's option (b), records, chosen by the Owner over counting text.
