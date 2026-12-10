@@ -230,6 +230,43 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01433-1 {
+      status: draft
+      title: The ds generator shall translate a cycle binding, for cycle c in R of K, as ds's own cycle walk, each cycle once at the edge that closes it, so that E-REFINES-CYCLE and E-INHERITANCE-CYCLE generate as ds reports them
+      text:
+        DS-1051, C5. A check binding the cycles of K's R generates one member, called once per walk before the entities
+        are walked: StructureCheck::checkCycles over R's relations whose start is of K's kinds and whose end of the
+        kinds R targets; an expected end, or the start itself, is no edge; the starts in id order, each start's edges in
+        the index's order; depth first from every start not yet done; one finding per back edge, once per set of ids,
+        its subject the cycle's first id. place at closing(c) reports at the edge that closes it, read from the
+        relation's location; without a place, at the first entity's. A value is join(c, text), the cycle's ids written
+        in order, the first again at the end, as ds writes them. A second binding, a where, an assertion, any other
+        value or place is refused, named.
+      rationale:
+        DS-953 consolidation, C5 (code-f3); conforming codes that generate, 12 to 14. ds walks R whole, once; the
+        generator walks it once per check, over K's kinds. The two find the same cycles, the same paths, in the same
+        order, because ds builds no edge of R between two kinds: its Linker::kindAllowed refuses, E-RELATION-KIND, any
+        relation the metamodel does not join (refines from a requirement to a requirement; inherits paired class to
+        class and use case to use case; joins takes no subkind), and its ArtefactBinder relates refines by nesting only
+        a requirement in a requirement. The edges kindAllowed lets through end at an expected entity, which the walk
+        skips, or start at an unknown one, which no edge reaches, so they lie on no cycle.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01433-1 {
+      status: draft
+      @requirement REQ-01433-1
+      title: Integration tests confirm the cycle codes, generated and run on the conformance case's workspace, give ds 0.3.44's three cycles word for word at the edges that close them, that each kind's walk finds its own cycle and none across two kinds, and that the walk's cost grows as n log n
+      text: DS-1051. REQ-00003-1 (line 23), UC-00001-1 (39), shop@store::Left (87), by code, subject, message and line; a class cycle and a use case cycle of inherits each found once, an edge between a class and a use case walked by neither; a cycle entered from outside it, an expected end and a loop to self; 6000 and 12000 requirements in cycles of three, instructions growing less than 2^1.5 times.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheCycleCodesAreDsWordForWordAtTheEdgeThatClosesEachCycle
+        tests/integration/drift/dd/generated/test_ds_cycle_walk.cpp::TestDsCycleWalk.AClassCycleAndAUseCaseCycleOfOneRefAreEachFoundByTheirOwnWalk
+        tests/integration/drift/dd/generated/test_ds_cycle_walk.cpp::TestDsCycleWalk.AnEdgeBetweenTwoKindsWhichDsRefusesBeforeRelatingIsWalkedByNeither
+        tests/integration/drift/dd/generated/test_ds_cycle_walk.cpp::TestDsCycleWalk.ACycleIsOnceFromWhereTheWalkEntersItAtTheEdgeThatClosesIt
+        tests/integration/drift/dd/generated/test_ds_cycle_walk.cpp::TestDsCycleWalk.GrowsWithTheModelNoFasterThanItsSizeTimesItsLog
+    }
+
     requirement REQ-01413-1 {
       status: draft
       title: The ds generator shall translate a member binding, for K c, m in c.R, reading a bool attribute as ds's flag and a member by its own name, and shall place the finding at the member a check places it at, so that E-DATACLASS-ABSTRACT generates as ds reports it
@@ -242,7 +279,7 @@ package driftdomain@driftdomain {
         Entity::name, dd naming a member holder.own; no other rest. It agrees with dd while the holder's name has no
         dot; with a dotted one (dsexport's full names, !57) dd's second segment is not the member's own name, which
         the check means: the domain is to say last(split(m, ".")) (DS-1062). place at m reports at m's location, the subject
-        still c; a place at a cycle's closing edge is refused until cycles bind (DS-1051).
+        still c; a place at a cycle's closing edge is a cycle binding's (REQ-01433-1).
       rationale: DS-953 consolidation, C3 (code-f3); conforming codes that generate, 11 to 12.
       tags: dsgenerator, driftspec
     }
@@ -1215,6 +1252,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01336-1
         @requirement REQ-01337-1
         @requirement REQ-01413-1
+        @requirement REQ-01433-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1222,6 +1260,7 @@ package driftdomain@driftdomain {
         + static member(code: str) -> str
         + checks_of(code: str) -> list[tuple[str, dict]]
         + within(c: dict) -> bool
+        + static over(c: dict) -> str
         + checked(code: str, c: dict) -> dict
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static unknown(bound: list) -> bool
@@ -1244,6 +1283,24 @@ package driftdomain@driftdomain {
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dscycles {
+      class DsCycles {                         // a cycle check as ds's own cycle walk (DS-1051)
+        @requirement REQ-01433-1
+        + refs domain: DsDomain
+        + name: str
+        + static binds(c: dict) -> bool
+        + kinds(c: dict) -> tuple[list[str], list[str]]
+        + checked(c: dict) -> dict
+        + values(c: dict) -> None
+        + static place(c: dict) -> None
+        + static joined(var: str, e: dict) -> str | None
+        + function(code: str, c: dict, member: str) -> tuple[str, str]
+        + static join(name: str, sep: str) -> str
+        + static among(kinds: list[str]) -> str
+        + static call(member: str) -> str
+        + static calls(reads: dict) -> str
       }
     }
     module dshelpers {
