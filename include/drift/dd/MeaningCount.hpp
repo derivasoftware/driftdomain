@@ -25,6 +25,7 @@ namespace dd {
 /// come paired by driftcore's ladder, a member moved found by the key it came from.
 class MeaningCount {
  public:
+  /// `after` run: a required held attribute breaks the instances that hold none from a container once its values settle.
   static std::vector<InstanceHit> predicted(const Engine& before, const Engine& after, const std::vector<DomainChange>& changes);
   /// The findings `is` holds more of than `was`, by code and subject, each once per time more: a message reworded is
   /// how the domain tells it (prose), not a finding more.
@@ -57,8 +58,10 @@ class MeaningCount {
   static std::string memberKey(const std::vector<DomainChange>& changes, const std::vector<std::string>& lineage,
                                const std::string& member);
   static bool required(const AttributeDecl* attribute);
-  /// `pattern` compiled, once per run.
-  static const std::regex& compiled(std::map<std::string, std::regex>& patterns, const std::string& pattern);
+  /// Whether the instance of that name holds a value of the attribute in the run of `after`, written or held.
+  static bool holds(const Engine& after, const std::string& qualified, const std::string& attribute);
+  /// `pattern` compiled, once per run: kept in `outPatterns`, which it fills.
+  static const std::regex& compiled(std::map<std::string, std::regex>& outPatterns, const std::string& pattern);
   /// Whether a finding of `code` is what a hit of `why` makes the engine report.
   static bool says(const std::string& code, const std::string& why);
 };

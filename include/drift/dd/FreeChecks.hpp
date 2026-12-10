@@ -24,6 +24,9 @@ class FreeChecks {
       : model_(model), workspace_(workspace), findings_(findings), unread_(unread) {}
 
   void run();
+  /// After HeldValues: a required held attribute an instance neither writes nor holds from a container, E-ATTR-MISSING
+  /// (DS-1061, REQ-00940-1); run() leaves those to it, a held value being settled only then.
+  void heldMissing();
 
  private:
   void instance(int id);

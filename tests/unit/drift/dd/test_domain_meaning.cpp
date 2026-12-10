@@ -83,11 +83,11 @@ TEST_F(TestDomainMeaning, ReadsWhatTheLadderPairsAsMovedARenameBreakingAMemberLi
   EXPECT_EQ(changes[1].verdict, Verdict::Neutral);  // crate derives from box: every crate still has a stamp
 }
 
-TEST_F(TestDomainMeaning, ReadsARequiredHeldAttributeAddedAsBreakingAsDdCheckJudgesItUntilDs1061) {
+TEST_F(TestDomainMeaning, ReadsARequiredHeldAttributeAddedAsBreakingAnInstanceNothingAboveWritesItForIsRefused) {
   const auto b = drift::dd::DomainFacts::of(MeaningFixture::read("held-before.json"), "");
   const auto a = drift::dd::DomainFacts::of(MeaningFixture::read("held-after.json"), "");
   const auto changes = DomainMeaning::of(b, a, drift::core::delta::Print::diff(drift::core::delta::Print(b), drift::core::delta::Print(a)));
   ASSERT_EQ(changes.size(), 1u);
   EXPECT_EQ(changes[0].key, "d:box.lang");
-  EXPECT_EQ(changes[0].verdict, Verdict::Breaking);  // DS-1061's fix makes it neutral, here and in MeaningCount
+  EXPECT_EQ(changes[0].verdict, Verdict::Breaking);  // which instances, MeaningCount says (DS-1061)
 }

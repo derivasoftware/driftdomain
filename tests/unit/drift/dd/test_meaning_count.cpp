@@ -88,17 +88,20 @@ TEST_F(TestMeaningCount, FindsAMovedChangeByTheKeyItCameFrom) {
             (std::set<std::pair<std::string, std::string>>{{"d:K attribute removed: size", "d:box.bulk"}}));
 }
 
-TEST_F(TestMeaningCount, PredictsARequiredHeldAttributeMissingWhereTheInstanceWritesNoneAsDdCheckJudgesItUntilDs1061) {
+TEST_F(TestMeaningCount, PredictsARequiredHeldAttributeMissingWhereNothingAboveWritesIt) {
   Engine before;
   Engine after;
   MeaningFixture::load(before, "held-before.json", "held-instances.json");
   MeaningFixture::load(after, "held-after.json", "held-instances.json");
   const auto changes = MeaningFixture::laddered("held-before.json", "held-after.json");
+  const std::vector<drift::dd::Reported> was = before.run();
+  const std::vector<drift::dd::Reported> is = after.run();  // its held values settled
   const auto hits = MeaningCount::predicted(before, after, changes);
-  EXPECT_EQ(pairs(hits), (std::set<std::pair<std::string, std::string>>{{"d:Q attribute required: lang", "d:box.lang"}}));
-  std::vector<NewFinding> found = MeaningCount::observed(before.run(), after.run());
+  EXPECT_EQ(pairs(hits), (std::set<std::pair<std::string, std::string>>{{"d:R attribute required: lang", "d:box.lang"}}));
+  std::vector<NewFinding> found = MeaningCount::observed(was, is);
   MeaningCount::attribute(found, hits, MeaningCount::reached(before, after, changes), changes);
-  ASSERT_EQ(found.size(), 1u);  // Q lacks lang, though P, which holds it, writes one: DS-1061
+  ASSERT_EQ(found.size(), 1u);  // R lacks lang; Q holds P's (DS-1061)
+  EXPECT_EQ(found[0].subject, "d:R");
   EXPECT_EQ(found[0].key, "d:box.lang");
-  EXPECT_FALSE(found[0].fallback);
+  EXPECT_TRUE(MeaningCount::unobserved(hits, found).empty());
 }
