@@ -400,7 +400,7 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # (DS-1031: W-FIELD-UNKNOWN's checks over a kind of ds, in every module), a check over a base under each kind descending
 # from it (DS-1032: W-FIELD-UNKNOWN over common.artefact and common.structure), unique, stem, an enum's members, first
 # over them, one-edit-apart and a value that may be absent (DS-1033: W-LANGUAGE-UNKNOWN), a step's label as ds's
-# Entity::name (DS-1047: W-WALK-EMPTY)
+# Entity::name (DS-1047: W-WALK-EMPTY), a member binding, a flag and a place at the member (DS-1049: E-DATACLASS-ABSTRACT)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
 add_custom_command(
   OUTPUT "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
@@ -426,7 +426,7 @@ add_custom_command(
           --class BehaviourChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
-          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN --out "${ds_several}"
+          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT --out "${ds_several}"
           --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"

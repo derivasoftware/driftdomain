@@ -13,6 +13,7 @@
 // - unique, stem, an enum's members, first over them, one-edit-apart and a value that may be absent (DS-1033):
 //   W-LANGUAGE-UNKNOWN (two languages, no language's name, a misspelling; a version, a short name, nothing near and a
 //   language held from the box around said nothing);
+// - a member binding, a flag, a member's own name and a finding placed at the member (DS-1049): E-DATACLASS-ABSTRACT;
 // - a step's label, the name written after step, as ds's Entity::name (DS-1047): W-WALK-EMPTY.
 #include <gtest/gtest.h>
 
@@ -61,8 +62,9 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return true;
   }
 
-  /// The workspace's entities of the kinds the double has, each by ds's id, with its fields and its line; every
-  /// instance's refs as ds's relations of that name, from it to each it names (DS-1030).
+  /// The workspace's entities of the kinds the double has, each by ds's id, with its fields, its flags and its line;
+  /// every instance's refs as ds's relations of that name, from it to each it names (DS-1030), and a class's members
+  /// also as ds's contains, the relation its MemberBinder relates them by (DS-1049).
   static model::Model workspace() {
     static const std::map<std::string, model::Kind> kKinds = {
         {"driftspec:artefacts.requirement", model::Kind::Requirement},
@@ -89,6 +91,9 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:structure.members.method", model::Kind::Method},
         {"driftspec:structure.members.attribute", model::Kind::Attribute},
         {"driftspec:structure.members.operator", model::Kind::Operator}};
+    // a class's members: dd names one holder.own, ds by its own name, and relates the class to it as contains
+    static const std::set<model::Kind> kMembers = {model::Kind::Method, model::Kind::Attribute, model::Kind::Operator};
+    static const std::set<std::string> kHeld = {"methods", "attributes", "operator-members"};
     std::map<std::string, std::string> idOf;
     const Json names = read("shop.names.json");
     for (const auto& [id, name] : names.items()) idOf[name.get<std::string>()] = id;
@@ -99,17 +104,24 @@ class TestDsGeneratedChecks : public ::testing::Test {
       if (kind == kKinds.end()) continue;
       // ds's Entity::name: a step's label, the name written after step (DS-1047); else dd's name, the same for the rest
       const Json& label = i["attributes"].contains("label") ? i["attributes"]["label"] : i["name"];
-      model::Entity e{kind->second, idOf.at(i["name"].get<std::string>()), {}, {}, false, label.get<std::string>()};
+      std::string name = label.get<std::string>();
+      if (kMembers.count(kind->second)) name = name.substr(name.find('.') + 1);  // ds names a member by its own name
+      model::Entity e{kind->second, idOf.at(i["name"].get<std::string>()), {}, {}, false, name};
       e.location.line = i["location"]["line"].get<int>();
       std::string text;
       for (const auto& [key, value] : i["attributes"].items())
         if (key != "label" && field(value, text)) e.fields[key] = text;  // the label is its name, not a field
+      for (const auto& [key, value] : i["attributes"].items())
+        if (value.is_boolean() && value.get<bool>()) e.flags.push_back(key);  // a flag, as ds keeps it (R19)
       m.declare(e);
     }
     for (const auto& i : instances["instances"]) {
       const std::string from = idOf.at(i["name"].get<std::string>());
       for (const auto& [ref, names] : i["refs"].items())
-        for (const auto& name : names) m.relate({ref, from, idOf.at(name.get<std::string>())});
+        for (const auto& name : names) {
+          m.relate({ref, from, idOf.at(name.get<std::string>())});
+          if (kHeld.count(ref)) m.relate({"contains", from, idOf.at(name.get<std::string>())});
+        }
     }
     return m;
   }
@@ -203,5 +215,11 @@ TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {
 TEST_F(TestDsGeneratedChecks, WalkthroughsGiveWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-WALK-EMPTY"};
   EXPECT_EQ(recorded(codes).size(), 3u);  // WALK_Empty has no step; WALK_Shop's Second says nothing, its Third shows none
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, AMemberBindingGivesWhatDsGivesWordForWordAtTheMember) {
+  const std::set<std::string> codes = {"E-DATACLASS-ABSTRACT"};
+  EXPECT_EQ(recorded(codes).size(), 1u);  // store::Point's abstract norm, at its line (92), not the class's (90)
   EXPECT_EQ(given(codes), recorded(codes));
 }

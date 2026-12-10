@@ -230,6 +230,33 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01413-1 {
+      status: draft
+      title: The ds generator shall translate a member binding, for K c, m in c.R, reading a bool attribute as ds's flag and a member by its own name, and shall place the finding at the member a check places it at, so that E-DATACLASS-ABSTRACT generates as ds reports it
+      text:
+        DS-1049, C3. m in c.R, R a ref of c's kind to one kind of ds, is a loop over the members c holds by R: an index
+        from each holder's id to its members, made once per walk in one pass over the relation ds keeps R as (its base,
+        contains, as MemberBinder relates them), each member found by its id and kept when of R's kind. c's reads and
+        where come before the loop; a member's reads are in it, an absent one skipping that member. A bool attribute is
+        ds's flag, Entity::has, as ds keeps it (R19). first(rest(split(m, "."))) of a member m is m's own name, its
+        Entity::name, dd naming a member holder.own; no other rest. It agrees with dd while the holder's name has no
+        dot; with a dotted one (dsexport's full names, !57) dd's second segment is not the member's own name, which
+        the check means: the domain is to say last(split(m, ".")) (DS-1062). place at m reports at m's location, the subject
+        still c; a place at a cycle's closing edge is refused until cycles bind (DS-1051).
+      rationale: DS-953 consolidation, C3 (code-f3); conforming codes that generate, 11 to 12.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01413-1 {
+      status: draft
+      @requirement REQ-01413-1
+      title: Integration tests confirm E-DATACLASS-ABSTRACT, generated and run on the conformance case's workspace, gives ds 0.3.44's finding word for word at the abstract method's line
+      text: DS-1049. store::Point's abstract norm, by code, subject, message and line (92, the method's; the class is at 90).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AMemberBindingGivesWhatDsGivesWordForWordAtTheMember
+    }
+
     requirement REQ-01336-1 {
       status: draft
       title: The ds generator shall ask a check over a base kind, one no kind of ds is, of every kind of ds descending from it in the module generated, so that W-FIELD-UNKNOWN's checks over common.artefact and common.structure generate as ds reports them
@@ -1126,6 +1153,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01336-1
         @requirement REQ-01337-1
         @requirement REQ-01410-1
+        @requirement REQ-01413-1
         + refs domain: DsDomain
         + env: dict
         + reads: dict
@@ -1142,6 +1170,7 @@ package driftdomain@driftdomain {
         + members: dict
         + absent: bool
         + diagram_names: bool
+        + held: set
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
@@ -1168,6 +1197,7 @@ package driftdomain@driftdomain {
         + unique(args: list) -> str
         + split_of(args: list) -> tuple[list, str]
         + first(args: list) -> str
+        + own(args: list) -> str
         + stem(args: list) -> str
         + spelling(args: list) -> str
         + matches(args: list) -> str
@@ -1184,6 +1214,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01335-1
         @requirement REQ-01336-1
         @requirement REQ-01337-1
+        @requirement REQ-01413-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1192,17 +1223,24 @@ package driftdomain@driftdomain {
         + checks_of(code: str) -> list[tuple[str, dict]]
         + within(c: dict) -> bool
         + checked(code: str, c: dict) -> dict
+        + holding(c: dict) -> tuple[str, dict, str] | None
         + static unknown(bound: list) -> bool
         + static bare(cond: str) -> str
-        + static read(name: str, var: str, key: str, default: str | None) -> str
-        + parameters(var: str, sets: list[str]) -> str
+        + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
+        + parameters(var: str, reads: dict) -> str
         + functions(code: str) -> list[tuple[str, str, str, dict, str]]
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
+        + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
+        + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict) -> str
+        + static placed(code: str, c: dict, holding: tuple | None) -> str
+        + static loop(name: str, var: str, member: str, said: str) -> str
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
+        + static holders(name: str, kind: str, target: str) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
