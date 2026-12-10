@@ -1,0 +1,798 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "shop",
+  "instances": [
+    {
+      "kind": "driftspec:artefacts.constraint",
+      "name": "CST-00001-1",
+      "attributes": {
+        "parent": "REQ-00001-1",
+        "title": "A bound"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 143
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "status": "approved",
+        "title": "The shop shall sell"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 6
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00002-1",
+      "attributes": {
+        "colour": "red",
+        "parent": "REQ-00001-1",
+        "status": "approved",
+        "title": "The shop shall bill"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 10
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00003-1",
+      "attributes": {
+        "title": "The shop shall count"
+      },
+      "refs": {
+        "refines": [
+          "REQ-00004-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 16
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00004-1",
+      "attributes": {
+        "title": "The shop shall total"
+      },
+      "refs": {
+        "refines": [
+          "REQ-00003-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 20
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00001-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "One"
+      },
+      "refs": {
+        "inherits": [
+          "UC-00002-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 35
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00002-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Two"
+      },
+      "refs": {
+        "inherits": [
+          "UC-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 38
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00003-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Three"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 41
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00004-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Four"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 44
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00005-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Five, generic"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 47
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00006-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Six, specific and unrealised"
+      },
+      "refs": {
+        "inherits": [
+          "UC-00005-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 50
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00001-1",
+      "attributes": {
+        "method": "test",
+        "tests": [
+          "t.cpp::T.A"
+        ],
+        "title": "A test sells"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 24
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00002-1",
+      "attributes": {
+        "method": "test",
+        "title": "A test counts"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00003-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 30
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00009-1",
+      "attributes": {
+        "method": "review",
+        "parent": "REQ-00001-1",
+        "title": "A review"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 147
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "WALK_Empty",
+      "attributes": {
+        "kind": "walkthrough"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 126
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "WALK_Shop",
+      "attributes": {
+        "kind": "walkthrough"
+      },
+      "refs": {
+        "steps": [
+          "WALK_Shop.1",
+          "WALK_Shop.2",
+          "WALK_Shop.3"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 129
+      }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "WALK_Shop.1",
+      "attributes": {
+        "show": "classes",
+        "text": "the classes"
+      },
+      "refs": {
+        "shows": [
+          "classes"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 131
+      }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "WALK_Shop.2",
+      "attributes": {
+        "show": "classes"
+      },
+      "refs": {
+        "shows": [
+          "classes"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 135
+      }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "WALK_Shop.3",
+      "attributes": {
+        "text": "nothing shown"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 138
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "back",
+      "attributes": {
+        "depth": "-3",
+        "kind": "class"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 122
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "calls",
+      "attributes": {
+        "depth": "*",
+        "kind": "class"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 113
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "classes",
+      "attributes": {
+        "depth": "3",
+        "kind": "class"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 109
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "deep",
+      "attributes": {
+        "colour": "red",
+        "depth": "deep",
+        "kind": "class"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 117
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "extra",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 142
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "shop",
+      "attributes": {
+        "language": "rusy"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 4
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-1",
+      "attributes": {
+        "if": "x is class",
+        "parameters": "x"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 77
+      }
+    },
+    {
+      "kind": "driftspec:logic.definition",
+      "name": "DEF-3",
+      "attributes": {
+        "parameters": "x"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 80
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-1",
+      "attributes": {
+        "for": "class c",
+        "holds": "c is class",
+        "never": "c is class"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 57
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-2",
+      "attributes": {
+        "for": "class c",
+        "holds": "c is class"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 62
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-3",
+      "attributes": {
+        "for": "class c"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 67
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-4",
+      "attributes": {
+        "for": "class c",
+        "holds": "c is class; c is class"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 71
+      }
+    },
+    {
+      "kind": "driftspec:structure.interface",
+      "name": "api",
+      "attributes": {
+        "kind": "cli"
+      },
+      "refs": {
+        "operations": [
+          "api.run"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 53
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.operation",
+      "name": "api.run",
+      "attributes": {
+        "params": [
+          "x: int"
+        ],
+        "returns": "int"
+      },
+      "refs": {
+        "realises": [
+          "UC-00004-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 55
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "store",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 82
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Desk",
+      "attributes": {},
+      "refs": {
+        "methods": [
+          "Desk.sell"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 94
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Desk.sell",
+      "attributes": {
+        "params": [
+          "item: string"
+        ],
+        "returns": "int",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 95
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.sequence",
+      "name": "Desk.sell.sequence",
+      "attributes": {
+        "subject": "Desk::sell"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 97
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "Desk.sell.m0",
+      "attributes": {
+        "argc": 1,
+        "args": "1",
+        "from": "self",
+        "op": "add",
+        "result": "a",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "refs": {
+        "calls": [
+          "add"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 98
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "Desk.sell.m1",
+      "attributes": {
+        "argc": 2,
+        "args": "1, 2",
+        "from": "self",
+        "op": "add",
+        "result": "b",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "refs": {
+        "calls": [
+          "add"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 99
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "Desk.sell.m2",
+      "attributes": {
+        "argc": 3,
+        "args": "1, 2, 3",
+        "from": "self",
+        "op": "pad",
+        "result": "c",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "refs": {
+        "calls": [
+          "pad"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 100
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "Desk.sell.m3",
+      "attributes": {
+        "argc": 0,
+        "args": "",
+        "from": "self",
+        "op": "",
+        "result": "0",
+        "return": "true",
+        "to": "self"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 101
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Left",
+      "attributes": {
+        "bases": "Right"
+      },
+      "refs": {
+        "methods": [
+          "Left.go"
+        ],
+        "inherits": [
+          "Right"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 83
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Left.go",
+      "attributes": {
+        "params": [],
+        "returns": "void",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 84
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Point",
+      "attributes": {
+        "colour": "red",
+        "stereotypes": "value, abstract",
+        "dataclass": true
+      },
+      "refs": {
+        "methods": [
+          "Point.norm",
+          "Point.size"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 89
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Point.norm",
+      "attributes": {
+        "params": [],
+        "returns": "double",
+        "visibility": "+",
+        "abstract": true
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 91
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Point.size",
+      "attributes": {
+        "params": [
+          "unit: string"
+        ],
+        "returns": "int",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 92
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Right",
+      "attributes": {
+        "bases": "Left"
+      },
+      "refs": {
+        "methods": [
+          "Right.stop"
+        ],
+        "inherits": [
+          "Left"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 86
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Right.stop",
+      "attributes": {
+        "params": [],
+        "returns": "void",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 87
+      }
+    },
+    {
+      "kind": "driftspec:structure.function",
+      "name": "add",
+      "attributes": {
+        "params": [
+          "a: int",
+          "b: int"
+        ],
+        "returns": "int",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 103
+      }
+    },
+    {
+      "kind": "driftspec:structure.function",
+      "name": "pad",
+      "attributes": {
+        "params": [
+          "a: int",
+          "b: int = 0"
+        ],
+        "returns": "int",
+        "visibility": "+"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 105
+      }
+    }
+  ]
+}

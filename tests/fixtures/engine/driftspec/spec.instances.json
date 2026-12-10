@@ -85,6 +85,23 @@
       }
     },
     {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00009-1",
+      "attributes": {
+        "method": "review",
+        "parent": "REQ-00001-1"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.constraint",
+      "name": "CST-00001-1",
+      "attributes": {
+        "parent": "REQ-00001-1"
+      },
+      "refs": {}
+    },
+    {
       "kind": "driftspec:artefacts.usecase",
       "name": "UC-1",
       "attributes": {},
@@ -115,6 +132,22 @@
       "name": "UC-4",
       "attributes": {},
       "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-5",
+      "attributes": {},
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-6",
+      "attributes": {},
+      "refs": {
+        "inherits": [
+          "UC-5"
+        ]
+      }
     },
     {
       "kind": "driftspec:structure.interface",
@@ -166,6 +199,18 @@
       "name": "RULE-3",
       "attributes": {
         "for": "requirement r"
+      },
+      "refs": {
+        "satisfies": [
+          "REQ-00001-1"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:logic.rule",
+      "name": "RULE-4",
+      "attributes": {
+        "holds": "r satisfies REQ-00001-1; r satisfies REQ-00002-1"
       },
       "refs": {
         "satisfies": [
@@ -307,7 +352,7 @@
       "kind": "driftspec:views.diagram",
       "name": "classes",
       "attributes": {
-        "depth": 3
+        "depth": "3"
       },
       "refs": {}
     },
@@ -337,7 +382,15 @@
       "kind": "driftspec:views.diagram",
       "name": "back",
       "attributes": {
-        "depth": -3
+        "depth": "-3"
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "empty",
+      "attributes": {
+        "kind": "walkthrough"
       },
       "refs": {}
     },
@@ -345,7 +398,8 @@
       "kind": "driftspec:views.step",
       "name": "deep.1",
       "attributes": {
-        "text": "the classes"
+        "text": "the classes",
+        "show": "classes"
       },
       "refs": {
         "shows": [
@@ -356,12 +410,22 @@
     {
       "kind": "driftspec:views.step",
       "name": "deep.2",
-      "attributes": {},
+      "attributes": {
+        "show": "classes"
+      },
       "refs": {
         "shows": [
           "classes"
         ]
       }
+    },
+    {
+      "kind": "driftspec:views.step",
+      "name": "deep.3",
+      "attributes": {
+        "text": "nothing shown"
+      },
+      "refs": {}
     },
     {
       "kind": "driftspec:structure.package",

@@ -9,8 +9,14 @@ domain driftspec {
       attribute rationale: text? "why it is so"
     }
 
+    // RuleCheck: no if, or an empty one; two checks, as a condition that reads an absent field is skipped (DS-1027)
     check W-DEFINITION-NO-CASE : warning {
       for definition d
+      never not written(d.if)
+      message "{d} says no case in which it holds: write if <literals>"
+    }
+    check W-DEFINITION-NO-CASE : warning {
+      for definition d where written(d.if)
       never empty(d.if)
       message "{d} says no case in which it holds: write if <literals>"
     }

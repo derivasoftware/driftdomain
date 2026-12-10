@@ -14,10 +14,5 @@ domain driftspec {
       ref about -> * [0..1] : traces                                         // the box it is declared in: any
     }
 
-    // checks: structural (metamodel)
-    check W-FIELD-UNKNOWN : warning {
-      for artefact a, k in unknown(a)
-      message "{a} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
-    }
   }
 }

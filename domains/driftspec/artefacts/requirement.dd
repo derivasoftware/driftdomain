@@ -15,10 +15,24 @@ domain driftspec {
       message "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>"
     }
 
+    // ArtefactBinder: a verification and a constraint too; neither declares parent, so it is among what they write
+    // that their kind does not declare (DS-1027)
+    check W-PARENT-IGNORED : warning {
+      for verification v
+      never "parent" in unknown(v)
+      message "{v} carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    }
+    check W-PARENT-IGNORED : warning {
+      for constraint c
+      never "parent" in unknown(c)
+      message "{c} carries a parent: field; nest it in its parent or write @refines <id-revision>"
+    }
+
+    // StructureCheck::checkCycles: each cycle once, its path from where the walk enters it (DS-1027)
     check E-REFINES-CYCLE : error {
-      for requirement r
-      always no-cycle(r.refines)
-      message "{r} refines itself through a cycle: a requirement cannot detail itself."
+      for cycle c in refines of requirement
+      values { path: join(c, " refines ") }
+      message "a cycle: {path}"
     }
 
     // checks: three of its rules
