@@ -24,10 +24,20 @@ class DsExport:
             "operation": "structure.members.operation", "class": "structure.class",
             "method": "structure.members.method", "function": "structure.function",
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
-            "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step"}
-    LISTS = {"tests"}
+            "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step",
+            "attribute": "structure.members.attribute", "operator": "structure.members.operator",
+            "enum": "structure.enum", "frame": "behaviour.frame", "outcome": "artefacts.outcome"}
+    # per ds kind, the fields the domain declares a list<text> or a set: ds writes them as one text, its parts split at
+    # the commas outside brackets (DS-1045)
+    LISTS = {"class": {"operators", "stereotypes"}, "constraint": {"bok", "tags"}, "definition": {"parameters"},
+             "diagram": {"close", "exclude", "fold", "hide", "include", "open", "show", "unfold"}, "enum": {"values"},
+             "function": {"escapes", "fails", "template"}, "message": {"args", "expands-path"},
+             "method": {"escapes", "fails", "template"}, "operation": {"escapes", "fails"}, "requirement": {"tags"},
+             "rule": {"verified-by"}, "step": {"focus", "highlight"}, "usecase": {"escapes", "tags"},
+             "verification": {"tags", "tests"}}
+    VISIBILITY = {"+": "public", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
-    REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises"}
+    REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises", "behaviour-of"}
 
     def __init__(self, export: dict, file: str, written: dict | None = None, revision: str | None = None,
                  named: dict | None = None):
@@ -39,16 +49,32 @@ class DsExport:
         self.kinds: dict[str, str] = {e["id"]: e["kind"] for e in export["entities"]}
         self.fields: dict[str, dict] = {e["id"]: e["fields"] for e in export["entities"]}
         self.parents: dict[str, str] = {r["to"]: r["from"] for r in export["relations"] if r["kind"] == "contains"}
+        self.full: set[str] = self.shared()
 
     def name(self, id_: str) -> str:
         """dd's name for ds's id: no diagram:, no package@, no module the export declares, members and steps joined by
-        dots: shop@store::Point::norm is Point.norm, diagram:WALK_Shop::2 is WALK_Shop.2."""
+        dots: shop@store::Point::norm is Point.norm, diagram:WALK_Shop::2 is WALK_Shop.2. An id whose short name another
+        id shares is named in full, its packages and modules joined by dots too: driftcore@drift@core::format is
+        driftcore.drift.core.format beside driftspec.drift.ds.format (DS-1045)."""
+        if id_ in self.full:
+            return id_.removeprefix("diagram:").replace("::sequence::", ".").replace("@", ".").replace("::", ".")
+        return self.short(id_)
+
+    def short(self, id_: str) -> str:
+        """The name with no package and no declared module, as `name` gives it to an id no other id shares it with."""
         n = id_.removeprefix("diagram:")
         package, at, rest = n.partition("@")
         if at:
             module, sep, inner = rest.partition("::")
             n = inner if sep and self.kinds.get(f"{package}@{module}") == "module" else rest
         return n.replace("::sequence::", ".").replace("::", ".")
+
+    def shared(self) -> set[str]:
+        """The ids whose short name another id has too."""
+        by: dict[str, list[str]] = {}
+        for i in self.kinds:
+            by.setdefault(self.short(i), []).append(i)
+        return {i for ids in by.values() if len(ids) > 1 for i in ids}
 
     def names(self) -> dict[str, str]:
         """ds's ids to dd's names, the longest id first, so a reader replaces none inside a longer one."""
@@ -88,6 +114,14 @@ class DsExport:
                 start = i + 1
         return parts + [text[start:]]
 
+    def listed(self, kind: str, field: str, value) -> object:
+        """A field as the domain types it: a list's or a set's text as its parts, a visibility's sign as its name."""
+        if field in self.LISTS.get(kind, ()) and isinstance(value, str):
+            return [x.strip() for x in self.top_level(value) if x.strip()]
+        if field == "visibility":
+            return self.VISIBILITY.get(value, value)
+        return value
+
     def attributes(self, e: dict) -> dict:
         out = {}
         for f, v in e["fields"].items():
@@ -96,7 +130,7 @@ class DsExport:
             if f == "params":
                 out[f] = self.parameters(e["fields"])
             else:
-                out[f] = [x.strip() for x in v.split(",") if x.strip()] if f in self.LISTS else v
+                out[f] = self.listed(e["kind"], f, v)
         for flag in e.get("flags", []):
             out[flag] = True
         if e["kind"] == "message":

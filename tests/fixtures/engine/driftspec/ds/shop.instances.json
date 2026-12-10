@@ -583,7 +583,9 @@
       "attributes": {
         "colour": "red",
         "if": "x is class",
-        "parameters": "x"
+        "parameters": [
+          "x"
+        ]
       },
       "refs": {},
       "location": {
@@ -709,7 +711,7 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -724,10 +726,22 @@
         "colour": "red",
         "subject": "Till::open"
       },
-      "refs": {},
+      "refs": {
+        "behaviour-of": [
+          "Till.open"
+        ]
+      },
       "location": {
         "file": "shop.ds",
         "line": 182
+      },
+      "ref_locations": {
+        "behaviour-of": {
+          "Till.open": {
+            "file": "shop.ds",
+            "line": 182
+          }
+        }
       }
     },
     {
@@ -735,7 +749,7 @@
       "name": "Till.open.m0",
       "attributes": {
         "argc": 0,
-        "args": "",
+        "args": [],
         "expands": "extra@till::Till::open::sequence",
         "from": "self",
         "op": "open",
@@ -851,7 +865,9 @@
       "name": "DEF-1",
       "attributes": {
         "if": "x is class",
-        "parameters": "x"
+        "parameters": [
+          "x"
+        ]
       },
       "refs": {},
       "location": {
@@ -863,7 +879,9 @@
       "kind": "driftspec:logic.definition",
       "name": "DEF-3",
       "attributes": {
-        "parameters": "x"
+        "parameters": [
+          "x"
+        ]
       },
       "refs": {},
       "location": {
@@ -1056,7 +1074,7 @@
           }
         ],
         "returns": "int",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -1070,10 +1088,22 @@
       "attributes": {
         "subject": "Desk::sell"
       },
-      "refs": {},
+      "refs": {
+        "behaviour-of": [
+          "Desk.sell"
+        ]
+      },
       "location": {
         "file": "shop.ds",
         "line": 98
+      },
+      "ref_locations": {
+        "behaviour-of": {
+          "Desk.sell": {
+            "file": "shop.ds",
+            "line": 98
+          }
+        }
       }
     },
     {
@@ -1081,7 +1111,9 @@
       "name": "Desk.sell.m0",
       "attributes": {
         "argc": 1,
-        "args": "1",
+        "args": [
+          "1"
+        ],
         "from": "self",
         "op": "add",
         "result": "a",
@@ -1113,7 +1145,10 @@
       "name": "Desk.sell.m1",
       "attributes": {
         "argc": 2,
-        "args": "1, 2",
+        "args": [
+          "1",
+          "2"
+        ],
         "from": "self",
         "op": "add",
         "result": "b",
@@ -1145,7 +1180,11 @@
       "name": "Desk.sell.m2",
       "attributes": {
         "argc": 3,
-        "args": "1, 2, 3",
+        "args": [
+          "1",
+          "2",
+          "3"
+        ],
         "from": "self",
         "op": "pad",
         "result": "c",
@@ -1177,7 +1216,7 @@
       "name": "Desk.sell.m3",
       "attributes": {
         "argc": 0,
-        "args": "",
+        "args": [],
         "from": "self",
         "op": "",
         "result": "0",
@@ -1229,7 +1268,7 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -1242,7 +1281,10 @@
       "name": "Point",
       "attributes": {
         "colour": "red",
-        "stereotypes": "value, abstract",
+        "stereotypes": [
+          "value",
+          "abstract"
+        ],
         "dataclass": true
       },
       "refs": {
@@ -1274,7 +1316,7 @@
       "attributes": {
         "params": [],
         "returns": "double",
-        "visibility": "+",
+        "visibility": "public",
         "abstract": true
       },
       "refs": {},
@@ -1294,7 +1336,7 @@
           }
         ],
         "returns": "int",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -1341,7 +1383,7 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -1364,7 +1406,7 @@
           }
         ],
         "returns": "int",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {
@@ -1388,7 +1430,7 @@
           }
         ],
         "returns": "int",
-        "visibility": "+"
+        "visibility": "public"
       },
       "refs": {},
       "location": {

@@ -401,6 +401,61 @@ package driftdomain@driftdomain {
         tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
     }
 
+    requirement REQ-01491-1 {
+      status: draft
+      title: dsexport shall write every entity of a ds export, each of the domain's kinds, under a name no other entity of it has
+      text:
+        DS-1045. Each of ds's kinds the driftspec domain declares is written as that kind, attribute, operator, enum,
+        frame and outcome among them. An id is named short, with no package and no declared module, unless another id
+        of the export is named so too; then both are named in full, packages and modules joined by dots:
+        driftcore@drift@core::format is driftcore.drift.core.format beside driftspec.drift.ds.format. So a workspace
+        of several packages, driftspec's own design among them, is exported whole.
+      rationale:
+        DS-1045 counts the instances a change of the domain breaks over driftspec's own design: dsexport refused it,
+        57 of its ids giving one name and 5 kinds unwritten.
+      tags: dsexport, driftspec
+    }
+
+    verification VER-01491-1 {
+      status: draft
+      @requirement REQ-01491-1
+      title: An integration test confirms the tool writes a workspace of two packages holding a module of one name whole, every instance under a name of its own
+      text: DS-1045. The kept conformance export with a second package's store module and its Point: every entity written, no name twice, the second Point named in full.
+      method: test
+      tests:
+        tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_a_workspace_of_two_packages_with_a_module_of_one_name_is_written_whole
+    }
+
+    requirement REQ-01492-1 {
+      status: draft
+      title: dsexport shall write each field as the driftspec domain types it, and a sequence as the behaviour of its subject
+      text:
+        DS-1045. ds writes a list or a set as one text and a visibility as its sign. A field the domain types
+        list<text> or a set, per kind (a message's args, a requirement's tags, a class's stereotypes, a diagram's
+        show), is written as its parts, split at the commas outside brackets; a visibility + or - as public or private,
+        the values of structure.visibility; ds's behaviour-of as the sequence's ref of that name. The table of those
+        fields is the domain's, kept so by a test that reads the domain.
+      rationale:
+        Over driftspec's own design dd check gave 5116 E-ATTR-TYPE and 307 E-MULTIPLICITY that were the export's
+        text form, not the model; over the conformance case 17 and 2, unseen because that test reads ds's codes alone.
+      tags: dsexport, driftspec
+    }
+
+    verification VER-01492-1 {
+      status: draft
+      @requirement REQ-01492-1
+      title: Integration tests confirm the tool's tables are the domain's and the conformance case is re-recorded with its fields typed
+      text:
+        DS-1045. Against dd read of domains/driftspec, LISTS is the domain's list<text> and set attributes per mapped
+        kind, and VISIBILITY's names are structure.visibility's values; the kept export re-records shop.instances.json
+        byte for byte, its lists split, its visibilities named and its sequences' behaviour-of written.
+      method: test
+      tests:
+        tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
+        tests/integration/python/test_dsexport_domain.py::TestDsExportDomain::test_each_kind_maps_to_one_of_the_domains_and_splits_the_fields_it_types_a_list_or_a_set
+        tests/integration/python/test_dsexport_domain.py::TestDsExportDomain::test_a_visibility_is_written_as_the_domains_enum_names_it
+    }
+
     requirement REQ-01329-1 {
       status: draft
       title: The ds generator shall write every module of the driftspec domain as ds's Metamodel tables, its field types mapped to ds's, each module appending its own kinds
@@ -1168,6 +1223,8 @@ package driftdomain@driftdomain {
         @requirement REQ-01331-1
         @requirement REQ-01410-1
         @requirement REQ-01412-1
+        @requirement REQ-01491-1
+        @requirement REQ-01492-1
         + export: dict
         + file: str
         + written: dict
@@ -1176,11 +1233,15 @@ package driftdomain@driftdomain {
         + kinds: dict[str, str]
         + fields: dict[str, dict]
         + parents: dict[str, str]
-        + name(id_: str) -> str
+        + full: set[str]
+        + name(id_: str) -> str { @requirement REQ-01491-1 }   // short, or in full when another id shares it
+        + short(id_: str) -> str
+        + shared() -> set[str] { @requirement REQ-01491-1 }
         + names() -> dict[str, str]
         + held(id_: str, field: str) -> bool
         + static parameters(fields: dict) -> list[dict] { @requirement REQ-01429-1 }   // param_records, else the text's parts
         + static top_level(text: str) -> list[str]   // split at the commas outside brackets
+        + listed(kind: str, field: str, value) -> object { @requirement REQ-01492-1 }   // a list's parts, a visibility's name
         + attributes(e: dict) -> dict
         + refs() -> dict[str, dict[str, list[str]]]
         + ref_locations() -> dict[str, dict[str, dict[str, dict]]]
