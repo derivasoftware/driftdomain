@@ -1,0 +1,4 @@
+{"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+  {"name": "box", "parent": "static", "attributes": [{"name": "note", "type": "text", "optional": true},
+                                                     {"name": "lang", "type": "text", "held": true}],
+   "refs": [{"name": "holds", "target": "box", "min": 0, "max": null, "base": "contains"}]}]}]}

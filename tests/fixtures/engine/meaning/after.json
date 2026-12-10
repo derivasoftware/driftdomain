@@ -1,0 +1,146 @@
+{
+ "ir": "dd-ir/0",
+ "domains": [
+  {
+   "name": "d",
+   "enums": [
+    {
+     "name": "shade",
+     "values": [
+      "red"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "name": "box",
+     "parent": "static",
+     "meaning": "a box, said otherwise",
+     "attributes": [
+      {
+       "name": "size",
+       "type": "bool",
+       "optional": true
+      },
+      {
+       "name": "colour",
+       "type": {
+        "enum": "shade"
+       },
+       "optional": true
+      },
+      {
+       "name": "weight",
+       "type": "text",
+       "optional": true
+      },
+      {
+       "name": "tag",
+       "type": "text"
+      }
+     ],
+     "refs": [
+      {
+       "name": "holds",
+       "target": "box",
+       "min": 0,
+       "max": 1,
+       "base": "contains"
+      }
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "code": "W-COLOURED",
+     "severity": "warning",
+     "for": [
+      {
+       "var": "b",
+       "entity": "box"
+      }
+     ],
+     "assert": {
+      "mode": "never",
+      "expr": {
+       "call": "written",
+       "args": [
+        {
+         "path": [
+          "b",
+          "colour"
+         ]
+        }
+       ]
+      }
+     },
+     "message": "{b} is coloured"
+    },
+    {
+     "code": "W-HEAVY",
+     "severity": "warning",
+     "for": [
+      {
+       "var": "b",
+       "entity": "box"
+      }
+     ],
+     "where": {
+      "call": "written",
+      "args": [
+       {
+        "path": [
+         "b",
+         "weight"
+        ]
+       }
+      ]
+     },
+     "assert": {
+      "mode": "always",
+      "expr": {
+       "call": "matches",
+       "args": [
+        {
+         "path": [
+          "b",
+          "weight"
+         ]
+        },
+        {
+         "lit": "^[0-9]+$"
+        }
+       ]
+      }
+     },
+     "message": "{b.name} weighs '{b.weight}': a number"
+    },
+    {
+     "code": "W-PAINTED",
+     "severity": "warning",
+     "for": [
+      {
+       "var": "b",
+       "entity": "box"
+      }
+     ],
+     "assert": {
+      "mode": "never",
+      "expr": {
+       "call": "written",
+       "args": [
+        {
+         "path": [
+          "b",
+          "colour"
+         ]
+        }
+       ]
+      }
+     },
+     "message": "{b} is painted"
+    }
+   ]
+  }
+ ]
+}
