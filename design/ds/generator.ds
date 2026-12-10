@@ -1228,6 +1228,9 @@ package driftdomain@driftdomain {
         + parameters(var: str, reads: dict) -> str
         + functions(code: str) -> list[tuple[str, str, str, dict, str]]
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
+        + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
+        + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict) -> str
         + static placed(code: str, c: dict, holding: tuple | None) -> str
         + static loop(name: str, var: str, member: str, said: str) -> str
         + named(code: str, name: str, x: DsExpressions) -> str

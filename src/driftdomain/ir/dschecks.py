@@ -119,12 +119,8 @@ class DsChecks:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         var = c["for"][0]["var"]
         holding = self.holding(c)
-        x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
-        if holding is not None:
-            x.env[holding[0]] = holding[2]
-            x.held.add(holding[0])
+        x = self.expressions(code, c, holding)
         at = self.placed(code, c, holding)
-        x.diagram_names = code in self.domain.diagram_name_codes
         over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
@@ -132,8 +128,7 @@ class DsChecks:
         values = {self.named(code, n, x): x.expr(e) for n, e in c.get("values", {}).items()}
         broken = self.broken(c, x)
         message = x.message(c["message"])
-        later = {n: r for n, r in x.reads.items() if n not in first and (holding is None or r[0] != holding[0])}
-        inner = {n: r for n, r in x.reads.items() if n not in first and n not in later}  # the member's: in its loop
+        later, inner = self.later(x.reads, first, holding)
         if x.absent and over:
             raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
@@ -144,16 +139,35 @@ class DsChecks:
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
-        said = self.report(code, var, over, values, broken, message, x.absent, at)
-        if holding is not None:
-            name = f"{holding[1]['name'].replace('-', '_')}_held"
-            self.uses.add("held")
-            reads[name] = ("members", (holding[1].get("base") or holding[1]["name"], self.domain.kinds(holding[2])[0]))
-            said = self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + said)
-        body += said
+        body += self.held(holding, var, inner, self.report(code, var, over, values, broken, message, x.absent, at), reads)
         params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    def expressions(self, code: str, c: dict, holding: tuple | None) -> DsExpressions:
+        """The check's expressions over its first binding and the member a member binding binds (DS-1049)."""
+        x = DsExpressions(self.domain, {c["for"][0]["var"]: c["for"][0]["entity"]})
+        if holding is not None:
+            x.env[holding[0]] = holding[2]
+            x.held.add(holding[0])
+        x.diagram_names = code in self.domain.diagram_name_codes
+        return x
+
+    @staticmethod
+    def later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]:
+        """The reads after the where's: the subject's, then a member's, read in the member's loop (DS-1049)."""
+        member = holding[0] if holding is not None else None
+        after = {n: r for n, r in reads.items() if n not in first}
+        return {n: r for n, r in after.items() if r[0] != member}, {n: r for n, r in after.items() if r[0] == member}
+
+    def held(self, holding: tuple | None, var: str, inner: dict, said: str, reads: dict) -> str:
+        """The report, under a member binding in the loop over the members, with the members' index among the reads."""
+        if holding is None:
+            return said
+        name = f"{holding[1]['name'].replace('-', '_')}_held"
+        self.uses.add("held")
+        reads[name] = ("members", (holding[1].get("base") or holding[1]["name"], self.domain.kinds(holding[2])[0]))
+        return self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + said)
 
     @staticmethod
     def placed(code: str, c: dict, holding: tuple | None) -> str:
