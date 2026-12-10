@@ -226,13 +226,9 @@ class TestDsExpressionsLanguageForms:
         assert x.expr({"path": ["r", "extension"]}) == "r.has(kExtension)"
         assert x.keys["kExtension"] == "extension" and not x.reads
 
-    def test_the_rest_of_a_members_split_name_is_its_own_name_and_no_other_rest_is(self, x):
-        """DS-1049: dd names a member holder.own; ds by own, its Entity::name. Only first(rest(split(m, "."))) of a
-        variable a member binding binds."""
+    def test_rest_is_refused_the_domain_reads_a_members_own_name_as_its_label(self, x):
+        """DS-1062: first(rest(split(m, "."))) was a member's own name only under an undotted holder; the domain reads
+        m.label, ds's Entity::name, and a rest is no form ds checks have."""
         own = {"call": "first", "args": [{"call": "rest", "args": [{"call": "split", "args": [{"path": ["v"]}, {"lit": "."}]}]}]}
-        with pytest.raises(ValueError, match="no rest but first"):
-            x.expr(own)  # v is bound, but by no member binding
-        x.held.add("v")
-        assert x.expr(own) == "v.name"
-        with pytest.raises(ValueError, match="no rest but first"):
-            x.expr({"call": "first", "args": [{"call": "rest", "args": [{"call": "split", "args": [{"path": ["v"]}, {"lit": "::"}]}]}]})
+        with pytest.raises(ValueError, match="no first of"):
+            x.expr(own)

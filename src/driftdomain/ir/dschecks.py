@@ -149,7 +149,6 @@ class DsChecks:
         x = DsExpressions(self.domain, {c["for"][0]["var"]: c["for"][0]["entity"]})
         if holding is not None:
             x.env[holding[0]] = holding[2]
-            x.held.add(holding[0])
         x.diagram_names = code in self.domain.diagram_name_codes
         return x
 

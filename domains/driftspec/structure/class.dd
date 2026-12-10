@@ -35,7 +35,7 @@ domain driftspec {
     check E-DATACLASS-ABSTRACT : error {
       for class c, m in c.methods where c.dataclass
       never m.abstract
-      values { member: first(rest(split(m, "."))) }  // MemberBinder: the member's own name (DS-1027)
+      values { member: m.label }  // MemberBinder: the member's own name, ds's Entity::name (DS-1027, DS-1062)
       place at m  // ModelCheck: at the abstract member (DS-1048)
       message "{c} is a dataclass: a value type has no abstract methods ({member})"
     }

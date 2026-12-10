@@ -172,7 +172,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01410-1 {
       status: draft
-      title: The driftspec domain shall hold a step's written name as a required label attribute, read by W-WALK-EMPTY's messages, and the ds generator shall write it as ds's Entity::name and name an entity without diagram: only in the codes whose messages ds writes so
+      title: The driftspec domain shall hold a step's and a method's written name as a required label attribute, read by W-WALK-EMPTY's and E-DATACLASS-ABSTRACT's messages, and the ds generator shall write it as ds's Entity::name and name an entity without diagram: only in the codes whose messages ds writes so
       text:
         DS-1047, gap 1 of the language-gaps proposal (Owner, 2026-12-10). A step's label is the name written after
         step, which ds keeps as Entity::name, not among its fields: required, as ds's grammar always writes one.
@@ -182,7 +182,9 @@ package driftdomain@driftdomain {
         Identity::diagramName (W-FIELD-UNKNOWN, as checkFields); every other code names it by its id, as
         WalkthroughCheck does: what diagram: drops is ds's per code, not per kind (it was per kind, DS-1031). A
         workspace whose step lacks its label gets dd's E-ATTR-MISSING, and W-WALK-EMPTY is still said, with an
-        empty label: absence drops no finding.
+        empty label: absence drops no finding. A method's label is its own name, written after its holder's, which
+        ds keeps as Entity::name and MemberBinder's E-DATACLASS-ABSTRACT message writes (Method: label, DS-1062):
+        under a holder dsexport names in full, the member is still said by its own name.
       rationale:
         DS-953 consolidation, C1 (code-f3): W-WALK-EMPTY conforms, in dd and generated; codes that generate and
         conform, 10 to 11 of 15.
@@ -193,10 +195,11 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01410-1
       title: Integration tests confirm W-WALK-EMPTY, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, a step by its label
-      text: DS-1047. Its three findings (WALK_Empty has no step; WALK_Shop's Second says nothing and its Third shows no diagram), by code, subject, message and line; test_driftspec_as_ds no longer lists a step's name as unsaid.
+      text: DS-1047. Its three findings (WALK_Empty has no step; WALK_Shop's Second says nothing and its Third shows no diagram), by code, subject, message and line; test_driftspec_as_ds no longer lists a step's name as unsaid. DS-1062. Two packages' dataclass Point, named in full, each says its abstract member as norm.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.WalkthroughsGiveWhatDsGivesWordForWord
+        tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.ADataclassSaysItsAbstractMemberByItsOwnNameUnderADottedHolder
     }
 
     requirement REQ-01337-1 {
@@ -238,11 +241,10 @@ package driftdomain@driftdomain {
         from each holder's id to its members, made once per walk in one pass over the relation ds keeps R as (its base,
         contains, as MemberBinder relates them), each member found by its id and kept when of R's kind. c's reads and
         where come before the loop; a member's reads are in it, an absent one skipping that member. A bool attribute is
-        ds's flag, Entity::has, as ds keeps it (R19). first(rest(split(m, "."))) of a member m is m's own name, its
-        Entity::name, dd naming a member holder.own; no other rest. It agrees with dd while the holder's name has no
-        dot; with a dotted one (dsexport's full names, !57) dd's second segment is not the member's own name, which
-        the check means: the domain is to say last(split(m, ".")) (DS-1062). place at m reports at m's location, the subject
-        still c; a place at a cycle's closing edge is refused until cycles bind (DS-1051).
+        ds's flag, Entity::has, as ds keeps it (R19). A member's own name is its label, the mapping's written_name
+        (Method: label), which the generator reads as m.name, ds's Entity::name (REQ-01410-1); the domain splits no
+        name, so a dotted holder (dsexport's full names, !57) changes nothing (DS-1062). place at m reports at m's
+        location, the subject still c; a place at a cycle's closing edge is refused until cycles bind (DS-1051).
       rationale: DS-953 consolidation, C3 (code-f3); conforming codes that generate, 11 to 12.
       tags: dsgenerator, driftspec
     }
@@ -1170,7 +1172,6 @@ package driftdomain@driftdomain {
         + members: dict
         + absent: bool
         + diagram_names: bool
-        + held: set
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
@@ -1197,7 +1198,6 @@ package driftdomain@driftdomain {
         + unique(args: list) -> str
         + split_of(args: list) -> tuple[list, str]
         + first(args: list) -> str
-        + own(args: list) -> str
         + stem(args: list) -> str
         + spelling(args: list) -> str
         + matches(args: list) -> str
