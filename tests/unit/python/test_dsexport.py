@@ -76,6 +76,8 @@ class TestDsExport:
         assert DsExport.parameters({"params": ""}) == []
         assert DsExport.parameters({"params": "m: map<text, text>, f: fn(a, b)"}) == [
             {"name": "m", "type": "map<text, text>"}, {"name": "f", "type": "fn(a, b)"}]  # commas inside brackets stay
+        assert DsExport.top_level("f: fn(a) -> int, g: map<k, fn() -> v>, n: int") == [
+            "f: fn(a) -> int", " g: map<k, fn() -> v>", " n: int"]  # the > of -> closes nothing
         doc = DsExport(dict(EXPORT, entities=[dict(EXPORT["entities"][3], fields={"params": "a: int, b: int", "param_records": records})]),
                        "w.ds").instances("w")
         assert doc["instances"][0]["attributes"] == {"params": records, "abstract": True}  # no param_records of its own

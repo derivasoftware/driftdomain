@@ -73,11 +73,12 @@ class DsExport:
 
     @staticmethod
     def top_level(text: str) -> list[str]:
-        """A parameter list's parts, split at the commas outside brackets, so map<text, text> stays one type."""
+        """A parameter list's parts, split at the commas outside brackets, so map<text, text> stays one type; the > of -> is no
+        bracket."""
         parts, depth, start = [], 0, 0
         for i, c in enumerate(text):
             depth += c in "<([{"
-            depth -= c in ">)]}"
+            depth -= c in ")]}" or (c == ">" and text[i - 1:i] != "-")  # the > of -> closes nothing
             if c == "," and depth == 0:
                 parts.append(text[start:i])
                 start = i + 1
