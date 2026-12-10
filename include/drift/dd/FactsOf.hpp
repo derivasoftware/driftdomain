@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/facts/Containment.hpp"
 #include "drift/core/facts/FactBase.hpp"
 #include "drift/core/facts/FieldClass.hpp"
 #include "drift/core/facts/Perspective.hpp"
@@ -17,7 +18,8 @@ namespace drift {
 namespace dd {
 
 /// A checked run as driftcore's fact base (DS-1044, delta step 10), filled from what the rules read (RuleTables): each
-/// loaded kind by its qualified name, with its perspective (the core base it descends from) and its children keyed;
+/// loaded kind by its qualified name, with its perspective (the core base it descends from) and its children ordered
+/// when every contains ref it has is marked ordered, else keyed;
 /// each ref as a relation kind, written (the .dd language marks no ref derived); each attribute
 /// of a kind as a field, derived when the domain says `derived`, prose when it is text, else semantic; each instance by
 /// its qualified name inside its container's, with the attributes it writes and the targets of each ref it writes, in
@@ -34,6 +36,8 @@ class FactsOf {
                                          const std::string& revision);
   /// The base each instance's name revises, by its key, for the instances whose kind's names carry a revision.
   static std::map<std::string, std::string> lineage(const Engine& engine);
+  /// How a kind's children are known: by their place when every ref it holds them by is ordered, else by name.
+  static drift::core::facts::Containment containment(const Model& model, const KindDecl& kind);
   /// The perspective of a core base: static, dynamic, logic or view; a finding is judged, so logic.
   static drift::core::facts::Perspective perspective(const std::string& base);
   /// The class of an attribute: derived when the domain derives it, prose when it is text, else semantic.

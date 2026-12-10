@@ -3493,6 +3493,16 @@
           }
         ]
       },
+      "ordered": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ordered",
+            "named": false
+          }
+        ]
+      },
       "target": {
         "multiple": false,
         "required": true,
@@ -4641,6 +4651,10 @@
   },
   {
     "type": "order",
+    "named": false
+  },
+  {
+    "type": "ordered",
     "named": false
   },
   {

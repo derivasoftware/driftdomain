@@ -22,6 +22,7 @@ struct RefDecl {
   int max = -1;             ///< -1: no bound (*)
   std::string base;
   std::string inverse;      ///< empty: none
+  bool ordered = false;     ///< a contains ref whose targets are known by their place (DS-1044)
 
   /// The `k`th named kind, qualified.
   std::string kindText(std::size_t k) const { return targetText.substr(targets[k].from, targets[k].size); }
