@@ -15,6 +15,7 @@ struct AttributeDecl {
   bool optional = false;
   bool hasDefault = false;
   bool held = false;  ///< an instance that writes none holds its container's, up the containment tree (DS-962)
+  std::string source;  ///< who sets it: syntax or derived (DS-1044); empty: written
   std::string clause;  ///< syntax(<clause>): its text is that clause of a rule or a definition (DS-960); empty: none
   Json fallback;  ///< the default, when it has one
 };

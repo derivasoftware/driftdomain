@@ -608,6 +608,7 @@ package driftdomain@drift {
       @requirement REQ-00901-1
       + static files(named: std::vector<std::string>) -> std::vector<std::string>   // a folder stands for its .dd files, sorted
       + static document(paths: std::vector<std::string>) -> Json fails ReadError
+      + static documentOf(texts: std::vector<std::pair<std::string, std::string>>) -> Json fails ReadError { @requirement REQ-01461-1 }   // from memory
       + static written(document: Json) -> std::string                                 // indented by two, a newline at the end
     }
 
@@ -1017,6 +1018,7 @@ package driftdomain@drift {
       + optional: bool
       + hasDefault: bool
       + held: bool       // an instance that writes none holds its container's, up the containment tree (DS-962)
+      + source: std::string { @requirement REQ-01460-1 }   // who sets it: syntax or derived; empty: written
       + clause: std::string { @requirement REQ-00913-1 }   // syntax(<clause>): that clause of the rule language (DS-960)
       + fallback: Json   // the default, when it has one
     }
@@ -1643,6 +1645,76 @@ package driftdomain@drift {
       + static of(workspace: Workspace) -> store::rules::Tables   // in memory, once a run; read through TableFacts
     }
 
+    requirement REQ-01460-1 {
+      status: draft
+      title: dd shall give a checked run's facts as driftcore's fact base, holding every kind, ref, attribute, instance, parent, value, ref target and finding its rules read
+      text:
+        DS-1044, delta step 10. FactsOf fills drift::core::facts::FactBase (driftcore 0.2.48) from what RuleTables
+        gives the rules, after the run: each loaded kind by its qualified name, with the perspective of the core base it
+        descends from (a finding's is logic) and its children keyed; each ref as a relation kind, written (no ref is
+        marked derived in the .dd language); each attribute of a kind as a field, derived when the domain says derived,
+        prose when it is text, else semantic; each instance by its qualified name inside its container's, with the
+        attributes it writes and the targets of each ref it writes in the order written, what it contains being its
+        children, save one another instance holds first, which stays a relation of the ref; each finding with its code,
+        severity, subject, the subject as its bound key, message and place; and the frame: driftdomain, dd's version, the
+        revision the caller gives and the loaded domains. An instance of a kind no loaded domain declares keeps that
+        kind's name, and an attribute its kind does not declare is a semantic field of it. Beside the base, the base each
+        instance's name revises, by its kind's revision pattern (Revisions).
+      tags: dd, facts, delta
+    }
+
+    verification VER-01460-1 {
+      status: draft
+      @requirement REQ-01460-1
+      title: Integration tests confirm the fact base holds what the rules' tables hold over the driftspec domain, the instance fixtures' project and the revisions case
+      text: DS-1044. Over domains/driftspec with tests/fixtures/engine/driftspec/ds/shop.instances.json, tests/fixtures/instances (domain and project.instances.json) and tests/fixtures/engine/revisions, every kind with its perspective and fields, every ref, every instance with its kind, parent and values, every ref's targets in the order written and every finding of the run is in the base, and the base holds no other entity or relation; a name that revises a base names it.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.HoldsWhatTheRulesReadOverTheDriftspecDomainAndTheShopCase
+        tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.HoldsWhatTheRulesReadOverTheInstanceFixturesProject
+        tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.NamesTheBaseEachRevisionRevises
+    }
+
+    requirement REQ-01461-1 {
+      status: draft
+      title: dd facts shall write a run's facts as JSON from the .dd files and instance document it names, or from the same files given as a file set on stdin
+      text:
+        DS-1044. `dd facts [--revision R] [--instances PATH] DOMAIN...` writes what FactsJson makes of FactsOf's base:
+        the frame, the kinds, the relation kinds, the fields, the entities (with the base a revision revises), the
+        relations and the findings. `dd facts --stdin` reads {"domain": [[path, text], ...], "instances": document,
+        "revision": R} and gives the same facts as the same files on disk, so a version read from git is given to dd
+        without writing it anywhere; it replaces the proof of concept's anonymous in-memory files.
+      tags: dd, facts, delta, cli
+    }
+
+    verification VER-01461-1 {
+      status: draft
+      @requirement REQ-01461-1
+      title: Integration tests confirm dd facts gives the same facts from files on disk and from the same files on stdin, and a domain's facts with no instances
+      text: DS-1044. domains/driftspec and the shop case, named on disk and given on stdin; then domains/driftspec alone.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_facts.cpp::TestDdFacts.GivesTheSameFactsFromFilesOnDiskAndFromTheSameFilesOnStdin
+        tests/integration/drift/dd/test_dd_facts.cpp::TestDdFacts.GivesADomainsFactsWithNoInstances
+    }
+
+    class FactsOf {                         // a checked run as driftcore's fact base (DS-1044)
+      @requirement REQ-01460-1
+      + static of(engine: Engine, findings: std::vector<Reported>, revision: std::string) -> drift::core::facts::FactBase
+      + static lineage(engine: Engine) -> std::map<std::string, std::string>   // key -> the base its name revises
+      + static perspective(base: std::string) -> drift::core::facts::Perspective
+      + static fieldClass(attribute: AttributeDecl) -> drift::core::facts::FieldClass
+      + static text(written: Json) -> std::string   // a string as it is, anything else as compact JSON
+    }
+
+    class FactsJson {                       // a fact base as dd facts writes it (DS-1044)
+      @requirement REQ-01461-1
+      + static of(facts: drift::core::facts::FactBase, lineage: std::map<std::string, std::string>) -> Json
+      - static perspectiveName(perspective: drift::core::facts::Perspective) -> char
+      - static className(fieldClass: drift::core::facts::FieldClass) -> char
+      - static str(text: std::string_view) -> std::string
+    }
+
     class CheckRunner {                      // each domain check over every binding of its variables
       @requirement REQ-00902-1
       + CheckRunner(workspace: Workspace, findings: Findings, inProgress: std::set<std::string>)
@@ -1851,6 +1923,8 @@ package driftdomain@drift {
       + written(findings: std::vector<Reported>) -> std::string { @requirement REQ-00967-1 }   // and not_read, when it lists a domain
       + fails(findings: std::vector<Reported>) -> bool { @requirement REQ-01325-1 }
       + model() -> Model
+      + workspace() -> Workspace { @requirement REQ-01460-1 }
+      + severityName(reported: Reported) -> std::string { @requirement REQ-01460-1 }
       - model_: Model
       - workspace_: Workspace
       - owns codes_: std::unique_ptr<Codes>
@@ -1883,8 +1957,10 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 }   // over domains/driftspec: what ds reports
+      - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

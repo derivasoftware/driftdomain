@@ -64,7 +64,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN v0.2.45)
+              PIN v0.2.48)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -79,6 +79,11 @@ target_include_directories(driftdomain_dd PUBLIC include)
 # document writes with the generated store's reader too, store::rules (DS-960), which its headers name
 target_include_directories(driftdomain_dd PUBLIC runtime/include)
 target_link_libraries(driftdomain_dd PUBLIC driftdomain_grammar nlohmann_json::nlohmann_json driftcore::driftcore)
+# dd's version, as version.json gives it: the engine a fact base's frame names (DS-1044)
+file(READ "${CMAKE_SOURCE_DIR}/version.json" driftdomain_version_json)
+string(JSON driftdomain_version GET "${driftdomain_version_json}" version)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/version.json")
+target_compile_definitions(driftdomain_dd PRIVATE DRIFTDOMAIN_VERSION="${driftdomain_version}")
 
 add_executable(dd tools/dd/main.cpp)
 target_link_libraries(dd PRIVATE driftdomain::dd)

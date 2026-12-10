@@ -40,6 +40,10 @@ Json Reader::document(const std::vector<std::string>& paths) {
     text << in.rdbuf();
     texts.emplace_back(path, text.str());
   }
+  return documentOf(texts);
+}
+
+Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& texts) {
   drift::core::parse::Parser parser(DdLanguage::language());
   const std::vector<drift::core::parse::ParsedFile> parsed = parser.parseAll(texts);
   std::vector<SyntaxTree> trees;

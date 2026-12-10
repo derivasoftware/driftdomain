@@ -40,6 +40,10 @@ std::vector<Reported> Engine::run() {
 
 bool Engine::fails(const std::vector<Reported>& findings) const { return findings_->fails(findings); }
 
+std::string Engine::severityName(const Reported& reported) const {
+  return codes_->catalogue().severityOf(reported.finding.severity).name;
+}
+
 std::string Engine::written(const std::vector<Reported>& findings) const { return findings_->written(findings, unread_.names()); }
 
 }  // namespace dd

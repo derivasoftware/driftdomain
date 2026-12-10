@@ -69,6 +69,17 @@ TEST(TestEngine, RunsTheFreeChecksTheRulesAndTheChecksIntoTheWrittenFindings) {
   EXPECT_NE(engine.written(findings).find("\"x does not match ^R\""), std::string::npos);
 }
 
+TEST(TestEngine, GivesTheWorkspaceItRanAndEachFindingsSeverityByName) {  // what FactsOf reads (DS-1044)
+  Engine engine;
+  engine.loadIr(Json::parse(LoadedDomain::ir()));
+  engine.loadInstances(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:req", "name": "x", "attributes": {"status": "draft"}}]})"));
+  const std::vector<Reported> findings = engine.run();
+  ASSERT_EQ(engine.workspace().count(), 1);
+  EXPECT_EQ(engine.workspace().instance(0).qualified, "d:x");
+  ASSERT_EQ(findings.size(), 1u);
+  EXPECT_EQ(engine.severityName(findings[0]), "error");
+}
+
 TEST(TestEngine, RefusesInstancesOrARunBeforeADomainDocument) {
   Engine engine;
   EXPECT_THROW(engine.loadInstances(Json::parse(R"({"ir": "dd-ir/0", "instances": []})")), LoadError);

@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_READER_HPP
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/dd/Json.hpp"
@@ -19,6 +20,8 @@ class Reader {
   /// The domain document of `paths`, read in that order; ReadError when one cannot be read or does not parse, or
   /// the set does not read.
   static Json document(const std::vector<std::string>& paths);
+  /// The document of files given as (path, text), read from memory (DS-1044): nothing touches the disk.
+  static Json documentOf(const std::vector<std::pair<std::string, std::string>>& texts);
   /// The document as the PoC writes it: indented by two, UTF-8 as is, a newline at the end.
   static std::string written(const Json& document);
 };
