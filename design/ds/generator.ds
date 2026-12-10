@@ -171,6 +171,33 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_several_checks.cpp::TestDsSeveralChecks.TheGeneratedChecksGiveWhatDsGivesWordForWord
     }
 
+    requirement REQ-01331-1 {
+      status: draft
+      title: driftdomain shall re-record, from a ds export of a workspace, the driftspec domain's instance document of it, the table from ds's ids to dd's names and what ds reported
+      text:
+        DS-1027. python -m driftdomain.ir.dsexport <export.json> --out <dir> --stem <name> [--written <json>]
+        [--revision R] writes <name>.instances.json (each entity an instance of the domain's kind, its fields as
+        attributes, its flags as true, its relations as the domain's refs, its line), <name>.names.json (ds's ids to
+        dd's names, the longest first) and <name>.ds.json (ds's findings and coverage, each its code, subject,
+        message and line). A language a module holds from its package is not written; --written puts back what the
+        export leaves out, as the author wrote it (a parameter's default). The conformance case of REQ-01330-1 is so
+        re-recorded after a ds release.
+      rationale:
+        w2:p23 and w2:pC on !43: the case was recorded by a script outside the repository, so nobody could
+        regenerate it.
+      tags: dsexport, driftspec
+    }
+
+    verification VER-01331-1 {
+      status: draft
+      @requirement REQ-01331-1
+      title: An integration test confirms the tool re-records the conformance case from the ds export kept beside it, byte for byte as it is kept
+      text: DS-1027. tests/fixtures/engine/driftspec/ds/shop.export.json and shop.written.json give shop.instances.json, shop.names.json and shop.ds.json as committed.
+      method: test
+      tests:
+        tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
+    }
+
     requirement REQ-01329-1 {
       status: draft
       title: The ds generator shall write every module of the driftspec domain as ds's Metamodel tables, its field types mapped to ds's, each module appending its own kinds
@@ -817,6 +844,26 @@ package driftdomain@driftdomain {
         + run(made: list[tuple[str, dict, str]]) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dsexport {
+      class DsExport {                         // a workspace ds exported, as the driftspec domain's instance document (DS-1027)
+        @requirement REQ-01331-1
+        + export: dict
+        + file: str
+        + written: dict
+        + revision: str | None
+        + kinds: dict[str, str]
+        + fields: dict[str, dict]
+        + parents: dict[str, str]
+        + name(id_: str) -> str
+        + names() -> dict[str, str]
+        + held(id_: str, field: str) -> bool
+        + attributes(e: dict) -> dict
+        + refs() -> dict[str, dict[str, list[str]]]
+        + instances(workspace: str) -> dict
+        + record() -> dict
+        + static main(argv: list[str] | None) -> int
       }
     }
     module dsgenerator {

@@ -1,0 +1,5 @@
+{
+  "pad": {
+    "params": ["a: int", "b: int = 0"]
+  }
+}
