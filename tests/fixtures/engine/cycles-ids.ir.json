@@ -1,0 +1,75 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "driftspec",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "class",
+          "parent": "static",
+          "traits": [],
+          "attributes": [],
+          "refs": [
+            {
+              "name": "inherits",
+              "target": "class",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "derived-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "interface",
+          "parent": "class",
+          "traits": [],
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "cycles": {
+                "entity": "class",
+                "ref": "inherits"
+              }
+            }
+          ],
+          "values": {
+            "path": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "c"
+                  ]
+                },
+                {
+                  "lit": " derives from "
+                }
+              ]
+            }
+          },
+          "message": "a cycle: {path}"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

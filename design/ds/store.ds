@@ -6,6 +6,27 @@ package driftdomain@drift {
   module dd {
     module store {                         // drift::dd::store
 
+      requirement REQ-01432-1 {
+        status: draft
+        title: The generated store shall walk the cycles of a ref with each instance its own node, as dd check walks them
+        text:
+          DS-1055. The store's Cycles keys its nodes, edges, closing places and reported sets by instance, in the order
+          dd check walks them (name, qualified name, index), so it finds what dd check finds when two instances share
+          a name.
+        rationale: DS-953 (code-f3): the generated store gives dd check's findings byte for byte.
+        tags: store, generator
+      }
+
+      verification VER-01432-1 {
+        status: draft
+        @requirement REQ-01432-1
+        title: An integration test confirms the generated store's walk gives no cycle through two instances of one name that the refs do not close
+        text: DS-1055. Over a store of A, B, two Point and Line (the second Point inherits Line, Line the first Point), the walk gives A, B alone; the generated cycles-ids case gives the engine's golden byte for byte.
+        method: test
+        tests:
+          tests/integration/drift/dd/test_cycles_by_id.cpp::TestCyclesById.TheGeneratedStoresWalkKeysItsNodesByInstanceToo
+      }
+
       requirement REQ-00904-1 {
         status: draft
         title: The generated code's store runtime shall give every generated store its instances interned in load order, its relation tables both ways, the findings document byte for byte and the calls its checks make on values
@@ -198,20 +219,20 @@ package driftdomain@drift {
       class Cycles {                       // the cycles a ref makes, each once, walked as the engine's Cycles
         @requirement REQ-00904-1
         - refs store_: StoreBase
-        - next_: std::map<std::string, std::vector<int>>
-        - idOf_: std::map<std::string, int>
-        - placeOf_: std::map<std::pair<std::string, int>, const std::pair<std::string, std::int64_t>*> { @requirement REQ-01411-1 }
+        - next_: std::map<Order, std::vector<int>>   // by instance (DS-1055)
+        - placeOf_: std::map<std::pair<int, int>, const std::pair<std::string, std::int64_t>*> { @requirement REQ-01411-1 }
         - many out_: std::vector<Group>
-        - many reported_: std::set<std::string>
-        - many done_: std::set<std::string>
-        - many onPath_: std::set<std::string>
-        - many path_: std::vector<std::string>
+        - many reported_: std::set<std::vector<int>>
+        - many done_: std::set<int>
+        - many onPath_: std::set<int>
+        - many path_: std::vector<int>
         + Cycles(store: StoreBase)
         + of(candidates: std::vector<int>, relation: Relation, ref: std::string) -> std::vector<Group>
         - edges(candidates: std::vector<int>, relation: Relation, ref: std::string) -> void
         - where(id: int, ref: std::string, target: std::string) -> const std::pair<std::string, std::int64_t>* { @requirement REQ-01411-1 }
-        - walk(node: std::string) -> void
-        - found(to: std::string) -> void
+        - order(id: int) -> Order { @requirement REQ-01432-1 }   // name, qualified name, index
+        - walk(node: int) -> void { @requirement REQ-01432-1 }
+        - found(to: int) -> void { @requirement REQ-01432-1 }
       }
 
       class Values {                       // the calls a generated check makes on values

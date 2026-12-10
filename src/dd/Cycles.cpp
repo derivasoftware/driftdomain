@@ -7,7 +7,6 @@ namespace dd {
 
 std::vector<Value> Cycles::of(const Json& cycles) {
   next_.clear();
-  idOf_.clear();
   placeOf_.clear();
   out_.clear();
   reported_.clear();
@@ -16,8 +15,13 @@ std::vector<Value> Cycles::of(const Json& cycles) {
   path_.clear();
   edges(cycles.at("_kind").get<int>(), cycles.at("ref").get<std::string>());
   for (const auto& entry : next_)
-    if (!done_.count(entry.first)) walk(entry.first);
+    if (!done_.count(std::get<2>(entry.first))) walk(std::get<2>(entry.first));
   return out_;
+}
+
+Cycles::Order Cycles::order(int instance) const {
+  const Instance& in = workspace_.instance(instance);
+  return {in.name, in.qualified, instance};
 }
 
 void Cycles::edges(int kind, const std::string& ref) {
@@ -29,42 +33,38 @@ void Cycles::edges(int kind, const std::string& ref) {
       for (const int t : to) {
         const Instance& target = workspace_.instance(t);
         if (t == i || (target.name != written.get<std::string>() && target.qualified != written.get<std::string>())) continue;
-        next_[in.name].push_back(t);
-        placeOf_.emplace(std::make_pair(in.name, t), in.refLocations.value(ref, Json::object()).value(written.get<std::string>(), Json()));
-        idOf_[in.name] = i;
-        idOf_[target.name] = t;
+        next_[order(i)].push_back(t);
+        placeOf_.emplace(std::make_pair(i, t), in.refLocations.value(ref, Json::object()).value(written.get<std::string>(), Json()));
       }
   }
 }
 
-void Cycles::walk(const std::string& node) {
+void Cycles::walk(int node) {
   path_.push_back(node);
   onPath_.insert(node);
-  const std::vector<int> targets = next_[node];
+  const auto out = next_.find(order(node));
+  const std::vector<int> targets = out == next_.end() ? std::vector<int>{} : out->second;
   for (const int t : targets) {
-    const std::string to = workspace_.instance(t).name;
-    if (onPath_.count(to))
-      found(to);
-    else if (!done_.count(to))
-      walk(to);
+    if (onPath_.count(t))
+      found(t);
+    else if (!done_.count(t))
+      walk(t);
   }
   onPath_.erase(node);
   path_.pop_back();
   done_.insert(node);
 }
 
-void Cycles::found(const std::string& to) {
-  const std::vector<std::string> cycle(std::find(path_.begin(), path_.end(), to), path_.end());
-  std::vector<std::string> key = cycle;
+void Cycles::found(int to) {
+  const std::vector<int> cycle(std::find(path_.begin(), path_.end(), to), path_.end());
+  std::vector<int> key = cycle;
   std::sort(key.begin(), key.end());
-  std::string joined;
-  for (const std::string& s : key) joined += s + "|";
-  if (!reported_.insert(joined).second) return;
+  if (!reported_.insert(key).second) return;
   Value v = Value::ofList(Json::array());
-  for (const std::string& s : cycle) v.raw.push_back(s);
-  v.raw.push_back(to);
-  v.entity = idOf_[cycle.front()];
-  v.place = placeOf_[std::make_pair(path_.back(), idOf_[to])];  // the edge that closes it, from the path's last
+  for (const int i : cycle) v.raw.push_back(workspace_.instance(i).name);
+  v.raw.push_back(workspace_.instance(to).name);
+  v.entity = cycle.front();
+  v.place = placeOf_[std::make_pair(path_.back(), to)];  // the edge that closes it, from the path's last
   out_.push_back(v);
 }
 

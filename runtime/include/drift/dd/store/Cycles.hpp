@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -16,9 +17,10 @@ namespace drift {
 namespace dd {
 namespace store {
 
-/// The cycles a ref makes among some instances, each once, as the engine's Cycles finds them: the instances are
-/// nodes by their names, walked in the names' order, and an edge is a written name the ref resolved to another
-/// instance.
+/// The cycles a ref makes among some instances, each once, as the engine's Cycles finds them: each instance is its
+/// own node, as ds keys its walk by id, so two of one name are two (DS-1055); the nodes are walked in their names'
+/// order, two of one name by their qualified names and then as loaded; an edge is a written name the ref resolved to
+/// another instance.
 class Cycles {
  public:
   explicit Cycles(const StoreBase& store) : store_(store) {}
@@ -26,7 +28,7 @@ class Cycles {
   std::vector<Group> of(const std::vector<int>& candidates, const Relation& relation, const std::string& ref) {
     edges(candidates, relation, ref);
     for (const auto& entry : next_)
-      if (!done_.count(entry.first)) walk(entry.first);
+      if (!done_.count(std::get<2>(entry.first))) walk(std::get<2>(entry.first));
     return out_;
   }
 
@@ -37,10 +39,8 @@ class Cycles {
         for (int t : relation.targets(i)) {
           const Instance& target = store_.at(t);
           if (t == i || (target.name != written && target.qname() != written)) continue;
-          next_[store_.at(i).name].push_back(t);
-          placeOf_.emplace(std::make_pair(store_.at(i).name, t), where(i, ref, written));
-          idOf_[store_.at(i).name] = i;
-          idOf_[target.name] = t;
+          next_[order(i)].push_back(t);
+          placeOf_.emplace(std::make_pair(i, t), where(i, ref, written));
         }
   }
 
@@ -52,34 +52,36 @@ class Cycles {
     return at == by->second.end() ? nullptr : &at->second;
   }
 
-  void walk(const std::string& node) {
+  // a node's place in the walk's order: its name, its qualified name, its index
+  using Order = std::tuple<std::string, std::string, int>;
+  Order order(int id) const { return {store_.at(id).name, store_.at(id).qname(), id}; }
+
+  void walk(int node) {
     path_.push_back(node);
     onPath_.insert(node);
-    const std::vector<int> targets = next_[node];
+    const auto out = next_.find(order(node));
+    const std::vector<int> targets = out == next_.end() ? std::vector<int>{} : out->second;
     for (int t : targets) {
-      const std::string& to = store_.at(t).name;
-      if (onPath_.count(to))
-        found(to);
-      else if (!done_.count(to))
-        walk(to);
+      if (onPath_.count(t))
+        found(t);
+      else if (!done_.count(t))
+        walk(t);
     }
     onPath_.erase(node);
     path_.pop_back();
     done_.insert(node);
   }
 
-  void found(const std::string& to) {
-    const std::vector<std::string> cycle(std::find(path_.begin(), path_.end(), to), path_.end());
-    std::vector<std::string> key = cycle;
+  void found(int to) {
+    const std::vector<int> cycle(std::find(path_.begin(), path_.end(), to), path_.end());
+    std::vector<int> key = cycle;
     std::sort(key.begin(), key.end());
-    std::string joined;
-    for (const std::string& s : key) joined += s + "|";
-    if (!reported_.insert(joined).second) return;
+    if (!reported_.insert(key).second) return;
     Group g;
-    g.names = cycle;
-    g.names.push_back(to);
-    g.at = idOf_[cycle.front()];
-    const auto closing = placeOf_.find(std::make_pair(path_.back(), idOf_[to]));  // the edge that closes it (DS-1048)
+    for (int i : cycle) g.names.push_back(store_.at(i).name);
+    g.names.push_back(store_.at(to).name);
+    g.at = cycle.front();
+    const auto closing = placeOf_.find(std::make_pair(path_.back(), to));  // the edge that closes it (DS-1048)
     if (closing != placeOf_.end() && closing->second) {
       g.file = closing->second->first;
       g.line = closing->second->second;
@@ -89,14 +91,13 @@ class Cycles {
   }
 
   const StoreBase& store_;
-  std::map<std::string, std::vector<int>> next_;
-  std::map<std::string, int> idOf_;
-  std::map<std::pair<std::string, int>, const std::pair<std::string, std::int64_t>*> placeOf_;  ///< an edge: where written
+  std::map<Order, std::vector<int>> next_;  ///< each source's targets, walked in its order
+  std::map<std::pair<int, int>, const std::pair<std::string, std::int64_t>*> placeOf_;  ///< an edge: where written
   std::vector<Group> out_;
-  std::set<std::string> reported_;
-  std::set<std::string> done_;
-  std::set<std::string> onPath_;
-  std::vector<std::string> path_;
+  std::set<std::vector<int>> reported_;  ///< each cycle's members, sorted: one group per set
+  std::set<int> done_;
+  std::set<int> onPath_;
+  std::vector<int> path_;
 };
 
 }  // namespace store
