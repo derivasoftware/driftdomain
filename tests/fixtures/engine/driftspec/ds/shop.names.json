@@ -46,6 +46,7 @@
   "shop@RULE-2": "RULE-2",
   "shop@RULE-3": "RULE-3",
   "shop@RULE-4": "RULE-4",
+  "spelt@inner": "inner",
   "UC-00001-1": "UC-00001-1",
   "UC-00002-1": "UC-00002-1",
   "UC-00003-1": "UC-00003-1",
@@ -61,6 +62,13 @@
   "shop@DEF-3": "DEF-3",
   "shop@store": "store",
   "shop@api": "api",
+  "langs@a": "a",
+  "langs@b": "b",
+  "langs@c": "c",
+  "langs@d": "d",
+  "langs@f": "f",
   "extra": "extra",
+  "langs": "langs",
+  "spelt": "spelt",
   "shop": "shop"
 }

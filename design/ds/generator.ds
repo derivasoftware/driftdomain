@@ -145,6 +145,37 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01337-1 {
+      status: draft
+      title: The ds generator shall write unique of split as a set made once per binding, stem, an enum's members, the first of them where a condition holds, one-edit-apart as ds's Spelling, and a value that may be absent so the binding says nothing, so that W-LANGUAGE-UNKNOWN generates as ds reports it
+      text:
+        DS-1033. unique(split(x.f, sep)) is a std::set of x.f's parts at sep, trimmed and the empty dropped, made once
+        per binding after the where, however often the check reads it; count of it is its size, first its first
+        (Values::split, unique, first). stem(t) drops the digits at t's end, keeping one character. members(E) is E's
+        values in the domain's order, a constant made once; t in members(E) a find in it; first(k in members(E) where W)
+        the first k where W holds, asked only where it stands. one-edit-apart is ds's model::Spelling::oneEditApart,
+        which the engine's Values mirrors. A first of none is absent: the binding says nothing, as the engine skips it.
+        A field the where finds written is read as any field, in an if branch too; a set in an if branch over a field
+        it does not is refused, and so is a value that may be absent under a binding over unknown. A regex written twice
+        is one. Each helper and include is written only where used.
+      rationale:
+        DS-953 (code-f3): W-LANGUAGE-UNKNOWN, the one code left that dd already conforms on; conforming codes that
+        generate, 9 to 10. The four others wait on the Owner's language gaps.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01337-1 {
+      status: draft
+      @requirement REQ-01337-1
+      title: Integration tests confirm W-LANGUAGE-UNKNOWN, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, and costs in proportion to the model
+      text: DS-1033. Its four findings, two languages, no language's name and two misspellings, and none for a version, a short name, nothing near, one language written twice and a language held from the box around, by code, subject, message and line; its instructions from 6000 to 12000 boxes grow less than 2^1.5 times (2.00 measured).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.ALanguageABoxWritesGivesWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.FindsWhatTheSizedModelBreaks
+        tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.GrowsLinearlyWithTheModel
+    }
+
     requirement REQ-01336-1 {
       status: draft
       title: The ds generator shall ask a check over a base kind, one no kind of ds is, of every kind of ds descending from it in the module generated, so that W-FIELD-UNKNOWN's checks over common.artefact and common.structure generate as ds reports them
@@ -934,6 +965,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01334-1
         @requirement REQ-01335-1
         @requirement REQ-01336-1
+        @requirement REQ-01337-1
         + refs domain: DsDomain
         + env: dict
         + reads: dict
@@ -945,25 +977,38 @@ package driftdomain@driftdomain {
         + branch: int
         + closures: dict
         + texts: dict
+        + sure: set
+        + lists: dict
+        + members: dict
+        + absent: bool
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
         + number(e: dict) -> str
+        + among(e: dict) -> str
         + undeclared(e: dict) -> str
         + path(path: list) -> str
         + field(var: str, step: str) -> str
+        + assure(where: dict | None) -> None
         + guarded(var: str, step: str) -> str
         + identity(var: str) -> str
         + kind(args: list) -> str
         + quantifier(e: dict) -> str
+        + first_of(e: dict) -> str
+        + enum(args: list) -> str
         + closed(e: dict) -> tuple[str, str]
         + within(entity: str, step: str) -> tuple[str, str, str]
         + related(var: str, step: str) -> str | None
         + call(e: dict) -> str
         + choice(args: list) -> str
         + count(args: list) -> str
+        + unique(args: list) -> str
+        + split_of(args: list) -> tuple[list, str]
+        + first(args: list) -> str
+        + stem(args: list) -> str
+        + spelling(args: list) -> str
         + matches(args: list) -> str
         + static plain(text: str) -> str
         + message(template: str) -> str
@@ -977,6 +1022,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01334-1
         @requirement REQ-01335-1
         @requirement REQ-01336-1
+        @requirement REQ-01337-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -993,11 +1039,22 @@ package driftdomain@driftdomain {
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str) -> str
+        + static statics(x: DsExpressions) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dshelpers {
+      class DsHelpers {                        // the private static members a generated class writes beside its checks
+        @requirement REQ-01333-1
+        @requirement REQ-01337-1
+        + used: list[str]
+        + declarations() -> str
+        + definitions(name: str) -> str
+        + headers() -> list[str]
       }
     }
     module dsexport {

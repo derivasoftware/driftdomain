@@ -387,7 +387,8 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # does not declare (DS-1028: W-PARENT-IGNORED, W-DEFINITION-NO-CASE), the text forms (DS-1029: W-RULE-NO-CLAIM,
 # W-DIAGRAM-DEPTH), any over a closure (DS-1030: W-USECASE-UNREALISED), a binding over unknown(x), values and kind(x)
 # (DS-1031: W-FIELD-UNKNOWN's checks over a kind of ds, in every module), a check over a base under each kind descending
-# from it (DS-1032: W-FIELD-UNKNOWN over common.artefact and common.structure)
+# from it (DS-1032: W-FIELD-UNKNOWN over common.artefact and common.structure), unique, stem, an enum's members, first
+# over them, one-edit-apart and a value that may be absent (DS-1033: W-LANGUAGE-UNKNOWN)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
 add_custom_command(
   OUTPUT "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
@@ -412,7 +413,8 @@ add_custom_command(
           --class BehaviourChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
-          --class StructureChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
+          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN --out "${ds_several}"
+          --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
@@ -456,6 +458,16 @@ endif()
 target_link_libraries(test_ds_fields_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_fields_cost COMMAND test_ds_fields_cost)
 set_tests_properties(test_ds_fields_cost PROPERTIES TIMEOUT 60)
+# W-LANGUAGE-UNKNOWN costs in proportion to the model (DS-1033), counted as test_ds_artefact_cost counts
+add_executable(test_ds_language_cost tests/integration/drift/dd/generated/test_ds_language_cost.cpp
+                                     "${ds_several}/src/ds/check/StructureChecks.cpp")
+target_include_directories(test_ds_language_cost PRIVATE "${ds_several}/include" "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_language_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_language_cost PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_language_cost COMMAND test_ds_language_cost)
+set_tests_properties(test_ds_language_cost PROPERTIES TIMEOUT 60)
 # Every cost test has its hang guard: ctest lists each with a TIMEOUT (DS-1029)
 add_executable(test_ds_cost_timeouts tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp)
 target_link_libraries(test_ds_cost_timeouts PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)

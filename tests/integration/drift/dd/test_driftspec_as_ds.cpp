@@ -96,7 +96,7 @@ class TestDriftspecAsDs : public ::testing::Test {
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
-  ASSERT_EQ(ds.size(), 36u);  // 32, and DS-1031's four fields no kind declares (a rule, a definition, a sequence, a step)
+  ASSERT_EQ(ds.size(), 39u);  // 32, DS-1031's four fields no kind declares, DS-1033's three languages
   const std::set<std::string> ds_alone = {"E-MSG-ARITY | pad | pad takes 1 to 2 parameters, 3 given"};
   ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
   const std::map<std::string, std::string> unsaid = {  // ds's message -> dd's: the step's written name

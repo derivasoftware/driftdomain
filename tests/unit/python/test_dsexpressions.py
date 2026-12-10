@@ -154,3 +154,67 @@ class TestDsExpressionsTexts:
         ds_domain.diagram_named = {"Verification"}
         x = DsExpressions(ds_domain, {"a": "common.artefact"})
         assert x.message("{a}") == "model::Identity(a.id).diagramName()"
+
+
+TITLE = {"path": ["v", "title"]}
+PARTS = {"call": "unique", "args": [{"call": "split", "args": [TITLE, {"lit": ","}]}]}
+STATUS = {"call": "members", "args": [{"path": ["common.status"]}]}
+
+
+class TestDsExpressionsLanguageForms:
+    """DS-1033: what W-LANGUAGE-UNKNOWN reads, as the engine's Values reads it."""
+
+    def test_unique_of_split_is_one_set_per_field_and_separator_made_once(self, x):
+        assert x.expr({"call": "count", "args": [PARTS]}) == "v_title_parts.size()"
+        assert x.expr({"call": "first", "args": [PARTS]}) == "first(v_title_parts, absent)"
+        assert x.lists == {"v_title_parts": ("v_title", ",")}
+        x.expr({"call": "unique", "args": [{"call": "split", "args": [TITLE, {"lit": ";"}]}]})
+        assert x.lists["v_title_parts_"] == ("v_title", ";")
+        assert x.absent and {"parts", "first"} <= x.uses
+
+    def test_a_field_the_where_finds_written_is_read_as_any_field_in_an_if_branch(self, x):
+        x.assure({"op": "and", "l": {"call": "written", "args": [TITLE]}, "r": {"lit": True}})
+        assert x.sure == {("v", "title")}
+        branch = {"call": "if", "args": [{"lit": True}, TITLE, {"call": "first", "args": [PARTS]}]}
+        assert x.expr(branch) == '(true ? v_title : first(v_title_parts, absent))'
+
+    def test_a_set_in_an_if_branch_of_a_field_no_where_finds_written_is_refused(self, x):
+        branch = {"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"call": "first", "args": [PARTS]}]}
+        with pytest.raises(ValueError, match="no unique of v.title in an if branch"):
+            x.expr(branch)
+
+    def test_stem_and_one_edit_apart_are_the_helper_and_ds_spelling(self, x):
+        assert x.expr({"call": "stem", "args": [TITLE]}) == "stem(v_title)"
+        assert x.expr({"call": "one-edit-apart", "args": [TITLE, {"lit": "rust"}]}) == \
+            'model::Spelling::oneEditApart(v_title, "rust")'
+        assert {"stem", "spelling"} <= x.uses
+
+    def test_an_enums_members_are_a_constant_and_in_them_a_find(self, x):
+        assert x.expr({"op": "in", "l": TITLE, "r": STATUS}) == \
+            "(std::find(kMembersCommonStatus.begin(), kMembersCommonStatus.end(), v_title) != kMembersCommonStatus.end())"
+        assert x.members == {"kMembersCommonStatus": ["draft", "approved"]}
+
+    def test_first_over_an_enums_members_is_a_lambda_absent_when_none_holds(self, x):
+        e = {"quant": "first", "in": STATUS, "var": "k", "where": {"op": "==", "l": {"path": ["k"]}, "r": TITLE}}
+        assert x.expr(e) == ("[&]() -> const std::string& { for (const auto& k : kMembersCommonStatus) if ((k == v_title)) "
+                             "return k; absent = true; return kEmpty; }()")
+        assert x.absent and "k" not in x.texts
+
+    def test_a_pattern_written_twice_is_one_regex(self, x):
+        x.expr({"call": "matches", "args": [TITLE, {"lit": "^a"}]})
+        x.expr({"call": "matches", "args": [TITLE, {"lit": "^a"}]})
+        x.expr({"call": "matches", "args": [TITLE, {"lit": "^b"}]})
+        assert x.patterns == {"kPattern1": "^a", "kPattern2": "^b"}
+
+    @pytest.mark.parametrize("e, refusal", [
+        ({"call": "unique", "args": [TITLE]}, "no unique of"),
+        ({"call": "first", "args": [TITLE]}, "no first of"),
+        ({"call": "stem", "args": []}, "no stem of"),
+        ({"call": "one-edit-apart", "args": [TITLE]}, "no one-edit-apart of"),
+        ({"op": "in", "l": TITLE, "r": {"call": "members", "args": [{"path": ["common.colour"]}]}}, "no members of"),
+        ({"quant": "first", "in": {"call": "unknown", "args": [{"path": ["v"]}]}, "var": "k"}, "no first over"),
+        ({"quant": "first", "in": STATUS, "var": "v"}, "first binds v, a name the check already takes"),
+    ])
+    def test_any_other_shape_is_refused_by_name(self, x, e, refusal):
+        with pytest.raises(ValueError, match=refusal):
+            x.expr(e)

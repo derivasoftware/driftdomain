@@ -192,6 +192,44 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="over common.lonely, which is no kind of ds nor a base of one"):
             DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
 
+    LANGUAGE = {"code": "W-FIELD-UNKNOWN", "severity": "warning", "for": [{"var": "v", "entity": "artefacts.verification"}],
+                "where": {"call": "written", "args": [{"path": ["v", "title"]}]},
+                "values": {"one": {"call": "first", "args": [{"call": "unique", "args": [{"call": "split", "args": [
+                    {"path": ["v", "title"]}, {"lit": ","}]}]}]}},
+                "message": "{v} {one}"}
+
+    def test_a_value_that_may_be_absent_says_nothing_then(self, ds_domain):
+        """DS-1033: the set made once after the where, absent declared at the start, the finding only when none is."""
+        ds_domain.domain["checks"].append(dict(self.LANGUAGE))
+        [(_, _, text, _, _)] = DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+        assert "  bool absent = false;  // a value read of none: the binding says nothing\n" in text
+        assert ('  const std::set<std::string> v_title_parts = parts(v_title, ",");  // made once\n'
+                '  const auto& one = first(v_title_parts, absent);\n  if (!absent) out.push_back(') in text
+
+    def test_a_value_that_may_be_absent_under_a_binding_over_unknown_is_refused(self, ds_domain):
+        ds_domain.domain["checks"].append({**self.LANGUAGE, "for": self.UNKNOWN["for"]})
+        with pytest.raises(ValueError, match="may be absent under a binding over unknown"):
+            DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
+
+    def test_an_enums_members_are_made_once_beside_the_keys(self):
+        x = type("X", (), {"keys": {}, "patterns": {}, "members": {"kMembersA": ["x", "y"]}, "absent": False})()
+        assert DsChecks.statics(x) == '  static const std::vector<std::string> kMembersA = {"x", "y"};  // made once\n'
+
+    def test_the_helpers_and_headers_are_written_only_where_used(self, ds_domain):
+        ds_domain.domain["checks"].append(dict(self.LANGUAGE))
+        c = DsChecks(ds_domain, "C")
+        source = c.source(["W-FIELD-UNKNOWN"], "c.hpp")
+        assert "#include <set>\n" in source and "std::set<std::string> C::parts(" in source
+        assert "const std::string& C::first(" in source and "C::stem(" not in source and "Spelling.hpp" not in source
+        header = c.header(["W-FIELD-UNKNOWN"], "drift/ds/check/C.hpp")
+        assert "#include <set>\n#include <string>\n#include <string_view>\n" in header and "static std::set<std::string> parts(" in header
+        among = {"op": "in", "l": {"path": ["v", "title"]}, "r": {"call": "members", "args": [{"path": ["common.status"]}]}}
+        ds_domain.domain["checks"][-1] = {**self.LANGUAGE, "where": among, "values": {}}
+        found = DsChecks(ds_domain, "C").source(["W-FIELD-UNKNOWN"], "c.hpp")
+        assert "#include <algorithm>\n" in found and "std::find(kMembersCommonStatus.begin()" in found
+        plain = DsChecks(ds_domain, "C").source(["W-REQ-NO-VERIFICATION"], "c.hpp")
+        assert "<set>" not in plain and "parts(" not in plain and "<algorithm>" not in plain
+
     def test_identity_is_included_only_where_a_message_names_a_kind_by_its_diagram_name(self, ds_domain):
         ds_domain.diagram_named = {"Verification"}
         assert '#include "drift/ds/model/Identity.hpp"' in DsChecks(ds_domain, "C").source(["W-VER-NO-TEST"], "c.hpp")
