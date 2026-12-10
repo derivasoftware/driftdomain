@@ -133,13 +133,7 @@ class DsExpressions:
         """any(s in closure(x.R) where W(s)): whether x reaches, at one step or more along R, an s where W holds, as the
         engine's closure reaches (the start only on a cycle). The ids from which one is reached are a set made once per
         walk, by one pass backwards along R from where W holds (DS-1030); W reads s alone, its fields only by written."""
-        inner = e.get("in", {})
-        path = inner["args"][0].get("path", []) if inner.get("call") == "closure" and len(inner.get("args", [])) == 1 else []
-        if e.get("quant") != "any" or len(path) != 2 or path[0] not in self.env or e.get("var") in self.env:
-            raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
-        if e["var"] in self.CLOSURE:
-            raise ValueError(f"any binds {e['var']}, a name the closure's making takes")
-        var, step = path
+        var, step = self.closed(e)
         entity = self.env[var]
         kind, key, value = self.within(entity, step)
         w = DsExpressions(self.domain, {e["var"]: entity})
@@ -153,6 +147,17 @@ class DsExpressions:
         self.closures[name] = spec
         self.uses.add("closure")
         return f"({name}.count({var}.id) != 0)"
+
+    def closed(self, e: dict) -> tuple[str, str]:
+        """The variable and the ref of any(s in closure(x.R) ...), refusing, named, any other shape (DS-1030)."""
+        inner = e.get("in", {})
+        args = inner.get("args", []) if inner.get("call") == "closure" else []
+        path = args[0].get("path", []) if len(args) == 1 else []
+        if e.get("quant") != "any" or len(path) != 2 or path[0] not in self.env or e.get("var") in self.env:
+            raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+        if e["var"] in self.CLOSURE:
+            raise ValueError(f"any binds {e['var']}, a name the closure's making takes")
+        return path[0], path[1]
 
     def within(self, entity: str, step: str) -> tuple[str, str, str]:
         """R from an entity to its own kind: (its relation's kind, the end a step back from s starts at, the end it

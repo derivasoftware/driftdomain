@@ -892,6 +892,7 @@ package driftdomain@driftdomain {
         + field(var: str, step: str) -> str
         + guarded(var: str, step: str) -> str
         + quantifier(e: dict) -> str
+        + closed(e: dict) -> tuple[str, str]
         + within(entity: str, step: str) -> tuple[str, str, str]
         + related(var: str, step: str) -> str | None
         + call(e: dict) -> str
