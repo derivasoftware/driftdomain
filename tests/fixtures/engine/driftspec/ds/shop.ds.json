@@ -150,6 +150,12 @@
       "subject": "VER-00009-1",
       "message": "VER-00009-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
       "line": 147
+    },
+    {
+      "code": "W-USECASE-SIGNATURE",
+      "subject": "extra@desk::serve",
+      "message": "extra@desk::serve realises UC-00009-1 but takes and gives (int) -> int, not () -> int",
+      "line": 164
     }
   ],
   "coverage": [
@@ -212,6 +218,12 @@
       "subject": "shop@RULE-1",
       "message": "shop@RULE-1 answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>",
       "line": 57
+    },
+    {
+      "code": "W-OPERATION-NO-BEHAVIOUR",
+      "subject": "extra@desk::serve",
+      "message": "extra@desk::serve has no sequence that says how it is handled",
+      "line": 164
     }
   ]
 }

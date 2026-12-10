@@ -111,9 +111,10 @@ class DsChecks:
         body += "".join(self.read(n, *r) for n, r in later.items())
         body += (f"  if {self.bare(broken)}\n    out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
                  f"{message}, {var}.location, {var}.id));\n")
-        params = self.parameters(var, sorted(x.sets))
+        reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
+        params = self.parameters(var, sorted(reads))
         return (f"  /// {code}\n  static void {member}({params});\n",
-                f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", x.sets)
+                f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
 
     def run(self, made: list[tuple[str, dict, str]]) -> str:
         """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the
@@ -124,19 +125,51 @@ class DsChecks:
         cases = "".join(f"      case model::Kind::{kind}:\n" + "".join(
             f"        {member}(context, {''.join(n + ', ' for n in sorted(sets_of))}e, out);\n" for member, sets_of in ms)
             + "        break;\n" for kind, ms in by_kind.items())
-        sets = {n: v for _, sets_of, _ in made for n, v in sets_of.items()}
+        every: dict = {}
+        for _, sets_of, _ in made:
+            for n, v in sets_of.items():
+                if every.setdefault(n, v) != v:
+                    raise ValueError(f"two checks of {self.name} read {n} as two different sets")
+        closures = {n: v[1] for n, v in every.items() if v[0] == "closure"}
+        sets = {n: v for n, v in every.items() if v[0] != "closure"}
+        for spec in closures.values():
+            sets.update(dict(spec[7]))
         kinds = "".join(f"  static const std::string k{Names.pascal(kind)}({json.dumps(kind)});\n"
-                        for kind in sorted({kind for kind, _ in sets.values()}))
+                        for kind in sorted({kind for kind, _ in sets.values()} | {spec[1] for spec in closures.values()}))
         made = kinds + "".join(
             f"  std::unordered_set<std::string_view> {n};\n  std::size_t {n}_count = 0;\n"
             f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}_count](const model::Relation&) {{ ++{n}_count; }});\n"
             f"  {n}.reserve({n}_count);  // made once, never rehashed\n"
             f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}](const model::Relation& relation) {{ {n}.insert(relation.{end}); }});\n"
             for n, (kind, end) in sorted(sets.items()))
-        index = "  const model::Index index = model.index();\n" if sets else ""
+        made += "".join(self.closure(n, spec) for n, spec in sorted(closures.items()))
+        index = "  const model::Index index = model.index();\n" if sets or closures else ""
         return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
                 f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
                 f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
+
+    @staticmethod
+    def closure(name: str, spec: tuple) -> str:
+        """The set any(s in closure(x.R) where W(s)) reads, made once per walk (DS-1030): R's relations indexed once by
+        the end a step back starts at, then one pass backwards from every s where W holds, each id once (a cycle ends):
+        the ids reached are those from which such an s is reached at one step or more."""
+        target, kind, key, value, var, where, keys, _ = spec
+        statics = "".join(f"    static const std::string {k}({json.dumps(t)});\n" for k, t in keys)
+        return (f"  std::unordered_set<std::string_view> {name};  // made once: the ids that reach, along {kind}, one where it holds\n"
+                f"  {{\n    std::unordered_map<std::string_view, std::vector<std::string_view>> back;\n"
+                f"    std::size_t back_count = 0;\n"
+                f"    index.visitOfKind(k{Names.pascal(kind)}, [&back_count](const model::Relation&) {{ ++back_count; }});\n"
+                f"    back.reserve(back_count);\n"
+                f"    index.visitOfKind(k{Names.pascal(kind)}, [&back](const model::Relation& relation) {{ back[relation.{key}].push_back(relation.{value}); }});\n"
+                f"{statics}    const auto holds = [&](const model::Entity& {var}) {{ return {where}; }};\n"
+                f"    std::vector<std::string_view> todo;\n"
+                f"    for (const auto& seed : model.entities())\n"
+                f"      if (seed.second.kind == model::Kind::{target} && holds(seed.second)) todo.push_back(seed.second.id);\n"
+                f"    while (!todo.empty()) {{\n      const std::string_view reached = todo.back();\n      todo.pop_back();\n"
+                f"      const auto up = back.find(reached);\n      if (up == back.end()) continue;\n"
+                f"      for (const std::string_view from : up->second)\n"
+                f"        if ({name}.insert(from).second) todo.push_back(from);  // each id once: a cycle ends\n"
+                f"    }}\n  }}\n")
 
     def header(self, codes: list[str], path: str) -> str:
         guard = path.replace("drift/ds/", "driftspec/", 1).upper().replace("/", "_").replace(".", "_")  # ds's own guards
@@ -154,8 +187,10 @@ class DsChecks:
         made = [f for code in codes for f in self.functions(code)]
         functions = "\n".join(definition for _, _, definition, _, _ in made)
         functions += "\n" + self.PIECES[1].format(name=self.name) if "pieces" in self.uses else ""
-        regex = "#include <regex>\n" if "regex" in self.uses else ""
+        needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"]}
+        includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
+            h for use in sorted(self.uses) for h in needs.get(use, [])]))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
-        return (f"#include \"{header}\"\n\n#include <cstddef>\n{regex}#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
+        return (f"#include \"{header}\"\n\n{includes}\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
                 f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")

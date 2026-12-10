@@ -83,3 +83,51 @@ class TestDsExpressions:
         assert x.expr({"call": "matches", "args": [{"path": ["v", "method"]}, {"lit": "^[0-9]+$"}]}) == \
             "std::regex_search(v_method, kPattern1)"
         assert x.patterns == {"kPattern1": "^[0-9]+$"} and x.uses == {"regex"}
+
+
+def refining(domain):
+    """The small domain with requirement refines -> requirement, inverse refined-by (DS-1030)."""
+    domain.entities["artefacts.requirement"]["refs"].append(
+        {"name": "refines", "target": "artefacts.requirement", "min": 0, "max": None, "base": "traces",
+         "inverse": "refined-by", "rules": []})
+    return DsExpressions(domain, {"r": "artefacts.requirement", "v": "artefacts.verification"})
+
+
+def any_over(step, where, var="s"):
+    return {"quant": "any", "in": {"call": "closure", "args": [{"path": ["r", step]}]}, "var": var, "where": where}
+
+
+class TestDsExpressionsClosure:
+    def test_any_over_a_closure_is_a_set_made_once_reached_backwards_along_the_relation(self, ds_domain):
+        """DS-1030: x.refined-by holds s when s refines x, so a step back from s goes to what s refines."""
+        x = refining(ds_domain)
+        verified = {"op": "not", "e": {"call": "empty", "args": [{"path": ["s", "verified-by"]}]}}
+        assert x.expr(any_over("refined-by", verified)) == "(refined_by_reaching.count(r.id) != 0)"
+        target, kind, key, value, var, where, keys, sets = x.closures["refined_by_reaching"]
+        assert (target, kind, key, value, var) == ("Requirement", "refines", "from", "to", "s")
+        assert where == "!((verifies_to.count(s.id) == 0))" and sets == (("verifies_to", ("verifies", "to")),)
+        assert x.sets == {} and x.uses == {"closure"}  # the check reads the closure, not W's sets
+
+    def test_a_ref_steps_back_from_its_target_and_two_closures_of_one_ref_are_two_sets(self, ds_domain):
+        x = refining(ds_domain)
+        written = {"call": "written", "args": [{"path": ["s", "title"]}]}
+        x.expr(any_over("refines", written))
+        assert x.closures["refines_reaching"][1:4] == ("refines", "to", "from")
+        assert x.closures["refines_reaching"][6] == (("kTitle", "title"),)
+        x.expr(any_over("refines", {"lit": True}))
+        assert set(x.closures) == {"refines_reaching", "refines_reaching_"}
+
+    def test_what_the_closure_cannot_make_once_is_refused_by_name(self, ds_domain):
+        x = refining(ds_domain)
+        with pytest.raises(ValueError, match="no read of s.title in an if branch"):
+            x.expr(any_over("refines", {"call": "empty", "args": [{"path": ["s", "title"]}]}))
+        with pytest.raises(ValueError, match="no closure of verified-by that leaves artefacts.requirement"):
+            x.expr(any_over("verified-by", {"lit": True}))
+        with pytest.raises(ValueError, match="any binds todo, a name the closure's making takes"):
+            x.expr(any_over("refines", {"lit": True}, var="todo"))
+        with pytest.raises(ValueError, match="ds checks have no form"):
+            x.expr({**any_over("refines", {"lit": True}), "quant": "all"})
+        with pytest.raises(ValueError, match="ds checks have no form"):
+            x.expr({"quant": "any", "in": {"path": ["r", "refines"]}, "var": "s", "where": {"lit": True}})
+        with pytest.raises(ValueError, match="no path v.method"):  # W reads s alone
+            x.expr(any_over("refines", {"call": "written", "args": [{"path": ["v", "method"]}]}))

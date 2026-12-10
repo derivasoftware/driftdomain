@@ -7,8 +7,8 @@ namespace drift {
 namespace ds {
 namespace model {
 
-/// The kinds the generated checks switch on: the artefact checks', and those of DS-1028 and DS-1029.
-enum class Kind { Package, Requirement, Verification, Constraint, Definition, Rule, Diagram };
+/// The kinds the generated checks switch on: the artefact checks', and those of DS-1028, DS-1029 and DS-1030.
+enum class Kind { Package, Requirement, Verification, Constraint, Definition, Rule, Diagram, UseCase };
 
 }  // namespace model
 }  // namespace ds

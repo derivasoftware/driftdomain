@@ -149,4 +149,18 @@ package extra {
     method: review
     parent: REQ-00001-1
   }
+  // DS-1030: realised two levels down, so neither UC-00007-1 nor UC-00008-1 is unrealised
+  usecase UC-00007-1 greet() -> int {
+    title: Seven, generic
+  }
+  usecase UC-00008-1 greet() -> int : UC-00007-1 {
+    title: Eight, between
+  }
+  usecase UC-00009-1 greet() -> int : UC-00008-1 {
+    title: Nine, specific and realised
+  }
+  interface desk {
+    kind: cli
+    operation serve(x: int) -> int : UC-00009-1
+  }
 }
