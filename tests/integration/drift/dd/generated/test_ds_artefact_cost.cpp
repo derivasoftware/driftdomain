@@ -2,8 +2,9 @@
 // build time, compiled against a double of ds's model (tests/support/dsdouble, ds's names and signatures), and run on
 // models of N and 2N artefacts, their instructions grow less than 2^1.5 times, the generic complexity recogniser's
 // bound for a superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), never timed;
-// where the machine or the build cannot count, the test skips naming why. A hang guard runs first on every machine,
-// counter or not, so a runaway still fails in CI: far over what the two runs take (about 0.05 s).
+// where the machine or the build cannot count, the test skips naming why. The hang guard is ctest's TIMEOUT on every
+// machine, counter or not (CMakeLists.txt): a runaway never reaches the bound below, which only reports a run that
+// ended far over what the two runs take (about 0.05 s).
 #include <gtest/gtest.h>
 
 #include <chrono>
@@ -24,7 +25,7 @@ namespace model = drift::ds::model;
 
 class TestDsArtefactCost : public ::testing::Test {
  public:
-  /// The hang guard: the two counted runs take about 0.05 s; a quadratic check at these sizes took over 1 s.
+  /// A run that ended too slow: the two counted runs take about 0.05 s; a quadratic check at these sizes took over 1 s.
   static constexpr double kHangSeconds = 10;
 
   /// n requirements, one in seven a draft; a verification for four in five, by test, one in three naming no tests.
@@ -32,10 +33,10 @@ class TestDsArtefactCost : public ::testing::Test {
     model::Model m;
     for (int i = 1; i <= n; ++i) {
       const std::string req = "REQ-" + std::to_string(i) + "-1";
-      m.declare({model::Kind::Requirement, req, {{"status", i % 7 == 0 ? "draft" : "approved"}}, {}, false});
+      m.declare({model::Kind::Requirement, req, {{"status", i % 7 == 0 ? "draft" : "approved"}}, {}, false, req});
       if (i % 5 == 0) continue;
       const std::string ver = "VER-" + std::to_string(i) + "-1";
-      model::Entity v{model::Kind::Verification, ver, {{"method", "test"}}, {}, false};
+      model::Entity v{model::Kind::Verification, ver, {{"method", "test"}}, {}, false, ver};
       if (i % 3 != 0) v.fields["tests"] = "t.cpp::T.Thing" + std::to_string(i);
       m.declare(v);
       m.relate({"verifies", ver, req});

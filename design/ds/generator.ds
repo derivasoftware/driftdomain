@@ -145,6 +145,37 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01333-1 {
+      status: draft
+      title: The ds generator shall write a check's text forms, if, count of a split, > over numbers and matches, as the engine evaluates them, so that W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH generate as ds reports them
+      text:
+        DS-1029. if(c, a, b) is a ternary: only the side chosen is evaluated, as the engine's Calls::choice; a
+        branch reads a field only when an enclosing written(x.f) chose it, found where it is read, and any other
+        read in a branch is refused. count(split(t, sep)) is a private static member pieces(t, sep) of the checks'
+        class, counting in one pass with no copy the parts Values::split keeps (more than spaces and tabs). <, >,
+        <= and >= compare numbers: a whole literal or a count. matches(t, "re") is std::regex_search, as the
+        engine's, over a std::regex that is a static of its check, built once. <regex>, <cstddef> and pieces are
+        written only into a class whose checks use them, so the files ds is built with are unchanged byte for byte.
+      rationale:
+        DS-953: after DS-1028 no single missing form unlocked more than one conforming code; the text forms
+        unlock two, W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH: of the codes whose checks say what ds reports, 7 now
+        generate, from 5.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01333-1 {
+      status: draft
+      @requirement REQ-01333-1
+      title: Integration tests confirm W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH, generated and run on the conformance case's workspace, give ds 0.3.44's findings word for word, and cost in proportion to the model
+      text: DS-1029. The five findings of these codes in shop.ds.json (RULE-1, RULE-3, RULE-4, deep, back) by code, subject, message and line; their instructions from 4000 to 8000 rules and diagrams grow less than 2^1.5 times (1.96 measured). Every cost test has ctest's TIMEOUT for its hang guard, a runaway never reaching its own bound (test_ds_cost_timeouts).
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheTextFormsGiveWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.FindsWhatTheSizedModelBreaks
+        tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.GrowsLinearlyWithTheModel
+        tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp::TestDsCostTimeouts.EveryCostTestHasATimeout
+    }
+
     requirement REQ-01332-1 {
       status: draft
       title: The ds generator shall take a code the domain checks with several checks, and a field a kind does not declare, so that W-PARENT-IGNORED and W-DEFINITION-NO-CASE generate as ds reports them
@@ -168,7 +199,7 @@ package driftdomain@driftdomain {
       text: DS-1028. tests/fixtures/engine/driftspec/ds: the four findings of these codes in shop.ds.json, by code, subject, message and line.
       method: test
       tests:
-        tests/integration/drift/dd/generated/test_ds_several_checks.cpp::TestDsSeveralChecks.TheGeneratedChecksGiveWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.SeveralChecksOfOneCodeGiveWhatDsGivesWordForWord
     }
 
     requirement REQ-01331-1 {
@@ -808,21 +839,31 @@ package driftdomain@driftdomain {
     module dsexpressions {
       class DsExpressions {
         @requirement REQ-00905-1
+        @requirement REQ-01333-1
         + refs domain: DsDomain
         + env: dict
         + reads: dict
         + keys: dict
         + sets: dict
+        + patterns: dict
+        + uses: set
+        + guards: list
+        + branch: int
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
+        + number(e: dict) -> str
         + undeclared(e: dict) -> str
         + path(path: list) -> str
         + field(var: str, step: str) -> str
+        + guarded(var: str, step: str) -> str
         + related(var: str, step: str) -> str | None
         + call(e: dict) -> str
+        + choice(args: list) -> str
+        + count(args: list) -> str
+        + matches(args: list) -> str
         + static plain(text: str) -> str
         + message(template: str) -> str
       }
@@ -831,8 +872,10 @@ package driftdomain@driftdomain {
       class DsChecks {
         @requirement REQ-00905-1
         @requirement REQ-01332-1
+        @requirement REQ-01333-1
         + refs domain: DsDomain
         + name: str
+        + uses: set
         + static member(code: str) -> str
         + checks_of(code: str) -> list[tuple[str, dict]]
         + checked(code: str, c: dict) -> dict

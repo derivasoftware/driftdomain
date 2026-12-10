@@ -31,7 +31,7 @@ domain driftspec {
     check W-DIAGRAM-DEPTH : warning {
       for diagram d where written(d.depth)
       always d.depth matches "^([0-9]+|\*)$"
-      message "{d} asks for depth '{d.depth}': a number, or * for every level"  // DiagramCheck (DS-1027)
+      message "{d.name} asks for depth '{d.depth}': a number, or * for every level"  // DiagramCheck writes its name (DS-1027, DS-1029)
     }
 
     words {

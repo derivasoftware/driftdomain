@@ -38,7 +38,7 @@ class TestDsExpressions:
         with pytest.raises(ValueError, match="ds checks have no call no-cycle"):
             x.expr({"call": "no-cycle", "args": [{"path": ["r", "verified-by"]}]})
         with pytest.raises(ValueError, match="ds checks have no form"):
-            x.expr({"op": "<", "l": {"lit": 1}, "r": {"lit": 2}})
+            x.expr({"op": "contains", "l": {"lit": 1}, "r": {"lit": 2}})
 
     def test_a_message_joins_its_text_and_its_keys(self, x):
         assert x.message("{v} names {v.method}") == 'v.id + " names " + v_method'
@@ -57,3 +57,29 @@ class TestDsExpressions:
         """DS-1028: {{ and }} are a brace, as the engine's messages write them."""
         assert x.message("{v} has no step: write step <t> {{ ... }}") == 'v.id + " has no step: write step <t> { ... }"'
         assert x.message("{{{v}}}") == '"{" + v.id + "}"'
+
+    def test_if_is_a_ternary_and_its_branch_reads_a_field_only_a_written_condition_chose(self, x):
+        """DS-1029: only the side chosen is evaluated, as the engine's Calls::choice."""
+        written = {"call": "written", "args": [{"path": ["v", "method"]}]}
+        empty = {"call": "empty", "args": [{"path": ["v", "method"]}]}
+        assert x.expr({"call": "if", "args": [written, empty, {"lit": False}]}) == \
+            "((v.fields.find(kMethod) != v.fields.end()) ? v.fields.find(kMethod)->second.empty() : false)"
+        assert x.reads == {}
+        with pytest.raises(ValueError, match="no read of v.method in an if branch no written"):
+            x.expr({"call": "if", "args": [written, {"lit": True}, empty]})
+
+    def test_count_of_split_is_counted_in_one_pass_and_compares_as_a_number(self, x):
+        """DS-1029: count(split(t, sep)) > 1, as the engine's Values::split counts its parts."""
+        count = {"call": "count", "args": [{"call": "split", "args": [{"path": ["v", "method"]}, {"lit": ";"}]}]}
+        assert x.expr({"op": ">", "l": count, "r": {"lit": 1}}) == '(pieces(v_method, ";") > 1)'
+        assert x.uses == {"pieces"}
+        with pytest.raises(ValueError, match="ds checks have no count of"):
+            x.expr({"call": "count", "args": [{"path": ["v", "tests"]}]})
+        with pytest.raises(ValueError, match="ds checks have no number"):
+            x.expr({"op": ">", "l": {"path": ["v", "method"]}, "r": {"lit": 1}})
+
+    def test_matches_searches_a_regex_built_once(self, x):
+        """DS-1029: std::regex_search, as the engine's Calls::matches."""
+        assert x.expr({"call": "matches", "args": [{"path": ["v", "method"]}, {"lit": "^[0-9]+$"}]}) == \
+            "std::regex_search(v_method, kPattern1)"
+        assert x.patterns == {"kPattern1": "^[0-9]+$"} and x.uses == {"regex"}

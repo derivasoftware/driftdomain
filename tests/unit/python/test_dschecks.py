@@ -74,6 +74,27 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="no call no-cycle"):
             DsChecks(ds_domain, "C").functions("W-VER-NO-TEST")
 
+    def test_a_regex_is_a_static_of_its_check_and_pieces_a_member_written_only_when_a_check_needs_them(self, ds_domain):
+        """DS-1029: the files ds is built with keep their includes and members."""
+        ds_domain.domain["checks"].append({
+            "code": "W-TEXT", "severity": "warning", "for": [{"var": "v", "entity": "artefacts.verification"}],
+            "assert": {"mode": "always", "expr": {"op": "and",
+                "l": {"call": "matches", "args": [{"path": ["v", "method"]}, {"lit": "^t"}]},
+                "r": {"op": "<", "l": {"call": "count", "args": [{"call": "split", "args": [
+                    {"path": ["v", "method"]}, {"lit": ","}]}]}, "r": {"lit": 2}}}},
+            "message": "{v}"})
+        plain = DsChecks(ds_domain, "C")
+        assert "<regex>" not in plain.source(["W-VER-NO-TEST"], "c.hpp")
+        assert "pieces" not in plain.header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
+        c = DsChecks(ds_domain, "C")
+        text = c.source(["W-TEXT"], "c.hpp")
+        assert "#include <cstddef>\n#include <regex>\n" in text
+        assert '  static const std::regex kPattern1("^t");  // built once\n' in text
+        assert "std::size_t C::pieces(std::string_view t, std::string_view sep) {" in text
+        header = c.header(["W-TEXT"], "drift/ds/check/C.hpp")
+        assert "#include <cstddef>\n#include <string_view>" in header
+        assert "  static std::size_t pieces(std::string_view t, std::string_view sep);" in header
+
     def test_an_if_takes_its_condition_in_one_pair_of_parentheses(self):
         assert DsChecks.bare("(a == 0)") == "(a == 0)"
         assert DsChecks.bare("(a) && (b)") == "((a) && (b))"

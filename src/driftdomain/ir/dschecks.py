@@ -23,9 +23,19 @@ class DsChecks:
     FINDING = "std::vector<drift::core::finding::Finding>& out"
     TAKEN = {"context", "index", "out", "model", "entry", "e", "relation"}  # the names the generated members declare themselves
 
+    PIECES = ("  /// count(split(t, sep)): the parts of t at sep with more than spaces, as many as split gives (DS-1029).\n"
+              "  static std::size_t pieces(std::string_view t, std::string_view sep);\n",
+              "std::size_t {name}::pieces(std::string_view t, std::string_view sep) {{\n"
+              "  std::size_t n = 0;\n  std::size_t from = 0;\n  while (true) {{\n"
+              "    const std::size_t at = sep.empty() ? std::string_view::npos : t.find(sep, from);\n"
+              "    const std::string_view part = t.substr(from, at == std::string_view::npos ? std::string_view::npos : at - from);\n"
+              "    if (part.find_first_not_of(\" \\t\") != std::string_view::npos) ++n;\n"
+              "    if (at == std::string_view::npos) return n;\n    from = at + sep.size();\n  }}\n}}\n")
+
     def __init__(self, domain: DsDomain, name: str):
         self.domain: DsDomain = domain
         self.name: str = name
+        self.uses: set = set()  # what the checks written so far need beside them: "pieces", "regex" (DS-1029)
 
     @staticmethod
     def member(code: str) -> str:
@@ -92,7 +102,10 @@ class DsChecks:
         broken = cond if c["assert"]["mode"] == "never" else f"!({cond})"
         message = x.message(c["message"])
         later = {n: r for n, r in x.reads.items() if n not in first}
+        self.uses |= x.uses
         body = "".join(f"  static const std::string {k}({json.dumps(t)});\n" for k, t in sorted(x.keys.items()))
+        body += "".join(f"  static const std::regex {k}({json.dumps(t, ensure_ascii=False)});  // built once\n"
+                        for k, t in sorted(x.patterns.items()))
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += f"  if (!{self.bare(where)}) return;\n" if where else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
@@ -128,7 +141,9 @@ class DsChecks:
     def header(self, codes: list[str], path: str) -> str:
         guard = path.replace("drift/ds/", "driftspec/", 1).upper().replace("/", "_").replace(".", "_")  # ds's own guards
         members = "".join(f[1] for code in codes for f in self.functions(code))
-        return (f"#ifndef {guard}\n#define {guard}\n\n#include <string_view>\n#include <unordered_set>\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
+        members += self.PIECES[0] if "pieces" in self.uses else ""
+        size = "#include <cstddef>\n" if "pieces" in self.uses else ""
+        return (f"#ifndef {guard}\n#define {guard}\n\n{size}#include <string_view>\n#include <unordered_set>\n#include <vector>\n\n#include \"drift/core/finding/Finding.hpp\"\n"
                 f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
                 f"/// Checks generated from the driftspec domain's .dd: every code asked, in one walk of the model.\n"
@@ -138,7 +153,9 @@ class DsChecks:
     def source(self, codes: list[str], header: str) -> str:
         made = [f for code in codes for f in self.functions(code)]
         functions = "\n".join(definition for _, _, definition, _, _ in made)
+        functions += "\n" + self.PIECES[1].format(name=self.name) if "pieces" in self.uses else ""
+        regex = "#include <regex>\n" if "regex" in self.uses else ""
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
-        return (f"#include \"{header}\"\n\n#include <cstddef>\n#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
+        return (f"#include \"{header}\"\n\n#include <cstddef>\n{regex}#include <string>\n\n#include \"drift/ds/model/Metamodel.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
                 f"}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n")
