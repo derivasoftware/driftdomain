@@ -103,8 +103,7 @@ bool DomainMeaning::required(const FactBase& facts, const std::string& key, cons
     const auto min = facts.valueOf(e, "min");
     return min && *min != "0";
   }
-  // held or not, as dd check judges it today: it reports a required held attribute missing before the instance holds
-  // its container's (DS-1061, a defect against REQ-00940-1); its fix exempts held here and in MeaningCount::required
+  // held or not: a held one still refuses an instance nothing above writes it for (DS-1061); which, MeaningCount says
   const auto optional = facts.valueOf(e, "optional");
   return !(optional && *optional == "true") && !facts.valueOf(e, "default");
 }

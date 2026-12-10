@@ -15,7 +15,7 @@ namespace dd {
 
 /// The meaning of a domain's change (DS-1045, delta step 11), read from the core's delta between two versions'
 /// DomainFacts. Breaking: an entity, trait, attribute, ref, enum or type removed; a required attribute added (not
-/// optional, no default; held or not, as dd check judges it until DS-1061) or a ref added with a minimum; any semantic field of those changed (a type, an
+/// optional, no default; a held one too, refusing an instance nothing above writes it for) or a ref added with a minimum; any semantic field of those changed (a type, an
 /// optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values), but the ordered
 /// mark alone; a declaration moved under another name or owner. Checks: a check, a rule, a transition or a code added or changed. Cosmetic: only prose changed (a
 /// meaning, a message, a fix), or the words, the notation or the palette. Neutral: the rest (an optional attribute, an
