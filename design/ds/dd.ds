@@ -1572,6 +1572,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + FreeChecks(model: Model, workspace: Workspace, findings: Findings, unread: UnreadDomains)
       + run() -> void
+      + heldMissing() -> void   // after HeldValues: a required held attribute neither written nor held (DS-1061)
       - instance(id: int) -> void
       - attributes(instance: Instance, kind: KindDecl) -> void
       - defaults(instance: Instance, kind: KindDecl) -> void
@@ -1890,7 +1891,8 @@ package driftdomain@drift {
       text:
         DS-1045, delta step 11 (dd's meaning). Each change of driftcore's delta between the two versions' DomainFacts
         (REQ-01462-1) is breaking when an entity, trait, attribute, ref, enum or type is removed, a required attribute
-        (not optional, no default; held or not, as dd check judges it until DS-1061, a defect against REQ-00940-1)
+        (not optional, no default; a held one too, as it refuses an instance that nothing above writes it for, the
+        instances counted by what each holds in the later version's run, DS-1061)
         or a ref with a minimum is added, or a semantic field of those changes
         (a type, an optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values),
         but the ordered mark alone, or one is moved: driftcore's ladder (DomainHints naming a declaration by the last
@@ -2054,7 +2056,7 @@ package driftdomain@drift {
       - static change(key: std::string, kind: std::string, how: std::string, fields: std::vector<std::string>) -> DomainChange
       - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, change: DomainChange) -> Verdict
       - static prose(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, kind: std::string, field: std::string) -> bool
-      - static required(facts: drift::core::facts::FactBase, key: std::string, kind: std::string) -> bool   // held or not, until DS-1061
+      - static required(facts: drift::core::facts::FactBase, key: std::string, kind: std::string) -> bool   // held or not
       - static kindOf(facts: drift::core::facts::FactBase, key: std::string) -> std::string
       - static lifted(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, from: std::string, to: std::string) -> bool
     }
@@ -2090,9 +2092,10 @@ package driftdomain@drift {
       - static lineage(model: Model, kind: int) -> std::vector<std::string>
       - static keyOf(changes: std::vector<DomainChange>, lineage: std::vector<std::string>, member: std::string) -> std::string
       - static memberKey(changes: std::vector<DomainChange>, lineage: std::vector<std::string>, member: std::string) -> std::string
-      - static required(attribute: AttributeDecl) -> bool   // held or not, until DS-1061
+      - static required(attribute: AttributeDecl) -> bool
+      - static holds(after: Engine, qualified: std::string, attribute: std::string) -> bool   // written or held, after its run (DS-1061)
       - static says(code: std::string, why: std::string) -> bool
-      - static compiled(patterns: std::map<std::string, std::regex>, pattern: std::string) -> std::regex   // once per run
+      - static compiled(outPatterns: std::map<std::string, std::regex>, pattern: std::string) -> std::regex   // once per run
     }
 
     class MeaningJson {                     // what dd meaning writes (DS-1045)
@@ -2132,7 +2135,8 @@ package driftdomain@drift {
         instance above it that writes one, over its default. Only a container whose kind declares the attribute, of
         the same name and type, gives its value: one that does not declare it, or declares another type under that
         name, is passed through, never copied from by name alone; a cycle above it, or nothing written above it, leaves
-        its own default or nothing. A check's path (x.language) reads the held value; written(x.language) stays true
+        its own default or nothing, and a required one is missing only where it gives nothing (DS-1061: judged after the
+        values are held). A check's path (x.language) reads the held value; written(x.language) stays true
         only of what the instance writes itself. The values are settled once per run, after the written values and
         the relations and before any rule, each instance once per held attribute, so the pass costs the same per
         instance at any depth. A domain whose held attribute no contains ref can hold is refused when it is loaded.
@@ -2284,6 +2288,7 @@ package driftdomain@drift {
       method: test
       tests:
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ARequiredHeldAttributeIsMissingOnlyWhereNothingAboveWritesIt
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.WrittenSeesOnlyWhatABoxWritesItself
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ABoxHeldByTwoHoldsTheValueOfTheFirstLoaded

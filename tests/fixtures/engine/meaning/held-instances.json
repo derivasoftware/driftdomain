@@ -1,2 +1,1 @@
-{"ir": "dd-ir/0", "instances": [{"kind": "d:box", "name": "P", "attributes": {"lang": "go"}, "refs": {"holds": ["Q"]}},
-  {"kind": "d:box", "name": "Q"}]}
+{"ir": "dd-ir/0", "instances": [{"kind": "d:box", "name": "P", "attributes": {"lang": "go"}, "refs": {"holds": ["Q"]}}, {"kind": "d:box", "name": "Q"}, {"kind": "d:box", "name": "R"}]}

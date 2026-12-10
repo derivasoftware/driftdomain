@@ -20,7 +20,8 @@
 /// meaning; shade loses blue; old is removed; W-COLOURED is reworded, W-PAINTED added, W-HEAVY reads the weight. The
 /// instances: A (note, size 3, holds B and C), B (colour blue), C (colour red), W (weight heavy), O (an old). The lift
 /// pair (lift-*.json): box's size renamed bulk, crate's stamp moved up to box; K, a crate, writes both. The held pair
-/// (held-*.json): box gains lang, required and held; P writes it and holds Q, which writes none.
+/// (held-*.json): box gains lang, required and held; P writes it and holds Q, which writes none; R, held by nothing,
+/// writes none.
 using drift::dd::Json;
 
 class MeaningFixture {

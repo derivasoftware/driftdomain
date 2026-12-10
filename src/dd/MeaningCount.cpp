@@ -64,7 +64,8 @@ void MeaningCount::attributes(const Engine& before, const Engine& after, const I
     }
   }
   for (const AttributeDecl& is : after.model().kind(now).attributes)
-    if (!in.attributes.contains(is.name) && required(&is) && !required(before.model().attributeOf(in.kind, is.name)))
+    if (!in.attributes.contains(is.name) && required(&is) && !required(before.model().attributeOf(in.kind, is.name)) &&
+        !(is.held && holds(after, in.qualified, is.name)))  // a held one it holds from a container (DS-1061)
       out.push_back({in.qualified, "attribute required: " + is.name, keyOf(changes, lineage, is.name)});
 }
 
@@ -169,9 +170,9 @@ void MeaningCount::attribute(std::vector<NewFinding>& found, const std::vector<I
   }
 }
 
-const std::regex& MeaningCount::compiled(std::map<std::string, std::regex>& patterns, const std::string& pattern) {
-  auto it = patterns.find(pattern);
-  if (it == patterns.end()) it = patterns.emplace(pattern, std::regex(pattern)).first;
+const std::regex& MeaningCount::compiled(std::map<std::string, std::regex>& outPatterns, const std::string& pattern) {
+  auto it = outPatterns.find(pattern);
+  if (it == outPatterns.end()) it = outPatterns.emplace(pattern, std::regex(pattern)).first;
   return it->second;
 }
 
@@ -227,9 +228,12 @@ std::string MeaningCount::memberKey(const std::vector<DomainChange>& changes, co
   return "";
 }
 
+bool MeaningCount::holds(const Engine& after, const std::string& qualified, const std::string& attribute) {
+  const int id = after.workspace().idOf(qualified);
+  return id >= 0 && after.workspace().instance(id).values.count(attribute) > 0;
+}
+
 bool MeaningCount::required(const AttributeDecl* attribute) {
-  // held or not, as dd check judges it today (DS-1061, a defect against REQ-00940-1): FreeChecks reports a required
-  // held attribute missing before HeldValues gives the container's; its fix exempts held here and in DomainMeaning
   return attribute && !attribute->optional && !attribute->hasDefault;
 }
 
