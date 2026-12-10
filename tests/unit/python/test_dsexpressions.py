@@ -42,3 +42,18 @@ class TestDsExpressions:
 
     def test_a_message_joins_its_text_and_its_keys(self, x):
         assert x.message("{v} names {v.method}") == 'v.id + " names " + v_method'
+
+    def test_a_field_in_unknown_is_written_and_undeclared_by_the_metamodel(self, x):
+        """DS-1028: "parent" in unknown(v), as ds's metamodel says what a kind declares."""
+        assert x.expr({"op": "in", "l": {"lit": "parent"}, "r": {"call": "unknown", "args": [{"path": ["v"]}]}}) == \
+            "(v.fields.count(kParent) != 0 && context.metamodel().fieldOf(v.kind, kParent) == nullptr)"
+        assert x.keys == {"kParent": "parent"}
+        with pytest.raises(ValueError, match="ds checks have no form"):
+            x.expr({"op": "in", "l": {"path": ["v", "method"]}, "r": {"call": "unknown", "args": [{"path": ["v"]}]}})
+        with pytest.raises(ValueError, match="ds checks have no form"):
+            x.expr({"op": "in", "l": {"lit": "parent"}, "r": {"call": "split", "args": [{"path": ["v", "method"]}]}})
+
+    def test_doubled_braces_in_a_message_write_one_brace(self, x):
+        """DS-1028: {{ and }} are a brace, as the engine's messages write them."""
+        assert x.message("{v} has no step: write step <t> {{ ... }}") == 'v.id + " has no step: write step <t> { ... }"'
+        assert x.message("{{{v}}}") == '"{" + v.id + "}"'

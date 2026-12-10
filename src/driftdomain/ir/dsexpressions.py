@@ -62,7 +62,18 @@ class DsExpressions:
             if left.startswith('"'):
                 left, right = right, left  # the text on the left: std::string == const char*
             return f"({left} {op} {right})"
+        if op == "in":
+            return self.undeclared(e)
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+
+    def undeclared(self, e: dict) -> str:
+        """`"k" in unknown(x)`: x writes the field k and its kind does not declare it (DS-1028), as ds's metamodel says."""
+        right = e["r"]
+        if "lit" not in e["l"] or right.get("call") != "unknown" or len(right["args"]) != 1 or \
+                len(right["args"][0].get("path", [])) != 1 or right["args"][0]["path"][0] not in self.env:
+            raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+        var, key = right["args"][0]["path"][0], self.key(str(e["l"]["lit"]))
+        return f"({var}.fields.count({key}) != 0 && context.metamodel().fieldOf({var}.kind, {key}) == nullptr)"
 
     def path(self, path: list) -> str:
         """A variable's id, one of its fields, or a bare word: an enum value written where a value goes."""
@@ -116,12 +127,21 @@ class DsExpressions:
             return f"({var}.fields.find({self.key(step)}) != {var}.fields.end())"
         return f"{self.field(var, step)}.empty()"
 
+    @staticmethod
+    def plain(text: str) -> str:
+        """Text outside the keys as a message writes it: }} is one brace (the engine's Template::plain)."""
+        return text.replace("}}", "}")
+
     def message(self, template: str) -> str:
-        """The message: its text, and each {key} as a path reads it."""
-        parts, i = [], 0
+        """The message: its text, and each {key} as a path reads it; {{ and }} write a brace (DS-1028)."""
+        parts, i, text = [], 0, ""
         while (j := template.find("{", i)) >= 0:
+            if template[j + 1:j + 2] == "{":
+                text += self.plain(template[i:j]) + "{"
+                i = j + 2
+                continue
             k = template.find("}", j)
-            parts += [self.q(template[i:j]), self.path(template[j + 1:k].split("."))]
-            i = k + 1
-        parts.append(self.q(template[i:]))
+            parts += [self.q(text + self.plain(template[i:j])), self.path(template[j + 1:k].split("."))]
+            text, i = "", k + 1
+        parts.append(self.q(text + self.plain(template[i:])))
         return " + ".join(p for p in parts if p != '""') or '""'

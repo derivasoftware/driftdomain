@@ -380,6 +380,30 @@ endif()
 target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
 
+# A code of several checks, and a field a kind does not declare (DS-1028): W-PARENT-IGNORED and W-DEFINITION-NO-CASE
+# generated from domains/driftspec, compiled against the double of ds's model and run on the conformance case's
+# workspace, give what ds 0.3.44 recorded of it
+set(ds_several "${CMAKE_BINARY_DIR}/ds_several")
+add_custom_command(
+  OUTPUT "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
+  BYPRODUCTS "${ds_several}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_several}/include/drift/ds/check/LogicChecks.hpp"
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
+          --class ArtefactChecks --codes W-PARENT-IGNORED --out "${ds_several}" --source domains/driftspec
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only logic
+          --class LogicChecks --codes W-DEFINITION-NO-CASE --out "${ds_several}" --source domains/driftspec
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  COMMENT "driftdomain: generating W-PARENT-IGNORED and W-DEFINITION-NO-CASE for ds"
+  VERBATIM)
+add_executable(test_ds_several_checks tests/integration/drift/dd/generated/test_ds_several_checks.cpp
+                                      "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp")
+target_include_directories(test_ds_several_checks PRIVATE "${ds_several}/include"
+                                                          "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+target_link_libraries(test_ds_several_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_ds_several_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds")
+add_test(NAME test_ds_several_checks COMMAND test_ds_several_checks)
+
 # What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
 add_dependencies(test_generated_cost dd generated_bindings_check generated_sketch_project_check generated_driftspec_check)

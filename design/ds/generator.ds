@@ -145,6 +145,32 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01332-1 {
+      status: draft
+      title: The ds generator shall take a code the domain checks with several checks, and a field a kind does not declare, so that W-PARENT-IGNORED and W-DEFINITION-NO-CASE generate as ds reports them
+      text:
+        DS-1028. A code of several checks is a member per check, numbered in the domain's order (parentIgnored1,
+        parentIgnored2, ...; one check alone keeps the code's name), each walked under the kind it binds; a code is
+        refused when one of its checks is. "k" in unknown(x) is x writing the field k that ds's metamodel does not
+        declare on its kind: x.fields.count(k) != 0 && context.metamodel().fieldOf(x.kind, k) == nullptr. A message's
+        {{ and }} write one brace, as the engine's do. The checks ds is built with (W-REQ-NO-VERIFICATION,
+        W-VER-NO-TEST) are written byte for byte as before.
+      rationale:
+        DS-953: several checks of one code was the generator's biggest blocker, measured after DS-1027 (7 codes). Of
+        the codes whose checks say what ds reports, 5 now generate, from 3.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01332-1 {
+      status: draft
+      @requirement REQ-01332-1
+      title: An integration test confirms W-PARENT-IGNORED and W-DEFINITION-NO-CASE, generated from the domain and run on the conformance case's workspace against the double of ds's model, give ds 0.3.44's findings word for word
+      text: DS-1028. tests/fixtures/engine/driftspec/ds: the four findings of these codes in shop.ds.json, by code, subject, message and line.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_several_checks.cpp::TestDsSeveralChecks.TheGeneratedChecksGiveWhatDsGivesWordForWord
+    }
+
     requirement REQ-01331-1 {
       status: draft
       title: driftdomain shall re-record, from a ds export of a workspace, the driftspec domain's instance document of it, the table from ds's ids to dd's names and what ds reported
@@ -792,25 +818,30 @@ package driftdomain@driftdomain {
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
+        + undeclared(e: dict) -> str
         + path(path: list) -> str
         + field(var: str, step: str) -> str
         + related(var: str, step: str) -> str | None
         + call(e: dict) -> str
+        + static plain(text: str) -> str
         + message(template: str) -> str
       }
     }
     module dschecks {
       class DsChecks {
         @requirement REQ-00905-1
+        @requirement REQ-01332-1
         + refs domain: DsDomain
         + name: str
         + static member(code: str) -> str
-        + check_of(code: str) -> dict
+        + checks_of(code: str) -> list[tuple[str, dict]]
+        + checked(code: str, c: dict) -> dict
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None) -> str
         + parameters(var: str, sets: list[str]) -> str
-        + function(code: str) -> tuple[str, str, dict]
-        + run(codes: list[str], sets_of: dict) -> str
+        + functions(code: str) -> list[tuple[str, str, str, dict, str]]
+        + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + run(made: list[tuple[str, dict, str]]) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
       }
