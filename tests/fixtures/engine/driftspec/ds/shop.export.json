@@ -150,6 +150,21 @@
       "message": "shop@RULE-1 answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>",
       "severity": "coverage",
       "subject": "shop@RULE-1"
+    },
+    {
+      "code": "W-OPERATION-NO-BEHAVIOUR",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 164
+        },
+        "file": "./shop.ds",
+        "line": 164
+      },
+      "message": "extra@desk::serve has no sequence that says how it is handled",
+      "severity": "coverage",
+      "subject": "extra@desk::serve"
     }
   ],
   "entities": [
@@ -395,6 +410,75 @@
       },
       "name": "UC-00006-1",
       "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Seven, generic"
+      },
+      "flags": [],
+      "id": "UC-00007-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 155
+        },
+        "file": "./shop.ds",
+        "line": 153
+      },
+      "name": "UC-00007-1",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Eight, between"
+      },
+      "flags": [],
+      "id": "UC-00008-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 158
+        },
+        "file": "./shop.ds",
+        "line": 156
+      },
+      "name": "UC-00008-1",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Nine, specific and realised"
+      },
+      "flags": [],
+      "id": "UC-00009-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 161
+        },
+        "file": "./shop.ds",
+        "line": 159
+      },
+      "name": "UC-00009-1",
+      "scope": "extra@"
     },
     {
       "expected": false,
@@ -657,13 +741,54 @@
         "column": 1,
         "end": {
           "column": 2,
-          "line": 152
+          "line": 166
         },
         "file": "./shop.ds",
         "line": 142
       },
       "name": "extra",
       "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "cli"
+      },
+      "flags": [],
+      "id": "extra@desk",
+      "kind": "interface",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 165
+        },
+        "file": "./shop.ds",
+        "line": 162
+      },
+      "name": "desk",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "x: int",
+        "returns": "int"
+      },
+      "flags": [],
+      "id": "extra@desk::serve",
+      "kind": "operation",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 164
+        },
+        "file": "./shop.ds",
+        "line": 164
+      },
+      "name": "serve",
+      "scope": "extra@desk"
     },
     {
       "expected": false,
@@ -1855,6 +1980,21 @@
       "message": "VER-00009-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
       "severity": "warning",
       "subject": "VER-00009-1"
+    },
+    {
+      "code": "W-USECASE-SIGNATURE",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 164
+        },
+        "file": "./shop.ds",
+        "line": 164
+      },
+      "message": "extra@desk::serve realises UC-00009-1 but takes and gives (int) -> int, not () -> int",
+      "severity": "warning",
+      "subject": "extra@desk::serve"
     }
   ],
   "format": 1,
@@ -4576,6 +4716,76 @@
       "to": "extra"
     },
     {
+      "from": "UC-00007-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 155
+        },
+        "file": "./shop.ds",
+        "line": 153
+      },
+      "to": "extra"
+    },
+    {
+      "from": "UC-00008-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 158
+        },
+        "file": "./shop.ds",
+        "line": 156
+      },
+      "to": "extra"
+    },
+    {
+      "from": "UC-00009-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 161
+        },
+        "file": "./shop.ds",
+        "line": 159
+      },
+      "to": "extra"
+    },
+    {
+      "from": "extra",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 165
+        },
+        "file": "./shop.ds",
+        "line": 162
+      },
+      "to": "extra@desk"
+    },
+    {
+      "from": "extra@desk",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 164
+        },
+        "file": "./shop.ds",
+        "line": 164
+      },
+      "to": "extra@desk::serve"
+    },
+    {
       "from": "REQ-00003-1",
       "kind": "refines",
       "location": {
@@ -4798,6 +5008,48 @@
         "line": 135
       },
       "to": "diagram:classes"
+    },
+    {
+      "from": "UC-00008-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 158
+        },
+        "file": "./shop.ds",
+        "line": 156
+      },
+      "to": "UC-00007-1"
+    },
+    {
+      "from": "UC-00009-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 161
+        },
+        "file": "./shop.ds",
+        "line": 159
+      },
+      "to": "UC-00008-1"
+    },
+    {
+      "from": "extra@desk::serve",
+      "kind": "realises",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 164
+        },
+        "file": "./shop.ds",
+        "line": 164
+      },
+      "to": "UC-00009-1"
     },
     {
       "from": "shop@store::Desk::sell::sequence::m0",

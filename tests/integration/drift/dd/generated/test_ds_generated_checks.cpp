@@ -4,7 +4,8 @@
 // word and at the same line, the findings of their codes ds 0.3.44 recorded in shop.ds.json:
 // - a code of several checks, and a field a kind does not declare (DS-1028): W-PARENT-IGNORED (a requirement's parent:,
 //   and a verification's or a constraint's undeclared one) and W-DEFINITION-NO-CASE (no if, or an empty one);
-// - the text forms (DS-1029): W-RULE-NO-CLAIM (if, count, split, > over numbers) and W-DIAGRAM-DEPTH (matches).
+// - the text forms (DS-1029): W-RULE-NO-CLAIM (if, count, split, > over numbers) and W-DIAGRAM-DEPTH (matches);
+// - any over a closure (DS-1030): W-USECASE-UNREALISED (realised, or a use case specialising it at any depth is).
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -45,7 +46,8 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return true;
   }
 
-  /// The workspace's entities of the kinds the double has, each by ds's id, with its fields and its line.
+  /// The workspace's entities of the kinds the double has, each by ds's id, with its fields and its line; every
+  /// instance's refs as ds's relations of that name, from it to each it names (DS-1030).
   static model::Model workspace() {
     static const std::map<std::string, model::Kind> kKinds = {
         {"driftspec:artefacts.requirement", model::Kind::Requirement},
@@ -53,7 +55,8 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:artefacts.constraint", model::Kind::Constraint},
         {"driftspec:logic.definition", model::Kind::Definition},
         {"driftspec:logic.rule", model::Kind::Rule},
-        {"driftspec:views.diagram", model::Kind::Diagram}};
+        {"driftspec:views.diagram", model::Kind::Diagram},
+        {"driftspec:artefacts.usecase", model::Kind::UseCase}};
     std::map<std::string, std::string> idOf;
     const Json names = read("shop.names.json");
     for (const auto& [id, name] : names.items()) idOf[name.get<std::string>()] = id;
@@ -68,6 +71,11 @@ class TestDsGeneratedChecks : public ::testing::Test {
       for (const auto& [key, value] : i["attributes"].items())
         if (field(value, text)) e.fields[key] = text;
       m.declare(e);
+    }
+    for (const auto& i : instances["instances"]) {
+      const std::string from = idOf.at(i["name"].get<std::string>());
+      for (const auto& [ref, names] : i["refs"].items())
+        for (const auto& name : names) m.relate({ref, from, idOf.at(name.get<std::string>())});
     }
     return m;
   }
@@ -85,12 +93,14 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return out;
   }
 
-  /// What ds 0.3.44 recorded on the workspace, of the codes asked.
+  /// What ds 0.3.44 recorded on the workspace, of the codes asked: its findings and its coverage.
   static Seen recorded(const std::set<std::string>& codes) {
     const Json ds = read("shop.ds.json");
     Seen out;
-    for (const auto& f : ds["findings"])
-      if (codes.count(f["code"].get<std::string>())) out.insert({f["code"], f["subject"], f["message"], f["line"].get<int>()});
+    for (const char* list : {"findings", "coverage"})
+      for (const auto& f : ds[list])
+        if (codes.count(f["code"].get<std::string>()))
+          out.insert({f["code"], f["subject"], f["message"], f["line"].get<int>()});
     return out;
   }
 };
@@ -108,3 +118,9 @@ TEST_F(TestDsGeneratedChecks, TheTextFormsGiveWhatDsGivesWordForWord) {
 }
 
 
+
+TEST_F(TestDsGeneratedChecks, AnyOverAClosureGivesWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-USECASE-UNREALISED"};
+  EXPECT_EQ(recorded(codes).size(), 5u);
+  EXPECT_EQ(given(codes), recorded(codes));
+}

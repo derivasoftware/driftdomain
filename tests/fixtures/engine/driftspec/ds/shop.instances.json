@@ -178,6 +178,59 @@
       }
     },
     {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00007-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Seven, generic"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 153
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00008-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Eight, between"
+      },
+      "refs": {
+        "inherits": [
+          "UC-00007-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 156
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.usecase",
+      "name": "UC-00009-1",
+      "attributes": {
+        "operation": "greet",
+        "params": [],
+        "returns": "int",
+        "title": "Nine, specific and realised"
+      },
+      "refs": {
+        "inherits": [
+          "UC-00008-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 159
+      }
+    },
+    {
       "kind": "driftspec:artefacts.verification",
       "name": "VER-00001-1",
       "attributes": {
@@ -364,6 +417,41 @@
       "location": {
         "file": "shop.ds",
         "line": 142
+      }
+    },
+    {
+      "kind": "driftspec:structure.interface",
+      "name": "desk",
+      "attributes": {
+        "kind": "cli"
+      },
+      "refs": {
+        "operations": [
+          "desk.serve"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 162
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.operation",
+      "name": "desk.serve",
+      "attributes": {
+        "params": [
+          "x: int"
+        ],
+        "returns": "int"
+      },
+      "refs": {
+        "realises": [
+          "UC-00009-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 164
       }
     },
     {

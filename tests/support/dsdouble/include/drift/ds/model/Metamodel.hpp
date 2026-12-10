@@ -32,7 +32,8 @@ class Metamodel {
                                                        {Code::W_PARENT_IGNORED, "W-PARENT-IGNORED"},
                                                        {Code::W_DEFINITION_NO_CASE, "W-DEFINITION-NO-CASE"},
                                                        {Code::W_RULE_NO_CLAIM, "W-RULE-NO-CLAIM"},
-                                                       {Code::W_DIAGRAM_DEPTH, "W-DIAGRAM-DEPTH"}};
+                                                       {Code::W_DIAGRAM_DEPTH, "W-DIAGRAM-DEPTH"},
+                                                       {Code::W_USECASE_UNREALISED, "W-USECASE-UNREALISED"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }

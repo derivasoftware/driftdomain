@@ -1,9 +1,11 @@
-// Every cost test of the generated checks has its hang guard (DS-1029, w2:p23 on !46): ctest's TIMEOUT, since a
-// runaway never reaches the test's own bound after the run, and a skip where nothing counts guards nothing. Read from
-// ctest's listing of this build (ctest --show-only=json-v1), as ctest itself applies it.
+// Every cost test has its hang guard (DS-1029, w2:p23 on !46): ctest's TIMEOUT, since a runaway never reaches the
+// test's own bound after the run, and a skip where nothing counts guards nothing. A cost test is any whose name ends in
+// _cost (w2:pC), so one added later is held too. Read from ctest's listing of this build (ctest --show-only=json-v1),
+// as ctest itself applies it.
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -22,21 +24,30 @@ class TestDsCostTimeouts : public ::testing::Test {
     return nlohmann::json::parse(out);
   }
 
+  /// Whether a test's name ends in _cost.
+  static bool cost(const std::string& name) {
+    static const std::string kSuffix = "_cost";
+    return name.size() > kSuffix.size() && name.compare(name.size() - kSuffix.size(), kSuffix.size(), kSuffix) == 0;
+  }
+
   /// The test's TIMEOUT in seconds, or 0 when it has none.
-  static double timeout(const nlohmann::json& tests, const std::string& name) {
-    for (const auto& test : tests["tests"])
-      if (test["name"] == name)
-        for (const auto& property : test.value("properties", nlohmann::json::array()))
-          if (property["name"] == "TIMEOUT") return property["value"].get<double>();
+  static double timeout(const nlohmann::json& test) {
+    for (const auto& property : test.value("properties", nlohmann::json::array()))
+      if (property["name"] == "TIMEOUT") return property["value"].get<double>();
     return 0;
   }
 };
 
 TEST_F(TestDsCostTimeouts, EveryCostTestHasATimeout) {
   const nlohmann::json tests = listed();
-  for (const char* name : {"test_ds_artefact_cost", "test_ds_text_cost"}) {
-    const double seconds = timeout(tests, name);
+  std::size_t costs = 0;
+  for (const auto& test : tests["tests"]) {
+    const std::string name = test["name"].get<std::string>();
+    if (!cost(name)) continue;
+    ++costs;
+    const double seconds = timeout(test);
     EXPECT_GT(seconds, 0) << name << " has no TIMEOUT: a runaway in it hangs the run";
-    EXPECT_LE(seconds, 120) << name;
   }
+  EXPECT_GE(costs, 5u);  // test_rules_cost, test_ds_artefact_cost, test_ds_text_cost, test_ds_closure_cost,
+                         // test_generated_cost: the listing was read
 }

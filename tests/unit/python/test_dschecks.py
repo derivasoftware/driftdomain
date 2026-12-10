@@ -95,6 +95,35 @@ class TestDsChecks:
         assert "#include <cstddef>\n#include <string_view>" in header
         assert "  static std::size_t pieces(std::string_view t, std::string_view sep);" in header
 
+    def test_a_closure_is_made_in_run_once_before_the_walk_and_handed_to_its_check(self, ds_domain):
+        """DS-1030: the relation indexed once by the end a step back starts at, one pass from where W holds."""
+        ds_domain.entities["artefacts.requirement"]["refs"].append(
+            {"name": "refines", "target": "artefacts.requirement", "min": 0, "max": None, "base": "traces",
+             "inverse": "refined-by", "rules": []})
+        ds_domain.domain["checks"].append({
+            "code": "W-UNREACHED", "severity": "warning", "for": [{"var": "r", "entity": "artefacts.requirement"}],
+            "assert": {"mode": "always", "expr": {"quant": "any", "in": {"call": "closure", "args": [
+                {"path": ["r", "refined-by"]}]}, "var": "s", "where": {"op": "not", "e": {"call": "empty", "args": [
+                    {"path": ["s", "verified-by"]}]}}}},
+            "message": "{r}"})
+        c = DsChecks(ds_domain, "C")
+        text = c.source(["W-UNREACHED"], "c.hpp")
+        run = text[text.index("void C::run("):text.index("// W-UNREACHED")]
+        assert "#include <string_view>\n#include <unordered_map>\n" in text
+        assert run.index("verifies_to.insert(relation.to)") < run.index("std::unordered_set<std::string_view> refined_by_reaching;")
+        assert "index.visitOfKind(kRefines, [&back](const model::Relation& relation) { back[relation.from].push_back(relation.to); });" in run
+        assert "    const auto holds = [&](const model::Entity& s) { return !((verifies_to.count(s.id) == 0)); };" in run
+        assert "if (seed.second.kind == model::Kind::Requirement && holds(seed.second)) todo.push_back(seed.second.id);" in run
+        assert "if (refined_by_reaching.insert(from).second) todo.push_back(from);  // each id once: a cycle ends" in run
+        assert run.index("refined_by_reaching.insert") < run.index("for (const auto& entry : model.entities())")
+        assert "unreached(context, refined_by_reaching, e, out);" in run
+        assert "<unordered_map>" not in DsChecks(ds_domain, "C").source(["W-VER-NO-TEST"], "c.hpp")
+
+    def test_two_checks_reading_one_name_as_two_sets_are_refused(self, ds_domain):
+        c = DsChecks(ds_domain, "C")
+        with pytest.raises(ValueError, match="two checks of C read x as two different sets"):
+            c.run([("a", {"x": ("verifies", "to")}, "Requirement"), ("b", {"x": ("verifies", "from")}, "Verification")])
+
     def test_an_if_takes_its_condition_in_one_pair_of_parentheses(self):
         assert DsChecks.bare("(a == 0)") == "(a == 0)"
         assert DsChecks.bare("(a) && (b)") == "((a) && (b))"

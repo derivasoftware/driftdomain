@@ -15,6 +15,8 @@ class DsExpressions:
     else is refused, naming the form. `reads` (in the order first read), `keys` and `sets` gather what the
     expressions need, for DsChecks to write ahead of them."""
 
+    CLOSURE = {"back", "back_count", "holds", "todo", "seed", "reached", "up", "from", "index", "model", "context"}
+
     def __init__(self, domain: DsDomain, env: dict):
         self.domain: DsDomain = domain
         self.env: dict = env  # variable -> entity
@@ -25,6 +27,7 @@ class DsExpressions:
         self.uses: set = set()  # what the class writes beside the checks: "pieces", "regex"
         self.guards: list = []  # the fields an enclosing if's condition finds written: (variable, field)
         self.branch: int = 0  # how many if branches the expression is in
+        self.closures: dict = {}  # C++ name -> the set any over a closure reads, made once per walk (DS-1030)
 
     @staticmethod
     def q(text: str) -> str:
@@ -46,6 +49,8 @@ class DsExpressions:
             return self.path(e["path"])
         if "call" in e:
             return self.call(e)
+        if "quant" in e:
+            return self.quantifier(e)
         return self.operation(e)
 
     def literal(self, value: object) -> str:
@@ -124,6 +129,48 @@ class DsExpressions:
             raise ValueError(f"ds checks have no read of {var}.{step} in an if branch no written({var}.{step}) chose")
         return f"{var}.fields.find({self.key(step)})->second"
 
+    def quantifier(self, e: dict) -> str:
+        """any(s in closure(x.R) where W(s)): whether x reaches, at one step or more along R, an s where W holds, as the
+        engine's closure reaches (the start only on a cycle). The ids from which one is reached are a set made once per
+        walk, by one pass backwards along R from where W holds (DS-1030); W reads s alone, its fields only by written."""
+        var, step = self.closed(e)
+        entity = self.env[var]
+        kind, key, value = self.within(entity, step)
+        w = DsExpressions(self.domain, {e["var"]: entity})
+        w.branch = 1  # W is evaluated apart from the binding: a field it reads is refused, as no written() chose it
+        where = w.expr(e["where"]) if e.get("where") else "true"
+        spec = (self.domain.kind(entity), kind, key, value, e["var"], where, tuple(sorted(w.keys.items())),
+                tuple(sorted(w.sets.items())))
+        name = f"{step.replace('-', '_')}_reaching"
+        while name in self.closures and self.closures[name] != spec:
+            name += "_"
+        self.closures[name] = spec
+        self.uses.add("closure")
+        return f"({name}.count({var}.id) != 0)"
+
+    def closed(self, e: dict) -> tuple[str, str]:
+        """The variable and the ref of any(s in closure(x.R) ...), refusing, named, any other shape (DS-1030)."""
+        inner = e.get("in", {})
+        args = inner.get("args", []) if inner.get("call") == "closure" else []
+        path = args[0].get("path", []) if len(args) == 1 else []
+        if e.get("quant") != "any" or len(path) != 2 or path[0] not in self.env or e.get("var") in self.env:
+            raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+        if e["var"] in self.CLOSURE:
+            raise ValueError(f"any binds {e['var']}, a name the closure's making takes")
+        return path[0], path[1]
+
+    def within(self, entity: str, step: str) -> tuple[str, str, str]:
+        """R from an entity to its own kind: (its relation's kind, the end a step back from s starts at, the end it
+        reaches). x.R holds s when a relation goes from x to s (a ref) or from s to x (an inverse)."""
+        ref = self.domain.member(entity, "refs", step)
+        if ref is not None and self.domain.targets(ref) == [entity]:
+            return step, "to", "from"
+        ref = self.domain.inverse(entity, step)
+        if ref is not None and self.domain.member(entity, "refs", ref["name"]) == ref and \
+                self.domain.targets(ref) == [entity]:
+            return ref["name"], "from", "to"
+        raise ValueError(f"ds checks have no closure of {step} that leaves {entity}")
+
     def related(self, var: str, step: str) -> str | None:
         """The set of ids `var`'s ref `step` leaves from, or that its inverse `step` reaches; None when neither."""
         entity = self.env[var]
@@ -146,6 +193,8 @@ class DsExpressions:
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
             raise ValueError(f"ds checks have no call {fn}({json.dumps(args)[:60]})")
         var, step = args[0]["path"]
+        if var not in self.env:
+            raise ValueError(f"ds checks have no path {var}.{step}")  # a variable the check does not bind here
         related = self.related(var, step)
         if related is not None:
             return f"({related}.count({var}.id) {'==' if fn == 'empty' else '!='} 0)"
