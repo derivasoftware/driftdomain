@@ -70,6 +70,22 @@ TEST(TestHeldGoldens, AWrittenNameOneEditFromAnotherAfterItsVersionIsJudged) {
   EXPECT_EQ(subjects("W-SPELT-IN"), (std::set<std::string>{"typo"}));
 }
 
+TEST(TestHeldGoldens, ARequiredHeldAttributeIsMissingOnlyWhereNothingAboveWritesIt) {
+  // DS-1061, a defect against REQ-00940-1: P writes lang and holds Q, which writes none and so holds P's; R is held by
+  // nothing and writes none. Only R lacks lang.
+  drift::dd::Engine engine;
+  engine.loadIr(drift::dd::Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "box", "parent": "static", "attributes": [{"name": "lang", "type": "text", "held": true}],
+     "refs": [{"name": "holds", "target": "box", "min": 0, "max": null, "base": "contains"}]}]}]})"));
+  engine.loadInstances(drift::dd::Json::parse(R"({"ir": "dd-ir/0", "instances": [
+    {"kind": "d:box", "name": "P", "attributes": {"lang": "go"}, "refs": {"holds": ["Q"]}},
+    {"kind": "d:box", "name": "Q"}, {"kind": "d:box", "name": "R"}]})"));
+  std::set<std::string> missing;
+  for (const auto& r : engine.run())
+    if (r.finding.code == "E-ATTR-MISSING") missing.insert(r.finding.subject);
+  EXPECT_EQ(missing, (std::set<std::string>{"d:R"}));
+}
+
 TEST(TestHeldGoldens, AHeldAttributeNothingContainsIsRefusedWhenLoaded) {
   drift::dd::Engine engine;
   try {
