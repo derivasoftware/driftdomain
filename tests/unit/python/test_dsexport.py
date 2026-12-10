@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from driftdomain.ir import dsexport
 from driftdomain.ir.dsexport import DsExport
 
 __covers__ = (DsExport,)
@@ -97,4 +98,15 @@ class TestDsExport:
         assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
         assert sorted(p.name for p in tmp_path.glob("w.*.json")) == ["w.ds.json", "w.instances.json", "w.names.json"]
         by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
-        assert by["WALK.1"]["attributes"]["label"] == "Only"  # the repo's mapping, by default (DS-1048)
+        assert by["WALK.1"]["attributes"]["label"] == "Only"  # the generator's mapping, by default (DS-1048)
+
+    def test_main_takes_the_mapping_where_driftdomain_is_installed(self, tmp_path, monkeypatch):
+        """DS-1048 (!55 review): the default mapping is Installed's, in the wheel as in a checkout, as dsgenerator's."""
+        (tmp_path / "mappings").mkdir()
+        (tmp_path / "mappings" / "driftspec.json").write_text(json.dumps({"written_name": {"Step": "title"}}))
+        monkeypatch.setattr(dsexport, "Installed", lambda: type("I", (), {"mappings": lambda self: tmp_path / "mappings"})())
+        export = tmp_path / "e.json"
+        export.write_text(json.dumps(EXPORT))
+        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
+        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
+        assert by["WALK.1"]["attributes"] == {"text": "t", "title": "Only"}

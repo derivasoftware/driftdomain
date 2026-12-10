@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+from driftdomain.installed import Installed
+
 
 class DsExport:
     """ds export's model of a workspace as dd reads it over domains/driftspec: an instance document (each entity an
@@ -24,7 +26,6 @@ class DsExport:
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step"}
     LISTS = {"params", "tests"}
-    MAPPING = Path(__file__).resolve().parents[3] / "mappings" / "driftspec.json"  # the generator's, by default
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
     REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises"}
 
@@ -137,7 +138,8 @@ class DsExport:
         ap.add_argument("--stem", required=True)
         ap.add_argument("--written", type=Path)
         ap.add_argument("--revision", help="the ds the record was made with, beside its version: driftspec 62456d72")
-        ap.add_argument("--mapping", type=Path, default=DsExport.MAPPING, help="its written_name: Kind -> attribute")
+        ap.add_argument("--mapping", type=Path, default=Installed().mappings() / "driftspec.json",
+                        help="its written_name: Kind -> attribute; the generator's, in its wheel or its checkout")
         args = ap.parse_args(argv)
         written = json.loads(args.written.read_text()) if args.written else {}
         x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision,
