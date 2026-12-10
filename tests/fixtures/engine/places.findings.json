@@ -1,0 +1,64 @@
+{
+  "findings": [
+    {
+      "code": "E-CYCLE",
+      "severity": "error",
+      "subject": "p:A",
+      "message": "a cycle: A in B in A",
+      "location": {
+        "file": "p.txt",
+        "line": 4
+      }
+    },
+    {
+      "code": "E-CYCLE",
+      "severity": "error",
+      "subject": "p:C",
+      "message": "a cycle: C in D in C",
+      "location": {
+        "file": "p.txt",
+        "line": 5
+      }
+    },
+    {
+      "code": "E-PART",
+      "severity": "error",
+      "subject": "p:P",
+      "message": "P has P.n",
+      "location": {
+        "file": "p.txt",
+        "line": 7
+      }
+    },
+    {
+      "code": "E-PART",
+      "severity": "error",
+      "subject": "p:P",
+      "message": "P has P.m",
+      "location": {
+        "file": "p.txt",
+        "line": 8
+      }
+    },
+    {
+      "code": "W-FIRST",
+      "severity": "warning",
+      "subject": "p:P",
+      "message": "P is a dataclass",
+      "location": {
+        "file": "p.txt",
+        "line": 8
+      }
+    },
+    {
+      "code": "W-FIRST",
+      "severity": "warning",
+      "subject": "p:Q",
+      "message": "Q is a dataclass",
+      "location": {
+        "file": "p.txt",
+        "line": 9
+      }
+    }
+  ]
+}

@@ -39,7 +39,22 @@ void ExpressionTyper::checkChecks() const {
     if (check.hasAssert) typeOf(check.expr, scope, where);
     for (const auto& value : check.values) typeOf(value.second, scope, where + " values " + value.first);
     if (check.hasSubject) typeOf(check.subject, scope, where + " report at");
+    if (check.hasPlace) place(check, scope, where + " place at");
   }
+}
+
+// place at P: an entity, or closing(c) of a cycle binding c, the one place that call is written (DS-1048)
+void ExpressionTyper::place(const CheckDecl& check, const TypingScope& scope, const std::string& where) const {
+  const Json& at = check.place;
+  if (!at.is_object() || at.value("call", "") != "closing") {
+    if (typeOf(at, scope, where).form != StaticType::Form::Entity) throw LoadError(where + ": an entity, or closing(c) of a cycle");
+    return;
+  }
+  const Json& args = at.at("args");
+  const bool one = args.is_array() && args.size() == 1 && args[0].contains("path") && args[0].at("path").size() == 1;
+  for (std::size_t k = 0; one && k < check.vars.size(); ++k)
+    if (check.vars[k].first == args[0].at("path")[0] && !check.ins[k].is_null() && check.ins[k].contains("cycles")) return;
+  throw LoadError(where + ": closing takes a cycle binding");
 }
 
 StaticType ExpressionTyper::typeOf(const Json& expr, const TypingScope& scope, const std::string& where) const {

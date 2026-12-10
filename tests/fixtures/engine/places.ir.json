@@ -1,0 +1,185 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "domains": [
+    {
+      "name": "p",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "box",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a box",
+          "attributes": [
+            {
+              "name": "dataclass",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "inside",
+              "target": "box",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "holds",
+              "rules": []
+            },
+            {
+              "name": "parts",
+              "target": "part",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "owner",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "part",
+          "parent": "static",
+          "traits": [],
+          "meaning": "a part",
+          "attributes": [
+            {
+              "name": "abstract",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-CYCLE",
+          "severity": "error",
+          "for": [
+            {
+              "var": "c",
+              "cycles": {
+                "entity": "box",
+                "ref": "inside"
+              }
+            }
+          ],
+          "place": {
+            "call": "closing",
+            "args": [
+              {
+                "path": [
+                  "c"
+                ]
+              }
+            ]
+          },
+          "values": {
+            "path": {
+              "call": "join",
+              "args": [
+                {
+                  "path": [
+                    "c"
+                  ]
+                },
+                {
+                  "lit": " in "
+                }
+              ]
+            }
+          },
+          "message": "a cycle: {path}"
+        },
+        {
+          "code": "E-PART",
+          "severity": "error",
+          "for": [
+            {
+              "var": "b",
+              "entity": "box"
+            },
+            {
+              "var": "x",
+              "in": {
+                "path": [
+                  "b",
+                  "parts"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "path": [
+              "b",
+              "dataclass"
+            ]
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "path": [
+                "x",
+                "abstract"
+              ]
+            }
+          },
+          "place": {
+            "path": [
+              "x"
+            ]
+          },
+          "message": "{b} has {x}"
+        },
+        {
+          "code": "W-FIRST",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "b",
+              "entity": "box"
+            }
+          ],
+          "where": {
+            "path": [
+              "b",
+              "dataclass"
+            ]
+          },
+          "place": {
+            "quant": "first",
+            "in": {
+              "path": [
+                "b",
+                "parts"
+              ]
+            },
+            "var": "x",
+            "where": {
+              "path": [
+                "x",
+                "abstract"
+              ]
+            }
+          },
+          "message": "{b} is a dataclass"
+        }
+      ],
+      "words": {},
+      "notation": {},
+      "palette": {}
+    }
+  ],
+  "layers": []
+}

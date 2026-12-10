@@ -63,6 +63,11 @@ void CheckLoader::check(const Json& written, int domain) {
     decl.subject = written.at("subject");
     resolveQuantifiers(decl.subject, domain, where);
   }
+  if (written.contains("place")) {
+    decl.hasPlace = true;
+    decl.place = written.at("place");
+    resolveQuantifiers(decl.place, domain, where);
+  }
   values(written, domain, where, decl);
   model_.addCheck(decl);
 }

@@ -41,6 +41,12 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="no call no-cycle"):
             DsChecks(ds_domain, "C").functions("E-CYCLE")
 
+    def test_a_check_placed_apart_from_its_subject_is_refused_until_members_and_cycles_bind(self, ds_domain):
+        """DS-1048: place at P needs a member or a cycle binding, which ds checks do not have yet: refused, named."""
+        ds_domain.domain["checks"][0]["place"] = {"path": ["r"]}
+        with pytest.raises(ValueError, match="W-REQ-NO-VERIFICATION is placed apart from its subject"):
+            DsChecks(ds_domain, "C").functions("W-REQ-NO-VERIFICATION")
+
     def test_a_binding_named_as_the_members_own_names_is_refused(self, ds_domain):
         ds_domain.domain["checks"][0]["for"][0]["var"] = "model"
         with pytest.raises(ValueError, match="binds model, a name the generated member takes"):

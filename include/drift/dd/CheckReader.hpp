@@ -28,7 +28,7 @@ class CheckReader {
   /// The kind a binding names, through the modules.
   std::string kindOf(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json groups(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::vector<std::string>& before) const;
-  /// The parts of a check after its bindings: where, assert, subject, values, message, fix.
+  /// The parts of a check after its bindings: where, assert, subject, place, values, message, fix.
   void tail(const SyntaxTree& tree, TSNode node, const Expressions& exprs, Json& out) const;
 
   const Names& names_;

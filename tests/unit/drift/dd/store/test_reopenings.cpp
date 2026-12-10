@@ -46,3 +46,16 @@ TEST(TestReopenings, JoinsATextAsDsAddsAFieldUp) {
   EXPECT_EQ(Reopenings::joined("cpp, python", "python"), "cpp, python");
   EXPECT_EQ(Reopenings::joined("cpp", "c"), "cpp, c");  // a part, not a prefix
 }
+
+// DS-1048: where each ref writes each target adds up; a target located twice keeps where it was first written
+TEST(TestReopenings, KeepsWhereARefFirstWritesEachTarget) {
+  Reopenings::Conflicts conflicts;
+  const Ojson doc = Ojson::parse(R"({"instances": [
+    {"kind": "t:m", "name": "x", "refs": {"has": ["t:p"]}, "ref_locations": {"has": {"t:p": {"file": "f", "line": 1}}}},
+    {"kind": "t:m", "name": "x", "refs": {"has": ["t:p", "t:q"]},
+     "ref_locations": {"has": {"t:p": {"file": "f", "line": 5}, "t:q": {"file": "f", "line": 6}}}}]})");
+  const auto merged = Reopenings::merged(doc, {}, conflicts);
+  ASSERT_TRUE(merged);
+  EXPECT_EQ((*merged)["instances"][0]["ref_locations"],
+            Ojson::parse(R"({"has": {"t:p": {"file": "f", "line": 1}, "t:q": {"file": "f", "line": 6}}})"));
+}

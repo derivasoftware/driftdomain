@@ -13,10 +13,12 @@ domain driftspec {
       ref inherits -> usecase [0..*] : depends  inverse specialised-by
     }
 
-    // StructureCheck::checkCycles over inherits: each cycle once; a use case's cycle is of use cases alone (DS-1027)
+    // StructureCheck::checkCycles over inherits: each cycle once; a use case's cycle is of use cases alone (DS-1027),
+    // at the inherits that closes it (DS-1048)
     check E-INHERITANCE-CYCLE : error {
       for cycle c in inherits of usecase
       values { path: join(c, " derives from ") }
+      place at closing(c)
       message "a cycle: {path}"
     }
 

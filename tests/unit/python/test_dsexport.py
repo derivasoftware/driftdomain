@@ -29,7 +29,8 @@ EXPORT = {
         {"kind": "contains", "from": "shop@store", "to": "shop@store::Point"},
         {"kind": "contains", "from": "shop@store::Point", "to": "shop@store::Point::norm"},
         {"kind": "contains", "from": "diagram:WALK", "to": "diagram:WALK::1"},
-        {"kind": "calls", "from": "shop@store::Desk::sell::sequence::m0", "to": "shop@store::Point::norm"},
+        {"kind": "calls", "from": "shop@store::Desk::sell::sequence::m0", "to": "shop@store::Point::norm",
+         "location": loc(5)},
         {"kind": "about", "from": "shop@store::Point", "to": "shop"},
     ],
     "findings": [{"code": "W-X", "subject": "shop@store::Point", "message": "m", "location": loc(3)}],
@@ -47,7 +48,7 @@ class TestDsExport:
         assert list(x.names())[0] == "shop@store::Desk::sell::sequence::m0"  # the longest first
 
     def test_an_entity_is_an_instance_of_the_domains_kind_its_fields_flags_and_relations_as_written(self):
-        doc = DsExport(EXPORT, "w.ds").instances("w")
+        doc = DsExport(EXPORT, "w.ds", named={"step": "label"}).instances("w")
         by = {i["name"]: i for i in doc["instances"]}
         assert by["Point"]["kind"] == "driftspec:structure.class"
         assert by["Point"]["attributes"] == {"dataclass": True}
@@ -58,6 +59,18 @@ class TestDsExport:
         assert by["WALK"]["refs"] == {"steps": ["WALK.1"]}
         assert by["WALK.1"]["attributes"] == {"text": "t", "label": "Only"}  # its written name (DS-1047)
         assert by["Point"]["location"] == {"file": "w.ds", "line": 3}
+
+    def test_a_ref_is_located_where_ds_writes_its_relation(self):
+        """DS-1048: ref_locations, {ref: {target: {file, line}}}, from each relation the export locates; none else."""
+        by = {i["name"]: i for i in DsExport(EXPORT, "w.ds").instances("w")["instances"]}
+        assert by["Desk.sell.m0"]["ref_locations"] == {"calls": {"Point.norm": {"file": "w.ds", "line": 5}}}
+        assert "ref_locations" not in by["Point"]  # its contains has no location
+
+    def test_a_written_name_is_the_mappings_written_name(self):
+        """DS-1048: the attribute that holds a kind's written name is the generator mapping's, said once."""
+        assert DsExport.named_of({"written_name": {"Step": "label"}}) == {"step": "label"}
+        by = {i["name"]: i for i in DsExport(EXPORT, "w.ds").instances("w")["instances"]}
+        assert by["WALK.1"]["attributes"] == {"text": "t"}  # named by none: not held
 
     def test_a_language_held_from_the_container_is_not_written_and_written_puts_back_what_the_export_leaves_out(self):
         doc = DsExport(EXPORT, "w.ds", {"Point.norm": {"params": ["a: int", "b: int = 0"]}}).instances("w")
@@ -83,3 +96,5 @@ class TestDsExport:
         export.write_text(json.dumps(EXPORT))
         assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
         assert sorted(p.name for p in tmp_path.glob("w.*.json")) == ["w.ds.json", "w.instances.json", "w.names.json"]
+        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
+        assert by["WALK.1"]["attributes"]["label"] == "Only"  # the repo's mapping, by default (DS-1048)

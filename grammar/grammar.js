@@ -124,6 +124,9 @@ module.exports = grammar({
       optional(seq('values', '{', repeat($.value_entry), '}')),
       // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
       optional(seq('report', 'at', field('subject', $._expression))),
+      // PROVISIONAL: `place at P`: where the finding is written, apart from its subject: an entity's line, or
+      // closing(c), where the ref that closes a cycle is written; none, absent or unwritten: the subject's (DS-1048)
+      optional(seq('place', 'at', field('place', $._primary))),
       optional(seq('message', field('message', $.string))),
       optional(seq('fix', field('fix', $.string))), '}'),
     _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),

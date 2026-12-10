@@ -28,6 +28,7 @@ domain driftspec {
       always m.argc == count(o.params) or join(o.params, ",") matches "="
       values { most: count(o.params), s: plural(count(o.params), "", "s") }
       report at o
+      place at m  // at the message that calls it (DS-1048)
       message "{o} takes {most} parameter{s}, {m.argc} given"
     }
   }

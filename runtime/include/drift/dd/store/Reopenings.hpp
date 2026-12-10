@@ -70,6 +70,10 @@ class Reopenings {
       for (const auto& a : later["attributes"].items()) attribute(kept, later, a.key(), a.value(), spec, at, conflicts);
     if (later.contains("refs") && later["refs"].is_object())
       for (const auto& r : later["refs"].items()) gathered(kept["refs"][r.key()], r.value());
+    if (later.contains("ref_locations") && later["ref_locations"].is_object())  // where each target is first written (DS-1048)
+      for (const auto& r : later["ref_locations"].items())
+        for (const auto& t : r.value().items())
+          if (!kept["ref_locations"][r.key()].contains(t.key())) kept["ref_locations"][r.key()][t.key()] = t.value();
     if (!kept.contains("location") && later.contains("location")) kept["location"] = later["location"];
     if (!kept.contains("history") && later.contains("history")) kept["history"] = later["history"];
   }

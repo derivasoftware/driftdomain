@@ -103,6 +103,9 @@ class DsChecks:
     def function(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
         """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
         var = c["for"][0]["var"]
+        if "place" in c:  # placed apart from its subject: by a member or a cycle, bindings ds checks do not have yet
+            raise ValueError(f"{code} is placed apart from its subject: ds checks place it once they bind members "
+                             "and cycles (DS-1049, DS-1051)")
         x = DsExpressions(self.domain, {var: c["for"][0]["entity"]})
         x.diagram_names = code in self.domain.diagram_name_codes
         over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 else None

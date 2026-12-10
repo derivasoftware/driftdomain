@@ -24,6 +24,10 @@ class InstanceLoader {
   store::Reopenings::Specs specs(const Json& document) const;
   Instance instance(const Json& written) const;
   static void refs(const Instance& instance);
+  /// Its ref_locations, {ref: {target: {file, line}}}, or a LoadError (DS-1048).
+  static void refLocations(const Instance& instance);
+  /// Whether a location is written {file, line}.
+  static bool located(const Json& location);
   static void location(const Json& written, Instance& instance);
 
   Model& model_;

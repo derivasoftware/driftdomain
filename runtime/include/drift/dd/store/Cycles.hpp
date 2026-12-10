@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/dd/store/Group.hpp"
@@ -37,9 +38,18 @@ class Cycles {
           const Instance& target = store_.at(t);
           if (t == i || (target.name != written && target.qname() != written)) continue;
           next_[store_.at(i).name].push_back(t);
+          placeOf_.emplace(std::make_pair(store_.at(i).name, t), where(i, ref, written));
           idOf_[store_.at(i).name] = i;
           idOf_[target.name] = t;
         }
+  }
+
+  // where the instance's ref writes the target, or none (DS-1048)
+  const std::pair<std::string, std::int64_t>* where(int id, const std::string& ref, const std::string& target) const {
+    const auto by = store_.at(id).wroteAt.find(ref);
+    if (by == store_.at(id).wroteAt.end()) return nullptr;
+    const auto at = by->second.find(target);
+    return at == by->second.end() ? nullptr : &at->second;
   }
 
   void walk(const std::string& node) {
@@ -69,12 +79,19 @@ class Cycles {
     g.names = cycle;
     g.names.push_back(to);
     g.at = idOf_[cycle.front()];
+    const auto closing = placeOf_.find(std::make_pair(path_.back(), idOf_[to]));  // the edge that closes it (DS-1048)
+    if (closing != placeOf_.end() && closing->second) {
+      g.file = closing->second->first;
+      g.line = closing->second->second;
+      g.placed = true;
+    }
     out_.push_back(g);
   }
 
   const StoreBase& store_;
   std::map<std::string, std::vector<int>> next_;
   std::map<std::string, int> idOf_;
+  std::map<std::pair<std::string, int>, const std::pair<std::string, std::int64_t>*> placeOf_;  ///< an edge: where written
   std::vector<Group> out_;
   std::set<std::string> reported_;
   std::set<std::string> done_;

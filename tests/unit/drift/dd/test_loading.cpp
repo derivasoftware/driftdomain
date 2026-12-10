@@ -238,3 +238,31 @@ TEST(TestInstanceLoader, RefusesAnInstanceOfTheWrongShape) {
   EXPECT_THROW(loader.load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x", "name": "n", "refs": {"p": "q"}}]})")), LoadError);
   EXPECT_THROW(loader.load(Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x", "name": "n", "location": {"file": "f"}}]})")), LoadError);
 }
+
+// DS-1048: place at P is an entity, or closing(c) of a cycle binding; anything else is refused at load, named
+TEST(TestIrLoader, RefusesAPlaceThatIsNoEntityOrAClosingOfNoCycle) {
+  const std::string bind = R"("for": [{"var": "r", "entity": "req"}], "message": "m", )";
+  const auto load = [&bind](const std::string& place) {
+    Model model;
+    IrLoader(model).load(Json::parse(LoadedDomain::ir(R"(, "checks": [{"code": "W-P", "severity": "warning", )" + bind + place + "}]")));
+  };
+  EXPECT_NO_THROW(load(R"("place": {"path": ["r"]})"));
+  EXPECT_THROW(load(R"("place": {"path": ["r", "status"]})"), LoadError);  // an enum: no entity
+  EXPECT_THROW(load(R"("place": {"path": ["r", "parent"]})"), LoadError);  // a ref is a set: no place yet
+  EXPECT_THROW(load(R"("place": {"call": "closing", "args": [{"path": ["r"]}]})"), LoadError);  // r is no cycle
+  EXPECT_THROW(load(R"("place": {"call": "closing", "args": []})"), LoadError);
+}
+
+// DS-1048: ref_locations is {ref: {target: {file, line}}}; any other shape is refused
+TEST(TestInstanceLoader, RefusesRefLocationsOfTheWrongShape) {
+  Model model;
+  Workspace workspace(model);
+  InstanceLoader loader(model, workspace);
+  const auto with = [](const std::string& at) {
+    return Json::parse(R"({"ir": "dd-ir/0", "instances": [{"kind": "d:x", "name": "n", "ref_locations": )" + at + "}]}");
+  };
+  EXPECT_NO_THROW(loader.load(with(R"({"p": {"q": {"file": "f", "line": 2}}})")));
+  EXPECT_THROW(loader.load(with(R"({"p": ["q"]})")), LoadError);
+  EXPECT_THROW(loader.load(with(R"({"p": {"q": {"file": "f"}}})")), LoadError);
+  EXPECT_THROW(loader.load(with(R"(["p"])")), LoadError);
+}

@@ -145,6 +145,31 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
     }
 
+    requirement REQ-01412-1 {
+      status: draft
+      title: The store generator shall write a check's place as dd check places its finding, and dsexport shall write where ds writes each ref, as the instance document's ref_locations
+      text:
+        DS-1048, the generator's half of REQ-01411-1. A check with `place at closing(c)` is reported where the
+        cycle's closing ref is written, when written, else at its subject; `place at` an entity, at that entity's
+        line, at the subject when it reads an absent or is unlocated; the generated store reads ref_locations and its
+        cycle walk keeps each edge's place, as dd check's. dsexport writes ref_locations from ds's relations, and
+        takes the attribute holding a kind's written name from the mapping's written_name, said once (w2:pC's !51
+        review). The ds generator refuses a placed check until it binds members and cycles (DS-1049, DS-1051).
+      rationale: DS-953 consolidation, C2 (code-f3); the generated store and dd check give one findings document.
+      tags: dsgenerator, store, driftspec
+    }
+
+    verification VER-01412-1 {
+      status: draft
+      @requirement REQ-01412-1
+      title: Integration tests confirm the store generated from the places case finds what dd check finds, byte for byte, and the kept ds export re-records the conformance case with its ref_locations
+      text: DS-1048. test_generated_places over the places case; test_dsexport_records over shop.export.json.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
+        tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
+    }
+
     requirement REQ-01410-1 {
       status: draft
       title: The driftspec domain shall hold a step's written name as a required label attribute, read by W-WALK-EMPTY's messages, and the ds generator shall write it as ds's Entity::name and name an entity without diagram: only in the codes whose messages ds writes so
@@ -529,6 +554,7 @@ package driftdomain@driftdomain {
         + keyed(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + shared(domain: str, c: dict, index: int, b: dict, env: dict, names: set[str], prelude: list[str]) -> str | None
         + finding(domain: str, c: dict, env: dict, indent: str) -> str
+        + placed(c: dict, env: dict, domain: str, said: str, msg: str, indent: str) -> str { @requirement REQ-01412-1 }
       }
     }
     module cpp_types {
@@ -1094,9 +1120,11 @@ package driftdomain@driftdomain {
       class DsExport {                         // a workspace ds exported, as the driftspec domain's instance document (DS-1027)
         @requirement REQ-01331-1
         @requirement REQ-01410-1
+        @requirement REQ-01412-1
         + export: dict
         + file: str
         + written: dict
+        + named: dict[str, str]   // ds's kind keyword -> the attribute holding its written name, the mapping's
         + revision: str | None
         + kinds: dict[str, str]
         + fields: dict[str, dict]
@@ -1106,6 +1134,9 @@ package driftdomain@driftdomain {
         + held(id_: str, field: str) -> bool
         + attributes(e: dict) -> dict
         + refs() -> dict[str, dict[str, list[str]]]
+        + ref_locations() -> dict[str, dict[str, dict[str, dict]]]
+        + relations() -> list[tuple[dict, str]]
+        + static named_of(mapping: dict) -> dict[str, str]
         + instances(workspace: str) -> dict
         + record() -> dict
         + static main(argv: list[str] | None) -> int

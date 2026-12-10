@@ -187,6 +187,8 @@ driftdomain_generate(generated_trait_refs IR "${engine_fixtures}/trait-refs.ir.j
 # groups, cycles-closure: group and cycle bindings, report at, key, first/rest/count/join of a group, closure (DS-964)
 driftdomain_generate(generated_groups IR "${engine_fixtures}/groups.ir.json")
 driftdomain_generate(generated_cycles_closure IR "${engine_fixtures}/cycles-closure.ir.json")
+# places: place at closing(c) and at an entity, written or not, and one absent: at the subject then (DS-1048)
+driftdomain_generate(generated_places IR "${engine_fixtures}/places.ir.json")
 # expression forms: one check per form of DS-973 (first where, split, unique, first of a list, if, members), read
 # from its .dd at build time; held to the engine's findings by name, for VER-00951-1
 driftdomain_generate(generated_expression_forms DD "${engine_fixtures}/forms/domain")
@@ -213,7 +215,7 @@ file(GLOB sketch_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/fixtures/reader
 driftdomain_generate(generated_sketch_project DD ${sketch_dd})
 driftdomain_generate(generated_sketch_broken DD ${sketch_dd})
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input")
-foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure forms type_families records revisions sketch_project sketch_broken driftspec)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure places forms type_families records revisions sketch_project sketch_broken driftspec)
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp)
   target_link_libraries(test_generated_${domain} PRIVATE generated_${domain} GTest::gtest_main)
   set_target_properties(test_generated_${domain} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
@@ -229,6 +231,7 @@ target_compile_definitions(test_generated_history PRIVATE DD_GENERATED_FIXTURES=
 target_compile_definitions(test_generated_trait_refs PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="trait-refs")
 target_compile_definitions(test_generated_groups PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="groups")
 target_compile_definitions(test_generated_cycles_closure PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="cycles-closure")
+target_compile_definitions(test_generated_places PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="places")
 target_compile_definitions(test_generated_forms PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="forms")
 target_compile_definitions(test_generated_type_families PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="type-families")
 target_compile_definitions(test_generated_records PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="records")
