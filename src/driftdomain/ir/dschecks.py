@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 
+from driftdomain.ir.dscycles import DsCycles
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.dsexpressions import DsExpressions
 from driftdomain.ir.dshelpers import DsHelpers
@@ -50,11 +51,19 @@ class DsChecks:
     def within(self, c: dict) -> bool:
         """Whether the check is over a kind of the module asked, or a base of one: W-FIELD-UNKNOWN is checked in every
         module (DS-1031), a check over a base in the module of the kinds descending from it (DS-1032)."""
-        return self.module is None or bool(self.domain.kinds(c.get("for", [{}])[0].get("entity", ""), self.module))
+        return self.module is None or bool(self.domain.kinds(self.over(c), self.module))
+
+    @staticmethod
+    def over(c: dict) -> str:
+        """The entity the check is over: its first binding's, or the one whose cycles it binds (DS-1051)."""
+        first = c.get("for", [{}])[0]
+        return first.get("entity") or first.get("cycles", {}).get("entity", "")
 
     def checked(self, code: str, c: dict) -> dict:
         """The check, refused when it binds other than one entity of ds by a name of its own, and after it, at most the
         fields that entity writes and its kind does not declare (k in unknown(x), DS-1031)."""
+        if DsCycles.binds(c):  # the cycles of a ref: ds's walk (DS-1051)
+            return DsCycles(self.domain, self.name).checked(c)
         bound = c.get("for", [])
         second = len(bound) == 2 and (self.unknown(bound) or self.holding(c) is not None)
         if not 1 <= len(bound) <= 2 or "entity" not in bound[0] or (len(bound) == 2 and not second):
@@ -112,11 +121,15 @@ class DsChecks:
 
     def functions(self, code: str) -> list[tuple[str, str, str, dict, str]]:
         """Per check of the code: (its member, declaration, definition, the sets it reads, the kinds it is asked of)."""
-        return [(member, *self.function(code, c, member), self.domain.kinds(c["for"][0]["entity"], self.module))
+        return [(member, *self.function(code, c, member), [] if DsCycles.binds(c) else self.domain.kinds(c["for"][0]["entity"], self.module))
                 for member, c in self.checks_of(code)]
 
     def function(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
-        """(its declaration, its definition, the sets it reads: name -> (relation kind, end))."""
+        """(its declaration, its definition, the sets it reads: name -> (relation kind, end)); a cycle check reads none,
+        its walk is called once by run() (DS-1051)."""
+        if DsCycles.binds(c):
+            self.uses.add("cycles")
+            return (*DsCycles(self.domain, self.name).function(code, c, member), {member: ("cycles", None)})
         var = c["for"][0]["var"]
         holding = self.holding(c)
         x = self.expressions(code, c, holding)
@@ -170,8 +183,8 @@ class DsChecks:
 
     @staticmethod
     def placed(code: str, c: dict, holding: tuple | None) -> str:
-        """The variable whose place the finding is at: the subject's, or a member's the check places it at (DS-1049);
-        at a cycle's closing edge, not yet (DS-1051)."""
+        """The variable whose place the finding is at: the subject's, or a member's the check places it at (DS-1049); a
+        cycle's closing edge is a cycle binding's place, written by DsCycles (DS-1051)."""
         var = c["for"][0]["var"]
         if "place" not in c:
             return var
@@ -179,7 +192,7 @@ class DsChecks:
         if holding is not None and path == [holding[0]]:
             return holding[0]
         raise ValueError(f"{code} is placed at {json.dumps(c['place'])[:60]}: ds checks place a finding at its subject "
-                         "or at a member it binds, not at a cycle's closing edge yet (DS-1051)")
+                         "or at a member it binds; closing(c) places only a cycle binding's (DS-1051)")
 
     @staticmethod
     def loop(name: str, var: str, member: str, said: str) -> str:
@@ -256,7 +269,7 @@ class DsChecks:
                     raise ValueError(f"two checks of {self.name} read {n} as two different sets")
         closures = {n: v[1] for n, v in every.items() if v[0] == "closure"}
         holders = {n: v[1] for n, v in every.items() if v[0] == "members"}
-        sets = {n: v for n, v in every.items() if v[0] not in ("closure", "members")}
+        sets = {n: v for n, v in every.items() if v[0] not in ("closure", "members", "cycles")}
         for spec in closures.values():
             sets.update(dict(spec[7]))
         kinds = "".join(f"  static const std::string k{Names.pascal(kind)}({json.dumps(kind)});\n"
@@ -270,7 +283,9 @@ class DsChecks:
             for n, (kind, end) in sorted(sets.items()))
         made += "".join(self.closure(n, spec) for n, spec in sorted(closures.items()))
         made += "".join(self.holders(n, kind, target) for n, (kind, target) in sorted(holders.items()))
-        index = "  const model::Index index = model.index();\n" if sets or closures or holders else ""
+        walks = DsCycles.calls(every)  # each cycle check walked once, before the entities (DS-1051)
+        made += walks
+        index = "  const model::Index index = model.index();\n" if any((sets, closures, holders, walks)) else ""
         return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
                 f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
                 f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
@@ -328,6 +343,7 @@ class DsChecks:
         functions += DsHelpers(self.uses).definitions(self.name)
         needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"], "members": ["algorithm", "vector"],
                  "held": ["unordered_map", "vector"],
+                 "cycles": list(DsCycles.HEADERS),
                  "parts": ["set"]}
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
             h for use in sorted(self.uses) for h in needs.get(use, [])]))
