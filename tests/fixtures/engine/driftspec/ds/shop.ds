@@ -1,6 +1,6 @@
 // The ds side of the driftspec domain's conformance case (DS-1027): one case of each of the domain's 15 codes, as ds
 // writes them; shop.instances.json is the same workspace as dd reads it, shop.ds.json what ds 0.3.44 reports of it.
-// shop.instances.json is ds export's, save pad's params, written as here: the export leaves a parameter's default out.
+// Re-recorded with python -m driftdomain.ir.dsexport (README.md); shop.written.json puts back pad's default.
 package shop {
   language: rusy
   requirement REQ-00001-1 {

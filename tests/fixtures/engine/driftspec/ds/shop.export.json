@@ -1,0 +1,4897 @@
+{
+  "breaches": {},
+  "coverage": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "message": "REQ-00002-1 is approved and nothing verifies it",
+      "severity": "coverage",
+      "subject": "REQ-00002-1"
+    },
+    {
+      "code": "W-REQ-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "message": "REQ-00002-1 is approved and nothing satisfies it, by itself or through its refinements",
+      "severity": "coverage",
+      "subject": "REQ-00002-1"
+    },
+    {
+      "code": "W-VER-NO-TEST",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 34
+        },
+        "file": "./shop.ds",
+        "line": 30
+      },
+      "message": "VER-00002-1 verifies by test but names no tests",
+      "severity": "coverage",
+      "subject": "VER-00002-1"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 37
+        },
+        "file": "./shop.ds",
+        "line": 35
+      },
+      "message": "UC-00001-1 is realised by no interface operation, nor is any use case that specialises it",
+      "severity": "coverage",
+      "subject": "UC-00001-1"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 40
+        },
+        "file": "./shop.ds",
+        "line": 38
+      },
+      "message": "UC-00002-1 is realised by no interface operation, nor is any use case that specialises it",
+      "severity": "coverage",
+      "subject": "UC-00002-1"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 43
+        },
+        "file": "./shop.ds",
+        "line": 41
+      },
+      "message": "UC-00003-1 is realised by no interface operation, nor is any use case that specialises it",
+      "severity": "coverage",
+      "subject": "UC-00003-1"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 49
+        },
+        "file": "./shop.ds",
+        "line": 47
+      },
+      "message": "UC-00005-1 is realised by no interface operation, nor is any use case that specialises it",
+      "severity": "coverage",
+      "subject": "UC-00005-1"
+    },
+    {
+      "code": "W-USECASE-UNREALISED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 52
+        },
+        "file": "./shop.ds",
+        "line": 50
+      },
+      "message": "UC-00006-1 is realised by no interface operation, nor is any use case that specialises it",
+      "severity": "coverage",
+      "subject": "UC-00006-1"
+    },
+    {
+      "code": "W-OPERATION-NO-BEHAVIOUR",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 55
+        },
+        "file": "./shop.ds",
+        "line": 55
+      },
+      "message": "shop@api::run has no sequence that says how it is handled",
+      "severity": "coverage",
+      "subject": "shop@api::run"
+    },
+    {
+      "code": "W-RULE-NO-REQUIREMENT",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 61
+        },
+        "file": "./shop.ds",
+        "line": 57
+      },
+      "message": "shop@RULE-1 answers to no requirement or constraint: write @requirement <ID> or @constraint <ID>",
+      "severity": "coverage",
+      "subject": "shop@RULE-1"
+    }
+  ],
+  "entities": [
+    {
+      "expected": false,
+      "fields": {
+        "parent": "REQ-00001-1",
+        "title": "A bound"
+      },
+      "flags": [],
+      "id": "CST-00001-1",
+      "kind": "constraint",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 146
+        },
+        "file": "./shop.ds",
+        "line": 143
+      },
+      "name": "CST-00001-1",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "status": "approved",
+        "title": "The shop shall sell"
+      },
+      "flags": [],
+      "id": "REQ-00001-1",
+      "kind": "requirement",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 9
+        },
+        "file": "./shop.ds",
+        "line": 6
+      },
+      "name": "REQ-00001-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "parent": "REQ-00001-1",
+        "status": "approved",
+        "title": "The shop shall bill"
+      },
+      "flags": [],
+      "id": "REQ-00002-1",
+      "kind": "requirement",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "name": "REQ-00002-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "title": "The shop shall count"
+      },
+      "flags": [],
+      "id": "REQ-00003-1",
+      "kind": "requirement",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 19
+        },
+        "file": "./shop.ds",
+        "line": 16
+      },
+      "name": "REQ-00003-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "title": "The shop shall total"
+      },
+      "flags": [],
+      "id": "REQ-00004-1",
+      "kind": "requirement",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 23
+        },
+        "file": "./shop.ds",
+        "line": 20
+      },
+      "name": "REQ-00004-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "One"
+      },
+      "flags": [],
+      "id": "UC-00001-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 37
+        },
+        "file": "./shop.ds",
+        "line": 35
+      },
+      "name": "UC-00001-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Two"
+      },
+      "flags": [],
+      "id": "UC-00002-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 40
+        },
+        "file": "./shop.ds",
+        "line": 38
+      },
+      "name": "UC-00002-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Three"
+      },
+      "flags": [],
+      "id": "UC-00003-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 43
+        },
+        "file": "./shop.ds",
+        "line": 41
+      },
+      "name": "UC-00003-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Four"
+      },
+      "flags": [],
+      "id": "UC-00004-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 46
+        },
+        "file": "./shop.ds",
+        "line": 44
+      },
+      "name": "UC-00004-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Five, generic"
+      },
+      "flags": [],
+      "id": "UC-00005-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 49
+        },
+        "file": "./shop.ds",
+        "line": 47
+      },
+      "name": "UC-00005-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "operation": "greet",
+        "params": "",
+        "returns": "int",
+        "title": "Six, specific and unrealised"
+      },
+      "flags": [],
+      "id": "UC-00006-1",
+      "kind": "usecase",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 52
+        },
+        "file": "./shop.ds",
+        "line": 50
+      },
+      "name": "UC-00006-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "method": "test",
+        "tests": "t.cpp::T.A",
+        "title": "A test sells"
+      },
+      "flags": [],
+      "id": "VER-00001-1",
+      "kind": "verification",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 29
+        },
+        "file": "./shop.ds",
+        "line": 24
+      },
+      "name": "VER-00001-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "method": "test",
+        "title": "A test counts"
+      },
+      "flags": [],
+      "id": "VER-00002-1",
+      "kind": "verification",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 34
+        },
+        "file": "./shop.ds",
+        "line": 30
+      },
+      "name": "VER-00002-1",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "method": "review",
+        "parent": "REQ-00001-1",
+        "title": "A review"
+      },
+      "flags": [],
+      "id": "VER-00009-1",
+      "kind": "verification",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 151
+        },
+        "file": "./shop.ds",
+        "line": 147
+      },
+      "name": "VER-00009-1",
+      "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "walkthrough"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Empty",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 128
+        },
+        "file": "./shop.ds",
+        "line": 126
+      },
+      "name": "WALK_Empty",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "walkthrough"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Shop",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 141
+        },
+        "file": "./shop.ds",
+        "line": 129
+      },
+      "name": "WALK_Shop",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "show": "classes",
+        "text": "the classes"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Shop::1",
+      "kind": "step",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 134
+        },
+        "file": "./shop.ds",
+        "line": 131
+      },
+      "name": "First",
+      "scope": "diagram:WALK_Shop"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "show": "classes"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Shop::2",
+      "kind": "step",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 137
+        },
+        "file": "./shop.ds",
+        "line": 135
+      },
+      "name": "Second",
+      "scope": "diagram:WALK_Shop"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "text": "nothing shown"
+      },
+      "flags": [],
+      "id": "diagram:WALK_Shop::3",
+      "kind": "step",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 140
+        },
+        "file": "./shop.ds",
+        "line": 138
+      },
+      "name": "Third",
+      "scope": "diagram:WALK_Shop"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "depth": "-3",
+        "kind": "class"
+      },
+      "flags": [],
+      "id": "diagram:back",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 125
+        },
+        "file": "./shop.ds",
+        "line": 122
+      },
+      "name": "back",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "depth": "*",
+        "kind": "class"
+      },
+      "flags": [],
+      "id": "diagram:calls",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 116
+        },
+        "file": "./shop.ds",
+        "line": 113
+      },
+      "name": "calls",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "depth": "3",
+        "kind": "class"
+      },
+      "flags": [],
+      "id": "diagram:classes",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 112
+        },
+        "file": "./shop.ds",
+        "line": 109
+      },
+      "name": "classes",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "depth": "deep",
+        "kind": "class"
+      },
+      "flags": [],
+      "id": "diagram:deep",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 121
+        },
+        "file": "./shop.ds",
+        "line": 117
+      },
+      "name": "deep",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "extra",
+      "kind": "package",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 152
+        },
+        "file": "./shop.ds",
+        "line": 142
+      },
+      "name": "extra",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "language": "rusy"
+      },
+      "flags": [],
+      "id": "shop",
+      "kind": "package",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 108
+        },
+        "file": "./shop.ds",
+        "line": 4
+      },
+      "name": "shop",
+      "scope": ""
+    },
+    {
+      "clauses": [
+        {
+          "key": "if",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 18,
+              "line": 78
+            },
+            "file": "./shop.ds",
+            "line": 78
+          },
+          "parts": [
+            {
+              "column": 8,
+              "end": {
+                "column": 18,
+                "line": 78
+              },
+              "file": "./shop.ds",
+              "line": 78
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "if": "x is class",
+        "parameters": "x"
+      },
+      "flags": [],
+      "id": "shop@DEF-1",
+      "kind": "definition",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 79
+        },
+        "file": "./shop.ds",
+        "line": 77
+      },
+      "name": "DEF-1",
+      "scope": "shop@"
+    },
+    {
+      "clauses": [],
+      "expected": false,
+      "fields": {
+        "parameters": "x"
+      },
+      "flags": [],
+      "id": "shop@DEF-3",
+      "kind": "definition",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 81
+        },
+        "file": "./shop.ds",
+        "line": 80
+      },
+      "name": "DEF-3",
+      "scope": "shop@"
+    },
+    {
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 16,
+              "line": 58
+            },
+            "file": "./shop.ds",
+            "line": 58
+          },
+          "parts": [
+            {
+              "column": 9,
+              "end": {
+                "column": 16,
+                "line": 58
+              },
+              "file": "./shop.ds",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 59
+            },
+            "file": "./shop.ds",
+            "line": 59
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 59
+              },
+              "file": "./shop.ds",
+              "line": 59
+            }
+          ]
+        },
+        {
+          "key": "never",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 60
+            },
+            "file": "./shop.ds",
+            "line": 60
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 60
+              },
+              "file": "./shop.ds",
+              "line": 60
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "for": "class c",
+        "holds": "c is class",
+        "never": "c is class"
+      },
+      "flags": [],
+      "id": "shop@RULE-1",
+      "kind": "rule",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 61
+        },
+        "file": "./shop.ds",
+        "line": 57
+      },
+      "name": "RULE-1",
+      "scope": "shop@"
+    },
+    {
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 16,
+              "line": 64
+            },
+            "file": "./shop.ds",
+            "line": 64
+          },
+          "parts": [
+            {
+              "column": 9,
+              "end": {
+                "column": 16,
+                "line": 64
+              },
+              "file": "./shop.ds",
+              "line": 64
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 65
+            },
+            "file": "./shop.ds",
+            "line": 65
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 65
+              },
+              "file": "./shop.ds",
+              "line": 65
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "for": "class c",
+        "holds": "c is class"
+      },
+      "flags": [],
+      "id": "shop@RULE-2",
+      "kind": "rule",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 66
+        },
+        "file": "./shop.ds",
+        "line": 62
+      },
+      "name": "RULE-2",
+      "scope": "shop@"
+    },
+    {
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 16,
+              "line": 69
+            },
+            "file": "./shop.ds",
+            "line": 69
+          },
+          "parts": [
+            {
+              "column": 9,
+              "end": {
+                "column": 16,
+                "line": 69
+              },
+              "file": "./shop.ds",
+              "line": 69
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "for": "class c"
+      },
+      "flags": [],
+      "id": "shop@RULE-3",
+      "kind": "rule",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 70
+        },
+        "file": "./shop.ds",
+        "line": 67
+      },
+      "name": "RULE-3",
+      "scope": "shop@"
+    },
+    {
+      "clauses": [
+        {
+          "key": "for",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 16,
+              "line": 73
+            },
+            "file": "./shop.ds",
+            "line": 73
+          },
+          "parts": [
+            {
+              "column": 9,
+              "end": {
+                "column": 16,
+                "line": 73
+              },
+              "file": "./shop.ds",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 74
+            },
+            "file": "./shop.ds",
+            "line": 74
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 74
+              },
+              "file": "./shop.ds",
+              "line": 74
+            }
+          ]
+        },
+        {
+          "key": "holds",
+          "location": {
+            "column": 5,
+            "end": {
+              "column": 21,
+              "line": 75
+            },
+            "file": "./shop.ds",
+            "line": 75
+          },
+          "parts": [
+            {
+              "column": 11,
+              "end": {
+                "column": 21,
+                "line": 75
+              },
+              "file": "./shop.ds",
+              "line": 75
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "fields": {
+        "for": "class c",
+        "holds": "c is class; c is class"
+      },
+      "flags": [],
+      "id": "shop@RULE-4",
+      "kind": "rule",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 76
+        },
+        "file": "./shop.ds",
+        "line": 71
+      },
+      "name": "RULE-4",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "cli"
+      },
+      "flags": [],
+      "id": "shop@api",
+      "kind": "interface",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 56
+        },
+        "file": "./shop.ds",
+        "line": 53
+      },
+      "name": "api",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "x: int",
+        "returns": "int"
+      },
+      "flags": [],
+      "id": "shop@api::run",
+      "kind": "operation",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 55
+        },
+        "file": "./shop.ds",
+        "line": 55
+      },
+      "name": "run",
+      "scope": "shop@api"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "language": "rusy"
+      },
+      "flags": [],
+      "id": "shop@store",
+      "kind": "module",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 107
+        },
+        "file": "./shop.ds",
+        "line": 82
+      },
+      "name": "store",
+      "scope": "shop@"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "shop@store::Desk",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "file": "./shop.ds",
+        "line": 94
+      },
+      "name": "Desk",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "item: string",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 95
+        },
+        "file": "./shop.ds",
+        "line": 95
+      },
+      "name": "sell",
+      "scope": "shop@store::Desk"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "subject": "Desk::sell"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell::sequence",
+      "kind": "sequence",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 102
+        },
+        "file": "./shop.ds",
+        "line": 97
+      },
+      "name": "Desk::sell",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "argc": "1",
+        "args": "1",
+        "from": "self",
+        "op": "add",
+        "result": "a",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell::sequence::m0",
+      "kind": "message",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 98
+        },
+        "file": "./shop.ds",
+        "line": 98
+      },
+      "name": "self.add",
+      "scope": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "argc": "2",
+        "args": "1, 2",
+        "from": "self",
+        "op": "add",
+        "result": "b",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell::sequence::m1",
+      "kind": "message",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 29,
+          "line": 99
+        },
+        "file": "./shop.ds",
+        "line": 99
+      },
+      "name": "self.add",
+      "scope": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "argc": "3",
+        "args": "1, 2, 3",
+        "from": "self",
+        "op": "pad",
+        "result": "c",
+        "result_scope": "shop@store",
+        "result_type": "int",
+        "to": "self",
+        "type": "shop@store"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell::sequence::m2",
+      "kind": "message",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 100
+        },
+        "file": "./shop.ds",
+        "line": 100
+      },
+      "name": "self.pad",
+      "scope": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "argc": "0",
+        "args": "",
+        "from": "self",
+        "op": "",
+        "result": "0",
+        "return": "true",
+        "to": "self"
+      },
+      "flags": [],
+      "id": "shop@store::Desk::sell::sequence::m3",
+      "kind": "message",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 15,
+          "line": 101
+        },
+        "file": "./shop.ds",
+        "line": 101
+      },
+      "name": "return",
+      "scope": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "bases": "Right"
+      },
+      "flags": [],
+      "id": "shop@store::Left",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 85
+        },
+        "file": "./shop.ds",
+        "line": 83
+      },
+      "name": "Left",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "",
+        "returns": "void",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::Left::go",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 84
+        },
+        "file": "./shop.ds",
+        "line": 84
+      },
+      "name": "go",
+      "scope": "shop@store::Left"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "colour": "red",
+        "stereotypes": "value, abstract"
+      },
+      "flags": [
+        "dataclass"
+      ],
+      "id": "shop@store::Point",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 93
+        },
+        "file": "./shop.ds",
+        "line": 89
+      },
+      "name": "Point",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "",
+        "returns": "double",
+        "visibility": "+"
+      },
+      "flags": [
+        "abstract"
+      ],
+      "id": "shop@store::Point::norm",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 91
+        },
+        "file": "./shop.ds",
+        "line": 91
+      },
+      "name": "norm",
+      "scope": "shop@store::Point"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "unit: string",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::Point::size",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 92
+        },
+        "file": "./shop.ds",
+        "line": 92
+      },
+      "name": "size",
+      "scope": "shop@store::Point"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "bases": "Left"
+      },
+      "flags": [],
+      "id": "shop@store::Right",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 88
+        },
+        "file": "./shop.ds",
+        "line": 86
+      },
+      "name": "Right",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "",
+        "returns": "void",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::Right::stop",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 87
+        },
+        "file": "./shop.ds",
+        "line": 87
+      },
+      "name": "stop",
+      "scope": "shop@store::Right"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "a: int, b: int",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::add",
+      "kind": "function",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 104
+        },
+        "file": "./shop.ds",
+        "line": 103
+      },
+      "name": "add",
+      "scope": "shop@store"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "params": "a: int, b: int",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "shop@store::pad",
+      "kind": "function",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 106
+        },
+        "file": "./shop.ds",
+        "line": 105
+      },
+      "name": "pad",
+      "scope": "shop@store"
+    }
+  ],
+  "findings": [
+    {
+      "code": "W-LANGUAGE-UNKNOWN",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 108
+        },
+        "file": "./shop.ds",
+        "line": 4
+      },
+      "message": "shop is written in 'rusy', which looks like a misspelling of rust",
+      "severity": "warning",
+      "subject": "shop"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "message": "requirement REQ-00002-1 has a field 'colour' that a requirement does not declare",
+      "severity": "warning",
+      "subject": "REQ-00002-1"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "message": "REQ-00002-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "severity": "warning",
+      "subject": "REQ-00002-1"
+    },
+    {
+      "code": "E-REFINES-CYCLE",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 25,
+          "line": 22
+        },
+        "file": "./shop.ds",
+        "line": 22
+      },
+      "message": "a cycle: REQ-00003-1 refines REQ-00004-1 refines REQ-00003-1",
+      "severity": "error",
+      "subject": "REQ-00003-1"
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 40
+        },
+        "file": "./shop.ds",
+        "line": 38
+      },
+      "message": "a cycle: UC-00001-1 derives from UC-00002-1 derives from UC-00001-1",
+      "severity": "error",
+      "subject": "UC-00001-1"
+    },
+    {
+      "code": "W-USECASE-SIGNATURE",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 55
+        },
+        "file": "./shop.ds",
+        "line": 55
+      },
+      "message": "shop@api::run realises UC-00004-1 but takes and gives (int) -> int, not () -> int",
+      "severity": "warning",
+      "subject": "shop@api::run"
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 61
+        },
+        "file": "./shop.ds",
+        "line": 57
+      },
+      "message": "shop@RULE-1 says more than one claim: write one holds or one never",
+      "severity": "warning",
+      "subject": "shop@RULE-1"
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 70
+        },
+        "file": "./shop.ds",
+        "line": 67
+      },
+      "message": "shop@RULE-3 says neither what holds nor what must never happen",
+      "severity": "warning",
+      "subject": "shop@RULE-3"
+    },
+    {
+      "code": "W-RULE-NO-CLAIM",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 76
+        },
+        "file": "./shop.ds",
+        "line": 71
+      },
+      "message": "shop@RULE-4 says more than one claim: write one holds or one never",
+      "severity": "warning",
+      "subject": "shop@RULE-4"
+    },
+    {
+      "code": "W-DEFINITION-NO-CASE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 81
+        },
+        "file": "./shop.ds",
+        "line": 80
+      },
+      "message": "shop@DEF-3 says no case in which it holds: write if <literals>",
+      "severity": "warning",
+      "subject": "shop@DEF-3"
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 88
+        },
+        "file": "./shop.ds",
+        "line": 86
+      },
+      "message": "a cycle: shop@store::Left derives from shop@store::Right derives from shop@store::Left",
+      "severity": "error",
+      "subject": "shop@store::Left"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 93
+        },
+        "file": "./shop.ds",
+        "line": 89
+      },
+      "message": "class shop@store::Point has a field 'colour' that a class does not declare",
+      "severity": "warning",
+      "subject": "shop@store::Point"
+    },
+    {
+      "code": "E-DATACLASS-ABSTRACT",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 91
+        },
+        "file": "./shop.ds",
+        "line": 91
+      },
+      "message": "shop@store::Point is a dataclass: a value type has no abstract methods (norm)",
+      "severity": "error",
+      "subject": "shop@store::Point"
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 98
+        },
+        "file": "./shop.ds",
+        "line": 98
+      },
+      "message": "shop@store::add takes 2 parameters, 1 given",
+      "severity": "error",
+      "subject": "shop@store::add"
+    },
+    {
+      "code": "E-MSG-ARITY",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 100
+        },
+        "file": "./shop.ds",
+        "line": 100
+      },
+      "message": "shop@store::pad takes 1 to 2 parameters, 3 given",
+      "severity": "error",
+      "subject": "shop@store::pad"
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 121
+        },
+        "file": "./shop.ds",
+        "line": 117
+      },
+      "message": "deep asks for depth 'deep': a number, or * for every level",
+      "severity": "warning",
+      "subject": "diagram:deep"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 121
+        },
+        "file": "./shop.ds",
+        "line": 117
+      },
+      "message": "diagram deep has a field 'colour' that a diagram does not declare",
+      "severity": "warning",
+      "subject": "diagram:deep"
+    },
+    {
+      "code": "W-DIAGRAM-DEPTH",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 125
+        },
+        "file": "./shop.ds",
+        "line": 122
+      },
+      "message": "back asks for depth '-3': a number, or * for every level",
+      "severity": "warning",
+      "subject": "diagram:back"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 128
+        },
+        "file": "./shop.ds",
+        "line": 126
+      },
+      "message": "diagram:WALK_Empty has no step: write step <title> { ... }",
+      "severity": "warning",
+      "subject": "diagram:WALK_Empty"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 137
+        },
+        "file": "./shop.ds",
+        "line": 135
+      },
+      "message": "diagram:WALK_Shop::2 (Second) says nothing: write text: <a sentence>",
+      "severity": "warning",
+      "subject": "diagram:WALK_Shop::2"
+    },
+    {
+      "code": "W-WALK-EMPTY",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 140
+        },
+        "file": "./shop.ds",
+        "line": 138
+      },
+      "message": "diagram:WALK_Shop::3 (Third) shows no diagram: write show: <diagram>",
+      "severity": "warning",
+      "subject": "diagram:WALK_Shop::3"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 146
+        },
+        "file": "./shop.ds",
+        "line": 143
+      },
+      "message": "constraint CST-00001-1 has a field 'parent' that a constraint does not declare",
+      "severity": "warning",
+      "subject": "CST-00001-1"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 146
+        },
+        "file": "./shop.ds",
+        "line": 143
+      },
+      "message": "CST-00001-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "severity": "warning",
+      "subject": "CST-00001-1"
+    },
+    {
+      "code": "W-FIELD-UNKNOWN",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 151
+        },
+        "file": "./shop.ds",
+        "line": 147
+      },
+      "message": "verification VER-00009-1 has a field 'parent' that a verification does not declare",
+      "severity": "warning",
+      "subject": "VER-00009-1"
+    },
+    {
+      "code": "W-PARENT-IGNORED",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 151
+        },
+        "file": "./shop.ds",
+        "line": 147
+      },
+      "message": "VER-00009-1 carries a parent: field; nest it in its parent or write @refines <id-revision>",
+      "severity": "warning",
+      "subject": "VER-00009-1"
+    }
+  ],
+  "format": 1,
+  "metamodel": {
+    "kinds": [
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "what the package is",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "who answers for it",
+            "name": "owner",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
+            "name": "language",
+            "source": "written",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "package",
+        "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+        "parents": [
+          "package"
+        ],
+        "top": true
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
+            "name": "language",
+            "source": "written",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "module",
+        "meaning": "a namespace of the code inside a package; modules nest and reopen",
+        "parents": [
+          "package",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "artefact",
+        "fields": [
+          {
+            "meaning": "one sentence that names it",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it says, in full",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "draft, approved or obsolete",
+            "name": "status",
+            "source": "written",
+            "type": "status",
+            "values": [
+              "draft",
+              "approved",
+              "obsolete"
+            ]
+          },
+          {
+            "meaning": "words to find it by",
+            "name": "tags",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "who answers for it",
+            "name": "owner",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
+            "name": "parent",
+            "source": "written",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [
+          "extension"
+        ],
+        "kind": "requirement",
+        "meaning": "what the system or a module promises",
+        "parents": [
+          "package",
+          "module",
+          "requirement",
+          "class",
+          "method",
+          "attribute",
+          "function",
+          "operator"
+        ],
+        "top": false
+      },
+      {
+        "category": "artefact",
+        "fields": [
+          {
+            "meaning": "one sentence that names it",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it says, in full",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "draft, approved or obsolete",
+            "name": "status",
+            "source": "written",
+            "type": "status",
+            "values": [
+              "draft",
+              "approved",
+              "obsolete"
+            ]
+          },
+          {
+            "meaning": "words to find it by",
+            "name": "tags",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "who answers for it",
+            "name": "owner",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "test, review, analysis or inspection",
+            "name": "method",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "test",
+              "review",
+              "analysis",
+              "inspection"
+            ]
+          },
+          {
+            "meaning": "the tests that prove it, file::test",
+            "name": "tests",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "one test that proves it",
+            "name": "test",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what was observed",
+            "name": "evidence",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "unit, integration or system",
+            "name": "level",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "unit",
+              "integration",
+              "system"
+            ]
+          },
+          {
+            "meaning": "the state before",
+            "name": "precondition",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the state after",
+            "name": "postcondition",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [
+          "extension"
+        ],
+        "kind": "verification",
+        "meaning": "how a requirement or a constraint is proved",
+        "parents": [
+          "package",
+          "module",
+          "requirement"
+        ],
+        "top": false
+      },
+      {
+        "category": "artefact",
+        "fields": [
+          {
+            "meaning": "one sentence that names it",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it says, in full",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "draft, approved or obsolete",
+            "name": "status",
+            "source": "written",
+            "type": "status",
+            "values": [
+              "draft",
+              "approved",
+              "obsolete"
+            ]
+          },
+          {
+            "meaning": "words to find it by",
+            "name": "tags",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "who answers for it",
+            "name": "owner",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the category it applies to",
+            "name": "category",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the guides that ground it",
+            "name": "bok",
+            "source": "written",
+            "type": "names",
+            "values": []
+          }
+        ],
+        "flags": [
+          "extension"
+        ],
+        "kind": "constraint",
+        "meaning": "a requirement every instance of what it binds obeys",
+        "parents": [
+          "package",
+          "module",
+          "requirement",
+          "class",
+          "method",
+          "attribute",
+          "function",
+          "operator"
+        ],
+        "top": false
+      },
+      {
+        "category": "artefact",
+        "fields": [
+          {
+            "meaning": "one sentence that names it",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it says, in full",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "draft, approved or obsolete",
+            "name": "status",
+            "source": "written",
+            "type": "status",
+            "values": [
+              "draft",
+              "approved",
+              "obsolete"
+            ]
+          },
+          {
+            "meaning": "words to find it by",
+            "name": "tags",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "who answers for it",
+            "name": "owner",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the name of its contract, when it has a signature",
+            "name": "operation",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the parameters, name: type",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "the failures that escape it, from where they start and where they are handled",
+            "name": "escapes",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+            "name": "escape.*",
+            "source": "derived",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "usecase",
+        "meaning": "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
+        "parents": [
+          "package",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "artefact",
+        "fields": [
+          {
+            "meaning": "what is obtained, in a line",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back when not what the use case returns",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome",
+            "name": "fails",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "outcome",
+        "meaning": "one way a use case ends: default when it goes well, a named scenario when it does not",
+        "parents": [
+          "usecase"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "what the interface is to who uses it",
+            "name": "kind",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "cli",
+              "gui",
+              "http",
+              "library",
+              "lsp",
+              "mcp"
+            ]
+          },
+          {
+            "meaning": "how it travels",
+            "name": "transport",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "how it is serialised",
+            "name": "encoding",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "interface",
+        "meaning": "an external interface of a process or a library",
+        "parents": [
+          "package",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "the parameters, name: type",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+            "name": "fails",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the failures that escape it, from where they start and where they are handled",
+            "name": "escapes",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+            "name": "escape.*",
+            "source": "derived",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "how it is invoked",
+            "name": "command",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it writes out",
+            "name": "stdout",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it writes as errors",
+            "name": "stderr",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the scenario each exit code stands for",
+            "name": "exit *",
+            "source": "written",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "operation",
+        "meaning": "an operation an interface offers",
+        "parents": [
+          "interface"
+        ],
+        "top": false
+      },
+      {
+        "category": "behaviour",
+        "fields": [
+          {
+            "meaning": "what it shows",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "view",
+        "meaning": "a state of an interface's navigation",
+        "parents": [
+          "state"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable",
+            "name": "stereotypes",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the template parameters",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "the operators it declares",
+            "name": "operators",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the bound of a template parameter",
+            "name": "bound.*",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "its bases as written, template arguments and all",
+            "name": "bases",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [
+          "dataclass",
+          "extension"
+        ],
+        "kind": "class",
+        "meaning": "a class or a dataclass",
+        "parents": [
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "its values",
+            "name": "values",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "enum",
+        "meaning": "a closed set of values",
+        "parents": [
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "the parameters, name: type",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+            "name": "fails",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the failures that escape it, from where they start and where they are handled",
+            "name": "escapes",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+            "name": "escape.*",
+            "source": "derived",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "its own template parameters",
+            "name": "template",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "function",
+        "meaning": "a free function of a module",
+        "parents": [
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "the parameters, name: type",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+            "name": "fails",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the failures that escape it, from where they start and where they are handled",
+            "name": "escapes",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+            "name": "escape.*",
+            "source": "derived",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "its own template parameters",
+            "name": "template",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          }
+        ],
+        "flags": [
+          "abstract",
+          "static",
+          "const",
+          "constructor",
+          "destructor"
+        ],
+        "kind": "method",
+        "meaning": "an operation of a class",
+        "parents": [
+          "class"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "its type",
+            "name": "type",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "- when private to its parent, + otherwise",
+            "name": "visibility",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "its initial value",
+            "name": "default",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [
+          "owns",
+          "refs",
+          "shares",
+          "many",
+          "optional"
+        ],
+        "kind": "attribute",
+        "meaning": "a field of a class, or a variable of a module (DS-26)",
+        "parents": [
+          "class",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "the operator",
+            "name": "symbol",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the parameters, name: type",
+            "name": "params",
+            "source": "syntax",
+            "type": "params",
+            "values": []
+          },
+          {
+            "meaning": "what it gives back",
+            "name": "returns",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "operator",
+        "meaning": "an operator of a class",
+        "parents": [
+          "class"
+        ],
+        "top": false
+      },
+      {
+        "category": "behaviour",
+        "fields": [
+          {
+            "meaning": "whose behaviour it is",
+            "name": "subject",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the scenario, when written apart",
+            "name": "scenario",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "a local and its type",
+            "name": "local.*",
+            "source": "syntax",
+            "type": "type",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "sequence",
+        "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module or a use case, as messages in order",
+        "parents": [
+          "package",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "behaviour",
+        "fields": [
+          {
+            "meaning": "who sends it",
+            "name": "from",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "who receives it",
+            "name": "to",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the operation called",
+            "name": "op",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the arguments",
+            "name": "args",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "how many arguments",
+            "name": "argc",
+            "source": "syntax",
+            "type": "number",
+            "values": []
+          },
+          {
+            "meaning": "the value it produces",
+            "name": "result",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what a return gives back",
+            "name": "return",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the failure a path ends with: fail <Failure>",
+            "name": "fails",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the scenario of the callee it follows",
+            "name": "scenario",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the type of its target",
+            "name": "type",
+            "source": "derived",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "who sends it, when the sender is written",
+            "name": "from-type",
+            "source": "derived",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "the sender written, when the behaviour does not see it and nobody designs it",
+            "name": "from-outside",
+            "source": "derived",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the type of its result",
+            "name": "result_type",
+            "source": "derived",
+            "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "where that type resolves",
+            "name": "result_scope",
+            "source": "derived",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the sequence it expands to",
+            "name": "expands",
+            "source": "derived",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the path through that sequence",
+            "name": "expands-path",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "message",
+        "meaning": "one step of a sequence: a call, a return or a fail",
+        "parents": [
+          "sequence",
+          "frame"
+        ],
+        "top": false
+      },
+      {
+        "category": "behaviour",
+        "fields": [
+          {
+            "meaning": "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt",
+            "name": "kind",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "its guard, as prose",
+            "name": "condition",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the failure a handler handles: on <Failure>",
+            "name": "failure",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the scenario a loop, an opt or a branch names",
+            "name": "scenario",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "frame",
+        "meaning": "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers",
+        "parents": [
+          "sequence",
+          "frame"
+        ],
+        "top": false
+      },
+      {
+        "category": "logic",
+        "fields": [
+          {
+            "meaning": "the initial state",
+            "name": "initial",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the states it ends in: a transition out of one is a contradiction",
+            "name": "final",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written",
+            "name": "transitions",
+            "source": "syntax",
+            "type": "records",
+            "values": []
+          },
+          {
+            "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not",
+            "name": "rules",
+            "source": "syntax",
+            "type": "records",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "state",
+        "meaning": "the state machine of a class or the navigation of an interface",
+        "parents": [
+          "package",
+          "module"
+        ],
+        "top": false
+      },
+      {
+        "category": "view",
+        "fields": [
+          {
+            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree or callers",
+            "name": "kind",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "class",
+              "sequence",
+              "state",
+              "table",
+              "requirement",
+              "interface",
+              "tour",
+              "walkthrough",
+              "calls",
+              "calltree",
+              "callers"
+            ]
+          },
+          {
+            "meaning": "what a walkthrough is about, in one line",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it shows",
+            "name": "include",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "what it leaves out",
+            "name": "exclude",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "the boxes it keeps open, and the way to each; alone, every other box closes",
+            "name": "open",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "the boxes it closes, by name, prefix or kind (module, package); what a closed box holds is lifted to it",
+            "name": "close",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "the diagram whose open and close it takes as well",
+            "name": "cut",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "how deep a sequence expands, or *",
+            "name": "depth",
+            "source": "written",
+            "type": "number",
+            "values": []
+          },
+          {
+            "meaning": "the calls a sequence follows: *, a box, an operation; alone, every other call is folded",
+            "name": "unfold",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "the calls a sequence does not follow",
+            "name": "fold",
+            "source": "written",
+            "type": "patterns",
+            "values": []
+          },
+          {
+            "meaning": "the extras it draws",
+            "name": "show",
+            "source": "written",
+            "type": "names",
+            "values": [
+              "ownership",
+              "multiplicity",
+              "operators",
+              "notes",
+              "requirements",
+              "derived-stereotypes",
+              "design",
+              "verifications",
+              "stacks",
+              "rules"
+            ]
+          },
+          {
+            "meaning": "the compartments it leaves out",
+            "name": "hide",
+            "source": "written",
+            "type": "names",
+            "values": [
+              "fields",
+              "methods"
+            ]
+          },
+          {
+            "meaning": "how many steps of neighbours it adds",
+            "name": "neighbours",
+            "source": "written",
+            "type": "number",
+            "values": []
+          },
+          {
+            "meaning": "the rows of a table: what it ranges over, as a rule does",
+            "name": "for",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the rows of a table that stay: the literals each must answer",
+            "name": "where",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "diagram",
+        "meaning": "a view asked of the model",
+        "parents": [],
+        "top": true
+      },
+      {
+        "category": "logic",
+        "fields": [
+          {
+            "meaning": "what it states, in one sentence",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it speaks about: for <kind> <variable> [in <box>], ...",
+            "name": "for",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "which of them: literals over the model",
+            "name": "where",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what holds for each of them: literals over the model",
+            "name": "holds",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what must never happen, instead of holds <literals> over the model",
+            "name": "never",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "the tests that prove a rule the model cannot evaluate",
+            "name": "verified-by",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "rule",
+        "meaning": "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen",
+        "parents": [
+          "package",
+          "module",
+          "class",
+          "method",
+          "attribute",
+          "function",
+          "operator"
+        ],
+        "top": false
+      },
+      {
+        "category": "logic",
+        "fields": [
+          {
+            "meaning": "what it names, in one sentence",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "what it takes, in order",
+            "name": "parameters",
+            "source": "syntax",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "the cases in which it holds: literals over the model, one line each",
+            "name": "if",
+            "source": "syntax",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "why it is so",
+            "name": "rationale",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "definition",
+        "meaning": "a relation derived from others: its parameters, and each case in which it holds for them",
+        "parents": [
+          "package",
+          "module",
+          "class"
+        ],
+        "top": false
+      },
+      {
+        "category": "view",
+        "fields": [
+          {
+            "meaning": "the diagram it shows, or DIAGRAM / scenario",
+            "name": "show",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "the scenario of the diagram's behaviour it shows, read from show:",
+            "name": "scenario",
+            "source": "syntax",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what it is about: framed, and the rest dimmed",
+            "name": "focus",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "what it talks to: marked, nothing dimmed",
+            "name": "highlight",
+            "source": "written",
+            "type": "names",
+            "values": []
+          },
+          {
+            "meaning": "what its callout points at; docked beside the drawing without it",
+            "name": "at",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what it says, a sentence or two",
+            "name": "text",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "step",
+        "meaning": "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says",
+        "parents": [
+          "diagram"
+        ],
+        "top": false
+      }
+    ],
+    "relations": [
+      {
+        "from": [
+          "package",
+          "module",
+          "requirement",
+          "class",
+          "method",
+          "attribute",
+          "function",
+          "operator",
+          "usecase",
+          "interface",
+          "state",
+          "sequence",
+          "frame",
+          "diagram"
+        ],
+        "kind": "contains",
+        "meaning": "the parent holds the child",
+        "pairs": [
+          [
+            "package",
+            "package"
+          ],
+          [
+            "package",
+            "module"
+          ],
+          [
+            "module",
+            "module"
+          ],
+          [
+            "package",
+            "requirement"
+          ],
+          [
+            "module",
+            "requirement"
+          ],
+          [
+            "requirement",
+            "requirement"
+          ],
+          [
+            "class",
+            "requirement"
+          ],
+          [
+            "method",
+            "requirement"
+          ],
+          [
+            "attribute",
+            "requirement"
+          ],
+          [
+            "function",
+            "requirement"
+          ],
+          [
+            "operator",
+            "requirement"
+          ],
+          [
+            "package",
+            "verification"
+          ],
+          [
+            "module",
+            "verification"
+          ],
+          [
+            "requirement",
+            "verification"
+          ],
+          [
+            "package",
+            "constraint"
+          ],
+          [
+            "module",
+            "constraint"
+          ],
+          [
+            "requirement",
+            "constraint"
+          ],
+          [
+            "class",
+            "constraint"
+          ],
+          [
+            "method",
+            "constraint"
+          ],
+          [
+            "attribute",
+            "constraint"
+          ],
+          [
+            "function",
+            "constraint"
+          ],
+          [
+            "operator",
+            "constraint"
+          ],
+          [
+            "package",
+            "usecase"
+          ],
+          [
+            "module",
+            "usecase"
+          ],
+          [
+            "usecase",
+            "outcome"
+          ],
+          [
+            "package",
+            "interface"
+          ],
+          [
+            "module",
+            "interface"
+          ],
+          [
+            "interface",
+            "operation"
+          ],
+          [
+            "state",
+            "view"
+          ],
+          [
+            "module",
+            "class"
+          ],
+          [
+            "module",
+            "enum"
+          ],
+          [
+            "module",
+            "function"
+          ],
+          [
+            "class",
+            "method"
+          ],
+          [
+            "class",
+            "attribute"
+          ],
+          [
+            "module",
+            "attribute"
+          ],
+          [
+            "class",
+            "operator"
+          ],
+          [
+            "package",
+            "sequence"
+          ],
+          [
+            "module",
+            "sequence"
+          ],
+          [
+            "sequence",
+            "message"
+          ],
+          [
+            "frame",
+            "message"
+          ],
+          [
+            "sequence",
+            "frame"
+          ],
+          [
+            "frame",
+            "frame"
+          ],
+          [
+            "package",
+            "state"
+          ],
+          [
+            "module",
+            "state"
+          ],
+          [
+            "package",
+            "rule"
+          ],
+          [
+            "module",
+            "rule"
+          ],
+          [
+            "class",
+            "rule"
+          ],
+          [
+            "method",
+            "rule"
+          ],
+          [
+            "attribute",
+            "rule"
+          ],
+          [
+            "function",
+            "rule"
+          ],
+          [
+            "operator",
+            "rule"
+          ],
+          [
+            "package",
+            "definition"
+          ],
+          [
+            "module",
+            "definition"
+          ],
+          [
+            "class",
+            "definition"
+          ],
+          [
+            "diagram",
+            "step"
+          ]
+        ],
+        "to": [
+          "package",
+          "module",
+          "requirement",
+          "verification",
+          "constraint",
+          "usecase",
+          "outcome",
+          "interface",
+          "operation",
+          "view",
+          "class",
+          "enum",
+          "function",
+          "method",
+          "attribute",
+          "operator",
+          "sequence",
+          "message",
+          "frame",
+          "state",
+          "rule",
+          "definition",
+          "step"
+        ]
+      },
+      {
+        "from": [
+          "package",
+          "module"
+        ],
+        "kind": "exposes",
+        "meaning": "a package or a module offers an interface",
+        "to": [
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "package",
+          "module",
+          "class",
+          "enum",
+          "function",
+          "method",
+          "attribute",
+          "operator",
+          "interface",
+          "operation",
+          "view",
+          "sequence",
+          "state",
+          "usecase",
+          "rule",
+          "definition"
+        ],
+        "kind": "satisfies",
+        "meaning": "the entity satisfies a requirement",
+        "to": [
+          "requirement"
+        ]
+      },
+      {
+        "from": [
+          "package",
+          "module",
+          "class",
+          "enum",
+          "function",
+          "method",
+          "attribute",
+          "operator",
+          "interface",
+          "operation",
+          "view",
+          "sequence",
+          "state",
+          "usecase",
+          "rule",
+          "definition"
+        ],
+        "kind": "constrained-by",
+        "meaning": "the entity obeys a constraint",
+        "to": [
+          "constraint"
+        ]
+      },
+      {
+        "from": [
+          "requirement"
+        ],
+        "kind": "refines",
+        "meaning": "a requirement details another",
+        "to": [
+          "requirement"
+        ]
+      },
+      {
+        "from": [
+          "verification"
+        ],
+        "kind": "verifies",
+        "meaning": "a verification proves a requirement or a constraint",
+        "to": [
+          "requirement",
+          "constraint"
+        ]
+      },
+      {
+        "from": [
+          "requirement",
+          "verification",
+          "constraint",
+          "usecase"
+        ],
+        "kind": "about",
+        "meaning": "an artefact concerns the box it is declared in, where it gives its level",
+        "to": []
+      },
+      {
+        "from": [
+          "class",
+          "operation"
+        ],
+        "kind": "realises",
+        "meaning": "the entity carries out an interface, or an interface operation a use case",
+        "pairs": [
+          [
+            "class",
+            "interface"
+          ],
+          [
+            "operation",
+            "usecase"
+          ]
+        ],
+        "to": [
+          "interface",
+          "usecase"
+        ]
+      },
+      {
+        "from": [
+          "sequence"
+        ],
+        "kind": "exercised-by",
+        "meaning": "a behaviour is run by a verification",
+        "to": [
+          "verification"
+        ]
+      },
+      {
+        "from": [
+          "class",
+          "usecase"
+        ],
+        "kind": "inherits",
+        "meaning": "a class derives from another; a use case specialises another",
+        "pairs": [
+          [
+            "class",
+            "class"
+          ],
+          [
+            "usecase",
+            "usecase"
+          ]
+        ],
+        "to": [
+          "class",
+          "usecase"
+        ]
+      },
+      {
+        "from": [
+          "class"
+        ],
+        "kind": "bounded-by",
+        "meaning": "a template parameter is bounded by a class",
+        "to": [
+          "class"
+        ]
+      },
+      {
+        "from": [
+          "attribute"
+        ],
+        "kind": "owns",
+        "meaning": "an attribute owns its value",
+        "to": [
+          "class",
+          "enum"
+        ]
+      },
+      {
+        "from": [
+          "attribute"
+        ],
+        "kind": "refs",
+        "meaning": "an attribute refers to a value it does not own",
+        "to": [
+          "class",
+          "enum",
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "attribute"
+        ],
+        "kind": "shares",
+        "meaning": "an attribute shares ownership of its value",
+        "to": [
+          "class",
+          "enum"
+        ]
+      },
+      {
+        "from": [
+          "function",
+          "method",
+          "operation",
+          "operator",
+          "sequence",
+          "usecase",
+          "outcome"
+        ],
+        "kind": "uses",
+        "meaning": "the entity names a type",
+        "to": [
+          "class",
+          "enum",
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "sequence",
+          "state"
+        ],
+        "kind": "behaviour-of",
+        "meaning": "a sequence or a state machine is the behaviour of its subject",
+        "pairs": [
+          [
+            "sequence",
+            "class"
+          ],
+          [
+            "sequence",
+            "function"
+          ],
+          [
+            "sequence",
+            "method"
+          ],
+          [
+            "sequence",
+            "operation"
+          ],
+          [
+            "sequence",
+            "interface"
+          ],
+          [
+            "sequence",
+            "package"
+          ],
+          [
+            "sequence",
+            "module"
+          ],
+          [
+            "sequence",
+            "usecase"
+          ],
+          [
+            "state",
+            "class"
+          ],
+          [
+            "state",
+            "interface"
+          ]
+        ],
+        "to": [
+          "class",
+          "function",
+          "method",
+          "operation",
+          "interface",
+          "package",
+          "module",
+          "usecase"
+        ]
+      },
+      {
+        "from": [
+          "message"
+        ],
+        "kind": "calls",
+        "meaning": "a message calls an operation",
+        "to": [
+          "function",
+          "method",
+          "operation"
+        ]
+      },
+      {
+        "from": [
+          "message"
+        ],
+        "kind": "expands-to",
+        "meaning": "a message expands to the sequence of what it calls",
+        "to": [
+          "sequence"
+        ]
+      },
+      {
+        "from": [
+          "sequence"
+        ],
+        "kind": "couples-transient",
+        "meaning": "a behaviour touches a type for the length of a call",
+        "to": [
+          "class",
+          "enum",
+          "function",
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "sequence"
+        ],
+        "kind": "couples-structural",
+        "meaning": "a behaviour reaches a type through an attribute",
+        "to": [
+          "class",
+          "enum",
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "state"
+        ],
+        "kind": "on",
+        "meaning": "a transition fires on an operation",
+        "to": [
+          "method",
+          "operation"
+        ]
+      },
+      {
+        "from": [
+          "state"
+        ],
+        "kind": "does",
+        "meaning": "a transition runs an operation",
+        "to": [
+          "method",
+          "operation"
+        ]
+      },
+      {
+        "from": [
+          "package",
+          "module",
+          "class"
+        ],
+        "kind": "consumes",
+        "meaning": "a box depends on an interface another box offers (@consumes)",
+        "to": [
+          "interface"
+        ]
+      },
+      {
+        "from": [
+          "package",
+          "module",
+          "interface",
+          "class"
+        ],
+        "kind": "sends",
+        "meaning": "in a scenario written between them, one participant sends a message to another",
+        "to": [
+          "package",
+          "module",
+          "interface",
+          "class",
+          "enum",
+          "function"
+        ]
+      },
+      {
+        "from": [],
+        "kind": "refers",
+        "meaning": "an annotation the language gives no meaning to",
+        "to": []
+      },
+      {
+        "from": [
+          "step"
+        ],
+        "kind": "shows",
+        "meaning": "a step of a walkthrough shows a diagram",
+        "to": [
+          "diagram"
+        ]
+      },
+      {
+        "from": [
+          "step"
+        ],
+        "kind": "focuses",
+        "meaning": "a step of a walkthrough is about an entity: framed, the rest dimmed",
+        "to": []
+      },
+      {
+        "from": [
+          "step"
+        ],
+        "kind": "highlights",
+        "meaning": "a step of a walkthrough marks an entity it talks to",
+        "to": []
+      },
+      {
+        "from": [
+          "step"
+        ],
+        "kind": "points-at",
+        "meaning": "a step of a walkthrough anchors its callout to an entity",
+        "to": []
+      }
+    ]
+  },
+  "relations": [
+    {
+      "from": "REQ-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 9
+        },
+        "file": "./shop.ds",
+        "line": 6
+      },
+      "to": "shop"
+    },
+    {
+      "from": "REQ-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 15
+        },
+        "file": "./shop.ds",
+        "line": 10
+      },
+      "to": "shop"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 19
+        },
+        "file": "./shop.ds",
+        "line": 16
+      },
+      "to": "shop"
+    },
+    {
+      "from": "REQ-00004-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 23
+        },
+        "file": "./shop.ds",
+        "line": 20
+      },
+      "to": "shop"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 29
+        },
+        "file": "./shop.ds",
+        "line": 24
+      },
+      "to": "shop"
+    },
+    {
+      "from": "VER-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 34
+        },
+        "file": "./shop.ds",
+        "line": 30
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 37
+        },
+        "file": "./shop.ds",
+        "line": 35
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 40
+        },
+        "file": "./shop.ds",
+        "line": 38
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00003-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 43
+        },
+        "file": "./shop.ds",
+        "line": 41
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00004-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 46
+        },
+        "file": "./shop.ds",
+        "line": 44
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00005-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 49
+        },
+        "file": "./shop.ds",
+        "line": 47
+      },
+      "to": "shop"
+    },
+    {
+      "from": "UC-00006-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 52
+        },
+        "file": "./shop.ds",
+        "line": 50
+      },
+      "to": "shop"
+    },
+    {
+      "from": "shop",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 56
+        },
+        "file": "./shop.ds",
+        "line": 53
+      },
+      "to": "shop@api"
+    },
+    {
+      "from": "shop@api",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 55
+        },
+        "file": "./shop.ds",
+        "line": 55
+      },
+      "to": "shop@api::run"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 61
+        },
+        "file": "./shop.ds",
+        "line": 57
+      },
+      "to": "shop@RULE-1"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 66
+        },
+        "file": "./shop.ds",
+        "line": 62
+      },
+      "to": "shop@RULE-2"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 70
+        },
+        "file": "./shop.ds",
+        "line": 67
+      },
+      "to": "shop@RULE-3"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 76
+        },
+        "file": "./shop.ds",
+        "line": 71
+      },
+      "to": "shop@RULE-4"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 79
+        },
+        "file": "./shop.ds",
+        "line": 77
+      },
+      "to": "shop@DEF-1"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 81
+        },
+        "file": "./shop.ds",
+        "line": 80
+      },
+      "to": "shop@DEF-3"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 107
+        },
+        "file": "./shop.ds",
+        "line": 82
+      },
+      "to": "shop@store"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 85
+        },
+        "file": "./shop.ds",
+        "line": 83
+      },
+      "to": "shop@store::Left"
+    },
+    {
+      "from": "shop@store::Left",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 84
+        },
+        "file": "./shop.ds",
+        "line": 84
+      },
+      "to": "shop@store::Left::go"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 88
+        },
+        "file": "./shop.ds",
+        "line": 86
+      },
+      "to": "shop@store::Right"
+    },
+    {
+      "from": "shop@store::Right",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 87
+        },
+        "file": "./shop.ds",
+        "line": 87
+      },
+      "to": "shop@store::Right::stop"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 93
+        },
+        "file": "./shop.ds",
+        "line": 89
+      },
+      "to": "shop@store::Point"
+    },
+    {
+      "from": "shop@store::Point",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 91
+        },
+        "file": "./shop.ds",
+        "line": 91
+      },
+      "to": "shop@store::Point::norm"
+    },
+    {
+      "from": "shop@store::Point",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 92
+        },
+        "file": "./shop.ds",
+        "line": 92
+      },
+      "to": "shop@store::Point::size"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 96
+        },
+        "file": "./shop.ds",
+        "line": 94
+      },
+      "to": "shop@store::Desk"
+    },
+    {
+      "from": "shop@store::Desk",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 95
+        },
+        "file": "./shop.ds",
+        "line": 95
+      },
+      "to": "shop@store::Desk::sell"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 102
+        },
+        "file": "./shop.ds",
+        "line": 97
+      },
+      "to": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 98
+        },
+        "file": "./shop.ds",
+        "line": 98
+      },
+      "to": "shop@store::Desk::sell::sequence::m0"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 29,
+          "line": 99
+        },
+        "file": "./shop.ds",
+        "line": 99
+      },
+      "to": "shop@store::Desk::sell::sequence::m1"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 100
+        },
+        "file": "./shop.ds",
+        "line": 100
+      },
+      "to": "shop@store::Desk::sell::sequence::m2"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 15,
+          "line": 101
+        },
+        "file": "./shop.ds",
+        "line": 101
+      },
+      "to": "shop@store::Desk::sell::sequence::m3"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 104
+        },
+        "file": "./shop.ds",
+        "line": 103
+      },
+      "to": "shop@store::add"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 106
+        },
+        "file": "./shop.ds",
+        "line": 105
+      },
+      "to": "shop@store::pad"
+    },
+    {
+      "from": "diagram:WALK_Shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 134
+        },
+        "file": "./shop.ds",
+        "line": 131
+      },
+      "to": "diagram:WALK_Shop::1"
+    },
+    {
+      "from": "diagram:WALK_Shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 137
+        },
+        "file": "./shop.ds",
+        "line": 135
+      },
+      "to": "diagram:WALK_Shop::2"
+    },
+    {
+      "from": "diagram:WALK_Shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 140
+        },
+        "file": "./shop.ds",
+        "line": 138
+      },
+      "to": "diagram:WALK_Shop::3"
+    },
+    {
+      "from": "CST-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 146
+        },
+        "file": "./shop.ds",
+        "line": 143
+      },
+      "to": "extra"
+    },
+    {
+      "from": "VER-00009-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 151
+        },
+        "file": "./shop.ds",
+        "line": 147
+      },
+      "to": "extra"
+    },
+    {
+      "from": "REQ-00003-1",
+      "kind": "refines",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 25,
+          "line": 18
+        },
+        "file": "./shop.ds",
+        "line": 18
+      },
+      "to": "REQ-00004-1"
+    },
+    {
+      "from": "REQ-00004-1",
+      "kind": "refines",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 25,
+          "line": 22
+        },
+        "file": "./shop.ds",
+        "line": 22
+      },
+      "to": "REQ-00003-1"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "verifies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 28
+        },
+        "file": "./shop.ds",
+        "line": 28
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "VER-00002-1",
+      "kind": "verifies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 33
+        },
+        "file": "./shop.ds",
+        "line": 33
+      },
+      "to": "REQ-00003-1"
+    },
+    {
+      "from": "UC-00001-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 37
+        },
+        "file": "./shop.ds",
+        "line": 35
+      },
+      "to": "UC-00002-1"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 40
+        },
+        "file": "./shop.ds",
+        "line": 38
+      },
+      "to": "UC-00001-1"
+    },
+    {
+      "from": "UC-00006-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 52
+        },
+        "file": "./shop.ds",
+        "line": 50
+      },
+      "to": "UC-00005-1"
+    },
+    {
+      "from": "shop@api::run",
+      "kind": "realises",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 55
+        },
+        "file": "./shop.ds",
+        "line": 55
+      },
+      "to": "UC-00004-1"
+    },
+    {
+      "from": "shop@RULE-2",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 63
+        },
+        "file": "./shop.ds",
+        "line": 63
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "shop@RULE-3",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 68
+        },
+        "file": "./shop.ds",
+        "line": 68
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "shop@RULE-4",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 72
+        },
+        "file": "./shop.ds",
+        "line": 72
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "shop@store::Left",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 85
+        },
+        "file": "./shop.ds",
+        "line": 83
+      },
+      "to": "shop@store::Right"
+    },
+    {
+      "from": "shop@store::Right",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 88
+        },
+        "file": "./shop.ds",
+        "line": 86
+      },
+      "to": "shop@store::Left"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 102
+        },
+        "file": "./shop.ds",
+        "line": 97
+      },
+      "to": "shop@store::Desk::sell"
+    },
+    {
+      "from": "diagram:WALK_Shop::1",
+      "kind": "shows",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 134
+        },
+        "file": "./shop.ds",
+        "line": 131
+      },
+      "to": "diagram:classes"
+    },
+    {
+      "from": "diagram:WALK_Shop::2",
+      "kind": "shows",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 137
+        },
+        "file": "./shop.ds",
+        "line": 135
+      },
+      "to": "diagram:classes"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 98
+        },
+        "file": "./shop.ds",
+        "line": 98
+      },
+      "to": "shop@store::add"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence::m1",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 29,
+          "line": 99
+        },
+        "file": "./shop.ds",
+        "line": 99
+      },
+      "to": "shop@store::add"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence::m2",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 100
+        },
+        "file": "./shop.ds",
+        "line": 100
+      },
+      "to": "shop@store::pad"
+    }
+  ],
+  "version": "0.3.44",
+  "walkthroughs": [
+    {
+      "id": "diagram:WALK_Empty",
+      "name": "WALK_Empty",
+      "steps": [],
+      "title": ""
+    },
+    {
+      "id": "diagram:WALK_Shop",
+      "name": "WALK_Shop",
+      "steps": [
+        {
+          "at": "",
+          "diagram": "diagram:classes",
+          "focus": [],
+          "highlight": [],
+          "id": "diagram:WALK_Shop::1",
+          "n": 1,
+          "scenario": "",
+          "show": "classes",
+          "text": "the classes",
+          "title": "First"
+        },
+        {
+          "at": "",
+          "diagram": "diagram:classes",
+          "focus": [],
+          "highlight": [],
+          "id": "diagram:WALK_Shop::2",
+          "n": 2,
+          "scenario": "",
+          "show": "classes",
+          "text": "",
+          "title": "Second"
+        },
+        {
+          "at": "",
+          "diagram": "",
+          "focus": [],
+          "highlight": [],
+          "id": "diagram:WALK_Shop::3",
+          "n": 3,
+          "scenario": "",
+          "show": "",
+          "text": "nothing shown",
+          "title": "Third"
+        }
+      ],
+      "title": ""
+    }
+  ]
+}
