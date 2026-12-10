@@ -510,7 +510,10 @@
       "name": "desk.serve",
       "attributes": {
         "params": [
-          "x: int"
+          {
+            "name": "x",
+            "type": "int"
+          }
         ],
         "returns": "int"
       },
@@ -793,7 +796,10 @@
       "name": "api.run",
       "attributes": {
         "params": [
-          "x: int"
+          {
+            "name": "x",
+            "type": "int"
+          }
         ],
         "returns": "int"
       },
@@ -836,7 +842,10 @@
       "name": "Desk.sell",
       "attributes": {
         "params": [
-          "item: string"
+          {
+            "name": "item",
+            "type": "string"
+          }
         ],
         "returns": "int",
         "visibility": "+"
@@ -1021,7 +1030,10 @@
       "name": "Point.size",
       "attributes": {
         "params": [
-          "unit: string"
+          {
+            "name": "unit",
+            "type": "string"
+          }
         ],
         "returns": "int",
         "visibility": "+"
@@ -1070,8 +1082,14 @@
       "name": "add",
       "attributes": {
         "params": [
-          "a: int",
-          "b: int"
+          {
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "name": "b",
+            "type": "int"
+          }
         ],
         "returns": "int",
         "visibility": "+"
@@ -1087,8 +1105,15 @@
       "name": "pad",
       "attributes": {
         "params": [
-          "a: int",
-          "b: int = 0"
+          {
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "default": "0",
+            "name": "b",
+            "type": "int"
+          }
         ],
         "returns": "int",
         "visibility": "+"

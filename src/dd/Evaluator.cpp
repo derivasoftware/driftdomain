@@ -76,6 +76,7 @@ Value Evaluator::eval(const Json& expr) {
   if (expr.contains("path")) return path(expr.at("path"));
   if (expr.contains("quant") && expr.at("quant") == "all") return all(expr);
   if (expr.contains("quant") && expr.at("quant") == "first") return firstIn(expr);
+  if (expr.contains("quant") && expr.at("quant") == "count") return countIn(expr);
   if (expr.contains("quant") && expr.contains("in")) return anyIn(expr);
   if (expr.contains("quant")) return anyOf(expr);
   if (expr.contains("call")) return Calls(*this).call(expr);
@@ -126,6 +127,17 @@ Value Evaluator::firstIn(const Json& expr) {
     if (passes(inner, expr)) return m;
   }
   throw Absent{};
+}
+
+// count over a collection: how many members pass where, a member whose where reads an absent not among them (DS-1052)
+Value Evaluator::countIn(const Json& expr) {
+  const std::string var = expr.at("var").get<std::string>();
+  std::size_t n = 0;
+  for (const Value& m : elements(expr.at("in"))) {
+    Evaluator inner = with(var, m);
+    if (passes(inner, expr)) ++n;
+  }
+  return Value::ofNumber(static_cast<double>(n), n);
 }
 
 // any: some instance of the kind passes where (one that reads an absent: does not)

@@ -133,8 +133,9 @@ void CheckLoader::resolveQuantifiers(Json& expr, int domain, const std::string& 
   if (!expr.is_object()) return;
   if (expr.contains("quant")) {
     const std::string quant = expr.at("quant").get<std::string>();
-    if (quant != "any" && quant != "all" && quant != "first") throw LoadError(where + ": unknown quantifier");
-    if (quant == "first" && !expr.contains("in")) throw LoadError(where + ": first takes a collection: first(k in c where e)");
+    if (quant != "any" && quant != "all" && quant != "first" && quant != "count") throw LoadError(where + ": unknown quantifier");
+    if ((quant == "first" || quant == "count") && !expr.contains("in"))
+      throw LoadError(where + ": " + quant + " takes a collection: " + quant + "(k in c where e)");
     if (!expr.contains("in")) {  // any over a collection: no kind to resolve
       const std::string entity = expr.at("entity").get<std::string>();
       const int kind = model_.findKind(entity, domain);

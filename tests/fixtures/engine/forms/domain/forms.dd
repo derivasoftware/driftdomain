@@ -1,10 +1,11 @@
-// one check per expression form of DS-973, each over the same three items: a writes said and tags, b writes tags only,
-// c writes nothing
+// one check per expression form of DS-973 and DS-1052, each over the same three items: a writes said, tags and params,
+// b writes tags and params only, c writes nothing
 domain forms {
   enum colour { red, green, blue }
   entity item : static {
     attribute said: text?
     attribute tags: list<text> = []
+    attribute params: list<map<text, text>> = []  // each: name, and default when it has one
   }
 
   check W-SPLIT : warning {
@@ -29,6 +30,18 @@ domain forms {
     for item i
     values { f: first(t in i.tags where t != "z") }
     message "{i} has {f} as its first tag other than z"
+  }
+
+  check W-COUNT-WHERE : warning {
+    for item i where count(i.params) > 0
+    values { least: count(p in i.params where not written(p.default)), most: count(i.params), one: count(p in i.params where p.default == "1") }
+    message "{i} takes {least} to {most}, {one} left as 1"
+  }
+
+  check W-WRITTEN-FIELD : warning {
+    for item i where any(p in i.params where written(p.default))
+    values { first: first(p in i.params where written(p.default)) }
+    message "{i} writes a default first in {first}"
   }
 
   check W-IF : warning {

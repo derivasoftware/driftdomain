@@ -65,7 +65,10 @@ class Calls:
         return f"changed({self.x.sure(idc)}, {json.dumps(rest[-1])})", ("bool",)
 
     def written(self, args: list, env: dict, domain: str):
-        idc, _, rest = self.x.walk(args[0]["path"], env)
+        idc, kind, rest = self.x.walk(args[0]["path"], env)
+        if kind == ("json",) and len(rest) == 1:  # a field of a bound record: written when it holds it, not null
+            k = json.dumps(rest[0])
+            return f"({idc}.is_object() && {idc}.contains({k}) && !{idc}.at({k}).is_null())", ("bool",)
         if not rest:
             raise ValueError("written takes a path to an attribute or a ref")
         return f"at({self.x.sure(idc)}).keys.count({json.dumps(rest[-1])}) > 0", ("bool",)

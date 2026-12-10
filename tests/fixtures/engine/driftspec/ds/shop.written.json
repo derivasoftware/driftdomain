@@ -1,7 +1,4 @@
 {
-  "pad": {
-    "params": ["a: int", "b: int = 0"]
-  },
   "langs": {
     "language": "cpp, go"
   },

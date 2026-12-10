@@ -55,6 +55,13 @@ class TestQuantifiers:
         with pytest.raises(ValueError, match="list of primitives only"):
             q.element("list<quantity<m>>")
 
+    def test_count_counts_the_members_whose_where_holds_and_not_one_that_reads_an_absent(self, q):
+        code, typ = q.quantifier({"quant": "count", "in": {"path": ["v", "tags"]}, "var": "k",
+                                  "where": {"op": "!=", "l": {"path": ["k"]}, "r": {"lit": ""}}}, ENV, "t")
+        assert typ == ("int",)
+        assert code == ('[&]() -> int { int n = 0; for (const auto& q1_k : get_t_item_tags(v_v)) '
+                        '{ try { if ((q1_k != std::string(""))) ++n; } catch (const drift::dd::store::Skip&) {} } return n; }()')
+
     def test_first_gives_the_first_member_whose_where_holds_and_is_absent_when_none_does(self, q):
         code, typ = q.quantifier({"quant": "first", "in": {"path": ["v", "tags"]}, "var": "k",
                                   "where": {"op": "!=", "l": {"path": ["k"]}, "r": {"lit": ""}}}, ENV, "t")

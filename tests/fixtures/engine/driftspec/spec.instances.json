@@ -164,7 +164,10 @@
       "name": "Api.run",
       "attributes": {
         "params": [
-          "x: int"
+          {
+            "name": "x",
+            "type": "int"
+          }
         ]
       },
       "refs": {
@@ -288,7 +291,10 @@
       "name": "Point.size",
       "attributes": {
         "params": [
-          "unit: text"
+          {
+            "name": "unit",
+            "type": "text"
+          }
         ]
       },
       "refs": {}
@@ -298,8 +304,32 @@
       "name": "add",
       "attributes": {
         "params": [
-          "a: int",
-          "b: int"
+          {
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "name": "b",
+            "type": "int"
+          }
+        ]
+      },
+      "refs": {}
+    },
+    {
+      "kind": "driftspec:structure.function",
+      "name": "pad",
+      "attributes": {
+        "params": [
+          {
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "default": "0",
+            "name": "b",
+            "type": "int"
+          }
         ]
       },
       "refs": {}
@@ -347,6 +377,30 @@
         "argc": 3
       },
       "refs": {}
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m5",
+      "attributes": {
+        "argc": 3
+      },
+      "refs": {
+        "calls": [
+          "pad"
+        ]
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.message",
+      "name": "m6",
+      "attributes": {
+        "argc": 1
+      },
+      "refs": {
+        "calls": [
+          "pad"
+        ]
+      }
     },
     {
       "kind": "driftspec:views.diagram",
