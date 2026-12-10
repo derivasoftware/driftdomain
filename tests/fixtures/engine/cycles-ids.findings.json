@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:A",
+      "message": "a cycle: A derives from B derives from A",
+      "location": {
+        "file": "ids.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "E-INHERITANCE-CYCLE",
+      "severity": "error",
+      "subject": "driftspec:Q",
+      "message": "a cycle: Q derives from R derives from Q",
+      "location": {
+        "file": "ids.ds",
+        "line": 6
+      }
+    }
+  ]
+}

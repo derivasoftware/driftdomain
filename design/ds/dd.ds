@@ -42,6 +42,31 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
     }
 
+    requirement REQ-01431-1 {
+      status: draft
+      title: dd check shall walk the cycles of a ref with each instance its own node, so two instances of one name are two nodes, as ds keys its walk by id
+      text:
+        DS-1055. The cycle walk's nodes, edges, closing places and the set that reports a cycle once are keyed by
+        instance, not by name: a class and an interface named Point are two nodes, and a cycle through one is not a
+        cycle through both. The walk's order is unchanged where names are
+        unique: sources in name order, two of one name by their qualified names and then as loaded; a cycle's value
+        is still its members' names, its subject the first member.
+      rationale:
+        DS-953 (code-f3): ds's StructureCheck keys its walk by id; keyed by name, dd fused two instances of one name
+        into one node and gave a false cycle where ds gives none.
+      tags: dd, engine, driftspec
+    }
+
+    verification VER-01431-1 {
+      status: draft
+      @requirement REQ-01431-1
+      title: An integration test confirms dd check gives no cycle through two instances of one name that the refs do not close, where the walk by name gave a false one
+      text: DS-1055. The engine case cycles-ids (a cycle A, B; a class Point inheriting nothing, an interface Point inheriting Line, Line inheriting Point; a cycle Q, R beside an interface Q) gives the two cycles A, B and Q, R; keyed by name it gave a third, false one, Line derives from Point. Every other engine golden is unchanged byte for byte.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_cycles_by_id.cpp::TestCyclesById.DdCheckWalksTwoInstancesOfOneNameAsTwoNodes
+    }
+
     requirement REQ-01411-1 {
       status: draft
       title: A domain check shall write its finding where place at P puts it, an entity's line or where the ref that closes a cycle is written, apart from its subject, in dd check and the generated store alike, and at its subject when the place is unwritten
@@ -1714,17 +1739,17 @@ package driftdomain@drift {
       + Cycles(workspace: Workspace)
       + of(cycles: Json) -> std::vector<Value>
       - edges(kind: int, ref: std::string) -> void
-      - walk(node: std::string) -> void
-      - found(to: std::string) -> void
+      - walk(node: int) -> void { @requirement REQ-01431-1 }
+      - found(to: int) -> void { @requirement REQ-01431-1 }
+      - order(instance: int) -> Order { @requirement REQ-01431-1 }   // name, qualified name, index
       - workspace_: Workspace
-      - next_: std::map<std::string, std::vector<int>>   // by name, as driftspec's std::map by id
-      - idOf_: std::map<std::string, int>
-      - placeOf_: std::map<std::pair<std::string, int>, Json> { @requirement REQ-01411-1 }   // an edge: where its ref writes it
+      - next_: std::map<Order, std::vector<int>>   // by instance, as driftspec's std::map by id
+      - placeOf_: std::map<std::pair<int, int>, Json> { @requirement REQ-01411-1 }   // an edge: where its ref writes it
       - many out_: std::vector<Value>
-      - many reported_: std::set<std::string>
-      - many done_: std::set<std::string>
-      - many onPath_: std::set<std::string>
-      - many path_: std::vector<std::string>
+      - many reported_: std::set<std::vector<int>>
+      - many done_: std::set<int>
+      - many onPath_: std::set<int>
+      - many path_: std::vector<int>
     }
 
     class RuleRunner {                       // Every rule of each instance's kind evaluated with the instance as context
