@@ -30,8 +30,10 @@ std::vector<Reported> Engine::run() {
   inProgress_.clear();
   unread_.clear();
   for (const std::string& external : model_.externals()) unread_.refer(external);  // the extends' domains not loaded
-  FreeChecks(model_, workspace_, *findings_, unread_).run();
+  FreeChecks checks(model_, workspace_, *findings_, unread_);
+  checks.run();
   HeldValues(model_, workspace_).run();  // after the written values and the relations, before any rule reads one
+  checks.heldMissing();                   // a required held attribute, once what it holds is settled (DS-1061)
   RuleRunner(workspace_, *findings_, inProgress_).run();
   RuleLanguage(workspace_, *findings_).run();  // the rules and definitions the document writes (DS-960)
   CheckRunner(workspace_, *findings_, inProgress_).run();

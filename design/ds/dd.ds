@@ -1572,6 +1572,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + FreeChecks(model: Model, workspace: Workspace, findings: Findings, unread: UnreadDomains)
       + run() -> void
+      + heldMissing() -> void   // after HeldValues: a required held attribute neither written nor held (DS-1061)
       - instance(id: int) -> void
       - attributes(instance: Instance, kind: KindDecl) -> void
       - defaults(instance: Instance, kind: KindDecl) -> void
@@ -1884,6 +1885,116 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.RefusesADomainThatMarksARefOrderedThatDoesNotContain
     }
 
+    requirement REQ-01493-1 {
+      status: draft
+      title: driftdomain shall give each change of a domain between two versions a verdict, breaking, checks, neutral or cosmetic
+      text:
+        DS-1045, delta step 11 (dd's meaning). Each change of driftcore's delta between the two versions' DomainFacts
+        (REQ-01462-1) is breaking when an entity, trait, attribute, ref, enum or type is removed, a required attribute
+        (not optional, no default; a held one too, as it refuses an instance that nothing above writes it for, the
+        instances counted by what each holds in the later version's run, DS-1061)
+        or a ref with a minimum is added, or a semantic field of those changes
+        (a type, an optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values),
+        but the ordered mark alone, or one is moved: driftcore's ladder (DomainHints naming a declaration by the last
+        part of its key) pairs a key removed with a key added, renamed or under another owner; checks when a check, a rule, a transition or a code is added or changed; cosmetic
+        when only prose changes (a meaning, a check's message, a fix) or the words, the notation or the palette; neutral
+        otherwise (an optional attribute or an entity added, a check removed, the ordered mark, an attribute or a ref
+        moved to a kind its owner now derives from, which every instance of the owner still has). A check's or a
+        code's change carries its code; a moved one the key it came from and the ladder's rule.
+      rationale:
+        The roadmap's §4 row 11: a domain's change read as a schema migration. A breaking verdict says an instance may
+        be refused; which ones, REQ-01494-1 counts.
+      tags: dd, delta, meaning
+    }
+
+    verification VER-01493-1 {
+      status: draft
+      @requirement REQ-01493-1
+      title: Integration tests confirm dd meaning gives the fixture's changes their verdicts, a rename breaking and a member lifted to an ancestor neutral
+      text: DS-1045. tests/fixtures/engine/meaning: an attribute removed, two retyped, a bound tightened, a required attribute added, an enum value and a kind removed; a check added; a meaning and a message reworded. lift-*.json: size renamed bulk, crate's stamp moved up to box, both paired by the ladder.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.GivesTheFixturesChangesTheirVerdicts
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PairsARenameAndALiftThroughTheLadder
+    }
+
+    requirement REQ-01494-1 {
+      status: draft
+      title: driftdomain shall count the instances of a document a domain's change breaks, predicted from the two versions and observed from what each reports
+      text:
+        DS-1045. Predicted: each instance held to the later version's kind of its name against the earlier one, member
+        by member: its kind removed or made abstract, its name no longer matching the pattern, an attribute it writes
+        removed or its value refused by the new type (only the values refused: a retype that accepts the value breaks
+        nothing), an attribute it lacks now required, a ref it writes removed, its count outside new bounds, a target
+        no longer taken, a ref it lacks now required; each with the key of the change it comes from. Reached: a value
+        judged anew, refused before and accepted after, or read as a clause of the rule language as it was not.
+        Observed: the findings the later version reports more of than the earlier, by code and subject (a reworded
+        message is no finding more). A member's change is found by its key, or by the key a moved one came from.
+      rationale:
+        Two ways to the same count, so each proves the other (REQ-01490-1).
+      tags: dd, delta, meaning
+    }
+
+    verification VER-01494-1 {
+      status: draft
+      @requirement REQ-01494-1
+      title: An integration test confirms dd meaning predicts five instances of the fixture broken, reaches one, and observes twelve new findings
+      text: DS-1045. A, B, C, W and O predicted, W's weight reached, every predicted instance with a new finding.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PredictsReachesAndObservesTheFixturesInstances
+    }
+
+    requirement REQ-01495-1 {
+      status: draft
+      title: dd meaning shall write what the change between two versions of a domain means over an instance document, from files or from stdin
+      text:
+        DS-1045. `dd meaning BEFORE AFTER --instances PATH` or `dd meaning --stdin` ({"before": [[path, text], ...],
+        "after": [...], "instances": document}) writes JSON: matching ("ladder"), the changes with their verdicts, the verdicts
+        counted, predicted, reached, observed (each with its cause and key), unattributed, unobserved and counts,
+        by_fallback among them: the findings put down to a subject's change that no hit's code names. A
+        call without two versions and the instances is refused.
+      rationale:
+        dd's history is read from git, version by version, with no checkout: stdin as dd facts reads it (REQ-01461-1).
+      tags: dd, delta, meaning, cli
+    }
+
+    verification VER-01495-1 {
+      status: draft
+      @requirement REQ-01495-1
+      title: An integration test confirms dd meaning says the same of the driftspec domain on stdin as on disk, and nothing of a domain against itself
+      text: DS-1045. domains/driftspec as both versions over the conformance case's instances.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.SaysTheSameOfTheDriftspecDomainOnStdinAsOnDisk
+    }
+
+    requirement REQ-01490-1 {
+      status: draft
+      title: dd meaning shall put each new finding a domain's change adds over an instance document down to the change that explains it, and show a new finding for each instance it predicts broken
+      text:
+        DS-1045. Over two versions of a domain and one instance document, each observed new finding (REQ-01494-1) is
+        put down to one change: a check or a code of its code the delta adds or changes, else a change on its subject,
+        predicted to break it or reaching it, the one its code names (E-ATTR-TYPE a value refused, E-MULTIPLICITY a
+        ref's bounds…). Each new finding carries the key of that change; each predicted instance shows a new finding;
+        a retyped attribute breaks the values the new type refuses.
+      rationale:
+        code-f3 on DS-1045's plan, after the prototype showed checks, not the schema, add most findings in dd's
+        history: observed = predicted from the schema alone was false by construction. A behaviour dd meaning
+        delivers, so a requirement (code-f3).
+      tags: dd, delta, meaning
+    }
+
+    verification VER-01490-1 {
+      status: draft
+      @requirement REQ-01490-1
+      title: An integration test confirms every new finding of the fixture is put down to a change with its key and every predicted instance shows one
+      text: DS-1045. Over dd's own history the same holds on every pair today's dd checks (27 of 37, both corpora), shown in the MR.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PutsEveryNewFindingDownToOneChangeAndShowsEveryPrediction
+    }
+
     class DomainFacts {                     // a domain's declarations as the model (DS-1044)
       @requirement REQ-01462-1
       + static of(document: Json, revision: std::string) -> drift::core::facts::FactBase
@@ -1911,6 +2022,86 @@ package driftdomain@drift {
       - static perspectiveName(perspective: drift::core::facts::Perspective) -> char
       - static className(fieldClass: drift::core::facts::FieldClass) -> char
       - static str(text: std::string_view) -> std::string
+    }
+
+    enum Verdict {                          // what a domain's change means (DS-1045)
+      @requirement REQ-01493-1
+      Breaking, Checks, Neutral, Cosmetic
+    }
+
+    class DomainChange {                    // a declaration changed between two versions (DS-1045)
+      @requirement REQ-01493-1
+      + key: std::string
+      + kind: std::string
+      + change: std::string   // added, removed or changed
+      + many fields: std::vector<std::string>
+      + verdict: Verdict
+      + code: std::string     // a check's or a code's
+      + from: std::string     // a moved one's key before
+      + rule: std::string     // the ladder's rule that paired a moved one
+    }
+
+    class DomainHints {                     // what dd tells driftcore's ladder about a domain's keys (DS-1045)
+      @requirement REQ-01493-1
+      + name(key: std::string_view, kind: std::string_view) -> std::string   // the last part of its key
+      + lineage(key: std::string_view, kind: std::string_view) -> std::string
+      + related(kindBefore: std::string_view, kindAfter: std::string_view) -> bool
+    }
+
+    class DomainMeaning {                   // each change of a domain's delta with its verdict (DS-1045)
+      @requirement REQ-01493-1
+      + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta) -> std::vector<DomainChange>
+      + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta, pairs: drift::core::delta::Correspondence) -> std::vector<DomainChange>
+      + static name(verdict: Verdict) -> char
+      - static change(key: std::string, kind: std::string, how: std::string, fields: std::vector<std::string>) -> DomainChange
+      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, change: DomainChange) -> Verdict
+      - static prose(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, kind: std::string, field: std::string) -> bool
+      - static required(facts: drift::core::facts::FactBase, key: std::string, kind: std::string) -> bool   // held or not
+      - static kindOf(facts: drift::core::facts::FactBase, key: std::string) -> std::string
+      - static lifted(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, from: std::string, to: std::string) -> bool
+    }
+
+    class InstanceHit {                     // an instance a change breaks or reaches (DS-1045)
+      @requirement REQ-01494-1
+      + instance: std::string
+      + why: std::string
+      + key: std::string
+    }
+
+    class NewFinding {                      // a finding the later version adds, with its cause (DS-1045)
+      @requirement REQ-01494-1
+      @requirement REQ-01490-1
+      + code: std::string
+      + subject: std::string
+      + message: std::string
+      + cause: std::string   // schema, check or none
+      + key: std::string
+      + fallback: bool       // no hit's code names its own: what reaches it, else its first hit
+    }
+
+    class MeaningCount {                    // the instances a change breaks, predicted and observed (DS-1045)
+      @requirement REQ-01494-1
+      @requirement REQ-01490-1
+      + static predicted(before: Engine, after: Engine, changes: std::vector<DomainChange>) -> std::vector<InstanceHit>
+      + static reached(before: Engine, after: Engine, changes: std::vector<DomainChange>) -> std::vector<InstanceHit>
+      + static observed(was: std::vector<Reported>, is: std::vector<Reported>) -> std::vector<NewFinding>
+      + static attribute(found: std::vector<NewFinding>, hits: std::vector<InstanceHit>, reached: std::vector<InstanceHit>, changes: std::vector<DomainChange>) -> void
+      + static unobserved(hits: std::vector<InstanceHit>, found: std::vector<NewFinding>) -> std::vector<InstanceHit>
+      - static attributes(before: Engine, after: Engine, in: Instance, now: int, lineage: std::vector<std::string>, changes: std::vector<DomainChange>, out: std::vector<InstanceHit>) -> void
+      - static refs(before: Engine, after: Engine, id: int, now: int, lineage: std::vector<std::string>, changes: std::vector<DomainChange>, out: std::vector<InstanceHit>) -> void
+      - static lineage(model: Model, kind: int) -> std::vector<std::string>
+      - static keyOf(changes: std::vector<DomainChange>, lineage: std::vector<std::string>, member: std::string) -> std::string
+      - static memberKey(changes: std::vector<DomainChange>, lineage: std::vector<std::string>, member: std::string) -> std::string
+      - static required(attribute: AttributeDecl) -> bool
+      - static holds(after: Engine, qualified: std::string, attribute: std::string) -> bool   // written or held, after its run (DS-1061)
+      - static says(code: std::string, why: std::string) -> bool
+      - static compiled(outPatterns: std::map<std::string, std::regex>, pattern: std::string) -> std::regex   // once per run
+    }
+
+    class MeaningJson {                     // what dd meaning writes (DS-1045)
+      @requirement REQ-01495-1
+      + static of(changes: std::vector<DomainChange>, hits: std::vector<InstanceHit>, reached: std::vector<InstanceHit>, found: std::vector<NewFinding>, unobserved: std::vector<InstanceHit>) -> Json
+      - static hit(h: InstanceHit) -> Json
     }
 
     class CheckRunner {                      // each domain check over every binding of its variables
@@ -1944,7 +2135,8 @@ package driftdomain@drift {
         instance above it that writes one, over its default. Only a container whose kind declares the attribute, of
         the same name and type, gives its value: one that does not declare it, or declares another type under that
         name, is passed through, never copied from by name alone; a cycle above it, or nothing written above it, leaves
-        its own default or nothing. A check's path (x.language) reads the held value; written(x.language) stays true
+        its own default or nothing, and a required one is missing only where it gives nothing (DS-1061: judged after the
+        values are held). A check's path (x.language) reads the held value; written(x.language) stays true
         only of what the instance writes itself. The values are settled once per run, after the written values and
         the relations and before any rule, each instance once per held attribute, so the pass costs the same per
         instance at any depth. A domain whose held attribute no contains ref can hold is refused when it is loaded.
@@ -2096,6 +2288,7 @@ package driftdomain@drift {
       method: test
       tests:
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.AValueReachesTwoLevelsDownAndABoxThatWritesItsOwnKeepsIt
+        tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ARequiredHeldAttributeIsMissingOnlyWhereNothingAboveWritesIt
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.WrittenSeesOnlyWhatABoxWritesItself
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ACycleAndALoneBoxHoldNothing
         tests/integration/drift/dd/test_held_goldens.cpp::TestHeldGoldens.ABoxHeldByTwoHoldsTheValueOfTheFirstLoaded
@@ -2162,6 +2355,7 @@ package driftdomain@drift {
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
+      - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

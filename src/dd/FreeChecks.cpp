@@ -18,6 +18,16 @@ void FreeChecks::run() {
   revisions_ = nullptr;
 }
 
+void FreeChecks::heldMissing() {
+  for (int id = 0; id < workspace_.count(); ++id) {
+    const Instance& in = workspace_.instance(id);
+    if (in.kind < 0) continue;
+    for (const AttributeDecl& a : model_.kind(in.kind).attributes)
+      if (a.held && !a.optional && !a.hasDefault && !in.attributes.contains(a.name) && !in.values.count(a.name))
+        findings_.emit("E-ATTR-MISSING", in, in.name + " lacks " + a.name);
+  }
+}
+
 void FreeChecks::instance(int id) {
   Instance& in = workspace_.instance(id);
   if (in.kind < 0) {
@@ -58,7 +68,7 @@ void FreeChecks::defaults(Instance& in, const KindDecl& kind) {
     if (in.attributes.contains(a.name)) continue;
     if (a.hasDefault)
       in.values[a.name] = a.fallback;
-    else if (!a.optional)
+    else if (!a.optional && !a.held)  // a held one may come from its container: judged after HeldValues (DS-1061)
       findings_.emit("E-ATTR-MISSING", in, in.name + " lacks " + a.name);
   }
 }

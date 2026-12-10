@@ -30,6 +30,11 @@ class Commands {
   /// version read from git is never written to disk. With `--domain`, the domain's declarations as the model
   /// (DomainFacts), from the files named or from stdin. A --revision or --instances that names nothing is refused.
   static int facts(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err);
+  /// `meaning BEFORE AFTER --instances PATH`, or `meaning --stdin` (DS-1045): what the change from one version of a
+  /// domain to the next means, as MeaningJson writes it: the delta of their DomainFacts with a verdict per change, and
+  /// the instances of the document the change breaks, predicted and observed. From stdin it reads {"before": [[path,
+  /// text], ...], "after": [[path, text], ...], "instances": document}, so two versions read from git need no disk.
+  static int meaning(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err);
   /// A domain document: a .json parsed, else the .dd files and folders read.
   static Json domain(const std::vector<std::string>& named);
   static Json instances(const Engine& engine, const std::string& path);

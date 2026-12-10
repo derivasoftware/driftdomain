@@ -1,0 +1,93 @@
+// DomainMeaning (DS-1045): each change of the delta between two versions' DomainFacts, with its verdict.
+#include <gtest/gtest.h>
+
+#include <map>
+#include <string>
+
+#include "MeaningFixture.hpp"
+#include "drift/dd/DomainMeaning.hpp"
+
+using drift::dd::DomainChange;
+using drift::dd::DomainMeaning;
+using drift::dd::Verdict;
+
+class TestDomainMeaning : public ::testing::Test {
+ public:
+  static std::map<std::string, DomainChange> byKey() {
+    std::map<std::string, DomainChange> out;
+    for (const DomainChange& c : MeaningFixture::changes()) out.emplace(c.key, c);
+    return out;
+  }
+};
+
+TEST_F(TestDomainMeaning, ReadsARemovedDeclarationAndASemanticFieldChangedAsBreaking) {
+  const auto c = byKey();
+  EXPECT_EQ(c.at("d:old").change, "removed");
+  EXPECT_EQ(c.at("d:old").verdict, Verdict::Breaking);
+  EXPECT_EQ(c.at("d:box.note").verdict, Verdict::Breaking);
+  EXPECT_EQ(c.at("d:box.size").fields, (std::vector<std::string>{"type"}));
+  EXPECT_EQ(c.at("d:box.size").verdict, Verdict::Breaking);
+  EXPECT_EQ(c.at("d:box.holds").fields, (std::vector<std::string>{"max"}));
+  EXPECT_EQ(c.at("d:box.holds").verdict, Verdict::Breaking);
+  EXPECT_EQ(c.at("d:shade").verdict, Verdict::Breaking);
+}
+
+TEST_F(TestDomainMeaning, ReadsARequiredAttributeAddedAsBreaking) {
+  const auto c = byKey();
+  EXPECT_EQ(c.at("d:box.tag").change, "added");
+  EXPECT_EQ(c.at("d:box.tag").verdict, Verdict::Breaking);
+}
+
+TEST_F(TestDomainMeaning, ReadsACheckAddedAsChecksWithItsCodeAndProseAloneAsCosmetic) {
+  const auto c = byKey();
+  EXPECT_EQ(c.at("d:check:W-PAINTED").verdict, Verdict::Checks);
+  EXPECT_EQ(c.at("d:check:W-PAINTED").code, "W-PAINTED");
+  EXPECT_EQ(c.at("d:check:W-COLOURED").fields, (std::vector<std::string>{"message"}));
+  EXPECT_EQ(c.at("d:check:W-COLOURED").verdict, Verdict::Cosmetic);
+  EXPECT_EQ(c.at("d:box").verdict, Verdict::Cosmetic);  // its meaning reworded
+  EXPECT_EQ(c.count("d:check:W-HEAVY"), 0u);            // unchanged: no change
+}
+
+TEST_F(TestDomainMeaning, ReadsAnOptionalAttributeAddedAndACheckRemovedAsNeutral) {
+  const Json before = MeaningFixture::read("before.json");
+  Json after = before;
+  after["domains"][0]["entities"][0]["attributes"].push_back({{"name", "label"}, {"type", "text"}, {"optional", true}});
+  after["domains"][0]["checks"].erase(1);
+  const auto b = drift::dd::DomainFacts::of(before, "");
+  const auto a = drift::dd::DomainFacts::of(after, "");
+  const auto changes = DomainMeaning::of(b, a, drift::core::delta::Print::diff(drift::core::delta::Print(b), drift::core::delta::Print(a)));
+  ASSERT_EQ(changes.size(), 2u);
+  EXPECT_EQ(changes[0].key, "d:box.label");
+  EXPECT_EQ(changes[0].verdict, Verdict::Neutral);
+  EXPECT_EQ(changes[1].key, "d:check:W-HEAVY");
+  EXPECT_EQ(changes[1].verdict, Verdict::Neutral);
+}
+
+TEST_F(TestDomainMeaning, NamesEachVerdict) {
+  EXPECT_STREQ(DomainMeaning::name(Verdict::Breaking), "breaking");
+  EXPECT_STREQ(DomainMeaning::name(Verdict::Checks), "checks");
+  EXPECT_STREQ(DomainMeaning::name(Verdict::Neutral), "neutral");
+  EXPECT_STREQ(DomainMeaning::name(Verdict::Cosmetic), "cosmetic");
+}
+
+TEST_F(TestDomainMeaning, ReadsWhatTheLadderPairsAsMovedARenameBreakingAMemberLiftedToAnAncestorNeutral) {
+  const auto changes = MeaningFixture::laddered("lift-before.json", "lift-after.json");
+  ASSERT_EQ(changes.size(), 2u);
+  EXPECT_EQ(changes[0].key, "d:box.bulk");
+  EXPECT_EQ(changes[0].change, "moved");
+  EXPECT_EQ(changes[0].from, "d:box.size");
+  EXPECT_EQ(changes[0].verdict, Verdict::Breaking);  // renamed: an instance writing size is refused
+  EXPECT_EQ(changes[1].key, "d:box.stamp");
+  EXPECT_EQ(changes[1].from, "d:crate.stamp");
+  EXPECT_FALSE(changes[1].rule.empty());
+  EXPECT_EQ(changes[1].verdict, Verdict::Neutral);  // crate derives from box: every crate still has a stamp
+}
+
+TEST_F(TestDomainMeaning, ReadsARequiredHeldAttributeAddedAsBreakingAnInstanceNothingAboveWritesItForIsRefused) {
+  const auto b = drift::dd::DomainFacts::of(MeaningFixture::read("held-before.json"), "");
+  const auto a = drift::dd::DomainFacts::of(MeaningFixture::read("held-after.json"), "");
+  const auto changes = DomainMeaning::of(b, a, drift::core::delta::Print::diff(drift::core::delta::Print(b), drift::core::delta::Print(a)));
+  ASSERT_EQ(changes.size(), 1u);
+  EXPECT_EQ(changes[0].key, "d:box.lang");
+  EXPECT_EQ(changes[0].verdict, Verdict::Breaking);  // which instances, MeaningCount says (DS-1061)
+}

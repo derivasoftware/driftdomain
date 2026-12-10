@@ -1,0 +1,6 @@
+{"ir": "dd-ir/0", "instances": [
+  {"kind": "d:box", "name": "A", "attributes": {"note": "x", "size": 3}, "refs": {"holds": ["B", "C"]}},
+  {"kind": "d:box", "name": "B", "attributes": {"colour": "blue"}},
+  {"kind": "d:box", "name": "C", "attributes": {"colour": "red"}},
+  {"kind": "d:box", "name": "W", "attributes": {"weight": "heavy"}},
+  {"kind": "d:old", "name": "O"}]}

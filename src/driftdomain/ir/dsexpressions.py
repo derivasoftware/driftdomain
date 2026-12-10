@@ -341,7 +341,9 @@ class DsExpressions:
 
     def own(self, args: list) -> str:
         """first(rest(split(m, "."))), m bound by m in c.R: the name after its holder's, dd's name of a member being
-        holder.own; ds names the member by that own name, its Entity::name (MemberBinder, DS-1049). No other rest."""
+        holder.own; ds names the member by that own name, its Entity::name (MemberBinder, DS-1049). It agrees with dd
+        while a holder's name has no dot; with a dotted one dd gives the second segment where ds gives the last, its own
+        name, which the check means (!62's review, DS-1062). No other rest."""
         inner = args[0] if len(args) == 1 else {}
         parts = inner.get("args", []) if inner.get("call") == "split" else []
         path = parts[0].get("path", []) if len(parts) == 2 and parts[1].get("lit") == "." else []

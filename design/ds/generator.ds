@@ -276,7 +276,9 @@ package driftdomain@driftdomain {
         contains, as MemberBinder relates them), each member found by its id and kept when of R's kind. c's reads and
         where come before the loop; a member's reads are in it, an absent one skipping that member. A bool attribute is
         ds's flag, Entity::has, as ds keeps it (R19). first(rest(split(m, "."))) of a member m is m's own name, its
-        Entity::name, dd naming a member holder.own; no other rest. place at m reports at m's location, the subject
+        Entity::name, dd naming a member holder.own; no other rest. It agrees with dd while the holder's name has no
+        dot; with a dotted one (dsexport's full names, !57) dd's second segment is not the member's own name, which
+        the check means: the domain is to say last(split(m, ".")) (DS-1062). place at m reports at m's location, the subject
         still c; a place at a cycle's closing edge is a cycle binding's (REQ-01433-1).
       rationale: DS-953 consolidation, C3 (code-f3); conforming codes that generate, 11 to 12.
       tags: dsgenerator, driftspec

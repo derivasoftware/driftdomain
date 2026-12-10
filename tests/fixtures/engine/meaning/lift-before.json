@@ -1,0 +1,3 @@
+{"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+  {"name": "box", "parent": "static", "attributes": [{"name": "size", "type": "float", "optional": true}]},
+  {"name": "crate", "parent": "box", "attributes": [{"name": "stamp", "type": "date", "optional": true}]}]}]}
