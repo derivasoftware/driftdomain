@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from driftdomain.ir.dsgenerator import DsGenerator
 from driftdomain.ir.generator import Generator
 
@@ -29,6 +31,23 @@ class TestDsGenerator:
         assert DsGenerator.main(argv) == 0
         assert (tmp_path / "ds" / "src" / "ds" / "check" / "ArtefactChecks.cpp").exists()
         assert capsys.readouterr().out.count("driftdomain dsgenerator:") == 3
+
+    def test_asked_no_codes_it_writes_the_modules_tables_alone(self, tmp_path, capsys):
+        ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
+        ir.write_text(json.dumps(DS_SMALL))
+        mapping.write_text(json.dumps(DS_MAPPING))
+        argv = [str(ir), "--only", "artefacts", "--out", str(tmp_path / "ds"), "--mapping", str(mapping)]
+        assert DsGenerator.main(argv) == 0
+        assert sorted(p.name for p in (tmp_path / "ds").rglob("*.cpp")) == ["MetamodelArtefacts.cpp"]
+        assert capsys.readouterr().out.count("driftdomain dsgenerator:") == 1
+
+    def test_main_refuses_codes_without_a_class(self, tmp_path, capsys):
+        ir = tmp_path / "ds.ir.json"
+        ir.write_text(json.dumps(DS_SMALL))
+        with pytest.raises(SystemExit) as e:
+            DsGenerator.main([str(ir), "--only", "artefacts", "--codes", "W-X", "--out", str(tmp_path / "ds")])
+        assert e.value.code == 2
+        assert "--codes needs --class" in capsys.readouterr().err
 
     def test_main_refuses_what_it_cannot_generate_saying_why_and_writing_nothing(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"

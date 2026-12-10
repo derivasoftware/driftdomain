@@ -320,6 +320,32 @@ target_compile_definitions(test_ds_artefacts PRIVATE DS_GENERATED="${ds_artefact
                                                      DS_GOLDENS="${CMAKE_SOURCE_DIR}/tests/fixtures/dsgenerator")
 add_test(NAME test_ds_artefacts COMMAND test_ds_artefacts)
 
+# Every other module of the driftspec domain as ds's Metamodel tables alone (DS-1026): its field types mapped to ds's,
+# each module appending its own kinds and leaving artefact() to artefacts
+set(ds_modules "${CMAKE_BINARY_DIR}/ds_modules")
+set(ds_module_outputs "")
+foreach(module structure behaviour logic views)
+  string(SUBSTRING "${module}" 0 1 first)
+  string(TOUPPER "${first}" first)
+  string(SUBSTRING "${module}" 1 -1 rest)
+  set(out "${ds_modules}/src/ds/model/Metamodel${first}${rest}.cpp")
+  add_custom_command(
+    OUTPUT "${out}"
+    COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+            "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only ${module}
+            --out "${ds_modules}" --source domains/driftspec
+    DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+    COMMENT "driftdomain: generating the driftspec domain's ${module} tables for ds"
+    VERBATIM)
+  list(APPEND ds_module_outputs "${out}")
+endforeach()
+add_custom_target(ds_modules_generate DEPENDS ${ds_module_outputs})
+add_executable(test_ds_modules tests/integration/drift/dd/generated/test_ds_modules.cpp)
+target_link_libraries(test_ds_modules PRIVATE GTest::gtest_main)
+add_dependencies(test_ds_modules ds_modules_generate)
+target_compile_definitions(test_ds_modules PRIVATE DS_MODULES="${ds_modules}/src/ds/model")
+add_test(NAME test_ds_modules COMMAND test_ds_modules)
+
 # The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
 add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)
 target_link_libraries(test_ds_generator_refusals PRIVATE GTest::gtest_main)
