@@ -24,3 +24,13 @@ class TestDsDomain:
 
     def test_a_modules_entities_are_its_ds_kinds_in_identity_order(self, ds_domain):
         assert ds_domain.module_entities("artefacts") == ["artefacts.requirement", "artefacts.verification"]
+
+
+class TestDsDomainKinds:
+    def test_a_kind_is_its_own_and_a_base_every_kind_descending_from_it_in_identity_order(self, ds_domain):
+        """DS-1032: the kinds a check is asked of; with a module, only that module's."""
+        assert ds_domain.kinds("artefacts.verification") == ["Verification"]
+        assert ds_domain.kinds("common.artefact") == ["Requirement", "Verification"]
+        assert ds_domain.kinds("common.artefact", "artefacts") == ["Requirement", "Verification"]
+        assert ds_domain.kinds("common.artefact", "structure") == []
+        assert ds_domain.kinds("structure.package", "artefacts") == []

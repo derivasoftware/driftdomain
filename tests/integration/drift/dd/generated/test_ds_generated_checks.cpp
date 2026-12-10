@@ -7,7 +7,9 @@
 // - the text forms (DS-1029): W-RULE-NO-CLAIM (if, count, split, > over numbers) and W-DIAGRAM-DEPTH (matches);
 // - any over a closure (DS-1030): W-USECASE-UNREALISED (realised, or a use case specialising it at any depth is);
 // - a binding over unknown(x), values and kind(x) (DS-1031): W-FIELD-UNKNOWN's checks over a kind of ds (outcome,
-//   view, sequence, message, frame, state, rule, definition, diagram, step), each field ds does not declare said.
+//   view, sequence, message, frame, state, rule, definition, diagram, step), each field ds does not declare said;
+// - a check over a base (DS-1032): W-FIELD-UNKNOWN's checks over common.artefact and common.structure, each asked of
+//   every kind of ds descending from it, so its 12 checks give what ds gives over every entity.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -23,6 +25,7 @@
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/LogicChecks.hpp"
+#include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/check/ViewChecks.hpp"
 
 namespace fs = std::filesystem;
@@ -66,7 +69,17 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:behaviour.message", model::Kind::Message},
         {"driftspec:behaviour.frame", model::Kind::Frame},
         {"driftspec:logic.state", model::Kind::State},
-        {"driftspec:views.step", model::Kind::Step}};
+        {"driftspec:views.step", model::Kind::Step},
+        {"driftspec:structure.package", model::Kind::Package},
+        {"driftspec:structure.module", model::Kind::Module},
+        {"driftspec:structure.interface", model::Kind::Interface},
+        {"driftspec:structure.members.operation", model::Kind::Operation},
+        {"driftspec:structure.class", model::Kind::Class},
+        {"driftspec:structure.enum", model::Kind::Enum},
+        {"driftspec:structure.function", model::Kind::Function},
+        {"driftspec:structure.members.method", model::Kind::Method},
+        {"driftspec:structure.members.attribute", model::Kind::Attribute},
+        {"driftspec:structure.members.operator", model::Kind::Operator}};
     std::map<std::string, std::string> idOf;
     const Json names = read("shop.names.json");
     for (const auto& [id, name] : names.items()) idOf[name.get<std::string>()] = id;
@@ -115,6 +128,7 @@ class TestDsGeneratedChecks : public ::testing::Test {
     drift::ds::check::LogicChecks::run(Context(m), found);
     drift::ds::check::ViewChecks::run(Context(m), found);
     drift::ds::check::BehaviourChecks::run(Context(m), found);
+    drift::ds::check::StructureChecks::run(Context(m), found);
     Seen out;
     for (const auto& f : found)
       if (codes.count(f.code)) out.insert({f.code, f.subject, f.message, static_cast<int>(f.location.line)});
@@ -160,5 +174,11 @@ TEST_F(TestDsGeneratedChecks, FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordFo
                                              model::Kind::Rule, model::Kind::Definition, model::Kind::Diagram,
                                              model::Kind::Step});
   EXPECT_EQ(about(recorded(codes), subjects).size(), 5u);  // deep; RULE-9, DEF-9, Till::open's sequence, WALK_Odd's step
-  EXPECT_EQ(given(codes), about(recorded(codes), subjects));
+  EXPECT_EQ(about(given(codes), subjects), about(recorded(codes), subjects));
+}
+
+TEST_F(TestDsGeneratedChecks, EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-FIELD-UNKNOWN"};
+  EXPECT_EQ(recorded(codes).size(), 9u);  // the five over a kind of ds; REQ-2, CST-1 and VER-9, and store::Point, over a base
+  EXPECT_EQ(given(codes), recorded(codes));
 }
