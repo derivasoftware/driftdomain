@@ -172,10 +172,82 @@ class TestDsExpressionsClosure:
             x.expr(any_over("refines", {"lit": True}, var="todo"))
         with pytest.raises(ValueError, match="ds checks have no form"):
             x.expr({**any_over("refines", {"lit": True}), "quant": "all"})
-        with pytest.raises(ValueError, match="ds checks have no form"):
-            x.expr({"quant": "any", "in": {"path": ["r", "refines"]}, "var": "s", "where": {"lit": True}})
         with pytest.raises(ValueError, match="no path v.method"):  # W reads s alone
             x.expr(any_over("refines", {"call": "written", "args": [{"path": ["v", "method"]}]}))
+
+
+def told(domain):
+    """The small domain with a trait whose ref about -> requirement, inverse told-by, a package and a verification hold:
+    told-by reaches two kinds (DS-1108)."""
+    domain.traits["artefacts.telling"] = {"name": "artefacts.telling", "attributes": [], "refs": [
+        {"name": "about", "target": "artefacts.requirement", "min": 0, "max": None, "base": "traces", "inverse": "told-by",
+         "rules": []}]}
+    for e in ("structure.package", "artefacts.verification"):
+        domain.entities[e]["traits"].append("artefacts.telling")
+    return DsExpressions(domain, {"r": "artefacts.requirement", "v": "artefacts.verification"})
+
+
+def any_in(step, where, var="s", at="r"):
+    return {"quant": "any", "in": {"path": [at, step]}, "var": var, "where": where}
+
+
+def is_kind(var, word):
+    return {"op": "==", "l": {"call": "kind", "args": [{"path": [var]}]}, "r": {"lit": word}}
+
+
+class TestDsExpressionsAnyAlongARef:
+    def test_any_along_a_ref_is_a_set_made_once_of_the_ids_one_step_relates_to_one_where_it_holds(self, ds_domain):
+        """DS-1108: v.verifies holds s when v relates to s by verifies: x is at the relation's from, s at its to."""
+        x = told(ds_domain)
+        approved = {"op": "==", "l": {"path": ["s", "status"]}, "r": {"enum": "approved"}}
+        written = {"call": "if", "args": [{"call": "written", "args": [{"path": ["s", "status"]}]}, approved, {"lit": False}]}
+        assert x.expr(any_in("verifies", written, at="v")) == "(verifies_one.count(v.id) != 0)"
+        target, kind, key, value, var, where, keys, sets = x.closures["verifies_one"]
+        assert (target, kind, key, value, var) == ("", "verifies", "from", "to", "s")
+        assert "kStatus" in where and keys == (("kStatus", "status"),) and "closure" in x.uses
+
+    def test_any_along_an_inverse_reads_the_relation_from_the_other_end(self, ds_domain):
+        """r.verified-by holds s when s verifies r: x is at the relation's to, s at its from."""
+        x = told(ds_domain)
+        x.expr(any_in("verified-by", {"lit": True}))
+        assert x.closures["verified_by_one"][:5] == ("", "verifies", "to", "from", "s")
+
+    def test_an_inverse_that_reaches_several_kinds_reads_s_as_the_kind_its_where_opens_with(self, ds_domain):
+        """told-by reaches a package and a verification: kind(s) == "verification" first reads s as a verification."""
+        x = told(ds_domain)
+        tested = {"op": "and", "l": is_kind("s", "verification"),
+                  "r": {"call": "written", "args": [{"path": ["s", "tests"]}]}}
+        x.expr(any_in("told-by", tested))
+        assert x.closures["told_by_one"][:4] == ("", "about", "to", "from")
+        assert 'context.metamodel().nameOf(s.kind) == "verification"' in x.closures["told_by_one"][5]
+
+    def test_the_kind_a_where_opens_with_is_read_alone_or_first_of_an_and(self):
+        assert DsExpressions.opening_kind(is_kind("s", "rule"), "s") == "rule"
+        assert DsExpressions.opening_kind({"op": "and", "l": is_kind("s", "rule"), "r": {"lit": True}}, "s") == "rule"
+        assert DsExpressions.opening_kind({"op": "and", "l": {"lit": True}, "r": is_kind("s", "rule")}, "s") is None
+        assert DsExpressions.opening_kind(is_kind("t", "rule"), "s") is None and DsExpressions.opening_kind(None, "s") is None
+
+    def test_the_helpers_a_where_calls_are_the_checks(self, ds_domain):
+        x = told(ds_domain)
+        pieces = {"call": "count", "args": [{"call": "split-outside-quotes", "args": [{"path": ["s", "title"]}, {"lit": ";"}]}]}
+        claim = {"call": "if", "args": [{"call": "written", "args": [{"path": ["s", "title"]}]},
+                                        {"op": "==", "l": pieces, "r": {"lit": 1}}, {"lit": False}]}
+        x.expr(any_in("verifies", claim, at="v"))
+        assert "quoted_pieces" in x.uses
+
+    def test_what_a_step_along_a_ref_cannot_read_is_refused_by_name(self, ds_domain):
+        x = told(ds_domain)
+        with pytest.raises(ValueError, match="reaches 2 kinds reads s as one"):
+            x.expr(any_in("told-by", {"lit": True}))
+        with pytest.raises(ValueError, match="no s of kind requirement along this ref"):
+            x.expr(any_in("told-by", {"op": "and", "l": is_kind("s", "requirement"), "r": {"lit": True}}))
+        with pytest.raises(ValueError, match="has no ref or inverse nothing"):
+            x.expr(any_in("nothing", {"lit": True}))
+        with pytest.raises(ValueError, match="ds checks have no form"):
+            x.expr(any_in("verified-by", {"lit": True}, var="r"))  # s is a name the check already takes
+        package = DsExpressions(ds_domain, {"p": "structure.package"})
+        with pytest.raises(ValueError, match="no read of verifications but from its holder"):
+            package.expr(any_in("verifications", {"lit": True}, at="p"))
 
 
 class TestDsExpressionsTexts:

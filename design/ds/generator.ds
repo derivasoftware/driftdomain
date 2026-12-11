@@ -429,9 +429,13 @@ package driftdomain@driftdomain {
         cycle). Before the entities are walked, run() makes the set of the ids from which one is reached: R's relations
         indexed once by the end a step back starts at, then one pass backwards from every entity of the kind where W
         holds, each id once, so a cycle ends; the check reads it by its id. W reads s alone: a field only through
-        written(), a ref or an inverse as a set. Any other quantifier, any not over a closure, a closure that leaves
-        the kind, and a name the making takes are refused, named. A variable a call names that the expression does not
-        bind is refused, named, not failed on.
+        written(), a ref or an inverse as a set. Any other quantifier, a closure that leaves the kind, and a name the
+        making takes are refused, named. A variable a call names that the expression does not bind is refused, named,
+        not failed on. DS-1108: any(s in x.R where W(s)), one step along x's ref R (x -> s) or the inverse R of a ref an
+        s holds (s -> x), is the same set without the walk: one pass over ds's relation of R's name, each s found by its
+        id and the end at x kept where W holds. s is the kind R reaches; when R reaches several, a where that opens
+        with kind(s) == "<kind>" reads s as that one, and without it the read is refused, named, as a ref ds keeps as
+        contains is (DS-1096). The helpers W calls are the class's.
       rationale:
         DS-953: any over a closure unlocks W-USECASE-UNREALISED: of the codes whose checks say what ds reports, 8 now
         generate, from 7. Made per use case the closure costs the square of a chain's length.
@@ -442,10 +446,11 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01334-1
       title: Integration tests confirm W-USECASE-UNREALISED, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, and costs in proportion to the model
-      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted).
+      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted). DS-1108: W-CST-NO-VERIFICATION, any along governs, on the eight constraints of a probe ds 0.3.83 checked: CST-00003-1 (a rule of two claims), CST-00004-1 (of none), CST-00005-1 (a class writing holds:) and CST-00007-1 (nothing) said; the verified one, a rule of one holds, of one never, and a draft not.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyOverAClosureGivesWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIsCheckedOrNot
         tests/integration/drift/dd/generated/test_ds_closure_cost.cpp::TestDsClosureCost.FindsWhatTheSizedModelBreaks
         tests/integration/drift/dd/generated/test_ds_closure_cost.cpp::TestDsClosureCost.GrowsLinearlyWithTheModel
     }
@@ -1308,6 +1313,10 @@ package driftdomain@driftdomain {
         + kind(args: list) -> str
         + quantifier(e: dict) -> str
         + first_of(e: dict) -> str
+        + neighbour(e: dict) -> str { @requirement REQ-01334-1 }   // any along a plain ref or inverse, one step (DS-1108)
+        + along(entity: str, step: str) -> tuple[str, str, str, list[str]] { @requirement REQ-01334-1 }
+        + narrowed(where: dict | None, s: str, reached: list[str]) -> str { @requirement REQ-01334-1 }
+        + static opening_kind(where: dict | None, s: str) -> str | None { @requirement REQ-01334-1 }   // kind(s) == "<kind>" a where opens with
         + enum(args: list) -> str
         + closed(e: dict) -> tuple[str, str]
         + within(entity: str, step: str) -> tuple[str, str, str]

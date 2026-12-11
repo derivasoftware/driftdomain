@@ -407,6 +407,13 @@ class DsChecks:
         the ids reached are those from which such an s is reached at one step or more."""
         target, kind, key, value, var, where, keys, _ = spec
         statics = "".join(f"    static const std::string {k}({json.dumps(t)});\n" for k, t in keys)
+        if not target:  # any(s in x.R where W(s)): one step, no seed kind (DS-1108); key is x's end, value s's
+            return (f"  std::unordered_set<std::string_view> {name};  // made once: the ids one {kind} relates to one where it holds\n"
+                    f"  {{\n{statics}    const auto holds = [&](const model::Entity& {var}) {{ return {where}; }};\n"
+                    f"    index.visitOfKind(k{Names.pascal(kind)}, [&](const model::Relation& relation) {{\n"
+                    f"      const model::Entity* {var} = model.find(relation.{value});\n"
+                    f"      if ({var} != nullptr && holds(*{var})) {name}.insert(relation.{key});\n"
+                    f"    }});\n  }}\n")
         return (f"  std::unordered_set<std::string_view> {name};  // made once: the ids that reach, along {kind}, one where it holds\n"
                 f"  {{\n    std::unordered_map<std::string_view, std::vector<std::string_view>> back;\n"
                 f"    std::size_t back_count = 0;\n"

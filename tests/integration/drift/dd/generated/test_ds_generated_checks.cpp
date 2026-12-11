@@ -307,6 +307,37 @@ TEST_F(TestDsGeneratedChecks, ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim)
   EXPECT_EQ(said, (std::vector<std::string>{"p@two says more than one claim: write one holds or one never"}));
 }
 
+TEST_F(TestDsGeneratedChecks, AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIsCheckedOrNot) {
+  // DS-1108: any(r in c.governs where kind(r) == "rule" and <one claim>), one step along constrained-by from its other
+  // end. The eight constraints of a probe ds 0.3.83 (0c85edd0) checked, and what it said: a verification checks one, a
+  // rule of one holds or one never checks one, a draft owes nothing; a rule of two claims or none, a class that writes
+  // a holds: field (no rule), and nothing at all check none
+  model::Model m;
+  const auto constraint = [&m](const std::string& id, const std::string& status, int line) {
+    m.declare({model::Kind::Constraint, id, {{"status", status}}, {"cst.ds", line}, false, id});
+  };
+  const auto rule = [&m](const std::string& id, std::map<std::string, std::string> fields, const std::string& governs) {
+    m.declare({model::Kind::Rule, id, std::move(fields), {"cst.ds", 50}, false, id});
+    m.relate({"constrained-by", id, governs});
+  };
+  for (int i = 1; i <= 8; ++i) constraint("CST-0000" + std::to_string(i) + "-1", i == 6 ? "draft" : "approved", i);
+  m.declare({model::Kind::Verification, "VER-00001-1", {{"method", "review"}}, {"cst.ds", 9}, false, "VER-00001-1"});
+  m.relate({"verifies", "VER-00001-1", "CST-00001-1"});
+  rule("p@m::Box::one", {{"holds", "c.name != \"\""}}, "CST-00002-1");
+  rule("p@m::Box::two", {{"holds", "c.name != \"\"; c.name != \"x\""}}, "CST-00003-1");
+  rule("p@m::Box::none", {}, "CST-00004-1");
+  m.declare({model::Kind::Class, "p@m::Box", {{"holds", "c.name != \"\""}}, {"cst.ds", 40}, false, "Box"});
+  m.relate({"constrained-by", "p@m::Box", "CST-00005-1"});
+  rule("p@m::Box::nev", {{"never", "c.name = \"\""}}, "CST-00008-1");
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::ArtefactChecks::run(Context(m), found);
+  std::set<std::string> said;
+  for (const auto& f : found)
+    if (f.code == "W-CST-NO-VERIFICATION") said.insert(f.message);
+  const std::string tail = " is approved and neither a verification nor a rule checks it";
+  EXPECT_EQ(said, (std::set<std::string>{"CST-00003-1" + tail, "CST-00004-1" + tail, "CST-00005-1" + tail, "CST-00007-1" + tail}));
+}
+
 TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge) {
   // DS-1088: the generated piecesOutsideQuotes, read through W-RULE-NO-CLAIM, against Values::splitOutsideQuotes, the
   // engine's and the store's, on each edge: a ; in quotes, a quote left open, a backslash, empty parts, nothing at all

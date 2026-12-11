@@ -242,6 +242,8 @@ class DsExpressions:
         walk, by one pass backwards along R from where W holds (DS-1030); W reads s alone, its fields only by written."""
         if e.get("quant") == "first":
             return self.first_of(e)
+        if e.get("quant") == "any" and "path" in e.get("in", {}):
+            return self.neighbour(e)
         var, step = self.closed(e)
         entity = self.env[var]
         kind, key, value = self.within(entity, step)
@@ -257,6 +259,65 @@ class DsExpressions:
         self.closures[name] = spec
         self.uses.add("closure")
         return f"({name}.count({var}.id) != 0)"
+
+    def neighbour(self, e: dict) -> str:
+        """any(s in x.R where W(s)): whether x has, one step along its ref R or its inverse R, an s where W holds. The
+        ids that have one are a set made once per walk, in one pass over R's relations (DS-1108). A where that opens with
+        kind(s) == "<kind>" reads s as that kind, one R reaches, after it; s is otherwise the kind R reaches, when one."""
+        path = e["in"]["path"]
+        var, s = (path[0], e.get("var", "")) if len(path) == 2 else ("", "")
+        if var not in self.env or s in self.env or s in self.texts or s in self.CLOSURE:
+            raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+        kind, x_end, s_end, reached = self.along(self.env[var], path[1])
+        entity = self.narrowed(e.get("where"), s, reached)
+        w = DsExpressions(self.domain, {s: entity})
+        w.branch = 1  # W is evaluated apart from the binding: a field it reads is refused, as no written() chose it
+        where = w.expr(e["where"]) if e.get("where") else "true"
+        self.fields |= w.fields  # what the where reads, read by the check (DS-1070)
+        self.uses |= w.uses  # the helpers it calls: a claim count's pieces (DS-1108)
+        spec = ("", kind, x_end, s_end, s, where, tuple(sorted(w.keys.items())), tuple(sorted(w.sets.items())))
+        name = f"{path[1].replace('-', '_')}_one"
+        while name in self.closures and self.closures[name] != spec:
+            name += "_"
+        self.closures[name] = spec
+        self.uses.add("closure")
+        return f"({name}.count({var}.id) != 0)"
+
+    def along(self, entity: str, step: str) -> tuple[str, str, str, list[str]]:
+        """R from an entity: (ds's relation of R's name, the end x is at, the end s is at, the entities R reaches). x.R is
+        a ref of x's (x -> s) or the inverse of one an s holds (s -> x); a ref ds keeps as contains is refused (DS-1096)."""
+        ref = self.domain.member(entity, "refs", step)
+        if ref is not None:
+            self.kept_by_name(ref)
+            return step, "from", "to", list(self.domain.targets(ref))
+        ref = self.domain.inverse(entity, step)
+        if ref is None:
+            raise ValueError(f"{entity} has no ref or inverse {step}")
+        self.kept_by_name(ref)
+        holders = [n for n in self.domain.entities if self.domain.kind(n) and self.domain.member(n, "refs", ref["name"]) == ref]
+        return ref["name"], "to", "from", holders
+
+    def narrowed(self, where: dict | None, s: str, reached: list[str]) -> str:
+        """The entity s is read as: the kind a where's opening kind(s) == "<kind>" names, one of those R reaches; or the
+        one R reaches; refused, named, when R reaches several and no kind(s) says which."""
+        word = self.opening_kind(where, s)
+        if word is not None:
+            found = [n for n in reached if self.domain.kind(n) and n.split(".")[-1].replace("-", "") == word]
+            if len(found) != 1:
+                raise ValueError(f"ds checks have no {s} of kind {word} along this ref")
+            return found[0]
+        if len(reached) == 1:
+            return reached[0]
+        raise ValueError(f"any over a ref that reaches {len(reached)} kinds reads {s} as one: open its where with kind({s}) == \"<kind>\"")
+
+    @staticmethod
+    def opening_kind(where: dict | None, s: str) -> str | None:
+        """The kind a where opens with, kind(s) == "<kind>" alone or first of an and; None when it opens otherwise."""
+        test = where.get("l", {}) if where and where.get("op") == "and" else where or {}
+        left, right = test.get("l", {}), test.get("r", {})
+        if test.get("op") != "==" or left.get("call") != "kind" or left.get("args") != [{"path": [s]}] or "lit" not in right:
+            return None
+        return str(right["lit"])
 
     def first_of(self, e: dict) -> str:
         """first(k in members(E) where W(k)): the first of E's values, in the domain's order, where W holds; none, and

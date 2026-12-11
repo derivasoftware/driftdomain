@@ -6,6 +6,17 @@ domain driftspec {
       attribute extension: bool = false
     }
 
+    // StructureCheck::checkArtefacts: an approved constraint is checked by a verification, or by a rule that answers to it
+    // and says one claim, which the check evaluates on every run (DS-110, DS-430); the claims counted as W-RULE-NO-CLAIM
+    // counts them (DS-1088). governs reaches every constrainable kind; only a rule says claims (DS-1108)
+    check W-CST-NO-VERIFICATION : coverage {
+      for constraint c where c.status == approved
+      always not empty(c.verified-by) or any(r in c.governs where kind(r) == "rule" and
+                 if(written(r.holds), not written(r.never) and count(split-outside-quotes(r.holds, ";")) == 1,
+                    if(written(r.never), count(split-outside-quotes(r.never, ";")) == 1, false)))
+      message "{c} is approved and neither a verification nor a rule checks it"
+    }
+
     notation {
       constraint: hexagon  badge "CST"
     }
