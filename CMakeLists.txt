@@ -314,6 +314,10 @@ add_custom_command(
   DEPENDS ${driftspec_dd} dd "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
   COMMENT "driftdomain: reading the driftspec domain"
   VERBATIM)
+# DS-1079: one target owns each generated set and everything that reads it depends on that target. Under Makefiles a
+# custom command whose output no single target owns is copied into every target that lists it, and the copies ran at
+# once in a parallel build: the IR read up to 8 times, emptied while another generator read it.
+add_custom_target(ds_ir DEPENDS "${ds_artefacts}/driftspec.ir.json")
 add_custom_command(
   OUTPUT "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp"
   BYPRODUCTS "${ds_artefacts}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_artefacts}/src/ds/model/MetamodelArtefacts.cpp"
@@ -324,6 +328,7 @@ add_custom_command(
   COMMENT "driftdomain: generating the driftspec domain's artefacts for ds"
   VERBATIM)
 add_custom_target(ds_artefacts_generate DEPENDS "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
+add_dependencies(ds_artefacts_generate ds_ir)
 add_executable(test_ds_artefacts tests/integration/drift/dd/generated/test_ds_artefacts.cpp)
 target_link_libraries(test_ds_artefacts PRIVATE GTest::gtest_main)
 add_dependencies(test_ds_artefacts ds_artefacts_generate)
@@ -351,6 +356,7 @@ foreach(module structure behaviour logic views)
   list(APPEND ds_module_outputs "${out}")
 endforeach()
 add_custom_target(ds_modules_generate DEPENDS ${ds_module_outputs})
+add_dependencies(ds_modules_generate ds_ir)
 add_executable(test_ds_modules tests/integration/drift/dd/generated/test_ds_modules.cpp)
 target_link_libraries(test_ds_modules PRIVATE GTest::gtest_main)
 add_dependencies(test_ds_modules ds_modules_generate)
@@ -431,6 +437,10 @@ add_custom_command(
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
+add_custom_target(ds_checks_generate DEPENDS "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
+                                             "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
+                                             "${ds_several}/src/ds/check/StructureChecks.cpp")
+add_dependencies(ds_checks_generate ds_ir)
 add_executable(test_ds_generated_checks tests/integration/drift/dd/generated/test_ds_generated_checks.cpp
                                         "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
                                         "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
@@ -501,6 +511,11 @@ endif()
 target_link_libraries(test_ds_language_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_language_cost COMMAND test_ds_language_cost)
 set_tests_properties(test_ds_language_cost PROPERTIES TIMEOUT 60)
+# DS-1079: each program that compiles the generated checks builds after their one owner
+foreach(compiled test_ds_generated_checks test_ds_text_cost test_ds_cycle_walk test_ds_arity_cost test_ds_closure_cost
+                 test_ds_fields_cost test_ds_language_cost)
+  add_dependencies(${compiled} ds_checks_generate)
+endforeach()
 # Every cost test has its hang guard: ctest lists each with a TIMEOUT (DS-1029)
 add_executable(test_ds_cost_timeouts tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp)
 target_link_libraries(test_ds_cost_timeouts PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
