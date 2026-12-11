@@ -325,7 +325,9 @@ class DsExpressions:
             # R's kinds by id, as a member binding reads them (DS-1049), so a contains of another kind is not R
             found = {k for t in self.domain.targets(ref) for k in self.domain.kinds(t)}
             name = f"{step.replace('-', '_')}_held"
-            self.sets[name] = ("members", ("contains", tuple(k for k in self.domain.identity if k in found)))
+            held = ("members", ("contains", tuple(k for k in self.domain.identity if k in found)))
+            if self.sets.setdefault(name, held) != held:  # two refs of one name and other kinds: said, never merged
+                raise ValueError(f"ds checks have no two reads of {step} as different members ({name})")
             return name
         if ref is not None:
             kind, end = step, "from"

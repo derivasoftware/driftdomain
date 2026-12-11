@@ -35,6 +35,31 @@ class TestDsExpressions:
         assert x.expr({"call": "empty", "args": [{"path": ["p", "verifications"]}]}) == "(verifications_held.count(p.id) == 0)"
         assert x.sets == {"verifications_held": ("members", ("contains", ("Verification",)))}
 
+    def test_two_reads_of_one_ref_name_as_members_of_other_kinds_are_refused(self, ds_domain):
+        """w2:p23 on !82: one check reading R of two holders whose R reaches other kinds; the set's name is R's, so it
+        is said at generation, never one set standing for the other (across checks, DsChecks.every says it)."""
+        x = DsExpressions(ds_domain, {"p": "structure.package"})
+        x.expr({"call": "empty", "args": [{"path": ["p", "verifications"]}]})
+        x.sets["verifications_held"] = ("members", ("contains", ("Requirement",)))  # as another holder's R would make it
+        with pytest.raises(ValueError, match="no two reads of verifications as different members"):
+            x.expr({"call": "empty", "args": [{"path": ["p", "verifications"]}]})
+
+    def test_a_closure_along_a_contains_ref_or_its_inverse_is_refused(self):
+        """DS-1096: a closure reads R by its name; a package's packages (contains, to its own kind) has none in ds, so
+        a closure along it, or along its inverse holder, is refused (each of within()'s two refusals)."""
+        import copy
+
+        from conftest import DS_MAPPING, DS_SMALL
+        from driftdomain.ir.dsdomain import DsDomain
+        ir = copy.deepcopy(DS_SMALL)
+        package = next(e for e in ir["domains"][0]["entities"] if e["name"] == "structure.package")
+        package["refs"].append({"name": "packages", "target": "structure.package", "min": 0, "max": None, "base": "contains",
+                                "inverse": "holder", "rules": []})
+        x = DsExpressions(DsDomain(ir, copy.deepcopy(DS_MAPPING)), {"p": "structure.package"})
+        for step in ("packages", "holder"):
+            with pytest.raises(ValueError, match="ds checks have no read of packages but from its holder"):
+                x.within("structure.package", step)
+
     def test_the_inverse_of_a_ref_ds_keeps_as_contains_is_refused(self, ds_domain):
         x = DsExpressions(ds_domain, {"v": "artefacts.verification"})
         with pytest.raises(ValueError, match="ds checks have no read of verifications but from its holder"):
