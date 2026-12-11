@@ -511,11 +511,6 @@ endif()
 target_link_libraries(test_ds_language_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_language_cost COMMAND test_ds_language_cost)
 set_tests_properties(test_ds_language_cost PROPERTIES TIMEOUT 60)
-# DS-1079: each program that compiles the generated checks builds after their one owner
-foreach(compiled test_ds_generated_checks test_ds_text_cost test_ds_cycle_walk test_ds_arity_cost test_ds_closure_cost
-                 test_ds_fields_cost test_ds_language_cost)
-  add_dependencies(${compiled} ds_checks_generate)
-endforeach()
 # Every cost test has its hang guard: ctest lists each with a TIMEOUT (DS-1029)
 add_executable(test_ds_cost_timeouts tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp)
 target_link_libraries(test_ds_cost_timeouts PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
@@ -539,3 +534,18 @@ add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
 set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)
+
+# DS-1079: every program that compiles a generated ds check builds after the checks' one owner, found by its sources so
+# the next test that compiles them needs no list kept by hand
+get_property(ds_programs DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+foreach(program IN LISTS ds_programs)
+  get_target_property(type ${program} TYPE)
+  if(NOT type STREQUAL "EXECUTABLE")
+    continue()
+  endif()
+  get_target_property(sources ${program} SOURCES)
+  list(FILTER sources INCLUDE REGEX "^${ds_several}/src/")
+  if(sources)
+    add_dependencies(${program} ds_checks_generate)
+  endif()
+endforeach()
