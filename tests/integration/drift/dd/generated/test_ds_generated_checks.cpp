@@ -114,6 +114,10 @@ class TestDsGeneratedChecks : public ::testing::Test {
         if (key != "label" && field(value, text)) e.fields[key] = text;  // the label is its name, not a field
       for (const auto& [key, value] : i["attributes"].items())
         if (value.is_boolean() && value.get<bool>()) e.flags.push_back(key);  // a flag, as ds keeps it (R19)
+      if (i["attributes"].contains("params") && i["attributes"]["params"].is_array())  // ds's Param records (DS-1063)
+        for (const auto& p : i["attributes"]["params"])
+          if (p.is_object())
+            e.params.push_back({p.value("name", ""), p.value("type", ""), p.value("default", "")});
       m.declare(e);
     }
     for (const auto& i : instances["instances"]) {
@@ -235,5 +239,14 @@ TEST_F(TestDsGeneratedChecks, AMemberBindingGivesWhatDsGivesWordForWordAtTheMemb
 TEST_F(TestDsGeneratedChecks, TheCycleCodesAreDsWordForWordAtTheEdgeThatClosesEachCycle) {
   const std::set<std::string> codes = {"E-REFINES-CYCLE", "E-INHERITANCE-CYCLE"};
   EXPECT_EQ(recorded(codes).size(), 3u);  // REQ-00003-1, UC-00001-1, shop@store::Left
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+// E-MSG-ARITY (DS-1063): a member binding over a message's calls, the operation reported at the message that calls it,
+// its parameters counted as ds's Param records. The workspace's two calls ds 0.3.44 recorded: add, two parameters and
+// one given; pad, one to two (b has a default) and three given.
+TEST_F(TestDsGeneratedChecks, TheArityCodeIsDsWordForWordAtTheMessageThatCallsTheOperation) {
+  const std::set<std::string> codes = {"E-MSG-ARITY"};
+  EXPECT_EQ(recorded(codes).size(), 2u);  // shop@store::add at 99, shop@store::pad at 101
   EXPECT_EQ(given(codes), recorded(codes));
 }

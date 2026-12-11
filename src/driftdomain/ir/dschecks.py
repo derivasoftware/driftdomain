@@ -75,14 +75,15 @@ class DsChecks:
         return c
 
     def holding(self, c: dict) -> tuple[str, dict, str] | None:
-        """m in c.R, c the first binding and R a ref of its entity to one kind of ds: (m, R, the kind it reaches) (DS-1049)."""
+        """m in c.R, c the first binding and R a ref of its entity to one entity of the domain, a kind of ds or a base
+        of several (calls -> common.callable, DS-1063): (m, R, the entity it reaches) (DS-1049)."""
         bound = c["for"]
         path = bound[1].get("in", {}).get("path", []) if len(bound) == 2 else []
         if len(path) != 2 or path[0] != bound[0]["var"]:
             return None
         ref = self.domain.member(bound[0].get("entity", ""), "refs", path[1])
         targets = self.domain.targets(ref) if ref is not None else []
-        if len(targets) != 1 or len(self.domain.kinds(targets[0])) != 1:
+        if len(targets) != 1 or not self.domain.kinds(targets[0]):
             return None
         return bound[1]["var"], ref, targets[0]
 
@@ -134,11 +135,12 @@ class DsChecks:
         holding = self.holding(c)
         x = self.expressions(code, c, holding)
         at = self.placed(code, c, holding)
+        about = self.subject(code, c, holding)
         over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
-        values = {self.named(code, n, x): x.expr(e) for n, e in c.get("values", {}).items()}
+        values = {self.named(code, n, x): x.value(e) for n, e in c.get("values", {}).items()}
         broken = self.broken(c, x)
         message = x.message(c["message"])
         later, inner = self.later(x.reads, first, holding)
@@ -147,12 +149,16 @@ class DsChecks:
         self.uses |= x.uses
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
-        body += f"  if (!{self.bare(where)}) return;\n" if where else ""
+        body += self.whole(code, x, set(first), var)
+        before, member_where = self.wheres(c, where, holding)
+        body += f"  if (!{self.bare(before)}) return;\n" if before else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
+        body += self.whole(code, x, set(later), var)
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
-        body += self.held(holding, var, inner, self.report(code, var, over, values, broken, message, x.absent, at), reads)
+        body += self.held(holding, var, inner, self.report(code, var, over, values, broken, message, x.absent, at, about), reads,
+                          member_where)
         params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
@@ -162,7 +168,6 @@ class DsChecks:
         x = DsExpressions(self.domain, {c["for"][0]["var"]: c["for"][0]["entity"]})
         if holding is not None:
             x.env[holding[0]] = holding[2]
-            x.held.add(holding[0])
         x.diagram_names = code in self.domain.diagram_name_codes
         return x
 
@@ -173,14 +178,68 @@ class DsChecks:
         after = {n: r for n, r in reads.items() if n not in first}
         return {n: r for n, r in after.items() if r[0] != member}, {n: r for n, r in after.items() if r[0] == member}
 
-    def held(self, holding: tuple | None, var: str, inner: dict, said: str, reads: dict) -> str:
-        """The report, under a member binding in the loop over the members, with the members' index among the reads."""
+    def held(self, holding: tuple | None, var: str, inner: dict, said: str, reads: dict, where: str | None = None) -> str:
+        """The report, under a member binding in the loop over the members, with the members' index among the reads;
+        a where that reads the member skips the members it does not hold of (DS-1063)."""
         if holding is None:
             return said
         name = f"{holding[1]['name'].replace('-', '_')}_held"
         self.uses.add("held")
-        reads[name] = ("members", (holding[1].get("base") or holding[1]["name"], self.domain.kinds(holding[2])[0]))
-        return self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + said)
+        reads[name] = ("members", (self.kept(holding[1]), tuple(self.domain.kinds(holding[2]))))
+        test = f"  if (!{self.bare(where)}) continue;\n" if where else ""
+        return self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + test + said)
+
+    @staticmethod
+    def whole(code: str, x: DsExpressions, names: set, var: str) -> str:
+        """Each int field among the reads, as the whole number its text writes: one that is not skips the binding, as
+        absent, never throws (DS-1063); a member's int field is no form ds checks have yet."""
+        out = ""
+        for text, of in x.wholes.items():
+            if text not in names:
+                continue
+            if of != var:
+                raise ValueError(f"{code} reads {text} of a member as a number: ds checks have no such form")
+            out += (f"  int {text}_n = 0;\n  {{\n"
+                    f"    const auto parsed = std::from_chars({text}.data(), {text}.data() + {text}.size(), {text}_n);\n"
+                    f"    if (parsed.ec != std::errc() || parsed.ptr != {text}.data() + {text}.size()) return;  "
+                    f"// not a whole number: the binding is skipped, as absent\n  }}\n")
+        return out
+
+    @staticmethod
+    def wheres(c: dict, where: str | None, holding: tuple | None) -> tuple[str | None, str | None]:
+        """(the where tested before a member binding's loop, the one tested in it): in it when it reads the member,
+        each member apart (DS-1063); before it otherwise."""
+        if where is not None and holding is not None and DsChecks.mentions(c["where"], holding[0]):
+            return None, where
+        return where, None
+
+    @staticmethod
+    def mentions(e: object, var: str) -> bool:
+        """Whether an expression reads var: a path from it, anywhere inside."""
+        if isinstance(e, dict):
+            if (e.get("path") or [None])[0] == var:
+                return True
+            return any(DsChecks.mentions(v, var) for v in e.values())
+        if isinstance(e, list):
+            return any(DsChecks.mentions(v, var) for v in e)
+        return False
+
+    @staticmethod
+    def kept(ref: dict) -> str:
+        """The relation ds keeps R as: contains for a member a class holds (its base, as MemberBinder relates them,
+        DS-1049); R's own name for any other (calls, as BehaviourTyping::call relates a message to it, DS-1063)."""
+        return "contains" if ref.get("base") == "contains" else ref["name"]
+
+    @staticmethod
+    def subject(code: str, c: dict, holding: tuple | None) -> str:
+        """The variable the finding is about: the first binding's, or the member a check reports at (report at o,
+        DS-1063)."""
+        var = c["for"][0]["var"]
+        path = c.get("subject", {"path": [var]}).get("path", [])
+        if path == [var] or (holding is not None and path == [holding[0]]):
+            return path[0]
+        raise ValueError(f"{code} reports at {json.dumps(c['subject'])[:60]}: ds checks report at the first binding "
+                         "or at a member it binds")
 
     @staticmethod
     def placed(code: str, c: dict, holding: tuple | None) -> str:
@@ -190,8 +249,8 @@ class DsChecks:
         if "place" not in c:
             return var
         path = c["place"].get("path", [])
-        if holding is not None and path == [holding[0]]:
-            return holding[0]
+        if path == [var] or (holding is not None and path == [holding[0]]):
+            return path[0]
         raise ValueError(f"{code} is placed at {json.dumps(c['place'])[:60]}: ds checks place a finding at its subject "
                          "or at a member it binds; closing(c) places only a cycle binding's (DS-1051)")
 
@@ -229,12 +288,12 @@ class DsChecks:
         return cond if c["assert"]["mode"] == "never" else f"!({cond})"
 
     def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str,
-               absent: bool = False, at: str | None = None) -> str:
+               absent: bool = False, at: str | None = None, about: str | None = None) -> str:
         """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031);
         none when a value read is absent (DS-1033)."""
         pad = "    " if over else "  "
         said = (f"{pad}{'if (!absent) ' if absent else ''}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
-                f"{message}, {at or var}.location, {var}.id));\n")
+                f"{message}, {at or var}.location, {about or var}.id));\n")
         read = {n for n in values if broken and re.search(rf"\b{n}\b", broken)}  # built before the test that reads them
         before = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n in read)
         after = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n not in read)
@@ -283,7 +342,7 @@ class DsChecks:
             f"  index.visitOfKind(k{Names.pascal(kind)}, [&{n}](const model::Relation& relation) {{ {n}.insert(relation.{end}); }});\n"
             for n, (kind, end) in sorted(sets.items()))
         made += "".join(self.closure(n, spec) for n, spec in sorted(closures.items()))
-        made += "".join(self.holders(n, kind, target) for n, (kind, target) in sorted(holders.items()))
+        made += "".join(self.holders(n, kind, targets) for n, (kind, targets) in sorted(holders.items()))
         walks = DsCycles.calls(every)  # each cycle check walked once, before the entities (DS-1051)
         made += walks
         index = "  const model::Index index = model.index();\n" if any((sets, closures, holders, walks)) else ""
@@ -292,13 +351,13 @@ class DsChecks:
                 f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
 
     @staticmethod
-    def holders(name: str, kind: str, target: str) -> str:
+    def holders(name: str, kind: str, targets: tuple) -> str:
         """Each holder's members by R, the relation ds keeps R as (its base: contains), made once per walk: one pass
         over that relation's own, each member found by its id and kept when of R's kind (DS-1049)."""
         return (f"  std::unordered_map<std::string_view, std::vector<const model::Entity*>> {name};  // made once: each holder's\n"
                 f"  index.visitOfKind(k{Names.pascal(kind)}, [&model, &{name}](const model::Relation& relation) {{\n"
                 f"    const model::Entity* member = model.find(relation.to);\n"
-                f"    if (member != nullptr && member->kind == model::Kind::{target}) {name}[relation.from].push_back(member);\n"
+                f"    if (member != nullptr && ({' || '.join(f'member->kind == model::Kind::{t}' for t in targets)})) {name}[relation.from].push_back(member);\n"
                 f"  }});\n")
 
     @staticmethod
@@ -344,6 +403,8 @@ class DsChecks:
         functions += DsHelpers(self.uses).definitions(self.name)
         needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"], "members": ["algorithm", "vector"],
                  "held": ["unordered_map", "vector"],
+                 "params": ["algorithm"],
+                 "whole": ["charconv", "system_error"],
                  "cycles": list(DsCycles.HEADERS),
                  "parts": ["set"]}
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [

@@ -18,7 +18,7 @@ EXPORT = {
         {"id": "shop", "kind": "package", "fields": {"language": "go"}, "flags": [], "location": loc(1)},
         {"id": "shop@store", "kind": "module", "fields": {"language": "go"}, "flags": [], "location": loc(2)},
         {"id": "shop@store::Point", "kind": "class", "fields": {}, "flags": ["dataclass"], "location": loc(3)},
-        {"id": "shop@store::Point::norm", "kind": "method", "fields": {"params": "a: int, b: int"}, "flags": ["abstract"],
+        {"id": "shop@store::Point::norm", "name": "norm", "kind": "method", "fields": {"params": "a: int, b: int"}, "flags": ["abstract"],
          "location": loc(4)},
         {"id": "shop@store::Desk::sell::sequence::m0", "kind": "message", "fields": {"argc": "2"}, "flags": [],
          "location": loc(5)},
@@ -113,6 +113,23 @@ class TestDsExport:
         assert x.name("other@store::Point") == "other.store.Point"
         assert x.name("shop@store::Point::norm") == "Point.norm"  # no other id is named so: short
         assert len(set(x.names().values())) == len(x.kinds)
+
+    def test_a_method_under_a_holder_named_in_full_keeps_its_own_name_as_its_label(self):
+        """DS-1062: the mapping's written_name says a method's label, its own name, ds's Entity::name: two packages'
+        Point::norm, the other's under a module the export does not declare, so dotted past its holder: each is labelled
+        norm."""
+        from driftdomain.installed import Installed
+        named = DsExport.named_of(json.loads((Installed().mappings() / "driftspec.json").read_text()))
+        assert named["method"] == "label" and named["step"] == "label"
+        norm = {"id": "shop@store::Point::norm", "name": "norm", "kind": "method", "fields": {}, "flags": ["abstract"],
+                "location": loc(4)}
+        twice = dict(EXPORT, entities=[e if e["id"] != norm["id"] else norm for e in EXPORT["entities"]] + [
+            {"id": "other@store::Point", "kind": "class", "fields": {}, "flags": ["dataclass"], "location": loc(9)},
+            {"id": "other@store::Point::norm", "name": "norm", "kind": "method", "fields": {}, "flags": ["abstract"],
+             "location": loc(10)}])
+        by = {i["name"]: i for i in DsExport(twice, "w.ds", named=named).instances("w")["instances"]}
+        assert by["Point.norm"]["attributes"]["label"] == "norm"
+        assert by["store.Point.norm"]["attributes"]["label"] == "norm"  # other@store, a module it does not declare
 
     def test_a_field_the_domain_types_a_list_or_a_set_is_split_and_a_visibility_is_named(self):
         """REQ-01492-1: ds writes them as one text and a sign; the domain types them (DS-1045)."""

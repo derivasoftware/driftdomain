@@ -281,6 +281,7 @@
       "kind": "driftspec:structure.members.method",
       "name": "Point.norm",
       "attributes": {
+        "label": "norm",
         "abstract": true,
         "params": []
       },
@@ -290,6 +291,7 @@
       "kind": "driftspec:structure.members.method",
       "name": "Point.size",
       "attributes": {
+        "label": "size",
         "params": [
           {
             "name": "unit",
