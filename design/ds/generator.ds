@@ -240,8 +240,9 @@ package driftdomain@driftdomain {
         DS-1070. Each generated class has needs() beside run(): the keys of ds's check steps, in key order, that make a
         relation or write a field its checks read, as ds's Step::needs() names them, so a step of ds that runs the
         family needs them first. The relations read are a set's, a closure's and those its where reads, a member
-        index's and a cycle walk's; the fields, each one a check reads, written or a flag, and every field (*) for a
-        check over the fields no kind declares. Which step makes what is ds's, said in the mapping (steps): every
+        index's and a cycle walk's; the fields, each one a check reads, written or a flag. A check over the fields no
+        kind declares reads none a step writes: every field a step writes is declared in ds's metamodel, derived
+        (Metamodel::derived, FieldSource::Derived), so it needs no step for them (DS-1106). Which step makes what is ds's, said in the mapping (steps): every
         relation is there after the linker (it relates each reference the binders collect, and contains for an entity a
         scope expects); behaviour (BehaviourTyping) relates calls, sends, expands-to, couples-structural,
         couples-transient, does and on, and writes a message's type, result_type, result_scope, expands, expands-path,
@@ -258,7 +259,7 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01435-1
       title: An integration test confirms each generated family of the driftspec domain says the ds steps that make the relations and fields its checks read, against the mapping's table
-      text: DS-1070. The table: behaviour relates calls, derivation writes language, failures escape.<name>, the linker every relation; behaviour, derivation and failures write fields. Each family checks W-FIELD-UNKNOWN, which reads every field: all four families that read a relation need behaviour, derivation, failures and the linker; LogicChecks the three that write fields.
+      text: DS-1070, DS-1106. The table: behaviour relates calls, derivation writes language, failures escape.<name>, the linker every relation; behaviour, derivation and failures write fields. Each family checks W-FIELD-UNKNOWN, which reads the fields no kind declares and so needs no step: BehaviourChecks needs behaviour and the linker (calls), StructureChecks derivation and the linker (language, inherits), ArtefactChecks and ViewChecks the linker, LogicChecks nothing.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EachFamilySaysTheDsStepsThatMakeTheRelationsAndFieldsItsChecksRead
@@ -394,7 +395,8 @@ package driftdomain@driftdomain {
         k the field's name, by reference. A check with no assertion says each binding. values {n: e} are locals of
         their names, read by the message, inside the loop when the check binds one. kind(x) is the metamodel's
         nameOf(x.kind), the kind's keyword. A module takes a code's checks over its own kinds, so W-FIELD-UNKNOWN is
-        checked in every module. {x} in W-FIELD-UNKNOWN's messages is Identity(x.id).diagramName(), as ds's
+        checked in every module; --only all takes a code's checks over every module's kinds as one class, with no
+        module's tables, so W-FIELD-UNKNOWN is one class of ds (DS-1106). {x} in W-FIELD-UNKNOWN's messages is Identity(x.id).diagramName(), as ds's
         checkFields names every entity (a code the mapping lists in diagram_name_codes, REQ-01410-1). A second binding other than unknown of
         the first, and a binding or a value named as the member's own names, are refused, named. ds checks every
         entity, expected ones too; an expected entity never writes a field (ExtensionBinder, Linker), so the walk
@@ -409,12 +411,13 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01335-1
       title: Integration tests confirm W-FIELD-UNKNOWN's checks over a kind of ds, generated and run on the conformance case's workspace, give ds 0.3.44's findings for those kinds word for word, and cost in proportion to the model
-      text: DS-1031. The five findings for deep, RULE-9, DEF-9, Till::open's sequence and WALK_Odd's step, by code, subject, message and line; their instructions from 6000 to 12000 rules, steps and messages grow less than 2^1.5 times (2.00 measured).
+      text: DS-1031. The five findings for deep, RULE-9, DEF-9, Till::open's sequence and WALK_Odd's step, by code, subject, message and line; their instructions from 6000 to 12000 rules, steps and messages grow less than 2^1.5 times (2.00 measured). DS-1106: generated with --only all over the driftspec domain whole, the class cases each kind of ds once and needs no step.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordForWord
         tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.FindsWhatTheSizedModelBreaks
         tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.GrowsLinearlyWithTheModel
+        tests/integration/python/test_ds_every_code.py::TestDsEveryCode::test_all_generates_w_field_unknown_as_one_class_over_every_kind_of_ds_needing_no_step
     }
 
     requirement REQ-01334-1 {

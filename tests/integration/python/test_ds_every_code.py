@@ -38,3 +38,17 @@ class TestDsEveryCode:
                     generated.setdefault(code, []).append(module)
         assert len(codes) == 15
         assert sorted(generated) == codes
+
+    def test_all_generates_w_field_unknown_as_one_class_over_every_kind_of_ds_needing_no_step(self, domain):
+        """REQ-01335-1, REQ-01435-1 (DS-1106): --only all takes W-FIELD-UNKNOWN's checks over every module's kinds as one
+        class: each kind of ds the domain has, once, and no step needed, a step writing only fields ds declares."""
+        from driftdomain.ir.dsgenerator import DsGenerator
+
+        files = DsGenerator(domain, "all", "FieldChecks", ["W-FIELD-UNKNOWN"], "domains/driftspec").files()
+        assert sorted(files) == ["include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp"]
+        source = files["src/ds/check/FieldChecks.cpp"]
+        cased = [line.strip()[len("case model::Kind::"):-1] for line in source.splitlines()
+                 if line.strip().startswith("case model::Kind::")]
+        every = {domain.kind(e) for e in domain.entities if domain.kind(e)}
+        assert sorted(cased) == sorted(every) and len(cased) == len(set(cased))
+        assert "FieldChecks::needs() { return {}; }" in source

@@ -190,6 +190,16 @@ class TestDsChecks:
                 "\" has a field '\" + k + \"' that a \" + kind + \" does not declare\", v.location, v.id));\n  }\n") in text
         assert " if " not in text.split("continue;")[1]  # nothing asserted: every binding said
 
+    def test_a_check_over_the_fields_no_kind_declares_needs_no_step(self, ds_domain):
+        """DS-1106 (w2:pS): every field a step of ds writes is one its metamodel declares (derived), so a check over the
+        fields no kind declares reads none a step writes, and needs no step for them."""
+        ds_domain.domain["checks"].append(dict(self.UNKNOWN))
+        checks = DsChecks(ds_domain, "FieldChecks")
+        checks.domain.steps = self.STEPS
+        checks.source(["W-FIELD-UNKNOWN"], "drift/ds/check/FieldChecks.hpp")
+        assert checks.fields == set()
+        assert "FieldChecks::needs() { return {}; }" in checks.source(["W-FIELD-UNKNOWN"], "drift/ds/check/FieldChecks.hpp")
+
     def test_an_assertion_under_a_binding_over_unknown_is_asked_of_each_field(self, ds_domain):
         never = {"mode": "never", "expr": {"op": "==", "l": {"path": ["k"]}, "r": {"lit": "parent"}}}
         ds_domain.domain["checks"].append({**self.UNKNOWN, "assert": never})
@@ -364,8 +374,6 @@ class TestDsChecks:
         assert checks.needs({}) == ["derivation"]
         checks.fields = {"escape.read"}
         assert checks.needs({}) == ["failures"]
-        checks.fields = {"*"}
-        assert checks.needs({}) == ["behaviour", "derivation", "failures"]
         assert not DsChecks.meets({"escapement"}, ["escape.*"]) and not DsChecks.meets(set(), ["*"])
 
     def test_a_check_over_every_field_reads_every_field(self):

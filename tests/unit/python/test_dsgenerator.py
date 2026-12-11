@@ -41,6 +41,33 @@ class TestDsGenerator:
         assert sorted(p.name for p in (tmp_path / "ds").rglob("*.cpp")) == ["MetamodelArtefacts.cpp"]
         assert capsys.readouterr().out.count("driftdomain dsgenerator:") == 1
 
+    @staticmethod
+    def unknown_over(entity: str) -> dict:
+        return {"code": "W-FIELD-UNKNOWN", "severity": "warning",
+                "for": [{"var": "x", "entity": entity}, {"var": "k", "in": {"call": "unknown", "args": [{"path": ["x"]}]}}],
+                "message": "{x} has a field '{k}'"}
+
+    def test_all_writes_a_codes_checks_over_every_module_as_one_class_and_no_tables(self, ds_domain):
+        """DS-1106: a check is a module's when it is over that module's kinds; W-FIELD-UNKNOWN is over every module's, so
+        all asks for each module's checks of the codes, as one class, with no module's tables beside it."""
+        ds_domain.domain["checks"] += [self.unknown_over("artefacts.verification"), self.unknown_over("structure.package")]
+        every = DsGenerator(ds_domain, "all", "FieldChecks", ["W-FIELD-UNKNOWN"], "domains/driftspec").files()
+        assert sorted(every) == ["include/drift/ds/check/FieldChecks.hpp", "src/ds/check/FieldChecks.cpp"]
+        source = every["src/ds/check/FieldChecks.cpp"]
+        assert "case model::Kind::Verification:" in source and "case model::Kind::Package:" in source
+        assert "FieldChecks::needs() { return {}; }" in source
+        one = DsGenerator(ds_domain, "artefacts", "FieldChecks", ["W-FIELD-UNKNOWN"], "domains/driftspec").files()
+        assert "case model::Kind::Package:" not in one["src/ds/check/FieldChecks.cpp"]
+
+    def test_main_refuses_all_without_codes_writing_nothing(self, tmp_path, capsys):
+        ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
+        ir.write_text(json.dumps(DS_SMALL))
+        mapping.write_text(json.dumps(DS_MAPPING))
+        argv = [str(ir), "--only", "all", "--out", str(tmp_path / "ds"), "--mapping", str(mapping)]
+        assert DsGenerator.main(argv) == 2
+        assert "no code is asked" in capsys.readouterr().err
+        assert not (tmp_path / "ds").exists()
+
     def test_main_refuses_codes_without_a_class(self, tmp_path, capsys):
         ir = tmp_path / "ds.ir.json"
         ir.write_text(json.dumps(DS_SMALL))

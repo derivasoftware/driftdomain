@@ -32,7 +32,7 @@ class DsChecks:
         self.name: str = name
         self.module: str | None = module  # a code's checks are those over this module's kinds; None, all (DS-1031)
         self.uses: set = set()  # what the checks written so far need beside them: "pieces", "regex" (DS-1029)
-        self.fields: set = set()  # the fields the checks read, * every field of an entity (DS-1070)
+        self.fields: set = set()  # the fields the checks read, by name (DS-1070)
 
     @staticmethod
     def member(code: str) -> str:
@@ -148,7 +148,9 @@ class DsChecks:
         if x.absent and over:
             raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
-        self.fields |= x.fields | ({"*"} if over else set())  # a check over unknown fields reads every one
+        # a check over the fields no kind declares reads none a step writes: every field a step of ds writes is one the
+        # metamodel declares, derived (Metamodel::derived, FieldSource::Derived), so it needs none of them (DS-1106)
+        self.fields |= x.fields
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += self.whole(code, x, set(first), var)
