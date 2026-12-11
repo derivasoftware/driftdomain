@@ -45,6 +45,39 @@ class TestDsExportDomain:
         kinds = {k["kind"] for k in json.loads(METAMODEL.read_text(encoding="utf-8"))["kinds"]}
         assert set(DsExport.KIND) == kinds
 
+    def test_each_contains_it_writes_is_a_contains_ref_of_the_holders_kind_to_the_held_kind(self, model):
+        """REQ-01331-1, DS-1117: each pair CONTAINS maps, holder and held, is a ref of the holder's kind (its own, a
+        trait's or a base kind's) of that name, based on contains, that takes the held kind."""
+        refs = self.contains_refs()
+        for (holder, held), name in DsExport.CONTAINS.items():
+            assert (DsExport.KIND[holder], name) in refs, f"{holder} has no contains ref {name}"
+            assert DsExport.KIND[held] in refs[(DsExport.KIND[holder], name)], f"{holder}.{name} does not take {held}"
+
+    @staticmethod
+    def contains_refs() -> dict[tuple[str, str], set[str]]:
+        """{(kind, ref): the kinds it names} for each contains ref a kind holds, as dd facts --domain gives them."""
+        installed = Installed()
+        domain = str(installed.domains() / "driftspec")
+        facts = json.loads(subprocess.run([str(installed.dd()), "facts", "--domain", domain], capture_output=True,
+                                          check=True).stdout)
+        local = lambda key: key.split(":", 1)[-1]  # noqa: E731
+        entities = {local(e["key"]): e for e in facts["entities"] if e["kind"] == "entity"}
+        owned: dict[str, dict[str, set[str]]] = {}
+        for e in facts["entities"]:
+            if e["kind"] == "ref" and e["values"].get("base") == "contains":
+                owned.setdefault(local(e["parent"]), {})[local(e["key"]).rsplit(".", 1)[-1]] = {
+                    t.strip() for t in e["values"]["target"].split("|")}
+        out: dict[tuple[str, str], set[str]] = {}
+        for kind, e in entities.items():
+            k, owners = kind, []
+            while k in entities:
+                owners += [k, *json.loads(entities[k]["values"].get("traits", "[]"))]
+                k = entities[k]["values"].get("parent")
+            for owner in owners:
+                for ref, targets in owned.get(owner, {}).items():
+                    out.setdefault((kind, ref), set()).update(targets)
+        return out
+
     def test_a_visibility_is_written_as_the_domains_enum_names_it(self, model):
         """REQ-01492-1: the signs dsexport names are the values of structure.visibility."""
         values = set(model.enums[("driftspec", "structure.visibility")].values)
