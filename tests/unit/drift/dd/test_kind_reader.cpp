@@ -90,3 +90,21 @@ TEST(TestKindReader, WritesAnOrderedContainsRefAsOrdered) {
   EXPECT_EQ(entity["refs"][0]["inverse"], "holder");
   EXPECT_FALSE(entity["refs"][1].contains("ordered"));
 }
+
+/// A ref marked derived says so in the document, after its base or with none; with none, the mark is not read as its
+/// base (DS-1084).
+TEST(TestKindReader, WritesARefMarkedDerivedAsDerivedWithOrWithoutABase) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  entity s : dynamic {\n    ref owns -> s [0..*] : depends derived inverse owned-by\n"
+                "    ref via -> s [0..*] derived\n    ref parts -> s [0..*] : contains\n  }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const Json entity = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
+  EXPECT_EQ(entity["refs"][0]["derived"], true);
+  EXPECT_EQ(entity["refs"][0]["base"], "depends");
+  EXPECT_EQ(entity["refs"][0]["inverse"], "owned-by");
+  EXPECT_EQ(entity["refs"][1]["derived"], true);
+  EXPECT_EQ(entity["refs"][1]["base"], "about");  // no base written: the default, not the mark
+  EXPECT_FALSE(entity["refs"][2].contains("derived"));
+}

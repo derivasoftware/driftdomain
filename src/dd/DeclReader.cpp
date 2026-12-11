@@ -124,6 +124,10 @@ RefDecl DeclReader::ref(const Json& written, int domain, const std::string& wher
   decl.ordered = written.value("ordered", false);
   if (decl.ordered && decl.base != "contains")  // only what a ref holds has a place among its siblings (DS-1044)
     throw LoadError(where + ": ref " + decl.name + " is ordered but does not contain");
+  decl.derived = written.value("derived", false);
+  // derived is a ref's mark: a ref or a base named so would read as the mark where the name is left out (DS-1084)
+  if (decl.name == "derived") throw LoadError(where + ": a ref is named derived, which is a ref's mark");
+  if (decl.base == "derived") throw LoadError(where + ": ref " + decl.name + " has the base derived, which is a ref's mark");
   return decl;
 }
 
