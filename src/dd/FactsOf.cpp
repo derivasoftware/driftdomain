@@ -53,8 +53,9 @@ FactBase FactsOf::of(const Engine& engine, const std::vector<Reported>& findings
   }
   for (const Reported& r : findings) {
     const auto& f = r.finding;
-    std::vector<std::string_view> bound;
+    std::vector<std::string_view> bound;  // its subject, then what else its check bound (DS-1083)
     if (!f.subject.empty()) bound.push_back(f.subject);
+    for (const std::string& key : r.bound) bound.push_back(key);
     const std::string place = r.located ? f.location.file + ":" + std::to_string(f.location.line) : std::string();
     out.finding(f.code, engine.severityName(r), f.subject, bound, f.message, place);
   }

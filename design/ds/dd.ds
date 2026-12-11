@@ -1141,7 +1141,7 @@ package driftdomain@drift {
       + optional: bool
       + hasDefault: bool
       + held: bool       // an instance that writes none holds its container's, up the containment tree (DS-962)
-      + source: std::string { @requirement REQ-01460-1 }   // who sets it: syntax or derived; empty: written
+      + source: std::string { @requirement REQ-01460-2 }   // who sets it: syntax or derived; empty: written
       + clause: std::string { @requirement REQ-00913-1 }   // syntax(<clause>): that clause of the rule language (DS-960)
       + fallback: Json   // the default, when it has one
     }
@@ -1613,14 +1613,15 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + finding: drift::core::finding::Finding
       + located: bool
+      + many bound: std::vector<std::string> { @requirement REQ-01460-2 }   // the other instances its check bound, by key (DS-1083)
     }
 
     class Findings {                         // The findings of one run, each made by the catalogue from its code
       @requirement REQ-00902-1
       + Findings(model: Model, codes: Codes)
-      + emit(code: std::string, about: Instance, message: std::string) -> void
-      + emitAt(code: std::string, about: Instance, placed: Instance, message: std::string) -> void { @requirement REQ-00916-1 }
-      + emitAt(code: std::string, about: Instance, placed: drift::core::finding::Location, message: std::string) -> void { @requirement REQ-00916-1 }
+      + emit(code: std::string, about: Instance, message: std::string, bound: std::vector<std::string>) -> void
+      + emitAt(code: std::string, about: Instance, placed: Instance, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-00916-1 }
+      + emitAt(code: std::string, about: Instance, placed: drift::core::finding::Location, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-00916-1 }
       + emitFree(code: std::string, message: std::string) -> void
       + clear() -> void
       + sorted() -> std::vector<Reported>
@@ -1779,7 +1780,7 @@ package driftdomain@drift {
       + static of(workspace: Workspace) -> store::rules::Tables   // in memory, once a run; read through TableFacts
     }
 
-    requirement REQ-01460-1 {
+    requirement REQ-01460-2 {
       status: draft
       title: dd shall give a checked run's facts as driftcore's fact base, holding every kind, ref, attribute, instance, parent, value, ref target and finding its rules read
       text:
@@ -1790,23 +1791,32 @@ package driftdomain@drift {
         prose when it is text, else semantic; each instance by its qualified name inside its container's, with the
         attributes it writes and the targets of each ref it writes in the order written, what it contains being its
         children, save one another instance holds first, which stays a relation of the ref; each finding with its code,
-        severity, subject, the subject as its bound key, message and place; and the frame: driftdomain, dd's version, the
+        severity, subject, its bound keys (its subject, then each other instance its check bound, in the order of the
+        check's variables, each once), message and place; two findings that differ only by their bound keys are two
+        in the base, while dd check prints what it prints once; and the frame: driftdomain, dd's version, the
         revision the caller gives and the loaded domains. An instance of a kind no loaded domain declares keeps that
         kind's name, and an attribute its kind does not declare is a semantic field of it. Beside the base, the base each
         instance's name revises, by its kind's revision pattern (Revisions).
+      rationale:
+        DS-1083 revises REQ-01460-1, where a finding bound its subject alone: driftcore's delta knows a finding by its
+        code, subject and bound keys (REQ-01481-1), so two findings of one code and subject that a check reports for two
+        bindings were one to it, and a binding that changed read as the finding reworded. code-f3, 2026-12-11, from
+        DS-1044's card note.
       tags: dd, facts, delta
     }
 
-    verification VER-01460-1 {
+    verification VER-01460-2 {
       status: draft
-      @requirement REQ-01460-1
+      @requirement REQ-01460-2
       title: Integration tests confirm the fact base holds what the rules' tables hold over the driftspec domain, the instance fixtures' project and the revisions case
-      text: DS-1044. Over domains/driftspec with tests/fixtures/engine/driftspec/ds/shop.instances.json, tests/fixtures/instances (domain and project.instances.json) and tests/fixtures/engine/revisions, every kind with its perspective and fields, every ref, every instance with its kind, parent and values, every ref's targets in the order written and every finding of the run is in the base, and the base holds no other entity or relation; a name that revises a base names it.
+      text: DS-1044. Over domains/driftspec with tests/fixtures/engine/driftspec/ds/shop.instances.json, tests/fixtures/instances (domain and project.instances.json) and tests/fixtures/engine/revisions, every kind with its perspective and fields, every ref, every instance with its kind, parent and values, every ref's targets in the order written and every finding of the run, with its bound keys, is in the base, and the base holds no other entity or relation; a name that revises a base names it. DS-1083: over tests/fixtures/engine/bound, two findings of one code and subject that differ by what their check bound stay apart in driftcore's delta, and dd check prints them as one line.
       method: test
       tests:
         tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.HoldsWhatTheRulesReadOverTheDriftspecDomainAndTheShopCase
         tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.HoldsWhatTheRulesReadOverTheInstanceFixturesProject
         tests/integration/drift/dd/test_facts_of_tables.cpp::TestFactsOfTables.NamesTheBaseEachRevisionRevises
+        tests/integration/drift/dd/test_bound_findings.cpp::TestBoundFindings.KeepsTwoFindingsOfOneCodeAndSubjectApartByWhatTheirCheckBound
+        tests/integration/drift/dd/test_bound_findings.cpp::TestBoundFindings.PrintsOnceTwoFindingsThatDifferOnlyByWhatTheirCheckBound
     }
 
     requirement REQ-01461-1 {
@@ -2018,7 +2028,7 @@ package driftdomain@drift {
     }
 
     class FactsOf {                         // a checked run as driftcore's fact base (DS-1044)
-      @requirement REQ-01460-1
+      @requirement REQ-01460-2
       + static of(engine: Engine, findings: std::vector<Reported>, revision: std::string) -> drift::core::facts::FactBase
       + static lineage(engine: Engine) -> std::map<std::string, std::string>   // key -> the base its name revises
       + static containment(model: Model, kind: KindDecl) -> drift::core::facts::Containment { @requirement REQ-01463-1 }
@@ -2132,7 +2142,8 @@ package driftdomain@drift {
       - finding() -> void
       - reports(ev: Evaluator) -> bool
       - subject(ev: Evaluator) -> int
-      - place(ev: Evaluator, about: Instance, message: std::string) -> void { @requirement REQ-01411-1 }   // place at P, else at the subject
+      - place(ev: Evaluator, about: Instance, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-01411-1 }   // place at P, else at the subject
+      - bound(about: int) -> std::vector<std::string> { @requirement REQ-01460-2 }   // the other instances this binding holds (DS-1083)
       - static location(written: Json) -> drift::core::finding::Location { @requirement REQ-01411-1 }
       - workspace_: Workspace
       - findings_: Findings
@@ -2335,8 +2346,8 @@ package driftdomain@drift {
       + written(findings: std::vector<Reported>) -> std::string { @requirement REQ-00967-1 }   // and not_read, when it lists a domain
       + fails(findings: std::vector<Reported>) -> bool { @requirement REQ-01325-1 }
       + model() -> Model
-      + workspace() -> Workspace { @requirement REQ-01460-1 }
-      + severityName(reported: Reported) -> std::string { @requirement REQ-01460-1 }
+      + workspace() -> Workspace { @requirement REQ-01460-2 }
+      + severityName(reported: Reported) -> std::string { @requirement REQ-01460-2 }
       - model_: Model
       - workspace_: Workspace
       - owns codes_: std::unique_ptr<Codes>

@@ -1,0 +1,11 @@
+// DS-1083: a check that binds a second instance and does not name it, so only its binding tells its findings apart
+domain parts {
+  entity part : static {
+    ref uses -> part [0..*] : depends  inverse used-by
+  }
+
+  check W-PART-USES : warning {
+    for part p, q in p.uses
+    message "{p} uses another part"
+  }
+}
