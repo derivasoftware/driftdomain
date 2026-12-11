@@ -172,6 +172,71 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt
     }
 
+    requirement REQ-01573-1 {
+      status: draft
+      title: The expression language shall give the member a kind declares by a name, the nearest along a ref
+      text:
+        member(x.r, n) gives the members x holds through its contains refs whose own name is n, n a text or an instance
+        whose own name is taken; when none is so named exactly, the one overload of that name, and none of two. Along
+        r (x's bases) the nearest that declares it wins: x itself, then each step out, as ds's Resolver::member reads a
+        class's method. The engine and the store generator give the same members.
+      rationale:
+        DS-958: W-INTERFACE-SIGNATURE compares a realised operation with the method of that name the class or its
+        nearest base declares; the language reached a member only through a ref, never by its name.
+      tags: dd, expressions
+    }
+
+    verification VER-01573-1 {
+      status: draft
+      @requirement REQ-01573-1
+      title: Integration tests confirm, through dd check on the forms fixture, that member() gives the nearest declaration along the ref and the one overload of a name but none of two
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.MemberFindsTheNearestDeclarationAlongTheRefAndReadsWhatItWrites
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.MemberByANameTakesTheOneOverloadAndNoneOfTwo
+    }
+
+    requirement REQ-01574-1 {
+      status: draft
+      title: The expression language shall give one key of every record of a list, in order
+      text:
+        each(p.f, k), p.f a list of records, gives the text each record writes under k, one per record and in its order;
+        a record that writes none under k gives an empty text, so the list keeps its length and two lists line up.
+      rationale:
+        DS-958: a signature is its parameters' types in order; the parameters are records (DS-1052).
+      tags: dd, expressions
+    }
+
+    verification VER-01574-1 {
+      status: draft
+      @requirement REQ-01574-1
+      title: An integration test confirms, through dd check on the forms fixture, that each() gives one key of every record and an empty text where a record writes none
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.EachGivesOneKeyOfEveryRecordAndAnEmptyTextWhereARecordWritesNone
+    }
+
+    requirement REQ-01575-1 {
+      status: draft
+      title: The expression language shall give a written type without its qualifiers and spaces, as ds compares two signatures
+      text:
+        unqualified(t) drops every word that starts a name and is followed by ::, and every space, from a text, or from
+        each text of a list, as ds's WrittenType::unqualified does before W-INTERFACE-SIGNATURE compares two types; so
+        std::set<int> and set<int> are one, and set<int> and vector<int> stay two.
+      rationale:
+        DS-958: dd judges a signature as ds does, its false negatives included (DS-1105 is ds's to change).
+      tags: dd, expressions
+    }
+
+    verification VER-01575-1 {
+      status: draft
+      @requirement REQ-01575-1
+      title: An integration test confirms, through dd check on the forms fixture, that unqualified() drops every qualifier and every space as ds does when it compares two signatures
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.UnqualifiedDropsEveryQualifierAndEverySpaceAsDsComparesTwoSignatures
+    }
+
     requirement REQ-01430-1 {
       status: draft
       title: The driftspec domain shall judge a call to an operation whose parameters have defaults as ds does, taking at least those with none and at most all
@@ -1516,6 +1581,9 @@ package driftdomain@drift {
       - unique(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00947-1 }
       - choice(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-00949-1 }
       - folder(expr: Json, scope: TypingScope, where: std::string) -> StaticType
+      - member(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01573-1 }
+      - each(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01574-1 }
+      - unqualified(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01575-1 }
       - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
       - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
       - static name(expr: Json) -> std::string
@@ -1532,6 +1600,7 @@ package driftdomain@drift {
       + idsOf(qualified: std::string) -> std::vector<int> { @requirement REQ-01327-1 }   // every instance of the name, as added
       + reset() -> void
       + relation(ref: int) -> Relation
+      + members(instance: int) -> std::vector<int> { @requirement REQ-01573-1 }   // what it holds through its contains refs
       + navigate(instance: int, ref: std::string) -> std::vector<int>
       + display(instance: int, domain: int) -> std::string
       + containerOf(instance: int) -> int {          // its holder through a contains ref, the first in load order; -1 when none
@@ -1712,6 +1781,9 @@ package driftdomain@drift {
       - targets(args: Json) -> Value
       - unknown(args: Json) -> Value
       - folder(args: Json) -> Value
+      - member(args: Json) -> Value { @requirement REQ-01573-1 }   // reads a check's variable as closure does
+      - each(args: Json) -> Value { @requirement REQ-01574-1 }
+      - unqualified(args: Json) -> Value { @requirement REQ-01575-1 }
       - static members(value: Value) -> std::set<std::string>
       - reached(from: int, ref: std::string) -> std::set<int>
       - nameOrText(value: Value) -> std::string
