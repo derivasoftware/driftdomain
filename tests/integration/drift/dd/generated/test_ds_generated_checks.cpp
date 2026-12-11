@@ -28,6 +28,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "drift/dd/store/Values.hpp"
+
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/LogicChecks.hpp"
@@ -276,4 +278,40 @@ TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsThatMakeTheRelationsAndFie
   EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), all);    // refines, inherits, every field
   EXPECT_EQ(drift::ds::check::ViewChecks::needs(), all);        // a relation, every field
   EXPECT_EQ(drift::ds::check::LogicChecks::needs(), writers);   // every field, no relation
+}
+
+TEST_F(TestDsGeneratedChecks, ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim) {
+  // DS-1088: ds counts a rule's claims as it parses them; its export joins them with "; ", and a ; between double quotes
+  // is a claim's own text, so W-RULE-NO-CLAIM counts outside quotes (as ds's RuleCheck says of the same rules)
+  model::Model m;
+  m.declare({model::Kind::Rule, "p@one", {{"holds", R"(name(c) matches "^[^;]+$")"}}, {"p.ds", 1}, false, "one"});
+  m.declare({model::Kind::Rule, "p@two", {{"holds", R"(name(c) matches "^[A-Z]"; name(c) matches "x;y")"}}, {"p.ds", 2}, false, "two"});
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::LogicChecks::run(Context(m), found);
+  std::vector<std::string> said;
+  for (const auto& f : found)
+    if (f.code == "W-RULE-NO-CLAIM") said.push_back(f.message);
+  EXPECT_EQ(said, (std::vector<std::string>{"p@two says more than one claim: write one holds or one never"}));
+}
+
+TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge) {
+  // DS-1088: the generated piecesOutsideQuotes, read through W-RULE-NO-CLAIM, against Values::splitOutsideQuotes, the
+  // engine's and the store's, on each edge: a ; in quotes, a quote left open, a backslash, empty parts, nothing at all
+  const std::vector<std::string> edges{
+      R"(name(c) matches "^[^;]+$")", R"(a; "b; c)", R"("a\"; b)", "a;; ", ";;", "a; b", R"("a;b";"c;d")", R"(x "; y)",
+  };
+  model::Model m;
+  std::set<std::string> expected;
+  for (std::size_t i = 0; i < edges.size(); ++i) {
+    const std::string id = "p@r" + std::to_string(i);
+    m.declare({model::Kind::Rule, id, {{"holds", edges[i]}}, {"p.ds", static_cast<int>(i + 1)}, false, "r"});
+    if (drift::dd::store::Values::splitOutsideQuotes(edges[i], ";").size() > 1) expected.insert(id);
+  }
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::LogicChecks::run(Context(m), found);
+  std::set<std::string> flagged;
+  for (const auto& f : found)
+    if (f.code == "W-RULE-NO-CLAIM") flagged.insert(f.subject);
+  EXPECT_EQ(flagged, expected);
+  EXPECT_EQ(expected, (std::set<std::string>{"p@r1", "p@r2", "p@r5", "p@r6"}));  // the table is not all one answer
 }

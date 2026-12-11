@@ -2252,6 +2252,35 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.SplitCutsATextAtItsSeparatorTrimsEachPartAndDropsTheEmptyOnes
     }
 
+    requirement REQ-01437-1 {
+      status: draft
+      title: The expression language shall split a text at a separator outside double quotes into its parts, each without the spaces around it, dropping the empty ones
+      text:
+        split-outside-quotes(x, sep) is split(x, sep) save that a sep between double quotes does not cut. A " opens a
+        quote and the next " closes it. Nothing escapes a quote, as in ds's strings: a backslash is a character like any
+        other. A quote left open runs to the end of the text, so nothing after it is cut. The parts are trimmed of
+        spaces and tabs and the empty ones dropped, as split does; an empty sep cuts nothing. x is a text, or an entity
+        read by its name. drift::dd::store::Values::splitOutsideQuotes gives it, for the engine and the generated store
+        alike, and the ds generator counts it as ds's checks do (piecesOutsideQuotes).
+      rationale:
+        DS-1088: ds export joins a rule's claims with "; ", and a claim's own text may hold a ; between quotes (holds
+        name(c) matches "^[^;]+$"); counting the claims at every ; made one claim two. A comment never enters a clause's
+        text (DS-1088's census), so the quotes are the only place a ; is a claim's own. One capability per requirement
+        (code-f3).
+      tags: dd, expressions
+    }
+
+    verification VER-01437-1 {
+      status: draft
+      @requirement REQ-01437-1
+      title: Tests confirm split-outside-quotes cuts only at a separator outside double quotes, through dd check on the forms fixture, through the generated checks of ds on a rule with one claim holding a semicolon, and at its edges
+      method: test
+      tests:
+        tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.SplitOutsideQuotesCutsOnlyAtASeparatorOutsideDoubleQuotes
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge
+    }
+
     requirement REQ-00947-1 {
       status: draft
       title: The expression language shall give a list's members once each, sorted

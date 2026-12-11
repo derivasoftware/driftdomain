@@ -69,12 +69,38 @@ class Values {
     std::size_t from = 0;
     while (true) {
       const std::size_t at = sep.empty() ? std::string::npos : t.find(sep, from);
-      const std::string part = t.substr(from, at == std::string::npos ? std::string::npos : at - from);
-      const std::size_t first = part.find_first_not_of(" \t");
-      if (first != std::string::npos) out.push_back(part.substr(first, part.find_last_not_of(" \t") - first + 1));
+      kept(out, t.substr(from, at == std::string::npos ? std::string::npos : at - from));
       if (at == std::string::npos) return out;
       from = at + sep.size();
     }
+  }
+
+  /// split-outside-quotes(x, sep): as split, but a sep between double quotes does not cut. A " opens a quote and the
+  /// next " closes it; nothing escapes a quote, as in ds's strings; a quote left open runs to the end of the text, so
+  /// nothing after it is cut (DS-1088).
+  static std::vector<std::string> splitOutsideQuotes(const std::string& t, const std::string& sep) {
+    std::vector<std::string> out;
+    std::size_t from = 0;
+    bool quoted = false;
+    for (std::size_t i = 0; i < t.size() && !sep.empty();) {
+      if (t[i] == '"') {
+        quoted = !quoted;
+        ++i;
+      } else if (!quoted && t.compare(i, sep.size(), sep) == 0) {
+        kept(out, t.substr(from, i - from));
+        from = i += sep.size();
+      } else {
+        ++i;
+      }
+    }
+    kept(out, t.substr(from));
+    return out;
+  }
+
+  /// A part of a split, without the spaces around it, kept unless nothing is left.
+  static void kept(std::vector<std::string>& out, const std::string& part) {
+    const std::size_t first = part.find_first_not_of(" \t");
+    if (first != std::string::npos) out.push_back(part.substr(first, part.find_last_not_of(" \t") - first + 1));
   }
 
   /// unique(xs): each member once, sorted.

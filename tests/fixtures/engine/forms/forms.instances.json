@@ -7,6 +7,7 @@
       "name": "a",
       "attributes": {
         "said": "b, a ,, b",
+        "claims": "holds x == \"a;b\"; never y",
         "tags": [
           "z",
           "y"

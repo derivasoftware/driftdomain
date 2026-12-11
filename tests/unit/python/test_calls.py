@@ -173,6 +173,12 @@ class TestCallsOfDs973:
         assert code == 'drift::dd::store::Values::unique(drift::dd::store::Values::split(get_t_item_note(id), std::string(",")))'
         assert typ == ("list", "list<text>")
 
+    def test_split_outside_quotes_is_the_runtimes_quote_aware_split(self, x):
+        """DS-1088: split-outside-quotes(x, sep), Values::splitOutsideQuotes for the engine and the store alike."""
+        code, typ = x.expr({"call": "split-outside-quotes", "args": [{"path": ["note"]}, {"lit": ";"}]}, ENV, "t")
+        assert code == 'drift::dd::store::Values::splitOutsideQuotes(get_t_item_note(id), std::string(";"))'
+        assert typ == ("list", "list<text>")
+
     def test_if_evaluates_only_the_side_chosen_and_both_sides_are_of_one_type(self, x):
         code, typ = x.expr({"call": "if", "args": [{"call": "written", "args": [{"path": ["note"]}]}, {"path": ["note"]},
                                                    {"lit": "none"}]}, ENV, "t")

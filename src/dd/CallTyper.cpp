@@ -20,7 +20,8 @@ StaticType CallTyper::typeOf(const Json& expr, const TypingScope& scope, const s
       {"matches", &CallTyper::matches},            {"written", &CallTyper::written},            {"intersects", &CallTyper::intersects},
       {"base", &CallTyper::baseOrRevision},        {"revision", &CallTyper::baseOrRevision},    {"folder", &CallTyper::folder},
       {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling},
-      {"split", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice}};
+      {"split", &CallTyper::split},
+      {"split-outside-quotes", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice}};
   if (!expr.contains("args") || !expr.at("args").is_array()) throw LoadError(where + ": a call without args");
   const std::string call = name(expr);
   const bool first = call == "resolved" || call == "unknown";  // they go before a predicate of the same name
@@ -175,7 +176,8 @@ StaticType CallTyper::split(const Json& expr, const TypingScope& scope, const st
   arguments(expr, 2, where);
   for (const Json& arg : expr.at("args")) {
     const Form f = typer_.typeOf(arg, scope, where).form;
-    if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": split takes texts");
+    if (f != Form::Text && f != Form::Entity && f != Form::Unknown)
+      throw LoadError(where + ": " + expr.at("call").get<std::string>() + " takes texts");
   }
   return {Form::List};
 }

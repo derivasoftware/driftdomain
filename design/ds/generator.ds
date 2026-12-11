@@ -711,6 +711,7 @@ package driftdomain@driftdomain {
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
         + split(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
+        + split_outside_quotes(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
         + unique(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
         + choice(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }
         + members(args: list, env: dict, domain: str) { @requirement REQ-00951-1 }

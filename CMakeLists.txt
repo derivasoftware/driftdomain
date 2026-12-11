@@ -465,7 +465,8 @@ cmake_language(DEFER CALL ds_checks_after_their_owner)
 add_executable(test_ds_generated_checks tests/integration/drift/dd/generated/test_ds_generated_checks.cpp
                                         ${ds_check_sources})
 target_include_directories(test_ds_generated_checks PRIVATE "${ds_several}/include"
-                                                          "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+                                                          "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include"
+                                                          "${CMAKE_SOURCE_DIR}/runtime/include")  # Values, DS-1088
 target_link_libraries(test_ds_generated_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_ds_generated_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds"
                                                           DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json")

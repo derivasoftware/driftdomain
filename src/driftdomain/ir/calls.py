@@ -21,7 +21,7 @@ class Calls:
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
             "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
-            "reachable": self.reachable, "split": self.split, "unique": self.unique, "if": self.choice,
+            "reachable": self.reachable, "split": self.split, "split-outside-quotes": self.split_outside_quotes, "unique": self.unique, "if": self.choice,
             "members": self.members,
         }
 
@@ -190,6 +190,12 @@ class Calls:
         sep, _ = self.x.expr(args[1], env, domain)
         return (f"drift::dd::store::Values::split({self._name_text('split', args[:1], env, domain)}, {sep})",
                 ("list", "list<text>"))
+
+    def split_outside_quotes(self, args: list, env: dict, domain: str):
+        """split-outside-quotes(x, sep): as split, a sep between double quotes not cutting (Calls::split, DS-1088)."""
+        sep, _ = self.x.expr(args[1], env, domain)
+        text = self._name_text("split-outside-quotes", args[:1], env, domain)
+        return f"drift::dd::store::Values::splitOutsideQuotes({text}, {sep})", ("list", "list<text>")
 
     def unique(self, args: list, env: dict, domain: str):
         """unique(list): each value once, sorted (Calls::unique)."""

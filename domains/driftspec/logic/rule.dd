@@ -14,7 +14,8 @@ domain driftspec {
     }
 
     // as ds's RuleCheck: a rule says one claim, one holds or one never; ds export writes a clause's lines joined by `;`,
-    // each line of a holds or a never a claim of its own (DS-960)
+    // each line of a holds or a never a claim of its own (DS-960); a `;` inside a claim's double-quoted text is no
+    // join, so the claims are counted outside quotes (DS-1088)
     check W-RULE-NO-CLAIM : warning {
       for rule r
       never not written(r.holds) and not written(r.never)
@@ -23,8 +24,8 @@ domain driftspec {
 
     check W-RULE-NO-CLAIM : warning {
       for rule r
-      never if(written(r.holds), written(r.never) or count(split(r.holds, ";")) > 1,
-               if(written(r.never), count(split(r.never, ";")) > 1, false))
+      never if(written(r.holds), written(r.never) or count(split-outside-quotes(r.holds, ";")) > 1,
+               if(written(r.never), count(split-outside-quotes(r.never, ";")) > 1, false))
       message "{r} says more than one claim: write one holds or one never"
     }
 

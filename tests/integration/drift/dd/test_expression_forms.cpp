@@ -34,6 +34,11 @@ TEST_F(TestExpressionForms, SplitCutsATextAtItsSeparatorTrimsEachPartAndDropsThe
   EXPECT_EQ(messages("W-SPLIT"), (std::vector<std::string>{"a splits into b|a|b"}));
 }
 
+TEST_F(TestExpressionForms, SplitOutsideQuotesCutsOnlyAtASeparatorOutsideDoubleQuotes) {
+  // a's claims are `holds x == "a;b"; never y`: the ; between the quotes is no cut (DS-1088)
+  EXPECT_EQ(messages("W-SPLIT-QUOTED"), (std::vector<std::string>{"a claims holds x == \"a;b\"|never y"}));
+}
+
 TEST_F(TestExpressionForms, UniqueGivesEachMemberOnceSorted) {
   EXPECT_EQ(messages("W-UNIQUE"), (std::vector<std::string>{"a says a|b once each"}));
 }

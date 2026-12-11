@@ -69,6 +69,12 @@ class TestDsExpressions:
         with pytest.raises(ValueError, match="no read of v.method in an if branch no written"):
             x.expr({"call": "if", "args": [written, {"lit": True}, empty]})
 
+    def test_count_of_a_split_outside_quotes_counts_the_parts_outside_double_quotes(self, x):
+        """DS-1088: count(split-outside-quotes(t, sep)), a ; between double quotes no cut, as Values::splitOutsideQuotes."""
+        count = {"call": "count", "args": [{"call": "split-outside-quotes", "args": [{"path": ["v", "method"]}, {"lit": ";"}]}]}
+        assert x.expr({"op": ">", "l": count, "r": {"lit": 1}}) == '(piecesOutsideQuotes(v_method, ";") > 1)'
+        assert x.uses == {"quoted_pieces"}
+
     def test_count_of_split_is_counted_in_one_pass_and_compares_as_a_number(self, x):
         """DS-1029: count(split(t, sep)) > 1, as the engine's Values::split counts its parts."""
         count = {"call": "count", "args": [{"call": "split", "args": [{"path": ["v", "method"]}, {"lit": ";"}]}]}
