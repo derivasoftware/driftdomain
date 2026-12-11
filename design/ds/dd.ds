@@ -1896,7 +1896,9 @@ package driftdomain@drift {
         or a ref with a minimum is added, or a semantic field of those changes
         (a type, an optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values),
         but the ordered mark alone, or one is moved: driftcore's ladder (DomainHints naming a declaration by the last
-        part of its key) pairs a key removed with a key added, renamed or under another owner; checks when a check, a rule, a transition or a code is added or changed; cosmetic
+        part of its key, and saying a kind derives from the kinds up its inherits chain in the version after) pairs a key
+        removed with a key added, renamed or under another owner, and merges the members of several kinds moved up to
+        one they all derive from, each member read as its own move (DS-1064, REQ-01496-1); checks when a check, a rule, a transition or a code is added or changed; cosmetic
         when only prose changes (a meaning, a check's message, a fix) or the words, the notation or the palette; neutral
         otherwise (an optional attribute or an entity added, a check removed, the ordered mark, an attribute or a ref
         moved to a kind its owner now derives from, which every instance of the owner still has). A check's or a
@@ -1910,12 +1912,13 @@ package driftdomain@drift {
     verification VER-01493-1 {
       status: draft
       @requirement REQ-01493-1
-      title: Integration tests confirm dd meaning gives the fixture's changes their verdicts, a rename breaking and a member lifted to an ancestor neutral
+      title: Integration tests confirm dd meaning gives the fixture's changes their verdicts, a rename breaking, a member lifted to an ancestor neutral, and members of two kinds merged into their common parent neutral
       text: DS-1045. tests/fixtures/engine/meaning: an attribute removed, two retyped, a bound tightened, a required attribute added, an enum value and a kind removed; a check added; a meaning and a message reworded. lift-*.json: size renamed bulk, crate's stamp moved up to box, both paired by the ladder.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.GivesTheFixturesChangesTheirVerdicts
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PairsARenameAndALiftThroughTheLadder
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.ReadsMembersMovedUpFromTwoKindsToTheirCommonParentAsOneMergeBreakingNothing
     }
 
     requirement REQ-01494-1 {
@@ -2047,6 +2050,10 @@ package driftdomain@drift {
       + name(key: std::string_view, kind: std::string_view) -> std::string   // the last part of its key
       + lineage(key: std::string_view, kind: std::string_view) -> std::string
       + related(kindBefore: std::string_view, kindAfter: std::string_view) -> bool
+      + DomainHints()
+      + DomainHints(after: drift::core::facts::FactBase)
+      + inheritsFrom(child: std::string_view, ancestor: std::string_view) -> bool   // up the inherits chain after (DS-1064)
+      - refs after_: drift::core::facts::FactBase   // none: nothing derives from anything
     }
 
     class DomainMeaning {                   // each change of a domain's delta with its verdict (DS-1045)

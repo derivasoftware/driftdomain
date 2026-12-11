@@ -1,5 +1,7 @@
 #include "drift/dd/DomainMeaning.hpp"
 
+#include "drift/dd/DomainHints.hpp"
+
 #include <algorithm>
 #include <set>
 
@@ -28,6 +30,20 @@ std::vector<DomainChange> DomainMeaning::of(const FactBase& before, const FactBa
       out.push_back(c);
       moved.insert(p.before);
       moved.insert(p.after);
+    }
+  // a merge (DS-1064): members of several kinds moved up to one they derive from, each read as its own move
+  for (const auto& m : pairs.merges())
+    for (const std::string& to : m.after) {
+      if (!added.count(to)) continue;
+      for (const std::string& from : m.before) {
+        if (std::find(delta.removed.begin(), delta.removed.end(), from) == delta.removed.end()) continue;
+        DomainChange c = change(to, kindOf(after, to), "moved", {});
+        c.from = from;
+        c.rule = std::string(m.ruleName());
+        out.push_back(c);
+        moved.insert(from);
+        moved.insert(to);
+      }
     }
   for (const std::string& key : delta.added)
     if (!moved.count(key)) out.push_back(change(key, kindOf(after, key), "added", {}));
@@ -109,18 +125,7 @@ bool DomainMeaning::required(const FactBase& facts, const std::string& key, cons
 }
 
 bool DomainMeaning::lifted(const FactBase& before, const FactBase& after, const std::string& from, const std::string& to) {
-  const std::string owner(before.parentKey(before.entityOf(from)));
-  const std::string now(after.parentKey(after.entityOf(to)));
-  const std::uint32_t inherits = after.relationKindNamed("inherits");
-  if (after.entityOf(owner) == FactBase::none() || inherits == FactBase::none()) return false;
-  std::set<std::string> seen;
-  for (std::string k = owner; !k.empty() && seen.insert(k).second;) {
-    std::string up;
-    for (const std::uint32_t row : after.outgoing(inherits, k)) up = std::string(after.to(row));
-    if (up == now) return true;
-    k = up;
-  }
-  return false;
+  return DomainHints(after).inheritsFrom(before.parentKey(before.entityOf(from)), after.parentKey(after.entityOf(to)));
 }
 
 std::string DomainMeaning::kindOf(const FactBase& facts, const std::string& key) {

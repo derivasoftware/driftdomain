@@ -1,0 +1,2 @@
+{"ir": "dd-ir/0", "instances": [{"kind": "d:crate", "name": "K", "attributes": {"lang": "go"}},
+  {"kind": "d:sack", "name": "S", "attributes": {"lang": "cobol"}}]}

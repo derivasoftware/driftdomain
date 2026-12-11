@@ -163,7 +163,7 @@ int Commands::meaning(const std::vector<std::string>& named, std::istream& in, s
     const drift::core::facts::FactBase earlier = DomainFacts::of(before, "");
     const drift::core::facts::FactBase later = DomainFacts::of(after, "");
     const drift::core::exec::SequentialExecutor executor;
-    const DomainHints hints;
+    const DomainHints hints(later);
     const std::vector<DomainChange> changes = DomainMeaning::of(
         earlier, later, drift::core::delta::Print::diff(drift::core::delta::Print(earlier), drift::core::delta::Print(later)),
         drift::core::delta::Ladder(executor, hints).match(earlier, later));
