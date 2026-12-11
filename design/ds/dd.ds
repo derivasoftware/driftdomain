@@ -410,11 +410,12 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00916-1
       title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
-      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case re-exported by ds 0.3.39 with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case re-exported by ds 0.3.39 with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail. DS-1113: a body written where another was, in one solver, is answered as itself, never with what was compiled for the other (another constant, more terms).
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
+        tests/unit/drift/dd/store/rules/test_evaluation.cpp::TestSolver.AnswersABodyWrittenWhereAnotherWasAsThatBody
     }
 
     requirement REQ-00917-1 {

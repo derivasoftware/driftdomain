@@ -614,6 +614,7 @@ package driftdomain@drift {
           + static asCompared(field: std::string) -> std::string
           + static compares(l: Literal) -> bool
           - compiled(owner: std::string, body: std::vector<Literal>, variables: Variables) -> CompiledBody
+          - static compiledFrom(c: CompiledBody, owner: std::string, body: std::vector<Literal>, variables: Variables) -> bool
           - static pattern(written: std::string) -> std::regex
           - from(s: Search) -> bool
           - ended(s: Search) -> bool
@@ -653,6 +654,8 @@ package driftdomain@drift {
         }
         class CompiledBody {               // a body's terms read once for the solver
           @requirement REQ-00916-1
+          + owner: std::string
+          + many body: std::vector<Literal>
           + many slots: std::vector<std::vector<int>>
           + many constants: std::vector<std::vector<const std::string*>>
           + many patterns: std::vector<std::regex>

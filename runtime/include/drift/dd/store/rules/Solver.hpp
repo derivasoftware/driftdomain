@@ -79,10 +79,14 @@ class Solver {
  private:
   using Next = std::function<bool()>;
 
+  // a body compiled once and kept by its address; what is kept there answers only for the body it was compiled from,
+  // since a formula freed leaves its address to the next (DS-1113): another body there is compiled again in its place
   const CompiledBody& compiled(const std::string& owner, const std::vector<Literal>& body, const Variables& variables) {
     const auto it = compiled_.find(&body);
-    if (it != compiled_.end()) return it->second;
+    if (it != compiled_.end() && compiledFrom(it->second, owner, body, variables)) return it->second;
     CompiledBody c;
+    c.owner = owner;
+    c.body = body;
     for (const Literal& l : body) {
       std::vector<int> slots;
       std::vector<const std::string*> constants;
@@ -97,7 +101,24 @@ class Solver {
       c.patterns.push_back(matches ? pattern(l.terms[1].text) : std::regex());
       c.calls.push_back(l.form == Literal::Form::Call ? resolver_.resolve(l.word, Names::outer(owner)) : std::string());
     }
-    return compiled_.emplace(&body, std::move(c)).first->second;
+    return compiled_.insert_or_assign(&body, std::move(c)).first->second;
+  }
+
+  // whether `c` was compiled from this body: what compiled() reads of it, the same (each variable at the same slot)
+  static bool compiledFrom(const CompiledBody& c, const std::string& owner, const std::vector<Literal>& body, const Variables& variables) {
+    if (c.owner != owner || c.body.size() != body.size()) return false;
+    for (std::size_t i = 0; i < body.size(); ++i) {
+      const Literal& was = c.body[i];
+      const Literal& is = body[i];
+      if (was.form != is.form || was.word != is.word || was.terms.size() != is.terms.size()) return false;
+      for (std::size_t k = 0; k < is.terms.size(); ++k) {
+        const Term& w = was.terms[k];
+        const Term& t = is.terms[k];
+        if (w.form != t.form || w.variable != t.variable || w.text != t.text || w.of != t.of) return false;
+        if (c.slots[i][k] != (t.variable ? variables.slotOf(t.name()) : -1)) return false;
+      }
+    }
+    return true;
   }
 
   static std::regex pattern(const std::string& written) {
@@ -449,7 +470,7 @@ class Solver {
   const Resolver& resolver_;
   Texts& texts_;
   const std::map<std::string, Extension>& derived_;
-  std::map<const void*, CompiledBody> compiled_;  ///< by the body's address: the formulas do not move while they are evaluated
+  std::map<const void*, CompiledBody> compiled_;  ///< by the body's address, each kept with the body it was compiled from
   std::size_t steps_ = 0;                         ///< counted, never read by a solve
 };
 
