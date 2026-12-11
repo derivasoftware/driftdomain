@@ -1,0 +1,1 @@
+{"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [{"name": "msg", "parent": "dynamic", "refs": [{"name": "calls", "target": "op", "min": 0, "max": 1, "base": "depends"}, {"name": "to", "target": "op", "min": 0, "max": 1, "base": "depends"}]}, {"name": "op", "parent": "static"}, {"name": "fn", "parent": "static"}]}]}

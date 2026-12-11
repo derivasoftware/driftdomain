@@ -9,8 +9,8 @@ domain driftspec {
       attribute rules: records = [] syntax "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not (DS-249, DS-384)"  // records: state and its literals
       ref views -> behaviour.view [0..*] : contains  inverse holder
       ref behaviour-of -> structure.class | structure.interface [1..1] : of  inverse machine                      // class or interface
-      ref on -> structure.members.method | structure.members.operation [0..*] : depends  inverse fired-by                            // Me, Op
-      ref does -> structure.members.method | structure.members.operation [0..*] : depends  inverse run-by                            // Me, Op
+      ref on -> structure.members.method | structure.members.operation [0..*] : depends derived  inverse fired-by                            // Me, Op
+      ref does -> structure.members.method | structure.members.operation [0..*] : depends derived  inverse run-by                            // Me, Op
     }
 
     words {

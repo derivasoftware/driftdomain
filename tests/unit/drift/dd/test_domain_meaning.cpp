@@ -145,3 +145,11 @@ TEST_F(TestDomainMeaning, ReadsAKindWhoseParentWasRenamedAsNeutralThroughTheLadd
   EXPECT_EQ(v.at("d:frame"), Verdict::Breaking);  // the rename itself, as before
 }
 
+
+/// DS-1092: a ref's derived mark alone is how the facts know the relation, as the ordered mark is: neutral; with a
+/// semantic field beside it, the change is as that field says.
+TEST_F(TestDomainMeaning, ReadsARefsDerivedMarkAloneAsNeutral) {
+  const auto v = verdicts("mark-before.json", "mark-derived.json");
+  EXPECT_EQ(v.at("d:msg.calls"), Verdict::Neutral);
+  EXPECT_EQ(v.at("d:msg.to"), Verdict::Breaking);  // marked derived and retargeted
+}

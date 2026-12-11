@@ -16,8 +16,8 @@ domain driftspec {
       attribute result_scope: name? derived "where that type resolves"
       attribute expands: name? derived identity "the sequence it expands to"  // holds identity
       attribute expands-path: names = [] derived "the path through that sequence"
-      ref calls -> common.callable [0..1] : depends  inverse called-by                       // F, Me, Op: not an operator
-      ref expands-to -> sequence [0..1] : depends  inverse expanded-from
+      ref calls -> common.callable [0..1] : depends derived  inverse called-by                       // F, Me, Op: not an operator
+      ref expands-to -> sequence [0..1] : depends derived  inverse expanded-from
     }
 
     // BehaviourTyping::call: the finding is the operation's; a parameter with a default may be left out, so a call
