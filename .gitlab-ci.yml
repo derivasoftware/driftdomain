@@ -22,17 +22,26 @@ variables:
 
 # prueba, the fleet's test harness, at a pinned version, as driftcore's CI installs it: its instruction counter gives
 # the generated checks' cost (DS-968). A runner that cannot count, or a prueba that cannot be installed, leaves that
-# test skipping, naming the reason.
+# test skipping, naming the reason, and the job says so in a WARNING line naming the runner. On a runner that counts
+# (kernel.perf_event_paranoid <= 2 on its host) PRUEBA_REQUIRE_COUNT turns any such skip into a failure, so a build
+# that lost its counter cannot pass there with every counted cost skipped (DS-999).
 .prueba:
   script:
     - |
       if [ -z "${PIP_INDEX_URL:-}" ]; then
-        echo "costs: PIP_INDEX_URL is not set, so prueba cannot be installed; the counted costs skip naming the reason"
+        echo "costs: WARNING PIP_INDEX_URL is not set, so prueba cannot be installed; the counted costs skip naming the reason"
       elif python3 -m venv .prueba && .prueba/bin/pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION"; then
         export PRUEBA_INCLUDE_DIR="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.include_dir())')"
-        echo "costs: prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR; $(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "this runner counts")')"
+        why_not="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "")')"
+        if [ -z "$why_not" ]; then
+          # this runner counts, so a counted cost that skips is a fault, not the runner's limit (DS-999)
+          export PRUEBA_REQUIRE_COUNT=1
+          echo "costs: prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR; this runner counts: the counted costs run, and fail rather than skip"
+        else
+          echo "costs: WARNING runner '${CI_RUNNER_DESCRIPTION:-?}' cannot count ($why_not); the counted costs skip naming the reason (prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR)"
+        fi
       else
-        echo "costs: prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
+        echo "costs: WARNING prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
       fi
 
 # ds at DS_VERSION, whose ds the fuzz test of the rule reader asks (DD_RULE_FUZZ_DS): it must install, so the test

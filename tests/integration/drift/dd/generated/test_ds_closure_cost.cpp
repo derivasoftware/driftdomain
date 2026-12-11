@@ -6,6 +6,8 @@
 // nothing counts the test skips naming why; the hang guard is ctest's TIMEOUT (CMakeLists.txt).
 #include <gtest/gtest.h>
 
+#include "drift/dd/test/Counted.hpp"
+
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -80,7 +82,7 @@ TEST_F(TestDsClosureCost, GrowsLinearlyWithTheModel) {
   const std::uint64_t a = counted(small, why), b = counted(large, why);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   ASSERT_LT(seconds, kHangSeconds) << "the run ended too slow: not a cost, a runaway";
-  if (!why.empty()) GTEST_SKIP() << why;
+  DD_SKIP_UNLESS_COUNTED(why);
   const double growth = static_cast<double>(b) / static_cast<double>(a);
   RecordProperty("growth", std::to_string(growth));
   EXPECT_LT(growth, 2.83) << a << " instructions at 4000 use cases, " << b << " at 8000";

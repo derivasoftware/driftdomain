@@ -394,6 +394,7 @@ target_include_directories(test_ds_artefact_cost PRIVATE "${ds_artefacts}/includ
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_artefact_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_artefact_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
 # the hang guard: a runaway never reaches the test's own bound, so ctest stops it (about 0.1 s taken; w2:p23 on !46)
@@ -480,6 +481,7 @@ target_include_directories(test_ds_text_cost PRIVATE "${ds_several}/include" "${
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_text_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_text_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_text_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_text_cost COMMAND test_ds_text_cost)
 set_tests_properties(test_ds_text_cost PROPERTIES TIMEOUT 60)  # the hang guard, as test_ds_artefact_cost's
@@ -490,6 +492,7 @@ target_include_directories(test_ds_cycle_walk PRIVATE "${ds_several}/include" "$
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_cycle_walk SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_cycle_walk PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_cycle_walk PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_cycle_walk COMMAND test_ds_cycle_walk)
 set_tests_properties(test_ds_cycle_walk PROPERTIES TIMEOUT 60)  # the hang guard
@@ -500,6 +503,7 @@ target_include_directories(test_ds_arity_cost PRIVATE "${ds_several}/include" "$
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_arity_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_arity_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_arity_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_arity_cost COMMAND test_ds_arity_cost)
 set_tests_properties(test_ds_arity_cost PROPERTIES TIMEOUT 60)  # the hang guard
@@ -510,6 +514,7 @@ target_include_directories(test_ds_closure_cost PRIVATE "${ds_several}/include" 
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_closure_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_closure_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_closure_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_closure_cost COMMAND test_ds_closure_cost)
 set_tests_properties(test_ds_closure_cost PROPERTIES TIMEOUT 60)
@@ -521,6 +526,7 @@ target_include_directories(test_ds_fields_cost PRIVATE "${ds_several}/include" "
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_fields_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_fields_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_fields_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_fields_cost COMMAND test_ds_fields_cost)
 set_tests_properties(test_ds_fields_cost PROPERTIES TIMEOUT 60)
@@ -531,6 +537,7 @@ target_include_directories(test_ds_language_cost PRIVATE "${ds_several}/include"
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_ds_language_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_ds_language_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_language_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_language_cost COMMAND test_ds_language_cost)
 set_tests_properties(test_ds_language_cost PROPERTIES TIMEOUT 60)
@@ -546,6 +553,7 @@ add_dependencies(test_generated_cost dd generated_bindings_check generated_sketc
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
+target_include_directories(test_generated_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_generated_cost PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_generated_cost PRIVATE
   DD_ENGINE_FIXTURES="${engine_fixtures}" DD_COMMAND="$<TARGET_FILE:dd>"
