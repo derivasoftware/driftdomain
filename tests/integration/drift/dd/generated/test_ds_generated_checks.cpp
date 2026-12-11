@@ -375,7 +375,8 @@ TEST_F(TestDsGeneratedChecks, AChainOfBindingsGivesWhatDsGivesOfEachRealisedOper
   // DS-958: for class c, i in c.realises, o in i.operations, m in member(c.inherits, o) where kind(m) == "method",
   // as InterfaceContracts::checkRealisations walks them. One interface, its operations, and classes that declare them:
   // a qualified name of the one type agrees; a parameter's type, a template's (vector and set, spaces dropped) and a
-  // base's method differ; an operation no class declares, a member of another kind and two overloads say nothing
+  // base's method differ; an operation no class declares, a member of another kind and two overloads say nothing; of
+  // two bases that declare it at one level, the first written is the member
   model::Model m;
   const auto callable = [&m](model::Kind kind, const std::string& holder, const std::string& name, std::vector<std::string> types,
                              const std::string& returns) {
@@ -409,12 +410,25 @@ TEST_F(TestDsGeneratedChecks, AChainOfBindingsGivesWhatDsGivesOfEachRealisedOper
     m.declare({model::Kind::Method, "z@Keeper::" + overload, {}, {"sig.ds", 1}, false, "sort", {}, {{"a", "char", ""}}});
     m.relate({"contains", "z@Keeper", "z@Keeper::" + overload});
   }
+  // a tie at one level: Twin's two bases both declare tie; ds takes the first written, Zed, though its id sorts after
+  // Alpha's, and Zed's differs from the operation where Alpha's agrees
+  type(model::Kind::Interface, "z@pair");
+  callable(model::Kind::Operation, "z@pair", "tie", {"int"}, "int");
+  type(model::Kind::Class, "z@Zed");
+  callable(model::Kind::Method, "z@Zed", "tie", {"long"}, "int");
+  type(model::Kind::Class, "z@Alpha");
+  callable(model::Kind::Method, "z@Alpha", "tie", {"int"}, "int");
+  type(model::Kind::Class, "z@Twin");
+  m.relate({"realises", "z@Twin", "z@pair"});
+  m.relate({"inherits", "z@Twin", "z@Zed"});
+  m.relate({"inherits", "z@Twin", "z@Alpha"});
   std::vector<drift::core::finding::Finding> found;
   drift::ds::check::StructureChecks::run(Context(m), found);
   std::set<std::string> said;
   for (const auto& f : found)
     if (f.code == "W-INTERFACE-SIGNATURE") said.insert(f.message);
   EXPECT_EQ(said, (std::set<std::string>{
+                      "z@Zed::tie takes and gives (long) -> int, and z@pair::tie, which z@Twin realises, takes and gives (int) -> int",
                       "z@Keeper::clean takes and gives (long) -> , and z@keeper::clean, which z@Keeper realises, takes and gives (int) -> ",
                       "z@Keeper::count takes and gives (set<string>) -> int, and z@keeper::count, which z@Keeper realises, takes and "
                       "gives (vector<string>) -> int",
