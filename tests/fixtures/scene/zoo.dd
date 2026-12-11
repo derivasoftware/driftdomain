@@ -27,6 +27,7 @@ domain zoo {
     entity enclosure : static "an enclosure" {
       ref keeper -> beasts.animal [1] : refs  inverse kept "who it is built for"
       ref holds -> beasts.animal [0..*] : contains  inverse in "the animals it holds"
+      ref feeds -> beasts.animal [0..*] : refs derived  inverse fed-in "the animals fed there, read from its keepers' rounds"
     }
 
     check W-EMPTY-ENCLOSURE : warning {

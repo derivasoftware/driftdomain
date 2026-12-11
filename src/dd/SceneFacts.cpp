@@ -66,7 +66,8 @@ std::string SceneFacts::ref(const Json& r) {
   const std::string least = std::to_string(r.value("min", 0));
   const std::string bounds = most.is_null() ? least + "..*" : most.dump() == least ? least : least + ".." + most.dump();
   const std::string base = SceneFacts::text(r, "base");
-  return SceneFacts::text(r, "name") + " -> " + targets + " [" + bounds + "]" + (base.empty() ? "" : " : " + base);
+  const std::string row = SceneFacts::text(r, "name") + " -> " + targets + " [" + bounds + "]" + (base.empty() ? "" : " : " + base);
+  return r.value("derived", false) ? row + "  «derived»" : row;  // marked as an attribute's source is (DS-1084, DS-1091)
 }
 
 std::string SceneFacts::multiplicity(const Json& r) {
