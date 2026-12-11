@@ -338,6 +338,39 @@ TEST_F(TestDsGeneratedChecks, AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIs
   EXPECT_EQ(said, (std::set<std::string>{"CST-00003-1" + tail, "CST-00004-1" + tail, "CST-00005-1" + tail, "CST-00007-1" + tail}));
 }
 
+TEST_F(TestDsGeneratedChecks, AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndItsSequences) {
+  // DS-1110: any(s in o.behaviour where not written(s.scenario)), one step along behaviour-of from its other end. The
+  // operations of a probe ds 0.3.85 checked, and what it said: one with its default sequence, one with a default and a
+  // scenario, and an overload whose own default is written are handled; one with only a scenario written apart (by
+  // its path or by a scenario: field), one with nothing, and an overload whose other overload is written are not
+  model::Model m;
+  const auto operation = [&m](const std::string& id, int line) {
+    m.declare({model::Kind::Operation, id, {}, {"op.ds", line}, false, id.substr(id.rfind(':') + 1)});
+  };
+  const auto sequence = [&m](const std::string& of, const std::string& scenario) {
+    std::map<std::string, std::string> fields{{"subject", of}};
+    if (!scenario.empty()) fields["scenario"] = scenario;
+    const std::string id = of + "::sequence" + (scenario.empty() ? "" : "/" + scenario);
+    m.declare({model::Kind::Sequence, id, fields, {"op.ds", 30}, false, id});
+    m.relate({"behaviour-of", id, of});
+  };
+  int line = 6;
+  for (const std::string name : {"sell", "refund", "both", "field", "bare", "pick(int)", "pick(int,int)"}) operation("p@shop::" + name, line++);
+  sequence("p@shop::sell", "");
+  sequence("p@shop::refund", "out-of-stock");
+  sequence("p@shop::both", "");
+  sequence("p@shop::both", "empty");
+  sequence("p@shop::field", "late");
+  sequence("p@shop::pick(int,int)", "");
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::StructureChecks::run(Context(m), found);
+  std::set<std::string> said;
+  for (const auto& f : found)
+    if (f.code == "W-OPERATION-NO-BEHAVIOUR") said.insert(f.message);
+  const std::string tail = " has no sequence that says how it is handled";
+  EXPECT_EQ(said, (std::set<std::string>{"p@shop::refund" + tail, "p@shop::field" + tail, "p@shop::bare" + tail, "p@shop::pick(int)" + tail}));
+}
+
 TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge) {
   // DS-1088: the generated piecesOutsideQuotes, read through W-RULE-NO-CLAIM, against Values::splitOutsideQuotes, the
   // engine's and the store's, on each edge: a ; in quotes, a quote left open, a backslash, empty parts, nothing at all

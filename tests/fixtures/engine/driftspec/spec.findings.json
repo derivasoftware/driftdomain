@@ -183,6 +183,12 @@
   ],
   "coverage": [
     {
+      "code": "W-OPERATION-NO-BEHAVIOUR",
+      "severity": "coverage",
+      "subject": "driftspec:Api.run",
+      "message": "Api.run has no sequence that says how it is handled"
+    },
+    {
       "code": "W-REQ-NO-VERIFICATION",
       "severity": "coverage",
       "subject": "driftspec:REQ-00002-1",

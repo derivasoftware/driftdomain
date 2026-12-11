@@ -13,6 +13,14 @@ domain driftspec {
         attribute exit: map<text, name> = {} "the scenario each exit code stands for"  // exit *: the scenario each exit code stands for
         ref realises -> artefacts.usecase [0..1] : depends  inverse realised-by
       }
+
+      // InterfaceContracts::checkInterfaces: an operation is handled by its default sequence; one with only scenarios
+      // written apart is not, as ds asks for the default by its identity (DS-1110)
+      check W-OPERATION-NO-BEHAVIOUR : coverage {
+        for operation o
+        always any(s in o.behaviour where not written(s.scenario))
+        message "{o} has no sequence that says how it is handled"
+      }
     }
   }
 }
