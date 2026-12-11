@@ -21,7 +21,9 @@
 /// instances: A (note, size 3, holds B and C), B (colour blue), C (colour red), W (weight heavy), O (an old). The lift
 /// pair (lift-*.json): box's size renamed bulk, crate's stamp moved up to box; K, a crate, writes both. The held pair
 /// (held-*.json): box gains lang, required and held; P writes it and holds Q, which writes none; R, held by nothing,
-/// writes none. The merge pair (merge-*.json): crate's lang and sack's lang moved up to box, which both derive from; K, a
+/// writes none. The hierarchy pairs (hier-*.json, DS-1067): crate and sack have the trait boxy; after, boxy is their
+/// abstract parent (extract), or crate drops it (lost), or the parent requires a tag (required); hier-entity to
+/// hier-trait makes the entity boxy a trait; hier-renamed-* renames crate's parent base to frame. The merge pair (merge-*.json): crate's lang and sack's lang moved up to box, which both derive from; K, a
 /// crate, and S, a sack, write it.
 using drift::dd::Json;
 

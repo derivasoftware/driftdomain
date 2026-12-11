@@ -1,6 +1,8 @@
 #ifndef DRIFTDOMAIN_DD_DOMAINMEANING_HPP
 #define DRIFTDOMAIN_DD_DOMAINMEANING_HPP
 
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -37,7 +39,16 @@ class DomainMeaning {
   static DomainChange change(const std::string& key, const std::string& kind, const std::string& how,
                              std::vector<std::string> fields);
   static Verdict verdict(const drift::core::facts::FactBase& before, const drift::core::facts::FactBase& after,
-                         const DomainChange& change);
+                         const drift::core::delta::Correspondence& pairs, const DomainChange& change);
+  /// Whether a kind whose place in the hierarchy changed keeps every instance it had valid (DS-1067, Extract
+  /// Superclass): it is everything it was (each kind before mapped through the ladder's pairs), gains no required
+  /// member, and is no trait it was not; its other semantic fields unchanged.
+  static bool kept(const drift::core::facts::FactBase& before, const drift::core::facts::FactBase& after,
+                   const drift::core::delta::Correspondence& pairs, const DomainChange& change);
+  /// What a kind is, through its parent and its traits, all the way up: keys of `facts`.
+  static std::set<std::string> closure(const drift::core::facts::FactBase& facts, const std::string& key);
+  /// A kind's attributes and refs, its own and those of its closure, by name: whether each is required.
+  static std::map<std::string, bool> members(const drift::core::facts::FactBase& facts, const std::string& key);
   static bool prose(const drift::core::facts::FactBase& before, const drift::core::facts::FactBase& after,
                     const std::string& kind, const std::string& field);
   static bool required(const drift::core::facts::FactBase& facts, const std::string& key, const std::string& kind);

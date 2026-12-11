@@ -1,0 +1,37 @@
+{
+ "ir": "dd-ir/0",
+ "domains": [
+  {
+   "name": "d",
+   "traits": [],
+   "entities": [
+    {
+     "name": "boxy",
+     "parent": "static",
+     "abstract": true,
+     "attributes": [
+      {
+       "name": "note",
+       "type": "text",
+       "optional": true
+      },
+      {
+       "name": "tag",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name": "crate",
+     "parent": "boxy",
+     "traits": []
+    },
+    {
+     "name": "sack",
+     "parent": "boxy",
+     "traits": []
+    }
+   ]
+  }
+ ]
+}

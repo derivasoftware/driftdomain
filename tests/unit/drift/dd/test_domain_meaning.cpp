@@ -103,3 +103,45 @@ TEST_F(TestDomainMeaning, ReadsEachMemberOfAMergeAsAMoveAndALiftedOneAsNeutral) 
   }
   EXPECT_EQ(changes[0].from == "d:crate.lang" ? changes[1].from : changes[0].from, "d:sack.lang");
 }
+
+namespace {
+
+/// Each change's verdict by key, for the hierarchy cases (DS-1067).
+std::map<std::string, Verdict> verdicts(const std::string& before, const std::string& after) {
+  std::map<std::string, Verdict> out;
+  for (const auto& c : MeaningFixture::laddered(before, after)) out[c.key] = c.verdict;
+  return out;
+}
+
+}  // namespace
+
+TEST_F(TestDomainMeaning, ReadsATraitBecomeTheParentItsHoldersDeriveFromAsNeutral) {
+  // Extract Superclass: the trait boxy becomes an abstract entity, and crate and sack, which had it, derive from it
+  const auto v = verdicts("hier-before.json", "hier-extract.json");
+  EXPECT_EQ(v.at("d:boxy"), Verdict::Neutral);
+  EXPECT_EQ(v.at("d:crate"), Verdict::Neutral);
+  EXPECT_EQ(v.at("d:sack"), Verdict::Neutral);
+}
+
+TEST_F(TestDomainMeaning, ReadsAKindThatIsNoLongerSomethingItWasAsBreaking) {
+  EXPECT_EQ(verdicts("hier-before.json", "hier-lost.json").at("d:crate"), Verdict::Breaking);  // crate drops boxy
+}
+
+TEST_F(TestDomainMeaning, ReadsAKindThatGainsARequiredMemberThroughItsNewParentAsBreaking) {
+  const auto v = verdicts("hier-before.json", "hier-required.json");  // boxy, now their parent, requires a tag
+  EXPECT_EQ(v.at("d:crate"), Verdict::Breaking);
+  EXPECT_EQ(v.at("d:sack"), Verdict::Breaking);
+}
+
+TEST_F(TestDomainMeaning, ReadsAConcreteEntityBecomeATraitAsBreakingAndWhatDerivedFromItAsNeutral) {
+  const auto v = verdicts("hier-entity.json", "hier-trait.json");
+  EXPECT_EQ(v.at("d:boxy"), Verdict::Breaking);  // its instances are refused
+  EXPECT_EQ(v.at("d:crate"), Verdict::Neutral);   // it still is a boxy, by the trait
+}
+
+TEST_F(TestDomainMeaning, ReadsAKindWhoseParentWasRenamedAsNeutralThroughTheLaddersPair) {
+  const auto v = verdicts("hier-renamed-before.json", "hier-renamed-after.json");  // base renamed frame
+  EXPECT_EQ(v.at("d:crate"), Verdict::Neutral);
+  EXPECT_EQ(v.at("d:frame"), Verdict::Breaking);  // the rename itself, as before
+}
+

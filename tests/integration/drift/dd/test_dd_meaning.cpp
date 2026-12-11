@@ -3,6 +3,8 @@
 // the same; a domain against itself changes nothing.
 #include <gtest/gtest.h>
 
+#include <map>
+
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -92,6 +94,20 @@ TEST_F(TestDdMeaning, ReadsMembersMovedUpFromTwoKindsToTheirCommonParentAsOneMer
   EXPECT_EQ(m["verdicts"]["breaking"], 0);
   EXPECT_TRUE(m["predicted"].empty());
   EXPECT_EQ(m["counts"]["observed"], 0);
+}
+
+TEST_F(TestDdMeaning, ReadsAnExtractedParentAsNeutralAndAKindThatLosesWhatItWasAsBreaking) {
+  // DS-1067: the trait boxy become crate's and sack's abstract parent breaks nothing; crate dropping boxy does
+  auto verdicts = [this](const char* after) {
+    std::map<std::string, std::string> out;
+    const Json m = meaning({"meaning", fixture("hier-before.json").string(), fixture(after).string(), "--instances",
+                            fixture("merge-instances.json").string()});
+    for (const auto& c : m["changes"]) out[c["key"].get<std::string>()] = c["verdict"].get<std::string>();
+    return out;
+  };
+  EXPECT_EQ(verdicts("hier-extract.json"), (std::map<std::string, std::string>{
+                                               {"d:boxy", "neutral"}, {"d:crate", "neutral"}, {"d:sack", "neutral"}}));
+  EXPECT_EQ(verdicts("hier-lost.json"), (std::map<std::string, std::string>{{"d:crate", "breaking"}}));
 }
 
 TEST_F(TestDdMeaning, PairsARenameAndALiftThroughTheLadder) {
