@@ -1,5 +1,6 @@
 import pytest
 
+from conftest import ARITY, arity_domain
 from driftdomain.ir.dschecks import DsChecks
 
 __covers__ = (DsChecks,)
@@ -61,7 +62,7 @@ class TestDsChecks:
         ds_domain.domain["checks"].append(self.HELD)
         [(member, _, text, reads, kinds)] = DsChecks(ds_domain, "C").functions("E-HELD")
         assert (member, kinds) == ("held", ["Requirement"])
-        assert reads == {"verifications_held": ("members", ("contains", "Verification"))}
+        assert reads == {"verifications_held": ("members", ("contains", ("Verification",)))}
         assert ("const std::unordered_map<std::string_view, std::vector<const model::Entity*>>& verifications_held, "
                 "const model::Entity& r,") in text
         assert "  if (!(r.has(kExtension))) return;\n" in text  # a bool attribute is a flag, as ds keeps it
@@ -78,7 +79,7 @@ class TestDsChecks:
         run = text[text.index("void C::run("):text.index("// E-HELD")]
         assert run.count("std::unordered_map<std::string_view, std::vector<const model::Entity*>> verifications_held;") == 1
         assert "index.visitOfKind(kContains, [&model, &verifications_held](const model::Relation& relation) {" in run
-        assert "member->kind == model::Kind::Verification) verifications_held[relation.from].push_back(member);" in run
+        assert "(member->kind == model::Kind::Verification)) verifications_held[relation.from].push_back(member);" in run
         assert "held(context, verifications_held, e, out);" in run
         assert "#include <unordered_map>" in text and "#include <unordered_map>" in c.header(["E-HELD"], "drift/ds/check/C.hpp")
         assert "#include <unordered_map>" not in DsChecks(ds_domain, "C").header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
@@ -286,3 +287,58 @@ class TestDsChecks:
         assert DsChecks.bare("(a == 0)") == "(a == 0)"
         assert DsChecks.bare("(a) && (b)") == "((a) && (b))"
         assert DsChecks.bare("x.empty()") == "(x.empty())"
+
+    def test_a_member_binding_reaches_every_kind_of_a_base_by_the_refs_own_relation(self):
+        d = arity_domain()
+        checks = DsChecks(d, "BehaviourChecks", "behaviour")
+        [(_, _, text, reads, kinds)] = checks.functions("E-MSG-ARITY")
+        assert kinds == ["Message"] and reads == {"calls_held": ("members", ("calls", ("Operation", "Function")))}
+        run = checks.run([("msgArity", reads, kinds)])
+        assert "index.visitOfKind(kCalls, " in run
+        assert "(member->kind == model::Kind::Operation || member->kind == model::Kind::Function))" in run
+
+    def test_reports_at_the_member_placed_at_the_message_and_tests_a_where_that_reads_the_member_in_its_loop(self):
+        [(_, _, text, _, _)] = DsChecks(arity_domain(), "BehaviourChecks", "behaviour").functions("E-MSG-ARITY")
+        assert text.index("const model::Entity& o = *found;") < text.index("std::count_if(o.params.begin()")
+        assert "  if (!((m.fields.find(kArgc) != m.fields.end()) && " in text and ") continue;" in text
+        assert '" given", m.location, o.id));' in text
+
+    def test_counts_the_params_that_pass_as_dss_param_records_and_reads_argc_as_a_whole_number(self):
+        [(_, _, text, _, _)] = DsChecks(arity_domain(), "BehaviourChecks", "behaviour").functions("E-MSG-ARITY")
+        assert ("static_cast<int>(std::count_if(o.params.begin(), o.params.end(), [&](const model::Param& p) { "
+                "return !(!p.defaultValue.empty()); }))") in text
+        assert "(m_argc_n <= static_cast<int>(o.params.size()))" in text
+        assert "const auto parsed = std::from_chars(m_argc.data(), m_argc.data() + m_argc.size(), m_argc_n);" in text
+        assert "if (parsed.ec != std::errc() || parsed.ptr != m_argc.data() + m_argc.size()) return;" in text
+        assert text.index("m_argc_n = 0;") < text.index("for (const model::Entity* found")
+        assert "const auto& most = std::to_string(static_cast<int>(o.params.size()));" in text
+        assert '(static_cast<int>(o.params.size()) == 1 ? std::string("") : std::string("s"))' in text
+
+    def test_kept_is_contains_for_a_member_and_the_refs_name_for_any_other(self):
+        assert DsChecks.kept({"name": "methods", "base": "contains"}) == "contains"
+        assert DsChecks.kept({"name": "calls", "base": "depends"}) == "calls"
+
+    def test_a_check_reports_at_its_first_binding_or_a_member_and_is_refused_at_any_other(self):
+        holding = ("o", {}, "common.callable")
+        assert DsChecks.subject("E", ARITY, holding) == "o"
+        assert DsChecks.subject("E", {"for": [{"var": "m"}]}, None) == "m"
+        with pytest.raises(ValueError, match="reports at"):
+            DsChecks.subject("E", {"for": [{"var": "m"}], "subject": {"path": ["z"]}}, None)
+
+    def test_mentions_finds_a_path_from_a_variable_anywhere_in_an_expression(self):
+        assert DsChecks.mentions(ARITY["where"], "o") and not DsChecks.mentions(ARITY["where"], "z")
+
+    def test_a_where_that_reads_the_member_is_tested_in_its_loop_any_other_before_it(self):
+        holding = ("o", {}, "common.callable")
+        assert DsChecks.wheres(ARITY, "w", holding) == (None, "w")
+        assert DsChecks.wheres({"where": {"path": ["m", "argc"]}}, "w", holding) == ("w", None)
+        assert DsChecks.wheres(ARITY, None, holding) == (None, None)
+
+    def test_a_members_int_field_read_as_a_number_is_refused_named(self):
+        from driftdomain.ir.dsexpressions import DsExpressions
+
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message"})
+        x.wholes["o_argc"] = "o"
+        with pytest.raises(ValueError, match="reads o_argc of a member as a number"):
+            DsChecks.whole("E-MSG-ARITY", x, {"o_argc"}, "m")
+        assert DsChecks.whole("E-MSG-ARITY", x, set(), "m") == ""
