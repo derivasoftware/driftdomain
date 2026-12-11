@@ -2248,6 +2248,7 @@ package driftdomain@drift {
       tests:
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.SplitOutsideQuotesCutsOnlyAtASeparatorOutsideDoubleQuotes
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge
     }
 
     requirement REQ-00947-1 {
