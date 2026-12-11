@@ -15,7 +15,8 @@ domain driftspec {
 
     // as ds's RuleCheck: a rule says one claim, one holds or one never; ds export writes a clause's lines joined by `;`,
     // each line of a holds or a never a claim of its own (DS-960); a `;` inside a claim's double-quoted text is no
-    // join, so the claims are counted outside quotes (DS-1088)
+    // join, so the claims are counted outside quotes (DS-1088); outside a double-quoted string ds's grammar has no ; in a
+    // claim, so a ; outside quotes is only ever the separator ds export writes between two claims
     check W-RULE-NO-CLAIM : warning {
       for rule r
       never not written(r.holds) and not written(r.never)

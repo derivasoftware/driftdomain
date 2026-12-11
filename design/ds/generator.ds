@@ -473,6 +473,7 @@ package driftdomain@driftdomain {
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheTextFormsGiveWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.ADepthIsStarOrDigitsThatFitAnIntAsDsReadsANumber
         tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.FindsWhatTheSizedModelBreaks
         tests/integration/drift/dd/generated/test_ds_text_cost.cpp::TestDsTextCost.GrowsLinearlyWithTheModel
         tests/integration/drift/dd/generated/test_ds_cost_timeouts.cpp::TestDsCostTimeouts.EveryCostTestHasATimeout
