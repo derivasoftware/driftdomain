@@ -536,10 +536,11 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01331-1
       title: An integration test confirms the tool re-records the conformance case from the ds export kept beside it, byte for byte as it is kept
-      text: DS-1027. tests/fixtures/engine/driftspec/ds/shop.export.json and shop.written.json give shop.instances.json, shop.names.json and shop.ds.json as committed.
+      text: DS-1027. tests/fixtures/engine/driftspec/ds/shop.export.json and shop.written.json give shop.instances.json, shop.names.json and shop.ds.json as committed. DS-1119: the tool maps every kind of ds's metamodel (metamodel.json), a state and a view among them, so an export of any workspace is re-recorded whole.
       method: test
       tests:
         tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
+        tests/integration/python/test_dsexport_domain.py::TestDsExportDomain::test_it_maps_each_kind_ds_has_and_none_ds_lacks
     }
 
     requirement REQ-01491-1 {
