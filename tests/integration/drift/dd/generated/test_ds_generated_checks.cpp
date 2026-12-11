@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <charconv>
 #include <set>
 #include <string>
 #include <tuple>
@@ -314,4 +315,31 @@ TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntime
     if (f.code == "W-RULE-NO-CLAIM") flagged.insert(f.subject);
   EXPECT_EQ(flagged, expected);
   EXPECT_EQ(expected, (std::set<std::string>{"p@r1", "p@r2", "p@r5", "p@r6"}));  // the table is not all one answer
+}
+
+TEST_F(TestDsGeneratedChecks, ADepthIsStarOrDigitsThatFitAnIntAsDsReadsANumber) {
+  // DS-596: W-DIAGRAM-DEPTH over each edge against ds's own reading, Entity::number (digits, from_chars into an int,
+  // DS-337): the int's bound and one past it, leading zeros, a run of digits too long, a sign, a word, nothing
+  const std::vector<std::string> depths{"*",          "0",           "007",         "2147483647", "2147483648",
+                                        "0002147483647", "0002147483648", "99999999999", "-1",         "+3",
+                                        "lots",       "**",          "",            "1999999999", "2147483650"};
+  const auto number = [](const std::string& t) {
+    int read = 0;
+    return !t.empty() && t.find_first_not_of("0123456789") == std::string::npos &&
+           std::from_chars(t.data(), t.data() + t.size(), read).ec == std::errc();
+  };
+  model::Model m;
+  std::set<std::string> expected;
+  for (std::size_t i = 0; i < depths.size(); ++i) {
+    const std::string id = "p@d" + std::to_string(i);
+    m.declare({model::Kind::Diagram, id, {{"depth", depths[i]}}, {"p.ds", static_cast<int>(i + 1)}, false, "d" + std::to_string(i)});
+    if (depths[i] != "*" && !number(depths[i])) expected.insert(id);
+  }
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::ViewChecks::run(Context(m), found);
+  std::set<std::string> flagged;
+  for (const auto& f : found)
+    if (f.code == "W-DIAGRAM-DEPTH") flagged.insert(f.subject);
+  EXPECT_EQ(flagged, expected);
+  EXPECT_EQ(expected.size(), 9u);  // 2147483648 and longer, sign, word, ** and nothing: the table is not all one answer
 }
