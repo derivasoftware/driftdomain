@@ -371,6 +371,56 @@ TEST_F(TestDsGeneratedChecks, AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndI
   EXPECT_EQ(said, (std::set<std::string>{"p@shop::refund" + tail, "p@shop::field" + tail, "p@shop::bare" + tail, "p@shop::pick(int)" + tail}));
 }
 
+TEST_F(TestDsGeneratedChecks, AChainOfBindingsGivesWhatDsGivesOfEachRealisedOperationAgainstItsMethod) {
+  // DS-958: for class c, i in c.realises, o in i.operations, m in member(c.inherits, o) where kind(m) == "method",
+  // as InterfaceContracts::checkRealisations walks them. One interface, its operations, and classes that declare them:
+  // a qualified name of the one type agrees; a parameter's type, a template's (vector and set, spaces dropped) and a
+  // base's method differ; an operation no class declares, a member of another kind and two overloads say nothing
+  model::Model m;
+  const auto callable = [&m](model::Kind kind, const std::string& holder, const std::string& name, std::vector<std::string> types,
+                             const std::string& returns) {
+    const std::string id = holder + "::" + name;
+    std::map<std::string, std::string> fields;
+    if (!returns.empty()) fields["returns"] = returns;
+    model::Entity e{kind, id, fields, {"sig.ds", 1}, false, name};
+    for (std::size_t i = 0; i < types.size(); ++i) e.params.push_back({"p" + std::to_string(i), types[i], ""});
+    m.declare(e);
+    m.relate({"contains", holder, id});
+  };
+  const auto type = [&m](model::Kind kind, const std::string& id) { m.declare({kind, id, {}, {"sig.ds", 1}, false, id}); };
+  type(model::Kind::Interface, "z@keeper");
+  callable(model::Kind::Operation, "z@keeper", "feed", {"std::string"}, "void");
+  callable(model::Kind::Operation, "z@keeper", "clean", {"int"}, "");
+  callable(model::Kind::Operation, "z@keeper", "count", {"std::vector<std::string>"}, "int");
+  callable(model::Kind::Operation, "z@keeper", "rest", {}, "");
+  callable(model::Kind::Operation, "z@keeper", "weigh", {"double"}, "double");
+  callable(model::Kind::Operation, "z@keeper", "sort", {"int"}, "");
+  callable(model::Kind::Operation, "z@keeper", "unsaid", {"int"}, "");
+  type(model::Kind::Class, "z@Base");
+  callable(model::Kind::Method, "z@Base", "rest", {"int"}, "");
+  type(model::Kind::Class, "z@Keeper");
+  m.relate({"realises", "z@Keeper", "z@keeper"});
+  m.relate({"inherits", "z@Keeper", "z@Base"});
+  callable(model::Kind::Method, "z@Keeper", "feed", {"string"}, "void");                   // the qualifier dropped: one
+  callable(model::Kind::Method, "z@Keeper", "clean", {"long"}, "");                        // a parameter's type differs
+  callable(model::Kind::Method, "z@Keeper", "count", {"std::set< std::string >"}, "int");  // vector and set differ
+  callable(model::Kind::Attribute, "z@Keeper", "weigh", {}, "");                           // no method: nothing
+  for (const std::string overload : {"sort(int)", "sort(int,bool)"}) {                     // two of one name: neither is the member
+    m.declare({model::Kind::Method, "z@Keeper::" + overload, {}, {"sig.ds", 1}, false, "sort", {}, {{"a", "char", ""}}});
+    m.relate({"contains", "z@Keeper", "z@Keeper::" + overload});
+  }
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::StructureChecks::run(Context(m), found);
+  std::set<std::string> said;
+  for (const auto& f : found)
+    if (f.code == "W-INTERFACE-SIGNATURE") said.insert(f.message);
+  EXPECT_EQ(said, (std::set<std::string>{
+                      "z@Keeper::clean takes and gives (long) -> , and z@keeper::clean, which z@Keeper realises, takes and gives (int) -> ",
+                      "z@Keeper::count takes and gives (set<string>) -> int, and z@keeper::count, which z@Keeper realises, takes and "
+                      "gives (vector<string>) -> int",
+                      "z@Base::rest takes and gives (int) -> , and z@keeper::rest, which z@Keeper realises, takes and gives () -> "}));
+}
+
 TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntimesSplitOnEveryEdge) {
   // DS-1088: the generated piecesOutsideQuotes, read through W-RULE-NO-CLAIM, against Values::splitOutsideQuotes, the
   // engine's and the store's, on each edge: a ; in quotes, a quote left open, a backslash, empty parts, nothing at all

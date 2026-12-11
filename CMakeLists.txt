@@ -435,7 +435,7 @@ add_custom_command(
           --class BehaviourChecks --codes W-FIELD-UNKNOWN,E-MSG-ARITY --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
-          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE,W-OPERATION-NO-BEHAVIOUR --out "${ds_several}"
+          --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE,W-OPERATION-NO-BEHAVIOUR,W-INTERFACE-SIGNATURE --out "${ds_several}"
           --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
