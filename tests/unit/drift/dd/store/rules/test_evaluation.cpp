@@ -138,6 +138,34 @@ TEST(TestSolver, ReadsFieldsFlagsAndContainment) {
   EXPECT_EQ(count("c.status = \"\""), 2u);
 }
 
+// DS-1113: the solver keeps what it compiles by the body's address, and a formula freed leaves its address to the
+// next. A body written where another was is answered as itself: the address made the same on purpose, one body
+// assigned over the other, so no allocator decides whether the test sees the reuse.
+TEST(TestSolver, AnswersABodyWrittenWhereAnotherWasAsThatBody) {
+  const FakeFacts facts;
+  const Resolver resolver(facts);
+  Texts texts;
+  const std::map<std::string, Extension> derived;
+  Solver solver(facts, resolver, texts, derived);
+  std::vector<Literal> body;  // the one place every body below is written in
+  const auto count = [&](const std::string& holds) {
+    const Formula f = bound(facts, "p@m::r", {{"for", "class c"}, {"holds", holds}});
+    const Variables v(f);
+    body = f.claims.front();
+    std::size_t n = 0;
+    for (const std::string& c : facts.members("class")) {
+      Variables::Bindings b(v.size(), nullptr);
+      b[static_cast<std::size_t>(v.slotOf("c"))] = texts.text(c);
+      n += solver.solve(f.id, body, v, b, true).size();
+    }
+    return n;
+  };
+  EXPECT_EQ(count("c is abstract"), 0u);
+  EXPECT_EQ(count("c in p"), 2u);  // more terms than the body before: read past what was compiled for it
+  EXPECT_EQ(count("c uses p@m::D"), 1u);
+  EXPECT_EQ(count("c uses p@m::C"), 0u);  // as many terms, another constant: the one before answered
+}
+
 TEST(TestExtension, KeepsEachTupleOnceInTheOrderOfItsNames) {
   Extension e;
   EXPECT_EQ(e.arity(), 0u);
