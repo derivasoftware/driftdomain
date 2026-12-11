@@ -343,15 +343,35 @@ class TestDsChecks:
             DsChecks.whole("E-MSG-ARITY", x, {"o_argc"}, "m")
         assert DsChecks.whole("E-MSG-ARITY", x, set(), "m") == ""
 
+    STEPS = {"linker": {"relations": ["*"]}, "behaviour": {"relations": ["calls", "sends"], "fields": ["type"]},
+             "derivation": {"fields": ["language"]}, "failures": {"fields": ["escape.*", "escapes"]}}
+
     def test_needs_each_step_that_makes_a_relation_the_checks_read_in_key_order(self):
         """DS-1070: calls is made by ds's behaviour step, every relation by the linker; nothing read, nothing needed."""
         checks = DsChecks(arity_domain(), "BehaviourChecks")
-        checks.domain.steps = {"linker": ["*"], "behaviour": ["calls", "sends"]}
-        held = {"o_held": ("members", ("calls", ("Operation",)))}
-        assert checks.needs(held) == ["behaviour", "linker"]
+        checks.domain.steps = self.STEPS
+        assert checks.needs({"o_held": ("members", ("calls", ("Operation",)))}) == ["behaviour", "linker"]
         assert checks.needs({"verified": ("verifies", "to")}) == ["linker"]
         assert checks.needs({"refinesCycle": ("cycles", "refines")}) == ["linker"]
         assert checks.needs({}) == []
+
+    def test_needs_each_step_that_writes_a_field_the_checks_read(self):
+        """DS-1070 (w2:pS): derivation writes language, failures escape.<name>; a check over every field needs each
+        step that writes one."""
+        checks = DsChecks(arity_domain(), "StructureChecks")
+        checks.domain.steps = self.STEPS
+        checks.fields = {"language"}
+        assert checks.needs({}) == ["derivation"]
+        checks.fields = {"escape.read"}
+        assert checks.needs({}) == ["failures"]
+        checks.fields = {"*"}
+        assert checks.needs({}) == ["behaviour", "derivation", "failures"]
+        assert not DsChecks.meets({"escapement"}, ["escape.*"]) and not DsChecks.meets(set(), ["*"])
+
+    def test_a_check_over_every_field_reads_every_field(self):
+        checks = DsChecks(arity_domain(), "BehaviourChecks")
+        checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
+        assert "argc" in checks.fields and "*" not in checks.fields
 
     def test_the_relations_of_a_closure_are_its_own_and_those_its_where_reads(self):
         spec = ("Requirement", "refines", "to", "from", "s", "w", [], (("tested", ("verifies", "to")),))
@@ -359,7 +379,7 @@ class TestDsChecks:
 
     def test_the_generated_class_says_its_needs_beside_run(self):
         checks = DsChecks(arity_domain(), "BehaviourChecks")
-        checks.domain.steps = {"linker": ["*"], "behaviour": ["calls"]}
+        checks.domain.steps = self.STEPS
         header = checks.header(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
         source = checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
         assert "  static std::vector<std::string> needs();\n" in header

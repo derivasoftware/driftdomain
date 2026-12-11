@@ -1,5 +1,5 @@
 {
- "about": "DriftSpec's generator-side orders (Owner, 2026-11-28: moved out of the .dd). identity: the Kind enumerators' order, the kinds' identities, append only; parents: a kind's parents in the order its table lists them, where that is not the containment's own order; diagram_name_codes: the codes whose messages name an entity by Identity::diagramName, its id without diagram: (StructureCheck::checkFields, DS-1031; WalkthroughCheck writes the id itself, DS-1047); written_name: a kind's attribute that ds keeps as Entity::name, the name written after its keyword (a step's) or its holder's (a method's), not in its fields (DS-1047, DS-1062). C++ names (the generator's side). steps: ds's check steps that make relations, by their keys in Checker, and the relations each makes, * every one: the linker relates each reference the binders collect and contains for an entity a scope expects (Linker.cpp), BehaviourTyping the relations of a behaviour (BehaviourTyping.cpp); a relation the binders make is there before any step. A generated family needs each step that makes a relation its checks read (DS-1070).",
+ "about": "DriftSpec's generator-side orders (Owner, 2026-11-28: moved out of the .dd). identity: the Kind enumerators' order, the kinds' identities, append only; parents: a kind's parents in the order its table lists them, where that is not the containment's own order; diagram_name_codes: the codes whose messages name an entity by Identity::diagramName, its id without diagram: (StructureCheck::checkFields, DS-1031; WalkthroughCheck writes the id itself, DS-1047); written_name: a kind's attribute that ds keeps as Entity::name, the name written after its keyword (a step's) or its holder's (a method's), not in its fields (DS-1047, DS-1062). C++ names (the generator's side). steps: ds's check steps that make what checks read, by their names in Checker: the relations each relates and the fields each writes (Model::annotate). The linker: every relation is there after it (it relates each reference the binders collect, and contains for an entity a scope expects, Linker.cpp); behaviour (BehaviourTyping): the relations and the fields of a behaviour; derivation: stereotypes, language; failures (FailureFlow): escapes and escape.<name>. What the binders write is there before any step. A generated family needs each step that makes a relation or writes a field its checks read (DS-1070, w2:pS).",
  "identity": [
   "Package",
   "Module",
@@ -64,5 +64,11 @@
   "Step": "label",
   "Method": "label"
  },
-  "steps": {"behaviour": ["calls", "couples-structural", "couples-transient", "does", "expands-to", "on", "sends"], "linker": ["*"]}
+  "steps": {
+    "behaviour": {"relations": ["calls", "couples-structural", "couples-transient", "does", "expands-to", "on", "sends"],
+                  "fields": ["expands", "expands-path", "from-outside", "from-type", "lanes", "result_scope", "result_type", "type"]},
+    "derivation": {"fields": ["language", "stereotypes"]},
+    "failures": {"fields": ["escape.*", "escapes"]},
+    "linker": {"relations": ["*"]}
+  }
 }

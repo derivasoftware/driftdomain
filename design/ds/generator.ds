@@ -235,15 +235,19 @@ package driftdomain@driftdomain {
 
     requirement REQ-01435-1 {
       status: draft
-      title: The ds generator shall declare, per family, the ds steps its checks need, the steps of ds's Checker that make the relations those checks read
+      title: The ds generator shall declare, per family, the ds steps its checks need, the steps of ds's Checker that make the relations and write the fields those checks read
       text:
         DS-1070. Each generated class has needs() beside run(): the keys of ds's check steps, in key order, that make a
-        relation its checks read, as ds's Step::needs() names them, so a step of ds that runs the family needs them
-        first. The relations read are a set's, a closure's and those its where reads, a member index's and a cycle
-        walk's. Which step makes which relation is ds's, said in the mapping (steps): the linker relates each
-        reference the binders collect and contains for an entity a scope expects, so every relation (*); the behaviour
-        step (BehaviourTyping) calls, sends, expands-to, couples-structural, couples-transient, does and on. What the
-        binders write is there before any step: a family whose checks read no relation needs none. ds sorts its
+        relation or write a field its checks read, as ds's Step::needs() names them, so a step of ds that runs the
+        family needs them first. The relations read are a set's, a closure's and those its where reads, a member
+        index's and a cycle walk's; the fields, each one a check reads, written or a flag, and every field (*) for a
+        check over the fields no kind declares. Which step makes what is ds's, said in the mapping (steps): every
+        relation is there after the linker (it relates each reference the binders collect, and contains for an entity a
+        scope expects); behaviour (BehaviourTyping) relates calls, sends, expands-to, couples-structural,
+        couples-transient, does and on, and writes a message's type, result_type, result_scope, expands, expands-path,
+        from-type and from-outside and a ref's lanes; derivation writes stereotypes and language; failures (FailureFlow)
+        escapes and escape.<name> (Model::annotate). What the binders write is there before any step. A field is
+        matched by its name, whatever kind writes it: a step needed when it need not be, never one missed. ds sorts its
         findings (Model::sortFindings), so the order the steps run in changes nothing a check says; what a family needs
         is only that what it reads is made.
       rationale: The precondition REQ-01434-1 left for the ds side (E-MSG-ARITY reads calls, made in BehaviourTyping::call), said by the generator for every family rather than remembered (code-f3, DS-953).
@@ -253,11 +257,11 @@ package driftdomain@driftdomain {
     verification VER-01435-1 {
       status: draft
       @requirement REQ-01435-1
-      title: An integration test confirms each generated family of the driftspec domain says the ds steps whose relations its checks read
-      text: DS-1070. BehaviourChecks behaviour and linker (calls); ArtefactChecks, StructureChecks and ViewChecks the linker; LogicChecks none.
+      title: An integration test confirms each generated family of the driftspec domain says the ds steps that make the relations and fields its checks read, against the mapping's table
+      text: DS-1070. The table: behaviour relates calls, derivation writes language, failures escape.<name>, the linker every relation; behaviour, derivation and failures write fields. Each family checks W-FIELD-UNKNOWN, which reads every field: all four families that read a relation need behaviour, derivation, failures and the linker; LogicChecks the three that write fields.
       method: test
       tests:
-        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EachFamilySaysTheDsStepsWhoseRelationsItsChecksRead
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EachFamilySaysTheDsStepsThatMakeTheRelationsAndFieldsItsChecksRead
     }
 
     requirement REQ-01434-1 {
@@ -1271,12 +1275,14 @@ package driftdomain@driftdomain {
         + absent: bool
         + diagram_names: bool
         + records: set
+        + fields: set
         + wholes: dict
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
+        + field_key(field: str) -> str { @requirement REQ-01435-1 }
         + number(e: dict) -> str { @requirement REQ-01434-1 }
         + numeric(e: dict) -> bool { @requirement REQ-01434-1 }
         + equality(e: dict, op: str) -> str { @requirement REQ-01434-1 }
@@ -1331,6 +1337,7 @@ package driftdomain@driftdomain {
         + name: str
         + module: str | None
         + uses: set
+        + fields: set
         + static member(code: str) -> str
         + checks_of(code: str) -> list[tuple[str, dict]]
         + within(c: dict) -> bool
@@ -1361,6 +1368,7 @@ package driftdomain@driftdomain {
         + every(made: list) -> dict { @requirement REQ-01435-1 }
         + static relations(every: dict) -> set { @requirement REQ-01435-1 }
         + needs(every: dict) -> list[str] { @requirement REQ-01435-1 }
+        + static meets(read: set, made: list) -> bool { @requirement REQ-01435-1 }
         + static holders(name: str, kind: str, targets: tuple) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str

@@ -17,6 +17,7 @@
 // - a step's label, the name written after step, as ds's Entity::name (DS-1047): W-WALK-EMPTY.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -251,13 +252,28 @@ TEST_F(TestDsGeneratedChecks, TheArityCodeIsDsWordForWordAtTheMessageThatCallsTh
   EXPECT_EQ(given(codes), recorded(codes));
 }
 
-TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsWhoseRelationsItsChecksRead) {
-  // DS-1070: calls is made by ds's behaviour step (BehaviourTyping::call), every relation read by the linker; a step of
-  // ds that runs a family needs these first. LogicChecks' codes read no relation: only what the binders write.
+TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsThatMakeTheRelationsAndFieldsItsChecksRead) {
+  // DS-1070: what each step of ds makes is the mapping's table (steps): the relations it relates, the fields it writes.
+  // Every family here checks W-FIELD-UNKNOWN, which reads every field: it needs each step that writes one. Arity reads
+  // calls, made by behaviour; W-LANGUAGE-UNKNOWN reads language, written by derivation; a relation read needs the
+  // linker. LogicChecks' codes read no relation.
+  std::ifstream in(DS_MAPPING);
+  const nlohmann::json table = nlohmann::json::parse(in).at("steps");
+  const auto makes = [&table](const std::string& step, const std::string& what, const std::string& name) {
+    const auto made = table.at(step).value(what, nlohmann::json::array());
+    return std::find(made.begin(), made.end(), name) != made.end();
+  };
+  std::vector<std::string> writers;
+  for (const auto& step : table.items())
+    if (!step.value().value("fields", nlohmann::json::array()).empty()) writers.push_back(step.key());
+  ASSERT_EQ(writers, (std::vector<std::string>{"behaviour", "derivation", "failures"}));
+  ASSERT_TRUE(makes("behaviour", "relations", "calls") && makes("derivation", "fields", "language"));
+  ASSERT_TRUE(makes("linker", "relations", "*") && makes("failures", "fields", "escape.*"));
   using Steps = std::vector<std::string>;
-  EXPECT_EQ(drift::ds::check::BehaviourChecks::needs(), (Steps{"behaviour", "linker"}));
-  EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), (Steps{"linker"}));
-  EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (Steps{"linker"}));
-  EXPECT_EQ(drift::ds::check::ViewChecks::needs(), (Steps{"linker"}));
-  EXPECT_EQ(drift::ds::check::LogicChecks::needs(), Steps{});
+  const Steps all{"behaviour", "derivation", "failures", "linker"};
+  EXPECT_EQ(drift::ds::check::BehaviourChecks::needs(), all);   // calls, every field
+  EXPECT_EQ(drift::ds::check::StructureChecks::needs(), all);   // language, inherits, every field
+  EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), all);    // refines, inherits, every field
+  EXPECT_EQ(drift::ds::check::ViewChecks::needs(), all);        // a relation, every field
+  EXPECT_EQ(drift::ds::check::LogicChecks::needs(), writers);   // every field, no relation
 }

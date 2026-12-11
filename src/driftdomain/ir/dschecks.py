@@ -32,6 +32,7 @@ class DsChecks:
         self.name: str = name
         self.module: str | None = module  # a code's checks are those over this module's kinds; None, all (DS-1031)
         self.uses: set = set()  # what the checks written so far need beside them: "pieces", "regex" (DS-1029)
+        self.fields: set = set()  # the fields the checks read, * every field of an entity (DS-1070)
 
     @staticmethod
     def member(code: str) -> str:
@@ -147,6 +148,7 @@ class DsChecks:
         if x.absent and over:
             raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
+        self.fields |= x.fields | ({"*"} if over else set())  # a check over unknown fields reads every one
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += self.whole(code, x, set(first), var)
@@ -370,10 +372,21 @@ class DsChecks:
         return out
 
     def needs(self, every: dict) -> list[str]:
-        """The ds steps whose relations the checks read, by their keys in ds's Checker, in key order: each step the
-        mapping says makes one of them; a step that makes every relation (*) is needed when any is read (DS-1070)."""
-        read = self.relations(every)
-        return sorted(step for step, made in self.domain.steps.items() if read and ("*" in made or read & set(made)))
+        """The ds steps that make what the checks read, by their keys in ds's Checker, in key order: each step the
+        mapping says makes a relation they read or writes a field they read (DS-1070)."""
+        relations = self.relations(every)
+        return sorted(step for step, made in self.domain.steps.items()
+                      if self.meets(relations, made.get("relations", [])) or self.meets(self.fields, made.get("fields", [])))
+
+    @staticmethod
+    def meets(read: set, made: list) -> bool:
+        """Whether a step's makings meet what is read: * on either side any of the other; a name ending .* each name
+        it begins (escape.* is escape.<name>)."""
+        if not read or not made:
+            return False
+        if "*" in made or "*" in read:
+            return True
+        return any(r == m or (m.endswith(".*") and r.startswith(m[:-1])) for r in read for m in made)
 
     @staticmethod
     def holders(name: str, kind: str, targets: tuple) -> str:

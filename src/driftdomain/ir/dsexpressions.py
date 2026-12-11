@@ -22,6 +22,7 @@ class DsExpressions:
         self.env: dict = env  # variable -> entity
         self.reads: dict = {}  # C++ name -> (variable, key constant, default constant or None)
         self.keys: dict = {}  # C++ constant -> its text
+        self.fields: set = set()  # the fields of ds's entities the checks read, by name (DS-1070)
         self.sets: dict = {}  # C++ name -> (relation kind, the end it collects: from or to)
         self.patterns: dict = {}  # C++ constant -> a regex's text, built once (DS-1029)
         self.uses: set = set()  # what the class writes beside the checks: "pieces", "regex"
@@ -46,6 +47,11 @@ class DsExpressions:
         name = "k" + Names.pascal(text if text else "empty")
         self.keys[name] = text
         return name
+
+    def field_key(self, field: str) -> str:
+        """The constant holding a field's name, the field kept as one the checks read (DS-1070)."""
+        self.fields.add(field)
+        return self.key(field)
 
     def expr(self, e: dict) -> str:
         """The C++ bool, text or C string of `e`."""
@@ -166,7 +172,7 @@ class DsExpressions:
         if "lit" not in e["l"] or right.get("call") != "unknown" or len(right["args"]) != 1 or \
                 len(right["args"][0].get("path", [])) != 1 or right["args"][0]["path"][0] not in self.env:
             raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
-        var, key = right["args"][0]["path"][0], self.key(str(e["l"]["lit"]))
+        var, key = right["args"][0]["path"][0], self.field_key(str(e["l"]["lit"]))
         return f"({var}.fields.count({key}) != 0 && context.metamodel().fieldOf({var}.kind, {key}) == nullptr)"
 
     def path(self, path: list) -> str:
@@ -200,7 +206,7 @@ class DsExpressions:
         if a is None:
             raise ValueError(f"{self.env[var]} has no attribute {step}")
         if a.get("type") == "bool":
-            return f"{var}.has({self.key(step)})"  # ds keeps a bool attribute as a flag, written or not (R19, DS-1049)
+            return f"{var}.has({self.field_key(step)})"  # ds keeps a bool attribute as a flag, written or not (R19, DS-1049)
         default = None
         if "default" in a:
             d = a["default"]
@@ -208,7 +214,7 @@ class DsExpressions:
         if self.branch and (var, step) not in self.sure:
             return self.guarded(var, step)
         name = f"{var}_{step.replace('-', '_')}"
-        self.reads.setdefault(name, (var, self.key(step), default))
+        self.reads.setdefault(name, (var, self.field_key(step), default))
         return name
 
     def assure(self, where: dict | None) -> None:
@@ -228,7 +234,7 @@ class DsExpressions:
         must be one an enclosing written(var.step) chose, so it is there (DS-1029)."""
         if (var, step) not in self.guards:
             raise ValueError(f"ds checks have no read of {var}.{step} in an if branch no written({var}.{step}) chose")
-        return f"{var}.fields.find({self.key(step)})->second"
+        return f"{var}.fields.find({self.field_key(step)})->second"
 
     def quantifier(self, e: dict) -> str:
         """any(s in closure(x.R) where W(s)): whether x reaches, at one step or more along R, an s where W holds, as the
@@ -242,6 +248,7 @@ class DsExpressions:
         w = DsExpressions(self.domain, {e["var"]: entity})
         w.branch = 1  # W is evaluated apart from the binding: a field it reads is refused, as no written() chose it
         where = w.expr(e["where"]) if e.get("where") else "true"
+        self.fields |= w.fields  # what the closure's where reads, read by the check (DS-1070)
         spec = (self.domain.kind(entity), kind, key, value, e["var"], where, tuple(sorted(w.keys.items())),
                 tuple(sorted(w.sets.items())))
         name = f"{step.replace('-', '_')}_reaching"
@@ -335,7 +342,7 @@ class DsExpressions:
         if related is not None:
             return f"({related}.count({var}.id) {'==' if fn == 'empty' else '!='} 0)"
         if fn == "written":
-            return f"({var}.fields.find({self.key(step)}) != {var}.fields.end())"
+            return f"({var}.fields.find({self.field_key(step)}) != {var}.fields.end())"
         return f"{self.field(var, step)}.empty()"
 
     def choice(self, args: list) -> str:
