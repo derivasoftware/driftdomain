@@ -33,7 +33,8 @@ class Findings {
   /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity, bound keys), each
   /// once.
   std::vector<Reported> sorted() const;
-  /// {"findings": [...]} indented by two, a newline at the end; a kept-apart severity's findings under "coverage",
+  /// {"findings": [...]} indented by two, a newline at the end, each line it prints once (findings that differ only by
+  /// their bound keys print one, DS-1083); a kept-apart severity's findings under "coverage",
   /// after them, when there is one (DS-963).
   /// `not_read` follows the findings when it lists a domain: the domains named and not loaded (DS-1004).
   std::string written(const std::vector<Reported>& findings, const std::vector<std::string>& notRead = {}) const;

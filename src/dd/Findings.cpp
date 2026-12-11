@@ -70,7 +70,16 @@ std::string Findings::written(const std::vector<Reported>& findings, const std::
   Json document = Json::object();
   document["findings"] = Json::array();
   Json coverage = Json::array();  // a kept-apart severity's findings, apart from the others, as ds writes them (DS-963)
+  const Reported* last = nullptr;
   for (const Reported& r : findings) {
+    // what it prints, once: two that differ only by what their check bound print one line (DS-1083); sorted() puts
+    // them side by side, its bound keys last
+    if (last && last->located == r.located && last->finding.location.file == r.finding.location.file &&
+        last->finding.location.line == r.finding.location.line && last->finding.code == r.finding.code &&
+        last->finding.subject == r.finding.subject && last->finding.message == r.finding.message &&
+        severityName(*last) == severityName(r))
+      continue;
+    last = &r;
     Json one = Json::object();
     one["code"] = r.finding.code;
     one["severity"] = severityName(r);

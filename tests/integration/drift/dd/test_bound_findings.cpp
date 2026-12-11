@@ -6,12 +6,14 @@
 
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
 #include "drift/core/delta/ModelDelta.hpp"
 #include "drift/core/delta/Print.hpp"
 #include "drift/core/facts/FactBase.hpp"
+#include "drift/dd/Commands.hpp"
 #include "drift/dd/Engine.hpp"
 #include "drift/dd/FactsOf.hpp"
 #include "drift/dd/Json.hpp"
@@ -55,4 +57,18 @@ TEST_F(TestBoundFindings, KeepsTwoFindingsOfOneCodeAndSubjectApartByWhatTheirChe
   EXPECT_EQ(bound(delta.findingsRemoved), (Keys{{"parts:a", "parts:c"}}));
   EXPECT_EQ(bound(delta.findingsAdded), (Keys{{"parts:a", "parts:d"}}));
   EXPECT_TRUE(delta.findingsChanged.empty());
+}
+
+/// What dd check prints, it prints once: the two findings of the version before differ only by what their check bound,
+/// so the delta keeps two and dd check writes one line (DS-1083).
+TEST_F(TestBoundFindings, PrintsOnceTwoFindingsThatDifferOnlyByWhatTheirCheckBound) {
+  ASSERT_EQ(facts("before").findings(), 2u);
+  std::ostringstream out;
+  std::ostringstream err;
+  std::istringstream none;
+  ASSERT_EQ(drift::dd::Commands::run({"check", (fixture() / "domain").string(), (fixture() / "before.instances.json").string()}, none, out, err), 0)
+      << err.str();
+  const Json printed = Json::parse(out.str());
+  ASSERT_EQ(printed["findings"].size(), 1u);
+  EXPECT_EQ(printed["findings"][0]["message"], "a uses another part");
 }
