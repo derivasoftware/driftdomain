@@ -19,8 +19,8 @@ namespace dd {
 namespace store {
 
 /// The calls a generated check makes on values: a name's base and revision, a name's stem and whether two names are one
-/// edit apart, a type without its qualifiers, a text split and a list made unique, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
-/// same calls through these, so the two judge alike.
+/// edit apart, a type without its qualifiers, a text split and a list made unique, whether two collections meet, the keys two maps differ
+/// on, and a message's text. The engine makes the same calls through these, so the two judge alike.
 class Values {
  public:
   /// base(x): the text up to its last '-' when what follows is one or more digits, else the whole text.
