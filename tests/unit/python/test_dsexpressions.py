@@ -27,6 +27,19 @@ class TestDsExpressions:
         with pytest.raises(ValueError, match="comparing two literals"):
             x.expr({"op": "==", "l": {"lit": "a"}, "r": {"enum": "b"}})
 
+    def test_a_ref_ds_keeps_as_contains_is_read_as_its_holders_members_of_the_refs_kinds(self, ds_domain):
+        """DS-1096: ds relates a holder to what it holds as contains, never by the ref's name (a walkthrough to its
+        steps, a package to its verifications); empty(p.verifications) reads p's contains to verifications alone, as a
+        member binding reads a class's members (DS-1049)."""
+        x = DsExpressions(ds_domain, {"p": "structure.package"})
+        assert x.expr({"call": "empty", "args": [{"path": ["p", "verifications"]}]}) == "(verifications_held.count(p.id) == 0)"
+        assert x.sets == {"verifications_held": ("members", ("contains", ("Verification",)))}
+
+    def test_the_inverse_of_a_ref_ds_keeps_as_contains_is_refused(self, ds_domain):
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification"})
+        with pytest.raises(ValueError, match="ds checks have no read of verifications but from its holder"):
+            x.expr({"call": "empty", "args": [{"path": ["v", "holder"]}]})
+
     def test_an_inverse_or_a_ref_is_a_hash_set_of_views(self, x):
         assert x.expr({"call": "empty", "args": [{"path": ["r", "verified-by"]}]}) == "(verifies_to.count(r.id) == 0)"
         assert x.expr({"call": "written", "args": [{"path": ["v", "verifies"]}]}) == "(verifies_from.count(v.id) != 0)"

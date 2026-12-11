@@ -300,22 +300,40 @@ class DsExpressions:
         reaches). x.R holds s when a relation goes from x to s (a ref) or from s to x (an inverse)."""
         ref = self.domain.member(entity, "refs", step)
         if ref is not None and self.domain.targets(ref) == [entity]:
+            self.kept_by_name(ref)
             return step, "to", "from"
         ref = self.domain.inverse(entity, step)
         if ref is not None and self.domain.member(entity, "refs", ref["name"]) == ref and \
                 self.domain.targets(ref) == [entity]:
+            self.kept_by_name(ref)
             return ref["name"], "from", "to"
         raise ValueError(f"ds checks have no closure of {step} that leaves {entity}")
+
+    @staticmethod
+    def kept_by_name(ref: dict) -> None:
+        """A read of R as ds's relation of R's name; refused for a ref ds keeps as contains, which has no relation of
+        that name in ds (DS-1096)."""
+        if ref.get("base") == "contains":
+            raise ValueError(f"ds checks have no read of {ref['name']} but from its holder: ds keeps it as contains")
 
     def related(self, var: str, step: str) -> str | None:
         """The set of ids `var`'s ref `step` leaves from, or that its inverse `step` reaches; None when neither."""
         entity = self.env[var]
-        if self.domain.member(entity, "refs", step):
+        ref = self.domain.member(entity, "refs", step)
+        if ref is not None and ref.get("base") == "contains":
+            # ds keeps R as contains (DiagramBinder relates a walkthrough to its steps so, DS-1096): x's members of
+            # R's kinds by id, as a member binding reads them (DS-1049), so a contains of another kind is not R
+            found = {k for t in self.domain.targets(ref) for k in self.domain.kinds(t)}
+            name = f"{step.replace('-', '_')}_held"
+            self.sets[name] = ("members", ("contains", tuple(k for k in self.domain.identity if k in found)))
+            return name
+        if ref is not None:
             kind, end = step, "from"
         else:
             ref = self.domain.inverse(entity, step)
             if ref is None:
                 return None
+            self.kept_by_name(ref)
             kind, end = ref["name"], "to"
         name = f"{kind.replace('-', '_')}_{end}"
         self.sets[name] = (kind, end)

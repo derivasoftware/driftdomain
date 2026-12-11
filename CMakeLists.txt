@@ -469,7 +469,8 @@ target_include_directories(test_ds_generated_checks PRIVATE "${ds_several}/inclu
                                                           "${CMAKE_SOURCE_DIR}/runtime/include")  # Values, DS-1088
 target_link_libraries(test_ds_generated_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_ds_generated_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds"
-                                                          DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json")
+                                                          DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+                                                          DS_IR="${ds_artefacts}/driftspec.ir.json")  # its contains refs (DS-1096)
 add_test(NAME test_ds_generated_checks COMMAND test_ds_generated_checks)
 # The text forms cost in proportion to the model (DS-1029, DS-953's rule), counted as test_ds_artefact_cost counts
 add_executable(test_ds_text_cost tests/integration/drift/dd/generated/test_ds_text_cost.cpp
