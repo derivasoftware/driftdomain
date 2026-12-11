@@ -1309,6 +1309,7 @@ package driftdomain@driftdomain {
         + closed(e: dict) -> tuple[str, str]
         + within(entity: str, step: str) -> tuple[str, str, str]
         + related(var: str, step: str) -> str | None
+        + static kept_by_name(ref: dict) -> None { @requirement REQ-01410-1 }   // a contains ref has no relation of its name in ds (DS-1096)
         + call(e: dict) -> str
         + choice(args: list) -> str
         + plural(args: list) -> str { @requirement REQ-01434-1 }

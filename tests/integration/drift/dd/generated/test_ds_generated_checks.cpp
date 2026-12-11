@@ -66,10 +66,22 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return true;
   }
 
+  /// The refs of the driftspec domain based on contains, from its IR: the ones ds keeps as contains (DS-1096).
+  static std::set<std::string> contained() {
+    std::ifstream in(DS_IR);
+    const Json ir = Json::parse(in);
+    std::set<std::string> out;
+    for (const auto& domain : ir.at("domains"))
+      for (const char* section : {"entities", "traits"})
+        for (const auto& e : domain.value(section, Json::array()))
+          for (const auto& r : e.value("refs", Json::array()))
+            if (r.value("base", "") == "contains") out.insert(r.at("name").get<std::string>());
+    return out;
+  }
+
   /// The workspace's entities of the kinds the double has, each by ds's id, with its fields, its flags and its line;
   /// every instance's refs as ds's relations of that name, from it to each it names, at the line it writes it (DS-1030,
-  /// DS-1051), and a class's members
-  /// also as ds's contains, the relation its MemberBinder relates them by (DS-1049).
+  /// DS-1051), save a ref ds keeps as contains, related as contains alone, as ds relates it (DS-1049, DS-1096).
   static model::Model workspace() {
     static const std::map<std::string, model::Kind> kKinds = {
         {"driftspec:artefacts.requirement", model::Kind::Requirement},
@@ -98,7 +110,9 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:structure.members.operator", model::Kind::Operator}};
     // a class's members: dd names one holder.own, ds by its own name, and relates the class to it as contains
     static const std::set<model::Kind> kMembers = {model::Kind::Method, model::Kind::Attribute, model::Kind::Operator};
-    static const std::set<std::string> kHeld = {"methods", "attributes", "operator-members"};
+    // a ref the domain bases on contains, ds relates as contains alone: a class to its members (MemberBinder, DS-1049),
+    // a walkthrough to its steps (DiagramBinder), a package to what it holds; never by the ref's name (DS-1096)
+    static const std::set<std::string> kContained = contained();
     std::map<std::string, std::string> idOf;
     const Json names = read("shop.names.json");
     for (const auto& [id, name] : names.items()) idOf[name.get<std::string>()] = id;
@@ -132,8 +146,7 @@ class TestDsGeneratedChecks : public ::testing::Test {
           drift::core::finding::Location at;
           if (i.contains("ref_locations") && i["ref_locations"].contains(ref) && i["ref_locations"][ref].contains(name.get<std::string>()))
             at.line = i["ref_locations"][ref][name.get<std::string>()]["line"].get<int>();
-          m.relate({ref, from, idOf.at(name.get<std::string>()), at});
-          if (kHeld.count(ref)) m.relate({"contains", from, idOf.at(name.get<std::string>())});
+          m.relate({kContained.count(ref) ? std::string("contains") : ref, from, idOf.at(name.get<std::string>()), at});
         }
     }
     return m;
