@@ -181,11 +181,12 @@ bool MeaningCount::says(const std::string& code, const std::string& why) {
       {"E-ATTR-UNKNOWN", {"attribute removed", "ref removed"}}, {"E-ATTR-TYPE", {"value refused"}},
       {"E-ATTR-MISSING", {"attribute required"}},           {"E-MULTIPLICITY", {"ref bounds", "ref required"}},
       {"E-KIND-UNKNOWN", {"kind removed"}},                  {"E-NAME-PATTERN", {"name pattern"}}};
-  // a code no free check reports is a check's or a rule's: a value now accepted or read otherwise reaches what reads
-  // it, its cause (DS-1065)
-  static const std::vector<std::string> kReadAnew = {"value accepted", "read as"};
+  // a code no free check reports is a check's or a rule's, which reads the instance as the schema now says: a value
+  // now accepted or read otherwise reaches it (DS-1065), and an attribute or a ref no longer declared is one it now
+  // sees as unknown (DS-1080)
+  static const std::vector<std::string> kDomainCheck = {"value accepted", "read as", "attribute removed", "ref removed"};
   const auto it = by.find(code);
-  const std::vector<std::string>& whys = it == by.end() ? kReadAnew : it->second;
+  const std::vector<std::string>& whys = it == by.end() ? kDomainCheck : it->second;
   for (const std::string& w : whys)
     if (why.compare(0, w.size(), w) == 0) return true;
   return false;
