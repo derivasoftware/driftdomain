@@ -22,7 +22,7 @@ class Calls:
             "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
             "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
             "reachable": self.reachable, "split": self.split, "split-outside-quotes": self.split_outside_quotes, "unique": self.unique, "if": self.choice,
-            "members": self.members,
+            "members": self.members, "member": self.member, "each": self.each, "unqualified": self.unqualified,
         }
 
     def call(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
@@ -266,6 +266,69 @@ class Calls:
                 f"  return std::vector<int>(seen.begin(), seen.end());\n}}")
         self.x.members.add(name, body, f"std::vector<int> {name}(int from) const;")
         return f"{name}({self.x.sure(idc)})", t
+
+    def member(self, args: list, env: dict, domain: str):
+        """member(x.R, name): x's member of that name, the nearest along R (x first) that holds one whose own name it
+        is, else the nearest that holds overloads of it, name(...), only when there is one (Calls::member, ds's
+        Resolver::member, DS-958): a member function per kind and ref, over the kind's refs whose base is contains."""
+        idc, kind, rest = self.x.walk(args[0]["path"], env)
+        if len(rest) != 1 or not isinstance(kind, str):
+            raise ValueError(f"member takes x.R, an instance and the ref to climb: {'.'.join(args[0]['path'])}")
+        climb = self.x.model.ref(kind, rest[0])
+        if climb is None or climb.target != kind:
+            raise ValueError(f"member climbs a ref from {kind} back to {kind}, and {rest[0]} is not one")
+        held = [r for r in self.x.model.refs(self.x.model.kinds[kind]) if r.base == "contains"]
+        if not held:
+            raise ValueError(f"member reads what {kind} holds, and it holds nothing")
+        wanted, wt = self.x.expr(args[1], env, domain)
+        if wt[0] == "entity":  # an instance's own name: its name's last dotted part, before any '('
+            wanted = (f"[&](const std::string& n_) {{ const std::string b_ = n_.substr(0, n_.find('(')); "
+                      f"return b_.substr(b_.rfind('.') == std::string::npos ? 0 : b_.rfind('.') + 1); }}(at({self.x.sure(wanted)}).name)")
+        elif wt[0] != "text":
+            raise ValueError("member takes a name, a text or an instance")
+        name = f"member_{Names.ident(kind)}_{Names.ident(rest[0])}"
+        gather = "".join(f"    for (int m : {r.table}.targets(t)) held.push_back(m);\n" for r in held)
+        body = (f"std::vector<int> Store::{name}(int from, const std::string& wanted) const {{\n"
+                f"  const auto own = [this](int m, bool* overload) {{\n"
+                f"    const std::string& n = at(m).name;\n    const std::size_t open = n.find('(');\n"
+                f"    *overload = open != std::string::npos && n.back() == ')';\n"
+                f"    const std::string bare = n.substr(0, open);\n    const std::size_t dot = bare.rfind('.');\n"
+                f"    return bare.substr(dot == std::string::npos ? 0 : dot + 1);\n  }};\n"
+                f"  const auto members = [this](int t) {{\n    std::vector<int> held;\n{gather}"
+                f"    std::sort(held.begin(), held.end());\n    held.erase(std::unique(held.begin(), held.end()), held.end());\n"
+                f"    return held;\n  }};\n"
+                f"  for (const bool overloads : {{false, true}}) {{\n"
+                f"    std::vector<int> level{{from}};\n    std::set<int> seen;\n"
+                f"    while (!level.empty()) {{\n      std::vector<int> next, found;\n"
+                f"      for (const int t : level) {{\n        if (!seen.insert(t).second) continue;\n"
+                f"        for (const int m : members(t)) {{\n          bool overload = false;\n"
+                f"          if (own(m, &overload) == wanted && overload == overloads) found.push_back(m);\n        }}\n"
+                f"        if (!overloads && !found.empty()) return {{found.front()}};\n"
+                f"        const auto& bases = {climb.table}.targets(t);\n        std::vector<int> up(bases.begin(), bases.end());\n"
+                f"        std::sort(up.begin(), up.end());\n        next.insert(next.end(), up.begin(), up.end());\n      }}\n"
+                f"      if (overloads && !found.empty()) return found.size() == 1 ? found : std::vector<int>{{}};\n"
+                f"      level.swap(next);\n    }}\n  }}\n  return {{}};\n}}")
+        self.x.members.add(name, body, f"std::vector<int> {name}(int from, const std::string& wanted) const;")
+        targets = "|".join(dict.fromkeys(r.target for r in held))
+        return f"{name}({self.x.sure(idc)}, {wanted})", ("set", targets)
+
+    def each(self, args: list, env: dict, domain: str):
+        """each(records, key): the key of each record as text, "" where a record writes none (Calls::each, DS-958)."""
+        code, t = self._list(args, env, domain, "each")
+        key, kt = self.x.expr(args[1], env, domain)
+        if kt[0] != "text":
+            raise ValueError("each takes a key, a text")
+        return f"drift::dd::store::Values::each({code}, {key})", ("list", "list<text>")
+
+    def unqualified(self, args: list, env: dict, domain: str):
+        """unqualified(x): a type's text without its qualifiers and spaces, or each member's of a list of texts
+        (Calls::unqualified, ds's WrittenType, DS-958)."""
+        code, t = self.x.expr(args[0], env, domain)
+        if t[0] == "list":
+            return f"drift::dd::store::Values::unqualified({code})", ("list", "list<text>")
+        if t[0] not in ("text", "entity"):
+            raise ValueError(f"unqualified takes a text or a list of texts, not a {t[0]}")
+        return f"drift::dd::store::Values::unqualified({f'at({code}).name' if t[0] == 'entity' else code})", ("text",)
 
     def predicate(self, name: str, args: list, env: dict, domain: str) -> tuple[str, tuple]:
         """A domain's predicate, called with instances: a member function of its own (predicate_member) evaluating

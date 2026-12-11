@@ -41,6 +41,9 @@ class CallTyper {
   StaticType spelling(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType split(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType unique(const Json& expr, const TypingScope& scope, const std::string& where) const;
+  StaticType member(const Json& expr, const TypingScope& scope, const std::string& where) const;
+  StaticType each(const Json& expr, const TypingScope& scope, const std::string& where) const;
+  StaticType unqualified(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType choice(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType folder(const Json& expr, const TypingScope& scope, const std::string& where) const;
 

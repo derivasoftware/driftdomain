@@ -14,7 +14,8 @@
         ],
         "params": [
           {
-            "name": "x"
+            "name": "x",
+            "type": "std::string"
           },
           {
             "default": "1",
@@ -22,9 +23,11 @@
           },
           {
             "default": "2",
-            "name": "z"
+            "name": "z",
+            "type": "std::map<int, int>"
           }
-        ]
+        ],
+        "type": "std::vector< ns::Thing >"
       },
       "refs": {},
       "location": {
@@ -59,6 +62,175 @@
       "location": {
         "file": "forms.ds",
         "line": 3
+      }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Base",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "Base.go",
+          "Base.run(int)",
+          "Base.run(int,int)"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 4
+      }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Derived",
+      "attributes": {},
+      "refs": {
+        "base": [
+          "Base"
+        ],
+        "holds": [
+          "Derived.go",
+          "Derived.stay"
+        ],
+        "wants": [
+          "Want.go",
+          "Want.stay",
+          "Want.run",
+          "Want.none"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 5
+      }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Solo",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "Solo.run(int)"
+        ],
+        "wants": [
+          "Want.run"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 6
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Base.go",
+      "attributes": {
+        "returns": "int"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 7
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Base.run(int)",
+      "attributes": {
+        "returns": "void"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 8
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Base.run(int,int)",
+      "attributes": {
+        "returns": "void"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 9
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Derived.go",
+      "attributes": {
+        "returns": "long"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 10
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Derived.stay",
+      "attributes": {
+        "returns": "bool"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 11
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Solo.run(int)",
+      "attributes": {
+        "returns": "void"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 12
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Want.go",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 13
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Want.stay",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 14
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Want.run",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 15
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Want.none",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 16
       }
     }
   ]

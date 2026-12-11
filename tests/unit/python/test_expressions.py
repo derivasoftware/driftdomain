@@ -126,6 +126,16 @@ class TestExpressionsRecords:
         assert kind == ("json",)
 
 
+    def test_a_variable_bound_over_a_set_shows_no_name_a_ref_binding_left_before(self, model):
+        """DS-958: one Expressions makes every check of a domain; a ref binding writes v_m_name for its open targets,
+        and a later check that binds m over a set must not show that name, which its loop never declares."""
+        x = Expressions(model, Members(model))
+        x.elements({"path": ["v", "uses"]}, self.ENV, "t", "v_m")
+        assert x.text_of("v_m", ("entity", "t:item"), "t") == '(v_m >= 0 ? shown(v_m, "t") : v_m_name)'
+        head, _ = x.elements({"call": "closure", "args": [{"path": ["v", "uses"]}]}, self.ENV, "t", "v_m")
+        assert head.startswith("for (int v_m : closure_t_item_uses(")
+        assert x.text_of("v_m", ("entity", "t:item"), "t") == 'shown(v_m, "t")'
+
 class TestExpressionsDescendants:
     def test_an_attribute_only_a_derived_kind_declares_is_read_by_the_instances_kind_and_absent_otherwise(self, small):
         from driftdomain.ir.model import Model

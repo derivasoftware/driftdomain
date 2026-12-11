@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_STORE_VALUES_HPP
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <iterator>
 #include <map>
@@ -18,7 +19,7 @@ namespace dd {
 namespace store {
 
 /// The calls a generated check makes on values: a name's base and revision, a name's stem and whether two names are one
-/// edit apart, a text split and a list made unique, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
+/// edit apart, a type without its qualifiers, a text split and a list made unique, whether two collections meet, the keys two maps differ on, and a message's text. The engine makes the
 /// same calls through these, so the two judge alike.
 class Values {
  public:
@@ -103,6 +104,33 @@ class Values {
     if (first != std::string::npos) out.push_back(part.substr(first, part.find_last_not_of(" \t") - first + 1));
   }
 
+  /// unqualified(x): a type's text as the idea it commits to, as ds's InterfaceContracts compares two signatures
+  /// (DS-958): a word that starts a name and is followed by "::" is dropped with it (ds's WrittenType::unqualified),
+  /// and so is every space. std::map<std::string, int> is map<string,int>.
+  static std::string unqualified(const std::string& t) {
+    const auto starts = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; };
+    const auto in = [&starts](char c) { return starts(c) || (c >= '0' && c <= '9'); };
+    std::string out;
+    out.reserve(t.size());
+    std::size_t i = 0;
+    while (i < t.size()) {
+      if (!in(t[i])) {
+        if (!std::isspace(static_cast<unsigned char>(t[i]))) out += t[i];
+        ++i;
+        continue;
+      }
+      std::size_t end = i;
+      while (end < t.size() && in(t[end])) ++end;
+      if (starts(t[i]) && t.compare(end, 2, "::") == 0) {
+        i = end + 2;
+        continue;
+      }
+      out.append(t, i, end - i);
+      i = end;
+    }
+    return out;
+  }
+
   /// unique(xs): each member once, sorted.
   template <class T>
   static std::vector<T> unique(std::vector<T> xs) {
@@ -169,6 +197,24 @@ class Values {
     a.erase(std::unique(a.begin(), a.end()), a.end());
     b.erase(std::unique(b.begin(), b.end()), b.end());
     return a == b;
+  }
+
+  /// unqualified(xs): each member's text without its qualifiers and spaces (DS-958).
+  static std::vector<std::string> unqualified(const std::vector<std::string>& xs) {
+    std::vector<std::string> out;
+    out.reserve(xs.size());
+    for (const auto& x : xs) out.push_back(unqualified(x));
+    return out;
+  }
+
+  /// each(records, key): the key of each record as text; a record that writes no text there gives "", as ds's Param
+  /// leaves a parameter's type empty (the engine's Calls::each, DS-958).
+  static std::vector<std::string> each(const std::vector<Ojson>& records, const std::string& key) {
+    std::vector<std::string> out;
+    out.reserve(records.size());
+    for (const auto& r : records)
+      out.push_back(r.is_object() && r.contains(key) && r[key].is_string() ? r[key].template get<std::string>() : std::string());
+    return out;
   }
 
   /// A record's field, as the engine reads a member of a record (Evaluator::elementMember): absent when the value

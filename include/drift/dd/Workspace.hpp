@@ -38,6 +38,8 @@ class Workspace {
   /// The instance that holds `instance` through a ref whose base is `contains` (holder to held, as ds's contains),
   /// the first in load order when several do; -1 when none does (DS-962).
   int containerOf(int instance) const;
+  /// The instances `instance` holds through any ref whose base is `contains`, sorted, each once (DS-958).
+  std::vector<int> members(int instance) const;
   /// An instance as a message names it: by its name in its own domain, else qualified.
   std::string display(int instance, int domain) const;
   const Model& model() const { return model_; }

@@ -69,6 +69,29 @@ TEST_F(TestExpressionForms, MembersGivesAnEnumsValuesInTheOrderDeclared) {
   EXPECT_EQ(messages("W-MEMBERS"), (std::vector<std::string>{"a may be red|green|blue"}));
 }
 
+TEST_F(TestExpressionForms, EachGivesOneKeyOfEveryRecordAndAnEmptyTextWhereARecordWritesNone) {
+  // a's x and z write a type, y none; b's x none; c has no records (DS-958)
+  EXPECT_EQ(messages("W-EACH"), (std::vector<std::string>{"a takes string||map<int,int>", "b takes ", "c takes "}));
+}
+
+TEST_F(TestExpressionForms, UnqualifiedDropsEveryQualifierAndEverySpaceAsDsComparesTwoSignatures) {
+  // std::vector< ns::Thing >: the qualifiers inside the template go too (ds's WrittenType::unqualified, DS-958)
+  EXPECT_EQ(messages("W-UNQUALIFIED"), (std::vector<std::string>{"a is vector<Thing>"}));
+}
+
+TEST_F(TestExpressionForms, MemberFindsTheNearestDeclarationAlongTheRefAndReadsWhatItWrites) {
+  // Derived's own go before Base's; stay its own; run has two overloads in Base, so none; none is held by nobody.
+  // Solo's run is its one overload. written(m.returns) reads the instance member() binds (DS-958)
+  EXPECT_EQ(messages("W-MEMBER"), (std::vector<std::string>{"Derived wants Want.go: Derived.go gives long",
+                                                            "Derived wants Want.stay: Derived.stay gives bool",
+                                                            "Solo wants Want.run: Solo.run(int) gives void"}));
+}
+
+TEST_F(TestExpressionForms, MemberByANameTakesTheOneOverloadAndNoneOfTwo) {
+  // Base holds run(int) and run(int,int), and Derived finds them through Base: two, so none (Resolver::member)
+  EXPECT_EQ(messages("W-MEMBER-NAMED"), (std::vector<std::string>{"Solo runs Solo.run(int)"}));
+}
+
 // the whole document dd check writes over the fixture is forms.findings.json, the golden the generated store is held
 // to (VER-00951-1): an engine change that moves a finding shows here, not as a generated mismatch alone
 TEST_F(TestExpressionForms, TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreIsHeldTo) {

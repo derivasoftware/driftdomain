@@ -128,6 +128,40 @@ class TestCallsOfTheEngine:
         with pytest.raises(ValueError, match="closure walks a ref, and t:item's note is a text"):
             x.calls.call({"call": "closure", "args": [{"path": ["v", "note"]}]}, self.ENV, "t")
 
+    def test_member_climbs_a_ref_back_to_its_kind_and_reads_what_each_holds(self, small):
+        """DS-958: member(x.R, name) as a member function per kind and ref, over the kind's contains refs."""
+        from driftdomain.ir.model import Model
+        small["domains"][0]["entities"][0]["refs"].append(
+            {"name": "parts", "target": "item", "min": 0, "max": None, "base": "contains", "inverse": "whole", "rules": []})
+        x = Expressions(Model(small), Members(Model(small)))
+        code, t = x.calls.call({"call": "member", "args": [{"path": ["v", "uses"]}, {"lit": "go"}]}, self.ENV, "t")
+        assert (code, t) == ('member_t_item_uses(v_v, std::string("go"))', ("set", "t:item"))
+        body = x.members.helpers[-1]
+        assert "for (int m : rel_t_item_parts.targets(t)) held.push_back(m);" in body
+        assert "const auto& bases = rel_t_item_uses.targets(t);" in body
+        assert "return found.size() == 1 ? found : std::vector<int>{};" in body  # the one overload, else none
+        named, _ = x.calls.call({"call": "member", "args": [{"path": ["v", "uses"]}, {"path": ["v"]}]}, self.ENV, "t")
+        assert named.startswith("member_t_item_uses(v_v, [&](const std::string& n_)") and named.endswith("(at(v_v).name))")
+
+    def test_member_is_refused_without_a_ref_back_to_its_kind_or_anything_held(self, model):
+        x = Expressions(model, Members(model))
+        with pytest.raises(ValueError, match="member climbs a ref from t:item back to t:item, and note is not one"):
+            x.calls.call({"call": "member", "args": [{"path": ["v", "note"]}, {"lit": "go"}]}, self.ENV, "t")
+        with pytest.raises(ValueError, match="member reads what t:item holds, and it holds nothing"):
+            x.calls.call({"call": "member", "args": [{"path": ["v", "uses"]}, {"lit": "go"}]}, self.ENV, "t")
+
+    def test_each_and_unqualified_call_the_runtime_values(self, model):
+        """DS-958: each(records, key) and unqualified(x), Values for the engine and the store alike."""
+        x = Expressions(model, Members(model))
+        code, t = x.calls.call({"call": "unqualified", "args": [{"path": ["v", "note"]}]}, self.ENV, "t")
+        assert (code, t) == ("drift::dd::store::Values::unqualified(get_t_item_note(v_v))", ("text",))
+        code, t = x.calls.call({"call": "unqualified", "args": [{"path": ["v", "tags"]}]}, self.ENV, "t")
+        assert t == ("list", "list<text>") and code.startswith("drift::dd::store::Values::unqualified(")
+        with pytest.raises(ValueError, match="unqualified takes a text or a list of texts, not a bool"):
+            x.calls.call({"call": "unqualified", "args": [{"lit": True}]}, self.ENV, "t")
+        with pytest.raises(ValueError, match="each takes a key, a text"):
+            x.calls.call({"call": "each", "args": [{"path": ["v", "tags"]}, {"lit": 1}]}, self.ENV, "t")
+
     def test_a_groups_first_is_its_first_member_and_its_rest_the_others(self, model):
         env = dict(self.ENV, g=("v_g", ("group", "t:item")), c=("v_c", ("cycle", "t:item")))
         x = Expressions(model, Members(model))

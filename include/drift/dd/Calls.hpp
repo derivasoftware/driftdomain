@@ -35,6 +35,9 @@ class Calls {
   Value spelling(const Json& args);
   Value split(const Json& args);
   Value unique(const Json& args);
+  Value member(const Json& args);
+  Value each(const Json& args);
+  Value unqualified(const Json& args);
   Value choice(const Json& args);
   Value resolved(const Json& args);
   Value key(const Json& args);
