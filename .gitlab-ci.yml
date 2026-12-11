@@ -33,6 +33,8 @@ variables:
       elif python3 -m venv .prueba && .prueba/bin/pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION"; then
         export PRUEBA_INCLUDE_DIR="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.include_dir())')"
         why_not="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "")')"
+        # the processor and its counting units: a hybrid one (cpu_core + cpu_atom) counts on each kind of core apart
+        echo "costs: runner '${CI_RUNNER_DESCRIPTION:-?}': $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs); PMUs: $(ls /sys/bus/event_source/devices | grep -E '^cpu' | xargs)"
         if [ -z "$why_not" ]; then
           # this runner counts, so a counted cost that skips is a fault, not the runner's limit (DS-999)
           export PRUEBA_REQUIRE_COUNT=1
