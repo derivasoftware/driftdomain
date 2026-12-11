@@ -30,6 +30,8 @@ TEST_F(TestMeaningJson, WritesTheChangesTheHitsTheFindingsAndTheirCounts) {
   EXPECT_EQ(out["reached"][0]["key"], "d:box.weight");
   EXPECT_EQ(out["unattributed"].size(), 1u);
   EXPECT_EQ(out["observed"][3]["cause"], "schema");
+  EXPECT_TRUE(out["observed"][3]["fallback"].get<bool>());  // each entry says whether it was, to measure by (DS-1065)
+  EXPECT_FALSE(out["observed"][0]["fallback"].get<bool>());
   EXPECT_EQ(out["unobserved"][0]["instance"], "d:B");
   EXPECT_EQ(out["counts"], Json::parse(R"({"instances_predicted": 2, "instances_observed": 4, "reached": 1, "observed": 4,
                                           "by_schema": 2, "by_fallback": 1, "by_check": 1, "unattributed": 1,

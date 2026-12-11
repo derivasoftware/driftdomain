@@ -181,9 +181,12 @@ bool MeaningCount::says(const std::string& code, const std::string& why) {
       {"E-ATTR-UNKNOWN", {"attribute removed", "ref removed"}}, {"E-ATTR-TYPE", {"value refused"}},
       {"E-ATTR-MISSING", {"attribute required"}},           {"E-MULTIPLICITY", {"ref bounds", "ref required"}},
       {"E-KIND-UNKNOWN", {"kind removed"}},                  {"E-NAME-PATTERN", {"name pattern"}}};
+  // a code no free check reports is a check's or a rule's: a value now accepted or read otherwise reaches what reads
+  // it, its cause (DS-1065)
+  static const std::vector<std::string> kReadAnew = {"value accepted", "read as"};
   const auto it = by.find(code);
-  if (it == by.end()) return false;
-  for (const std::string& w : it->second)
+  const std::vector<std::string>& whys = it == by.end() ? kReadAnew : it->second;
+  for (const std::string& w : whys)
     if (why.compare(0, w.size(), w) == 0) return true;
   return false;
 }
