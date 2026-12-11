@@ -408,10 +408,12 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # over them, one-edit-apart and a value that may be absent (DS-1033: W-LANGUAGE-UNKNOWN), a step's label as ds's
 # Entity::name (DS-1047: W-WALK-EMPTY), a member binding, a flag and a place at the member (DS-1049: E-DATACLASS-ABSTRACT)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
+set(ds_check_sources "")  # the five generated families, named once (DS-1079)
+foreach(family Artefact Logic View Behaviour Structure)
+  list(APPEND ds_check_sources "${ds_several}/src/ds/check/${family}Checks.cpp")
+endforeach()
 add_custom_command(
-  OUTPUT "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
-         "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
-         "${ds_several}/src/ds/check/StructureChecks.cpp"
+  OUTPUT ${ds_check_sources}
   BYPRODUCTS "${ds_several}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_several}/include/drift/ds/check/LogicChecks.hpp"
              "${ds_several}/include/drift/ds/check/ViewChecks.hpp" "${ds_several}/include/drift/ds/check/BehaviourChecks.hpp"
              "${ds_several}/include/drift/ds/check/StructureChecks.hpp"
@@ -437,18 +439,36 @@ add_custom_command(
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
-add_custom_target(ds_checks_generate DEPENDS "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
-                                             "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
-                                             "${ds_several}/src/ds/check/StructureChecks.cpp")
+add_custom_target(ds_checks_generate DEPENDS ${ds_check_sources})
 add_dependencies(ds_checks_generate ds_ir)
+# DS-1079: every program that compiles a generated ds check builds after the checks' one owner, found by its sources so
+# the next test that compiles them needs no list kept by hand; deferred to the end of the directory, so a target
+# added after this line is seen too
+function(ds_checks_after_their_owner)
+  get_property(programs DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(program IN LISTS programs)
+    get_target_property(type ${program} TYPE)
+    if(NOT type STREQUAL "EXECUTABLE")
+      continue()
+    endif()
+    get_target_property(sources ${program} SOURCES)
+    foreach(source IN LISTS sources)
+      string(FIND "${source}" "${ds_several}/src/" at)  # a prefix compared as text: the build path is no pattern
+      if(at EQUAL 0)
+        add_dependencies(${program} ds_checks_generate)
+        break()
+      endif()
+    endforeach()
+  endforeach()
+endfunction()
+cmake_language(DEFER CALL ds_checks_after_their_owner)
 add_executable(test_ds_generated_checks tests/integration/drift/dd/generated/test_ds_generated_checks.cpp
-                                        "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
-                                        "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
-                                        "${ds_several}/src/ds/check/StructureChecks.cpp")
+                                        ${ds_check_sources})
 target_include_directories(test_ds_generated_checks PRIVATE "${ds_several}/include"
                                                           "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
 target_link_libraries(test_ds_generated_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
-target_compile_definitions(test_ds_generated_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds")
+target_compile_definitions(test_ds_generated_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds"
+                                                          DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json")
 add_test(NAME test_ds_generated_checks COMMAND test_ds_generated_checks)
 # The text forms cost in proportion to the model (DS-1029, DS-953's rule), counted as test_ds_artefact_cost counts
 add_executable(test_ds_text_cost tests/integration/drift/dd/generated/test_ds_text_cost.cpp
@@ -534,18 +554,3 @@ add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
 set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)
-
-# DS-1079: every program that compiles a generated ds check builds after the checks' one owner, found by its sources so
-# the next test that compiles them needs no list kept by hand
-get_property(ds_programs DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
-foreach(program IN LISTS ds_programs)
-  get_target_property(type ${program} TYPE)
-  if(NOT type STREQUAL "EXECUTABLE")
-    continue()
-  endif()
-  get_target_property(sources ${program} SOURCES)
-  list(FILTER sources INCLUDE REGEX "^${ds_several}/src/")
-  if(sources)
-    add_dependencies(${program} ds_checks_generate)
-  endif()
-endforeach()

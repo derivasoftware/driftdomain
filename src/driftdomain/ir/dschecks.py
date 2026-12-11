@@ -32,6 +32,7 @@ class DsChecks:
         self.name: str = name
         self.module: str | None = module  # a code's checks are those over this module's kinds; None, all (DS-1031)
         self.uses: set = set()  # what the checks written so far need beside them: "pieces", "regex" (DS-1029)
+        self.fields: set = set()  # the fields the checks read, * every field of an entity (DS-1070)
 
     @staticmethod
     def member(code: str) -> str:
@@ -130,7 +131,7 @@ class DsChecks:
         its walk is called once by run() (DS-1051)."""
         if DsCycles.binds(c):
             self.uses.add("cycles")
-            return (*DsCycles(self.domain, self.name).function(code, c, member), {member: ("cycles", None)})
+            return (*DsCycles(self.domain, self.name).function(code, c, member), {member: ("cycles", c["for"][0]["cycles"]["ref"])})
         var = c["for"][0]["var"]
         holding = self.holding(c)
         x = self.expressions(code, c, holding)
@@ -147,6 +148,7 @@ class DsChecks:
         if x.absent and over:
             raise ValueError(f"{code} may be absent under a binding over unknown: ds checks have no such form")
         self.uses |= x.uses
+        self.fields |= x.fields | ({"*"} if over else set())  # a check over unknown fields reads every one
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
         body += self.whole(code, x, set(first), var)
@@ -322,11 +324,7 @@ class DsChecks:
         cases = "".join(f"      case model::Kind::{kind}:\n" + "".join(
             f"        {member}(context, {''.join(n + ', ' for n in sorted(sets_of))}e, out);\n" for member, sets_of in ms)
             + "        break;\n" for kind, ms in by_kind.items())
-        every: dict = {}
-        for _, sets_of, _ in made:
-            for n, v in sets_of.items():
-                if every.setdefault(n, v) != v:
-                    raise ValueError(f"two checks of {self.name} read {n} as two different sets")
+        every = self.every(made)
         closures = {n: v[1] for n, v in every.items() if v[0] == "closure"}
         holders = {n: v[1] for n, v in every.items() if v[0] == "members"}
         sets = {n: v for n, v in every.items() if v[0] not in ("closure", "members", "cycles")}
@@ -349,6 +347,46 @@ class DsChecks:
         return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
                 f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
                 f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
+
+    def every(self, made: list) -> dict:
+        """Every set the checks read, each name once: name -> (how it is made, what it is made of)."""
+        every: dict = {}
+        for _, sets_of, _ in made:
+            for n, v in sets_of.items():
+                if every.setdefault(n, v) != v:
+                    raise ValueError(f"two checks of {self.name} read {n} as two different sets")
+        return every
+
+    @staticmethod
+    def relations(every: dict) -> set:
+        """The relations of ds the sets are made of: a set's, a closure's and the sets its where reads, a member
+        index's, a cycle walk's (DS-1070)."""
+        out: set = set()
+        for how, of in every.values():
+            if how == "closure":
+                out |= {of[1]} | {kind for kind, _ in dict(of[7]).values()}
+            elif how in ("members", "cycles"):
+                out.add(of[0] if how == "members" else of)
+            else:
+                out.add(how)
+        return out
+
+    def needs(self, every: dict) -> list[str]:
+        """The ds steps that make what the checks read, by their keys in ds's Checker, in key order: each step the
+        mapping says makes a relation they read or writes a field they read (DS-1070)."""
+        relations = self.relations(every)
+        return sorted(step for step, made in self.domain.steps.items()
+                      if self.meets(relations, made.get("relations", [])) or self.meets(self.fields, made.get("fields", [])))
+
+    @staticmethod
+    def meets(read: set, made: list) -> bool:
+        """Whether a step's makings meet what is read: * on either side any of the other; a name ending .* each name
+        it begins (escape.* is escape.<name>)."""
+        if not read or not made:
+            return False
+        if "*" in made or "*" in read:
+            return True
+        return any(r == m or (m.endswith(".*") and r.startswith(m[:-1])) for r in read for m in made)
 
     @staticmethod
     def holders(name: str, kind: str, targets: tuple) -> str:
@@ -389,12 +427,14 @@ class DsChecks:
         helpers = DsHelpers(self.uses)
         members += helpers.declarations()
         held = ["unordered_map"] if "held" in self.uses else []  # a member binding's index (DS-1049)
-        std = "".join(f"#include <{h}>\n" for h in sorted({"string_view", "unordered_set", "vector", *held, *helpers.headers()}))
+        std = "".join(f"#include <{h}>\n" for h in sorted({"string", "string_view", "unordered_set", "vector", *held, *helpers.headers()}))
         return (f"#ifndef {guard}\n#define {guard}\n\n{std}\n#include \"drift/core/finding/Finding.hpp\"\n"
                 f"#include \"drift/ds/check/Context.hpp\"\n#include \"drift/ds/model/Index.hpp\"\n#include \"drift/ds/model/Model.hpp\"\n\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n"
                 f"/// Checks generated from the driftspec domain's .dd: every code asked, in one walk of the model.\n"
-                f"class {self.name} {{\n public:\n  static void run(const Context& context, {self.FINDING});\n\n private:\n"
+                f"class {self.name} {{\n public:\n  static void run(const Context& context, {self.FINDING});\n"
+                f"  /// The ds steps whose relations these checks read: a step that runs them needs them first.\n"
+                f"  static std::vector<std::string> needs();\n\n private:\n"
                 f"{members}}};\n\n}}  // namespace check\n}}  // namespace ds\n}}  // namespace drift\n\n#endif  // {guard}\n")
 
     def source(self, codes: list[str], header: str) -> str:
@@ -410,6 +450,8 @@ class DsChecks:
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
             h for use in sorted(self.uses) for h in needs.get(use, [])]))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
+        steps = ", ".join(json.dumps(s) for s in self.needs(self.every([(m, sets, k) for m, _, _, sets, k in made])))
+        run += f"\nstd::vector<std::string> {self.name}::needs() {{ return {{{steps}}}; }}\n"
         model = "".join(f"#include \"drift/ds/model/{h}.hpp\"\n" for h in sorted(
             {"Metamodel"} | {self.MODEL[use] for use in self.uses if use in self.MODEL}))
         return (f"#include \"{header}\"\n\n{includes}\n{model}\n"
