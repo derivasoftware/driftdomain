@@ -92,9 +92,11 @@ module.exports = grammar({
       optional(field('optional', '?'))),
 
     // PROVISIONAL: a target may be a union (a | b) or any kind (*); a meaning after it. `ordered` after a contains
-    // base: what it holds is known by its place, not its name (DS-1044)
+    // base: what it holds is known by its place, not its name (DS-1044). `derived` after the base, or with none: the
+    // relation is derived from others, not written (the Owner, 2026-12-11, decision 3; DS-1084)
     ref: $ => seq('ref', field('name', $.name), '->', field('target', $._target), field('multiplicity', $.multiplicity),
       optional(seq(':', field('base', $.name), optional(field('ordered', 'ordered')))),
+      optional(field('derived', 'derived')),
       optional(seq('inverse', field('inverse', $.name))),
       optional(field('meaning', $.doc)), optional($.rule_block)),
     _target: $ => choice($._type_name, $.union, $.any_kind),

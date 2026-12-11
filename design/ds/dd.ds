@@ -1167,6 +1167,7 @@ package driftdomain@drift {
       + base: std::string
       + inverse: std::string   // empty: none
       + ordered: bool { @requirement REQ-01463-1 }   // a contains ref whose targets are known by their place
+      + derived: bool { @requirement REQ-01497-1 }   // made from other relations, not written (DS-1084)
       + kindText(k: std::size_t) -> std::string   // the kth named kind, qualified
     }
 
@@ -1786,8 +1787,8 @@ package driftdomain@drift {
       text:
         DS-1044, delta step 10. FactsOf fills drift::core::facts::FactBase (driftcore 0.2.48) from what RuleTables
         gives the rules, after the run: each loaded kind by its qualified name, with the perspective of the core base it
-        descends from (a finding's is logic) and its children keyed; each ref as a relation kind, written (no ref is
-        marked derived in the .dd language); each attribute of a kind as a field, derived when the domain says derived,
+        descends from (a finding's is logic) and its children keyed; each ref as a relation kind, derived when the
+        domain marks it derived (REQ-01497-1), else written; each attribute of a kind as a field, derived when the domain says derived,
         prose when it is text, else semantic; each instance by its qualified name inside its container's, with the
         attributes it writes and the targets of each ref it writes in the order written, what it contains being its
         children, save one another instance holds first, which stays a relation of the ref; each finding with its code,
@@ -1893,6 +1894,35 @@ package driftdomain@drift {
       tests:
         tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.KnowsASequencesAndADiagramsChildrenByTheirPlace
         tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.RefusesADomainThatMarksARefOrderedThatDoesNotContain
+    }
+
+    requirement REQ-01497-1 {
+      status: draft
+      title: A domain shall mark a ref derived when the relation is made from others rather than written, and dd's facts shall give that relation kind as derived
+      text:
+        DS-1084. `ref via -> step [0..*] : depends derived inverse owned-by`, or with no base `ref via -> step [0..*]
+        derived`: the mark follows the base and its ordered mark, before the inverse. The reader writes "derived": true
+        in the dd-ir/0 document; FactsOf gives that ref's relation kind as derived, and every other ref's as written.
+        derived is the mark, so the loader, and the generator alike, refuse a ref or a base named derived; and since a
+        ref's name is one relation kind in the facts, the loader refuses a name marked derived in one kind and written in
+        another.
+      rationale:
+        The Owner, 2026-12-11, decision 3: derived marks are declared in .dd, with the existing derived keyword (an
+        attribute's) on relations, no new keyword. Placement agreed with w2:p2C, who owns the .dd language work.
+        Before it every relation kind dd wrote was written (REQ-01460, DS-1044's card note). The driftspec domain
+        marks none yet: which of its relations are derived is the domain's to say, not this change's.
+      tags: dd, facts, delta, grammar
+    }
+
+    verification VER-01497-1 {
+      status: draft
+      @requirement REQ-01497-1
+      title: Integration tests confirm a ref marked derived, after its base or with none, is a derived relation kind in dd facts, and a ref or base named derived is refused
+      text: DS-1084. Domains written on stdin through dd facts.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_derived_refs.cpp::TestDerivedRefs.WritesARefMarkedDerivedAsADerivedRelationKind
+        tests/integration/drift/dd/test_derived_refs.cpp::TestDerivedRefs.RefusesADomainThatNamesARefOrABaseDerived
     }
 
     requirement REQ-01493-2 {

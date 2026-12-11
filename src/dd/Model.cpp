@@ -66,6 +66,10 @@ int Model::kindId(const std::string& qualified) const {
 }
 
 int Model::addRef(RefDecl ref) {
+  // a ref's name is one relation kind in the facts, made or written, not both (DS-1084)
+  for (const RefDecl& other : refs_)
+    if (other.name == ref.name && other.derived != ref.derived)
+      throw LoadError("ref " + ref.name + " is derived in one kind and written in another: a relation is one or the other");
   ref.id = static_cast<int>(refs_.size());
   refs_.push_back(std::move(ref));
   return refs_.back().id;

@@ -199,13 +199,22 @@ class Model:
             for r in a.get("rules", []):
                 k.own_rules.append(self._rule(r, label, k.domain))
 
+    @staticmethod
+    def _refuse_ref(r: dict, target: str, where: str) -> None:
+        """A ref the engine's loader refuses (DeclReader), refused alike; `target` as written, * for any kind."""
+        if target == "*" and r.get("inverse"):  # no kind carries it, so nothing could navigate it (DS-956)
+            raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
+        if r.get("ordered") and r["base"] != "contains":  # only what a ref holds has a place (DS-1044)
+            raise ValueError(f"{where}: ref {r['name']} is ordered but does not contain")
+        if r["name"] == "derived":  # derived is a ref's mark (DS-1084)
+            raise ValueError(f"{where}: a ref is named derived, which is a ref's mark")
+        if r["base"] == "derived":
+            raise ValueError(f"{where}: ref {r['name']} has the base derived, which is a ref's mark")
+
     def _ref_into(self, k: Kind, r: dict, where: str) -> None:
         """The ref into the kind; `where` names its declaration (the entity or the trait) as the engine does."""
         target = r["target"] if isinstance(r["target"], str) else "|".join(r["target"])
-        if target == "*" and r.get("inverse"):  # no kind carries it, so nothing could navigate it (DS-956, DeclReader)
-            raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
-        if r.get("ordered") and r["base"] != "contains":  # only what a ref holds has a place (DS-1044, DeclReader)
-            raise ValueError(f"{where}: ref {r['name']} is ordered but does not contain")
+        Model._refuse_ref(r, target, where)
         if target != "*":  # * names any kind (DS-956), qualified by nothing
             target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])

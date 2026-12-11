@@ -49,3 +49,78 @@ domain d {
           (number)))
       (ERROR
         (name)))))
+
+========================================================================
+A derived mark after the base, before the inverse
+========================================================================
+
+domain d {
+  entity seq : dynamic {
+    ref owns -> step [0..*] : depends derived inverse owned-by
+  }
+}
+
+---
+
+(source_file
+  (domain
+    name: (name)
+    (entity
+      name: (name)
+      base: (name)
+      (ref
+        name: (name)
+        target: (name)
+        multiplicity: (multiplicity
+          min: (number))
+        base: (name)
+        inverse: (name)))))
+
+========================================================================
+A derived mark with no base is the mark, not a base
+========================================================================
+
+domain d {
+  entity seq : dynamic {
+    ref via -> step [0..*] derived
+  }
+}
+
+---
+
+(source_file
+  (domain
+    name: (name)
+    (entity
+      name: (name)
+      base: (name)
+      (ref
+        name: (name)
+        target: (name)
+        multiplicity: (multiplicity
+          min: (number))))))
+
+========================================================================
+A derived mark after an ordered contains base
+========================================================================
+
+domain d {
+  entity seq : dynamic {
+    ref steps -> step [0..*] : contains ordered derived
+  }
+}
+
+---
+
+(source_file
+  (domain
+    name: (name)
+    (entity
+      name: (name)
+      base: (name)
+      (ref
+        name: (name)
+        target: (name)
+        multiplicity: (multiplicity
+          min: (number))
+        base: (name)))))

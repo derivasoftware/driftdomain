@@ -123,6 +123,15 @@ class TestModel:
         with pytest.raises(ValueError, match=r"^entity t:item: ref uses is ordered but does not contain$"):
             Model(small)
 
+    def test_derived_as_a_refs_name_or_base_is_refused_as_the_engine_refuses_it(self, small):
+        ref = small["domains"][0]["entities"][0]["refs"][0]
+        ref["name"] = "derived"  # DS-1084: derived is a ref's mark
+        with pytest.raises(ValueError, match=r"^entity t:item: a ref is named derived, which is a ref's mark$"):
+            Model(small)
+        ref["name"], ref["base"] = "uses", "derived"
+        with pytest.raises(ValueError, match=r"^entity t:item: ref uses has the base derived, which is a ref's mark$"):
+            Model(small)
+
     def test_an_ordered_contains_ref_is_read(self, small):
         small["domains"][0]["traits"][0]["refs"] = [
             {"name": "holds", "target": "item", "min": 0, "max": None, "base": "contains", "ordered": True, "rules": []}]
