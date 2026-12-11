@@ -41,7 +41,8 @@ class Metamodel {
                                                        {Code::E_REFINES_CYCLE, "E-REFINES-CYCLE"},
                                                        {Code::E_INHERITANCE_CYCLE, "E-INHERITANCE-CYCLE"},
                                                        {Code::E_MSG_ARITY, "E-MSG-ARITY"},
-                                                       {Code::W_CST_NO_VERIFICATION, "W-CST-NO-VERIFICATION"}};
+                                                       {Code::W_CST_NO_VERIFICATION, "W-CST-NO-VERIFICATION"},
+                                                       {Code::W_DIAGRAM_NEIGHBOURS, "W-DIAGRAM-NEIGHBOURS"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }

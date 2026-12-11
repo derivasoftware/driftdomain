@@ -386,3 +386,31 @@ TEST_F(TestDsGeneratedChecks, ADepthIsStarOrDigitsThatFitAnIntAsDsReadsANumber) 
   EXPECT_EQ(flagged, expected);
   EXPECT_EQ(expected.size(), 9u);  // 2147483648 and longer, sign, word, ** and nothing: the table is not all one answer
 }
+
+TEST_F(TestDsGeneratedChecks, NeighboursAreDigitsThatFitAnIntAsDsReadsANumberWithNoStar) {
+  // DS-1107: W-DIAGRAM-NEIGHBOURS over the same edges, read as depth is but with no * of its own (DiagramCheck reads it
+  // with Entity::number alone, DS-362). ds 0.3.84 said, of a probe: 2, 0002 and 2147483647 nothing; 2147483648, two,
+  // -1, * and 1.5 each a finding
+  const std::vector<std::string> written{"*",          "0",           "007",         "2147483647", "2147483648",
+                                         "0002147483647", "0002147483648", "99999999999", "-1",         "+3",
+                                         "lots",       "**",          "1.5",         "1999999999", "2147483650"};
+  const auto number = [](const std::string& t) {
+    int read = 0;
+    return !t.empty() && t.find_first_not_of("0123456789") == std::string::npos &&
+           std::from_chars(t.data(), t.data() + t.size(), read).ec == std::errc();
+  };
+  model::Model m;
+  std::set<std::string> expected;
+  for (std::size_t i = 0; i < written.size(); ++i) {
+    const std::string id = "p@n" + std::to_string(i);
+    m.declare({model::Kind::Diagram, id, {{"neighbours", written[i]}}, {"p.ds", static_cast<int>(i + 1)}, false, "n" + std::to_string(i)});
+    if (!number(written[i])) expected.insert(id);
+  }
+  std::vector<drift::core::finding::Finding> found;
+  std::set<std::string> said;
+  drift::ds::check::ViewChecks::run(Context(m), found);
+  for (const auto& f : found)
+    if (f.code == "W-DIAGRAM-NEIGHBOURS") said.insert(f.subject);
+  EXPECT_EQ(said, expected);
+  EXPECT_EQ(expected.size(), 10u);  // the depth's nine, a fraction for nothing, and * besides
+}
