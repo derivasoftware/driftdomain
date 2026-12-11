@@ -72,6 +72,19 @@ TEST_F(TestDsArityCost, FindsEachCallThatPassesTooFewOrTooMany) {
   EXPECT_EQ(arity(sized(120)), wrong);
 }
 
+TEST_F(TestDsArityCost, AMessageWhoseArgcIsNoWholeNumberIsSkippedAndTheRestStillChecked) {
+  // std::stoi would throw and end the whole check; read as from_chars, the one message is absent, the next judged
+  model::Model m;
+  model::Entity op{model::Kind::Operation, "p@m::I::op", {}, {"m.ds", 1}, false, "op"};
+  op.params.push_back({"a", "int", ""});
+  m.declare(op);
+  m.declare({model::Kind::Message, "SEQ_s.m1", {{"argc", "two"}}, {"m.ds", 2}, false, "SEQ_s.m1"});
+  m.declare({model::Kind::Message, "SEQ_s.m2", {{"argc", "3"}}, {"m.ds", 3}, false, "SEQ_s.m2"});
+  m.relate({"calls", "SEQ_s.m1", op.id, {"m.ds", 2}});
+  m.relate({"calls", "SEQ_s.m2", op.id, {"m.ds", 3}});
+  EXPECT_EQ(arity(m), 1u);
+}
+
 TEST_F(TestDsArityCost, GrowsLinearlyWithTheModel) {
   const model::Model small = sized(4000), large = sized(8000);
   arity(small);  // the keys are made at their first call, not counted

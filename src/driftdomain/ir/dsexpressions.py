@@ -35,7 +35,7 @@ class DsExpressions:
         self.absent: bool = False  # whether a value may be absent, so the binding said nothing (first of none)
         self.diagram_names: bool = False  # whether the check's messages name an entity without diagram: (DS-1047)
         self.records: set = set()  # the variables a filtered count binds to one of ds's Param records (DS-1063)
-        self.held: set = set()  # the variables a member binding binds, m in c.R: ds names each by its own name (DS-1049)
+        self.wholes: dict = {}  # an int field's C++ local -> its variable: read once as a whole number (DS-1063)
 
     @staticmethod
     def q(text: str) -> str:
@@ -105,7 +105,10 @@ class DsExpressions:
             return self.count_where(e)
         path = e.get("path", [])
         if len(path) == 2 and path[0] in self.env and self.typed(path[0], path[1]) == "int":
-            return f"std::stoi({self.field(path[0], path[1])})"
+            text = self.field(path[0], path[1])
+            self.wholes[text] = path[0]
+            self.uses.add("whole")
+            return f"{text}_n"
         raise ValueError(f"ds checks have no number {json.dumps(e)[:80]}")
 
     def numeric(self, e: dict) -> bool:
@@ -400,27 +403,12 @@ class DsExpressions:
         return path, parts[1]["lit"]
 
     def first(self, args: list) -> str:
-        """first(unique(...)): the set's first; none, and the binding is absent (DS-1033). first(rest(...)): a member's
-        own name (DS-1049)."""
-        if len(args) == 1 and args[0].get("call") == "rest":
-            return self.own(args[0]["args"])
+        """first(unique(...)): the set's first; none, and the binding is absent (DS-1033)."""
         if len(args) != 1 or args[0].get("call") != "unique":
             raise ValueError(f"ds checks have no first of {json.dumps(args)[:60]}")
         self.uses.add("first")
         self.absent = True
         return f"first({self.unique(args[0]['args'])}, absent)"
-
-    def own(self, args: list) -> str:
-        """first(rest(split(m, "."))), m bound by m in c.R: the name after its holder's, dd's name of a member being
-        holder.own; ds names the member by that own name, its Entity::name (MemberBinder, DS-1049). It agrees with dd
-        while a holder's name has no dot; with a dotted one dd gives the second segment where ds gives the last, its own
-        name, which the check means (!62's review, DS-1062). No other rest."""
-        inner = args[0] if len(args) == 1 else {}
-        parts = inner.get("args", []) if inner.get("call") == "split" else []
-        path = parts[0].get("path", []) if len(parts) == 2 and parts[1].get("lit") == "." else []
-        if len(path) != 1 or path[0] not in self.held:
-            raise ValueError(f"ds checks have no rest but first(rest(split(m, \".\"))) of a member m: {json.dumps(args)[:60]}")
-        return f"{path[0]}.name"
 
     def stem(self, args: list) -> str:
         """stem(t): t without its trailing version (DS-1033)."""

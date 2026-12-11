@@ -54,8 +54,7 @@ class TestDsChecks:
             "where": {"path": ["r", "extension"]},
             "assert": {"mode": "never", "expr": {"op": "==", "l": {"path": ["v", "method"]}, "r": {"lit": "test"}}},
             "place": {"path": ["v"]},
-            "values": {"member": {"call": "first", "args": [{"call": "rest", "args": [
-                {"call": "split", "args": [{"path": ["v"]}, {"lit": "."}]}]}]}},
+            "values": {"member": {"path": ["v", "name"]}},
             "message": "{r} holds {member}"}
 
     def test_a_member_binding_is_a_loop_over_the_members_the_holder_holds_by_the_ref(self, ds_domain):
@@ -71,7 +70,7 @@ class TestDsChecks:
         assert "  for (const model::Entity* found : held->second) {\n    const model::Entity& v = *found;\n" in text
         assert "    if (v_method_at == v.fields.end()) continue;" in text  # a member's field read in its loop
         assert ('finding(model::Code::E_HELD, r.id + " holds " + member, v.location, r.id));') in text
-        assert "const auto& member = v.name;" in text  # the member's own name, ds's Entity::name
+        assert "const auto& member = v.name;" in text  # the member's name, ds's Entity::name
 
     def test_run_makes_each_holders_members_once_and_hands_them_to_the_check(self, ds_domain):
         ds_domain.domain["checks"].append(self.HELD)
@@ -85,12 +84,8 @@ class TestDsChecks:
         assert "#include <unordered_map>" in text and "#include <unordered_map>" in c.header(["E-HELD"], "drift/ds/check/C.hpp")
         assert "#include <unordered_map>" not in DsChecks(ds_domain, "C").header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
 
-    def test_rest_but_of_a_members_name_or_a_ref_to_no_one_kind_is_refused(self, ds_domain):
-        ds_domain.domain["checks"].append({**self.HELD, "values": {"member": {"call": "first", "args": [
-            {"call": "rest", "args": [{"call": "split", "args": [{"path": ["r"]}, {"lit": "."}]}]}]}}})
-        with pytest.raises(ValueError, match="no rest but first"):
-            DsChecks(ds_domain, "C").functions("E-HELD")
-        ds_domain.domain["checks"][-1] = {**self.HELD, "for": [self.HELD["for"][0], {"var": "v", "in": {"path": ["r", "none"]}}]}
+    def test_a_member_binding_over_no_ref_of_the_entity_is_refused(self, ds_domain):
+        ds_domain.domain["checks"].append({**self.HELD, "for": [self.HELD["for"][0], {"var": "v", "in": {"path": ["r", "none"]}}]})
         with pytest.raises(ValueError, match="E-HELD binds other than one entity"):
             DsChecks(ds_domain, "C").functions("E-HELD")
 
@@ -312,7 +307,10 @@ class TestDsChecks:
         [(_, _, text, _, _)] = DsChecks(arity_domain(), "BehaviourChecks", "behaviour").functions("E-MSG-ARITY")
         assert ("static_cast<int>(std::count_if(o.params.begin(), o.params.end(), [&](const model::Param& p) { "
                 "return !(!p.defaultValue.empty()); }))") in text
-        assert "(std::stoi(m_argc) <= static_cast<int>(o.params.size()))" in text
+        assert "(m_argc_n <= static_cast<int>(o.params.size()))" in text
+        assert "const auto parsed = std::from_chars(m_argc.data(), m_argc.data() + m_argc.size(), m_argc_n);" in text
+        assert "if (parsed.ec != std::errc() || parsed.ptr != m_argc.data() + m_argc.size()) return;" in text
+        assert text.index("m_argc_n = 0;") < text.index("for (const model::Entity* found")
         assert "const auto& most = std::to_string(static_cast<int>(o.params.size()));" in text
         assert '(static_cast<int>(o.params.size()) == 1 ? std::string("") : std::string("s"))' in text
 
@@ -335,3 +333,12 @@ class TestDsChecks:
         assert DsChecks.wheres(ARITY, "w", holding) == (None, "w")
         assert DsChecks.wheres({"where": {"path": ["m", "argc"]}}, "w", holding) == ("w", None)
         assert DsChecks.wheres(ARITY, None, holding) == (None, None)
+
+    def test_a_members_int_field_read_as_a_number_is_refused_named(self):
+        from driftdomain.ir.dsexpressions import DsExpressions
+
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message"})
+        x.wholes["o_argc"] = "o"
+        with pytest.raises(ValueError, match="reads o_argc of a member as a number"):
+            DsChecks.whole("E-MSG-ARITY", x, {"o_argc"}, "m")
+        assert DsChecks.whole("E-MSG-ARITY", x, set(), "m") == ""

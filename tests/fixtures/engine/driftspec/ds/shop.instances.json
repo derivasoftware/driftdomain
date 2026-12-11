@@ -711,7 +711,8 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "public"
+        "visibility": "public",
+        "label": "open"
       },
       "refs": {},
       "location": {
@@ -1074,7 +1075,8 @@
           }
         ],
         "returns": "int",
-        "visibility": "public"
+        "visibility": "public",
+        "label": "sell"
       },
       "refs": {},
       "location": {
@@ -1268,7 +1270,8 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "public"
+        "visibility": "public",
+        "label": "go"
       },
       "refs": {},
       "location": {
@@ -1317,7 +1320,8 @@
         "params": [],
         "returns": "double",
         "visibility": "public",
-        "abstract": true
+        "abstract": true,
+        "label": "norm"
       },
       "refs": {},
       "location": {
@@ -1336,7 +1340,8 @@
           }
         ],
         "returns": "int",
-        "visibility": "public"
+        "visibility": "public",
+        "label": "size"
       },
       "refs": {},
       "location": {
@@ -1383,7 +1388,8 @@
       "attributes": {
         "params": [],
         "returns": "void",
-        "visibility": "public"
+        "visibility": "public",
+        "label": "stop"
       },
       "refs": {},
       "location": {

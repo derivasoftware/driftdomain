@@ -149,9 +149,11 @@ class DsChecks:
         self.uses |= x.uses
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
+        body += self.whole(code, x, set(first), var)
         before, member_where = self.wheres(c, where, holding)
         body += f"  if (!{self.bare(before)}) return;\n" if before else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
+        body += self.whole(code, x, set(later), var)
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
@@ -166,7 +168,6 @@ class DsChecks:
         x = DsExpressions(self.domain, {c["for"][0]["var"]: c["for"][0]["entity"]})
         if holding is not None:
             x.env[holding[0]] = holding[2]
-            x.held.add(holding[0])
         x.diagram_names = code in self.domain.diagram_name_codes
         return x
 
@@ -187,6 +188,22 @@ class DsChecks:
         reads[name] = ("members", (self.kept(holding[1]), tuple(self.domain.kinds(holding[2]))))
         test = f"  if (!{self.bare(where)}) continue;\n" if where else ""
         return self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + test + said)
+
+    @staticmethod
+    def whole(code: str, x: DsExpressions, names: set, var: str) -> str:
+        """Each int field among the reads, as the whole number its text writes: one that is not skips the binding, as
+        absent, never throws (DS-1063); a member's int field is no form ds checks have yet."""
+        out = ""
+        for text, of in x.wholes.items():
+            if text not in names:
+                continue
+            if of != var:
+                raise ValueError(f"{code} reads {text} of a member as a number: ds checks have no such form")
+            out += (f"  int {text}_n = 0;\n  {{\n"
+                    f"    const auto parsed = std::from_chars({text}.data(), {text}.data() + {text}.size(), {text}_n);\n"
+                    f"    if (parsed.ec != std::errc() || parsed.ptr != {text}.data() + {text}.size()) return;  "
+                    f"// not a whole number: the binding is skipped, as absent\n  }}\n")
+        return out
 
     @staticmethod
     def wheres(c: dict, where: str | None, holding: tuple | None) -> tuple[str | None, str | None]:
@@ -387,6 +404,7 @@ class DsChecks:
         needs = {"regex": ["regex"], "closure": ["string_view", "unordered_map"], "members": ["algorithm", "vector"],
                  "held": ["unordered_map", "vector"],
                  "params": ["algorithm"],
+                 "whole": ["charconv", "system_error"],
                  "cycles": list(DsCycles.HEADERS),
                  "parts": ["set"]}
         includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [

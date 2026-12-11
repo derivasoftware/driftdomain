@@ -4,6 +4,7 @@ domain driftspec {
       entity method : common.callable "an operation of a class" {
         trait artefacts.holds-artefacts
         trait logic.holds-rules
+        attribute label: name syntax "its own name, written after its holder's"  // ds's Entity::name, always written (DS-1062)
         attribute params: params = [] syntax "the parameters, name: type"
         attribute returns: type? syntax "what it gives back"
         attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
