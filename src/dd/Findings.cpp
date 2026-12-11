@@ -9,32 +9,35 @@ namespace drift {
 namespace dd {
 
 // a domain may give a core check its own code and severity (rename E-ATTR-TYPE as W-FIELD-VALUE : warning)
-void Findings::emit(const std::string& code, const Instance& about, const std::string& message) {
+void Findings::emit(const std::string& code, const Instance& about, const std::string& message,
+                    const std::vector<std::string>& bound) {
   std::string printed = code;
   if (about.domain >= 0) {
     const auto& renames = model_.domain(about.domain).renames;
     const auto renamed = renames.find(code);
     if (renamed != renames.end()) printed = renamed->second.first;
   }
-  reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(printed), message, about.location, about.qualified), about.located});
+  reported_.push_back(
+      Reported{codes_.catalogue().finding(codes_.of(printed), message, about.location, about.qualified), about.located, bound});
 }
 
-void Findings::emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message) {
-  emit(code, about, message);
+void Findings::emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message,
+                      const std::vector<std::string>& bound) {
+  emit(code, about, message, bound);
   if (!placed.located) return;
   reported_.back().finding.location = placed.location;
   reported_.back().located = true;
 }
 
 void Findings::emitAt(const std::string& code, const Instance& about, const drift::core::finding::Location& placed,
-                      const std::string& message) {
-  emit(code, about, message);
+                      const std::string& message, const std::vector<std::string>& bound) {
+  emit(code, about, message, bound);
   reported_.back().finding.location = placed;
   reported_.back().located = true;
 }
 
 void Findings::emitFree(const std::string& code, const std::string& message) {
-  reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false});
+  reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false, {}});
 }
 
 bool Findings::fails(const std::vector<Reported>& findings) const {
@@ -50,8 +53,8 @@ bool Findings::before(const Reported& a, const Reported& b) const {
   if (a.located != b.located) return !a.located;  // no place sorts first
   const auto& x = a.finding;
   const auto& y = b.finding;
-  return std::tie(x.location.file, x.location.line, x.code, x.subject, x.message, severityName(a)) <
-         std::tie(y.location.file, y.location.line, y.code, y.subject, y.message, severityName(b));
+  return std::tie(x.location.file, x.location.line, x.code, x.subject, x.message, severityName(a), a.bound) <
+         std::tie(y.location.file, y.location.line, y.code, y.subject, y.message, severityName(b), b.bound);
 }
 
 bool Findings::same(const Reported& a, const Reported& b) const { return !before(a, b) && !before(b, a); }

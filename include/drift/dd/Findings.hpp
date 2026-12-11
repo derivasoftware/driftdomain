@@ -19,15 +19,19 @@ class Findings {
  public:
   Findings(const Model& model, const Codes& codes) : model_(model), codes_(codes) {}
 
-  void emit(const std::string& code, const Instance& about, const std::string& message);
+  /// `bound`: the other instances the check bound, by key (DS-1083).
+  void emit(const std::string& code, const Instance& about, const std::string& message,
+            const std::vector<std::string>& bound = {});
   /// A finding about one instance that sits where another is written, when it is (DS-1016); else where `about` is.
-  void emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message);
+  void emitAt(const std::string& code, const Instance& about, const Instance& placed, const std::string& message,
+              const std::vector<std::string>& bound = {});
   /// A finding about an instance, placed where something of it is written: a clause line's part (DS-1019).
   void emitAt(const std::string& code, const Instance& about, const drift::core::finding::Location& placed,
-              const std::string& message);
+              const std::string& message, const std::vector<std::string>& bound = {});
   void emitFree(const std::string& code, const std::string& message);
   void clear() { reported_.clear(); }
-  /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity), each once.
+  /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity, bound keys), each
+  /// once.
   std::vector<Reported> sorted() const;
   /// {"findings": [...]} indented by two, a newline at the end; a kept-apart severity's findings under "coverage",
   /// after them, when there is one (DS-963).

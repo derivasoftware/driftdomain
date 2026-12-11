@@ -35,7 +35,10 @@ class CheckRunner {
   /// The instance it reports about; -1 when the subject reads an absent or names no entity.
   int subject(Evaluator& ev) const;
   /// The finding, where `place at` puts it, else at its subject (DS-1048).
-  void place(Evaluator& ev, const Instance& about, const std::string& message) const;
+  void place(Evaluator& ev, const Instance& about, const std::string& message, const std::vector<std::string>& bound) const;
+  /// The other instances this binding holds, by key, in the order of the variables, each once (DS-1083): what an
+  /// instance variable picked and what an element variable holds when it is an entity.
+  std::vector<std::string> bound(int about) const;
   static drift::core::finding::Location location(const Json& written);
 
   const Workspace& workspace_;

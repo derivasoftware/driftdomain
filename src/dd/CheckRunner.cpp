@@ -1,5 +1,7 @@
 #include "drift/dd/CheckRunner.hpp"
 
+#include <algorithm>
+
 #include "drift/dd/Absent.hpp"
 #include "drift/dd/Cycles.hpp"
 #include "drift/dd/Groups.hpp"
@@ -84,24 +86,37 @@ void CheckRunner::finding() {
   }
   const int about = subject(ev);
   if (about < 0) return;
-  place(ev, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about));
+  place(ev, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about), bound(about));
+}
+
+std::vector<std::string> CheckRunner::bound(int about) const {
+  std::vector<std::string> out;
+  for (std::size_t k = 0; k < check_->vars.size(); ++k) {
+    const int i = check_->ins[k].is_null() ? pick_[k] : (element_[k].form == Value::Form::Entity ? element_[k].entity : -1);
+    if (i < 0 || i == about) continue;
+    const std::string& key = workspace_.instance(i).qualified;
+    if (std::find(out.begin(), out.end(), key) == out.end()) out.push_back(key);
+  }
+  return out;
 }
 
 // place at P: an entity's line, or closing(c), where the ref that closes the cycle is written; with none, or one
 // absent or unwritten, the finding is at its subject, never dropped (DS-1048)
-void CheckRunner::place(Evaluator& ev, const Instance& about, const std::string& message) const {
+void CheckRunner::place(Evaluator& ev, const Instance& about, const std::string& message,
+                        const std::vector<std::string>& bound) const {
   try {
     const Json& at = check_->place;
     if (check_->hasPlace && at.value("call", "") == "closing") {
       const Value cycle = ev.eval(at.at("args")[0]);
-      if (!cycle.place.is_null()) return findings_.emitAt(check_->code, about, location(cycle.place), message);
+      if (!cycle.place.is_null()) return findings_.emitAt(check_->code, about, location(cycle.place), message, bound);
     } else if (check_->hasPlace) {
       const Value v = ev.eval(at);
-      if (v.form == Value::Form::Entity && v.entity >= 0) return findings_.emitAt(check_->code, about, workspace_.instance(v.entity), message);
+      if (v.form == Value::Form::Entity && v.entity >= 0)
+        return findings_.emitAt(check_->code, about, workspace_.instance(v.entity), message, bound);
     }
   } catch (const Absent&) {
   }
-  findings_.emit(check_->code, about, message);
+  findings_.emit(check_->code, about, message, bound);
 }
 
 drift::core::finding::Location CheckRunner::location(const Json& written) {

@@ -115,7 +115,11 @@ class TestFactsOfTables : public ::testing::Test {
       EXPECT_EQ(facts.severity(row), engine.severityName(found[f]));
       EXPECT_EQ(facts.subject(row), finding.subject);
       EXPECT_EQ(facts.message(row), finding.message);
-      if (!finding.subject.empty()) EXPECT_EQ(facts.boundKeys(row), std::vector<std::string_view>{finding.subject});
+      if (!finding.subject.empty()) {  // its subject, then what else its check bound (DS-1083)
+        std::vector<std::string_view> bound{finding.subject};
+        for (const std::string& key : found[f].bound) bound.push_back(key);
+        EXPECT_EQ(facts.boundKeys(row), bound);
+      }
     }
   }
 };

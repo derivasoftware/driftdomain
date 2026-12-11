@@ -58,6 +58,23 @@ TEST_F(TestCheckRunner, ReportsAtTheRefsOwnerAndWithNoBindingAsFree) {
   EXPECT_EQ(run(loaded), "d:R3: R3 under R2\n: once\nd:R1: R1 under R2\n");  // no place first, then by code
 }
 
+/// DS-1083: a finding holds the other instances its binding bound, by key, in the order of the variables; not its
+/// subject, and nothing for a check with no binding.
+TEST_F(TestCheckRunner, GivesEachFindingTheOtherInstancesItsBindingBound) {
+  LoadedDomain loaded(LoadedDomain::ir(R"(, "checks": [
+    {"code": "W-AT", "severity": "warning", "message": "{c} under {p}", "for": [{"var": "c", "entity": "req"}, {"var": "p", "in": {"path": ["c", "parent"]}}],
+     "subject": {"path": ["c", "parent"]}},
+    {"code": "W-FREE", "severity": "warning", "message": "once", "for": []}])"));
+  run(loaded);
+  std::string out;
+  for (const Reported& r : loaded.findings->sorted()) {
+    out += r.finding.code + " " + r.finding.subject + ":";
+    for (const std::string& key : r.bound) out += " " + key;
+    out += "\n";
+  }
+  EXPECT_EQ(out, "W-AT d:R3: d:R2\nW-FREE :\nW-AT d:R1: d:R2\n");
+}
+
 TEST(TestEngine, RunsTheFreeChecksTheRulesAndTheChecksIntoTheWrittenFindings) {
   Engine engine;
   engine.loadIr(Json::parse(LoadedDomain::ir()));
