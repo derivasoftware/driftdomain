@@ -4,6 +4,7 @@ domain forms {
   enum colour { red, green, blue }
   entity item : static {
     attribute said: text?
+    attribute claims: text?  // claims joined by ;, as ds writes a rule's holds, a ; inside double quotes no join (DS-1088)
     attribute tags: list<text> = []
     attribute params: list<map<text, text>> = []  // each: name, and default when it has one
   }
@@ -12,6 +13,12 @@ domain forms {
     for item i where written(i.said)
     values { parts: join(split(i.said, ","), "|") }
     message "{i} splits into {parts}"
+  }
+
+  check W-SPLIT-QUOTED : warning {
+    for item i where written(i.claims)
+    values { parts: join(split-outside-quotes(i.claims, ";"), "|") }
+    message "{i} claims {parts}"
   }
 
   check W-UNIQUE : warning {

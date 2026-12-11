@@ -76,6 +76,29 @@ TEST(TestValues, ASplitTrimsEachPartAndDropsTheEmptyOnes) {
   EXPECT_TRUE(Values::split(" ", ",").empty());
 }
 
+TEST(TestValues, ASplitOutsideQuotesDoesNotCutBetweenDoubleQuotes) {
+  EXPECT_EQ(Values::splitOutsideQuotes(R"(holds x == "a;b"; never y)", ";"),
+            (std::vector<std::string>{R"(holds x == "a;b")", "never y"}));
+  EXPECT_EQ(Values::splitOutsideQuotes(R"("a;b";"c;d")", ";"), (std::vector<std::string>{R"("a;b")", R"("c;d")"}));
+}
+
+TEST(TestValues, AQuoteLeftOpenRunsToTheEndAndNothingAfterItIsCut) {
+  EXPECT_EQ(Values::splitOutsideQuotes(R"(a; "b; c; d)", ";"), (std::vector<std::string>{"a", R"("b; c; d)"}));
+}
+
+TEST(TestValues, ABackslashEscapesNoQuoteAsInDsStrings) {
+  // "a\" closes at its second quote, so the ; after it cuts
+  EXPECT_EQ(Values::splitOutsideQuotes(R"("a\"; b)", ";"), (std::vector<std::string>{R"("a\")", "b"}));
+}
+
+TEST(TestValues, ASplitOutsideQuotesTrimsAndDropsTheEmptyPartsAsASplitDoes) {
+  EXPECT_EQ(Values::splitOutsideQuotes(" cpp; python ;;  ", ";"), (std::vector<std::string>{"cpp", "python"}));
+  EXPECT_EQ(Values::splitOutsideQuotes(";;", ";"), std::vector<std::string>{});
+  EXPECT_EQ(Values::splitOutsideQuotes("", ";"), std::vector<std::string>{});
+  EXPECT_EQ(Values::splitOutsideQuotes("go", ""), (std::vector<std::string>{"go"}));
+  EXPECT_EQ(Values::splitOutsideQuotes("a;b", ";"), Values::split("a;b", ";"));
+}
+
 TEST(TestValues, UniqueKeepsEachMemberOnceSorted) {
   EXPECT_EQ(Values::unique(std::vector<std::string>{"python", "cpp", "python"}), (std::vector<std::string>{"cpp", "python"}));
 }

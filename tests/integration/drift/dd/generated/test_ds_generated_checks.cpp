@@ -277,3 +277,17 @@ TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsThatMakeTheRelationsAndFie
   EXPECT_EQ(drift::ds::check::ViewChecks::needs(), all);        // a relation, every field
   EXPECT_EQ(drift::ds::check::LogicChecks::needs(), writers);   // every field, no relation
 }
+
+TEST_F(TestDsGeneratedChecks, ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim) {
+  // DS-1088: ds counts a rule's claims as it parses them; its export joins them with "; ", and a ; between double quotes
+  // is a claim's own text, so W-RULE-NO-CLAIM counts outside quotes (as ds's RuleCheck says of the same rules)
+  model::Model m;
+  m.declare({model::Kind::Rule, "p@one", {{"holds", R"(name(c) matches "^[^;]+$")"}}, {"p.ds", 1}, false, "one"});
+  m.declare({model::Kind::Rule, "p@two", {{"holds", R"(name(c) matches "^[A-Z]"; name(c) matches "x;y")"}}, {"p.ds", 2}, false, "two"});
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::LogicChecks::run(Context(m), found);
+  std::vector<std::string> said;
+  for (const auto& f : found)
+    if (f.code == "W-RULE-NO-CLAIM") said.push_back(f.message);
+  EXPECT_EQ(said, (std::vector<std::string>{"p@two says more than one claim: write one holds or one never"}));
+}

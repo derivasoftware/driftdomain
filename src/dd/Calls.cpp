@@ -12,7 +12,7 @@ namespace drift {
 namespace dd {
 
 Value Calls::call(const Json& expr) {
-  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "unique", "if"};
+  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "split-outside-quotes", "unique", "if"};
   static const std::map<std::string, Call> kCalls = {
       {"empty", &Calls::emptyOrCount}, {"count", &Calls::emptyOrCount},     {"matches", &Calls::matches},          {"changed", &Calls::changed},
       {"no-cycle", &Calls::noCycle},   {"written", &Calls::written},        {"intersects", &Calls::intersects},    {"base", &Calls::baseOrRevision},
@@ -21,6 +21,7 @@ Value Calls::call(const Json& expr) {
       {"plural", &Calls::plural},      {"closure", &Calls::closure},        {"join", &Calls::join},                {"changed-keys", &Calls::changedKeys},
       {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder},
       {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}, {"split", &Calls::split},
+      {"split-outside-quotes", &Calls::split},
       {"unique", &Calls::unique},      {"if", &Calls::choice}};
   name_ = expr.at("call").get<std::string>();
   const Json& args = expr.at("args");
@@ -158,10 +159,12 @@ Value Calls::spelling(const Json& args) {
   return Value::boolean(store::Values::oneEditApart(text(args[0]), text(args[1])));
 }
 
-// split(x, sep): a text cut at sep, each part trimmed, the empty ones dropped (DS-973)
+// split(x, sep): a text cut at sep, each part trimmed, the empty ones dropped (DS-973); split-outside-quotes(x, sep)
+// the same, a sep between double quotes not cutting (DS-1088)
 Value Calls::split(const Json& args) {
   const Value v = ev_.eval(args[0]);
   const Value sep = ev_.eval(args[1]);
+  if (name_ == "split-outside-quotes") return Value::ofList(Json(store::Values::splitOutsideQuotes(nameOrText(v), sep.text)));
   return Value::ofList(Json(store::Values::split(nameOrText(v), sep.text)));
 }
 

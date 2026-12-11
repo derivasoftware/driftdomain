@@ -61,6 +61,16 @@
       }
     },
     {
+      "code": "W-SPLIT-QUOTED",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a claims holds x == \"a;b\"|never y",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
       "code": "W-UNIQUE",
       "severity": "warning",
       "subject": "forms:a",

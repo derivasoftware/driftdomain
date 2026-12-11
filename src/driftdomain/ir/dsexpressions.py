@@ -381,10 +381,12 @@ class DsExpressions:
             return f"static_cast<int>({path[0]}.params.size())"
         if inner.get("call") == "unique":
             return f"{self.unique(inner['args'])}.size()"
-        if inner.get("call") != "split" or len(inner["args"]) != 2 or not isinstance(inner["args"][1].get("lit"), str):
+        if inner.get("call") not in ("split", "split-outside-quotes") or len(inner["args"]) != 2 or \
+                not isinstance(inner["args"][1].get("lit"), str):
             raise ValueError(f"ds checks have no count of {json.dumps(args)[:60]}")
-        self.uses.add("pieces")
-        return f"pieces({self.expr(inner['args'][0])}, {self.q(inner['args'][1]['lit'])})"
+        quoted = inner["call"] == "split-outside-quotes"  # a sep between double quotes not cutting (DS-1088)
+        self.uses.add("quoted_pieces" if quoted else "pieces")
+        return f"{'piecesOutsideQuotes' if quoted else 'pieces'}({self.expr(inner['args'][0])}, {self.q(inner['args'][1]['lit'])})"
 
     def unique(self, args: list) -> str:
         """unique(split(x.f, sep)): x.f's parts at sep, each once and sorted, a set made once per binding (DS-1033). In

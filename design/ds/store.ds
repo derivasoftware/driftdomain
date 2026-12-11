@@ -242,6 +242,8 @@ package driftdomain@drift {
         + static stem(t: std::string) -> std::string { @requirement REQ-00941-1 }
         + static oneEditApart(a: std::string, b: std::string) -> bool { @requirement REQ-00941-1 }
         + static split(t: std::string, sep: std::string) -> std::vector<std::string> { @requirement REQ-00945-1 }
+        + static splitOutsideQuotes(t: std::string, sep: std::string) -> std::vector<std::string> { @requirement REQ-01437-1 }
+        + static kept(out: std::vector<std::string>, part: std::string) -> void { @requirement REQ-00945-1 }
         + static unique(xs: std::vector<T>) -> std::vector<T> { @requirement REQ-00947-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool

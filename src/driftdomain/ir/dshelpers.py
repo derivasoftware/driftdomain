@@ -18,6 +18,21 @@ class DsHelpers:
             "    if (part.find_first_not_of(\" \\t\") != std::string_view::npos) ++n;\n"
             "    if (at == std::string_view::npos) return n;\n    from = at + sep.size();\n  }}\n}}\n",
             ["cstddef"]),
+        "quoted_pieces": (
+            "  /// count(split-outside-quotes(t, sep)): as pieces, a sep between double quotes not cutting; nothing escapes a\n"
+            "  /// quote and one left open runs to the end (Values::splitOutsideQuotes, DS-1088).\n"
+            "  static std::size_t piecesOutsideQuotes(std::string_view t, std::string_view sep);\n",
+            "std::size_t {name}::piecesOutsideQuotes(std::string_view t, std::string_view sep) {{\n"
+            "  std::size_t n = 0;\n  std::size_t from = 0;\n  bool quoted = false;\n"
+            "  const auto keep = [&n](std::string_view part) {{\n"
+            "    if (part.find_first_not_of(\" \\t\") != std::string_view::npos) ++n;\n  }};\n"
+            "  for (std::size_t i = 0; i < t.size() && !sep.empty();) {{\n"
+            "    if (t[i] == '\"') {{\n      quoted = !quoted;\n      ++i;\n"
+            "    }} else if (!quoted && t.compare(i, sep.size(), sep) == 0) {{\n"
+            "      keep(t.substr(from, i - from));\n      from = i += sep.size();\n"
+            "    }} else {{\n      ++i;\n    }}\n  }}\n"
+            "  keep(t.substr(from));\n  return n;\n}}\n",
+            ["cstddef"]),
         "parts": (
             "  /// unique(split(t, sep)): the parts of t at sep without the spaces around them, the empty ones dropped, each\n"
             "  /// once and sorted, as the engine's Values::unique of Values::split (DS-1033).\n"
