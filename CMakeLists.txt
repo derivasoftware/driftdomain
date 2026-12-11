@@ -428,7 +428,7 @@ add_custom_command(
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only views
-          --class ViewChecks --codes W-DIAGRAM-DEPTH,W-FIELD-UNKNOWN,W-WALK-EMPTY --out "${ds_several}"
+          --class ViewChecks --codes W-DIAGRAM-DEPTH,W-FIELD-UNKNOWN,W-WALK-EMPTY,W-DIAGRAM-NEIGHBOURS --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only behaviour
