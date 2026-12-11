@@ -1951,7 +1951,8 @@ package driftdomain@drift {
       text:
         DS-1045. `dd meaning BEFORE AFTER --instances PATH` or `dd meaning --stdin` ({"before": [[path, text], ...],
         "after": [...], "instances": document}) writes JSON: matching ("ladder"), the changes with their verdicts, the verdicts
-        counted, predicted, reached, observed (each with its cause and key), unattributed, unobserved and counts,
+        counted, predicted, reached, observed (each with its cause, its key and whether it was put down by fallback,
+        DS-1065), unattributed, unobserved and counts,
         by_fallback among them: the findings put down to a subject's change that no hit's code names. A
         call without two versions and the instances is refused.
       rationale:
