@@ -81,10 +81,12 @@ TEST_F(TestExpressionForms, UnqualifiedDropsEveryQualifierAndEverySpaceAsDsCompa
 
 TEST_F(TestExpressionForms, MemberFindsTheNearestDeclarationAlongTheRefAndReadsWhatItWrites) {
   // Derived's own go before Base's; stay its own; run has two overloads in Base, so none; none is held by nobody.
-  // Solo's run is its one overload. written(m.returns) reads the instance member() binds (DS-958)
+  // Solo's run is its one overload. written(m.returns) reads the instance member() binds (DS-958). Twin's two bases
+  // both declare tie: the first written, Left, wins, as ds's Resolver climbs bases, though Right has the lower id
   EXPECT_EQ(messages("W-MEMBER"), (std::vector<std::string>{"Derived wants Want.go: Derived.go gives long",
                                                             "Derived wants Want.stay: Derived.stay gives bool",
-                                                            "Solo wants Want.run: Solo.run(int) gives void"}));
+                                                            "Solo wants Want.run: Solo.run(int) gives void",
+                                                            "Twin wants Want.tie: Left.tie gives left"}));
 }
 
 TEST_F(TestExpressionForms, MemberByANameTakesTheOneOverloadAndNoneOfTwo) {

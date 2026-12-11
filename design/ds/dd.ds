@@ -179,7 +179,8 @@ package driftdomain@drift {
         member(x.r, n) gives the members x holds through its contains refs whose own name is n, n a text or an instance
         whose own name is taken; when none is so named exactly, the one overload of that name, and none of two. Along
         r (x's bases) the nearest that declares it wins: x itself, then each step out, as ds's Resolver::member reads a
-        class's method. The engine and the store generator give the same members.
+        class's method; at one step, the bases in the order x writes them, so of two that declare it the first written
+        wins, as ds's does. The engine and the store generator give the same members.
       rationale:
         DS-958: W-INTERFACE-SIGNATURE compares a realised operation with the method of that name the class or its
         nearest base declares; the language reached a member only through a ref, never by its name.
@@ -1601,6 +1602,7 @@ package driftdomain@drift {
       + reset() -> void
       + relation(ref: int) -> Relation
       + members(instance: int) -> std::vector<int> { @requirement REQ-01573-1 }   // what it holds through its contains refs
+      + written(instance: int, ref: std::string) -> std::vector<int> { @requirement REQ-01573-1 }   // in the order written, each once
       + navigate(instance: int, ref: std::string) -> std::vector<int>
       + display(instance: int, domain: int) -> std::string
       + containerOf(instance: int) -> int {          // its holder through a contains ref, the first in load order; -1 when none

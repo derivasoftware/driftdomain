@@ -209,6 +209,16 @@
         "file": "forms.ds",
         "line": 6
       }
+    },
+    {
+      "code": "W-MEMBER",
+      "severity": "warning",
+      "subject": "forms:Twin",
+      "message": "Twin wants Want.tie: Left.tie gives left",
+      "location": {
+        "file": "forms.ds",
+        "line": 19
+      }
     }
   ]
 }

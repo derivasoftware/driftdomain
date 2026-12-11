@@ -40,6 +40,10 @@ class Workspace {
   int containerOf(int instance) const;
   /// The instances `instance` holds through any ref whose base is `contains`, sorted, each once (DS-958).
   std::vector<int> members(int instance) const;
+  /// What `instance` reaches by a ref it declares, in the order it was written, each once at its first place: the
+  /// order ds's Resolver climbs a type's bases in, which navigate's sorted ids lose (DS-958); a ref it does not
+  /// declare, as navigate.
+  std::vector<int> written(int instance, const std::string& ref) const;
   /// An instance as a message names it: by its name in its own domain, else qualified.
   std::string display(int instance, int domain) const;
   const Model& model() const { return model_; }

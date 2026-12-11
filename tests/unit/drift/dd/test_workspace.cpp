@@ -35,3 +35,17 @@ TEST(TestWorkspace, ResetClearsTheValuesAndTheRelations) {
   EXPECT_TRUE(loaded.workspace.instance(loaded.id("R1")).values.empty());
   EXPECT_TRUE(loaded.workspace.navigate(loaded.id("R1"), "parent").empty());
 }
+
+/// DS-958: written gives a ref's targets in the order they were written, each once, as ds's Resolver climbs a type's
+/// bases; navigate gives them sorted. A ref the kind does not declare, an inverse, is navigate's.
+TEST(TestWorkspace, WrittenKeepsTheOrderARefsTargetsWereWrittenInEachOnce) {
+  const std::string written = R"({"ir": "dd-ir/0", "instances": [
+      {"kind": "d:req", "name": "R1", "attributes": {"status": "draft"}, "refs": {"parent": ["R3", "R2", "R3"]}},
+      {"kind": "d:req", "name": "R2", "attributes": {"status": "draft"}},
+      {"kind": "d:req", "name": "R3", "attributes": {"status": "draft"}}]})";
+  LoadedDomain loaded(LoadedDomain::ir(), written);
+  EXPECT_EQ(loaded.workspace.written(loaded.id("R1"), "parent"), (std::vector<int>{loaded.id("R3"), loaded.id("R2")}));
+  EXPECT_EQ(loaded.workspace.navigate(loaded.id("R1"), "parent"), (std::vector<int>{loaded.id("R2"), loaded.id("R3")}));
+  EXPECT_EQ(loaded.workspace.written(loaded.id("R2"), "children"), (std::vector<int>{loaded.id("R1")}));
+  EXPECT_TRUE(loaded.workspace.written(loaded.id("R2"), "parent").empty());
+}
