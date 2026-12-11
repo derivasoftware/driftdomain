@@ -2,7 +2,7 @@
 domain driftspec {
   module behaviour {
     trait sender {
-      ref sends -> structure.package | structure.module | structure.interface | structure.class | structure.enum | structure.function [0..*] : depends  inverse sent-by
+      ref sends -> structure.package | structure.module | structure.interface | structure.class | structure.enum | structure.function [0..*] : depends derived  inverse sent-by
     }
   }
 }
