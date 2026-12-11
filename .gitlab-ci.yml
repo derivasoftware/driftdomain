@@ -65,6 +65,10 @@ cpp-test:
     # cpp.yml's list of test binaries, declared: a pattern that matches none fails the job, where the default only
     # warns, so a renamed or unbuilt suite cannot pass green with no test run (DS-1128)
     TEST_BINARIES: "test_*"
+    # after the written order, each test binary in 50 fresh processes, each in a shuffled order of its own
+    # (ci-templates' .cpp-shuffle-tests, DS-1116): DS-1113 passed the written order and failed in 6.5% of shuffled
+    # ones; 50 seeds caught it in 20 of 20 runs. A failure prints the command that repeats its order.
+    SHUFFLE_SEEDS: "50"
   before_script:
     - !reference [.prueba, script]
     - !reference [.ds, script]
