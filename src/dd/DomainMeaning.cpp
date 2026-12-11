@@ -107,7 +107,8 @@ Verdict DomainMeaning::verdict(const FactBase& before, const FactBase& after,
   if (!declared.count(c.kind)) return Verdict::Neutral;  // the domain itself (what it uses), a relation
   // a ref's marks alone, ordered (DS-1044) and derived (DS-1084): how the facts know it, no instance it holds changed
   static const std::set<std::string> marks = {"ordered", "derived"};
-  if (std::all_of(semantic.begin(), semantic.end(), [](const std::string& f) { return marks.count(f) > 0; })) return Verdict::Neutral;
+  if (c.kind == "ref" && std::all_of(semantic.begin(), semantic.end(), [](const std::string& f) { return marks.count(f) > 0; }))
+    return Verdict::Neutral;
   if ((c.kind == "entity" || c.kind == "trait") && kept(before, after, pairs, c)) return Verdict::Neutral;
   return Verdict::Breaking;
 }
