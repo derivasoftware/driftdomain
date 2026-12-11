@@ -41,7 +41,7 @@ Json MeaningJson::of(const std::vector<DomainChange>& changes, const std::vector
   int check = 0;
   int fallback = 0;
   for (const NewFinding& f : found) {
-    const Json one = {{"code", f.code}, {"subject", f.subject}, {"message", f.message}, {"cause", f.cause}, {"key", f.key}};
+    const Json one = {{"code", f.code}, {"subject", f.subject}, {"message", f.message}, {"cause", f.cause}, {"key", f.key}, {"fallback", f.fallback}};
     observed.push_back(one);
     subjects.insert(f.subject);
     if (f.fallback) ++fallback;

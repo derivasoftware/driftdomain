@@ -70,6 +70,7 @@ TEST_F(TestMeaningCount, PutsEachNewFindingDownToTheChangeItsCodeSays) {
   EXPECT_EQ(put.count("d:C W-PAINTED check d:check:W-PAINTED"), 1u);
   EXPECT_EQ(put.count("d:W W-HEAVY schema d:box.weight"), 1u);  // a check reading a value judged anew
   for (const NewFinding& f : found) EXPECT_FALSE(f.cause.empty()) << f.subject << " " << f.code;
+  for (const NewFinding& f : found) EXPECT_FALSE(f.fallback) << f.subject << " " << f.code;  // each by its code (DS-1065)
   EXPECT_TRUE(MeaningCount::unobserved(hits, found).empty());
 }
 
@@ -104,4 +105,20 @@ TEST_F(TestMeaningCount, PredictsARequiredHeldAttributeMissingWhereNothingAboveW
   EXPECT_EQ(found[0].subject, "d:R");
   EXPECT_EQ(found[0].key, "d:box.lang");
   EXPECT_TRUE(MeaningCount::unobserved(hits, found).empty());
+}
+
+/// DS-1065: a code no free check reports is said by a value the later version accepts or reads otherwise, the cause
+/// of what a check or a rule then says of it; a free check's code is said only by its own hits, else the fallback.
+TEST_F(TestMeaningCount, PutsACheckOrARuleCodeDownToTheValueItReadsAnewNotToTheFallback) {
+  const std::vector<InstanceHit> reached = {{"d:R", "read as clause: claim", "d:rule.claim"},
+                                            {"d:V", "value accepted: depth", "d:diagram.depth"}};
+  std::vector<NewFinding> found = {{"E-RULE-UNKNOWN", "d:R", "r", "", ""},
+                                   {"W-DIAGRAM-DEPTH", "d:V", "v", "", ""},
+                                   {"E-ATTR-TYPE", "d:V", "t", "", ""}};
+  MeaningCount::attribute(found, {}, reached, {});
+  EXPECT_EQ(found[0].key, "d:rule.claim");
+  EXPECT_FALSE(found[0].fallback);
+  EXPECT_FALSE(found[1].fallback);
+  EXPECT_EQ(found[2].cause, "schema");
+  EXPECT_TRUE(found[2].fallback);  // a value refused is what E-ATTR-TYPE says, not one accepted
 }
