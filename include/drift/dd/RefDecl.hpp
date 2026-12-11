@@ -23,6 +23,7 @@ struct RefDecl {
   std::string base;
   std::string inverse;      ///< empty: none
   bool ordered = false;     ///< a contains ref whose targets are known by their place (DS-1044)
+  bool derived = false;     ///< made from other relations, not written (DS-1084)
 
   /// The `k`th named kind, qualified.
   std::string kindText(std::size_t k) const { return targetText.substr(targets[k].from, targets[k].size); }

@@ -24,7 +24,7 @@ FactBase FactsOf::of(const Engine& engine, const std::vector<Reported>& findings
     out.kind(kind.qualified, perspective(kind.base), containment(model, kind));
     for (const AttributeDecl& a : kind.attributes) out.field(kind.qualified, a.name, fieldClass(a));
   }
-  for (const RefDecl& r : model.refs()) out.relationKind(r.name, false);
+  for (const RefDecl& r : model.refs()) out.relationKind(r.name, r.derived);  // derived when the domain marks it (DS-1084)
   for (int i = 0; i < workspace.count(); ++i) {
     const Instance& in = workspace.instance(i);
     const std::string kind = in.kind >= 0 ? model.kind(in.kind).qualified : in.kindText;

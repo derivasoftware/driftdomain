@@ -149,3 +149,34 @@ TEST(TestFactsOf, RefusesAnOrderedRefThatDoesNotContain) {  // the loader refuse
       {"name": "next", "target": "seq", "min": 0, "max": null, "base": "about", "ordered": true}]}]}]})")),
                drift::dd::LoadError);
 }
+
+/// A ref the domain marks derived is a derived relation kind; one not marked is written (DS-1084).
+TEST(TestFactsOf, GivesARefMarkedDerivedADerivedRelationKind) {
+  Engine engine;
+  engine.loadIr(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [
+    {"name": "seq", "parent": "dynamic", "refs": [
+      {"name": "via", "target": "seq", "min": 0, "max": null, "base": "depends", "derived": true},
+      {"name": "next", "target": "seq", "min": 0, "max": null, "base": "about"}]}]}]})"));
+  engine.loadInstances(Json::parse(R"({"ir": "dd-ir/0", "instances": []})"));
+  const auto found = engine.run();
+  const FactBase facts = FactsOf::of(engine, found, "");
+  EXPECT_TRUE(facts.derived(facts.relationKindNamed("via")));
+  EXPECT_FALSE(facts.derived(facts.relationKindNamed("next")));
+}
+
+/// derived is a ref's mark, never its name or its base; and a ref's name is made or written, not both (DS-1084).
+TEST(TestFactsOf, RefusesDerivedAsARefsNameOrBaseAndANameDerivedOnlyInOneKind) {
+  const auto load = [](const std::string& refs) {
+    Engine engine;
+    engine.loadIr(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "d", "entities": [)" + refs + "]}]}"));
+  };
+  EXPECT_THROW(load(R"({"name": "s", "parent": "static", "refs": [{"name": "derived", "target": "s", "min": 0, "max": null, "base": "about"}]})"),
+               drift::dd::LoadError);
+  EXPECT_THROW(load(R"({"name": "s", "parent": "static", "refs": [{"name": "via", "target": "s", "min": 0, "max": null, "base": "derived"}]})"),
+               drift::dd::LoadError);
+  EXPECT_THROW(load(R"({"name": "s", "parent": "static", "refs": [{"name": "via", "target": "s", "min": 0, "max": null, "base": "about", "derived": true}]},
+                       {"name": "t", "parent": "static", "refs": [{"name": "via", "target": "t", "min": 0, "max": null, "base": "about"}]})"),
+               drift::dd::LoadError);
+  EXPECT_NO_THROW(load(R"({"name": "s", "parent": "static", "refs": [{"name": "via", "target": "s", "min": 0, "max": null, "base": "about", "derived": true}]},
+                          {"name": "t", "parent": "static", "refs": [{"name": "via", "target": "t", "min": 0, "max": null, "base": "about", "derived": true}]})"));
+}

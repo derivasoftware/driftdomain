@@ -206,6 +206,10 @@ class Model:
             raise ValueError(f"{where}: ref {r['name']} names any kind, so it has no inverse {r['inverse']}")
         if r.get("ordered") and r["base"] != "contains":  # only what a ref holds has a place (DS-1044, DeclReader)
             raise ValueError(f"{where}: ref {r['name']} is ordered but does not contain")
+        if r["name"] == "derived":  # derived is a ref's mark (DS-1084, DeclReader)
+            raise ValueError(f"{where}: a ref is named derived, which is a ref's mark")
+        if r["base"] == "derived":
+            raise ValueError(f"{where}: ref {r['name']} has the base derived, which is a ref's mark")
         if target != "*":  # * names any kind (DS-956), qualified by nothing
             target = "|".join(self.qualify(k.domain, x.strip()) for x in target.split("|"))
         most = None if r.get("max") is None else int(r["max"])
