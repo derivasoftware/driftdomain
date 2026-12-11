@@ -52,14 +52,14 @@ TEST(TestRelation, ReservedItHoldsWhatItIsGivenAsBefore) {
   EXPECT_GE(r.forward.bucket_count(), 64u);
 }
 
-TEST(TestRelation, InOrderGivesATargetsInTheOrderLoadedEachOnceSettledOrNot) {
-  // DS-958: member() climbs bases as ds's Resolver does, in the order written, which settle's sort loses
+TEST(TestRelation, SettledInOrderGivesATargetsInTheOrderLoadedEachOnce) {
+  // DS-958: member() climbs bases as ds's Resolver does, in the order written, which targets' sort loses; settle()
+  // keeps that order once, so a climb reads it in place
   Relation r;
   r.add(1, 7);
   r.add(2, 3);
   r.add(1, 4);
   r.add(1, 7);
-  EXPECT_EQ(r.inOrder(1), (std::vector<int>{7, 4}));
   r.settle();
   EXPECT_EQ(r.targets(1), (std::vector<int>{4, 7}));
   EXPECT_EQ(r.inOrder(1), (std::vector<int>{7, 4}));

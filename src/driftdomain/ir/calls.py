@@ -304,7 +304,7 @@ class Calls:
                 f"        for (const int m : members(t)) {{\n          bool overload = false;\n"
                 f"          if (own(m, &overload) == wanted && overload == overloads) found.push_back(m);\n        }}\n"
                 f"        if (!overloads && !found.empty()) return {{found.front()}};\n"
-                f"        const std::vector<int> bases = {climb.table}.inOrder(t);  // as written: ds climbs bases so\n"
+                f"        const auto& bases = {climb.table}.inOrder(t);  // as written: ds climbs bases so\n"
                 f"        next.insert(next.end(), bases.begin(), bases.end());\n      }}\n"
                 f"      if (overloads && !found.empty()) return found.size() == 1 ? found : std::vector<int>{{}};\n"
                 f"      level.swap(next);\n    }}\n  }}\n  return {{}};\n}}")
