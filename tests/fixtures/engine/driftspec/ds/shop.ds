@@ -219,3 +219,18 @@ package spelt {
   module inner {
   }
 }
+// DS-958: a class declares an operation of an interface it realises with another signature
+package sig {
+  interface drawer {
+    kind: library
+    operation count(coins: std::vector<int>) -> int
+  }
+  sequence drawer::count {
+  }
+  module cash {
+    class Drawer {
+      @interface drawer
+      + count(coins: std::set<int>) -> int
+    }
+  }
+}

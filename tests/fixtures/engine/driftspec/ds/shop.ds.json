@@ -1,5 +1,5 @@
 {
-  "about": "ds check of shop.ds, recorded with ds 0.3.50 (driftspec 7119c227): its export's findings and coverage, each with its line (DS-1027)",
+  "about": "ds check of shop.ds, recorded with ds 0.3.76 (driftspec 67fb6a09): its export's findings and coverage, each with its line (DS-1027)",
   "findings": [
     {
       "code": "W-LANGUAGE-UNKNOWN",
@@ -198,6 +198,12 @@
       "subject": "spelt",
       "message": "spelt is written in 'pythn', which looks like a misspelling of python",
       "line": 217
+    },
+    {
+      "code": "W-INTERFACE-SIGNATURE",
+      "subject": "sig@cash::Drawer::count",
+      "message": "sig@cash::Drawer::count takes and gives (set<int>) -> int, and sig@drawer::count, which sig@cash::Drawer realises, takes and gives (vector<int>) -> int",
+      "line": 233
     }
   ],
   "coverage": [
