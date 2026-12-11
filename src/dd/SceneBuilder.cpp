@@ -1,0 +1,54 @@
+#include "drift/dd/SceneBuilder.hpp"
+
+#include "drift/dd/RuleViews.hpp"
+#include "drift/dd/SceneFacts.hpp"
+#include "drift/dd/ScenePlacer.hpp"
+
+namespace drift {
+namespace dd {
+
+using drift::core::scene::Link;
+using drift::core::scene::SceneDocument;
+
+SceneBuilder::SceneBuilder(const Json& ir, const Json& instances) : ir_(ir), instances_(instances) {}
+
+SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
+  SceneDocument doc;
+  for (const Json& domain : SceneFacts::list(ir_, "domains")) {
+    const SceneFacts facts(domain, instances_);
+    for (const auto& [kind, category] : facts.categories()) doc.categories.emplace_back(ScenePlacer::id(SceneFacts::text(domain, "name"), kind), category);
+  }
+  const SceneDocument placed = ScenePlacer(ir_, instances_).place();
+  doc.nodes = placed.nodes;
+  doc.world = placed.world;
+  doc.leanWorld = placed.leanWorld;
+  std::set<std::string> drawn;
+  for (const auto& n : doc.nodes) drawn.insert(n.id);
+  for (const Json& domain : SceneFacts::list(ir_, "domains")) {
+    for (const char* list : {"entities", "traits"})
+      for (const Json& d : SceneFacts::list(domain, list)) links(SceneFacts::text(domain, "name"), d, drawn, doc.links);
+  }
+  RuleViews rules(ir_);
+  rules.breach(found, instances_);
+  doc.rules = rules.rules();
+  return doc;
+}
+
+void SceneBuilder::links(const std::string& domain, const Json& declared, const std::set<std::string>& drawn,
+                         std::vector<Link>& out) const {
+  const std::string unit = ScenePlacer::id(domain, SceneFacts::text(declared, "name"));
+  const auto add = [&](const std::string& from, const std::string& to, const std::string& kind, const std::string& multiplicity) {
+    if (drawn.count(from) && drawn.count(to)) out.push_back(Link{from, to, kind, 1, multiplicity, {}});
+  };
+  const std::string base = SceneFacts::text(declared, "parent");
+  if (!base.empty()) add(unit, ScenePlacer::id(domain, base), "inherits", "");
+  for (const Json& t : SceneFacts::list(declared, "traits")) add(unit, ScenePlacer::id(domain, t.get<std::string>()), "realises", "");
+  for (const Json& r : SceneFacts::list(declared, "refs")) {
+    const std::string kind = SceneFacts::text(r, "base") == "contains" ? "owns" : "refs";
+    for (const std::string& target : SceneFacts::targets(r))
+      add(ScenePlacer::row(unit, SceneFacts::text(r, "name")), ScenePlacer::id(domain, target), kind, SceneFacts::multiplicity(r));
+  }
+}
+
+}  // namespace dd
+}  // namespace drift
