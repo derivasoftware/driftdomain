@@ -83,7 +83,7 @@ class TestDsChecks:
         assert "#include <unordered_map>" in text and "#include <unordered_map>" in c.header(["E-HELD"], "drift/ds/check/C.hpp")
         assert "#include <unordered_map>" not in DsChecks(ds_domain, "C").header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
 
-    def test_a_member_binding_over_a_ref_to_no_one_kind_is_refused(self, ds_domain):
+    def test_a_member_binding_over_no_ref_of_the_entity_is_refused(self, ds_domain):
         ds_domain.domain["checks"].append({**self.HELD, "for": [self.HELD["for"][0], {"var": "v", "in": {"path": ["r", "none"]}}]})
         with pytest.raises(ValueError, match="E-HELD binds other than one entity"):
             DsChecks(ds_domain, "C").functions("E-HELD")
