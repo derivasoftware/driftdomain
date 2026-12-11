@@ -270,9 +270,9 @@ TEST_F(TestDsGeneratedChecks, TheArityCodeIsDsWordForWordAtTheMessageThatCallsTh
 
 TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsThatMakeTheRelationsAndFieldsItsChecksRead) {
   // DS-1070: what each step of ds makes is the mapping's table (steps): the relations it relates, the fields it writes.
-  // Every family here checks W-FIELD-UNKNOWN, which reads every field: it needs each step that writes one. Arity reads
-  // calls, made by behaviour; W-LANGUAGE-UNKNOWN reads language, written by derivation; a relation read needs the
-  // linker. LogicChecks' codes read no relation.
+  // Every family here checks W-FIELD-UNKNOWN, which reads the fields no kind declares: a step writes only declared
+  // (derived) fields, so it needs none for them (DS-1106). Arity reads calls, made by behaviour; W-LANGUAGE-UNKNOWN reads
+  // language, written by derivation; a relation read needs the linker. LogicChecks' codes read no relation.
   std::ifstream in(DS_MAPPING);
   const nlohmann::json table = nlohmann::json::parse(in).at("steps");
   const auto makes = [&table](const std::string& step, const std::string& what, const std::string& name) {
@@ -286,12 +286,11 @@ TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsThatMakeTheRelationsAndFie
   ASSERT_TRUE(makes("behaviour", "relations", "calls") && makes("derivation", "fields", "language"));
   ASSERT_TRUE(makes("linker", "relations", "*") && makes("failures", "fields", "escape.*"));
   using Steps = std::vector<std::string>;
-  const Steps all{"behaviour", "derivation", "failures", "linker"};
-  EXPECT_EQ(drift::ds::check::BehaviourChecks::needs(), all);   // calls, every field
-  EXPECT_EQ(drift::ds::check::StructureChecks::needs(), all);   // language, inherits, every field
-  EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), all);    // refines, inherits, every field
-  EXPECT_EQ(drift::ds::check::ViewChecks::needs(), all);        // a relation, every field
-  EXPECT_EQ(drift::ds::check::LogicChecks::needs(), writers);   // every field, no relation
+  EXPECT_EQ(drift::ds::check::BehaviourChecks::needs(), (Steps{"behaviour", "linker"}));   // calls
+  EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (Steps{"derivation", "linker"}));  // language, inherits
+  EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), (Steps{"linker"}));                 // refines, inherits
+  EXPECT_EQ(drift::ds::check::ViewChecks::needs(), (Steps{"linker"}));                     // a relation
+  EXPECT_TRUE(drift::ds::check::LogicChecks::needs().empty());                             // no relation, no field a step writes
 }
 
 TEST_F(TestDsGeneratedChecks, ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim) {
