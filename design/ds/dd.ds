@@ -1885,7 +1885,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_ordered_refs.cpp::TestOrderedRefs.RefusesADomainThatMarksARefOrderedThatDoesNotContain
     }
 
-    requirement REQ-01493-1 {
+    requirement REQ-01493-2 {
       status: draft
       title: driftdomain shall give each change of a domain between two versions a verdict, breaking, checks, neutral or cosmetic
       text:
@@ -1895,29 +1895,36 @@ package driftdomain@drift {
         instances counted by what each holds in the later version's run, DS-1061)
         or a ref with a minimum is added, or a semantic field of those changes
         (a type, an optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values),
-        but the ordered mark alone, or one is moved: driftcore's ladder (DomainHints naming a declaration by the last
+        but the ordered mark alone and a kind's place in the hierarchy that keeps every instance valid, or one is moved: driftcore's ladder (DomainHints naming a declaration by the last
         part of its key, and saying a kind derives from the kinds up its inherits chain in the version after) pairs a key
         removed with a key added, renamed or under another owner, and merges the members of several kinds moved up to
         one they all derive from, each member read as its own move (DS-1064, REQ-01496-1); checks when a check, a rule, a transition or a code is added or changed; cosmetic
         when only prose changes (a meaning, a check's message, a fix) or the words, the notation or the palette; neutral
         otherwise (an optional attribute or an entity added, a check removed, the ordered mark, an attribute or a ref
-        moved to a kind its owner now derives from, which every instance of the owner still has). A check's or a
+        moved to a kind its owner now derives from, which every instance of the owner still has, and an entity or a
+        trait whose parent, traits or kind changed while it stays everything it was, through its parent and traits all
+        the way up, each kind before taken through the ladder's pairs, gains no required attribute or ref with a
+        minimum through them, and refuses no instance it accepted: a trait become an entity, abstract or not, or an
+        abstract entity become a trait; the block it is written in and an empty enum list do not count). A check's or a
         code's change carries its code; a moved one the key it came from and the ladder's rule.
       rationale:
         The roadmap's §4 row 11: a domain's change read as a schema migration. A breaking verdict says an instance may
-        be refused; which ones, REQ-01494-1 counts.
+        be refused; which ones, REQ-01494-1 counts. DS-1067 revises REQ-01493-1, where any change of a kind's parent or
+        traits was breaking: driftspec's language lift (e65970c) turned the trait box into the abstract entity box and
+        put module and package under it (Extract Superclass), which refuses no instance, and read 3 breaking changes.
       tags: dd, delta, meaning
     }
 
-    verification VER-01493-1 {
+    verification VER-01493-2 {
       status: draft
-      @requirement REQ-01493-1
-      title: Integration tests confirm dd meaning gives the fixture's changes their verdicts, a rename breaking, a member lifted to an ancestor neutral, and members of two kinds merged into their common parent neutral
+      @requirement REQ-01493-2
+      title: Integration tests confirm dd meaning gives the fixture's changes their verdicts, a rename breaking, a member lifted to an ancestor neutral, members of two kinds merged into their common parent neutral, a trait become its holders' parent neutral and a kind that drops one breaking
       text: DS-1045. tests/fixtures/engine/meaning: an attribute removed, two retyped, a bound tightened, a required attribute added, an enum value and a kind removed; a check added; a meaning and a message reworded. lift-*.json: size renamed bulk, crate's stamp moved up to box, both paired by the ladder.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.GivesTheFixturesChangesTheirVerdicts
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PairsARenameAndALiftThroughTheLadder
+        tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.ReadsAnExtractedParentAsNeutralAndAKindThatLosesWhatItWasAsBreaking
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.ReadsMembersMovedUpFromTwoKindsToTheirCommonParentAsOneMergeBreakingNothing
     }
 
@@ -2029,12 +2036,12 @@ package driftdomain@drift {
     }
 
     enum Verdict {                          // what a domain's change means (DS-1045)
-      @requirement REQ-01493-1
+      @requirement REQ-01493-2
       Breaking, Checks, Neutral, Cosmetic
     }
 
     class DomainChange {                    // a declaration changed between two versions (DS-1045)
-      @requirement REQ-01493-1
+      @requirement REQ-01493-2
       + key: std::string
       + kind: std::string
       + change: std::string   // added, removed or changed
@@ -2046,7 +2053,7 @@ package driftdomain@drift {
     }
 
     class DomainHints {                     // what dd tells driftcore's ladder about a domain's keys (DS-1045)
-      @requirement REQ-01493-1
+      @requirement REQ-01493-2
       + name(key: std::string_view, kind: std::string_view) -> std::string   // the last part of its key
       + lineage(key: std::string_view, kind: std::string_view) -> std::string
       + related(kindBefore: std::string_view, kindAfter: std::string_view) -> bool
@@ -2057,12 +2064,15 @@ package driftdomain@drift {
     }
 
     class DomainMeaning {                   // each change of a domain's delta with its verdict (DS-1045)
-      @requirement REQ-01493-1
+      @requirement REQ-01493-2
       + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta) -> std::vector<DomainChange>
       + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta, pairs: drift::core::delta::Correspondence) -> std::vector<DomainChange>
       + static name(verdict: Verdict) -> char
       - static change(key: std::string, kind: std::string, how: std::string, fields: std::vector<std::string>) -> DomainChange
-      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, change: DomainChange) -> Verdict
+      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> Verdict
+      - static kept(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> bool   // Extract Superclass and its kin (DS-1067)
+      - static closure(facts: drift::core::facts::FactBase, key: std::string) -> std::set<std::string>   // through parent and traits, up
+      - static members(facts: drift::core::facts::FactBase, key: std::string) -> std::map<std::string, bool>   // by name: required
       - static prose(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, kind: std::string, field: std::string) -> bool
       - static required(facts: drift::core::facts::FactBase, key: std::string, kind: std::string) -> bool   // held or not
       - static kindOf(facts: drift::core::facts::FactBase, key: std::string) -> std::string

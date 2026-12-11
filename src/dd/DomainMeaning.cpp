@@ -3,7 +3,10 @@
 #include "drift/dd/DomainHints.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <set>
+
+#include "drift/dd/Json.hpp"
 
 namespace drift {
 namespace dd {
@@ -50,7 +53,7 @@ std::vector<DomainChange> DomainMeaning::of(const FactBase& before, const FactBa
   for (const std::string& key : delta.removed)
     if (!moved.count(key)) out.push_back(change(key, kindOf(before, key), "removed", {}));
   for (const auto& c : delta.changed) out.push_back(change(c.key, c.kind, "changed", c.fields));
-  for (DomainChange& c : out) c.verdict = verdict(before, after, c);
+  for (DomainChange& c : out) c.verdict = verdict(before, after, pairs, c);
   std::sort(out.begin(), out.end(), [](const DomainChange& a, const DomainChange& b) { return a.key < b.key; });
   return out;
 }
@@ -80,7 +83,8 @@ DomainChange DomainMeaning::change(const std::string& key, const std::string& ki
   return out;
 }
 
-Verdict DomainMeaning::verdict(const FactBase& before, const FactBase& after, const DomainChange& c) {
+Verdict DomainMeaning::verdict(const FactBase& before, const FactBase& after,
+                               const drift::core::delta::Correspondence& pairs, const DomainChange& c) {
   static const std::set<std::string> told = {"words", "notation", "palette"};
   static const std::set<std::string> reported = {"check", "rule", "transition", "code"};
   static const std::set<std::string> declared = {"entity", "trait", "attribute", "ref", "enum", "type"};
@@ -102,7 +106,88 @@ Verdict DomainMeaning::verdict(const FactBase& before, const FactBase& after, co
   if (reported.count(c.kind)) return Verdict::Checks;
   if (!declared.count(c.kind)) return Verdict::Neutral;  // the domain itself (what it uses), a relation
   if (semantic == std::vector<std::string>{"ordered"}) return Verdict::Neutral;
+  if ((c.kind == "entity" || c.kind == "trait") && kept(before, after, pairs, c)) return Verdict::Neutral;
   return Verdict::Breaking;
+}
+
+bool DomainMeaning::kept(const FactBase& before, const FactBase& after, const drift::core::delta::Correspondence& pairs,
+                         const DomainChange& c) {
+  static const std::set<std::string> hierarchy = {"kind", "parent", "traits", "module", "enums"};
+  const std::uint32_t was = before.entityOf(c.key);
+  const std::uint32_t is = after.entityOf(c.key);
+  if (was == FactBase::none() || is == FactBase::none()) return false;
+  const bool wasTrait = before.kindName(before.kindOf(was)) == "trait";
+  for (const std::string& f : c.fields) {
+    if (hierarchy.count(f) || (f == "abstract" && wasTrait)) continue;  // a trait had no instance to refuse
+    if (prose(before, after, c.kind, f)) continue;
+    return false;  // another semantic field changed too: judged as before
+  }
+  // enums: only an empty list going or coming (a trait's, gone when it became an entity)
+  auto empty = [](const std::optional<std::string_view>& v) { return !v || v->empty() || *v == "[]"; };
+  if (before.valueOf(was, "enums") != after.valueOf(is, "enums") &&
+      !(empty(before.valueOf(was, "enums")) && empty(after.valueOf(is, "enums"))))
+    return false;
+  // module: the block it is written in, which its key already names: where, not what
+  const std::string_view kindBefore = before.kindName(before.kindOf(was));
+  const std::string_view kindAfter = after.kindName(after.kindOf(is));
+  if (kindBefore == "entity" && kindAfter == "trait") {
+    const auto abstract = before.valueOf(was, "abstract");
+    if (!(abstract && *abstract == "true")) return false;  // its instances are refused
+  }
+  const std::set<std::string> is_ = closure(after, c.key);
+  for (const std::string& k : closure(before, c.key)) {
+    std::string now = k;
+    if (const auto a = pairs.afterOf(k)) now = std::string(*a);
+    for (const auto& m : pairs.merges())
+      if (std::find(m.before.begin(), m.before.end(), k) != m.before.end() && !m.after.empty()) now = m.after.front();
+    if (!is_.count(now)) return false;  // it is no longer something it was: a ref to that refuses it
+  }
+  const std::map<std::string, bool> had = members(before, c.key);
+  for (const auto& [name, required] : members(after, c.key))
+    if (required && !(had.count(name) && had.at(name))) return false;  // a required member gained
+  return true;
+}
+
+std::set<std::string> DomainMeaning::closure(const FactBase& facts, const std::string& key) {
+  const std::string domain = key.substr(0, key.find(':'));
+  const std::uint32_t inherits = facts.relationKindNamed("inherits");
+  std::set<std::string> out;
+  std::vector<std::string> todo = {key};
+  while (!todo.empty()) {
+    const std::string k = todo.back();
+    todo.pop_back();
+    const std::uint32_t e = facts.entityOf(k);
+    if (e == FactBase::none()) continue;
+    std::vector<std::string> up;
+    if (inherits != FactBase::none())
+      for (const std::uint32_t row : facts.outgoing(inherits, k)) up.emplace_back(facts.to(row));
+    if (const auto traits = facts.valueOf(e, "traits")) {
+      const Json list = Json::parse(*traits, nullptr, false);
+      if (list.is_array())
+        for (const Json& t : list)
+          if (t.is_string()) {
+            const std::string name = t.get<std::string>();
+            up.push_back(name.find(':') == std::string::npos ? domain + ":" + name : name);
+          }
+    }
+    for (const std::string& u : up)
+      if (out.insert(u).second) todo.push_back(u);
+  }
+  return out;
+}
+
+std::map<std::string, bool> DomainMeaning::members(const FactBase& facts, const std::string& key) {
+  std::set<std::string> owners = closure(facts, key);
+  owners.insert(key);
+  std::map<std::string, bool> out;
+  for (std::uint32_t row = 0; row < facts.entities(); ++row) {
+    const std::string_view kind = facts.kindName(facts.kindOf(row));
+    if ((kind != "attribute" && kind != "ref") || !owners.count(std::string(facts.parentKey(row)))) continue;
+    const std::string k(facts.key(row));
+    const std::string name = k.substr(k.rfind('.') + 1);
+    out[name] = out[name] || required(facts, k, std::string(kind));
+  }
+  return out;
 }
 
 bool DomainMeaning::prose(const FactBase& before, const FactBase& after, const std::string& kind, const std::string& field) {
