@@ -59,6 +59,14 @@ class TestChecks:
                 'if (const int v_b = named(rel_t_item_uses.targets(v_a), v_b_name); true) {') in text
         assert '(v_b >= 0 ? shown(v_b, "t") : v_b_name)' in text  # a name nothing holds is written as it is
 
+    def test_a_variable_bound_by_a_written_name_is_so_only_in_its_own_check(self, model):
+        # DS-1110: E-MSG-ARITY binds o by a written name; a later check over plain instances binding o shows it as one
+        checks = Checks(Expressions(model, Members(model)))
+        checks.check("t", {"code": "N-USES", "severity": "note", "for": [{"var": "a", "entity": "item"}, {"var": "b", "in": {"path": ["a", "uses"]}}],
+                           "message": "{a} uses {b}"}, 3)
+        text = checks.check("t", {"code": "N-ITEM", "severity": "note", "for": [{"var": "b", "entity": "item"}], "message": "{b}"}, 4)
+        assert "v_b_name" not in text and 'shown(v_b, "t")' in text
+
     def test_an_element_binding_over_a_list_binds_its_values(self, model):
         c = {"code": "N-TAGS", "severity": "note", "for": [{"var": "a", "entity": "item"}, {"var": "t", "in": {"path": ["a", "tags"]}}],
              "message": "{a} {t}"}

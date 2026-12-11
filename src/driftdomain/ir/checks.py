@@ -21,6 +21,7 @@ class Checks:
     def check(self, domain: str, c: dict, index: int) -> str:
         """The member check_<index>: the check `c` of `domain`."""
         env: dict = {}
+        self.x.named.clear()  # a variable bound by a written name is so in its own check, not in the next (DS-1110)
         loops, closes, prelude = [], [], []
         indent = "  "
         names = {b["var"] for b in c["for"]}

@@ -446,11 +446,12 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01334-1
       title: Integration tests confirm W-USECASE-UNREALISED, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, and costs in proportion to the model
-      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted). DS-1108: W-CST-NO-VERIFICATION, any along governs, on the eight constraints of a probe ds 0.3.83 checked: CST-00003-1 (a rule of two claims), CST-00004-1 (of none), CST-00005-1 (a class writing holds:) and CST-00007-1 (nothing) said; the verified one, a rule of one holds, of one never, and a draft not.
+      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted). DS-1108: W-CST-NO-VERIFICATION, any along governs, on the eight constraints of a probe ds 0.3.83 checked: CST-00003-1 (a rule of two claims), CST-00004-1 (of none), CST-00005-1 (a class writing holds:) and CST-00007-1 (nothing) said; the verified one, a rule of one holds, of one never, and a draft not. DS-1110: W-OPERATION-NO-BEHAVIOUR, the same form along an inverse (behaviour-of), over the operations of a probe ds 0.3.85 checked: four not handled, as ds said.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyOverAClosureGivesWhatDsGivesWordForWord
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIsCheckedOrNot
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndItsSequences
         tests/integration/drift/dd/generated/test_ds_closure_cost.cpp::TestDsClosureCost.FindsWhatTheSizedModelBreaks
         tests/integration/drift/dd/generated/test_ds_closure_cost.cpp::TestDsClosureCost.GrowsLinearlyWithTheModel
     }
