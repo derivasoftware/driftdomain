@@ -122,3 +122,20 @@ TEST_F(TestMeaningCount, PutsACheckOrARuleCodeDownToTheValueItReadsAnewNotToTheF
   EXPECT_EQ(found[2].cause, "schema");
   EXPECT_TRUE(found[2].fallback);  // a value refused is what E-ATTR-TYPE says, not one accepted
 }
+
+/// DS-1080: a code no free check reports is said by an attribute or a ref the later version no longer declares, which
+/// a domain check over undeclared fields then reports; among a subject's hits it takes that one over an earlier one.
+TEST_F(TestMeaningCount, PutsADomainChecksCodeDownToTheAttributeRemovedNotToTheFallback) {
+  const std::vector<InstanceHit> hits = {{"d:M", "attribute required: tag", "d:method.tag"},
+                                         {"d:M", "attribute removed: label", "d:method.label"},
+                                         {"d:N", "ref removed: owner", "d:method.owner"}};
+  std::vector<NewFinding> found = {{"W-FIELD-UNKNOWN", "d:M", "m", "", ""},
+                                   {"W-FIELD-UNKNOWN", "d:N", "n", "", ""},
+                                   {"E-ATTR-MISSING", "d:N", "x", "", ""}};
+  MeaningCount::attribute(found, hits, {}, {});
+  EXPECT_EQ(found[0].key, "d:method.label");
+  EXPECT_FALSE(found[0].fallback);
+  EXPECT_EQ(found[1].key, "d:method.owner");
+  EXPECT_FALSE(found[1].fallback);
+  EXPECT_TRUE(found[2].fallback);  // a ref removed is not what E-ATTR-MISSING says
+}
