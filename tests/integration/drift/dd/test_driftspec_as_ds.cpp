@@ -108,3 +108,30 @@ TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
     EXPECT_EQ(found->second, line) << said;
   }
 }
+
+/// DS-1062: a member is said by its own name, its label, ds's Entity::name: where dsexport names its holder in full
+/// (two packages' Point, DS-1045) the member's name is dotted past its holder's, and the abstract member is still norm.
+TEST_F(TestDriftspecAsDs, ADataclassSaysItsAbstractMemberByItsOwnNameUnderADottedHolder) {
+  Json doc = {{"ir", "dd-ir/0"}, {"workspace", "w"}, {"instances", Json::array()}};
+  for (const std::string package : {"pkga", "pkgb"}) {
+    const std::string holder = package + ".Point", member = holder + ".norm";
+    doc["instances"].push_back({{"kind", "driftspec:structure.class"}, {"name", holder},
+                                {"attributes", {{"dataclass", true}}}, {"refs", {{"methods", Json::array({member})}}},
+                                {"location", {{"file", "w.ds"}, {"line", 1}}}});
+    doc["instances"].push_back({{"kind", "driftspec:structure.members.method"}, {"name", member},
+                                {"attributes", {{"label", "norm"}, {"abstract", true}}}, {"refs", Json::object()},
+                                {"location", {{"file", "w.ds"}, {"line", 2}}}});
+  }
+  const fs::path path = fs::temp_directory_path() / "dd-dotted-holder.instances.json";
+  std::ofstream(path) << doc.dump();
+  std::ostringstream out, err;
+  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), path.string()}, out, err);
+  fs::remove(path);
+  const Json checked = Json::parse(out.str());  // held: a range over a temporary's member would dangle
+  std::set<std::string> said;
+  for (const Json& f : checked["findings"])
+    if (f["code"].get<std::string>() == "E-DATACLASS-ABSTRACT") said.insert(f["message"].get<std::string>());
+  EXPECT_EQ(said, (std::set<std::string>{"pkga.Point is a dataclass: a value type has no abstract methods (norm)",
+                                         "pkgb.Point is a dataclass: a value type has no abstract methods (norm)"}))
+      << err.str();
+}

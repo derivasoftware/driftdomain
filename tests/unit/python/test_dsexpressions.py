@@ -1,5 +1,6 @@
 import pytest
 
+from conftest import arity_domain
 from driftdomain.ir.dsexpressions import DsExpressions
 
 __covers__ = (DsExpressions,)
@@ -226,13 +227,39 @@ class TestDsExpressionsLanguageForms:
         assert x.expr({"path": ["r", "extension"]}) == "r.has(kExtension)"
         assert x.keys["kExtension"] == "extension" and not x.reads
 
-    def test_the_rest_of_a_members_split_name_is_its_own_name_and_no_other_rest_is(self, x):
-        """DS-1049: dd names a member holder.own; ds by own, its Entity::name. Only first(rest(split(m, "."))) of a
-        variable a member binding binds."""
+    def test_rest_is_refused_the_domain_reads_a_members_own_name_as_its_label(self, x):
+        """DS-1062: first(rest(split(m, "."))) was a member's own name only under an undotted holder; the domain reads
+        m.label, ds's Entity::name, and a rest is no form ds checks have."""
         own = {"call": "first", "args": [{"call": "rest", "args": [{"call": "split", "args": [{"path": ["v"]}, {"lit": "."}]}]}]}
-        with pytest.raises(ValueError, match="no rest but first"):
-            x.expr(own)  # v is bound, but by no member binding
-        x.held.add("v")
-        assert x.expr(own) == "v.name"
-        with pytest.raises(ValueError, match="no rest but first"):
-            x.expr({"call": "first", "args": [{"call": "rest", "args": [{"call": "split", "args": [{"path": ["v"]}, {"lit": "::"}]}]}]})
+        with pytest.raises(ValueError, match="no first of"):
+            x.expr(own)
+
+    def test_a_number_compared_with_eq_is_compared_as_numbers(self):
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message", "o": "structure.members.operation"})
+        assert x.expr({"op": "==", "l": {"path": ["m", "argc"]}, "r": {"call": "count", "args": [{"path": ["o", "params"]}]}}) \
+            == "(m_argc_n == static_cast<int>(o.params.size()))"
+        assert x.wholes == {"m_argc": "m"} and "whole" in x.uses
+        assert x.numeric({"lit": 2}) and not x.numeric({"lit": True}) and x.typed("o", "params") == "params"
+        assert x.family("common.callable") == ["structure.members.operation", "structure.function"]
+        assert x.value({"call": "count", "args": [{"path": ["o", "params"]}]}).startswith("std::to_string(")
+
+    def test_refuses_a_count_over_other_than_params_and_a_name_it_takes(self):
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message", "o": "structure.members.operation"})
+        with pytest.raises(ValueError, match="no count over"):
+            x.count_where({"quant": "count", "in": {"path": ["m", "argc"]}, "var": "p"})
+        with pytest.raises(ValueError, match="count binds o"):
+            x.count_where({"quant": "count", "in": {"path": ["o", "params"]}, "var": "o"})
+        with pytest.raises(ValueError, match="plural takes"):
+            x.plural([{"lit": 1}])
+
+    def test_equality_compares_numbers_as_numbers_and_texts_with_the_literal_on_the_right(self):
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message", "o": "structure.members.operation"})
+        assert x.equality({"l": {"lit": 1}, "r": {"call": "count", "args": [{"path": ["o", "params"]}]}}, "!=") \
+            == "(1 != static_cast<int>(o.params.size()))"
+        assert x.equality({"l": {"lit": "a"}, "r": {"path": ["m", "id"]}}, "==") == '(m.id == "a")'
+
+    def test_presence_of_a_parameters_default_reads_dss_param_record(self):
+        x = DsExpressions(arity_domain(), {"m": "behaviour.message"})
+        x.records.add("p")
+        assert x.presence("written", "p", "default") == "!p.defaultValue.empty()"
+        assert x.presence("written", "m", "argc") == "(m.fields.find(kArgc) != m.fields.end())"

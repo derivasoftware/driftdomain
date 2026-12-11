@@ -103,3 +103,41 @@ def ds_domain():
     from driftdomain.ir.dsdomain import DsDomain
 
     return DsDomain(copy.deepcopy(DS_SMALL), copy.deepcopy(DS_MAPPING))
+
+
+# E-MSG-ARITY's forms over a small domain (DS-1063): a message calling a base of two kinds of ds, params as records
+PARAMS = {"name": "params", "type": "params", "optional": False, "default": []}
+ARITY = {"code": "E-MSG-ARITY", "severity": "error",
+         "for": [{"var": "m", "entity": "behaviour.message"}, {"var": "o", "in": {"path": ["m", "calls"]}}],
+         "where": {"op": "and", "l": {"call": "written", "args": [{"path": ["m", "argc"]}]},
+                   "r": {"op": "<", "l": {"quant": "count", "in": {"path": ["o", "params"]}, "var": "p",
+                                          "where": {"op": "not", "e": {"call": "written", "args": [{"path": ["p", "default"]}]}}},
+                         "r": {"call": "count", "args": [{"path": ["o", "params"]}]}}},
+         "assert": {"mode": "always", "expr": {"op": "<=", "l": {"path": ["m", "argc"]},
+                                               "r": {"call": "count", "args": [{"path": ["o", "params"]}]}}},
+         "subject": {"path": ["o"]}, "place": {"path": ["m"]},
+         "values": {"most": {"call": "count", "args": [{"path": ["o", "params"]}]},
+                    "s": {"call": "plural", "args": [{"call": "count", "args": [{"path": ["o", "params"]}]}, {"lit": ""}, {"lit": "s"}]}},
+         "message": "{o} takes {most} parameter{s}, {m.argc} given"}
+
+
+def arity_domain(check: dict | None = None):
+    """The small ds domain with a message that calls a callable, a base of operations and functions, each with params."""
+    ir = copy.deepcopy(DS_SMALL)
+    d = ir["domains"][0]
+    d["entities"] += [
+        {"name": "common.callable", "parent": "static", "traits": [], "module": ["common"], "attributes": [], "refs": []},
+        {"name": "structure.members.operation", "parent": "common.callable", "traits": [], "module": ["structure"],
+         "attributes": [copy.deepcopy(PARAMS)], "refs": []},
+        {"name": "structure.function", "parent": "common.callable", "traits": [], "module": ["structure"],
+         "attributes": [copy.deepcopy(PARAMS)], "refs": []},
+        {"name": "behaviour.message", "parent": "static", "traits": [], "module": ["behaviour"],
+         "attributes": [{"name": "argc", "type": "int", "optional": True}],
+         "refs": [{"name": "calls", "target": "common.callable", "min": 0, "max": 1, "base": "depends",
+                   "inverse": "called-by", "rules": []}]}]
+    d["checks"].append(copy.deepcopy(check or ARITY))
+    mapping = copy.deepcopy(DS_MAPPING)
+    mapping["identity"] += ["Operation", "Function", "Message"]
+    from driftdomain.ir.dsdomain import DsDomain
+
+    return DsDomain(ir, mapping)
