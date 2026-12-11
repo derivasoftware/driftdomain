@@ -221,7 +221,7 @@ Value Calls::member(const Json& args) {
           if (own(m, &overload) == wanted.text && overload == overloads) found.push_back(m);
         }
         if (!overloads && !found.empty()) return Value::ofSet({found.front()});
-        for (const int b : ws.navigate(t, ref)) next.push_back(b);
+        for (const int b : ws.written(t, ref)) next.push_back(b);  // as written: ds climbs bases so (DS-958)
       }
       if (overloads && !found.empty()) return Value::ofSet(found.size() == 1 ? found : std::vector<int>{});
       level.swap(next);

@@ -232,6 +232,86 @@
         "file": "forms.ds",
         "line": 16
       }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Right",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "Right.tie"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 17
+      }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Left",
+      "attributes": {},
+      "refs": {
+        "holds": [
+          "Left.tie"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 18
+      }
+    },
+    {
+      "kind": "forms:box",
+      "name": "Twin",
+      "attributes": {},
+      "refs": {
+        "base": [
+          "Left",
+          "Right"
+        ],
+        "wants": [
+          "Want.tie"
+        ]
+      },
+      "location": {
+        "file": "forms.ds",
+        "line": 19
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Right.tie",
+      "attributes": {
+        "returns": "right"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 20
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Left.tie",
+      "attributes": {
+        "returns": "left"
+      },
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 21
+      }
+    },
+    {
+      "kind": "forms:part",
+      "name": "Want.tie",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "forms.ds",
+        "line": 22
+      }
     }
   ]
 }

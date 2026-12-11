@@ -138,7 +138,8 @@ class TestCallsOfTheEngine:
         assert (code, t) == ('member_t_item_uses(v_v, std::string("go"))', ("set", "t:item"))
         body = x.members.helpers[-1]
         assert "for (int m : rel_t_item_parts.targets(t)) held.push_back(m);" in body
-        assert "const auto& bases = rel_t_item_uses.targets(t);" in body
+        assert "const std::vector<int> bases = rel_t_item_uses.inOrder(t);" in body  # as written, as ds climbs (DS-958)
+        assert "std::sort(up" not in body
         assert "return found.size() == 1 ? found : std::vector<int>{};" in body  # the one overload, else none
         named, _ = x.calls.call({"call": "member", "args": [{"path": ["v", "uses"]}, {"path": ["v"]}]}, self.ENV, "t")
         assert named.startswith("member_t_item_uses(v_v, [&](const std::string& n_)") and named.endswith("(at(v_v).name))")

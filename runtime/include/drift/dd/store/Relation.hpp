@@ -37,6 +37,14 @@ struct Relation {
       }
   }
   const std::vector<int>& targets(int from) const { return of(forward, from); }
+  /// from's targets in the order they were loaded, each once at its first place: the order ds's Resolver climbs a
+  /// type's bases in, for member() (Workspace::written, DS-958); read from the rows, so it costs no index.
+  std::vector<int> inOrder(int from) const {
+    std::vector<int> out;
+    for (const auto& row : rows)
+      if (row.first == from && std::find(out.begin(), out.end(), row.second) == out.end()) out.push_back(row.second);
+    return out;
+  }
   const std::vector<int>& sources(int to) const { return of(backward, to); }
 
   /// The union of several relations' targets of `from` (or sources of `to`), sorted, each once: a trait's ref is one
