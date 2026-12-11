@@ -34,6 +34,7 @@ class DsExpressions:
         self.members: dict = {}  # C++ constant -> an enum's values, in the domain's order, made once (DS-1033)
         self.absent: bool = False  # whether a value may be absent, so the binding said nothing (first of none)
         self.diagram_names: bool = False  # whether the check's messages name an entity without diagram: (DS-1047)
+        self.records: set = set()  # the variables a filtered count binds to one of ds's Param records (DS-1063)
         self.held: set = set()  # the variables a member binding binds, m in c.R: ds names each by its own name (DS-1049)
 
     @staticmethod
@@ -71,6 +72,8 @@ class DsExpressions:
             return f"!({self.expr(e['e'])})"
         if op in ("and", "or"):
             return f"({self.expr(e['l'])} {'&&' if op == 'and' else '||'} {self.expr(e['r'])})"
+        if op in ("==", "!=") and (self.numeric(e["l"]) or self.numeric(e["r"])):
+            return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         if op in ("==", "!="):
             left, right = self.expr(e["l"]), self.expr(e["r"])
             if left.startswith('"') and right.startswith('"'):
@@ -84,13 +87,61 @@ class DsExpressions:
             return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
 
+    PARAM = {"name": "name", "type": "type", "default": "defaultValue"}  # a parameter record's keys, as ds's Param
+
     def number(self, e: dict) -> str:
-        """A number: a whole literal, or a count (DS-1029)."""
+        """A number: a whole literal, a count (DS-1029), a count of parameters that pass, or an int attribute, read as
+        ds writes it, a whole number (DS-1063)."""
         if isinstance(e.get("lit"), int) and not isinstance(e["lit"], bool):
             return str(e["lit"])
         if e.get("call") == "count":
             return self.call(e)
+        if e.get("quant") == "count":
+            return self.count_where(e)
+        path = e.get("path", [])
+        if len(path) == 2 and path[0] in self.env and self.typed(path[0], path[1]) == "int":
+            return f"std::stoi({self.field(path[0], path[1])})"
         raise ValueError(f"ds checks have no number {json.dumps(e)[:80]}")
+
+    def numeric(self, e: dict) -> bool:
+        """Whether e is a number: a whole literal, a count, or an int attribute."""
+        path = e.get("path", [])
+        return (isinstance(e.get("lit"), int) and not isinstance(e["lit"], bool)) or e.get("call") == "count" \
+            or e.get("quant") == "count" or (len(path) == 2 and path[0] in self.env and self.typed(path[0], path[1]) == "int")
+
+    def typed(self, var: str, step: str) -> str | None:
+        """The type an attribute of var's entity is declared with, or that every kind descending from it declares."""
+        types = {a.get("type") if isinstance(a.get("type"), str) else None
+                 for a in (self.domain.member(n, "attributes", step) for n in self.family(self.env[var])) if a is not None}
+        return types.pop() if len(types) == 1 else None
+
+    def family(self, entity: str) -> list[str]:
+        """The entity, or, a base no kind of ds is, the entities of ds's kinds descending from it."""
+        if self.domain.kind(entity):
+            return [entity]
+        return [n for n in self.domain.entities if self.domain.kind(n) and self.domain.descends(n, entity)]
+
+    def params(self, var: str, step: str) -> bool:
+        """Whether var.step is a parameter list, ds's Entity::params (DS-1052, DS-1063)."""
+        return var in self.env and step == "params" and self.typed(var, step) == "params"
+
+    def count_where(self, e: dict) -> str:
+        """count(p in o.params where W): the parameters W holds of, ds's Param records, counted in one pass (DS-1063)."""
+        path, p = e.get("in", {}).get("path", []), e.get("var", "")
+        if len(path) != 2 or not self.params(path[0], path[1]):
+            raise ValueError(f"ds checks have no count over {json.dumps(e.get('in'))[:60]}")
+        if p in self.env or p in self.texts or p in self.records:
+            raise ValueError(f"count binds {p}, a name the check already takes")
+        self.records.add(p)
+        where = self.expr(e["where"]) if e.get("where") else "true"
+        self.records.discard(p)
+        self.uses.add("params")
+        return (f"static_cast<int>(std::count_if({path[0]}.params.begin(), {path[0]}.params.end(), "
+                f"[&](const model::Param& {p}) {{ return {where}; }}))")
+
+    def value(self, e: dict) -> str:
+        """A value a message names: a number written as text, as ds writes one (std::to_string); any other as it is."""
+        return f"std::to_string({self.number(e)})" if self.numeric(e) else self.expr(e)
 
     def among(self, e: dict) -> str:
         """`t in members(E)`: t is one of E's values, found in the constant made once (DS-1033); any other in is
@@ -258,12 +309,14 @@ class DsExpressions:
     def call(self, e: dict) -> str:
         fn, args = e["call"], e["args"]
         text = {"if": self.choice, "count": self.count, "matches": self.matches, "kind": self.kind, "unique": self.unique,
-                "first": self.first, "stem": self.stem, "one-edit-apart": self.spelling}.get(fn)
+                "first": self.first, "stem": self.stem, "one-edit-apart": self.spelling, "plural": self.plural}.get(fn)
         if text is not None:
             return text(args)
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
             raise ValueError(f"ds checks have no call {fn}({json.dumps(args)[:60]})")
         var, step = args[0]["path"]
+        if var in self.records and fn == "written" and step in self.PARAM:
+            return f"!{var}.{self.PARAM[step]}.empty()"  # a parameter's default, written or not (ds's Param)
         if var not in self.env:
             raise ValueError(f"ds checks have no path {var}.{step}")  # a variable the check does not bind here
         related = self.related(var, step)
@@ -294,10 +347,19 @@ class DsExpressions:
             raise ValueError(f"ds checks have no kind of {json.dumps(args)[:60]}")
         return f"context.metamodel().nameOf({path[0]}.kind)"
 
+    def plural(self, args: list) -> str:
+        """plural(n, one, many): one when n is 1, many otherwise (DS-1063)."""
+        if len(args) != 3:
+            raise ValueError("plural takes a number and two texts")
+        return f"({self.number(args[0])} == 1 ? std::string({self.expr(args[1])}) : std::string({self.expr(args[2])}))"
+
     def count(self, args: list) -> str:
         """count(split(t, sep)): the parts of t at sep with more than spaces, counted in one pass with no copy, as many
-        as the engine's Values::split gives (DS-1029)."""
+        as the engine's Values::split gives (DS-1029); count(o.params): its parameters, ds's Entity::params (DS-1063)."""
         inner = args[0] if len(args) == 1 else {}
+        path = inner.get("path", [])
+        if len(path) == 2 and self.params(path[0], path[1]):
+            return f"static_cast<int>({path[0]}.params.size())"
         if inner.get("call") == "unique":
             return f"{self.unique(inner['args'])}.size()"
         if inner.get("call") != "split" or len(inner["args"]) != 2 or not isinstance(inner["args"][1].get("lit"), str):

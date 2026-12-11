@@ -423,7 +423,7 @@ add_custom_command(
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only behaviour
-          --class BehaviourChecks --codes W-FIELD-UNKNOWN --out "${ds_several}" --source domains/driftspec
+          --class BehaviourChecks --codes W-FIELD-UNKNOWN,E-MSG-ARITY --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
           --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE --out "${ds_several}"
@@ -460,6 +460,16 @@ endif()
 target_link_libraries(test_ds_cycle_walk PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_cycle_walk COMMAND test_ds_cycle_walk)
 set_tests_properties(test_ds_cycle_walk PROPERTIES TIMEOUT 60)  # the hang guard
+# E-MSG-ARITY (DS-1063): a message's calls and an operation's parameters, its cost counted as above
+add_executable(test_ds_arity_cost tests/integration/drift/dd/generated/test_ds_arity_cost.cpp
+                                  "${ds_several}/src/ds/check/BehaviourChecks.cpp")
+target_include_directories(test_ds_arity_cost PRIVATE "${ds_several}/include" "${CMAKE_SOURCE_DIR}/tests/support/dsdouble/include")
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_ds_arity_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_link_libraries(test_ds_arity_cost PRIVATE driftcore::driftcore GTest::gtest_main)
+add_test(NAME test_ds_arity_cost COMMAND test_ds_arity_cost)
+set_tests_properties(test_ds_arity_cost PROPERTIES TIMEOUT 60)  # the hang guard
 # any over a closure costs in proportion to the model (DS-1030), counted as test_ds_artefact_cost counts
 add_executable(test_ds_closure_cost tests/integration/drift/dd/generated/test_ds_closure_cost.cpp
                                     "${ds_several}/src/ds/check/ArtefactChecks.cpp")

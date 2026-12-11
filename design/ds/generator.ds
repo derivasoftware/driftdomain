@@ -230,6 +230,37 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01434-1 {
+      status: draft
+      title: The ds generator shall translate E-MSG-ARITY as ds's BehaviourTyping::call reports it, the operation a message calls as its subject at the message, its parameters counted as ds's Param records, so that every code the driftspec domain checks generates
+      text:
+        DS-1063, C6. A member binding m in c.R reaches every kind of ds R's target is or descends from (calls ->
+        common.callable: operation, method, function), from an index of R's own relation (calls, as ds relates a
+        message to what it calls; contains still for a class's members). report at the member makes it the subject;
+        place at the first binding, its location. A where that reads the member is tested in the member's loop, each
+        member apart. A params attribute is ds's Entity::params: count(o.params) its size, count(p in o.params where
+        W) one pass over its Param records, written(p.default) a default written (Param::defaultValue), name and type
+        likewise. An int attribute is read once as the whole number ds writes it; a comparison with a number, == and
+        != too, compares numbers; plural(n, one, many); a number a message names is written as std::to_string writes
+        it. In ds itself the calls relation is made in BehaviourTyping::call, so a generated arity check runs after
+        it: for the ds-side wiring, not here.
+      rationale: DS-953 consolidation, C6 (code-f3); conforming codes that generate, 14 to 15 of 15.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01434-1 {
+      status: draft
+      @requirement REQ-01434-1
+      title: Integration tests confirm E-MSG-ARITY, generated and run on the conformance case's workspace, gives ds 0.3.44's two findings word for word at the messages, that every code the domain checks generates, 15 of 15, and that the check's cost grows linearly
+      text: DS-1063. shop@store::add takes 2 parameters, 1 given (line 99); shop@store::pad takes 1 to 2 parameters, 3 given (101, b has a default). Every code of domains/driftspec generates in each module its checks are over, none refused. 4000 and 8000 messages and operations, instructions growing less than 2^1.5 times.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheArityCodeIsDsWordForWordAtTheMessageThatCallsTheOperation
+        tests/integration/python/test_ds_every_code.py::TestDsEveryCode::test_every_code_the_domain_checks_generates_in_its_modules_none_refused
+        tests/integration/drift/dd/generated/test_ds_arity_cost.cpp::TestDsArityCost.FindsEachCallThatPassesTooFewOrTooMany
+        tests/integration/drift/dd/generated/test_ds_arity_cost.cpp::TestDsArityCost.GrowsLinearlyWithTheModel
+    }
+
     requirement REQ-01433-1 {
       status: draft
       title: The ds generator shall translate a cycle binding, for cycle c in R of K, as ds's own cycle walk, each cycle once at the edge that closes it, so that E-REFINES-CYCLE and E-INHERITANCE-CYCLE generate as ds reports them
@@ -1208,12 +1239,19 @@ package driftdomain@driftdomain {
         + absent: bool
         + diagram_names: bool
         + held: set
+        + records: set
         + static q(text: str) -> str
         + key(text: str) -> str
         + expr(e: dict) -> str
         + literal(value: object) -> str
         + operation(e: dict) -> str
-        + number(e: dict) -> str
+        + number(e: dict) -> str { @requirement REQ-01434-1 }
+        + numeric(e: dict) -> bool { @requirement REQ-01434-1 }
+        + typed(var: str, step: str) -> str | None { @requirement REQ-01434-1 }
+        + family(entity: str) -> list[str] { @requirement REQ-01434-1 }
+        + params(var: str, step: str) -> bool { @requirement REQ-01434-1 }
+        + count_where(e: dict) -> str { @requirement REQ-01434-1 }
+        + value(e: dict) -> str { @requirement REQ-01434-1 }
         + among(e: dict) -> str
         + undeclared(e: dict) -> str
         + path(path: list) -> str
@@ -1230,6 +1268,7 @@ package driftdomain@driftdomain {
         + related(var: str, step: str) -> str | None
         + call(e: dict) -> str
         + choice(args: list) -> str
+        + plural(args: list) -> str { @requirement REQ-01434-1 }
         + count(args: list) -> str
         + unique(args: list) -> str
         + split_of(args: list) -> tuple[list, str]
@@ -1253,6 +1292,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01337-1
         @requirement REQ-01413-1
         @requirement REQ-01433-1
+        @requirement REQ-01434-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1271,15 +1311,18 @@ package driftdomain@driftdomain {
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
         + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
         + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
-        + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict) -> str
+        + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict, where: str | None) -> str
+        + static mentions(e: object, var: str) -> bool { @requirement REQ-01434-1 }
+        + static kept(ref: dict) -> str { @requirement REQ-01434-1 }
+        + static subject(code: str, c: dict, holding: tuple | None) -> str { @requirement REQ-01434-1 }
         + static placed(code: str, c: dict, holding: tuple | None) -> str
         + static loop(name: str, var: str, member: str, said: str) -> str
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
-        + static holders(name: str, kind: str, target: str) -> str
+        + static holders(name: str, kind: str, targets: tuple) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str

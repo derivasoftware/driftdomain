@@ -62,7 +62,7 @@ class TestDsChecks:
         ds_domain.domain["checks"].append(self.HELD)
         [(member, _, text, reads, kinds)] = DsChecks(ds_domain, "C").functions("E-HELD")
         assert (member, kinds) == ("held", ["Requirement"])
-        assert reads == {"verifications_held": ("members", ("contains", "Verification"))}
+        assert reads == {"verifications_held": ("members", ("contains", ("Verification",)))}
         assert ("const std::unordered_map<std::string_view, std::vector<const model::Entity*>>& verifications_held, "
                 "const model::Entity& r,") in text
         assert "  if (!(r.has(kExtension))) return;\n" in text  # a bool attribute is a flag, as ds keeps it
@@ -79,7 +79,7 @@ class TestDsChecks:
         run = text[text.index("void C::run("):text.index("// E-HELD")]
         assert run.count("std::unordered_map<std::string_view, std::vector<const model::Entity*>> verifications_held;") == 1
         assert "index.visitOfKind(kContains, [&model, &verifications_held](const model::Relation& relation) {" in run
-        assert "member->kind == model::Kind::Verification) verifications_held[relation.from].push_back(member);" in run
+        assert "(member->kind == model::Kind::Verification)) verifications_held[relation.from].push_back(member);" in run
         assert "held(context, verifications_held, e, out);" in run
         assert "#include <unordered_map>" in text and "#include <unordered_map>" in c.header(["E-HELD"], "drift/ds/check/C.hpp")
         assert "#include <unordered_map>" not in DsChecks(ds_domain, "C").header(["W-VER-NO-TEST"], "drift/ds/check/C.hpp")
