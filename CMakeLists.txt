@@ -314,6 +314,10 @@ add_custom_command(
   DEPENDS ${driftspec_dd} dd "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
   COMMENT "driftdomain: reading the driftspec domain"
   VERBATIM)
+# DS-1079: one target owns each generated set and everything that reads it depends on that target. Under Makefiles a
+# custom command whose output no single target owns is copied into every target that lists it, and the copies ran at
+# once in a parallel build: the IR read up to 8 times, emptied while another generator read it.
+add_custom_target(ds_ir DEPENDS "${ds_artefacts}/driftspec.ir.json")
 add_custom_command(
   OUTPUT "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp"
   BYPRODUCTS "${ds_artefacts}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_artefacts}/src/ds/model/MetamodelArtefacts.cpp"
@@ -324,6 +328,7 @@ add_custom_command(
   COMMENT "driftdomain: generating the driftspec domain's artefacts for ds"
   VERBATIM)
 add_custom_target(ds_artefacts_generate DEPENDS "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
+add_dependencies(ds_artefacts_generate ds_ir)
 add_executable(test_ds_artefacts tests/integration/drift/dd/generated/test_ds_artefacts.cpp)
 target_link_libraries(test_ds_artefacts PRIVATE GTest::gtest_main)
 add_dependencies(test_ds_artefacts ds_artefacts_generate)
@@ -351,6 +356,7 @@ foreach(module structure behaviour logic views)
   list(APPEND ds_module_outputs "${out}")
 endforeach()
 add_custom_target(ds_modules_generate DEPENDS ${ds_module_outputs})
+add_dependencies(ds_modules_generate ds_ir)
 add_executable(test_ds_modules tests/integration/drift/dd/generated/test_ds_modules.cpp)
 target_link_libraries(test_ds_modules PRIVATE GTest::gtest_main)
 add_dependencies(test_ds_modules ds_modules_generate)
@@ -431,6 +437,10 @@ add_custom_command(
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
+add_custom_target(ds_checks_generate DEPENDS "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
+                                             "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
+                                             "${ds_several}/src/ds/check/StructureChecks.cpp")
+add_dependencies(ds_checks_generate ds_ir)
 add_executable(test_ds_generated_checks tests/integration/drift/dd/generated/test_ds_generated_checks.cpp
                                         "${ds_several}/src/ds/check/ArtefactChecks.cpp" "${ds_several}/src/ds/check/LogicChecks.cpp"
                                         "${ds_several}/src/ds/check/ViewChecks.cpp" "${ds_several}/src/ds/check/BehaviourChecks.cpp"
@@ -524,3 +534,18 @@ add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
 set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)
+
+# DS-1079: every program that compiles a generated ds check builds after the checks' one owner, found by its sources so
+# the next test that compiles them needs no list kept by hand
+get_property(ds_programs DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+foreach(program IN LISTS ds_programs)
+  get_target_property(type ${program} TYPE)
+  if(NOT type STREQUAL "EXECUTABLE")
+    continue()
+  endif()
+  get_target_property(sources ${program} SOURCES)
+  list(FILTER sources INCLUDE REGEX "^${ds_several}/src/")
+  if(sources)
+    add_dependencies(${program} ds_checks_generate)
+  endif()
+endforeach()
