@@ -406,7 +406,8 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # (DS-1031: W-FIELD-UNKNOWN's checks over a kind of ds, in every module), a check over a base under each kind descending
 # from it (DS-1032: W-FIELD-UNKNOWN over common.artefact and common.structure), unique, stem, an enum's members, first
 # over them, one-edit-apart and a value that may be absent (DS-1033: W-LANGUAGE-UNKNOWN), a step's label as ds's
-# Entity::name (DS-1047: W-WALK-EMPTY), a member binding, a flag and a place at the member (DS-1049: E-DATACLASS-ABSTRACT)
+# Entity::name (DS-1047: W-WALK-EMPTY), a member binding, a flag and a place at the member (DS-1049: E-DATACLASS-ABSTRACT),
+# any along a plain ref, its where opening with kind() (DS-1108: W-CST-NO-VERIFICATION)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
 set(ds_check_sources "")  # the five generated families, named once (DS-1079)
 foreach(family Artefact Logic View Behaviour Structure)
@@ -419,7 +420,7 @@ add_custom_command(
              "${ds_several}/include/drift/ds/check/StructureChecks.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
-          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN,E-REFINES-CYCLE,E-INHERITANCE-CYCLE --out "${ds_several}"
+          --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-CST-NO-VERIFICATION --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only logic

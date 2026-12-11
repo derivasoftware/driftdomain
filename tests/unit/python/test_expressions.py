@@ -55,10 +55,20 @@ class TestExpressions:
 
     def test_an_attribute_read_through_several_kinds_takes_each_kinds_getter(self, x):
         code, typ = x.step("v_i", "t:special|t:item", "note")
-        assert code == "((at(v_i).kind == 1) ? get_t_special_note(v_i) : get_t_item_note(v_i))" and typ == ("text",)
+        assert code == ("((at(v_i).kind == 1) ? get_t_special_note(v_i) : ((at(v_i).kind == 0 || at(v_i).kind == 1) ? "
+                        "get_t_item_note(v_i) : throw drift::dd::store::Skip{}))") and typ == ("text",)
 
-    def test_an_attribute_one_of_several_kinds_lacks_is_refused(self, x):
-        with pytest.raises(ValueError, match=r"t:item\|t:special reads nothing-here, which t:item does not have"):
+    def test_an_attribute_one_of_several_kinds_lacks_reads_as_absent_there(self, small):
+        """DS-1108: as Evaluator::attributeValue, an instance of a kind that does not declare it reads it as absent."""
+        from driftdomain.ir.model import Model
+
+        small["domains"][0]["entities"][1]["attributes"].append({"name": "badge", "type": "text", "optional": True})
+        model = Model(small)
+        code, typ = Expressions(model, Members(model)).step("v_i", "t:item|t:special", "badge")
+        assert code == "((at(v_i).kind == 1) ? get_t_special_badge(v_i) : throw drift::dd::store::Skip{})" and typ == ("text",)
+
+    def test_an_attribute_none_of_several_kinds_has_is_refused(self, x):
+        with pytest.raises(ValueError, match=r"t:item\|t:special reads nothing-here, which none of them has"):
             x.step("v_i", "t:item|t:special", "nothing-here")
 
 

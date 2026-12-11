@@ -1,5 +1,5 @@
 """The ds generator against the driftspec domain whole (DS-1063): every code the domain checks generates, in each module
-whose kinds its checks are over, and none is refused: 15 of 15, the measure state-0.1.48 took by hand made a test. The
+whose kinds its checks are over, and none is refused: 16 of 16 (15 until W-CST-NO-VERIFICATION, DS-1108), the measure state-0.1.48 took by hand made a test. The
 domain is read by dd (the wheel's or a checkout's build/dd); skips saying why when there is none."""
 import json
 import subprocess
@@ -26,7 +26,7 @@ def domain():
 
 class TestDsEveryCode:
     def test_every_code_the_domain_checks_generates_in_its_modules_none_refused(self, domain):
-        """REQ-01434-1: the 15 codes, each generated as ds's checker class of every module its checks are over."""
+        """REQ-01434-1: the 16 codes, each generated as ds's checker class of every module its checks are over."""
         codes = sorted({c["code"] for c in domain.domain["checks"]})
         modules = sorted({e["module"][0] for e in domain.entities.values() if e.get("module")})
         generated = {}
@@ -36,7 +36,7 @@ class TestDsEveryCode:
                 if any(c["code"] == code and checks.within(c) for c in domain.domain["checks"]):
                     checks.functions(code)  # raises, named, a form ds checks have not
                     generated.setdefault(code, []).append(module)
-        assert len(codes) == 15
+        assert len(codes) == 16
         assert sorted(generated) == codes
 
     def test_all_generates_w_field_unknown_as_one_class_over_every_kind_of_ds_needing_no_step(self, domain):
