@@ -136,11 +136,8 @@ bool DomainMeaning::kept(const FactBase& before, const FactBase& after, const dr
   }
   const std::set<std::string> is_ = closure(after, c.key);
   for (const std::string& k : closure(before, c.key)) {
-    std::string now = k;
-    if (const auto a = pairs.afterOf(k)) now = std::string(*a);
-    for (const auto& m : pairs.merges())
-      if (std::find(m.before.begin(), m.before.end(), k) != m.before.end() && !m.after.empty()) now = m.after.front();
-    if (!is_.count(now)) return false;  // it is no longer something it was: a ref to that refuses it
+    const auto followed = pairs.followed(k);  // its pair's key, or its merge's
+    if (!is_.count(followed ? std::string(*followed) : k)) return false;  // it is no longer something it was: a ref to that refuses it
   }
   const std::map<std::string, bool> had = members(before, c.key);
   for (const auto& [name, required] : members(after, c.key))
