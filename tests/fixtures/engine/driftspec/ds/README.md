@@ -18,3 +18,16 @@ PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec
 ```
 
 `tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.50 (driftspec 7119c227), whose export writes each parameter as a record, param_records, with its default (DS-1053).
+
+## ds's marks: `metamodel.json` (DS-1093)
+
+`test_ds_marks_parity` holds the driftspec domain's marks to ds's: the relations ds makes (`derived`) and the kinds that keep their children's order (`ordered`), as ds's export says them in its metamodel (DS-1094). `metamodel.json` keeps only those, each relation and kind by name with its mark. It was recorded with ds 0.3.63 (driftspec !689, DS-1094); to re-record it, from driftdomain's root:
+
+```sh
+(cd tests/fixtures/engine/driftspec/ds && <ds> export .) | python3 -c "import json,sys; d=json.load(sys.stdin); m=d['metamodel']; \
+  json.dump({'ds': d['version'], 'relations': sorted(({'kind': r['kind'], 'derived': r['derived']} for r in m['relations']), key=lambda r: r['kind']), \
+  'kinds': sorted(({'kind': k['kind'], 'ordered': k['ordered']} for k in m['kinds']), key=lambda k: k['kind'])}, sys.stdout, indent=2); print()" \
+  > tests/fixtures/engine/driftspec/ds/metamodel.json
+```
+
+A difference the test reports is a mark ds and the domain no longer share: mark the domain's ref or contains ref as ds does.

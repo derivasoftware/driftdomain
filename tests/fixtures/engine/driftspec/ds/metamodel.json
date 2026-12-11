@@ -1,0 +1,219 @@
+{
+  "ds": "0.3.63",
+  "relations": [
+    {
+      "kind": "about",
+      "derived": false
+    },
+    {
+      "kind": "behaviour-of",
+      "derived": false
+    },
+    {
+      "kind": "bounded-by",
+      "derived": false
+    },
+    {
+      "kind": "calls",
+      "derived": true
+    },
+    {
+      "kind": "constrained-by",
+      "derived": false
+    },
+    {
+      "kind": "consumes",
+      "derived": false
+    },
+    {
+      "kind": "contains",
+      "derived": false
+    },
+    {
+      "kind": "couples-structural",
+      "derived": true
+    },
+    {
+      "kind": "couples-transient",
+      "derived": true
+    },
+    {
+      "kind": "does",
+      "derived": true
+    },
+    {
+      "kind": "exercised-by",
+      "derived": false
+    },
+    {
+      "kind": "expands-to",
+      "derived": true
+    },
+    {
+      "kind": "exposes",
+      "derived": false
+    },
+    {
+      "kind": "focuses",
+      "derived": false
+    },
+    {
+      "kind": "highlights",
+      "derived": false
+    },
+    {
+      "kind": "inherits",
+      "derived": false
+    },
+    {
+      "kind": "on",
+      "derived": true
+    },
+    {
+      "kind": "owns",
+      "derived": false
+    },
+    {
+      "kind": "points-at",
+      "derived": false
+    },
+    {
+      "kind": "realises",
+      "derived": false
+    },
+    {
+      "kind": "refers",
+      "derived": false
+    },
+    {
+      "kind": "refines",
+      "derived": false
+    },
+    {
+      "kind": "refs",
+      "derived": false
+    },
+    {
+      "kind": "satisfies",
+      "derived": false
+    },
+    {
+      "kind": "sends",
+      "derived": true
+    },
+    {
+      "kind": "shares",
+      "derived": false
+    },
+    {
+      "kind": "shows",
+      "derived": false
+    },
+    {
+      "kind": "uses",
+      "derived": false
+    },
+    {
+      "kind": "verifies",
+      "derived": false
+    }
+  ],
+  "kinds": [
+    {
+      "kind": "attribute",
+      "ordered": false
+    },
+    {
+      "kind": "class",
+      "ordered": false
+    },
+    {
+      "kind": "constraint",
+      "ordered": false
+    },
+    {
+      "kind": "definition",
+      "ordered": false
+    },
+    {
+      "kind": "diagram",
+      "ordered": true
+    },
+    {
+      "kind": "enum",
+      "ordered": false
+    },
+    {
+      "kind": "frame",
+      "ordered": true
+    },
+    {
+      "kind": "function",
+      "ordered": false
+    },
+    {
+      "kind": "interface",
+      "ordered": false
+    },
+    {
+      "kind": "message",
+      "ordered": false
+    },
+    {
+      "kind": "method",
+      "ordered": false
+    },
+    {
+      "kind": "module",
+      "ordered": false
+    },
+    {
+      "kind": "operation",
+      "ordered": false
+    },
+    {
+      "kind": "operator",
+      "ordered": false
+    },
+    {
+      "kind": "outcome",
+      "ordered": false
+    },
+    {
+      "kind": "package",
+      "ordered": false
+    },
+    {
+      "kind": "requirement",
+      "ordered": false
+    },
+    {
+      "kind": "rule",
+      "ordered": false
+    },
+    {
+      "kind": "sequence",
+      "ordered": true
+    },
+    {
+      "kind": "state",
+      "ordered": false
+    },
+    {
+      "kind": "step",
+      "ordered": false
+    },
+    {
+      "kind": "usecase",
+      "ordered": false
+    },
+    {
+      "kind": "verification",
+      "ordered": false
+    },
+    {
+      "kind": "view",
+      "ordered": false
+    }
+  ]
+}
