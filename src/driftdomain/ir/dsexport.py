@@ -26,15 +26,16 @@ class DsExport:
             "sequence": "behaviour.sequence", "message": "behaviour.message", "rule": "logic.rule",
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step",
             "attribute": "structure.members.attribute", "operator": "structure.members.operator",
-            "enum": "structure.enum", "frame": "behaviour.frame", "outcome": "artefacts.outcome"}
+            "enum": "structure.enum", "frame": "behaviour.frame", "outcome": "artefacts.outcome",
+            "state": "logic.state", "view": "behaviour.view"}
     # per ds kind, the fields the domain declares a list<text> or a set: ds writes them as one text, its parts split at
     # the commas outside brackets (DS-1045)
     LISTS = {"class": {"operators", "stereotypes"}, "constraint": {"bok", "tags"}, "definition": {"parameters"},
              "diagram": {"close", "exclude", "fold", "hide", "include", "open", "show", "unfold"}, "enum": {"values"},
              "function": {"escapes", "fails", "template"}, "message": {"args", "expands-path"},
              "method": {"escapes", "fails", "template"}, "operation": {"escapes", "fails"}, "requirement": {"tags"},
-             "rule": {"verified-by"}, "step": {"focus", "highlight"}, "usecase": {"escapes", "tags"},
-             "verification": {"tags", "tests"}}
+             "rule": {"verified-by"}, "state": {"final"}, "step": {"focus", "highlight"},
+             "usecase": {"escapes", "tags"}, "verification": {"tags", "tests"}}
     VISIBILITY = {"+": "public", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations"}
     REFS = {"inherits", "satisfies", "refines", "verifies", "shows", "calls", "realises", "behaviour-of"}
@@ -141,9 +142,13 @@ class DsExport:
         return out
 
     def refs(self) -> dict[str, dict[str, list[str]]]:
+        """Each ref's targets in the order ds relates them, each once: ds relates a state to its subject once for each
+        place that names it (DS-1119), and a ref names a target once, as its location is the first (DS-1048)."""
         out: dict[str, dict[str, list[str]]] = {}
         for r, kind in self.relations():
-            out.setdefault(r["from"], {}).setdefault(kind, []).append(self.name(r["to"]))
+            targets = out.setdefault(r["from"], {}).setdefault(kind, [])
+            if self.name(r["to"]) not in targets:
+                targets.append(self.name(r["to"]))
         return out
 
     def ref_locations(self) -> dict[str, dict[str, dict[str, dict]]]:
