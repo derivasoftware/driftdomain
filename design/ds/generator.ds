@@ -1247,6 +1247,8 @@ package driftdomain@driftdomain {
         + operation(e: dict) -> str
         + number(e: dict) -> str { @requirement REQ-01434-1 }
         + numeric(e: dict) -> bool { @requirement REQ-01434-1 }
+        + equality(e: dict, op: str) -> str { @requirement REQ-01434-1 }
+        + presence(fn: str, var: str, step: str) -> str { @requirement REQ-01434-1 }
         + typed(var: str, step: str) -> str | None { @requirement REQ-01434-1 }
         + family(entity: str) -> list[str] { @requirement REQ-01434-1 }
         + params(var: str, step: str) -> bool { @requirement REQ-01434-1 }
@@ -1312,6 +1314,7 @@ package driftdomain@driftdomain {
         + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
         + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
         + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict, where: str | None) -> str
+        + static wheres(c: dict, where: str | None, holding: tuple | None) -> tuple[str | None, str | None] { @requirement REQ-01434-1 }
         + static mentions(e: object, var: str) -> bool { @requirement REQ-01434-1 }
         + static kept(ref: dict) -> str { @requirement REQ-01434-1 }
         + static subject(code: str, c: dict, holding: tuple | None) -> str { @requirement REQ-01434-1 }

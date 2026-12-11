@@ -72,20 +72,25 @@ class DsExpressions:
             return f"!({self.expr(e['e'])})"
         if op in ("and", "or"):
             return f"({self.expr(e['l'])} {'&&' if op == 'and' else '||'} {self.expr(e['r'])})"
-        if op in ("==", "!=") and (self.numeric(e["l"]) or self.numeric(e["r"])):
-            return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         if op in ("==", "!="):
-            left, right = self.expr(e["l"]), self.expr(e["r"])
-            if left.startswith('"') and right.startswith('"'):
-                raise ValueError(f"ds checks have no form comparing two literals ({left} {op} {right})")
-            if left.startswith('"'):
-                left, right = right, left  # the text on the left: std::string == const char*
-            return f"({left} {op} {right})"
+            return self.equality(e, op)
         if op == "in":
             return self.among(e)
         if op in (">", "<", ">=", "<="):
             return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         raise ValueError(f"ds checks have no form {json.dumps(e)[:80]}")
+
+    def equality(self, e: dict, op: str) -> str:
+        """== or !=: two numbers compared as numbers when either side is one (DS-1063); else two texts, the literal on
+        the right (std::string == const char*)."""
+        if self.numeric(e["l"]) or self.numeric(e["r"]):
+            return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
+        left, right = self.expr(e["l"]), self.expr(e["r"])
+        if left.startswith('"') and right.startswith('"'):
+            raise ValueError(f"ds checks have no form comparing two literals ({left} {op} {right})")
+        if left.startswith('"'):
+            left, right = right, left  # the text on the left: std::string == const char*
+        return f"({left} {op} {right})"
 
     PARAM = {"name": "name", "type": "type", "default": "defaultValue"}  # a parameter record's keys, as ds's Param
 
@@ -314,7 +319,11 @@ class DsExpressions:
             return text(args)
         if fn not in ("empty", "written") or len(args) != 1 or len(args[0].get("path", [])) != 2:
             raise ValueError(f"ds checks have no call {fn}({json.dumps(args)[:60]})")
-        var, step = args[0]["path"]
+        return self.presence(fn, *args[0]["path"])
+
+    def presence(self, fn: str, var: str, step: str) -> str:
+        """empty(x.R) or written(x.f): whether x relates by R, or writes f; written(p.f) of a parameter record, whether
+        ds's Param writes it (DS-1063)."""
         if var in self.records and fn == "written" and step in self.PARAM:
             return f"!{var}.{self.PARAM[step]}.empty()"  # a parameter's default, written or not (ds's Param)
         if var not in self.env:

@@ -149,9 +149,8 @@ class DsChecks:
         self.uses |= x.uses
         body = self.statics(x)
         body += "".join(self.read(n, *r) for n, r in first.items())
-        # a where that reads the member is tested in the member's loop, each member apart (DS-1063)
-        member_where = where if where and holding is not None and self.mentions(c["where"], holding[0]) else None
-        body += f"  if (!{self.bare(where)}) return;\n" if where and member_where is None else ""
+        before, member_where = self.wheres(c, where, holding)
+        body += f"  if (!{self.bare(before)}) return;\n" if before else ""
         body += "".join(self.read(n, *r) for n, r in later.items())
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
@@ -188,6 +187,14 @@ class DsChecks:
         reads[name] = ("members", (self.kept(holding[1]), tuple(self.domain.kinds(holding[2]))))
         test = f"  if (!{self.bare(where)}) continue;\n" if where else ""
         return self.loop(name, var, holding[0], "".join(self.read(n, *r, "continue") for n, r in inner.items()) + test + said)
+
+    @staticmethod
+    def wheres(c: dict, where: str | None, holding: tuple | None) -> tuple[str | None, str | None]:
+        """(the where tested before a member binding's loop, the one tested in it): in it when it reads the member,
+        each member apart (DS-1063); before it otherwise."""
+        if where is not None and holding is not None and DsChecks.mentions(c["where"], holding[0]):
+            return None, where
+        return where, None
 
     @staticmethod
     def mentions(e: object, var: str) -> bool:
