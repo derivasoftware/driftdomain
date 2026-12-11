@@ -35,6 +35,8 @@ void ArtefactChecks::run(const Context& context, std::vector<drift::core::findin
   }
 }
 
+std::vector<std::string> ArtefactChecks::needs() { return {"linker"}; }
+
 // W-REQ-NO-VERIFICATION
 void ArtefactChecks::reqNoVerification(const Context& context, const std::unordered_set<std::string_view>& verifies_to, const model::Entity& r, std::vector<drift::core::finding::Finding>& out) {
   static const std::string kStatus("status");

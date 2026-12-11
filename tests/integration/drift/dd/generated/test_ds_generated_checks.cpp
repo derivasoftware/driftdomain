@@ -250,3 +250,14 @@ TEST_F(TestDsGeneratedChecks, TheArityCodeIsDsWordForWordAtTheMessageThatCallsTh
   EXPECT_EQ(recorded(codes).size(), 2u);  // shop@store::add at 99, shop@store::pad at 101
   EXPECT_EQ(given(codes), recorded(codes));
 }
+
+TEST_F(TestDsGeneratedChecks, EachFamilySaysTheDsStepsWhoseRelationsItsChecksRead) {
+  // DS-1070: calls is made by ds's behaviour step (BehaviourTyping::call), every relation read by the linker; a step of
+  // ds that runs a family needs these first. LogicChecks' codes read no relation: only what the binders write.
+  using Steps = std::vector<std::string>;
+  EXPECT_EQ(drift::ds::check::BehaviourChecks::needs(), (Steps{"behaviour", "linker"}));
+  EXPECT_EQ(drift::ds::check::ArtefactChecks::needs(), (Steps{"linker"}));
+  EXPECT_EQ(drift::ds::check::StructureChecks::needs(), (Steps{"linker"}));
+  EXPECT_EQ(drift::ds::check::ViewChecks::needs(), (Steps{"linker"}));
+  EXPECT_EQ(drift::ds::check::LogicChecks::needs(), Steps{});
+}

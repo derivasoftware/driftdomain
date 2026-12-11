@@ -233,6 +233,33 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_language_cost.cpp::TestDsLanguageCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01435-1 {
+      status: draft
+      title: The ds generator shall declare, per family, the ds steps its checks need, the steps of ds's Checker that make the relations those checks read
+      text:
+        DS-1070. Each generated class has needs() beside run(): the keys of ds's check steps, in key order, that make a
+        relation its checks read, as ds's Step::needs() names them, so a step of ds that runs the family needs them
+        first. The relations read are a set's, a closure's and those its where reads, a member index's and a cycle
+        walk's. Which step makes which relation is ds's, said in the mapping (steps): the linker relates each
+        reference the binders collect and contains for an entity a scope expects, so every relation (*); the behaviour
+        step (BehaviourTyping) calls, sends, expands-to, couples-structural, couples-transient, does and on. What the
+        binders write is there before any step: a family whose checks read no relation needs none. ds sorts its
+        findings (Model::sortFindings), so the order the steps run in changes nothing a check says; what a family needs
+        is only that what it reads is made.
+      rationale: The precondition REQ-01434-1 left for the ds side (E-MSG-ARITY reads calls, made in BehaviourTyping::call), said by the generator for every family rather than remembered (code-f3, DS-953).
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01435-1 {
+      status: draft
+      @requirement REQ-01435-1
+      title: An integration test confirms each generated family of the driftspec domain says the ds steps whose relations its checks read
+      text: DS-1070. BehaviourChecks behaviour and linker (calls); ArtefactChecks, StructureChecks and ViewChecks the linker; LogicChecks none.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EachFamilySaysTheDsStepsWhoseRelationsItsChecksRead
+    }
+
     requirement REQ-01434-1 {
       status: draft
       title: The ds generator shall translate E-MSG-ARITY as ds's BehaviourTyping::call reports it, the operation a message calls as its subject at the message, its parameters counted as ds's Param records, so that every code the driftspec domain checks generates
@@ -1190,6 +1217,7 @@ package driftdomain@driftdomain {
         + parents_order: dict
         + diagram_name_codes: set
         + written_name: dict
+        + steps: dict { @requirement REQ-01435-1 }
         + kind(entity: str) -> str | None
         + kinds(entity: str, module: str | None) -> list[str]
         + chain(entity: str) -> list[dict]
@@ -1298,6 +1326,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01413-1
         @requirement REQ-01433-1
         @requirement REQ-01434-1
+        @requirement REQ-01435-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1329,6 +1358,9 @@ package driftdomain@driftdomain {
         + static statics(x: DsExpressions) -> str
         + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
+        + every(made: list) -> dict { @requirement REQ-01435-1 }
+        + static relations(every: dict) -> set { @requirement REQ-01435-1 }
+        + needs(every: dict) -> list[str] { @requirement REQ-01435-1 }
         + static holders(name: str, kind: str, targets: tuple) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str

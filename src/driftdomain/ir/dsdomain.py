@@ -16,6 +16,7 @@ class DsDomain:
         self.parents_order: dict = dict(mapping.get("parents", {}))
         self.diagram_name_codes: set = set(mapping.get("diagram_name_codes", []))  # their messages drop diagram: (DS-1047)
         self.written_name: dict = dict(mapping.get("written_name", {}))  # kind -> the attribute ds keeps as Entity::name
+        self.steps: dict = dict(mapping.get("steps", {}))  # ds's check step -> the relations it makes, * every one (DS-1070)
 
     def kind(self, entity: str) -> str | None:
         """The Kind enumerator an entity is, matched by its last segment (usecase is UseCase); None when ds has none."""

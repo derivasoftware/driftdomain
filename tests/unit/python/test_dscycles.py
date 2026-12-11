@@ -73,7 +73,7 @@ class TestDsCycles:
         d, _ = domain()
         checks = DsChecks(d, "ArtefactChecks")
         [(member, decl, _, reads, kinds)] = checks.functions("E-REFINES-CYCLE")
-        assert (member, reads, kinds) == ("refinesCycle", {"refinesCycle": ("cycles", None)}, [])
+        assert (member, reads, kinds) == ("refinesCycle", {"refinesCycle": ("cycles", "refines")}, [])
         text = checks.source(["E-REFINES-CYCLE"], "drift/ds/check/ArtefactChecks.hpp")
         assert text.index("  refinesCycle(context, index, out);\n") < text.index("for (const auto& entry : model.entities())")
         assert "  const model::Index index = model.index();\n" in text and "#include <functional>\n" in text

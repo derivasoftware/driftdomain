@@ -2,6 +2,7 @@
 #ifndef DRIFTSPEC_CHECK_ARTEFACTCHECKS_HPP
 #define DRIFTSPEC_CHECK_ARTEFACTCHECKS_HPP
 
+#include <string>
 #include <string_view>
 #include <unordered_set>
 #include <vector>
@@ -19,6 +20,8 @@ namespace check {
 class ArtefactChecks {
  public:
   static void run(const Context& context, std::vector<drift::core::finding::Finding>& out);
+  /// The ds steps whose relations these checks read: a step that runs them needs them first.
+  static std::vector<std::string> needs();
 
  private:
   /// W-REQ-NO-VERIFICATION

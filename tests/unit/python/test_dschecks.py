@@ -140,7 +140,7 @@ class TestDsChecks:
         assert '  static const std::regex kPattern1("^t");  // built once\n' in text
         assert "std::size_t C::pieces(std::string_view t, std::string_view sep) {" in text
         header = c.header(["W-TEXT"], "drift/ds/check/C.hpp")
-        assert "#include <cstddef>\n#include <string_view>" in header
+        assert "#include <cstddef>\n#include <string>\n#include <string_view>" in header
         assert "  static std::size_t pieces(std::string_view t, std::string_view sep);" in header
 
     def test_a_closure_is_made_in_run_once_before_the_walk_and_handed_to_its_check(self, ds_domain):
@@ -342,3 +342,25 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="reads o_argc of a member as a number"):
             DsChecks.whole("E-MSG-ARITY", x, {"o_argc"}, "m")
         assert DsChecks.whole("E-MSG-ARITY", x, set(), "m") == ""
+
+    def test_needs_each_step_that_makes_a_relation_the_checks_read_in_key_order(self):
+        """DS-1070: calls is made by ds's behaviour step, every relation by the linker; nothing read, nothing needed."""
+        checks = DsChecks(arity_domain(), "BehaviourChecks")
+        checks.domain.steps = {"linker": ["*"], "behaviour": ["calls", "sends"]}
+        held = {"o_held": ("members", ("calls", ("Operation",)))}
+        assert checks.needs(held) == ["behaviour", "linker"]
+        assert checks.needs({"verified": ("verifies", "to")}) == ["linker"]
+        assert checks.needs({"refinesCycle": ("cycles", "refines")}) == ["linker"]
+        assert checks.needs({}) == []
+
+    def test_the_relations_of_a_closure_are_its_own_and_those_its_where_reads(self):
+        spec = ("Requirement", "refines", "to", "from", "s", "w", [], (("tested", ("verifies", "to")),))
+        assert DsChecks.relations({"reached": ("closure", spec)}) == {"refines", "verifies"}
+
+    def test_the_generated_class_says_its_needs_beside_run(self):
+        checks = DsChecks(arity_domain(), "BehaviourChecks")
+        checks.domain.steps = {"linker": ["*"], "behaviour": ["calls"]}
+        header = checks.header(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
+        source = checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
+        assert "  static std::vector<std::string> needs();\n" in header
+        assert 'std::vector<std::string> BehaviourChecks::needs() { return {"behaviour", "linker"}; }' in source
