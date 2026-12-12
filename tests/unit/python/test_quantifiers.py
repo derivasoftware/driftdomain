@@ -21,7 +21,7 @@ class TestQuantifiers:
                                  ENV, "t")
         assert typ == ("bool",)
         assert code.startswith("[&]() -> bool { for (int q1_o = 0; q1_o < static_cast<int>(instances.size()); ++q1_o) if (at(q1_o).kind == 0 || at(q1_o).kind == 1) {")
-        assert "try { if (at(q1_o).keys.count(\"note\") > 0) return true; } catch (const drift::dd::store::Skip&) {} } return false; }()" in code
+        assert "try { if (at(q1_o).keys.count(0 /* note */) > 0) return true; } catch (const drift::dd::store::Skip&) {} } return false; }()" in code
 
     def test_all_over_a_ref_fails_at_the_first_member_whose_where_fails_or_reads_an_absent(self, q):
         code, _ = q.quantifier({"quant": "all", "in": {"path": ["v", "uses"]}, "var": "u",

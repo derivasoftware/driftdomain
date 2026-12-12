@@ -3,18 +3,21 @@
 #include "drift/dd/LoadError.hpp"
 
 #include <optional>
+#include <utility>
 
 namespace drift {
 namespace dd {
 
-void InstanceLoader::load(const Json& document) {
+void InstanceLoader::load(const Json& document) { load(Json(document)); }
+
+void InstanceLoader::load(Json&& document) {
   if (!document.is_object() || document.value("ir", "") != "dd-ir/0") throw LoadError("not a dd-ir/0 instance document");
   if (!document.contains("instances") || !document.at("instances").is_array()) throw LoadError("instances: not an array");
   // an instance written more than once is read as one, as a generated store reads it (DS-955)
   store::Reopenings::Conflicts conflicts;
-  const std::optional<Json> merged = store::Reopenings::merged(document, specs(document), conflicts);
+  std::optional<Json> merged = store::Reopenings::merged(document, specs(document), conflicts);
   const int before = workspace_.count();
-  for (const Json& written : (merged ? *merged : document).at("instances")) workspace_.add(instance(written));
+  for (Json& written : (merged ? *merged : document).at("instances")) workspace_.add(instance(std::move(written)));
   for (const auto& c : conflicts) workspace_.instance(before + static_cast<int>(c.first)).reopened.push_back(c.second);
   workspace_.reset();
 }
@@ -35,18 +38,23 @@ store::Reopenings::Specs InstanceLoader::specs(const Json& document) const {
   return out;
 }
 
-Instance InstanceLoader::instance(const Json& written) const {
+Json InstanceLoader::take(Json& written, const char* key, Json absent) {
+  const auto at = written.find(key);
+  return at == written.end() ? std::move(absent) : std::move(*at);
+}
+
+Instance InstanceLoader::instance(Json&& written) const {
   const bool named = written.is_object() && written.contains("kind") && written.at("kind").is_string() && written.contains("name") &&
                      written.at("name").is_string();
   if (!named) throw LoadError("an instance lacks kind or name");
   Instance in;
   in.kindText = written.at("kind").get<std::string>();
   in.name = written.at("name").get<std::string>();
-  in.attributes = written.value("attributes", Json::object());
-  in.refs = written.value("refs", Json::object());
-  in.history = written.value("history", Json::array());
-  in.clauses = written.value("clauses", Json::array());  // a rule's or a definition's clause lines (DS-1019)
-  in.refLocations = written.value("ref_locations", Json::object());  // where each ref writes each target (DS-1048)
+  in.attributes = take(written, "attributes", Json::object());
+  in.refs = take(written, "refs", Json::object());
+  in.history = take(written, "history", Json::array());
+  in.clauses = take(written, "clauses", Json::array());  // a rule's or a definition's clause lines (DS-1019)
+  in.refLocations = take(written, "ref_locations", Json::object());  // where each ref writes each target (DS-1048)
   if (!in.attributes.is_object() || !in.refs.is_object() || !in.history.is_array())
     throw LoadError("instance " + in.name + ": attributes, refs or history of the wrong shape");
   refs(in);

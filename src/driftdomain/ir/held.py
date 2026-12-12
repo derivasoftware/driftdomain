@@ -1,8 +1,6 @@
 """The generated store's held values (DS-962): the engine's HeldValues, as C++ over the store's typed tables."""
 from __future__ import annotations
 
-import json
-
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.kind import Kind
@@ -71,7 +69,7 @@ class Held:
     def attribute(self, held: Attribute) -> tuple[str, str]:
         """hold_<a>(container): the walk for one held attribute."""
         ident = Names.ident(held.name)
-        key = json.dumps(held.name)
+        key = f"{self.model.key(held.name)} /* {held.name} */"
         give = []
         for k, a in self.declaring(held):
             for c in self.model.concrete(k.qname):

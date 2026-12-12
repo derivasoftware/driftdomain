@@ -15,8 +15,10 @@ from driftdomain.ir.ref import Ref
 class Loaders:
     """The members load_<k>, resolve_<k> and rules_<k> of each kind, with the core's free checks they make."""
 
-    UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) if (!{known}.count(key)) {{ report(\"E-ATTR-UNKNOWN\", \"error\", "
-               "id, in.name + \" writes \" + key + \", which \" + {kind} + \" does not declare\"); in.unknown.push_back(key); }}")
+    # each key written, numbered in the store's key table (written() reads them); one its kind does not declare reported
+    UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) {{\n    const int k = Store::key(key);\n{keep}"
+               "    if (!{known}.count(k)) {{ report(\"E-ATTR-UNKNOWN\", \"error\", id, in.name + \" writes \" + key + \", which \" + "
+               "{kind} + \" does not declare\"); in.unknown.push_back(key); }}\n  }}")
 
     def __init__(self, expressions: Expressions, parsers: Parsers):
         self.x: Expressions = expressions
@@ -27,21 +29,25 @@ class Loaders:
         """load_<k>: the instance's attributes parsed into its struct, its refs kept as written, its free checks."""
         lines = [f"void Store::load_{k.id[2:]}(int id, const drift::dd::store::Ojson& j) {{",
                  f"  {k.cpp}& o = {self.x.members.table(k)}.back();", "  Instance& in = instances[static_cast<std::size_t>(id)];",
-                 "  o.name = in.name;", '  const drift::dd::store::Ojson attrs = j.contains("attributes") ? j["attributes"] : drift::dd::store::Ojson::object();',
-                 '  const drift::dd::store::Ojson refs = j.contains("refs") ? j["refs"] : drift::dd::store::Ojson::object();']
+                 "  o.name = in.name;",
+                 # read where the document holds them, never copied (DS-1133)
+                 "  static const drift::dd::store::Ojson kNone = drift::dd::store::Ojson::object();",
+                 '  const auto written_attrs = j.find("attributes");',
+                 "  const drift::dd::store::Ojson& attrs = written_attrs != j.end() ? *written_attrs : kNone;",
+                 '  const auto written_refs = j.find("refs");',
+                 "  const drift::dd::store::Ojson& refs = written_refs != j.end() ? *written_refs : kNone;"]
         attrs = self.x.model.attributes(k)
         refs = self.x.model.refs(k)
         for a in attrs:
             lines += self.attribute_lines(a)
-        lines.append("  for (const auto& [key, v] : attrs.items()) in.keys.insert(key);")
-        lines.append("  for (const auto& [key, v] : refs.items()) if (v.is_array() && !v.empty()) in.keys.insert(key);")
-        lines.append(f"  static const std::set<std::string> kAttrs{{{', '.join(json.dumps(a.name) for a in attrs)}}};")
-        lines.append(self.UNKNOWN.format(of="attrs", known="kAttrs", kind=Names.string(k.qname)))
-        lines.append(f"  static const std::set<std::string> kRefs{{{', '.join(json.dumps(r.name) for r in refs)}}};")
-        lines.append(self.UNKNOWN.format(of="refs", known="kRefs", kind=Names.string(k.qname)))
+        lines.append(f"  static const drift::dd::store::KeySet kAttrs{{{self.numbered(attrs)}}};")
+        lines.append(self.UNKNOWN.format(of="attrs", known="kAttrs", kind=Names.string(k.qname), keep="    in.keys.insert(k);\n"))
+        lines.append(f"  static const drift::dd::store::KeySet kRefs{{{self.numbered(refs)}}};")
+        lines.append(self.UNKNOWN.format(of="refs", known="kRefs", kind=Names.string(k.qname),
+                                         keep="    if (v.is_array() && !v.empty()) in.keys.insert(k);\n"))
         for r in refs:
             key = json.dumps(r.name)
-            lines.append(f"  if (refs.contains({key}) && refs[{key}].is_array()) for (const auto& t : refs[{key}]) if (t.is_string()) "
+            lines.append(f"  if (const auto r = refs.find({key}); r != refs.end() && r->is_array()) for (const auto& t : *r) if (t.is_string()) "
                          f"in.written[{key}].push_back(t.get<std::string>());")
         lines += self.pattern_lines(k)
         lines.append("}")
@@ -52,15 +58,23 @@ class Loaders:
         absent, its default kept as present."""
         p = self.parsers.parser(a)
         key = json.dumps(a.name)
-        assign = (f"{{ {CppTypes.value(a)} v; if ({p}(attrs[{key}], v)) {{ o.{Names.ident(a.name)} = v; in.present.insert({key}); }} else "
+        number = self.number(a.name)
+        assign = (f"{{ {CppTypes.value(a)} v; if ({p}(*w, v)) {{ o.{Names.ident(a.name)} = std::move(v); in.present.insert({number}); }} else "
                   f"report(\"E-ATTR-TYPE\", \"error\", id, in.name + \".\" + {Names.string(a.name)} + \" is not a \" + "
                   f"{Names.string(a.type_text)}); }}")
-        lines = [f"  if (attrs.contains({key}) && !attrs[{key}].is_null()) {assign}"]
+        lines = [f"  if (const auto w = attrs.find({key}); w != attrs.end() && !w->is_null()) {assign}"]
         if a.has_default:
-            lines.append(f"  else in.present.insert({key});")
+            lines.append(f"  else in.present.insert({number});")
         elif not a.optional:
             lines.append(f"  else report(\"E-ATTR-MISSING\", \"error\", id, in.name + \" lacks \" + {Names.string(a.name)});")
         return lines
+
+    def number(self, name: str) -> str:
+        """The name's number in the store's key table, the name beside it for the reader."""
+        return f"{self.x.model.key(name)} /* {name} */"
+
+    def numbered(self, members: list) -> str:
+        return ", ".join(self.number(m.name) for m in members)
 
     def pattern_lines(self, k: Kind) -> list[str]:
         """E-NAME-PATTERN, when the kind or an ancestor has a name pattern: over the name's local part, so an instance of

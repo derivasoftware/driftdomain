@@ -43,7 +43,7 @@ class TestHeld:
         h = held(held_model)
         body, decl = h.attribute(h.attributes()[0])
         assert decl == "void hold_note(const std::vector<int>& container);"
-        assert 'instances[static_cast<std::size_t>(id)].present.insert("note");' in body
+        assert 'instances[static_cast<std::size_t>(id)].present.insert(0 /* note */);' in body
         assert "keys.insert" not in body
         assert "case 0: t_t_item[at(id).index].note = v; break;" in body and "case 1: t_t_special[at(id).index].note = v; break;" in body
 

@@ -9,6 +9,8 @@
 #include "drift/dd/RuleLanguage.hpp"
 #include "drift/dd/RuleRunner.hpp"
 
+#include <utility>
+
 namespace drift {
 namespace dd {
 
@@ -21,6 +23,11 @@ void Engine::loadIr(const Json& ir) {
 void Engine::loadInstances(const Json& document) {
   if (!codes_) throw LoadError("instances loaded before a domain document");
   InstanceLoader(model_, workspace_).load(document);
+}
+
+void Engine::loadInstances(Json&& document) {
+  if (!codes_) throw LoadError("instances loaded before a domain document");
+  InstanceLoader(model_, workspace_).load(std::move(document));
 }
 
 std::vector<Reported> Engine::run() {

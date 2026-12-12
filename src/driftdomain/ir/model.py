@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from functools import cached_property
 from pathlib import Path
 
 from driftdomain.ir.attribute import Attribute
@@ -261,6 +262,19 @@ class Model:
     def refs(self, kind: Kind) -> list[Ref]:
         """Every ref an instance of the kind has, its root's first."""
         return [r for k in self.chain(kind) for r in k.own_refs]
+
+    @cached_property
+    def keys(self) -> dict[str, int]:
+        """Each attribute and ref name any kind declares, numbered in name order: the store's key table, by which an
+        instance's present and keys sets hold them (DS-1133)."""
+        names = {m.name for k in self.kinds.values() for m in (*k.own_attributes, *k.own_refs)}
+        return {n: i for i, n in enumerate(sorted(names))}
+
+    def key(self, name: str) -> int:
+        """The name's number in the key table; a name no kind declares has none."""
+        if name not in self.keys:
+            raise ValueError(f"{name} is no attribute or ref any kind declares")
+        return self.keys[name]
 
     def rules(self, kind: Kind) -> list[Rule]:
         """Every rule an instance of the kind runs, its root's first."""
