@@ -1,0 +1,47 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "binds",
+  "instances": [
+    {
+      "kind": "parts:part",
+      "name": "a",
+      "attributes": {},
+      "refs": {
+        "uses": [
+          "b"
+        ]
+      },
+      "location": {
+        "file": "parts.txt",
+        "line": 1
+      },
+      "field_lines": {}
+    },
+    {
+      "kind": "parts:part",
+      "name": "b",
+      "attributes": {},
+      "refs": {
+        "uses": [
+          "c"
+        ]
+      },
+      "location": {
+        "file": "parts.txt",
+        "line": 2
+      },
+      "field_lines": {}
+    },
+    {
+      "kind": "parts:part",
+      "name": "c",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "parts.txt",
+        "line": 3
+      },
+      "field_lines": {}
+    }
+  ]
+}

@@ -93,6 +93,15 @@ class DsChecks:
         return bound[1]["var"], ref, targets[0]
 
     @staticmethod
+    def binds(code: str, c: dict, entities: list) -> tuple:
+        """binds E, ...: the variables the finding binds besides its subject, each one the check binds to an entity
+        (DS-1126); none, when the check names none."""
+        names = tuple(c.get("binds", []))
+        if any(n not in entities for n in names):
+            raise ValueError(f"{code} binds {', '.join(names)}: ds checks bind variables they bind to an entity")
+        return names
+
+    @staticmethod
     def unknown(bound: list) -> bool:
         """Whether the second binding is k in unknown(x), x the first (DS-1031)."""
         inner = bound[1].get("in", {})
@@ -169,7 +178,9 @@ class DsChecks:
         body += "".join(f"  const std::set<std::string> {n} = parts({t}, {json.dumps(sep)});  // made once\n"
                         for n, (t, sep) in x.lists.items())
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
-        body += self.held(holding, var, inner, self.report(code, var, over, values, broken, message, x.absent, at, about), reads,
+        made = self.report(code, var, over, values, broken, message, x.absent, at, about,
+                           self.binds(code, c, [var] + ([holding[0]] if holding else [])))
+        body += self.held(holding, var, inner, made, reads,
                           member_where)
         params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
@@ -300,12 +311,12 @@ class DsChecks:
         return cond if c["assert"]["mode"] == "never" else f"!({cond})"
 
     def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str,
-               absent: bool = False, at: str | None = None, about: str | None = None) -> str:
+               absent: bool = False, at: str | None = None, about: str | None = None, binds: tuple = ()) -> str:
         """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031);
-        none when a value read is absent (DS-1033)."""
+        none when a value read is absent (DS-1033); binding what binds names besides its subject, through ds's
+        Context::bound (DS-1126)."""
         pad = "    " if over else "  "
-        said = (f"{pad}{'if (!absent) ' if absent else ''}out.push_back(context.metamodel().finding(model::Code::{code.replace('-', '_')}, "
-                f"{message}, {at or var}.location, {about or var}.id));\n")
+        said = f"{pad}{'if (!absent) ' if absent else ''}out.push_back({self.finding(code, message, at or var, about or var, binds)});\n"
         read = {n for n in values if broken and re.search(rf"\b{n}\b", broken)}  # built before the test that reads them
         before = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n in read)
         after = "".join(f"{pad}const auto& {n} = {e};\n" for n, e in values.items() if n not in read)
@@ -322,6 +333,13 @@ class DsChecks:
         return (f"  for (const auto& field : {var}.fields) {{\n"
                 f"    if (context.metamodel().fieldOf({var}.kind, field.first) != nullptr) continue;  // declared\n"
                 f"    const std::string& {over} = field.first;\n{said}  }}\n")
+
+    @staticmethod
+    def finding(code: str, message: str, at: str, about: str, binds: tuple) -> str:
+        """The finding made, at `at`'s location and about `about`; given to ds's Context::bound with what binds names
+        when it names any (DS-1126)."""
+        made = f"context.metamodel().finding(model::Code::{code.replace('-', '_')}, {message}, {at}.location, {about}.id)"
+        return f"context.bound({made}, {{{', '.join(f'{b}.id' for b in binds)}}})" if binds else made
 
     def run(self, made: list[tuple[str, dict, str]]) -> str:
         """The one walk: the sets the checks read made first, then each entity to the checks of its kind, in the

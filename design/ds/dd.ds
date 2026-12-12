@@ -172,6 +172,35 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt
     }
 
+    requirement REQ-01577-1 {
+      status: draft
+      title: A domain check shall bind to its finding, besides its subject, exactly the variables its binds clause names, in that order and each once, in dd's facts and in the ds check the generator writes alike, and a check without the clause shall bind every instance it bound, as before
+      text:
+        DS-1126, accepted by the Owner (2026-12-12). `binds E, ...` follows `place at`: each E a variable the check binds,
+        else the check is refused at load, named. A finding's bound keys are then its subject and the named ones, in the
+        order written, each once, the subject not twice; one whose binding holds no entity binds nothing and the finding
+        stays. Without the clause a finding binds every instance its check bound, in the order
+        of its variables (REQ-01460-2, DS-1083), unchanged. The ds generator writes a check with the clause as
+        context.bound(finding, {ids}), ds's Context::bound (DS-1121); it refuses the clause in a cycle check, whose walk
+        binds each cycle's entities itself. dd check's findings document and the generated store, which carry no bound
+        keys, are unchanged.
+      rationale:
+        ds binds what a finding names besides its subject (DS-1121, W-INTERFACE-SIGNATURE: the operation and the class
+        that realises it); a check dd generates for ds has to bind the same, and the facts dd gives the delta then bind
+        what ds binds rather than every variable. Proposal: ~/.local/share/flota/changes/dd-poc/DS-1126-proposal.md.
+      tags: dd, check, delta, dsgenerator
+    }
+
+    verification VER-01577-1 {
+      status: draft
+      @requirement REQ-01577-1
+      title: Integration tests confirm a finding binds its subject and what binds names, in order and once, and a check without the clause binds every instance it bound; unit tests confirm the clause is read in its place, refused on a name the check does not bind and generated as ds's Context::bound
+      method: test
+      tests:
+        tests/integration/drift/dd/test_binds_findings.cpp::TestBindsFindings.AFindingBindsItsSubjectAndWhatBindsNamesInItsOrderEachOnceAndNothingElse
+        tests/integration/drift/dd/test_binds_findings.cpp::TestBindsFindings.AFindingOfACheckThatNamesNoneBindsEveryInstanceItsCheckBound
+    }
+
     requirement REQ-01573-1 {
       status: draft
       title: The expression language shall give the member a kind declares by a name, the nearest along a ref
@@ -1306,6 +1335,7 @@ package driftdomain@drift {
       + subject: Json
       + hasPlace: bool { @requirement REQ-01411-1 }
       + place: Json { @requirement REQ-01411-1 }
+      + many binds: std::vector<std::string> { @requirement REQ-01577-1 }   // binds E, ...: the variables, by name
     }
 
     class PredicateDecl {                    // A domain's predicate, callable in its checks; a call back into itself reads as false.
@@ -1545,6 +1575,7 @@ package driftdomain@drift {
       - checkRules() -> void
       - checkChecks() -> void
       - place(check: CheckDecl, scope: TypingScope, where: std::string) -> void fails LoadError { @requirement REQ-01411-1 }   // an entity, or closing(c) of a cycle binding
+      - binds(check: CheckDecl, scope: TypingScope, where: std::string) -> void fails LoadError { @requirement REQ-01577-1 }   // each a variable the check binds
       - static literal(expr: Json, where: std::string) -> StaticType
       - path(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       - member(scope: TypingScope, kind: int, attributes: std::vector<AttributeDecl>*, name: std::string, where: std::string) -> StaticType
@@ -2284,7 +2315,7 @@ package driftdomain@drift {
       - reports(ev: Evaluator) -> bool
       - subject(ev: Evaluator) -> int
       - place(ev: Evaluator, about: Instance, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-01411-1 }   // place at P, else at the subject
-      - bound(about: int) -> std::vector<std::string> { @requirement REQ-01460-2 }   // the other instances this binding holds (DS-1083)
+      - bound(about: int) -> std::vector<std::string> { @requirement REQ-01460-2 @requirement REQ-01577-1 }   // what binds names, else every instance bound (DS-1083, DS-1126)
       - static location(written: Json) -> drift::core::finding::Location { @requirement REQ-01411-1 }
       - workspace_: Workspace
       - findings_: Findings

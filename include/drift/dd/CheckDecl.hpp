@@ -28,6 +28,7 @@ struct CheckDecl {
   Json subject;
   bool hasPlace = false;  ///< place at P: where the finding is written, an entity or closing(c) (DS-1048)
   Json place;
+  std::vector<std::string> binds;  ///< binds E, ...: the variables the finding binds besides its subject (DS-1126)
 };
 
 }  // namespace dd

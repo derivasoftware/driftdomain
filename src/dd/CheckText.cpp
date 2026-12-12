@@ -15,6 +15,11 @@ std::vector<std::pair<std::string, std::string>> CheckText::lines(const Json& ch
   if (check.contains("values"))
     for (const auto& [name, value] : check.at("values").items()) out.emplace_back("values", name + ": " + expression(value));
   if (check.contains("place")) out.emplace_back("place at", expression(check.at("place")));
+  if (check.contains("binds")) {  // binds E, ...: the variables the finding binds besides its subject (DS-1126)
+    std::string names;
+    for (const Json& n : check.at("binds")) names += (names.empty() ? "" : ", ") + n.get<std::string>();
+    out.emplace_back("binds", names);
+  }
   out.emplace_back("message", SceneFacts::text(check, "message"));
   return out;
 }

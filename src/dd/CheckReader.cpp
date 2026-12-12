@@ -29,7 +29,7 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
 // the grammar reads a check's clauses after for as a repeat, any order and any number: here they are held to one order,
 // each once, so the texts read are those the grammar's seq of optionals read (DS-1054)
 void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
-  static const char* const kNames[] = {"where", "never/always", "values", "report at", "place at", "message", "fix"};
+  static const char* const kNames[] = {"where", "never/always", "values", "report at", "place at", "binds", "message", "fix"};
   int last = -1;
   for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
     const TSNode child = ts_node_child(node, i);
@@ -39,14 +39,14 @@ void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
     if (at == last) throw ReadError(where + " writes " + kNames[at] + " twice: a check writes each clause once");
     if (at < last)
       throw ReadError(where + " writes " + kNames[at] + " after " + kNames[last] +
-                      ": a check's clauses go where, never/always, values, report at, place at, message, fix");
+                      ": a check's clauses go where, never/always, values, report at, place at, binds, message, fix");
     last = at;
   }
 }
 
 int CheckReader::rank(const std::string& keyword) {
-  static const std::map<std::string, int> kRank = {{"where", 0},  {"never", 1},   {"always", 1}, {"values", 2},
-                                                   {"report", 3}, {"place", 4},   {"message", 5}, {"fix", 6}};
+  static const std::map<std::string, int> kRank = {{"where", 0}, {"never", 1}, {"always", 1},  {"values", 2}, {"report", 3},
+                                                   {"place", 4}, {"binds", 5}, {"message", 6}, {"fix", 7}};
   const auto found = kRank.find(keyword);
   return found == kRank.end() ? -1 : found->second;
 }
@@ -112,6 +112,12 @@ void CheckReader::tail(const SyntaxTree& tree, TSNode node, const Expressions& e
   if (!SyntaxTree::absent(subject)) out["subject"] = exprs.of(subject);  // PROVISIONAL: report at E
   const TSNode place = SyntaxTree::field(node, "place");
   if (!SyntaxTree::absent(place)) out["place"] = exprs.of(place);  // PROVISIONAL: place at P (DS-1048)
+  const std::vector<TSNode> binds = SyntaxTree::fields(node, "binds");
+  if (!binds.empty()) {  // binds E, ...: the variables the finding binds besides its subject, by name (DS-1126)
+    Json names = Json::array();
+    for (const TSNode b : binds) names.push_back(tree.text(b));
+    out["binds"] = names;
+  }
   const std::vector<TSNode> entries = SyntaxTree::named(node, {"value_entry"});
   if (!entries.empty()) {  // values { name: expr }: placeholders for the message
     Json values = Json::object();

@@ -1391,6 +1391,8 @@ package driftdomain@driftdomain {
         + static over(c: dict) -> str
         + checked(code: str, c: dict) -> dict
         + holding(c: dict) -> tuple[str, dict, str] | None
+        + static binds(code: str, c: dict, entities: list) -> tuple   // binds E, ...: what ds Context::bound binds (DS-1126)
+        + static finding(code: str, message: str, at: str, about: str, binds: tuple) -> str
         + static unknown(bound: list) -> bool
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
@@ -1410,7 +1412,7 @@ package driftdomain@driftdomain {
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
         + every(made: list) -> dict { @requirement REQ-01435-1 }
         + static relations(every: dict) -> set { @requirement REQ-01435-1 }

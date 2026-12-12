@@ -392,3 +392,22 @@ class TestDsChecks:
         source = checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
         assert "  static std::vector<std::string> needs();\n" in header
         assert 'std::vector<std::string> BehaviourChecks::needs() { return {"behaviour", "linker"}; }' in source
+
+    def test_binds_names_variables_the_check_binds_to_an_entity_and_refuses_another_named(self):
+        """DS-1126: what a finding binds besides its subject, as written; none when the check names none."""
+        assert DsChecks.binds("E", {"binds": ["o", "c"]}, ["c", "i", "o", "m"]) == ("o", "c")
+        assert DsChecks.binds("E", {}, ["c"]) == ()
+        with pytest.raises(ValueError, match="ds checks bind variables they bind to an entity"):
+            DsChecks.binds("E", {"binds": ["z"]}, ["c"])
+
+    def test_a_check_reporting_at_its_held_member_that_binds_its_first_gives_the_finding_to_context_bound(self):
+        """E-MSG-ARITY reports at the callable o and binds the message m: ds's own shape (DS-1126)."""
+        held = {**ARITY, "binds": ["m"]}
+        [(_, _, text, _, _)] = DsChecks(arity_domain(held), "BehaviourChecks", "behaviour").functions("E-MSG-ARITY")
+        assert "out.push_back(context.bound(context.metamodel().finding(model::Code::E_MSG_ARITY, " in text
+        assert "m.location, o.id), {m.id}));" in text
+
+    def test_a_finding_is_made_at_its_place_about_its_subject_and_given_to_context_bound_when_it_binds_any(self):
+        made = 'context.metamodel().finding(model::Code::W_X, msg, m.location, o.id)'
+        assert DsChecks.finding("W-X", "msg", "m", "o", ()) == made
+        assert DsChecks.finding("W-X", "msg", "m", "o", ("o", "c")) == f"context.bound({made}, {{o.id, c.id}})"

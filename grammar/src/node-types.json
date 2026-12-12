@@ -794,6 +794,16 @@
     "type": "check",
     "named": true,
     "fields": {
+      "binds": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      },
       "code": {
         "multiple": false,
         "required": true,
@@ -4546,6 +4556,10 @@
   },
   {
     "type": "badge",
+    "named": false
+  },
+  {
+    "type": "binds",
     "named": false
   },
   {

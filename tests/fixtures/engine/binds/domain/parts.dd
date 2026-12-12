@@ -1,0 +1,18 @@
+// DS-1126: two checks over one chain of parts, p uses q and q uses r: one binds r alone, the other names nothing it
+// binds, so its findings bind every part it bound (DS-1083)
+domain parts {
+  entity part : static {
+    ref uses -> part [0..*] : depends  inverse used-by
+  }
+
+  check W-REACHES : warning {
+    for part p, q in p.uses, r in q.uses
+    binds r, p, r
+    message "{p} reaches {r}"
+  }
+
+  check W-REACHES-ALL : warning {
+    for part p, q in p.uses, r in q.uses
+    message "{p} reaches {r} through {q}"
+  }
+}

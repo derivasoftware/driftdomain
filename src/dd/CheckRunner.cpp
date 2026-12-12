@@ -89,9 +89,17 @@ void CheckRunner::finding() {
   place(ev, workspace_.instance(about), Template(ev).fill(check_->message, check_->domain, about), bound(about));
 }
 
+// the other instances the finding binds, by key: those binds names, in its order (DS-1126); with none, every
+// variable the check bound to an instance, in the order of its variables (DS-1083); the subject left out, each once
 std::vector<std::string> CheckRunner::bound(int about) const {
   std::vector<std::string> out;
-  for (std::size_t k = 0; k < check_->vars.size(); ++k) {
+  std::vector<std::size_t> order;
+  for (const std::string& name : check_->binds)
+    for (std::size_t k = 0; k < check_->vars.size(); ++k)
+      if (check_->vars[k].first == name) order.push_back(k);
+  if (check_->binds.empty())
+    for (std::size_t k = 0; k < check_->vars.size(); ++k) order.push_back(k);
+  for (const std::size_t k : order) {
     const int i = check_->ins[k].is_null() ? pick_[k] : (element_[k].form == Value::Form::Entity ? element_[k].entity : -1);
     if (i < 0 || i == about) continue;
     const std::string& key = workspace_.instance(i).qualified;
