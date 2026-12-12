@@ -123,6 +123,7 @@ package driftdomain@drift {
         + many rows: std::vector<std::pair<int, int>>
         + forward: std::unordered_map<int, std::vector<int>>
         + backward: std::unordered_map<int, std::vector<int>>
+        + ordered: std::unordered_map<int, std::vector<int>> { @requirement REQ-01573-1 }   // targets in load order, made by settle
         + reserve(n: std::size_t) -> void
         + add(from: int, to: int) -> void
         + settle() -> void
