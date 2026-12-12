@@ -1,0 +1,38 @@
+// a domain to draw (DS-1076): two modules, one nested; a base and a trait; an enum; a ref of each multiplicity, one
+// that holds; a check over the base and one over an enclosure
+domain zoo {
+  module beasts {
+    enum diet { meat, plants }
+
+    trait named {
+      attribute name: text "what the keepers call it"
+    }
+
+    entity animal : static "an animal of the zoo" {
+      trait named
+      attribute diet: diet "what it eats"
+      ref mother -> animal [0..1] : refs  inverse young "its mother, when she is known"
+    }
+
+    entity cat : animal "a cat" {}
+
+    module birds {
+      entity bird : animal "a bird" {
+        attribute wings: int = 2
+      }
+    }
+  }
+
+  module grounds {
+    entity enclosure : static "an enclosure" {
+      ref keeper -> beasts.animal [1] : refs  inverse kept "who it is built for"
+      ref holds -> beasts.animal [0..*] : contains  inverse in "the animals it holds"
+    }
+
+    check W-EMPTY-ENCLOSURE : warning {
+      for enclosure e
+      never empty(e.holds)
+      message "{e} holds no animal"
+    }
+  }
+}
