@@ -8,6 +8,8 @@
 // fails one that comes back but took far longer than it should (60 s), counter or not.
 #include <gtest/gtest.h>
 
+#include "drift/dd/test/Counted.hpp"
+
 #include <array>
 #include <chrono>
 #include <cstdint>
@@ -114,7 +116,7 @@ TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   fs::remove_all(dir);
   ASSERT_LT(seconds, kHangSeconds) << "a check hung: not a cost, a runaway";
-  if (!generated[0].why.empty()) GTEST_SKIP() << generated[0].why;
+  DD_SKIP_UNLESS_COUNTED(generated[0].why);
   for (int s = 0; s < 2; ++s) EXPECT_LE(generated[s].instructions, engine[s].instructions) << name << " size " << s;
   const double growth = static_cast<double>(generated[1].instructions) / static_cast<double>(generated[0].instructions);
   RecordProperty("growth", std::to_string(growth));

@@ -7,6 +7,8 @@
 // ended far over what the two runs take (about 0.05 s).
 #include <gtest/gtest.h>
 
+#include "drift/dd/test/Counted.hpp"
+
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -80,7 +82,7 @@ TEST_F(TestDsArtefactCost, GrowsLinearlyWithTheModel) {
   const std::uint64_t a = counted(small, why), b = counted(large, why);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   ASSERT_LT(seconds, kHangSeconds) << "the checks hung: not a cost, a runaway";
-  if (!why.empty()) GTEST_SKIP() << why;
+  DD_SKIP_UNLESS_COUNTED(why);
   const double growth = static_cast<double>(b) / static_cast<double>(a);
   RecordProperty("growth", std::to_string(growth));
   EXPECT_LT(growth, 2.83) << a << " instructions at 4000 requirements, " << b << " at 8000";
