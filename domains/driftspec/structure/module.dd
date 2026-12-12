@@ -11,6 +11,7 @@ domain driftspec {
       ref classes -> class [0..*] : contains  inverse holder
       ref enums -> enum [0..*] : contains  inverse holder
       ref functions -> function [0..*] : contains  inverse holder
+      ref attributes -> structure.members.attribute [0..*] : contains  inverse holder  // its variables (ds's REQ-00981-1, DS-26)
     }
   }
 }

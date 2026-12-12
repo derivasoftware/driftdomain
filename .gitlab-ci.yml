@@ -10,7 +10,8 @@ include:
       - /templates/argos-gate.yml
 
 variables:
-  # the runners share one host: a compiling job takes at most two processes
+  # the runners share one host: a compiling job takes at most two processes, unless the runner sets RUNNER_JOBS in its
+  # config.toml where it has cores to spare (DS-1114)
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # version.json carries the version of the library and the CLI; every MR bumps it once
   VERSION_MANIFEST: version.json
@@ -80,7 +81,8 @@ cpp-pinned:
       cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
       grep -E "fleet:" "$BUILD_DIR.configure.log"
       grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
-      cmake --build "$BUILD_DIR" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+      echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+      cmake --build "$BUILD_DIR" --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
 
 # the argos diagnose gate: errors fail, warnings are printed; it reads the build's tests, so it waits for them.
 # driftdomain's design is written in DriftSpec (argos.toml) and the fleet's plugins carry no DriftSpec reader: the
@@ -121,7 +123,8 @@ python-wheel:
     - set -euo pipefail
     - rm -rf .wheel .installed dist && python3 -m venv .wheel && . .wheel/bin/activate
     - pip install -q build
-    - python -m build --wheel
+    - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
+    - CMAKE_BUILD_PARALLEL_LEVEL="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" python -m build --wheel  # scikit-build reads it
     - ls -l dist/
     - deactivate && python3 -m venv .installed && . .installed/bin/activate
     - pip install -q pytest dist/driftdomain-*.whl

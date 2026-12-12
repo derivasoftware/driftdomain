@@ -124,10 +124,11 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-01330-1
       title: An integration test confirms dd check over the driftspec domain gives the findings ds 0.3.44 gives on one workspace of every code, word for word and at their lines, save the named differences
-      text: DS-1027. tests/fixtures/engine/driftspec/ds: shop.ds, the case as ds writes it; shop.instances.json, the same from ds's export; shop.ds.json, what ds 0.3.44 reports; shop.names.json, ds's ids as dd names them. Restoring any of the domain's files as they were fails it.
+      text: DS-1027. tests/fixtures/engine/driftspec/ds: shop.ds, the case as ds writes it; shop.instances.json, the same from ds's export; shop.ds.json, what ds 0.3.44 reports; shop.names.json, ds's ids as dd names them. Restoring any of the domain's files as they were fails it. DS-984: each kind is held where ds's metamodel holds it (metamodel.json, ds 0.3.88's parents), so a module's attributes (ds's REQ-00981-1) are no unknown field; the domain as it was, a module holding none, fails it.
       method: test
       tests:
         tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
+        tests/integration/drift/dd/test_ds_marks_parity.cpp::TestDsMarksParity.HoldsEachKindWhereDsHoldsIt
     }
 
     requirement REQ-01426-1 {

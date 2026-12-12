@@ -1,5 +1,5 @@
 {
-  "ds": "0.3.63",
+  "ds": "0.3.88",
   "relations": [
     {
       "kind": "about",
@@ -121,99 +121,201 @@
   "kinds": [
     {
       "kind": "attribute",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "class",
+        "module"
+      ]
     },
     {
       "kind": "class",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module"
+      ]
     },
     {
       "kind": "constraint",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "attribute",
+        "class",
+        "function",
+        "method",
+        "module",
+        "operator",
+        "package",
+        "requirement"
+      ]
     },
     {
       "kind": "definition",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "class",
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "diagram",
-      "ordered": true
+      "ordered": true,
+      "parents": []
     },
     {
       "kind": "enum",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module"
+      ]
     },
     {
       "kind": "frame",
-      "ordered": true
+      "ordered": true,
+      "parents": [
+        "frame",
+        "sequence"
+      ]
     },
     {
       "kind": "function",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module"
+      ]
     },
     {
       "kind": "interface",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "message",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "frame",
+        "sequence"
+      ]
     },
     {
       "kind": "method",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "class"
+      ]
     },
     {
       "kind": "module",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "operation",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "interface"
+      ]
     },
     {
       "kind": "operator",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "class"
+      ]
     },
     {
       "kind": "outcome",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "usecase"
+      ]
     },
     {
       "kind": "package",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "package"
+      ]
     },
     {
       "kind": "requirement",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "attribute",
+        "class",
+        "function",
+        "method",
+        "module",
+        "operator",
+        "package",
+        "requirement"
+      ]
     },
     {
       "kind": "rule",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "attribute",
+        "class",
+        "function",
+        "method",
+        "module",
+        "operator",
+        "package"
+      ]
     },
     {
       "kind": "sequence",
-      "ordered": true
+      "ordered": true,
+      "parents": [
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "state",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "step",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "diagram"
+      ]
     },
     {
       "kind": "usecase",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module",
+        "package"
+      ]
     },
     {
       "kind": "verification",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "module",
+        "package",
+        "requirement"
+      ]
     },
     {
       "kind": "view",
-      "ordered": false
+      "ordered": false,
+      "parents": [
+        "state"
+      ]
     }
   ]
 }
