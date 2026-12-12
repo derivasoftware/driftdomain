@@ -21,6 +21,14 @@ class TestModel:
         names = [a.name for a in model.attributes(model.kinds["t:special"])]
         assert names == ["owner", "status", "note", "tags"]
 
+    def test_each_member_name_is_numbered_once_in_name_order_and_no_other(self, model):
+        """DS-1133: the store's key table, every attribute and ref name any kind declares, by which an instance's present
+        and keys hold them."""
+        assert model.keys == {"note": 0, "owner": 1, "status": 2, "tags": 3, "uses": 4}
+        assert model.key("uses") == 4
+        with pytest.raises(ValueError, match="nothing is no attribute or ref"):
+            model.key("nothing")
+
     def test_a_ref_is_found_by_its_name_and_by_its_inverse(self, model):
         assert model.ref("t:special", "uses").target == "t:item"
         assert model.inverse("t:special", "used-by").name == "uses"

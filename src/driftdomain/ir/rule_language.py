@@ -40,15 +40,16 @@ class RuleLanguage:
         return out
 
     def capture(self) -> str:
-        """Load's lines keeping what an instance writes that the typed tables do not: its attributes and its refs' order."""
+        """Load's lines keeping what an instance writes that the typed tables do not: its attributes and its refs' order.
+        After the instance's loader has read them, so they are moved out of the document, not copied (DS-1133)."""
         if not self.any():
             return ""
-        return ("    rule_written.push_back(j.contains(\"attributes\") && j[\"attributes\"].is_object() ? j[\"attributes\"] : "
-                "drift::dd::store::Ojson::object());\n"
+        return ("    if (auto a = j.find(\"attributes\"); a != j.end() && a->is_object()) rule_written.push_back(std::move(*a));\n"
+                "    else rule_written.push_back(drift::dd::store::Ojson::object());\n"
                 "    rule_refs.emplace_back();\n"
-                "    if (j.contains(\"refs\") && j[\"refs\"].is_object()) for (const auto& r : j[\"refs\"].items()) "
-                "rule_refs.back().push_back(r.key());\n"
-                "    if (j.contains(\"clauses\")) rule_clauses.emplace(rule_written.size() - 1, j[\"clauses\"]);\n")
+                "    if (const auto r = j.find(\"refs\"); r != j.end() && r->is_object()) for (const auto& w : r->items()) "
+                "rule_refs.back().push_back(w.key());\n"
+                "    if (auto c = j.find(\"clauses\"); c != j.end()) rule_clauses.emplace(rule_written.size() - 1, std::move(*c));\n")
 
     def kinds(self) -> str:
         """The kinds as Tables writes them: word, parent, attributes, refs by name."""

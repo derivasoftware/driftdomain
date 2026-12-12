@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "drift/dd/store/KeySet.hpp"
 #include "drift/dd/store/Ojson.hpp"
 
 namespace drift {
@@ -23,11 +24,11 @@ struct Instance {
   std::string file;
   std::int64_t line = 0;
   bool located = false;
-  std::set<std::string> present;                            ///< the attributes it has a value for (written, or by default)
+  KeySet present;                                           ///< the attributes it has a value for (written, or by default)
   std::vector<Ojson> history;                               ///< its past versions, oldest first
   std::map<std::string, std::vector<std::string>> written;  ///< the names each ref writes, until the store resolves them
   std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> wroteAt;  ///< where each ref writes each target (DS-1048)
-  std::set<std::string> keys;  ///< every attribute key it writes (any value) and every ref it writes a target for: written()
+  KeySet keys;  ///< every attribute key it writes (any value) and every ref it writes a target for, its kind's: written()
   std::vector<std::string> unknown;  ///< the attributes, then the refs, it writes and its kind does not declare: unknown()
   std::string qname() const { return domain + ":" + name; }
 };

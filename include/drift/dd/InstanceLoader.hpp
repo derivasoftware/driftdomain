@@ -18,11 +18,15 @@ class InstanceLoader {
 
   /// LoadError when the document or an instance breaks the contract.
   void load(const Json& document);
+  /// The same, each instance's parts moved out of the document, not copied (DS-1133).
+  void load(Json&& document);
 
  private:
   /// How each kind the document writes adds up an instance written again: its text attributes join, its lists gather.
   store::Reopenings::Specs specs(const Json& document) const;
-  Instance instance(const Json& written) const;
+  Instance instance(Json&& written) const;
+  /// The member `key` moved out of `written`, or `absent` when it writes none.
+  static Json take(Json& written, const char* key, Json absent);
   static void refs(const Instance& instance);
   /// Its ref_locations, {ref: {target: {file, line}}}, or a LoadError (DS-1048).
   static void refLocations(const Instance& instance);

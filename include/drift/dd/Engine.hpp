@@ -28,6 +28,8 @@ class Engine {
   void loadIr(const Json& ir);
   /// LoadError when the document breaks the contract; after loadIr.
   void loadInstances(const Json& document);
+  /// The same, the document's instances moved into the workspace, not copied (DS-1133).
+  void loadInstances(Json&& document);
   /// The findings, sorted, each once.
   std::vector<Reported> run();
   /// {"findings": [...]} as the PoC's engine writes it, and `not_read`: the domains the run named and did not load,

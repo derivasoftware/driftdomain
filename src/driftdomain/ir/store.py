@@ -56,7 +56,7 @@ class Store:
         m = self.model
         tables = "".join(f"    {self.members.table(k)}.reserve(per[{self.members.kind_index(k)}]);\n" for k in m.order)
         relations = "".join(f"  {r.table}.reserve(all.size());\n" for k in m.order for r in k.own_refs)
-        return ("  const auto& all = (merged ? *merged : doc).at(\"instances\");  // as read: one per instance\n"
+        return ("  auto& all = (merged ? *merged : doc).at(\"instances\");  // as read: one per instance\n"
                 "  instances.reserve(all.size());\n  byName.reserve(all.size());\n  findings.reserve(all.size());\n"
                 f"  {{\n    std::vector<std::size_t> per({len(m.order)}, 0);\n"
                 "    for (const auto& j : all) {\n      const auto k = kKinds.find(j.value(\"kind\", \"\"));\n"
@@ -98,8 +98,12 @@ using drift::dd::store::Instance;
 
 class Store : public drift::dd::store::StoreBase {{
  public:
-  /// Every instance of the document, each interned to its id in load order, its refs resolved.
-  void load(const drift::dd::store::Ojson& doc);
+  /// Every instance of the document, each interned to its id in load order, its refs resolved. The document is taken
+  /// whole: what the store keeps of it is moved out, not copied (DS-1133).
+  void load(drift::dd::store::Ojson doc);
+  /// A member name's number in the key table, by which an instance's present and keys hold it; -1 for a name no
+  /// kind declares (DS-1133).
+  static int key(const std::string& name);
   /// The free checks were made while loading; this adds every rule and every check of the domains.
   void check();
 
@@ -137,6 +141,7 @@ class Store : public drift::dd::store::StoreBase {{
         severities = ", ".join(f"{{{json.dumps(name)}, {{{'true' if fails else 'false'}, {'true' if apart else 'false'}}}}}"
                                for name, (fails, apart) in sorted(m.severities.items()))
         dispatch = "\n".join(self.load_case(k) for k in m.order)
+        key_names = ", ".join(json.dumps(n) for n in m.keys)  # numbered in name order: Store::key searches them
         reserve = self.reserve()
         reopen_before, reopen_after = Reopening(m).code()
         resolve = "\n".join(self._per_kind("    case {i}: resolve_{k}(id); break;"))
@@ -154,16 +159,25 @@ class Store : public drift::dd::store::StoreBase {{
         return f"""// the store of {', '.join(m.domains)}
 #include "dd_store.hpp"
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <regex>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 
 namespace dd_generated {{
 
 {self.parsers.code()}
 
-void Store::load(const drift::dd::store::Ojson& doc) {{
+int Store::key(const std::string& name) {{
+  static constexpr std::array<std::string_view, {len(m.keys)}> kKeys{{{{{key_names}}}}};
+  const auto at = std::lower_bound(kKeys.begin(), kKeys.end(), std::string_view(name));
+  return at != kKeys.end() && *at == name ? static_cast<int>(at - kKeys.begin()) : -1;
+}}
+
+void Store::load(drift::dd::store::Ojson doc) {{
   static const std::map<std::string, int> kKinds{{
 {kinds}
   }};
@@ -171,34 +185,34 @@ void Store::load(const drift::dd::store::Ojson& doc) {{
 {externals}
   renames = {{{renames}}};  // a domain's own code and severity for a core finding (Findings::emit)
   severities = {{{severities}}};  // the severities the domains declare: (fails, kept apart) (DS-963)
-{reopen_before}{reserve}  for (const auto& j : all) {{
-    Instance in;
+{reopen_before}{reserve}  for (auto& j : all) {{
+    Instance made;
     const std::string kind = j.value("kind", "");
-    in.name = j.value("name", "");
-    in.domain = kind.substr(0, kind.find(':'));
-    if (j.contains("location")) {{
-      in.file = j["location"].value("file", "");
-      in.line = j["location"].value("line", 0L);
-      in.located = true;
+    made.name = j.value("name", "");
+    made.domain = kind.substr(0, kind.find(':'));
+    if (const auto l = j.find("location"); l != j.end()) {{
+      made.file = l->value("file", "");
+      made.line = l->value("line", 0L);
+      made.located = true;
     }}
-    if (j.contains("ref_locations") && j["ref_locations"].is_object())  // where each ref writes each target (DS-1048)
-      for (const auto& [ref, at] : j["ref_locations"].items())
+    if (const auto r = j.find("ref_locations"); r != j.end() && r->is_object())  // where each ref writes each target (DS-1048)
+      for (const auto& [ref, at] : r->items())
         if (at.is_object())
           for (const auto& [t, l] : at.items())
-            if (l.is_object()) in.wroteAt[ref][t] = {{l.value("file", ""), l.value("line", 0L)}};
-    if (j.contains("history") && j["history"].is_array()) for (const auto& h : j["history"]) in.history.push_back(h);
+            if (l.is_object()) made.wroteAt[ref][t] = {{l.value("file", ""), l.value("line", 0L)}};
+    if (const auto h = j.find("history"); h != j.end() && h->is_array()) made.history.assign(h->begin(), h->end());
     auto k = kKinds.find(kind);
-    in.kind = k == kKinds.end() ? -1 : k->second;
+    made.kind = k == kKinds.end() ? -1 : k->second;
     const int id = static_cast<int>(instances.size());
-    instances.push_back(in);
-    byName[instances.back().qname()].push_back(id);
-{self.language.capture()}
+    instances.push_back(std::move(made));
+    const Instance& in = instances.back();
+    byName[in.qname()].push_back(id);
     switch (in.kind) {{
 {dispatch}
       default:  // a kind of a domain not loaded is an external dependency, listed in not_read (DS-1004, the Owner's rule 3)
         if (!external(kind)) report("E-KIND-UNKNOWN", "error", id, in.name + " is of kind " + kind + ", which no loaded domain declares");
     }}
-  }}
+{self.language.capture()}  }}
 {reopen_after}{carry}  for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     Instance& in = instances[static_cast<std::size_t>(id)];
     switch (in.kind) {{

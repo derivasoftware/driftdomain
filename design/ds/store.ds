@@ -109,13 +109,25 @@ package driftdomain@drift {
         + file: std::string
         + line: std::int64_t
         + located: bool
-        + many present: std::set<std::string>
+        + present: KeySet   // by the key table's numbers (DS-1133)
         + many history: std::vector<Ojson>
         + written: std::map<std::string, std::vector<std::string>>
         + wroteAt: std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> { @requirement REQ-01411-1 }
-        + many keys: std::set<std::string>
+        + keys: KeySet
         + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + qname() -> std::string
+      }
+
+      class KeySet {                       // an instance's keys as bits, each a member name's number in its store's key table (DS-1133)
+        @requirement REQ-00904-1
+        + KeySet()
+        + KeySet(keys: std::initializer_list<int>)
+        + insert(key: int) -> void         // a negative key, a name no kind declares: none held
+        + count(key: int) -> std::size_t   // 1 when it holds the key, as std::set::count
+        - static bit(at: std::size_t) -> std::uint64_t
+        - kInPlace: std::size_t            // the words held in place: 256 keys before it allocates
+        - inPlace_: std::array<std::uint64_t, kInPlace>
+        - many more_: std::vector<std::uint64_t>
       }
 
       class Relation {                     // a ref's pairs (from, to), indexed both ways
@@ -523,9 +535,12 @@ package driftdomain@drift {
           + static parameterNames(params: TableValue) -> std::vector<std::string> { @requirement REQ-00917-1 }
           + static entityName(id: std::string) -> std::string { @requirement REQ-00916-1 }
           + static shortName(name: std::string) -> std::string
-          - link(in: TableInstance) -> void
-          - edge(word: std::string, from: std::string, to: std::string) -> void
-          - static listed(by: std::map<std::string, std::vector<std::string>>, key: std::string) -> std::vector<std::string>
+          - link(i: int) -> void
+          - word(w: std::string) -> std::size_t                // a relation's place in relations_, made on its first use (DS-1134)
+          - named(w: std::string) -> const RelationIndex*
+          - idOf(name: std::string) -> int
+          - nameOf(i: int) -> std::string
+          - names(s: Span) -> std::vector<std::string>
           - find(id: std::string) -> const TableInstance*
           - isA(kind: int, ancestor: int) -> bool
           - related(kind: std::vector<int>) -> std::set<int>
@@ -535,15 +550,35 @@ package driftdomain@drift {
           - many flags_: std::set<std::string>
           - many fields_: std::set<std::string>
           - declaring_: std::map<int, std::vector<int>>
-          - instances_: std::map<std::string, int>
+          - instances_: std::unordered_map<std::string, int>   // a name -> its first instance
+          - first_: std::vector<int>                         // an instance -> the first instance of its name
+          - byName_: std::vector<int>                        // the first instance of each name, in the order of the names
+          - rank_: std::vector<int>                          // such an instance -> its place in byName_
           - written_: std::map<std::string, std::set<std::string>>
           - members_: std::map<std::string, std::vector<std::string>>
-          - forward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
-          - backward_: std::map<std::string, std::map<std::string, std::vector<std::string>>>
-          - parent_: std::map<std::string, std::string>
-          - children_: std::map<std::string, std::vector<std::string>>
+          - words_: std::map<std::string, std::size_t>       // a relation's word -> its place in relations_
+          - relations_: std::vector<RelationIndex>           // each relation's pairs, held both ways by index
+          - held_: RelationIndex                             // holder -> what it holds, by every contains ref, as written
           - pairs_: std::map<std::string, std::size_t> { @requirement REQ-01320-1 }
-          - held_: std::map<std::string, std::size_t> { @requirement REQ-01320-1 }
+          - heldCounts_: std::vector<std::size_t> { @requirement REQ-01320-1 }
+          - kNone: std::size_t
+          - kUncounted: std::size_t
+        }
+        class RelationSide {               // one way of a relation's pairs, by index: each key's values as written (DS-1134)
+          @requirement REQ-00916-1
+          + many keys: std::vector<int>
+          + many starts: std::vector<std::size_t>   // where each key's values begin; one more, the end
+          + many values: std::vector<int>
+          + of(key: int) -> Span                    // the values of key, as written; empty when it has none
+          + fill(pairs: std::vector<std::pair<int, int>>) -> void
+        }
+        class RelationIndex {              // a relation of TableFacts: its pairs as written, then both ways, its sources by name (DS-1134)
+          @requirement REQ-00916-1
+          + many written: std::vector<std::pair<int, int>>   // (from, to), as written; emptied once settled
+          + forward: RelationSide
+          + backward: RelationSide
+          + many holders: std::vector<int>
+          + settle(rank: std::vector<int>) -> void
         }
         class TableValues {                // an attribute's value as written, made what the rules read
           @requirement REQ-00919-1

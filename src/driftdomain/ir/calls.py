@@ -71,7 +71,7 @@ class Calls:
             return f"({idc}.is_object() && {idc}.contains({k}) && !{idc}.at({k}).is_null())", ("bool",)
         if not rest:
             raise ValueError("written takes a path to an attribute or a ref")
-        return f"at({self.x.sure(idc)}).keys.count({json.dumps(rest[-1])}) > 0", ("bool",)
+        return f"at({self.x.sure(idc)}).keys.count({self.x.model.key(rest[-1])} /* {rest[-1]} */) > 0", ("bool",)
 
     def intersects(self, args: list, env: dict, domain: str):
         a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
