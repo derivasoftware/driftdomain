@@ -331,7 +331,8 @@ package driftdomain@driftdomain {
         are walked: StructureCheck::checkCycles over R's relations whose start is of K's kinds and whose end of the
         kinds R targets; an expected end, or the start itself, is no edge; the starts in id order, each start's edges in
         the index's order; depth first from every start not yet done; one finding per back edge, once per set of ids,
-        its subject the cycle's first id. place at closing(c) reports at the edge that closes it, read from the
+        its subject the cycle's first id, binding every id of the cycle through Context::bound (DS-1121: a finding binds
+        the entities it names, its subject left out). place at closing(c) reports at the edge that closes it, read from the
         relation's location; without a place, at the first entity's. A value is join(c, text), the cycle's ids written
         in order, the first again at the end, as ds writes them. A second binding, a where, an assertion, any other
         value or place is refused, named.

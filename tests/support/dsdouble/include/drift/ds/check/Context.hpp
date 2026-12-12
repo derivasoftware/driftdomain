@@ -6,6 +6,9 @@
 #include "drift/ds/model/Metamodel.hpp"
 #include "drift/ds/model/Model.hpp"
 
+#include <string>
+#include <vector>
+
 namespace drift {
 namespace ds {
 namespace check {
@@ -17,6 +20,11 @@ class Context {
   const model::Model& model() const { return model_; }
   const model::Metamodel& metamodel() const { return metamodel_; }
   const Resolver& resolver() const { return resolver_; }
+  /// ds binds the declared entities of `reads` to the finding (DS-1121); the double hands the finding back as made, its
+  /// tests reading code, subject, message and place only.
+  drift::core::finding::Finding bound(drift::core::finding::Finding finding, const std::vector<std::string>& /*reads*/) const {
+    return finding;
+  }
 
  private:
   const model::Model& model_;
