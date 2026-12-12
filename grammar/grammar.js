@@ -122,7 +122,7 @@ module.exports = grammar({
       // no `for`: one evaluation over the workspace, a finding with no subject
       optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
       // the clauses after for, as one repeat of alternatives: CheckReader holds them to this order, each once (where,
-      // never/always, values, report at, place at, message, fix), so the texts read are a seq of optionals' alone; a
+      // never/always, values, report at, place at, binds, message, fix), so the texts read are a seq of optionals' alone; a
       // seq of optionals copies each expression's states per set of clauses that may follow it (DS-1054)
       repeat(choice(
         seq('where', field('where', $._expression)),
@@ -135,6 +135,8 @@ module.exports = grammar({
         // PROVISIONAL: `place at P`: where the finding is written, apart from its subject: an entity's line, or
         // closing(c), where the ref that closes a cycle is written; none, absent or unwritten: the subject's (DS-1048)
         seq('place', 'at', field('place', $._primary)),
+        // `binds E, ...`: the entities the finding binds besides its subject, each a variable the check binds (DS-1126)
+        seq('binds', field('binds', $.name), repeat(seq(',', field('binds', $.name)))),
         seq('message', field('message', $.string)),
         seq('fix', field('fix', $.string)))), '}'),
     _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),

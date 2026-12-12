@@ -65,8 +65,14 @@ class TestCheckClauses : public ::testing::Test {
  protected:
   /// The clauses in their order, each as a check over `c x` writes it.
   static std::vector<std::string> clauses() {
-    return {"where empty(x.inherits)", "never empty(x.inherits)", "values { n: count(x.inherits) }", "report at x",
-            "place at x", "message \"m\"", "fix \"f\""};
+    return {"where empty(x.inherits)",
+            "never empty(x.inherits)",
+            "values { n: count(x.inherits) }",
+            "report at x",
+            "place at x",
+            "binds x",
+            "message \"m\"",
+            "fix \"f\""};
   }
   /// The check written with these clauses after its for, read; the reader's refusal, or "" when read.
   static std::string read(const std::vector<std::string>& written) {
@@ -102,7 +108,7 @@ TEST_F(TestCheckClauses, RefusesAClauseWrittenTwice) {
 
 TEST_F(TestCheckClauses, RefusesAClauseWrittenBeforeOneItFollows) {
   const std::vector<std::string> all = clauses();
-  const std::vector<std::string> names = {"where", "never/always", "values", "report at", "place at", "message", "fix"};
+  const std::vector<std::string> names = {"where", "never/always", "values", "report at", "place at", "binds", "message", "fix"};
   for (std::size_t i = 0; i < all.size(); ++i)
     for (std::size_t j = i + 1; j < all.size(); ++j) {
       const std::string said = read({all[j], all[i]});

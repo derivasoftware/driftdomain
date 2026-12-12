@@ -68,6 +68,11 @@ void CheckLoader::check(const Json& written, int domain) {
     decl.place = written.at("place");
     resolveQuantifiers(decl.place, domain, where);
   }
+  if (written.contains("binds"))
+    for (const Json& name : written.at("binds")) {  // binds E, ...: the variables, by name (DS-1126)
+      if (!name.is_string()) throw LoadError(where + " binds: a variable's name");
+      decl.binds.push_back(name.get<std::string>());
+    }
   values(written, domain, where, decl);
   model_.addCheck(decl);
 }

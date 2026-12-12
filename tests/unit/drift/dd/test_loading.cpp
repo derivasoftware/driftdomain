@@ -255,6 +255,21 @@ TEST(TestIrLoader, RefusesAPlaceThatIsNoEntityOrAClosingOfNoCycle) {
   EXPECT_THROW(load(R"("place": {"call": "closing", "args": []})"), LoadError);
 }
 
+// DS-1126: binds names variables the check binds; a name it does not bind, or none, is refused at load. A variable whose
+// binding holds no entity, here a tag, is typed as any variable is, and binds nothing when run (CheckRunner::bound)
+TEST(TestIrLoader, RefusesABindsThatNamesNoVariableOfTheCheck) {
+  const std::string bind = R"("for": [{"var": "r", "entity": "req"}, {"var": "t", "in": {"path": ["r", "tags"]}}], "message": "m", )";
+  const auto load = [&bind](const std::string& binds) {
+    Model model;
+    IrLoader(model).load(Json::parse(LoadedDomain::ir(R"(, "checks": [{"code": "W-B", "severity": "warning", )" + bind + binds + "}]")));
+    return model.checks().back().binds;
+  };
+  EXPECT_EQ(load(R"("binds": ["r"])"), (std::vector<std::string>{"r"}));
+  EXPECT_EQ(load(R"("binds": ["t", "r"])"), (std::vector<std::string>{"t", "r"}));
+  EXPECT_THROW(load(R"("binds": ["z"])"), LoadError);  // bound by no binding of the check
+  EXPECT_THROW(load(R"("binds": [1])"), LoadError);    // no name
+}
+
 // DS-1048: ref_locations is {ref: {target: {file, line}}}; any other shape is refused
 TEST(TestInstanceLoader, RefusesRefLocationsOfTheWrongShape) {
   Model model;

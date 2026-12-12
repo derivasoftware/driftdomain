@@ -42,7 +42,8 @@ domain driftspec {
 
     // InterfaceContracts::checkRealisations: each operation of an interface a class realises, against the method the
     // class declares by its name, its own or the nearest base's, or its one overload (Resolver::member); a type as
-    // the idea it commits to, no qualifiers and no spaces (DS-215, DS-958). What the class does not declare is no finding
+    // the idea it commits to, no qualifiers and no spaces (DS-215, DS-958). What the class does not declare is no finding.
+    // The finding binds the operation and the class that realises it, as ds's does (DS-1126)
     check W-INTERFACE-SIGNATURE : warning {
       for class c, i in c.realises, o in i.operations, m in member(c.inherits, o) where kind(m) == "method"
       always join(unqualified(each(m.params, "type")), ", ") == join(unqualified(each(o.params, "type")), ", ") and
@@ -55,6 +56,7 @@ domain driftspec {
       }
       report at m
       place at m
+      binds o, c
       message "{m} takes and gives ({takes}) -> {gives}, and {o}, which {c} realises, takes and gives ({wants}) -> {promised}"
     }
 

@@ -118,3 +118,12 @@ class TestDsChain:
         assert set(reads) == {"realises_held", "operations_held"} and "held" in checks.uses
         one = chain.loop("i", steps[0][2], steps[0][3], "return", x, {}, "  INNER;\n")
         assert one.startswith("  const auto i_holds = realises_held.find(c.id);\n  if (i_holds == realises_held.end()) return;")
+
+    def test_a_chain_that_binds_names_gives_its_finding_to_dss_context_bound_with_their_ids_in_order(self):
+        """DS-1126: binds o, c, as ds's InterfaceContracts binds the operation and the class that realises it."""
+        bound = {**SIGNATURE, "binds": ["o", "c"]}
+        [(_, _, text, _, _)] = DsChecks(signature_domain(bound), "C", "structure").functions("W-INTERFACE-SIGNATURE")
+        assert "out.push_back(context.bound(context.metamodel().finding(model::Code::W_INTERFACE_SIGNATURE, " in text
+        assert "m.location, m.id), {o.id, c.id}));" in text
+        [(_, _, plain, _, _)] = DsChecks(signature_domain(), "C", "structure").functions("W-INTERFACE-SIGNATURE")
+        assert "context.bound(" not in plain

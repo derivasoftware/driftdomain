@@ -14,7 +14,8 @@ namespace dd {
 /// source text of a check, so each clause is written again from its expressions, in dd's own words.
 class CheckText {
  public:
-  /// Each clause of a check, its keyword and its text: for, where, never or always, the values, place at, message.
+  /// Each clause of a check, its keyword and its text: for, where, never or always, the values, place at, binds,
+  /// message.
   static std::vector<std::pair<std::string, std::string>> lines(const Json& check);
   /// An expression of the IR as dd writes it.
   static std::string expression(const Json& e);

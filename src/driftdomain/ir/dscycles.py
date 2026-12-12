@@ -51,6 +51,8 @@ class DsCycles:
         code = c["code"]
         if len(c["for"]) != 1:
             raise ValueError(f"{code} binds more than its cycles: ds's cycle walk has no such form")
+        if "binds" in c:  # ds's walk binds each cycle's entities itself (DS-1121), not what a clause names (DS-1126)
+            raise ValueError(f"{code} binds {', '.join(c['binds'])}: ds's cycle walk binds each cycle's entities itself")
         for clause in ("where", "assert"):
             if clause in c:
                 raise ValueError(f"{code} has {'an' if clause == 'assert' else 'a'} {clause}: ds's cycle walk reports every cycle it meets")

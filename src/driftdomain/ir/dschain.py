@@ -109,7 +109,7 @@ class DsChain:
         checks.fields |= x.fields
         reads: dict = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
         said = (f"  if (!{checks.bare(where)}) continue;\n" if where else "") + \
-            checks.report(code, var, None, values, broken, message, False, at, about)
+            checks.report(code, var, None, values, broken, message, False, at, about, checks.binds(code, c, bound))
         said = self.loops(steps, x, reads, said)
         if not any(h == "held" for _, h, _, _ in steps) and where:
             said = said.replace(f"  if (!{checks.bare(where)}) continue;\n", f"  if (!{checks.bare(where)}) return;\n", 1)

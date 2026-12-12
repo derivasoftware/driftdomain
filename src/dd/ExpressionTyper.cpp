@@ -40,6 +40,17 @@ void ExpressionTyper::checkChecks() const {
     for (const auto& value : check.values) typeOf(value.second, scope, where + " values " + value.first);
     if (check.hasSubject) typeOf(check.subject, scope, where + " report at");
     if (check.hasPlace) place(check, scope, where + " place at");
+    binds(check, scope, where + " binds");
+  }
+}
+
+// binds E, ...: each a variable the check binds, typed as an entity (DS-1126); one holding no entity binds nothing when run
+void ExpressionTyper::binds(const CheckDecl& check, const TypingScope& scope, const std::string& where) const {
+  for (const std::string& name : check.binds) {
+    bool bound = false;
+    for (const auto& var : check.vars) bound = bound || var.first == name;
+    if (!bound || typeOf(Json::object({{"path", Json::array({name})}}), scope, where).form != StaticType::Form::Entity)
+      throw LoadError(where + " " + name + ": a variable the check binds");
   }
 }
 
