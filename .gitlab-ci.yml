@@ -61,6 +61,10 @@ variables:
 # the build reads PRUEBA_INCLUDE_DIR and the tests DD_RULE_FUZZ_DS from the environment: before_script runs in the
 # script's shell
 cpp-test:
+  variables:
+    # cpp.yml's list of test binaries, declared: a pattern that matches none fails the job, where the default only
+    # warns, so a renamed or unbuilt suite cannot pass green with no test run (DS-1128)
+    TEST_BINARIES: "test_*"
   before_script:
     - !reference [.prueba, script]
     - !reference [.ds, script]
