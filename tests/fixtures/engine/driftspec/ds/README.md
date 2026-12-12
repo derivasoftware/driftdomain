@@ -21,12 +21,12 @@ PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec
 
 ## ds's marks: `metamodel.json` (DS-1093)
 
-`test_ds_marks_parity` holds the driftspec domain's marks to ds's: the relations ds makes (`derived`) and the kinds that keep their children's order (`ordered`), as ds's export says them in its metamodel (DS-1094). `metamodel.json` keeps only those, each relation and kind by name with its mark. It was recorded with ds 0.3.63 (driftspec !689, DS-1094); to re-record it, from driftdomain's root:
+`test_ds_marks_parity` holds the driftspec domain's marks to ds's: the relations ds makes (`derived`) and the kinds that keep their children's order (`ordered`), as ds's export says them in its metamodel (DS-1094); and where each kind is held, the kinds ds gives as its `parents` (DS-984: a module's attributes, ds's REQ-00981-1). `metamodel.json` keeps only those, each relation and kind by name with its mark and its parents. It was recorded with ds 0.3.88 (driftspec efb52608, DS-984); to re-record it, from driftdomain's root:
 
 ```sh
 (cd tests/fixtures/engine/driftspec/ds && <ds> export .) | python3 -c "import json,sys; d=json.load(sys.stdin); m=d['metamodel']; \
   json.dump({'ds': d['version'], 'relations': sorted(({'kind': r['kind'], 'derived': r['derived']} for r in m['relations']), key=lambda r: r['kind']), \
-  'kinds': sorted(({'kind': k['kind'], 'ordered': k['ordered']} for k in m['kinds']), key=lambda k: k['kind'])}, sys.stdout, indent=2); print()" \
+  'kinds': sorted(({'kind': k['kind'], 'ordered': k['ordered'], 'parents': sorted(k['parents'])} for k in m['kinds']), key=lambda k: k['kind'])}, sys.stdout, indent=2); print()" \
   > tests/fixtures/engine/driftspec/ds/metamodel.json
 ```
 
