@@ -331,7 +331,8 @@ package driftdomain@driftdomain {
         are walked: StructureCheck::checkCycles over R's relations whose start is of K's kinds and whose end of the
         kinds R targets; an expected end, or the start itself, is no edge; the starts in id order, each start's edges in
         the index's order; depth first from every start not yet done; one finding per back edge, once per set of ids,
-        its subject the cycle's first id. place at closing(c) reports at the edge that closes it, read from the
+        its subject the cycle's first id, binding every id of the cycle through Context::bound (DS-1121: a finding binds
+        the entities it names, its subject left out). place at closing(c) reports at the edge that closes it, read from the
         relation's location; without a place, at the first entity's. A value is join(c, text), the cycle's ids written
         in order, the first again at the end, as ds writes them. A second binding, a where, an assertion, any other
         value or place is refused, named.
@@ -1363,8 +1364,6 @@ package driftdomain@driftdomain {
         + first(args: list) -> str
         + stem(args: list) -> str
         + spelling(args: list) -> str
-        + unqualified(args: list) -> str { @requirement REQ-01576-1 }   // ds's WrittenType, its spaces dropped (DS-958)
-        + join(args: list) -> str { @requirement REQ-01576-1 }   // a parameter list's unqualified types
         + matches(args: list) -> str
         + static plain(text: str) -> str
         + message(template: str) -> str
@@ -1395,11 +1394,6 @@ package driftdomain@driftdomain {
         + checked(code: str, c: dict) -> dict
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static unknown(bound: list) -> bool
-        + static chained(c: dict) -> bool { @requirement REQ-01576-1 }   // three bindings or a member one (DS-958)
-        + chain(code: str, c: dict) -> list[tuple[str, str, tuple, str]] { @requirement REQ-01576-1 }
-        + declared(code: str, c: dict, var: str, holder: str) -> str { @requirement REQ-01576-1 }
-        + nested(code: str, c: dict, member: str) -> tuple[str, str, dict] { @requirement REQ-01576-1 }
-        + static bound(code: str, c: dict, key: str, bound: list) -> str { @requirement REQ-01576-1 }
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
         + parameters(var: str, reads: dict) -> str
@@ -1428,6 +1422,31 @@ package driftdomain@driftdomain {
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dschain {
+      class DsChain {                          // a check whose bindings chain, as nested loops (DS-958, DS-1131)
+        @requirement REQ-01576-1
+        + refs checks: DsChecks
+        + refs domain: DsDomain
+        + static chained(c: dict) -> bool        // three bindings or a member one
+        + chain(code: str, c: dict) -> list[tuple[str, str, tuple, str]]
+        + held(code: str, var: str, inner: dict, env: dict) -> tuple[str, str, tuple, str] | None
+        + member(code: str, c: dict, var: str, inner: dict, env: dict) -> tuple[str, str, tuple, str]
+        + declared(code: str, c: dict, var: str, holder: str) -> str
+        + static kinds(e: dict, var: str) -> list[str]
+        + nested(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + loops(steps: list, x: DsExpressions, reads: dict, said: str) -> str
+        + loop(v: str, of: tuple, entity: str, skip: str, x: DsExpressions, reads: dict, said: str) -> str
+        + static bound(code: str, c: dict, key: str, bound: list) -> str
+      }
+    }
+    module dssignatures {
+      class DsSignatures {                     // a signature's types as InterfaceContracts compares them (DS-958, DS-1131)
+        @requirement REQ-01576-1
+        + refs x: DsExpressions
+        + unqualified(args: list) -> str         // ds's WrittenType, its spaces dropped
+        + join(args: list) -> str                // a parameter list's unqualified types
       }
     }
     module dscycles {

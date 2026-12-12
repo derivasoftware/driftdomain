@@ -44,8 +44,8 @@ class TestDsCycles:
         assert "std::map<std::string_view, std::vector<std::pair<std::string_view, drift::core::finding::Location>>> next;" in text
         assert "if (!reported.insert(key).second) continue;" in text
         assert 'path.append(i ? " refines " : "").append(closed[i]);' in text
-        assert ('out.push_back(context.metamodel().finding(model::Code::E_REFINES_CYCLE, "a cycle: " + path, edge.second, '
-                "std::string(cycle.front())));") in text
+        assert ('out.push_back(context.bound(context.metamodel().finding(model::Code::E_REFINES_CYCLE, "a cycle: " + path, '
+                "edge.second, std::string(cycle.front())), {cycle.begin(), cycle.end()}));") in text
         assert DsCycles.call("refinesCycle") == "  refinesCycle(context, index, out);\n"
 
     def test_without_a_place_the_finding_is_at_the_cycles_first_entity(self):
