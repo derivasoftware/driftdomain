@@ -398,11 +398,12 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00911-1
       title: Integration tests confirm dd check loads domains/driftspec, checks an empty instance document without an error, and checks the domain's spec document as its golden says
-      text: DS-964. dd check over domains/driftspec and the engine's empty instance document exits 0 and writes nothing on stderr; over tests/fixtures/engine/driftspec/spec.instances.json, on which each of the domain's checks fires, it gives spec.findings.json.
+      text: DS-964. dd check over domains/driftspec and the engine's empty instance document exits 0 and writes nothing on stderr; over tests/fixtures/engine/driftspec/spec.instances.json, on which each of the domain's checks fires, it gives spec.findings.json. DS-1129: a diagram of each kind ds takes and one showing every extra ds takes are none refused; a stray kind and extra are.
       method: test
       tests:
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.LoadsTheDriftspecDomainItKeeps
         tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays
+        tests/integration/drift/dd/test_check_domains.cpp::TestCheckDomains.TakesEveryDiagramKindAndExtraDsTakes
     }
 
     requirement REQ-00915-1 {
