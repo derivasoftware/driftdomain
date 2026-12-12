@@ -1362,8 +1362,6 @@ package driftdomain@driftdomain {
         + first(args: list) -> str
         + stem(args: list) -> str
         + spelling(args: list) -> str
-        + unqualified(args: list) -> str { @requirement REQ-01576-1 }   // ds's WrittenType, its spaces dropped (DS-958)
-        + join(args: list) -> str { @requirement REQ-01576-1 }   // a parameter list's unqualified types
         + matches(args: list) -> str
         + static plain(text: str) -> str
         + message(template: str) -> str
@@ -1394,11 +1392,6 @@ package driftdomain@driftdomain {
         + checked(code: str, c: dict) -> dict
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static unknown(bound: list) -> bool
-        + static chained(c: dict) -> bool { @requirement REQ-01576-1 }   // three bindings or a member one (DS-958)
-        + chain(code: str, c: dict) -> list[tuple[str, str, tuple, str]] { @requirement REQ-01576-1 }
-        + declared(code: str, c: dict, var: str, holder: str) -> str { @requirement REQ-01576-1 }
-        + nested(code: str, c: dict, member: str) -> tuple[str, str, dict] { @requirement REQ-01576-1 }
-        + static bound(code: str, c: dict, key: str, bound: list) -> str { @requirement REQ-01576-1 }
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
         + parameters(var: str, reads: dict) -> str
@@ -1427,6 +1420,31 @@ package driftdomain@driftdomain {
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
+      }
+    }
+    module dschain {
+      class DsChain {                          // a check whose bindings chain, as nested loops (DS-958, DS-1131)
+        @requirement REQ-01576-1
+        + refs checks: DsChecks
+        + refs domain: DsDomain
+        + static chained(c: dict) -> bool        // three bindings or a member one
+        + chain(code: str, c: dict) -> list[tuple[str, str, tuple, str]]
+        + held(code: str, var: str, inner: dict, env: dict) -> tuple[str, str, tuple, str] | None
+        + member(code: str, c: dict, var: str, inner: dict, env: dict) -> tuple[str, str, tuple, str]
+        + declared(code: str, c: dict, var: str, holder: str) -> str
+        + static kinds(e: dict, var: str) -> list[str]
+        + nested(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + loops(steps: list, x: DsExpressions, reads: dict, said: str) -> str
+        + loop(v: str, of: tuple, entity: str, skip: str, x: DsExpressions, reads: dict, said: str) -> str
+        + static bound(code: str, c: dict, key: str, bound: list) -> str
+      }
+    }
+    module dssignatures {
+      class DsSignatures {                     // a signature's types as InterfaceContracts compares them (DS-958, DS-1131)
+        @requirement REQ-01576-1
+        + refs x: DsExpressions
+        + unqualified(args: list) -> str         // ds's WrittenType, its spaces dropped
+        + join(args: list) -> str                // a parameter list's unqualified types
       }
     }
     module dscycles {
