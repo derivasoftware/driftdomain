@@ -6,6 +6,9 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
 
 #include "drift/dd/Commands.hpp"
 
@@ -53,6 +56,31 @@ TEST_F(TestCheckDomains, LoadsTheDriftspecDomainItKeeps) {
       {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (fs::path(DD_ENGINE_FIXTURES) / "empty.json").string()}, out, err);
   EXPECT_EQ(code, 0) << err.str();
   EXPECT_EQ(err.str(), "");
+}
+
+// the driftspec domain takes every diagram kind and every extra ds takes (DS-1129): a diagram of each kind, one that
+// shows every extra, none refused; one diagram of a kind and an extra ds takes neither of, refused on both
+TEST_F(TestCheckDomains, TakesEveryDiagramKindAndExtraDsTakes) {
+  const std::vector<std::string> kinds{"class", "sequence", "state", "table", "requirement", "interface",
+                                       "tour",  "walkthrough", "calls", "calltree", "callers"};
+  const nlohmann::json extras = {"ownership", "multiplicity", "operators",     "notes",  "requirements",
+                                 "derived-stereotypes", "design", "verifications", "stacks", "rules"};
+  nlohmann::json instances = nlohmann::json::array();
+  for (const auto& kind : kinds)
+    instances.push_back({{"kind", "driftspec:views.diagram"}, {"name", "D_" + kind}, {"attributes", {{"kind", kind}}}});
+  instances.push_back({{"kind", "driftspec:views.diagram"}, {"name", "D_extras"}, {"attributes", {{"kind", "class"}, {"show", extras}}}});
+  instances.push_back({{"kind", "driftspec:views.diagram"}, {"name", "D_stray"}, {"attributes", {{"kind", "clas"}, {"show", {"colours"}}}}});
+  const fs::path file = fs::path(::testing::TempDir()) / "dd-diagram-values.json";
+  std::ofstream(file) << nlohmann::json{{"ir", "dd-ir/0"}, {"workspace", "t"}, {"instances", instances}}.dump();
+  std::ostringstream out;
+  std::ostringstream err;
+  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), file.string()}, out, err);
+  std::vector<std::string> refused;
+  const nlohmann::json said = nlohmann::json::parse(out.str());  // kept: a range over a temporary's member dangles
+  for (const auto& f : said.at("findings"))
+    if (f.at("code").get<std::string>() == "E-ATTR-TYPE") refused.push_back(f.at("message").get<std::string>());
+  EXPECT_EQ(refused, (std::vector<std::string>{"D_stray.kind is not a views.diagram-kind", "D_stray.show is not a set<views.extra>"}))
+      << out.str() << err.str();
 }
 
 // W-LANGUAGE-UNKNOWN in the driftspec domain judges a box's language as ds does (DS-973): language/shop.ds through
