@@ -331,7 +331,8 @@ package driftdomain@driftdomain {
         are walked: StructureCheck::checkCycles over R's relations whose start is of K's kinds and whose end of the
         kinds R targets; an expected end, or the start itself, is no edge; the starts in id order, each start's edges in
         the index's order; depth first from every start not yet done; one finding per back edge, once per set of ids,
-        its subject the cycle's first id. place at closing(c) reports at the edge that closes it, read from the
+        its subject the cycle's first id, binding every id of the cycle through Context::bound (DS-1121: a finding binds
+        the entities it names, its subject left out). place at closing(c) reports at the edge that closes it, read from the
         relation's location; without a place, at the first entity's. A value is join(c, text), the cycle's ids written
         in order, the first again at the end, as ds writes them. A second binding, a where, an assertion, any other
         value or place is refused, named.
@@ -561,11 +562,12 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01331-1
       title: An integration test confirms the tool re-records the conformance case from the ds export kept beside it, byte for byte as it is kept
-      text: DS-1027. tests/fixtures/engine/driftspec/ds/shop.export.json and shop.written.json give shop.instances.json, shop.names.json and shop.ds.json as committed. DS-1119: the tool maps every kind of ds's metamodel (metamodel.json), a state and a view among them, so an export of any workspace is re-recorded whole.
+      text: DS-1027. tests/fixtures/engine/driftspec/ds/shop.export.json and shop.written.json give shop.instances.json, shop.names.json and shop.ds.json as committed. DS-1119: the tool maps every kind of ds's metamodel (metamodel.json), a state and a view among them, so an export of any workspace is re-recorded whole. DS-1117: each contains the tool writes as a ref (a diagram's steps, a class's methods and attributes, an interface's operations, a module's attributes) is a contains ref the domain's holder kind has, taking the held kind.
       method: test
       tests:
         tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_the_kept_export_re_records_the_conformance_case_byte_for_byte
         tests/integration/python/test_dsexport_domain.py::TestDsExportDomain::test_it_maps_each_kind_ds_has_and_none_ds_lacks
+        tests/integration/python/test_dsexport_domain.py::TestDsExportDomain::test_each_contains_it_writes_is_a_contains_ref_of_the_holders_kind_to_the_held_kind
     }
 
     requirement REQ-01491-1 {

@@ -1,7 +1,7 @@
 domain driftspec {
   module structure {
     module members {
-      entity attribute : common.structure "a field of a class" {
+      entity attribute : common.structure "a field of a class, or a variable of a module" {
         trait artefacts.holds-artefacts
         trait logic.holds-rules
         attribute type: type? syntax "its type"
