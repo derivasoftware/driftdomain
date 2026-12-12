@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import arity_domain, signature_domain
+from conftest import arity_domain
 from driftdomain.ir.dsexpressions import DsExpressions
 
 __covers__ = (DsExpressions,)
@@ -379,23 +379,3 @@ class TestDsExpressionsLanguageForms:
         x.records.add("p")
         assert x.presence("written", "p", "default") == "!p.defaultValue.empty()"
         assert x.presence("written", "m", "argc") == "(m.fields.find(kArgc) != m.fields.end())"
-
-    def test_unqualified_is_dss_idea_of_a_text_and_join_of_a_parameter_lists_unqualified_types_is_types(self):
-        """DS-958: as InterfaceContracts writes a signature, through ds's own WrittenType."""
-        x = DsExpressions(signature_domain(), {"m": "structure.members.method"})
-        assert x.expr({"call": "unqualified", "args": [{"lit": "std::set<int>"}]}) == 'idea("std::set<int>")'
-        joined = {"call": "join", "args": [{"call": "unqualified", "args": [{"call": "each", "args": [
-            {"path": ["m", "params"]}, {"lit": "type"}]}]}, {"lit": ", "}]}
-        assert x.expr(joined) == 'types(m.params, ", ")'
-        assert {"idea", "types"} <= x.uses
-
-    def test_unqualified_of_a_list_and_any_other_join_or_each_alone_are_refused(self):
-        x = DsExpressions(signature_domain(), {"m": "structure.members.method"})
-        each = {"call": "each", "args": [{"path": ["m", "params"]}, {"lit": "name"}]}
-        for e, says in [({"call": "unqualified", "args": [each]}, "no unqualified of"),
-                        ({"call": "join", "args": [{"call": "unqualified", "args": [each]}, {"lit": ", "}]}, "no join of"),
-                        ({"call": "join", "args": [each, {"lit": ", "}]}, "no join of"),
-                        (each, "no call each")]:
-            with pytest.raises(ValueError, match=says):
-                x.expr(e)
-

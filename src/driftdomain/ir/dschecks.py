@@ -66,8 +66,10 @@ class DsChecks:
         if DsCycles.binds(c):  # the cycles of a ref: ds's walk (DS-1051)
             return DsCycles(self.domain, self.name).checked(c)
         bound = c.get("for", [])
-        if self.chained(c):
-            self.chain(code, c)  # each binding after the first held by an earlier one (DS-958): refused, named, if not
+        from driftdomain.ir.dschain import DsChain  # it holds DsChecks: imported here, as Expressions imports Calls
+
+        if DsChain.chained(c):
+            DsChain(self).chain(code, c)  # each binding after the first held by an earlier one (DS-958): refused, named, if not
         elif not 1 <= len(bound) <= 2 or "entity" not in bound[0] or \
                 (len(bound) == 2 and not (self.unknown(bound) or self.holding(c) is not None)):
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
@@ -89,125 +91,6 @@ class DsChecks:
         if len(targets) != 1 or not self.domain.kinds(targets[0]):
             return None
         return bound[1]["var"], ref, targets[0]
-
-    @staticmethod
-    def chained(c: dict) -> bool:
-        """Whether the check binds a chain (DS-958): three bindings or more, or a member found by its name; one or two
-        of the other forms keep their own writing (DS-1031, DS-1049), so what ds generates of them stays as it is."""
-        bound = c.get("for", [])
-        return len(bound) >= 3 or (len(bound) == 2 and bound[1].get("in", {}).get("call") == "member")
-
-    def chain(self, code: str, c: dict) -> list[tuple[str, str, tuple, str]]:
-        """The bindings after the first, in order, each held by an earlier one (DS-958): (var, how, of, its entity).
-        `held`: v in x.R, R a ref of x's entity to one entity of the domain, a kind of ds or a base of several, of being
-        (x, R) (as DS-1049's member binding, from any earlier binding); `member`: m in member(x.inherits, o), the member
-        of x's class named as o is, its own or the nearest base's, or its one overload, ds's Resolver::member, of being
-        (x, o), its entity the one of x's members the where names by kind(m) == "<kind>". Any other is refused, named."""
-        bound = c["for"]
-        if "entity" not in bound[0]:
-            raise ValueError(f"{code} binds other than one entity first: ds checks have no such form")
-        env = {bound[0]["var"]: bound[0]["entity"]}
-        steps = []
-        for b in bound[1:]:
-            var, inner = b.get("var", ""), b.get("in", {})
-            if var in env or var in self.TAKEN:
-                raise ValueError(f"{code} binds {var}, a name the generated member takes")
-            path, args = inner.get("path", []), inner.get("args", [])
-            if len(path) == 2 and path[0] in env:
-                ref = self.domain.member(env[path[0]], "refs", path[1])
-                targets = self.domain.targets(ref) if ref is not None else []
-                if len(targets) != 1 or not self.domain.kinds(targets[0]):
-                    raise ValueError(f"{code} binds {var} in {'.'.join(path)}: ds checks hold a member by a ref to one kind")
-                steps.append((var, "held", (path[0], ref), targets[0]))
-                env[var] = targets[0]
-                continue
-            holder = args[0].get("path", []) if inner.get("call") == "member" and len(args) == 2 else []
-            named = args[1].get("path", []) if len(holder) == 2 else []
-            if holder[1:] != ["inherits"] or holder[0] not in env or len(named) != 1 or named[0] not in env or \
-                    self.domain.kind(env[holder[0]]) != "Class":
-                raise ValueError(f"{code} binds {var} in {json.dumps(inner)[:60]}: ds checks have no such binding")
-            steps.append((var, "member", (holder[0], named[0]), self.declared(code, c, var, env[holder[0]])))
-            env[var] = steps[-1][3]
-        return steps
-
-    def declared(self, code: str, c: dict, var: str, holder: str) -> str:
-        """The entity a member binding's var is: the one of the holder's members whose kind the where names,
-        kind(m) == "<kind>" alone or in an and; Resolver::member gives a member of any kind, the where keeps one."""
-        def kinds(e: dict) -> list[str]:
-            if e.get("op") == "and":
-                return kinds(e["l"]) + kinds(e["r"])
-            left, right = e.get("l", {}), e.get("r", {})
-            if e.get("op") == "==" and left.get("call") == "kind" and left.get("args") == [{"path": [var]}] and \
-                    isinstance(right.get("lit"), str):
-                return [right["lit"]]
-            return []
-        said = kinds(c.get("where") or {})
-        held = [t for r in self.domain.members(holder, "refs") if r.get("base") == "contains" for t in self.domain.targets(r)]
-        found = [t for t in held if said and (self.domain.kind(t) or "").lower() == said[0].replace("-", "")]
-        if len(said) != 1 or len(found) != 1:
-            raise ValueError(f"{code} binds {var} by member(): its where names its kind, kind({var}) == \"<kind>\", one "
-                             f"its holder declares")
-        return found[0]
-
-    def nested(self, code: str, c: dict, member: str) -> tuple[str, str, dict]:
-        """A chain's check (DS-958): the first binding's fields, then a loop per held binding over the holder's members,
-        from the index made once (DS-1049), and for a member binding ds's Resolver::member, none skipping the binding;
-        each binding's fields read once it is bound, the where and the report in the innermost."""
-        var = c["for"][0]["var"]
-        steps = self.chain(code, c)
-        x = DsExpressions(self.domain, {var: c["for"][0]["entity"], **{v: e for v, _, _, e in steps}})
-        x.diagram_names = code in self.domain.diagram_name_codes
-        bound = [var] + [v for v, _, _, _ in steps]
-        at, about = (self.bound(code, c, k, bound) for k in ("place", "subject"))
-        x.assure(c.get("where"))
-        where = x.expr(c["where"]) if c.get("where") else None
-        values = {self.named(code, n, x): x.value(e) for n, e in c.get("values", {}).items()}
-        broken = self.broken(c, x)
-        message = x.message(c["message"])
-        if x.absent or x.wholes or x.lists:
-            raise ValueError(f"{code} reads, under a chain of bindings, a value that may be absent, a number or a list: "
-                             "ds checks have no such form")
-        self.uses |= x.uses
-        self.fields |= x.fields
-        reads: dict = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
-        said = (f"  if (!{self.bare(where)}) continue;\n" if where else "") + \
-            self.report(code, var, None, values, broken, message, False, at, about)
-        for i in range(len(steps) - 1, -1, -1):
-            v, how, of, entity = steps[i]
-            # what skips: the next member in the loop this binding is in, or, in none, the whole check
-            outer = next((w for w, h, _, _ in reversed(steps[:i]) if h == "held"), None)
-            skip = "continue" if outer is not None else "return"
-            if how == "member":
-                said = (f"  const model::Entity* {v}_found = context.resolver().member({of[0]}.id, {of[1]}.name);\n"
-                        f"  if ({v}_found == nullptr) {skip};  // no member of that name: no finding\n"
-                        f"  const model::Entity& {v} = *{v}_found;\n"
-                        + "".join(self.read(n, *r, skip) for n, r in x.reads.items() if r[0] == v) + said)
-                continue
-            said = "".join(self.read(n, *r, "continue") for n, r in x.reads.items() if r[0] == v) + said
-            inner = "".join("  " + line + "\n" for line in said.splitlines())
-            name = f"{of[1]['name'].replace('-', '_')}_held"
-            self.uses.add("held")
-            reads[name] = ("members", (self.kept(of[1]), tuple(self.domain.kinds(entity))))
-            said = (f"  const auto {v}_holds = {name}.find({of[0]}.id);\n"
-                    f"  if ({v}_holds == {name}.end()) {skip};  // it holds none\n"
-                    f"  for (const model::Entity* {v}_found : {v}_holds->second) {{\n    const model::Entity& {v} = *{v}_found;\n"
-                    f"{inner}  }}\n")
-        if not any(h == "held" for _, h, _, _ in steps) and where:
-            said = said.replace(f"  if (!{self.bare(where)}) continue;\n", f"  if (!{self.bare(where)}) return;\n", 1)
-        body = self.statics(x) + "".join(self.read(n, *r) for n, r in x.reads.items() if r[0] == var)
-        body += said
-        params = self.parameters(var, reads)
-        return (f"  /// {code}\n  static void {member}({params});\n",
-                f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
-
-    @staticmethod
-    def bound(code: str, c: dict, key: str, bound: list) -> str:
-        """The variable a chain's finding is about (subject) or placed at (place): any it binds (DS-958)."""
-        path = c.get(key, {"path": [bound[0]]}).get("path", [])
-        if len(path) != 1 or path[0] not in bound:
-            raise ValueError(f"{code} {'reports' if key == 'subject' else 'is placed'} at {json.dumps(c.get(key))[:60]}: "
-                             "ds checks name a variable they bind")
-        return path[0]
 
     @staticmethod
     def unknown(bound: list) -> bool:
@@ -253,8 +136,10 @@ class DsChecks:
         if DsCycles.binds(c):
             self.uses.add("cycles")
             return (*DsCycles(self.domain, self.name).function(code, c, member), {member: ("cycles", c["for"][0]["cycles"]["ref"])})
-        if self.chained(c):
-            return self.nested(code, c, member)
+        from driftdomain.ir.dschain import DsChain  # it holds DsChecks: imported here, as Expressions imports Calls
+
+        if DsChain.chained(c):
+            return DsChain(self).nested(code, c, member)
         var = c["for"][0]["var"]
         holding = self.holding(c)
         x = self.expressions(code, c, holding)
