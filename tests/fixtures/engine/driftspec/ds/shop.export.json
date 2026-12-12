@@ -2037,6 +2037,155 @@
     },
     {
       "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "sig",
+      "kind": "package",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 236
+        },
+        "file": "./shop.ds",
+        "line": 223
+      },
+      "name": "sig",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "sig@cash",
+      "kind": "module",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 235
+        },
+        "file": "./shop.ds",
+        "line": 230
+      },
+      "name": "cash",
+      "scope": "sig@"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "sig@cash::Drawer",
+      "kind": "class",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 234
+        },
+        "file": "./shop.ds",
+        "line": 231
+      },
+      "name": "Drawer",
+      "scope": "sig@cash"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "param_records": [
+          {
+            "name": "coins",
+            "type": "std::set<int>"
+          }
+        ],
+        "params": "coins: std::set<int>",
+        "returns": "int",
+        "visibility": "+"
+      },
+      "flags": [],
+      "id": "sig@cash::Drawer::count",
+      "kind": "method",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 43,
+          "line": 233
+        },
+        "file": "./shop.ds",
+        "line": 233
+      },
+      "name": "count",
+      "scope": "sig@cash::Drawer"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "library"
+      },
+      "flags": [],
+      "id": "sig@drawer",
+      "kind": "interface",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 227
+        },
+        "file": "./shop.ds",
+        "line": 224
+      },
+      "name": "drawer",
+      "scope": "sig@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "param_records": [
+          {
+            "name": "coins",
+            "type": "std::vector<int>"
+          }
+        ],
+        "params": "coins: std::vector<int>",
+        "returns": "int"
+      },
+      "flags": [],
+      "id": "sig@drawer::count",
+      "kind": "operation",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 52,
+          "line": 226
+        },
+        "file": "./shop.ds",
+        "line": 226
+      },
+      "name": "count",
+      "scope": "sig@drawer"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "subject": "drawer::count"
+      },
+      "flags": [],
+      "id": "sig@drawer::count::sequence",
+      "kind": "sequence",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 229
+        },
+        "file": "./shop.ds",
+        "line": 228
+      },
+      "name": "drawer::count",
+      "scope": "sig@"
+    },
+    {
+      "expected": false,
       "fields": {
         "language": "pythn"
       },
@@ -2571,6 +2720,21 @@
       "message": "spelt is written in 'pythn', which looks like a misspelling of python",
       "severity": "warning",
       "subject": "spelt"
+    },
+    {
+      "code": "W-INTERFACE-SIGNATURE",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 43,
+          "line": 233
+        },
+        "file": "./shop.ds",
+        "line": 233
+      },
+      "message": "sig@cash::Drawer::count takes and gives (set<int>) -> int, and sig@drawer::count, which sig@cash::Drawer realises, takes and gives (vector<int>) -> int",
+      "severity": "warning",
+      "subject": "sig@cash::Drawer::count"
     }
   ],
   "format": 1,
@@ -2599,11 +2763,19 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "package",
         "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+        "ordered": false,
         "parents": [
           "package"
         ],
@@ -2625,11 +2797,19 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "module",
         "meaning": "a namespace of the code inside a package; modules nest and reopen",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -2691,6 +2871,13 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -2698,6 +2885,7 @@
         ],
         "kind": "requirement",
         "meaning": "what the system or a module promises",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -2816,6 +3004,13 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -2823,6 +3018,7 @@
         ],
         "kind": "verification",
         "meaning": "how a requirement or a constraint is proved",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -2892,6 +3088,13 @@
             "source": "written",
             "type": "names",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -2899,6 +3102,7 @@
         ],
         "kind": "constraint",
         "meaning": "a requirement every instance of what it binds obeys",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -2994,11 +3198,19 @@
             "source": "derived",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "usecase",
         "meaning": "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -3028,11 +3240,19 @@
             "source": "syntax",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "outcome",
         "meaning": "one way a use case ends: default when it goes well, a named scenario when it does not",
+        "ordered": false,
         "parents": [
           "usecase"
         ],
@@ -3068,11 +3288,19 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "interface",
         "meaning": "an external interface of a process or a library",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -3144,11 +3372,19 @@
             "source": "written",
             "type": "name",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "operation",
         "meaning": "an operation an interface offers",
+        "ordered": false,
         "parents": [
           "interface"
         ],
@@ -3163,11 +3399,19 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "view",
         "meaning": "a state of an interface's navigation",
+        "ordered": false,
         "parents": [
           "state"
         ],
@@ -3232,6 +3476,7 @@
         ],
         "kind": "class",
         "meaning": "a class or a dataclass",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -3253,11 +3498,19 @@
             "source": "syntax",
             "type": "names",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "enum",
         "meaning": "a closed set of values",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -3326,6 +3579,7 @@
         "flags": [],
         "kind": "function",
         "meaning": "a free function of a module",
+        "ordered": false,
         "parents": [
           "module"
         ],
@@ -3400,6 +3654,7 @@
         ],
         "kind": "method",
         "meaning": "an operation of a class",
+        "ordered": false,
         "parents": [
           "class"
         ],
@@ -3428,6 +3683,13 @@
             "source": "syntax",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [
@@ -3439,6 +3701,7 @@
         ],
         "kind": "attribute",
         "meaning": "a field of a class, or a variable of a module (DS-26)",
+        "ordered": false,
         "parents": [
           "class",
           "module"
@@ -3468,11 +3731,19 @@
             "source": "syntax",
             "type": "type",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "operator",
         "meaning": "an operator of a class",
+        "ordered": false,
         "parents": [
           "class"
         ],
@@ -3501,11 +3772,19 @@
             "source": "syntax",
             "type": "type",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "sequence",
         "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order",
+        "ordered": true,
         "parents": [
           "package",
           "module"
@@ -3626,11 +3905,19 @@
             "source": "derived",
             "type": "names",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "message",
         "meaning": "one step of a sequence: a call, a return or a fail",
+        "ordered": false,
         "parents": [
           "sequence",
           "frame"
@@ -3702,11 +3989,19 @@
             "source": "derived",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "frame",
         "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names",
+        "ordered": true,
         "parents": [
           "sequence",
           "frame"
@@ -3743,11 +4038,19 @@
             "source": "syntax",
             "type": "records",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "state",
         "meaning": "the state machine of a class or the navigation of an interface",
+        "ordered": false,
         "parents": [
           "package",
           "module"
@@ -3887,11 +4190,19 @@
             "source": "syntax",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "diagram",
         "meaning": "a view asked of the model",
+        "ordered": true,
         "parents": [],
         "top": true
       },
@@ -3946,11 +4257,19 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "rule",
         "meaning": "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -3992,11 +4311,19 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "definition",
         "meaning": "a relation derived from others: its parameters, and each case in which it holds for them",
+        "ordered": false,
         "parents": [
           "package",
           "module",
@@ -4048,11 +4375,19 @@
             "source": "written",
             "type": "text",
             "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
           }
         ],
         "flags": [],
         "kind": "step",
         "meaning": "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says",
+        "ordered": false,
         "parents": [
           "diagram"
         ],
@@ -4061,6 +4396,7 @@
     ],
     "relations": [
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -4328,6 +4664,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module"
@@ -4339,6 +4676,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -4364,6 +4702,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -4389,6 +4728,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "requirement"
         ],
@@ -4399,6 +4739,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "verification"
         ],
@@ -4410,6 +4751,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "requirement",
           "verification",
@@ -4421,6 +4763,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "class",
           "operation"
@@ -4443,6 +4786,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "sequence"
         ],
@@ -4453,6 +4797,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "class",
           "usecase"
@@ -4475,6 +4820,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "class"
         ],
@@ -4485,6 +4831,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -4496,6 +4843,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -4508,6 +4856,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "attribute"
         ],
@@ -4519,6 +4868,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "function",
           "method",
@@ -4537,6 +4887,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "sequence",
           "state"
@@ -4602,6 +4953,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "message"
         ],
@@ -4614,6 +4966,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "message",
           "frame"
@@ -4625,6 +4978,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "sequence"
         ],
@@ -4638,6 +4992,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "sequence"
         ],
@@ -4650,6 +5005,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "state"
         ],
@@ -4661,6 +5017,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "state"
         ],
@@ -4672,6 +5029,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "package",
           "module",
@@ -4684,6 +5042,7 @@
         ]
       },
       {
+        "derived": true,
         "from": [
           "package",
           "module",
@@ -4702,12 +5061,14 @@
         ]
       },
       {
+        "derived": false,
         "from": [],
         "kind": "refers",
         "meaning": "an annotation the language gives no meaning to",
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -4718,6 +5079,7 @@
         ]
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -4726,6 +5088,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -4734,6 +5097,7 @@
         "to": []
       },
       {
+        "derived": false,
         "from": [
           "step"
         ],
@@ -4744,6 +5108,20 @@
     ]
   },
   "relations": [
+    {
+      "from": "CST-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 147
+        },
+        "file": "./shop.ds",
+        "line": 144
+      },
+      "to": "extra"
+    },
     {
       "from": "REQ-00001-1",
       "kind": "about",
@@ -4787,6 +5165,20 @@
       "to": "shop"
     },
     {
+      "from": "REQ-00003-1",
+      "kind": "refines",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 25,
+          "line": 19
+        },
+        "file": "./shop.ds",
+        "line": 19
+      },
+      "to": "REQ-00004-1"
+    },
+    {
       "from": "REQ-00004-1",
       "kind": "about",
       "location": {
@@ -4801,32 +5193,18 @@
       "to": "shop"
     },
     {
-      "from": "VER-00001-1",
-      "kind": "about",
+      "from": "REQ-00004-1",
+      "kind": "refines",
       "location": {
-        "column": 3,
+        "column": 5,
         "end": {
-          "column": 4,
-          "line": 30
+          "column": 25,
+          "line": 23
         },
         "file": "./shop.ds",
-        "line": 25
+        "line": 23
       },
-      "to": "shop"
-    },
-    {
-      "from": "VER-00002-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 35
-        },
-        "file": "./shop.ds",
-        "line": 31
-      },
-      "to": "shop"
+      "to": "REQ-00003-1"
     },
     {
       "from": "UC-00001-1",
@@ -4843,6 +5221,20 @@
       "to": "shop"
     },
     {
+      "from": "UC-00001-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 38
+        },
+        "file": "./shop.ds",
+        "line": 36
+      },
+      "to": "UC-00002-1"
+    },
+    {
       "from": "UC-00002-1",
       "kind": "about",
       "location": {
@@ -4855,6 +5247,20 @@
         "line": 39
       },
       "to": "shop"
+    },
+    {
+      "from": "UC-00002-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 41
+        },
+        "file": "./shop.ds",
+        "line": 39
+      },
+      "to": "UC-00001-1"
     },
     {
       "from": "UC-00003-1",
@@ -4913,354 +5319,186 @@
       "to": "shop"
     },
     {
-      "from": "shop",
-      "kind": "exposes",
+      "from": "UC-00006-1",
+      "kind": "inherits",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 57
+          "line": 53
         },
         "file": "./shop.ds",
-        "line": 54
+        "line": 51
       },
-      "to": "shop@api"
+      "to": "UC-00005-1"
     },
     {
-      "from": "shop@api",
-      "kind": "contains",
+      "from": "UC-00007-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 156
+        },
+        "file": "./shop.ds",
+        "line": 154
+      },
+      "to": "extra"
+    },
+    {
+      "from": "UC-00008-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 159
+        },
+        "file": "./shop.ds",
+        "line": 157
+      },
+      "to": "extra"
+    },
+    {
+      "from": "UC-00008-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 159
+        },
+        "file": "./shop.ds",
+        "line": 157
+      },
+      "to": "UC-00007-1"
+    },
+    {
+      "from": "UC-00009-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 162
+        },
+        "file": "./shop.ds",
+        "line": 160
+      },
+      "to": "extra"
+    },
+    {
+      "from": "UC-00009-1",
+      "kind": "inherits",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 162
+        },
+        "file": "./shop.ds",
+        "line": 160
+      },
+      "to": "UC-00008-1"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 30
+        },
+        "file": "./shop.ds",
+        "line": 25
+      },
+      "to": "shop"
+    },
+    {
+      "from": "VER-00001-1",
+      "kind": "verifies",
       "location": {
         "column": 5,
-        "end": {
-          "column": 46,
-          "line": 56
-        },
-        "file": "./shop.ds",
-        "line": 56
-      },
-      "to": "shop@api::run"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 62
-        },
-        "file": "./shop.ds",
-        "line": 58
-      },
-      "to": "shop@RULE-1"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 67
-        },
-        "file": "./shop.ds",
-        "line": 63
-      },
-      "to": "shop@RULE-2"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 71
-        },
-        "file": "./shop.ds",
-        "line": 68
-      },
-      "to": "shop@RULE-3"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 77
-        },
-        "file": "./shop.ds",
-        "line": 72
-      },
-      "to": "shop@RULE-4"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 80
-        },
-        "file": "./shop.ds",
-        "line": 78
-      },
-      "to": "shop@DEF-1"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 82
-        },
-        "file": "./shop.ds",
-        "line": 81
-      },
-      "to": "shop@DEF-3"
-    },
-    {
-      "from": "shop",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 108
-        },
-        "file": "./shop.ds",
-        "line": 83
-      },
-      "to": "shop@store"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 86
-        },
-        "file": "./shop.ds",
-        "line": 84
-      },
-      "to": "shop@store::Left"
-    },
-    {
-      "from": "shop@store::Left",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 21,
-          "line": 85
-        },
-        "file": "./shop.ds",
-        "line": 85
-      },
-      "to": "shop@store::Left::go"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 89
-        },
-        "file": "./shop.ds",
-        "line": 87
-      },
-      "to": "shop@store::Right"
-    },
-    {
-      "from": "shop@store::Right",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 23,
-          "line": 88
-        },
-        "file": "./shop.ds",
-        "line": 88
-      },
-      "to": "shop@store::Right::stop"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 94
-        },
-        "file": "./shop.ds",
-        "line": 90
-      },
-      "to": "shop@store::Point"
-    },
-    {
-      "from": "shop@store::Point",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 34,
-          "line": 92
-        },
-        "file": "./shop.ds",
-        "line": 92
-      },
-      "to": "shop@store::Point::norm"
-    },
-    {
-      "from": "shop@store::Point",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 34,
-          "line": 93
-        },
-        "file": "./shop.ds",
-        "line": 93
-      },
-      "to": "shop@store::Point::size"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 97
-        },
-        "file": "./shop.ds",
-        "line": 95
-      },
-      "to": "shop@store::Desk"
-    },
-    {
-      "from": "shop@store::Desk",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 34,
-          "line": 96
-        },
-        "file": "./shop.ds",
-        "line": 96
-      },
-      "to": "shop@store::Desk::sell"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 103
-        },
-        "file": "./shop.ds",
-        "line": 98
-      },
-      "to": "shop@store::Desk::sell::sequence"
-    },
-    {
-      "from": "shop@store::Desk::sell::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 26,
-          "line": 99
-        },
-        "file": "./shop.ds",
-        "line": 99
-      },
-      "to": "shop@store::Desk::sell::sequence::m0"
-    },
-    {
-      "from": "shop@store::Desk::sell::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 7,
         "end": {
           "column": 29,
-          "line": 100
+          "line": 29
         },
         "file": "./shop.ds",
-        "line": 100
+        "line": 29
       },
-      "to": "shop@store::Desk::sell::sequence::m1"
+      "to": "REQ-00001-1"
     },
     {
-      "from": "shop@store::Desk::sell::sequence",
-      "kind": "contains",
+      "from": "VER-00002-1",
+      "kind": "about",
       "location": {
-        "column": 7,
+        "column": 3,
         "end": {
-          "column": 32,
-          "line": 101
+          "column": 4,
+          "line": 35
         },
         "file": "./shop.ds",
-        "line": 101
+        "line": 31
       },
-      "to": "shop@store::Desk::sell::sequence::m2"
+      "to": "shop"
     },
     {
-      "from": "shop@store::Desk::sell::sequence",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 15,
-          "line": 102
-        },
-        "file": "./shop.ds",
-        "line": 102
-      },
-      "to": "shop@store::Desk::sell::sequence::m3"
-    },
-    {
-      "from": "shop@store",
-      "kind": "contains",
+      "from": "VER-00002-1",
+      "kind": "verifies",
       "location": {
         "column": 5,
         "end": {
-          "column": 6,
-          "line": 105
+          "column": 29,
+          "line": 34
         },
         "file": "./shop.ds",
-        "line": 104
+        "line": 34
       },
-      "to": "shop@store::add"
+      "to": "REQ-00003-1"
     },
     {
-      "from": "shop@store",
-      "kind": "contains",
+      "from": "VER-00009-1",
+      "kind": "about",
       "location": {
-        "column": 5,
+        "column": 3,
         "end": {
-          "column": 6,
-          "line": 107
+          "column": 4,
+          "line": 152
         },
         "file": "./shop.ds",
-        "line": 106
+        "line": 148
       },
-      "to": "shop@store::pad"
+      "to": "extra"
+    },
+    {
+      "from": "diagram:WALK_Odd",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 195
+        },
+        "file": "./shop.ds",
+        "line": 191
+      },
+      "to": "diagram:WALK_Odd::1"
+    },
+    {
+      "from": "diagram:WALK_Odd::1",
+      "kind": "shows",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 195
+        },
+        "file": "./shop.ds",
+        "line": 191
+      },
+      "to": "diagram:classes"
     },
     {
       "from": "diagram:WALK_Shop",
@@ -5305,116 +5543,32 @@
       "to": "diagram:WALK_Shop::3"
     },
     {
-      "from": "CST-00001-1",
-      "kind": "about",
+      "from": "diagram:WALK_Shop::1",
+      "kind": "shows",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 147
+          "line": 135
         },
         "file": "./shop.ds",
-        "line": 144
+        "line": 132
       },
-      "to": "extra"
+      "to": "diagram:classes"
     },
     {
-      "from": "VER-00009-1",
-      "kind": "about",
+      "from": "diagram:WALK_Shop::2",
+      "kind": "shows",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 152
+          "line": 138
         },
         "file": "./shop.ds",
-        "line": 148
+        "line": 136
       },
-      "to": "extra"
-    },
-    {
-      "from": "UC-00007-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 156
-        },
-        "file": "./shop.ds",
-        "line": 154
-      },
-      "to": "extra"
-    },
-    {
-      "from": "UC-00008-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 159
-        },
-        "file": "./shop.ds",
-        "line": 157
-      },
-      "to": "extra"
-    },
-    {
-      "from": "UC-00009-1",
-      "kind": "about",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 162
-        },
-        "file": "./shop.ds",
-        "line": 160
-      },
-      "to": "extra"
-    },
-    {
-      "from": "extra",
-      "kind": "exposes",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 166
-        },
-        "file": "./shop.ds",
-        "line": 163
-      },
-      "to": "extra@desk"
-    },
-    {
-      "from": "extra@desk",
-      "kind": "contains",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 48,
-          "line": 165
-        },
-        "file": "./shop.ds",
-        "line": 165
-      },
-      "to": "extra@desk::serve"
-    },
-    {
-      "from": "extra",
-      "kind": "contains",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 173
-        },
-        "file": "./shop.ds",
-        "line": 168
-      },
-      "to": "extra@RULE-9"
+      "to": "diagram:classes"
     },
     {
       "from": "extra",
@@ -5437,12 +5591,82 @@
         "column": 3,
         "end": {
           "column": 4,
+          "line": 173
+        },
+        "file": "./shop.ds",
+        "line": 168
+      },
+      "to": "extra@RULE-9"
+    },
+    {
+      "from": "extra",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 166
+        },
+        "file": "./shop.ds",
+        "line": 163
+      },
+      "to": "extra@desk"
+    },
+    {
+      "from": "extra",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
           "line": 186
         },
         "file": "./shop.ds",
         "line": 178
       },
       "to": "extra@till"
+    },
+    {
+      "from": "extra@RULE-9",
+      "kind": "satisfies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 169
+        },
+        "file": "./shop.ds",
+        "line": 169
+      },
+      "to": "REQ-00001-1"
+    },
+    {
+      "from": "extra@desk",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 165
+        },
+        "file": "./shop.ds",
+        "line": 165
+      },
+      "to": "extra@desk::serve"
+    },
+    {
+      "from": "extra@desk::serve",
+      "kind": "realises",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 48,
+          "line": 165
+        },
+        "file": "./shop.ds",
+        "line": 165
+      },
+      "to": "UC-00009-1"
     },
     {
       "from": "extra@till",
@@ -5459,20 +5683,6 @@
       "to": "extra@till::Till"
     },
     {
-      "from": "extra@till::Till",
-      "kind": "contains",
-      "location": {
-        "column": 7,
-        "end": {
-          "column": 23,
-          "line": 180
-        },
-        "file": "./shop.ds",
-        "line": 180
-      },
-      "to": "extra@till::Till::open"
-    },
-    {
       "from": "extra@till",
       "kind": "contains",
       "location": {
@@ -5485,6 +5695,20 @@
         "line": 182
       },
       "to": "extra@till::Till::open::sequence"
+    },
+    {
+      "from": "extra@till::Till",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 180
+        },
+        "file": "./shop.ds",
+        "line": 180
+      },
+      "to": "extra@till::Till::open"
     },
     {
       "from": "extra@till::Till::open::sequence",
@@ -5501,18 +5725,46 @@
       "to": "extra@till::Till::open::sequence::m0"
     },
     {
-      "from": "diagram:WALK_Odd",
-      "kind": "contains",
+      "from": "extra@till::Till::open::sequence",
+      "kind": "behaviour-of",
       "location": {
-        "column": 3,
+        "column": 5,
         "end": {
-          "column": 4,
-          "line": 195
+          "column": 6,
+          "line": 185
         },
         "file": "./shop.ds",
-        "line": 191
+        "line": 182
       },
-      "to": "diagram:WALK_Odd::1"
+      "to": "extra@till::Till::open"
+    },
+    {
+      "from": "extra@till::Till::open::sequence::m0",
+      "kind": "calls",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 184
+      },
+      "to": "extra@till::Till::open"
+    },
+    {
+      "from": "extra@till::Till::open::sequence::m0",
+      "kind": "expands-to",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 21,
+          "line": 184
+        },
+        "file": "./shop.ds",
+        "line": 184
+      },
+      "to": "extra@till::Till::open::sequence"
     },
     {
       "from": "langs",
@@ -5585,130 +5837,116 @@
       "to": "langs@f"
     },
     {
-      "from": "spelt",
+      "from": "shop",
       "kind": "contains",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 220
+          "line": 80
         },
         "file": "./shop.ds",
-        "line": 219
+        "line": 78
       },
-      "to": "spelt@inner"
+      "to": "shop@DEF-1"
     },
     {
-      "from": "REQ-00003-1",
-      "kind": "refines",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 25,
-          "line": 19
-        },
-        "file": "./shop.ds",
-        "line": 19
-      },
-      "to": "REQ-00004-1"
-    },
-    {
-      "from": "REQ-00004-1",
-      "kind": "refines",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 25,
-          "line": 23
-        },
-        "file": "./shop.ds",
-        "line": 23
-      },
-      "to": "REQ-00003-1"
-    },
-    {
-      "from": "VER-00001-1",
-      "kind": "verifies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 29,
-          "line": 29
-        },
-        "file": "./shop.ds",
-        "line": 29
-      },
-      "to": "REQ-00001-1"
-    },
-    {
-      "from": "VER-00002-1",
-      "kind": "verifies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 29,
-          "line": 34
-        },
-        "file": "./shop.ds",
-        "line": 34
-      },
-      "to": "REQ-00003-1"
-    },
-    {
-      "from": "UC-00001-1",
-      "kind": "inherits",
+      "from": "shop",
+      "kind": "contains",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 38
+          "line": 82
         },
         "file": "./shop.ds",
-        "line": 36
+        "line": 81
       },
-      "to": "UC-00002-1"
+      "to": "shop@DEF-3"
     },
     {
-      "from": "UC-00002-1",
-      "kind": "inherits",
+      "from": "shop",
+      "kind": "contains",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 41
+          "line": 62
         },
         "file": "./shop.ds",
-        "line": 39
+        "line": 58
       },
-      "to": "UC-00001-1"
+      "to": "shop@RULE-1"
     },
     {
-      "from": "UC-00006-1",
-      "kind": "inherits",
+      "from": "shop",
+      "kind": "contains",
       "location": {
         "column": 3,
         "end": {
           "column": 4,
-          "line": 53
+          "line": 67
         },
         "file": "./shop.ds",
-        "line": 51
+        "line": 63
       },
-      "to": "UC-00005-1"
+      "to": "shop@RULE-2"
     },
     {
-      "from": "shop@api::run",
-      "kind": "realises",
+      "from": "shop",
+      "kind": "contains",
       "location": {
-        "column": 5,
+        "column": 3,
         "end": {
-          "column": 46,
-          "line": 56
+          "column": 4,
+          "line": 71
         },
         "file": "./shop.ds",
-        "line": 56
+        "line": 68
       },
-      "to": "UC-00004-1"
+      "to": "shop@RULE-3"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 77
+        },
+        "file": "./shop.ds",
+        "line": 72
+      },
+      "to": "shop@RULE-4"
+    },
+    {
+      "from": "shop",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 57
+        },
+        "file": "./shop.ds",
+        "line": 54
+      },
+      "to": "shop@api"
+    },
+    {
+      "from": "shop",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 108
+        },
+        "file": "./shop.ds",
+        "line": 83
+      },
+      "to": "shop@store"
     },
     {
       "from": "shop@RULE-2",
@@ -5753,8 +5991,64 @@
       "to": "REQ-00001-1"
     },
     {
-      "from": "shop@store::Left",
-      "kind": "inherits",
+      "from": "shop@api",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 56
+        },
+        "file": "./shop.ds",
+        "line": 56
+      },
+      "to": "shop@api::run"
+    },
+    {
+      "from": "shop@api::run",
+      "kind": "realises",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 46,
+          "line": 56
+        },
+        "file": "./shop.ds",
+        "line": 56
+      },
+      "to": "UC-00004-1"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 97
+        },
+        "file": "./shop.ds",
+        "line": 95
+      },
+      "to": "shop@store::Desk"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 103
+        },
+        "file": "./shop.ds",
+        "line": 98
+      },
+      "to": "shop@store::Desk::sell::sequence"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
@@ -5764,11 +6058,25 @@
         "file": "./shop.ds",
         "line": 84
       },
-      "to": "shop@store::Right"
+      "to": "shop@store::Left"
     },
     {
-      "from": "shop@store::Right",
-      "kind": "inherits",
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 94
+        },
+        "file": "./shop.ds",
+        "line": 90
+      },
+      "to": "shop@store::Point"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
       "location": {
         "column": 5,
         "end": {
@@ -5778,7 +6086,105 @@
         "file": "./shop.ds",
         "line": 87
       },
-      "to": "shop@store::Left"
+      "to": "shop@store::Right"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 105
+        },
+        "file": "./shop.ds",
+        "line": 104
+      },
+      "to": "shop@store::add"
+    },
+    {
+      "from": "shop@store",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 107
+        },
+        "file": "./shop.ds",
+        "line": 106
+      },
+      "to": "shop@store::pad"
+    },
+    {
+      "from": "shop@store::Desk",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 96
+        },
+        "file": "./shop.ds",
+        "line": 96
+      },
+      "to": "shop@store::Desk::sell"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 26,
+          "line": 99
+        },
+        "file": "./shop.ds",
+        "line": 99
+      },
+      "to": "shop@store::Desk::sell::sequence::m0"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 29,
+          "line": 100
+        },
+        "file": "./shop.ds",
+        "line": 100
+      },
+      "to": "shop@store::Desk::sell::sequence::m1"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 32,
+          "line": 101
+        },
+        "file": "./shop.ds",
+        "line": 101
+      },
+      "to": "shop@store::Desk::sell::sequence::m2"
+    },
+    {
+      "from": "shop@store::Desk::sell::sequence",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 15,
+          "line": 102
+        },
+        "file": "./shop.ds",
+        "line": 102
+      },
+      "to": "shop@store::Desk::sell::sequence::m3"
     },
     {
       "from": "shop@store::Desk::sell::sequence",
@@ -5793,118 +6199,6 @@
         "line": 98
       },
       "to": "shop@store::Desk::sell"
-    },
-    {
-      "from": "diagram:WALK_Shop::1",
-      "kind": "shows",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 135
-        },
-        "file": "./shop.ds",
-        "line": 132
-      },
-      "to": "diagram:classes"
-    },
-    {
-      "from": "diagram:WALK_Shop::2",
-      "kind": "shows",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 138
-        },
-        "file": "./shop.ds",
-        "line": 136
-      },
-      "to": "diagram:classes"
-    },
-    {
-      "from": "UC-00008-1",
-      "kind": "inherits",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 159
-        },
-        "file": "./shop.ds",
-        "line": 157
-      },
-      "to": "UC-00007-1"
-    },
-    {
-      "from": "UC-00009-1",
-      "kind": "inherits",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 162
-        },
-        "file": "./shop.ds",
-        "line": 160
-      },
-      "to": "UC-00008-1"
-    },
-    {
-      "from": "extra@desk::serve",
-      "kind": "realises",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 48,
-          "line": 165
-        },
-        "file": "./shop.ds",
-        "line": 165
-      },
-      "to": "UC-00009-1"
-    },
-    {
-      "from": "extra@RULE-9",
-      "kind": "satisfies",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 29,
-          "line": 169
-        },
-        "file": "./shop.ds",
-        "line": 169
-      },
-      "to": "REQ-00001-1"
-    },
-    {
-      "from": "extra@till::Till::open::sequence",
-      "kind": "behaviour-of",
-      "location": {
-        "column": 5,
-        "end": {
-          "column": 6,
-          "line": 185
-        },
-        "file": "./shop.ds",
-        "line": 182
-      },
-      "to": "extra@till::Till::open"
-    },
-    {
-      "from": "diagram:WALK_Odd::1",
-      "kind": "shows",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 195
-        },
-        "file": "./shop.ds",
-        "line": 191
-      },
-      "to": "diagram:classes"
     },
     {
       "from": "shop@store::Desk::sell::sequence::m0",
@@ -5949,35 +6243,217 @@
       "to": "shop@store::pad"
     },
     {
-      "from": "extra@till::Till::open::sequence::m0",
-      "kind": "calls",
+      "from": "shop@store::Left",
+      "kind": "contains",
       "location": {
         "column": 7,
         "end": {
           "column": 21,
-          "line": 184
+          "line": 85
         },
         "file": "./shop.ds",
-        "line": 184
+        "line": 85
       },
-      "to": "extra@till::Till::open"
+      "to": "shop@store::Left::go"
     },
     {
-      "from": "extra@till::Till::open::sequence::m0",
-      "kind": "expands-to",
+      "from": "shop@store::Left",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 86
+        },
+        "file": "./shop.ds",
+        "line": 84
+      },
+      "to": "shop@store::Right"
+    },
+    {
+      "from": "shop@store::Point",
+      "kind": "contains",
       "location": {
         "column": 7,
         "end": {
-          "column": 21,
-          "line": 184
+          "column": 34,
+          "line": 92
         },
         "file": "./shop.ds",
-        "line": 184
+        "line": 92
       },
-      "to": "extra@till::Till::open::sequence"
+      "to": "shop@store::Point::norm"
+    },
+    {
+      "from": "shop@store::Point",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 34,
+          "line": 93
+        },
+        "file": "./shop.ds",
+        "line": 93
+      },
+      "to": "shop@store::Point::size"
+    },
+    {
+      "from": "shop@store::Right",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 23,
+          "line": 88
+        },
+        "file": "./shop.ds",
+        "line": 88
+      },
+      "to": "shop@store::Right::stop"
+    },
+    {
+      "from": "shop@store::Right",
+      "kind": "inherits",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 89
+        },
+        "file": "./shop.ds",
+        "line": 87
+      },
+      "to": "shop@store::Left"
+    },
+    {
+      "from": "sig",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 235
+        },
+        "file": "./shop.ds",
+        "line": 230
+      },
+      "to": "sig@cash"
+    },
+    {
+      "from": "sig",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 227
+        },
+        "file": "./shop.ds",
+        "line": 224
+      },
+      "to": "sig@drawer"
+    },
+    {
+      "from": "sig",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 229
+        },
+        "file": "./shop.ds",
+        "line": 228
+      },
+      "to": "sig@drawer::count::sequence"
+    },
+    {
+      "from": "sig@cash",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 6,
+          "line": 234
+        },
+        "file": "./shop.ds",
+        "line": 231
+      },
+      "to": "sig@cash::Drawer"
+    },
+    {
+      "from": "sig@cash::Drawer",
+      "kind": "contains",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 43,
+          "line": 233
+        },
+        "file": "./shop.ds",
+        "line": 233
+      },
+      "to": "sig@cash::Drawer::count"
+    },
+    {
+      "from": "sig@cash::Drawer",
+      "kind": "realises",
+      "location": {
+        "column": 7,
+        "end": {
+          "column": 24,
+          "line": 232
+        },
+        "file": "./shop.ds",
+        "line": 232
+      },
+      "to": "sig@drawer"
+    },
+    {
+      "from": "sig@drawer",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 52,
+          "line": 226
+        },
+        "file": "./shop.ds",
+        "line": 226
+      },
+      "to": "sig@drawer::count"
+    },
+    {
+      "from": "sig@drawer::count::sequence",
+      "kind": "behaviour-of",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 229
+        },
+        "file": "./shop.ds",
+        "line": 228
+      },
+      "to": "sig@drawer::count"
+    },
+    {
+      "from": "spelt",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 220
+        },
+        "file": "./shop.ds",
+        "line": 219
+      },
+      "to": "spelt@inner"
     }
   ],
-  "version": "0.3.50",
+  "version": "0.3.76",
   "walkthroughs": [
     {
       "id": "diagram:WALK_Empty",

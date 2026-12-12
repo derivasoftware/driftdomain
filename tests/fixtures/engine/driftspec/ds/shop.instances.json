@@ -1446,6 +1446,143 @@
     },
     {
       "kind": "driftspec:structure.package",
+      "name": "sig",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 223
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "cash",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 230
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "Drawer",
+      "attributes": {},
+      "refs": {
+        "methods": [
+          "Drawer.count"
+        ],
+        "realises": [
+          "drawer"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 231
+      },
+      "ref_locations": {
+        "methods": {
+          "Drawer.count": {
+            "file": "shop.ds",
+            "line": 233
+          }
+        },
+        "realises": {
+          "drawer": {
+            "file": "shop.ds",
+            "line": 232
+          }
+        }
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.method",
+      "name": "Drawer.count",
+      "attributes": {
+        "params": [
+          {
+            "name": "coins",
+            "type": "std::set<int>"
+          }
+        ],
+        "returns": "int",
+        "visibility": "public",
+        "label": "count"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 233
+      }
+    },
+    {
+      "kind": "driftspec:structure.interface",
+      "name": "drawer",
+      "attributes": {
+        "kind": "library"
+      },
+      "refs": {
+        "operations": [
+          "drawer.count"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 224
+      },
+      "ref_locations": {
+        "operations": {
+          "drawer.count": {
+            "file": "shop.ds",
+            "line": 226
+          }
+        }
+      }
+    },
+    {
+      "kind": "driftspec:structure.members.operation",
+      "name": "drawer.count",
+      "attributes": {
+        "params": [
+          {
+            "name": "coins",
+            "type": "std::vector<int>"
+          }
+        ],
+        "returns": "int"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 226
+      }
+    },
+    {
+      "kind": "driftspec:behaviour.sequence",
+      "name": "drawer.count.sequence",
+      "attributes": {
+        "subject": "drawer::count"
+      },
+      "refs": {
+        "behaviour-of": [
+          "drawer.count"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 228
+      },
+      "ref_locations": {
+        "behaviour-of": {
+          "drawer.count": {
+            "file": "shop.ds",
+            "line": 228
+          }
+        }
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
       "name": "spelt",
       "attributes": {
         "language": "pythn"

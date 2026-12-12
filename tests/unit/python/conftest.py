@@ -141,3 +141,58 @@ def arity_domain(check: dict | None = None):
     from driftdomain.ir.dsdomain import DsDomain
 
     return DsDomain(ir, mapping)
+
+
+# W-INTERFACE-SIGNATURE's forms over a small domain (DS-958): a chain of bindings, a class's realised interfaces, their
+# operations, and the method of each one's name ds's Resolver::member finds; the check as the driftspec domain writes it
+
+
+def _types(v: str) -> dict:
+    return {"call": "join", "args": [{"call": "unqualified", "args": [{"call": "each", "args": [{"path": [v, "params"]}, {"lit": "type"}]}]},
+                                      {"lit": ", "}]}
+
+
+def _returns(v: str) -> dict:
+    return {"call": "if", "args": [{"call": "written", "args": [{"path": [v, "returns"]}]},
+                                    {"call": "unqualified", "args": [{"path": [v, "returns"]}]}, {"lit": ""}]}
+
+
+SIGNATURE = {"code": "W-INTERFACE-SIGNATURE", "severity": "warning",
+             "for": [{"var": "c", "entity": "structure.class"}, {"var": "i", "in": {"path": ["c", "realises"]}}, {"var": "o", "in": {"path": ["i", "operations"]}}, {"var": "m", "in": {"call": "member", "args": [{"path": ["c", "inherits"]}, {"path": ["o"]}]}}],
+             "where": {"op": "==", "l": {"call": "kind", "args": [{"path": ["m"]}]}, "r": {"lit": "method"}},
+             "assert": {"mode": "always", "expr": {"op": "and", "l": {"op": "==", "l": _types("m"), "r": _types("o")},
+                                                   "r": {"op": "==", "l": _returns("m"), "r": _returns("o")}}},
+             "values": {"takes": _types("m"), "gives": _returns("m"), "wants": _types("o"), "promised": _returns("o")},
+             "subject": {"path": ["m"]}, "place": {"path": ["m"]},
+             "message": "{m} takes and gives ({takes}) -> {gives}, and {o}, which {c} realises, takes and gives ({wants}) -> {promised}"}
+RETURNS = {"name": "returns", "type": "type", "optional": True}
+
+
+def signature_domain(check: dict | None = None):
+    """The small ds domain with classes that realise interfaces and inherit classes, methods and operations with params
+    and returns."""
+    ir = copy.deepcopy(DS_SMALL)
+    d = ir["domains"][0]
+    member = {"traits": [], "module": ["structure"], "attributes": [copy.deepcopy(PARAMS), copy.deepcopy(RETURNS)], "refs": []}
+    d["entities"] += [
+        {"name": "structure.members.method", "parent": "static", **copy.deepcopy(member)},
+        {"name": "structure.members.operation", "parent": "static", **copy.deepcopy(member)},
+        {"name": "structure.members.attribute", "parent": "static", "traits": [], "module": ["structure"], "attributes": [], "refs": []},
+        {"name": "structure.interface", "parent": "static", "traits": [], "module": ["structure"], "attributes": [],
+         "refs": [{"name": "operations", "target": "structure.members.operation", "min": 0, "max": None, "base": "contains",
+                   "inverse": "holder", "rules": []}]},
+        {"name": "structure.class", "parent": "static", "traits": [], "module": ["structure"], "attributes": [],
+         "refs": [{"name": "methods", "target": "structure.members.method", "min": 0, "max": None, "base": "contains",
+                   "inverse": "holder", "rules": []},
+                  {"name": "attributes", "target": "structure.members.attribute", "min": 0, "max": None, "base": "contains",
+                   "inverse": "holder", "rules": []},
+                  {"name": "realises", "target": "structure.interface", "min": 0, "max": None, "base": "depends",
+                   "inverse": "realised-by", "rules": []},
+                  {"name": "inherits", "target": "structure.class", "min": 0, "max": None, "base": "depends",
+                   "inverse": "derived-by", "rules": []}]}]
+    d["checks"].append(copy.deepcopy(check or SIGNATURE))
+    mapping = copy.deepcopy(DS_MAPPING)
+    mapping["identity"] += ["Class", "Interface", "Method", "Operation", "Attribute"]
+    from driftdomain.ir.dsdomain import DsDomain
+
+    return DsDomain(ir, mapping)

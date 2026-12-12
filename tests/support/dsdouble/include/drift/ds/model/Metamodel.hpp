@@ -43,7 +43,8 @@ class Metamodel {
                                                        {Code::E_MSG_ARITY, "E-MSG-ARITY"},
                                                        {Code::W_CST_NO_VERIFICATION, "W-CST-NO-VERIFICATION"},
                                                        {Code::W_DIAGRAM_NEIGHBOURS, "W-DIAGRAM-NEIGHBOURS"},
-                                                       {Code::W_OPERATION_NO_BEHAVIOUR, "W-OPERATION-NO-BEHAVIOUR"}};
+                                                       {Code::W_OPERATION_NO_BEHAVIOUR, "W-OPERATION-NO-BEHAVIOUR"},
+                                                       {Code::W_INTERFACE_SIGNATURE, "W-INTERFACE-SIGNATURE"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }

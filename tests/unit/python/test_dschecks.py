@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import ARITY, arity_domain
+from conftest import ARITY, SIGNATURE, arity_domain, signature_domain
 from driftdomain.ir.dschecks import DsChecks
 
 __covers__ = (DsChecks,)
@@ -392,3 +392,76 @@ class TestDsChecks:
         source = checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
         assert "  static std::vector<std::string> needs();\n" in header
         assert 'std::vector<std::string> BehaviourChecks::needs() { return {"behaviour", "linker"}; }' in source
+
+    def test_a_chain_is_a_loop_per_held_binding_and_resolvers_member_for_a_member_binding_innermost_the_where_and_report(self):
+        """DS-958: for class c, i in c.realises, o in i.operations, m in member(c.inherits, o): c's realised interfaces,
+        each one's operations, and the method of each one's name, ds's Resolver::member, as InterfaceContracts walks them."""
+        [(member, _, text, reads, kinds)] = DsChecks(signature_domain(), "C", "structure").functions("W-INTERFACE-SIGNATURE")
+        assert (member, kinds) == ("interfaceSignature", ["Class"])
+        assert reads == {"realises_held": ("members", ("realises", ("Interface",))),
+                         "operations_held": ("members", ("contains", ("Operation",)))}
+        order = ["const auto i_holds = realises_held.find(c.id);", "if (i_holds == realises_held.end()) return;",
+                 "const model::Entity& i = *i_found;", "const auto o_holds = operations_held.find(i.id);",
+                 "if (o_holds == operations_held.end()) continue;", "const model::Entity& o = *o_found;",
+                 "const model::Entity* m_found = context.resolver().member(c.id, o.name);",
+                 "if (m_found == nullptr) continue;", "const model::Entity& m = *m_found;",
+                 'if (!(context.metamodel().nameOf(m.kind) == "method")) continue;', "out.push_back("]
+        assert [text.index(line) for line in order] == sorted(text.index(line) for line in order)
+        assert "types(m.params, \", \") == types(o.params, \", \")" in text
+        assert 'm.id + " takes and gives (" + takes + ") -> " + gives + ", and " + o.id + ", which " + c.id' in text
+        assert text.rstrip().endswith("m.location, m.id));\n      }\n    }\n  }\n}")
+
+    def test_a_chains_run_makes_each_holders_index_once_and_its_source_ds_writtentype_and_the_helpers(self):
+        c = DsChecks(signature_domain(), "C", "structure")
+        source = c.source(["W-INTERFACE-SIGNATURE"], "drift/ds/check/C.hpp")
+        assert "index.visitOfKind(kRealises, [&model, &realises_held]" in source
+        assert "(member->kind == model::Kind::Interface)) realises_held[relation.from].push_back(member);" in source
+        assert "interfaceSignature(context, operations_held, realises_held, e, out);" in source
+        assert '#include "drift/ds/model/WrittenType.hpp"' in source and "#include <cctype>" in source
+        assert "std::string C::idea(const std::string& t) {" in source and "std::string C::types(" in source
+
+    def test_chained_is_three_bindings_or_a_member_one_and_the_other_two_binding_forms_keep_their_writing(self):
+        assert DsChecks.chained(SIGNATURE) and not DsChecks.chained(ARITY)
+        assert DsChecks.chained({"for": [{"var": "c"}, {"var": "m", "in": {"call": "member", "args": []}}]})
+        assert not DsChecks.chained({"for": [{"var": "c"}]})
+
+    def test_a_member_binding_alone_after_the_first_skips_the_check_with_return(self):
+        check = {**SIGNATURE, "for": [SIGNATURE["for"][0], {"var": "o", "in": {"path": ["c", "methods"]}}][:1] + [
+            {"var": "m", "in": {"call": "member", "args": [{"path": ["c", "inherits"]}, {"path": ["c"]}]}}]}
+        check = {**check, "assert": {"mode": "always", "expr": {"op": "==", "l": {"path": ["m", "name"]}, "r": {"lit": "x"}}},
+                 "values": {}, "message": "{m}"}
+        [(_, _, text, reads, _)] = DsChecks(signature_domain(check), "C", "structure").functions("W-INTERFACE-SIGNATURE")
+        assert reads == {} and "if (m_found == nullptr) return;" in text
+        assert 'if (!(context.metamodel().nameOf(m.kind) == "method")) return;' in text
+
+    def test_a_chain_binding_by_another_ref_than_inherits_without_a_kind_where_or_by_no_ref_is_refused(self):
+        member = {"var": "m", "in": {"call": "member", "args": [{"path": ["c", "realises"]}, {"path": ["o"]}]}}
+        cases = [({**SIGNATURE, "for": SIGNATURE["for"][:3] + [member]}, "no such binding"),
+                 ({**SIGNATURE, "where": None}, "its where names its kind"),
+                 ({**SIGNATURE, "where": {"op": "==", "l": {"call": "kind", "args": [{"path": ["m"]}]}, "r": {"lit": "operation"}}},
+                  "its where names its kind"),
+                 ({**SIGNATURE, "for": SIGNATURE["for"][:1] + [{"var": "i", "in": {"path": ["c", "none"]}}] + SIGNATURE["for"][2:]},
+                  "ds checks hold a member by a ref to one kind"),
+                 ({**SIGNATURE, "for": SIGNATURE["for"][:1] + [{"var": "out", "in": {"path": ["c", "realises"]}}] + SIGNATURE["for"][2:]},
+                  "binds out, a name the generated member takes"),
+                 ({**SIGNATURE, "for": [{"var": "c", "in": {"path": ["x"]}}] + SIGNATURE["for"][1:]}, "other than one entity first")]
+        for check, says in cases:  # asked of every module, so a first binding over no entity reaches the chain
+            with pytest.raises(ValueError, match=says):
+                DsChecks(signature_domain(check), "C").functions("W-INTERFACE-SIGNATURE")
+
+    def test_a_chain_reports_and_places_at_a_variable_it_binds_and_refuses_a_value_that_may_be_absent(self):
+        assert DsChecks.bound("E", SIGNATURE, "subject", ["c", "i", "o", "m"]) == "m"
+        assert DsChecks.bound("E", {"for": []}, "place", ["c", "m"]) == "c"
+        with pytest.raises(ValueError, match="ds checks name a variable they bind"):
+            DsChecks.bound("E", {"subject": {"path": ["z"]}}, "subject", ["c"])
+        absent = {**SIGNATURE, "values": {"first": {"call": "first", "args": [{"call": "unique", "args": [
+            {"call": "split", "args": [{"path": ["m", "returns"]}, {"lit": ","}]}]}]}}}
+        with pytest.raises(ValueError, match="a value that may be absent"):
+            DsChecks(signature_domain(absent), "C", "structure").functions("W-INTERFACE-SIGNATURE")
+
+    def test_a_member_bindings_entity_is_the_holders_member_the_where_names_by_kind(self):
+        d = signature_domain()
+        assert DsChecks(d, "C").declared("E", SIGNATURE, "m", "structure.class") == "structure.members.method"
+        both = {"where": {"op": "and", "l": {"lit": True}, "r": SIGNATURE["where"]}}
+        assert DsChecks(d, "C").declared("E", both, "m", "structure.class") == "structure.members.method"
+

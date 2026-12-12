@@ -40,6 +40,24 @@ domain driftspec {
       message "{c} is a dataclass: a value type has no abstract methods ({member})"
     }
 
+    // InterfaceContracts::checkRealisations: each operation of an interface a class realises, against the method the
+    // class declares by its name, its own or the nearest base's, or its one overload (Resolver::member); a type as
+    // the idea it commits to, no qualifiers and no spaces (DS-215, DS-958). What the class does not declare is no finding
+    check W-INTERFACE-SIGNATURE : warning {
+      for class c, i in c.realises, o in i.operations, m in member(c.inherits, o) where kind(m) == "method"
+      always join(unqualified(each(m.params, "type")), ", ") == join(unqualified(each(o.params, "type")), ", ") and
+             if(written(m.returns), unqualified(m.returns), "") == if(written(o.returns), unqualified(o.returns), "")
+      values {
+        takes: join(unqualified(each(m.params, "type")), ", "),
+        gives: if(written(m.returns), unqualified(m.returns), ""),
+        wants: join(unqualified(each(o.params, "type")), ", "),
+        promised: if(written(o.returns), unqualified(o.returns), "")
+      }
+      report at m
+      place at m
+      message "{m} takes and gives ({takes}) -> {gives}, and {o}, which {c} realises, takes and gives ({wants}) -> {promised}"
+    }
+
     notation {
       class: card  badge "C"
       inherits: arrow  tip closed

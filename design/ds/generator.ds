@@ -265,6 +265,31 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.EachFamilySaysTheDsStepsThatMakeTheRelationsAndFieldsItsChecksRead
     }
 
+    requirement REQ-01576-1 {
+      status: draft
+      title: The ds generator shall translate a chain of bindings, each held by an earlier one through a ref or found as a class's member by its name, and a signature's unqualified types, so that W-INTERFACE-SIGNATURE generates as ds reports it
+      text:
+        DS-958. After the first binding, v in x.R, x any earlier binding and R a ref of its entity to one kind of ds, is
+        a loop over the members x holds by R, from the index of REQ-01413-1, made once per walk; m in member(x.inherits,
+        o) is ds's Resolver::member of x's class by o's name, none skipping the binding, m's entity the one of x's
+        members the where names by kind(m). Each binding's fields are read once it is bound; the where and the report
+        are in the innermost, and what skips is the next member of the loop it is in, or the check when in none.
+        unqualified(t) is ds's WrittenType::unqualified without the spaces, and join(unqualified(each(x.params,
+        "type")), sep) the parameters' types so, in order, as InterfaceContracts compares two signatures. One or two
+        bindings of the forms before keep their own writing, so what ds generates of them stays byte for byte.
+      rationale: DS-958, slice (b): the check needs four bindings; test_ds_every_code holds every code to generating.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01576-1 {
+      status: draft
+      @requirement REQ-01576-1
+      title: An integration test confirms W-INTERFACE-SIGNATURE, generated over a chain of bindings and run on a model of an interface and the classes that realise it, gives ds's message for each operation whose method's signature differs, and none for the others
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AChainOfBindingsGivesWhatDsGivesOfEachRealisedOperationAgainstItsMethod
+    }
+
     requirement REQ-01434-1 {
       status: draft
       title: The ds generator shall translate E-MSG-ARITY as ds's BehaviourTyping::call reports it, the operation a message calls as its subject at the message, its parameters counted as ds's Param records, so that every code the driftspec domain checks generates
@@ -1337,6 +1362,8 @@ package driftdomain@driftdomain {
         + first(args: list) -> str
         + stem(args: list) -> str
         + spelling(args: list) -> str
+        + unqualified(args: list) -> str { @requirement REQ-01576-1 }   // ds's WrittenType, its spaces dropped (DS-958)
+        + join(args: list) -> str { @requirement REQ-01576-1 }   // a parameter list's unqualified types
         + matches(args: list) -> str
         + static plain(text: str) -> str
         + message(template: str) -> str
@@ -1367,6 +1394,11 @@ package driftdomain@driftdomain {
         + checked(code: str, c: dict) -> dict
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static unknown(bound: list) -> bool
+        + static chained(c: dict) -> bool { @requirement REQ-01576-1 }   // three bindings or a member one (DS-958)
+        + chain(code: str, c: dict) -> list[tuple[str, str, tuple, str]] { @requirement REQ-01576-1 }
+        + declared(code: str, c: dict, var: str, holder: str) -> str { @requirement REQ-01576-1 }
+        + nested(code: str, c: dict, member: str) -> tuple[str, str, dict] { @requirement REQ-01576-1 }
+        + static bound(code: str, c: dict, key: str, bound: list) -> str { @requirement REQ-01576-1 }
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
         + parameters(var: str, reads: dict) -> str

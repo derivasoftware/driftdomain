@@ -52,6 +52,23 @@ class DsHelpers:
             "  static const std::string kNone;\n  if (xs.empty()) {{\n    absent = true;\n    return kNone;\n  }}\n"
             "  return *xs.begin();\n}}\n",
             ["set", "string"]),
+        "idea": (
+            "  /// unqualified(t): t as the idea it commits to, no qualifiers and no spaces, as InterfaceContracts compares\n"
+            "  /// two types (WrittenType::unqualified, DS-958; Values::unqualified mirrors it).\n"
+            "  static std::string idea(const std::string& t);\n",
+            "std::string {name}::idea(const std::string& t) {{\n"
+            "  std::string out = model::WrittenType(t).unqualified();\n"
+            "  out.erase(std::remove_if(out.begin(), out.end(), [](unsigned char c) {{ return std::isspace(c) != 0; }}), out.end());\n"
+            "  return out;\n}}\n",
+            ["string"]),
+        "types": (
+            "  /// join(unqualified(each(x.params, \"type\")), sep): the parameters' types, each as its idea, in order (DS-958).\n"
+            "  static std::string types(const std::vector<model::Param>& params, std::string_view sep);\n",
+            "std::string {name}::types(const std::vector<model::Param>& params, std::string_view sep) {{\n"
+            "  std::string out;\n"
+            "  for (std::size_t i = 0; i < params.size(); ++i) out += (i ? std::string(sep) : std::string()) + idea(params[i].type);\n"
+            "  return out;\n}}\n",
+            ["string", "string_view", "vector"]),
         "stem": (
             "  /// stem(t): t without the digits at its end, keeping one character: python3 is python (Values::stem, DS-1033).\n"
             "  static std::string stem(std::string t);\n",
