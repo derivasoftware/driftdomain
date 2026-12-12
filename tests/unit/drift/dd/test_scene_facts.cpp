@@ -56,3 +56,10 @@ TEST_F(TestSceneFacts, WritesAnEnumsValuesSeveralToARowAndNoRowWiderThanItHolds)
   EXPECT_EQ(rows[0], std::make_pair(std::string("value0"), std::string("value0, value1, value2, value3")));
   EXPECT_EQ(rows[2].first, "value8");
 }
+
+TEST_F(TestSceneFacts, MarksADerivedRefOnItsRowAsAnAttributesSourceIsMarked) {
+  const Json derived = Json::parse(R"({"name": "sends", "target": "m.cat", "min": 0, "max": null, "base": "depends", "derived": true})");
+  EXPECT_EQ(SceneFacts::ref(derived), "sends -> cat [0..*] : depends  «derived»");
+  const Json written = Json::parse(R"({"name": "sends", "target": "m.cat", "min": 0, "max": null, "derived": false})");
+  EXPECT_EQ(SceneFacts::ref(written), "sends -> cat [0..*]");
+}

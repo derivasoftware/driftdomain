@@ -32,7 +32,7 @@ class SceneFacts {
   /// An enum's values as rows, several to a row and no row wider than kValuesWide characters: each row's first value
   /// and the row as written.
   static std::vector<std::pair<std::string, std::string>> values(const Json& declared);
-  /// A ref's row: name -> target [bounds], its base after a colon when it has one.
+  /// A ref's row: name -> target [bounds], its base after a colon when it has one, «derived» when it is derived.
   static std::string ref(const Json& r);
   /// A ref's multiplicity as the scene's links write it: 1, 0..1, * or min..max.
   static std::string multiplicity(const Json& r);
