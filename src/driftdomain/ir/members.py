@@ -1,8 +1,6 @@
 """The generated store's names and the member functions written once, as an expression first needs them."""
 from __future__ import annotations
 
-import json
-
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.kind import Kind
@@ -49,6 +47,6 @@ class Members:
         unwrap = "*o->" if (a.optional and not a.has_default) else "o->"
         vt = CppTypes.value(a)
         # by const reference: the value lives in its kind's table, which nothing changes while the checks run
-        body = (f"const {vt}& Store::{name}(int id) const {{\n  if (!at(id).present.count({json.dumps(a.name)})) "
+        body = (f"const {vt}& Store::{name}(int id) const {{\n  if (!at(id).present.count({self.model.key(a.name)} /* {a.name} */)) "
                 f"throw drift::dd::store::Skip{{}};\n  const auto* o = {acc}(id);\n  return {unwrap}{Names.ident(a.name)};\n}}")
         return self.add(name, body, f"const {vt}& {name}(int id) const;")

@@ -25,7 +25,7 @@ class TestCalls:
         assert x.calls.call({"call": "count", "args": [{"path": ["uses"]}]}, ENV, "t")[1] == ("int",)
 
     def test_written_needs_a_step(self, x):
-        assert x.calls.call({"call": "written", "args": [{"path": ["note"]}]}, ENV, "t")[0] == 'at(id).keys.count("note") > 0'
+        assert x.calls.call({"call": "written", "args": [{"path": ["note"]}]}, ENV, "t")[0] == 'at(id).keys.count(0 /* note */) > 0'
         with pytest.raises(ValueError, match="written takes a path to an attribute or a ref"):
             x.calls.call({"call": "written", "args": [{"path": []}]}, ENV, "t")
 
@@ -217,7 +217,7 @@ class TestCallsOfDs973:
     def test_if_evaluates_only_the_side_chosen_and_both_sides_are_of_one_type(self, x):
         code, typ = x.expr({"call": "if", "args": [{"call": "written", "args": [{"path": ["note"]}]}, {"path": ["note"]},
                                                    {"lit": "none"}]}, ENV, "t")
-        assert code == '((at(id).keys.count("note") > 0) ? get_t_item_note(id) : std::string("none"))' and typ == ("text",)
+        assert code == '((at(id).keys.count(0 /* note */) > 0) ? get_t_item_note(id) : std::string("none"))' and typ == ("text",)
         with pytest.raises(ValueError, match="if gives a text on one side and a int on the other"):
             x.expr({"call": "if", "args": [{"lit": True}, {"lit": "a"}, {"lit": 1}]}, ENV, "t")
         with pytest.raises(ValueError, match="if takes a condition first"):

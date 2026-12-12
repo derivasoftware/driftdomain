@@ -41,7 +41,7 @@ class Reopening:
 {self.specs()}
   }};
   drift::dd::store::Reopenings::Conflicts reopened;
-  const auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, reopened);
+  auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, reopened);
 """
         after = """  for (const auto& r : reopened)
     if (instances[r.first].kind >= 0) report("W-ATTR-REOPENED", "warning", static_cast<int>(r.first), r.second);

@@ -1624,6 +1624,7 @@ package driftdomain@drift {
       + load(document: Json) -> void { @requirement REQ-01321-1 }
       - specs(document: Json) -> store::Reopenings::Specs { @requirement REQ-01322-1 }
       - instance(written: Json) -> Instance fails LoadError { @requirement REQ-00952-1 }   // refuses one of an abstract kind
+      - static take(written: Json, key: const char*, absent: Json) -> Json   // moved out, not copied (DS-1133)
       - static refs(instance: Instance) -> void
       - static refLocations(instance: Instance) -> void fails LoadError { @requirement REQ-01411-1 }
       - static located(location: Json) -> bool { @requirement REQ-01411-1 }

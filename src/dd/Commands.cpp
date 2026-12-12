@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <utility>
 
 #include "drift/dd/DomainFacts.hpp"
@@ -246,10 +247,12 @@ Json Commands::instances(const Engine& engine, const std::string& path) {
 }
 
 Json Commands::json(const std::string& path) {
-  std::ifstream in(path);
+  std::ifstream in(path, std::ios::binary);
   if (!in) throw LoadError("cannot read " + path);
+  std::ostringstream text;  // read whole, then parsed: the parser reads a string faster than a stream (DS-1133)
+  text << in.rdbuf();
   try {
-    return Json::parse(in);
+    return Json::parse(text.str());
   } catch (const std::exception& error) {
     throw LoadError(path + ": " + error.what());
   }

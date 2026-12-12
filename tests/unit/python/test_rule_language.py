@@ -52,7 +52,7 @@ class TestRuleLanguage:
 
     def test_a_formulas_clause_lines_place_what_is_said_of_its_parts(self, rules_model):
         rl = language(rules_model)
-        assert 'rule_clauses.emplace(rule_written.size() - 1, j["clauses"]);' in rl.capture()
+        assert 'rule_clauses.emplace(rule_written.size() - 1, std::move(*c));' in rl.capture()
         body, _ = rl.code()
         assert "w.lines = drift::dd::store::rules::ClauseLines::of(lines->second);" in body
         assert "report_placed(f.code, severity, subject, f.place.file, f.place.line, f.message);" in body

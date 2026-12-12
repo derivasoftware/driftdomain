@@ -139,7 +139,7 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-00912-1
       title: An integration test confirms the generated commands of the bindings case, the driftspec sketch and the driftspec domain cost no more than dd check at two sizes and grow linearly
-      text: DS-964. The case's instance document copied 25 and 50 times, names and tags renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs.
+      text: DS-964. The case's instance document copied 25 and 50 times, names and tags renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs. DS-1133: the store loads its document without copying it (an instance's attributes and refs read where the document holds them, each key found once, present and keys as bits by the key table's numbers, the rule language's attributes moved out), and the engine moves each instance out of the document it reads; both still give the same findings, so the bound holds over a cheaper load.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
@@ -943,6 +943,8 @@ package driftdomain@driftdomain {
         + refs parsers: Parsers
         + loader(k: Kind) -> str
         + attribute_lines(a: Attribute) -> list[str]
+        + number(name: str) -> str { @requirement REQ-00912-1 }   // a name's number in the key table (DS-1133)
+        + numbered(members: list) -> str { @requirement REQ-00912-1 }
         + pattern_lines(k: Kind) -> list[str]
         + resolver(k: Kind) -> str
         + ref_lines(r: Ref) -> list[str]
@@ -1145,6 +1147,8 @@ package driftdomain@driftdomain {
         + chain(kind: Kind) -> list[Kind]
         + attributes(kind: Kind) -> list[Attribute]
         + refs(kind: Kind) -> list[Ref]
+        + keys() -> dict[str, int] { @requirement REQ-00912-1 }  // property: the key table, every member name numbered (DS-1133)
+        + key(name: str) -> int { @requirement REQ-00912-1 }
         + rules(kind: Kind) -> list[Rule]
         + transitions(kind: Kind) -> list[tuple[str, set]]
         + pattern(kind: Kind) -> str | None

@@ -109,13 +109,25 @@ package driftdomain@drift {
         + file: std::string
         + line: std::int64_t
         + located: bool
-        + many present: std::set<std::string>
+        + present: KeySet   // by the key table's numbers (DS-1133)
         + many history: std::vector<Ojson>
         + written: std::map<std::string, std::vector<std::string>>
         + wroteAt: std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> { @requirement REQ-01411-1 }
-        + many keys: std::set<std::string>
+        + keys: KeySet
         + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + qname() -> std::string
+      }
+
+      class KeySet {                       // an instance's keys as bits, each a member name's number in its store's key table (DS-1133)
+        @requirement REQ-00904-1
+        + KeySet()
+        + KeySet(keys: std::initializer_list<int>)
+        + insert(key: int) -> void         // a negative key, a name no kind declares: none held
+        + count(key: int) -> std::size_t   // 1 when it holds the key, as std::set::count
+        - static bit(at: std::size_t) -> std::uint64_t
+        - kInPlace: std::size_t            // the words held in place: 256 keys before it allocates
+        - inPlace_: std::array<std::uint64_t, kInPlace>
+        - many more_: std::vector<std::uint64_t>
       }
 
       class Relation {                     // a ref's pairs (from, to), indexed both ways
