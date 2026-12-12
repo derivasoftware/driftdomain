@@ -69,6 +69,9 @@ cpp-test:
     # (ci-templates' .cpp-shuffle-tests, DS-1116): DS-1113 passed the written order and failed in 6.5% of shuffled
     # ones; 50 seeds caught it in 20 of 20 runs. A failure prints the command that repeats its order.
     SHUFFLE_SEEDS: "50"
+    # the programs that count instructions or time (the *_cost ones, cost_timeouts, cycle_walk) run in the written
+    # order only: their order is part of what they measure
+    SHUFFLE_SKIP: "^test_(cost|.*_cost|ds_cost_timeouts|ds_cycle_walk)$"
   before_script:
     - !reference [.prueba, script]
     - !reference [.ds, script]
