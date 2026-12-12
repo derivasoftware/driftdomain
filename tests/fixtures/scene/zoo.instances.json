@@ -1,0 +1,11 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "zoo",
+  "instances": [
+    {"kind": "zoo:beasts.cat", "name": "tom", "attributes": {"name": "Tom", "diet": "meat"}, "refs": {}, "location": {"file": "zoo.txt", "line": 1}},
+    {"kind": "zoo:beasts.cat", "name": "kit", "attributes": {"name": "Kit", "diet": "meat"}, "refs": {"mother": ["tom"]}, "location": {"file": "zoo.txt", "line": 2}},
+    {"kind": "zoo:beasts.birds.bird", "name": "tweety", "attributes": {"name": "Tweety", "diet": "plants"}, "refs": {}, "location": {"file": "zoo.txt", "line": 3}},
+    {"kind": "zoo:grounds.enclosure", "name": "pen", "attributes": {}, "refs": {"keeper": ["tom"]}, "location": {"file": "zoo.txt", "line": 4}},
+    {"kind": "zoo:grounds.enclosure", "name": "aviary", "attributes": {}, "refs": {"keeper": ["tweety"], "holds": ["tweety"]}, "location": {"file": "zoo.txt", "line": 5}}
+  ]
+}

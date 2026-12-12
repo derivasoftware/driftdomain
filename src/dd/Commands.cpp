@@ -21,6 +21,13 @@
 #include "drift/dd/MeaningJson.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "drift/dd/SceneBuilder.hpp"
+#include "drift/dd/SceneIdentities.hpp"
+#include "drift/dd/SceneOptions.hpp"
+#include "drift/core/emit/SinkFactory.hpp"
+#include "drift/core/format/Format.hpp"
+#include "drift/core/viewer/SceneDescription.hpp"
+#include "drift/core/viewer/ViewerPage.hpp"
 
 namespace drift {
 namespace dd {
@@ -35,13 +42,15 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
   if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
   if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
+  if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
   err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
          "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd meaning BEFORE.json|FILE.dd|DIR AFTER.json|FILE.dd|DIR --instances INSTANCES.json|FILE.dd|DIR\n"
-         "       dd meaning --stdin\n";
+         "       dd meaning --stdin\n"
+         "       dd scene [--instances INSTANCES.json|FILE.dd|DIR] [-f json|html] [--focus NAME]... DOMAIN.json|FILE.dd|DIR ...\n";
   return 2;
 }
 
@@ -180,6 +189,42 @@ int Commands::meaning(const std::vector<std::string>& named, std::istream& in, s
     return 2;
   } catch (const std::exception& error) {
     err << "dd: meaning: " << error.what() << "\n";
+    return 2;
+  }
+  return 0;
+}
+
+int Commands::scene(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
+  const SceneOptions asked(named);
+  if (!asked.refused().empty()) {
+    err << "dd: " << asked.refused() << "\n";
+    return 2;
+  }
+  try {
+    Engine engine;
+    const Json ir = domain(asked.domains());
+    engine.loadIr(ir);
+    Json document = Json::object();
+    std::vector<Reported> found;
+    if (!asked.instances().empty()) {
+      document = instances(engine, asked.instances());
+      engine.loadInstances(document);
+      found = engine.run();
+    }
+    const drift::core::scene::SceneDocument scene = SceneBuilder(ir, document).build(found);
+    const SceneIdentities identities;
+    auto sink = drift::core::emit::SinkFactory::json(!asked.page());
+    if (asked.page()) {
+      out << drift::core::viewer::ViewerPage(identities).write(scene, asked.options(ir, scene), *sink);
+      return 0;
+    }
+    drift::core::viewer::SceneDescription(scene, identities).describe(*sink);
+    out << sink->result() << "\n";
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+    return 2;
+  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
     return 2;
   }
   return 0;

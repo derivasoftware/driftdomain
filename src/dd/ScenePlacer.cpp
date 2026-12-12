@@ -1,0 +1,200 @@
+#include "drift/dd/SceneFacts.hpp"
+#include "drift/dd/ScenePlacer.hpp"
+
+#include <algorithm>
+#include <functional>
+#include <memory>
+#include <set>
+
+#include "drift/core/layout/EngineFactory.hpp"
+#include "drift/core/layout/Graph.hpp"
+#include "drift/core/layout/Placement.hpp"
+#include "drift/core/text/Text.hpp"
+
+namespace drift {
+namespace dd {
+
+namespace layout = drift::core::layout;
+using drift::core::scene::Node;
+using drift::core::scene::SceneDocument;
+
+std::string ScenePlacer::id(const std::string& domain, const std::string& name) { return domain + ":" + name; }
+
+std::string ScenePlacer::row(const std::string& unit, const std::string& member) { return unit + "#" + member; }
+
+ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) {
+  root_.arrangement = layout::Frame::Arrangement::Shelves;
+  root_.gap = 120;
+  root_.factor = 1.6;
+  static const std::vector<std::pair<std::string, std::string>> kDeclared = {{"entities", "entity"}, {"traits", "trait"}, {"enums", "enum"}};
+  for (const Json& domain : SceneFacts::list(ir, "domains")) {
+    const std::string name = SceneFacts::text(domain, "name");
+    facts_.emplace(name, SceneFacts(domain, instances));
+    for (const auto& [list, stereotype] : kDeclared) {
+      for (const Json& d : SceneFacts::list(domain, list.c_str())) {
+        const std::string declared = SceneFacts::text(d, "name");
+        const std::size_t dot = declared.rfind('.');
+        units_[name][dot == std::string::npos ? std::string() : declared.substr(0, dot)].emplace_back(&d, stereotype);
+      }
+    }
+    root_.kids.push_back(package(domain));
+  }
+}
+
+layout::Frame ScenePlacer::package(const Json& domain) {
+  const std::string name = SceneFacts::text(domain, "name");
+  layout::Frame f = shelves(name, 60, 90 + kLabelRoom, 70);
+  f.factor = 2.2;  // wider than tall, as a screen is
+  std::set<std::string> tops;
+  for (const auto& [path, units] : units_[name]) tops.insert(path.substr(0, path.find('.')));
+  node(name, "package", "", name, "domain");
+  for (const std::string& top : tops) {
+    if (top.empty()) {
+      for (const auto& [declared, stereotype] : units_[name][""]) f.kids.push_back(unit(name, *declared, stereotype, name));
+      continue;
+    }
+    f.kids.push_back(module(name, top, name));
+  }
+  return f;
+}
+
+layout::Frame ScenePlacer::module(const std::string& domain, const std::string& path, const std::string& parent) {
+  const std::string mid = id(domain, path);
+  layout::Frame f = shelves(mid, 24, 46, 22);
+  f.atLeast = 260;
+  f.factor = 1.5;
+  node(mid, "module", parent, SceneFacts::own(path), "module");
+  std::vector<layout::Frame> units;
+  for (const auto& [declared, stereotype] : units_[domain][path]) units.push_back(unit(domain, *declared, stereotype, mid));
+  std::stable_sort(units.begin(), units.end(), [](const layout::Frame& a, const layout::Frame& b) { return a.h > b.h; });
+  f.kids = std::move(units);
+  for (const auto& [under, ignored] : units_[domain]) {
+    const bool child = under.size() > path.size() && under.compare(0, path.size() + 1, path + ".") == 0 &&
+                       under.find('.', path.size() + 1) == std::string::npos;
+    if (child) f.kids.push_back(room(module(domain, under, mid)));
+  }
+  return f;
+}
+
+std::string ScenePlacer::far(const std::string& domain, const Json& declared) const {
+  const auto module = [](const std::string& name) { return name.substr(0, name.rfind('.') == std::string::npos ? 0 : name.rfind('.')); };
+  const std::string own = module(SceneFacts::text(declared, "name"));
+  std::vector<std::string> bases;
+  const std::string parent = SceneFacts::text(declared, "parent");
+  if (!parent.empty()) bases.push_back(parent);
+  for (const Json& t : SceneFacts::list(declared, "traits")) bases.push_back(t.get<std::string>());
+  std::string written;
+  for (const std::string& base : bases)
+    if (module(base) != own) written += (written.empty() ? " ◁ " : ", ") + facts_.at(domain).unit(base);
+  return written;
+}
+
+layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared, const std::string& stereotype,
+                                const std::string& parent) {
+  const std::string name = SceneFacts::text(declared, "name");
+  const std::string uid = id(domain, name);
+  std::vector<std::pair<std::string, std::string>> rows;  // id, label, stereotype by its order
+  std::vector<std::string> kinds;
+  for (const Json& a : SceneFacts::list(declared, "attributes")) {
+    rows.emplace_back(row(uid, SceneFacts::text(a, "name")), SceneFacts::attribute(a));
+    kinds.push_back("attribute");
+  }
+  for (const Json& r : SceneFacts::list(declared, "refs")) {
+    rows.emplace_back(row(uid, SceneFacts::text(r, "name")), SceneFacts::ref(r));
+    kinds.push_back("ref");
+  }
+  for (const auto& [first, line] : SceneFacts::values(declared)) {  // several to a row, so an enum is no column
+    rows.emplace_back(row(uid, first), line);
+    kinds.push_back("value");
+  }
+  const std::string label = facts_.at(domain).unit(name);
+  // as wide as the viewer writes them when the box is read (zoom 1): the head in its font after the kind's badge and
+  // before the marker, each row in its own after its bullet; measured on the viewer's mono font, 0.602 of its size
+  const double head = static_cast<double>(drift::core::text::characters(label)) * kHeadCharWidth + kHeadRoom;
+  const double bases = static_cast<double>(drift::core::text::characters(far(domain, declared))) * kFarScale * kHeadCharWidth;
+  double wide = std::max(head, std::min(head + bases, kFarMaxW));
+  for (const auto& r : rows) wide = std::max(wide, static_cast<double>(drift::core::text::characters(r.second)) * kRowCharWidth + kRowRoom);
+  layout::Frame f;
+  f.id = uid;
+  f.w = std::max(kUnitMinW, std::min(kUnitMaxW, wide));
+  f.h = std::max(kUnitMinH, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
+  node(uid, "unit", parent, label, stereotype);
+  for (std::size_t i = 0; i < rows.size(); ++i) {
+    layout::Frame r;
+    r.id = rows[i].first;
+    r.w = f.w;
+    r.h = kRow;
+    f.kids.push_back(r);
+    f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
+    node(rows[i].first, "row", uid, rows[i].second, kinds[i]);
+  }
+  return f;
+}
+
+// a frame drawn as nothing, with room above the module it holds: where the viewer writes a module's name when its head
+// is too short on screen, so that the name lands on no box
+layout::Frame ScenePlacer::room(layout::Frame module) {
+  layout::Frame f = shelves(module.id + "#room", 0, kLabelRoom, 0);
+  f.factor = 1;
+  f.kids.push_back(std::move(module));
+  return f;
+}
+
+layout::Frame ScenePlacer::shelves(const std::string& id, double pad, double head, double gap) {
+  layout::Frame f;
+  f.id = id;
+  f.arrangement = layout::Frame::Arrangement::Shelves;
+  f.gap = gap;
+  f.factor = 1.6;
+  f.left = pad;
+  f.top = head;
+  f.right = pad;
+  f.bottom = pad;
+  return f;
+}
+
+void ScenePlacer::node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
+                       const std::string& stereotype) {
+  Node n;
+  n.id = id;
+  n.kind = kind;
+  n.parent = parent;
+  n.label = label;
+  n.stereotype = stereotype;
+  n.visibility = "+";
+  n.lean = true;
+  nodes_[id] = n;
+}
+
+// nodes in drawing order, parents first, which is the order the packing engine numbers the frames in (the root 0)
+SceneDocument ScenePlacer::place() const {
+  layout::Graph graph;
+  graph.root = &root_;
+  const layout::Placement placed = layout::EngineFactory::packing()->place(graph);
+  SceneDocument doc;
+  std::size_t next = 1;
+  std::function<void(const layout::Frame&)> walk = [&](const layout::Frame& f) {
+    const std::size_t number = next++;
+    const auto it = nodes_.find(f.id);
+    if (it != nodes_.end()) {  // a module's room is drawn as nothing
+      Node n = it->second;
+      n.full = number < placed.boxes.size() ? placed.boxes[number] : layout::Box{};
+      n.leanBox = n.full;
+      doc.nodes.push_back(n);
+    }
+    for (const layout::Frame& k : f.kids) walk(k);
+  };
+  for (const layout::Frame& k : root_.kids) walk(k);
+  double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
+    const layout::Box& b = doc.nodes[i].full;
+    x0 = i == 0 ? b.x : std::min(x0, b.x), y0 = i == 0 ? b.y : std::min(y0, b.y);
+    x1 = i == 0 ? b.x + b.w : std::max(x1, b.x + b.w), y1 = i == 0 ? b.y + b.h : std::max(y1, b.y + b.h);
+  }
+  doc.world = {x0, y0, x1 - x0, y1 - y0};
+  doc.leanWorld = doc.world;
+  return doc;
+}
+
+}  // namespace dd
+}  // namespace drift

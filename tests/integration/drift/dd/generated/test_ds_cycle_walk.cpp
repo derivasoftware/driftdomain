@@ -7,6 +7,8 @@
 // counted by prueba's counter (DDEV-1655), never timed; where nothing counts the test skips, naming why.
 #include <gtest/gtest.h>
 
+#include "drift/dd/test/Counted.hpp"
+
 #include <chrono>
 #include <cstdint>
 #include <set>
@@ -120,7 +122,7 @@ TEST_F(TestDsCycleWalk, GrowsWithTheModelNoFasterThanItsSizeTimesItsLog) {
   const std::uint64_t a = counted(small, why), b = counted(large, why);
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   ASSERT_LT(seconds, kHangSeconds) << "the walk hung: not a cost, a runaway";
-  if (!why.empty()) GTEST_SKIP() << why;
+  DD_SKIP_UNLESS_COUNTED(why);
   const double growth = static_cast<double>(b) / static_cast<double>(a);
   RecordProperty("growth", std::to_string(growth));
   EXPECT_LT(growth, 2.83) << a << " instructions at 6000 requirements, " << b << " at 12000";

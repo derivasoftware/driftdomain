@@ -14,25 +14,37 @@ variables:
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
   # version.json carries the version of the library and the CLI; every MR bumps it once
   VERSION_MANIFEST: version.json
-  # prueba's version whose instruction counter the generated checks' cost test uses (.prueba below, DDEV-1655)
-  PRUEBA_VERSION: "0.0.58"
+  # prueba's version whose instruction counter the generated checks' cost test uses (.prueba below, DDEV-1655); 0.0.62
+  # counts every kind of core on a hybrid processor (DS-999), as the laptop runners are
+  PRUEBA_VERSION: "0.0.62"
   # the ds the rule reader is held to by fuzzing (DS-960): the release that exported tests/fixtures/rules/cases
   # (driftspec !649), from the group's PyPI index, pinned exactly as ci/argos-plugins.txt pins driftspec
   DS_VERSION: "0.3.31"
 
 # prueba, the fleet's test harness, at a pinned version, as driftcore's CI installs it: its instruction counter gives
 # the generated checks' cost (DS-968). A runner that cannot count, or a prueba that cannot be installed, leaves that
-# test skipping, naming the reason.
+# test skipping, naming the reason, and the job says so in a WARNING line naming the runner. On a runner that counts
+# (kernel.perf_event_paranoid <= 2 on its host) PRUEBA_REQUIRE_COUNT turns any such skip into a failure, so a build
+# that lost its counter cannot pass there with every counted cost skipped (DS-999).
 .prueba:
   script:
     - |
       if [ -z "${PIP_INDEX_URL:-}" ]; then
-        echo "costs: PIP_INDEX_URL is not set, so prueba cannot be installed; the counted costs skip naming the reason"
+        echo "costs: WARNING PIP_INDEX_URL is not set, so prueba cannot be installed; the counted costs skip naming the reason"
       elif python3 -m venv .prueba && .prueba/bin/pip install -q --no-deps --index-url "$PIP_INDEX_URL" "prueba==$PRUEBA_VERSION"; then
         export PRUEBA_INCLUDE_DIR="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.include_dir())')"
-        echo "costs: prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR; $(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "this runner counts")')"
+        why_not="$(.prueba/bin/python -c 'import prueba.instructions as i; print(i.why_not() or "")')"
+        # the processor and its counting units: a hybrid one (cpu_core + cpu_atom) counts on each kind of core apart
+        echo "costs: runner '${CI_RUNNER_DESCRIPTION:-?}': $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs); PMUs: $(ls /sys/bus/event_source/devices | grep -E '^cpu' | xargs)"
+        if [ -z "$why_not" ]; then
+          # this runner counts, so a counted cost that skips is a fault, not the runner's limit (DS-999)
+          export PRUEBA_REQUIRE_COUNT=1
+          echo "costs: prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR; this runner counts: the counted costs run, and fail rather than skip"
+        else
+          echo "costs: WARNING runner '${CI_RUNNER_DESCRIPTION:-?}' cannot count ($why_not); the counted costs skip naming the reason (prueba $PRUEBA_VERSION at $PRUEBA_INCLUDE_DIR)"
+        fi
       else
-        echo "costs: prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
+        echo "costs: WARNING prueba $PRUEBA_VERSION could not be installed; the counted costs skip naming the reason"
       fi
 
 # ds at DS_VERSION, whose ds the fuzz test of the rule reader asks (DD_RULE_FUZZ_DS): it must install, so the test

@@ -2099,6 +2099,38 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.SaysTheSameOfTheDriftspecDomainOnStdinAsOnDisk
     }
 
+    requirement REQ-01414-1 {
+      status: draft
+      title: dd scene shall write a domain as the core's scene document, in JSON or as the core viewer's page
+      text:
+        DS-1076, the delta roadmap's step 12. `dd scene [--instances PATH] [-f json|html] DOMAIN...` writes the domain as
+        driftcore's scene document (drift::core::scene, DS-1071): each kind, trait and enum a box in its module, nested
+        as the modules nest, with its attributes, refs and values as rows; a kind's base and its traits, and each ref
+        (owns when it contains), as links with their multiplicity; each check a rule of the logic layer, with its
+        clauses and the kinds it binds. Given instances, each kind's box counts its own instances and each finding of
+        dd check whose code a check of the domain declares is a breach of that check. `--focus NAME`, a node or a name in
+        a domain of the scene, opens the page framed on it; a name that is no box is refused, and so is --focus without
+        -f html. A format other than json or html, and an option with no value, are refused.
+      rationale:
+        The core's viewer shows a domain as it shows a design, and the delta modes follow for free.
+      tags: dd, scene, viewer, delta, cli
+    }
+
+    verification VER-01414-1 {
+      status: draft
+      @requirement REQ-01414-1
+      title: Integration tests confirm dd scene draws a fixture domain as its golden scene, every box of driftspec's inside its parent and apart from its siblings, every kind and check of driftspec's with every finding of a check as its breach, and the page with the scene inside, opened framed on what --focus names
+      text: DS-1076. tests/fixtures/scene's zoo with its instances; domains/driftspec over the conformance case's instances.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsTheZooAsItsGoldenScene
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PlacesEveryBoxInsideItsParentAndNoTwoSiblingsOnEachOther
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsEveryKindAndEveryCheckOfDriftspecAndEveryFindingOfACheckAsItsBreach
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.WritesThePageOfTheCoresViewerWithTheSceneInside
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.RefusesAFormatItDoesNotWriteAndAnOptionWithNoValue
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.OpensThePageFramedOnTheModuleFocusNames
+    }
+
     requirement REQ-01490-1 {
       status: draft
       title: dd meaning shall put each new finding a domain's change adds over an instance document down to the change that explains it, and show a new finding for each instance it predicts broken
@@ -2514,6 +2546,114 @@ package driftdomain@drift {
       - static value(tree: SyntaxTree, node: TSNode) -> Json
     }
 
+    class SceneFacts {                       // what a domain says that ds's scene has no field for, in the fields it has (DS-1076)
+      @requirement REQ-01414-1
+      - parent_: std::map<std::string, std::string>
+      - many traits_: std::vector<std::string>
+      - many enums_: std::vector<std::string>
+      - counted_: std::map<std::string, int>
+      - counting_: bool
+      - kValuesWide: std::size_t   // an enum's row of values is no wider
+      + SceneFacts(domain: Json, instances: Json)
+      + perspective(entity: std::string) -> std::string
+      + categories() -> std::vector<std::pair<std::string, std::string>>
+      + unit(name: std::string) -> std::string
+      + static attribute(a: Json) -> std::string
+      + static typeName(type: Json) -> std::string
+      + static values(declared: Json) -> std::vector<std::pair<std::string, std::string>>
+      + static ref(r: Json) -> std::string
+      + static multiplicity(r: Json) -> std::string
+      + static targets(r: Json) -> std::vector<std::string>
+      + static text(holder: Json, key: std::string) -> std::string
+      + static list(holder: Json, key: const char*) -> Json
+      + static own(name: std::string) -> std::string
+    }
+
+    class CheckText {                        // a check of the IR read back as its clauses (DS-1076)
+      @requirement REQ-01414-1
+      + static lines(check: Json) -> std::vector<std::pair<std::string, std::string>>
+      + static expression(e: Json) -> std::string
+      - static binding(b: Json) -> std::string
+      - static literal(value: Json) -> std::string
+      - static call(e: Json) -> std::string
+      - static quantifier(e: Json) -> std::string
+    }
+
+    class ScenePlacer {                      // a domain's boxes, placed by the core's packing engine (DS-1076)
+      @requirement REQ-01414-1
+      - facts_: std::map<std::string, SceneFacts>
+      - root_: drift::core::layout::Frame
+      - nodes_: std::map<std::string, drift::core::scene::Node>
+      - units_: std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>>
+      - kRow: double            // ds's scene's measures, so that a domain reads as a design does
+      - kHead: double
+      - kUnitPadBottom: double
+      - kHeadCharWidth: double
+      - kRowCharWidth: double
+      - kHeadRoom: double
+      - kRowRoom: double
+      - kFarScale: double
+      - kFarMaxW: double
+      - kUnitMinW: double
+      - kUnitMaxW: double
+      - kUnitMinH: double       // no unit is shorter: the viewer writes its name at the zoom that shows the whole domain
+      - kLabelRoom: double      // above a module, for the name the viewer writes there when its head is short on screen
+      + static id(domain: std::string, name: std::string) -> std::string
+      + static row(unit: std::string, member: std::string) -> std::string
+      + ScenePlacer(ir: Json, instances: Json)
+      + place() -> drift::core::scene::SceneDocument
+      - package(domain: Json) -> drift::core::layout::Frame
+      - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
+      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame
+      - far(domain: std::string, declared: Json) -> std::string
+      - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
+      - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
+      - node(id: std::string, kind: std::string, parent: std::string, label: std::string, stereotype: std::string) -> void
+    }
+
+    class RuleViews {                        // a domain's checks as the scene's logic layer, with what breaks them (DS-1076)
+      @requirement REQ-01414-1
+      - many rules_: std::vector<drift::core::scene::RuleView>
+      + RuleViews(ir: Json)
+      + breach(found: std::vector<Reported>, instances: Json) -> void
+      + rules() -> std::vector<drift::core::scene::RuleView>
+      - of(code: std::string, node: std::string) -> drift::core::scene::RuleView
+    }
+
+    class SceneIdentities : drift::core::scene::IIdentities {   // a domain draws no behaviour (DS-1076)
+      @requirement REQ-01414-1
+      + subject(identity: std::string) -> std::string
+      + scenario(identity: std::string) -> std::string
+    }
+
+    class SceneOptions {                     // what dd scene is asked: domains, instances, format, focus (DS-1076)
+      @requirement REQ-01414-1
+      - many domains_: std::vector<std::string>
+      - instances_: std::string
+      - format_: std::string
+      - many focus_: std::vector<std::string>
+      - dangling_: std::string
+      - refused_: std::string
+      + SceneOptions(named: std::vector<std::string>)
+      + refused() -> std::string
+      + domains() -> std::vector<std::string>
+      + instances() -> std::string
+      + page() -> bool
+      + options(ir: Json, scene: drift::core::scene::SceneDocument) -> drift::core::format::FormatOptions fails LoadError
+      - read(option: std::string, value: std::string) -> void
+      - refusal() -> std::string
+      - static node(name: std::string, ir: Json, scene: drift::core::scene::SceneDocument) -> std::string
+    }
+
+    class SceneBuilder {                     // a domain as the core's scene document (DS-1076)
+      @requirement REQ-01414-1
+      - ir_: Json
+      - instances_: Json
+      + SceneBuilder(ir: Json, instances: Json)
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument
+      - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
+    }
+
     class Commands {                         // The dd CLI's commands
       @requirement REQ-00902-1
       @requirement REQ-00911-1
@@ -2523,6 +2663,7 @@ package driftdomain@drift {
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
+      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json
