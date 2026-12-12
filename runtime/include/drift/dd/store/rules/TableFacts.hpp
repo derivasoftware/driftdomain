@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -32,16 +33,26 @@ class TableFacts : public Facts {
       }
       for (const auto& r : kind.refs) declaring_[r.second].push_back(static_cast<int>(k));
     }
-    for (std::size_t i = 0; i < tables_.instances.size(); ++i) {
+    const std::size_t n = tables_.instances.size();
+    instances_.reserve(n);
+    first_.resize(n);
+    for (std::size_t i = 0; i < n; ++i) {
       const TableInstance& in = tables_.instances[i];
-      instances_.emplace(in.name, static_cast<int>(i));
+      first_[i] = instances_.emplace(in.name, static_cast<int>(i)).first->second;  // a name is its first instance
+      if (first_[i] == static_cast<int>(i)) byName_.push_back(static_cast<int>(i));
       for (const auto& [field, value] : in.attributes) written_[field].insert(value.text);
     }
-    for (const auto& [name, i] : instances_) {
-      const std::string kind = kindOf(name);
-      if (!kind.empty()) members_[kind].push_back(name);
+    std::sort(byName_.begin(), byName_.end(), [this](int a, int b) { return nameOf(a) < nameOf(b); });
+    rank_.assign(n, 0);
+    for (std::size_t r = 0; r < byName_.size(); ++r) rank_[static_cast<std::size_t>(byName_[r])] = static_cast<int>(r);
+    for (const int i : byName_) {
+      const std::string kind = kindOf(nameOf(i));
+      if (!kind.empty()) members_[kind].push_back(nameOf(i));
     }
-    for (std::size_t i = 0; i < tables_.instances.size(); ++i) link(tables_.instances[i]);
+    for (std::size_t i = 0; i < n; ++i) link(static_cast<int>(i));
+    for (Relation& r : relations_) r.settle(rank_);
+    held_.settle(rank_);
+    heldCounts_.assign(n, kUncounted);
   }
 
   bool kind(const std::string& word) const override { return kinds_.count(word) > 0; }
@@ -99,34 +110,34 @@ class TableFacts : public Facts {
     return out;
   }
 
-  std::vector<std::string> members(const std::string& kind) const override { return listed(members_, kind); }
+  std::vector<std::string> members(const std::string& kind) const override {
+    const auto it = members_.find(kind);
+    return it == members_.end() ? std::vector<std::string>() : it->second;
+  }
   std::vector<std::string> targets(const std::string& relation, const std::string& from) const override {
-    const auto it = forward_.find(relation);
-    return it == forward_.end() ? std::vector<std::string>() : listed(it->second, from);
+    const Relation* r = named(relation);
+    return r ? names(r->forward.of(idOf(from))) : std::vector<std::string>();
   }
   std::vector<std::string> sources(const std::string& relation, const std::string& to) const override {
-    const auto it = backward_.find(relation);
-    return it == backward_.end() ? std::vector<std::string>() : listed(it->second, to);
+    const Relation* r = named(relation);
+    return r ? names(r->backward.of(idOf(to))) : std::vector<std::string>();
   }
   std::vector<std::string> holdersOf(const std::string& relation) const override {
-    std::vector<std::string> out;
-    const auto it = forward_.find(relation);
-    if (it != forward_.end())
-      for (const auto& from : it->second) out.push_back(from.first);  // a map: in the order of their names
-    return out;
+    const Relation* r = named(relation);
+    return r ? names({r->holders.data(), r->holders.data() + r->holders.size()}) : std::vector<std::string>();  // by name
   }
   std::string parentOf(const std::string& id) const override {
-    const auto it = parent_.find(id);
-    return it == parent_.end() ? "" : it->second;
+    const Span from = held_.backward.of(idOf(id));  // the first that holds it, as written
+    return from.first == from.second ? "" : nameOf(*from.first);
   }
-  std::vector<std::string> children(const std::string& id) const override { return listed(children_, id); }
+  std::vector<std::string> children(const std::string& id) const override { return names(held_.forward.of(idOf(id))); }
   /// The box an entity is declared in: the first target of its `about`, the ref by which ds's export says where an
   /// artefact is written (DS-1017); "" for none.
   std::string declaredIn(const std::string& id) const override {
-    const auto word = forward_.find(kDeclaredIn);
-    if (word == forward_.end()) return "";
-    const auto from = word->second.find(id);
-    return from == word->second.end() || from->second.empty() ? "" : from->second.front();
+    const Relation* r = named(kDeclaredIn);
+    if (!r) return "";
+    const Span to = r->forward.of(idOf(id));
+    return to.first == to.second ? "" : nameOf(*to.first);
   }
   static constexpr const char* kDeclaredIn = "about";
   /// What ds's Entity::field gives: the text written, a list's members joined by ", "; "" for one not written.
@@ -209,22 +220,13 @@ class TableFacts : public Facts {
   std::size_t pairs(const std::string& relation) const override {
     const auto known = pairs_.find(relation);
     if (known != pairs_.end()) return known->second;
-    std::size_t n = 0;
-    const auto word = forward_.find(relation);
-    if (word != forward_.end())
-      for (const auto& from : word->second) n += from.second.size();
-    return pairs_.emplace(relation, n).first->second;
+    const Relation* r = named(relation);
+    return pairs_.emplace(relation, r ? r->forward.values.size() : 0).first->second;
   }
   /// How many things an entity holds at any depth, counted on the first ask; a loop ends the count early.
   std::size_t heldCount(const std::string& id) const override {
-    const auto known = held_.find(id);
-    if (known != held_.end()) return known->second;
-    held_[id] = 0;  // while it is counted: a loop back to it adds nothing
-    std::size_t n = 0;
-    const auto kids = children_.find(id);
-    if (kids != children_.end())
-      for (const std::string& kid : kids->second) n += 1 + heldCount(kid);
-    return held_[id] = n;
+    const int i = idOf(id);
+    return i < 0 ? 0 : heldCount(i);
   }
 
   /// A kind's short name: logic.rule -> rule.
@@ -236,32 +238,108 @@ class TableFacts : public Facts {
  private:
   // each ref the instance writes, by its name, its targets in the order written: its name, contains when its base is,
   // its inverse back
-  void link(const TableInstance& in) {
+  // An instance is held by the first instance of its name (a name is one entity), and so are the pairs.
+  using Span = std::pair<const int*, const int*>;
+  /// One way of a relation's pairs: each key's values in the order written, the keys in order of their places.
+  struct Side {
+    std::vector<int> keys;
+    std::vector<std::size_t> starts;  ///< where each key's values begin; one more, the end
+    std::vector<int> values;
+    Span of(int key) const {
+      const auto k = std::lower_bound(keys.begin(), keys.end(), key);
+      if (key < 0 || k == keys.end() || *k != key) return {nullptr, nullptr};
+      const std::size_t at = static_cast<std::size_t>(k - keys.begin());
+      return {values.data() + starts[at], values.data() + starts[at + 1]};
+    }
+    // the pairs, each (key, value), grouped by key, each key's in the order given
+    void fill(std::vector<std::pair<int, int>> pairs) {
+      std::stable_sort(pairs.begin(), pairs.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+      values.reserve(pairs.size());
+      for (const auto& [key, value] : pairs) {
+        if (keys.empty() || keys.back() != key) {
+          keys.push_back(key);
+          starts.push_back(values.size());
+        }
+        values.push_back(value);
+      }
+      starts.push_back(values.size());
+    }
+  };
+  /// A relation, by its word: its pairs as written, then both ways, and its sources in the order of their names.
+  struct Relation {
+    std::vector<std::pair<int, int>> written;  ///< (from, to), as written; emptied once settled
+    Side forward;
+    Side backward;
+    std::vector<int> holders;
+    void settle(const std::vector<int>& rank) {
+      std::vector<std::pair<int, int>> back;
+      back.reserve(written.size());
+      for (const auto& [from, to] : written) back.emplace_back(to, from);
+      forward.fill(std::move(written));
+      backward.fill(std::move(back));
+      written = {};
+      holders = forward.keys;
+      std::sort(holders.begin(), holders.end(), [&rank](int a, int b) { return rank[static_cast<std::size_t>(a)] < rank[static_cast<std::size_t>(b)]; });
+    }
+  };
+
+  void link(int i) {
+    const TableInstance& in = tables_.instances[static_cast<std::size_t>(i)];
     if (in.kind < 0) return;
+    const int from = first_[static_cast<std::size_t>(i)];
     const TableKind& kind = tables_.kinds[static_cast<std::size_t>(in.kind)];
     for (const auto& [name, to] : in.refs) {
       const auto r = kind.refs.find(name);
       if (r == kind.refs.end()) continue;
       const TableRef& ref = tables_.refs[static_cast<std::size_t>(r->second)];
+      // by place: a word met for the first time grows relations_, and a reference into it would not outlive that
+      const std::size_t named = word(ref.name);
+      const std::size_t inverse = ref.inverse.empty() ? kNone : word(ref.inverse);
+      const std::size_t contains = ref.contains ? word("contains") : kNone;
       for (const int t : to) {
-        const std::string& target = tables_.instances[static_cast<std::size_t>(t)].name;
-        edge(ref.name, in.name, target);
-        if (!ref.inverse.empty()) edge(ref.inverse, target, in.name);
-        if (!ref.contains) continue;
-        edge("contains", in.name, target);
-        parent_.emplace(target, in.name);
-        children_[in.name].push_back(target);
+        const int target = first_[static_cast<std::size_t>(t)];
+        relations_[named].written.emplace_back(from, target);
+        if (inverse != kNone) relations_[inverse].written.emplace_back(target, from);
+        if (contains == kNone) continue;
+        relations_[contains].written.emplace_back(from, target);
+        held_.written.emplace_back(from, target);
       }
     }
   }
-  void edge(const std::string& word, const std::string& from, const std::string& to) {
-    forward_[word][from].push_back(to);
-    backward_[word][to].push_back(from);
+  static constexpr std::size_t kNone = static_cast<std::size_t>(-1);
+  // the place of a relation's word in relations_, made on its first use
+  std::size_t word(const std::string& w) {
+    const auto it = words_.find(w);
+    if (it != words_.end()) return it->second;
+    words_.emplace(w, relations_.size());
+    relations_.emplace_back();
+    return relations_.size() - 1;
   }
-  static std::vector<std::string> listed(const std::map<std::string, std::vector<std::string>>& by, const std::string& key) {
-    const auto it = by.find(key);
-    return it == by.end() ? std::vector<std::string>() : it->second;
+  const Relation* named(const std::string& w) const {
+    const auto it = words_.find(w);
+    return it == words_.end() ? nullptr : &relations_[it->second];
   }
+  int idOf(const std::string& name) const {
+    const auto it = instances_.find(name);
+    return it == instances_.end() ? -1 : it->second;
+  }
+  const std::string& nameOf(int i) const { return tables_.instances[static_cast<std::size_t>(i)].name; }
+  std::vector<std::string> names(Span s) const {
+    std::vector<std::string> out;
+    out.reserve(static_cast<std::size_t>(s.second - s.first));
+    for (const int* i = s.first; i != s.second; ++i) out.push_back(nameOf(*i));
+    return out;
+  }
+  std::size_t heldCount(int i) const {
+    std::size_t& known = heldCounts_[static_cast<std::size_t>(i)];
+    if (known != kUncounted) return known;
+    known = 0;  // while it is counted: a loop back to it adds nothing
+    std::size_t n = 0;
+    const Span kids = held_.forward.of(i);
+    for (const int* kid = kids.first; kid != kids.second; ++kid) n += 1 + heldCount(*kid);
+    return heldCounts_[static_cast<std::size_t>(i)] = n;
+  }
+  static constexpr std::size_t kUncounted = static_cast<std::size_t>(-1);
   const TableInstance* find(const std::string& id) const {
     const auto it = instances_.find(id);
     return it == instances_.end() ? nullptr : &tables_.instances[static_cast<std::size_t>(it->second)];
@@ -298,15 +376,17 @@ class TableFacts : public Facts {
   std::set<std::string> flags_;
   std::set<std::string> fields_;
   std::map<int, std::vector<int>> declaring_;  // ref -> the kinds that have it
-  std::map<std::string, int> instances_;       // name -> instance
+  std::unordered_map<std::string, int> instances_;  // name -> its first instance
+  std::vector<int> first_;   // instance -> the first instance of its name
+  std::vector<int> byName_;  // the first instance of each name, in the order of the names
+  std::vector<int> rank_;    // such an instance -> its place in byName_
   std::map<std::string, std::set<std::string>> written_;  // field -> the values written
   std::map<std::string, std::vector<std::string>> members_;  // short kind -> its instances, by name
-  std::map<std::string, std::map<std::string, std::vector<std::string>>> forward_;   // word -> from -> to, as written
-  std::map<std::string, std::map<std::string, std::vector<std::string>>> backward_;  // word -> to -> from
-  std::map<std::string, std::string> parent_;                 // held -> its holder, the first
-  std::map<std::string, std::vector<std::string>> children_;  // holder -> what it holds, as written
+  std::map<std::string, std::size_t> words_;  // a relation's word -> its place in relations_
+  std::vector<Relation> relations_;
+  Relation held_;  // holder -> what it holds, by every ref whose base is contains, as written
   mutable std::map<std::string, std::size_t> pairs_;          // word -> how many pairs, once asked
-  mutable std::map<std::string, std::size_t> held_;           // holder -> how many it holds at any depth, once asked
+  mutable std::vector<std::size_t> heldCounts_;               // holder -> how many it holds at any depth, once asked
 };
 
 }  // namespace rules
