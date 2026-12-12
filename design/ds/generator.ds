@@ -711,6 +711,9 @@ package driftdomain@driftdomain {
         + changed_keys(args: list, env: dict, domain: str)
         + no_cycle(args: list, env: dict, domain: str)
         + stem(args: list, env: dict, domain: str)
+        + member(args: list, env: dict, domain: str)   // a member function of the store per kind and ref
+        + each(args: list, env: dict, domain: str)
+        + unqualified(args: list, env: dict, domain: str)
         + one_edit_apart(args: list, env: dict, domain: str)
         + join(args: list, env: dict, domain: str)
         - _entity(args: list, env: dict, domain: str, fn: str) -> str

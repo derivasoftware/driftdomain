@@ -12,7 +12,7 @@ namespace drift {
 namespace dd {
 
 Value Calls::call(const Json& expr) {
-  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "split-outside-quotes", "unique", "if"};
+  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "split-outside-quotes", "unique", "if", "member", "each", "unqualified"};
   static const std::map<std::string, Call> kCalls = {
       {"empty", &Calls::emptyOrCount}, {"count", &Calls::emptyOrCount},     {"matches", &Calls::matches},          {"changed", &Calls::changed},
       {"no-cycle", &Calls::noCycle},   {"written", &Calls::written},        {"intersects", &Calls::intersects},    {"base", &Calls::baseOrRevision},
@@ -22,7 +22,8 @@ Value Calls::call(const Json& expr) {
       {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder},
       {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}, {"split", &Calls::split},
       {"split-outside-quotes", &Calls::split},
-      {"unique", &Calls::unique},      {"if", &Calls::choice}};
+      {"unique", &Calls::unique},      {"if", &Calls::choice},
+      {"member", &Calls::member},      {"each", &Calls::each},              {"unqualified", &Calls::unqualified}};
   name_ = expr.at("call").get<std::string>();
   const Json& args = expr.at("args");
   if (!kBeforePredicates.count(name_) && ev_.workspace().model().predicate(name_)) return predicate(args);
@@ -112,7 +113,9 @@ Value Calls::written(const Json& args) {
     const std::string field = path[1].get<std::string>();
     return Value::boolean(bound->raw.contains(field) && !bound->raw.at(field).is_null());
   }
-  const auto located = ev_.locate(args[0].at("path"));
+  // an instance an element binding holds (m in member(...), DS-958) is read as a check's variable is
+  const auto located = bound && bound->form == Value::Form::Entity ? std::make_pair(bound->entity, path[1].get<std::string>())
+                                                                     : ev_.locate(args[0].at("path"));
   const std::string& m = located.second;
   const Instance& in = ev_.workspace().instance(located.first);
   if (!ev_.workspace().model().refOf(in.kind, m)) return Value::boolean(in.attributes.is_object() && in.attributes.contains(m));
@@ -173,6 +176,83 @@ Value Calls::unique(const Json& args) {
   const Value l = ev_.eval(args[0]);
   if (l.form != Value::Form::List || !l.raw.is_array()) throw Absent{};
   return Value::ofList(Json(store::Values::unique(l.raw.get<std::vector<Json>>())));
+}
+
+// member(x.R, name): x's member of that name, as ds's Resolver::member finds it (DS-958); an instance for the name
+// means its own name. The nearest along R (x
+// itself first) that holds a member whose own name is `name`, else the nearest that holds overloads of it,
+// `name(...)`, and only when there is exactly one. A member's own name is the last dotted part of its name before
+// any '(' (ds's export names Keeper::feed(int) Keeper.feed(int)). None: an empty set.
+Value Calls::member(const Json& args) {
+  const Json& path = args[0].at("path");
+  if (path.size() != 2) throw LoadError("member takes x.R, the instance and the ref to climb, and a name");
+  int from = -1;
+  std::string ref = path[1].get<std::string>();
+  if (const Value* bound = ev_.val(path[0].get<std::string>())) {  // a value bound by a quantifier, as closure reads it
+    if (bound->form != Value::Form::Entity) throw Absent{};
+    from = bound->entity;
+  } else {  // a check's variable
+    const auto located = ev_.locate(path);
+    from = located.first;
+    ref = located.second;
+  }
+  const Workspace& ws = ev_.workspace();
+  const auto own = [&ws](int m, bool* overload) {
+    const std::string& n = ws.instance(m).name;
+    const std::size_t open = n.find('(');
+    *overload = open != std::string::npos && n.back() == ')';
+    const std::string bare = n.substr(0, open);
+    const std::size_t dot = bare.rfind('.');
+    return bare.substr(dot == std::string::npos ? 0 : dot + 1);
+  };
+  const Value named = ev_.eval(args[1]);
+  if (named.form != Value::Form::Text && named.form != Value::Form::Entity) throw Absent{};
+  bool ignored = false;
+  const Value wanted = named.form == Value::Form::Entity ? Value::ofText(own(named.entity, &ignored)) : named;
+  for (const bool overloads : {false, true}) {
+    std::vector<int> level{from};
+    std::set<int> seen;
+    while (!level.empty()) {
+      std::vector<int> next, found;
+      for (const int t : level) {
+        if (!seen.insert(t).second) continue;
+        for (const int m : ws.members(t)) {
+          bool overload = false;
+          if (own(m, &overload) == wanted.text && overload == overloads) found.push_back(m);
+        }
+        if (!overloads && !found.empty()) return Value::ofSet({found.front()});
+        for (const int b : ws.written(t, ref)) next.push_back(b);  // as written: ds climbs bases so (DS-958)
+      }
+      if (overloads && !found.empty()) return Value::ofSet(found.size() == 1 ? found : std::vector<int>{});
+      level.swap(next);
+    }
+  }
+  return Value::ofSet({});
+}
+
+// each(records, key): the key of each record of a list, as text; a record that does not write it gives "", as ds's
+// Param leaves a parameter's type empty (DS-958)
+Value Calls::each(const Json& args) {
+  const Value l = ev_.eval(args[0]);
+  const Value key = ev_.eval(args[1]);
+  if (l.form != Value::Form::List || !l.raw.is_array()) throw Absent{};
+  Json out = Json::array();
+  for (const Json& r : l.raw) {
+    const bool written = r.is_object() && r.contains(key.text) && r.at(key.text).is_string();
+    out.push_back(written ? r.at(key.text).get<std::string>() : std::string());
+  }
+  return Value::ofList(out);
+}
+
+// unqualified(x): a type's text without its qualifiers and spaces, or each member's of a list (DS-958)
+Value Calls::unqualified(const Json& args) {
+  const Value v = ev_.eval(args[0]);
+  if (v.form == Value::Form::List && v.raw.is_array()) {
+    Json out = Json::array();
+    for (const Json& m : v.raw) out.push_back(store::Values::unqualified(Value::textOf(m)));
+    return Value::ofList(out);
+  }
+  return Value::ofText(store::Values::unqualified(nameOrText(v)));
 }
 
 // if(c, a, b): a when c, else b; only the side chosen is evaluated, so the other may read an absent value (DS-973)

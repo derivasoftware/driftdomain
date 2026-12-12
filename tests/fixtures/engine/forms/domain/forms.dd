@@ -7,6 +7,19 @@ domain forms {
     attribute claims: text?  // claims joined by ;, as ds writes a rule's holds, a ; inside double quotes no join (DS-1088)
     attribute tags: list<text> = []
     attribute params: list<map<text, text>> = []  // each: name, and default when it has one
+    attribute type: text?  // a type as written, qualifiers and spaces and all (DS-958)
+  }
+
+  // DS-958: a box holds parts, has bases and wants parts by their own names; member() finds them as ds's
+  // Resolver::member does: the nearest that holds one of that name, else the one overload of it, name(...)
+  entity box : static {
+    ref holds -> part [0..*] : contains  inverse holder
+    ref base -> box [0..*] : depends  inverse derived
+    ref wants -> part [0..*] : depends  inverse wanted-by
+  }
+
+  entity part : static {
+    attribute returns: text?
   }
 
   check W-SPLIT : warning {
@@ -19,6 +32,29 @@ domain forms {
     for item i where written(i.claims)
     values { parts: join(split-outside-quotes(i.claims, ";"), "|") }
     message "{i} claims {parts}"
+  }
+
+  check W-EACH : warning {
+    for item i
+    values { types: join(unqualified(each(i.params, "type")), "|") }
+    message "{i} takes {types}"
+  }
+
+  check W-UNQUALIFIED : warning {
+    for item i where written(i.type)
+    values { idea: unqualified(i.type) }
+    message "{i} is {idea}"
+  }
+
+  check W-MEMBER : warning {
+    for box b, p in b.wants, m in member(b.base, p) where written(m.returns)
+    values { r: m.returns }
+    message "{b} wants {p}: {m} gives {r}"
+  }
+
+  check W-MEMBER-NAMED : warning {
+    for box b, m in member(b.base, "run")
+    message "{b} runs {m}"
   }
 
   check W-UNIQUE : warning {

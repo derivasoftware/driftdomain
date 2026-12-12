@@ -153,3 +153,28 @@ TEST(TestValues, ReachableFollowsTheRecordsEdgesFromTheStartSortedEachOnce) {
   EXPECT_EQ(Values::reachable("a", edges, "from", "to"), (std::vector<std::string>{"a", "b", "c"}));
   EXPECT_TRUE(Values::reachable("x", edges, "from", "to").empty());
 }
+
+TEST(TestValues, UnqualifiedDropsEachQualifierAndEverySpaceAsDsComparesTwoSignatures) {
+  // ds's InterfaceContracts: WrittenType::unqualified, then the spaces gone (DS-958)
+  EXPECT_EQ(Values::unqualified("std::map<std::string, int>"), "map<string,int>");
+  EXPECT_EQ(Values::unqualified("pi::animals::Animal"), "Animal");
+  EXPECT_EQ(Values::unqualified("const ::ns::T &"), "const::T&");  // a "::" no name stands before is kept
+  EXPECT_EQ(Values::unqualified("std ::string"), "std::string");   // a space before "::": no qualifier, as ds reads it
+  EXPECT_EQ(Values::unqualified("v2::x"), "x");
+  EXPECT_EQ(Values::unqualified("2x::y"), "2x::y");  // a word that starts with a digit is no name
+  EXPECT_EQ(Values::unqualified(""), "");
+}
+
+TEST(TestValues, UnqualifiedKeepsATemplatesOuterTypeSoVectorAndSetStayTwo) {
+  // the use-case check's Identity::lastName reads both as "string>" and misses the difference (DS-1105); this does not
+  EXPECT_NE(Values::unqualified("std::vector<std::string>"), Values::unqualified("std::set<std::string>"));
+  EXPECT_EQ(Values::unqualified(std::vector<std::string>{"std::vector<std::string>", "int"}),
+            (std::vector<std::string>{"vector<string>", "int"}));
+}
+
+TEST(TestValues, EachGivesOneKeyOfEveryRecordAndAnEmptyTextWhereNoneIsWritten) {
+  using drift::dd::store::Ojson;
+  const Ojson params = Ojson::parse(R"([{"name": "a", "type": "int"}, {"name": "b"}, {"name": "c", "type": null}, 3])");
+  EXPECT_EQ(Values::each(params.get<std::vector<Ojson>>(), "type"), (std::vector<std::string>{"int", "", "", ""}));
+  EXPECT_TRUE(Values::each(std::vector<Ojson>{}, "type").empty());
+}

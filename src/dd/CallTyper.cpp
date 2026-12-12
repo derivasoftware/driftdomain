@@ -21,7 +21,8 @@ StaticType CallTyper::typeOf(const Json& expr, const TypingScope& scope, const s
       {"base", &CallTyper::baseOrRevision},        {"revision", &CallTyper::baseOrRevision},    {"folder", &CallTyper::folder},
       {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling},
       {"split", &CallTyper::split},
-      {"split-outside-quotes", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice}};
+      {"split-outside-quotes", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice},
+      {"member", &CallTyper::member},              {"each", &CallTyper::each},                  {"unqualified", &CallTyper::unqualified}};
   if (!expr.contains("args") || !expr.at("args").is_array()) throw LoadError(where + ": a call without args");
   const std::string call = name(expr);
   const bool first = call == "resolved" || call == "unknown";  // they go before a predicate of the same name
@@ -187,6 +188,36 @@ StaticType CallTyper::unique(const Json& expr, const TypingScope& scope, const s
   const Form f = typer_.typeOf(expr.at("args")[0], scope, where).form;
   if (f != Form::List && f != Form::Unknown) throw LoadError(where + ": unique takes a list");
   return {Form::List};
+}
+
+// member(x.R, name): x and the ref to climb, a text; the member found, a set of none or one (DS-958)
+StaticType CallTyper::member(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 2, where);
+  const Json& at = expr.at("args")[0];
+  if (!at.contains("path") || at.at("path").size() != 2) throw LoadError(where + ": member takes x.R, the instance and the ref to climb");
+  typer_.typeOf(at, scope, where);
+  const Form f = typer_.typeOf(expr.at("args")[1], scope, where).form;
+  if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": member takes a name, a text or an instance");
+  return {Form::Set};
+}
+
+// each(records, key): a list of records and a key; the key's texts, a list (DS-958)
+StaticType CallTyper::each(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 2, where);
+  const Form f = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  if (f != Form::List && f != Form::Unknown) throw LoadError(where + ": each takes a list of records");
+  const Form k = typer_.typeOf(expr.at("args")[1], scope, where).form;
+  if (k != Form::Text && k != Form::Unknown) throw LoadError(where + ": each takes a key, a text");
+  return {Form::List};
+}
+
+// unqualified(x): a text gives a text, a list a list (DS-958)
+StaticType CallTyper::unqualified(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 1, where);
+  const Form f = typer_.typeOf(expr.at("args")[0], scope, where).form;
+  if (f == Form::List) return {Form::List};
+  if (f != Form::Text && f != Form::Entity && f != Form::Unknown) throw LoadError(where + ": unqualified takes a text or a list of texts");
+  return {Form::Text};
 }
 
 // if(c, a, b): c a bool; a and b of one form when both are known

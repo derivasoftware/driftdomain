@@ -123,11 +123,13 @@ package driftdomain@drift {
         + many rows: std::vector<std::pair<int, int>>
         + forward: std::unordered_map<int, std::vector<int>>
         + backward: std::unordered_map<int, std::vector<int>>
+        + ordered: std::unordered_map<int, std::vector<int>> { @requirement REQ-01573-1 }   // targets in load order, made by settle
         + reserve(n: std::size_t) -> void
         + add(from: int, to: int) -> void
         + settle() -> void
         + targets(from: int) -> std::vector<int>
         + sources(to: int) -> std::vector<int>
+        + inOrder(from: int) -> std::vector<int> { @requirement REQ-01573-1 }   // as loaded, each once: ds's order of bases
         + static targets_of(relations: std::initializer_list<const Relation*>, from: int) -> std::vector<int>
         + static sources_of(relations: std::initializer_list<const Relation*>, to: int) -> std::vector<int>
         - static merged(relations: std::initializer_list<const Relation*>, id: int, backward: bool) -> std::vector<int>
@@ -245,6 +247,9 @@ package driftdomain@drift {
         + static splitOutsideQuotes(t: std::string, sep: std::string) -> std::vector<std::string> { @requirement REQ-01437-1 }
         + static kept(out: std::vector<std::string>, part: std::string) -> void { @requirement REQ-00945-1 }
         + static unique(xs: std::vector<T>) -> std::vector<T> { @requirement REQ-00947-1 }
+        + static unqualified(t: std::string) -> std::string { @requirement REQ-01575-1 }
+        + static unqualified(xs: std::vector<std::string>) -> std::vector<std::string> { @requirement REQ-01575-1 }
+        + static each(records: std::vector<Ojson>, key: std::string) -> std::vector<std::string> { @requirement REQ-01574-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>

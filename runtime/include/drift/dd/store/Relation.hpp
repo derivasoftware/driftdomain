@@ -17,26 +17,38 @@ struct Relation {
   std::vector<std::pair<int, int>> rows;
   std::unordered_map<int, std::vector<int>> forward;
   std::unordered_map<int, std::vector<int>> backward;
+  /// Each instance's targets in the order they were loaded, each once at its first place, made by settle(): the order
+  /// ds's Resolver climbs a type's bases in, for member() (Workspace::written, DS-958).
+  std::unordered_map<int, std::vector<int>> ordered;
   /// Room for `n` instances on each side, so loading rehashes neither index.
   void reserve(std::size_t n) {
     rows.reserve(n);
     forward.reserve(n);
     backward.reserve(n);
+    ordered.reserve(n);
   }
   void add(int from, int to) {
     rows.emplace_back(from, to);
     forward[from].push_back(to);
     backward[to].push_back(from);
   }
-  /// Each instance's targets and sources sorted, each once: called when every name is resolved.
+  /// Each instance's targets and sources sorted, each once, and its targets in load order, each once: called when
+  /// every name is resolved.
   void settle() {
     for (auto* index : {&forward, &backward})
       for (auto& entry : *index) {
         std::sort(entry.second.begin(), entry.second.end());
         entry.second.erase(std::unique(entry.second.begin(), entry.second.end()), entry.second.end());
       }
+    ordered.clear();
+    for (const auto& row : rows) {
+      std::vector<int>& to = ordered[row.first];
+      if (std::find(to.begin(), to.end(), row.second) == to.end()) to.push_back(row.second);
+    }
   }
   const std::vector<int>& targets(int from) const { return of(forward, from); }
+  /// from's targets in the order they were loaded, each once at its first place, once settled (ordered, DS-958).
+  const std::vector<int>& inOrder(int from) const { return of(ordered, from); }
   const std::vector<int>& sources(int to) const { return of(backward, to); }
 
   /// The union of several relations' targets of `from` (or sources of `to`), sorted, each once: a trait's ref is one

@@ -64,6 +64,29 @@ int Workspace::containerOf(int instance) const {
   return holder;
 }
 
+std::vector<int> Workspace::members(int instance) const {
+  std::vector<int> out;
+  for (const RefDecl& r : model_.refs()) {
+    if (r.base != "contains") continue;
+    const std::vector<int>* to = relations_[static_cast<std::size_t>(r.id)].forward(instance);
+    if (to) out.insert(out.end(), to->begin(), to->end());
+  }
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return out;
+}
+
+std::vector<int> Workspace::written(int instance, const std::string& ref) const {
+  const int kind = this->instance(instance).kind;
+  const RefDecl* declared = kind < 0 ? nullptr : model_.refOf(kind, ref);
+  if (declared == nullptr) return navigate(instance, ref);
+  std::vector<int> out;
+  if (const std::vector<int>* to = relations_[static_cast<std::size_t>(declared->id)].forward(instance))
+    for (const int t : *to)
+      if (std::find(out.begin(), out.end(), t) == out.end()) out.push_back(t);
+  return out;
+}
+
 std::string Workspace::display(int instance, int domain) const {
   const Instance& in = this->instance(instance);
   return domain < 0 || in.domain == domain ? in.name : in.qualified;

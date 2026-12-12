@@ -11,6 +11,16 @@
       }
     },
     {
+      "code": "W-EACH",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a takes string||map<int,int>",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
       "code": "W-FIRST-OF-LIST",
       "severity": "warning",
       "subject": "forms:a",
@@ -81,6 +91,16 @@
       }
     },
     {
+      "code": "W-UNQUALIFIED",
+      "severity": "warning",
+      "subject": "forms:a",
+      "message": "a is vector<Thing>",
+      "location": {
+        "file": "forms.ds",
+        "line": 1
+      }
+    },
+    {
       "code": "W-WRITTEN-FIELD",
       "severity": "warning",
       "subject": "forms:a",
@@ -95,6 +115,16 @@
       "severity": "warning",
       "subject": "forms:b",
       "message": "b takes 1 to 1, 0 left as 1",
+      "location": {
+        "file": "forms.ds",
+        "line": 2
+      }
+    },
+    {
+      "code": "W-EACH",
+      "severity": "warning",
+      "subject": "forms:b",
+      "message": "b takes ",
       "location": {
         "file": "forms.ds",
         "line": 2
@@ -121,6 +151,16 @@
       }
     },
     {
+      "code": "W-EACH",
+      "severity": "warning",
+      "subject": "forms:c",
+      "message": "c takes ",
+      "location": {
+        "file": "forms.ds",
+        "line": 3
+      }
+    },
+    {
       "code": "W-IF",
       "severity": "warning",
       "subject": "forms:c",
@@ -128,6 +168,56 @@
       "location": {
         "file": "forms.ds",
         "line": 3
+      }
+    },
+    {
+      "code": "W-MEMBER",
+      "severity": "warning",
+      "subject": "forms:Derived",
+      "message": "Derived wants Want.go: Derived.go gives long",
+      "location": {
+        "file": "forms.ds",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-MEMBER",
+      "severity": "warning",
+      "subject": "forms:Derived",
+      "message": "Derived wants Want.stay: Derived.stay gives bool",
+      "location": {
+        "file": "forms.ds",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-MEMBER",
+      "severity": "warning",
+      "subject": "forms:Solo",
+      "message": "Solo wants Want.run: Solo.run(int) gives void",
+      "location": {
+        "file": "forms.ds",
+        "line": 6
+      }
+    },
+    {
+      "code": "W-MEMBER-NAMED",
+      "severity": "warning",
+      "subject": "forms:Solo",
+      "message": "Solo runs Solo.run(int)",
+      "location": {
+        "file": "forms.ds",
+        "line": 6
+      }
+    },
+    {
+      "code": "W-MEMBER",
+      "severity": "warning",
+      "subject": "forms:Twin",
+      "message": "Twin wants Want.tie: Left.tie gives left",
+      "location": {
+        "file": "forms.ds",
+        "line": 19
       }
     }
   ]

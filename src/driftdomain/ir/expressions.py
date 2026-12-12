@@ -152,6 +152,9 @@ class Expressions:
             self.named[var] = name
             return (f"for (const std::string& {name} : wrote({idc}, {json.dumps(ref.name)})) "
                     f"if (const int {var} = named({ref.table}.targets({idc}), {name}); true)"), ref.target
+        # bound otherwise, var names no name it was written by: a ref binding of an earlier check that took the same
+        # variable left its name behind, and the message would show that (DS-958)
+        self.named.pop(var, None)
         code, t = self.expr(collection, env, domain)
         if t[0] == "json":  # a record's list value: its members as written
             return f"for (const drift::dd::store::Ojson& {var} : drift::dd::store::Values::items({code}))", ("json",)
