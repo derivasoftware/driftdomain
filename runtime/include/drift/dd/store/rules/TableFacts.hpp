@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "drift/dd/store/rules/Facts.hpp"
+#include "drift/dd/store/rules/RelationIndex.hpp"
 #include "drift/dd/store/rules/Tables.hpp"
 
 namespace drift {
@@ -50,7 +51,7 @@ class TableFacts : public Facts {
       if (!kind.empty()) members_[kind].push_back(nameOf(i));
     }
     for (std::size_t i = 0; i < n; ++i) link(static_cast<int>(i));
-    for (Relation& r : relations_) r.settle(rank_);
+    for (RelationIndex& r : relations_) r.settle(rank_);
     held_.settle(rank_);
     heldCounts_.assign(n, kUncounted);
   }
@@ -115,15 +116,15 @@ class TableFacts : public Facts {
     return it == members_.end() ? std::vector<std::string>() : it->second;
   }
   std::vector<std::string> targets(const std::string& relation, const std::string& from) const override {
-    const Relation* r = named(relation);
+    const RelationIndex* r = named(relation);
     return r ? names(r->forward.of(idOf(from))) : std::vector<std::string>();
   }
   std::vector<std::string> sources(const std::string& relation, const std::string& to) const override {
-    const Relation* r = named(relation);
+    const RelationIndex* r = named(relation);
     return r ? names(r->backward.of(idOf(to))) : std::vector<std::string>();
   }
   std::vector<std::string> holdersOf(const std::string& relation) const override {
-    const Relation* r = named(relation);
+    const RelationIndex* r = named(relation);
     return r ? names({r->holders.data(), r->holders.data() + r->holders.size()}) : std::vector<std::string>();  // by name
   }
   std::string parentOf(const std::string& id) const override {
@@ -134,7 +135,7 @@ class TableFacts : public Facts {
   /// The box an entity is declared in: the first target of its `about`, the ref by which ds's export says where an
   /// artefact is written (DS-1017); "" for none.
   std::string declaredIn(const std::string& id) const override {
-    const Relation* r = named(kDeclaredIn);
+    const RelationIndex* r = named(kDeclaredIn);
     if (!r) return "";
     const Span to = r->forward.of(idOf(id));
     return to.first == to.second ? "" : nameOf(*to.first);
@@ -220,7 +221,7 @@ class TableFacts : public Facts {
   std::size_t pairs(const std::string& relation) const override {
     const auto known = pairs_.find(relation);
     if (known != pairs_.end()) return known->second;
-    const Relation* r = named(relation);
+    const RelationIndex* r = named(relation);
     return pairs_.emplace(relation, r ? r->forward.values.size() : 0).first->second;
   }
   /// How many things an entity holds at any depth, counted on the first ask; a loop ends the count early.
@@ -239,49 +240,7 @@ class TableFacts : public Facts {
   // each ref the instance writes, by its name, its targets in the order written: its name, contains when its base is,
   // its inverse back
   // An instance is held by the first instance of its name (a name is one entity), and so are the pairs.
-  using Span = std::pair<const int*, const int*>;
-  /// One way of a relation's pairs: each key's values in the order written, the keys in order of their places.
-  struct Side {
-    std::vector<int> keys;
-    std::vector<std::size_t> starts;  ///< where each key's values begin; one more, the end
-    std::vector<int> values;
-    Span of(int key) const {
-      const auto k = std::lower_bound(keys.begin(), keys.end(), key);
-      if (key < 0 || k == keys.end() || *k != key) return {nullptr, nullptr};
-      const std::size_t at = static_cast<std::size_t>(k - keys.begin());
-      return {values.data() + starts[at], values.data() + starts[at + 1]};
-    }
-    // the pairs, each (key, value), grouped by key, each key's in the order given
-    void fill(std::vector<std::pair<int, int>> pairs) {
-      std::stable_sort(pairs.begin(), pairs.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-      values.reserve(pairs.size());
-      for (const auto& [key, value] : pairs) {
-        if (keys.empty() || keys.back() != key) {
-          keys.push_back(key);
-          starts.push_back(values.size());
-        }
-        values.push_back(value);
-      }
-      starts.push_back(values.size());
-    }
-  };
-  /// A relation, by its word: its pairs as written, then both ways, and its sources in the order of their names.
-  struct Relation {
-    std::vector<std::pair<int, int>> written;  ///< (from, to), as written; emptied once settled
-    Side forward;
-    Side backward;
-    std::vector<int> holders;
-    void settle(const std::vector<int>& rank) {
-      std::vector<std::pair<int, int>> back;
-      back.reserve(written.size());
-      for (const auto& [from, to] : written) back.emplace_back(to, from);
-      forward.fill(std::move(written));
-      backward.fill(std::move(back));
-      written = {};
-      holders = forward.keys;
-      std::sort(holders.begin(), holders.end(), [&rank](int a, int b) { return rank[static_cast<std::size_t>(a)] < rank[static_cast<std::size_t>(b)]; });
-    }
-  };
+  using Span = RelationSide::Span;
 
   void link(int i) {
     const TableInstance& in = tables_.instances[static_cast<std::size_t>(i)];
@@ -315,7 +274,7 @@ class TableFacts : public Facts {
     relations_.emplace_back();
     return relations_.size() - 1;
   }
-  const Relation* named(const std::string& w) const {
+  const RelationIndex* named(const std::string& w) const {
     const auto it = words_.find(w);
     return it == words_.end() ? nullptr : &relations_[it->second];
   }
@@ -383,8 +342,8 @@ class TableFacts : public Facts {
   std::map<std::string, std::set<std::string>> written_;  // field -> the values written
   std::map<std::string, std::vector<std::string>> members_;  // short kind -> its instances, by name
   std::map<std::string, std::size_t> words_;  // a relation's word -> its place in relations_
-  std::vector<Relation> relations_;
-  Relation held_;  // holder -> what it holds, by every ref whose base is contains, as written
+  std::vector<RelationIndex> relations_;
+  RelationIndex held_;  // holder -> what it holds, by every ref whose base is contains, as written
   mutable std::map<std::string, std::size_t> pairs_;          // word -> how many pairs, once asked
   mutable std::vector<std::size_t> heldCounts_;               // holder -> how many it holds at any depth, once asked
 };
