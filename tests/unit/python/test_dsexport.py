@@ -93,6 +93,33 @@ class TestDsExport:
         assert by["Cart.state"]["ref_locations"] == {"behaviour-of": {"Cart": {"file": "w.ds", "line": 3}}}
         assert by["Cart.state.Open"]["kind"] == "driftspec:behaviour.view"
 
+    def test_a_class_holds_its_attributes_and_a_module_its_variables_as_the_domains_refs(self):
+        """DS-1117: contains from a class or a module to an attribute is its attributes ref (ds's REQ-00981-1)."""
+        export = {
+            "version": "0.3.88",
+            "entities": [
+                {"id": "shop", "kind": "package", "fields": {}, "flags": [], "location": loc(1)},
+                {"id": "shop@till", "kind": "module", "fields": {}, "flags": [], "location": loc(2)},
+                {"id": "shop@till::limit", "kind": "attribute", "fields": {"type": "int"}, "flags": [],
+                 "location": loc(3)},
+                {"id": "shop@till::Drawer", "kind": "class", "fields": {}, "flags": [], "location": loc(4)},
+                {"id": "shop@till::Drawer::cash", "kind": "attribute", "fields": {}, "flags": [], "location": loc(5)},
+            ],
+            "relations": [
+                {"kind": "contains", "from": "shop", "to": "shop@till"},
+                {"kind": "contains", "from": "shop@till", "to": "shop@till::limit", "location": loc(3)},
+                {"kind": "contains", "from": "shop@till", "to": "shop@till::Drawer"},
+                {"kind": "contains", "from": "shop@till::Drawer", "to": "shop@till::Drawer::cash", "location": loc(5)},
+            ],
+            "findings": [],
+            "coverage": [],
+        }
+        by = {i["name"]: i for i in DsExport(export, "w.ds").instances("w")["instances"]}
+        assert by["till"]["refs"] == {"attributes": ["limit"]}  # its classes stay out, as before
+        assert by["till"]["ref_locations"] == {"attributes": {"limit": {"file": "w.ds", "line": 3}}}
+        assert by["Drawer"]["refs"] == {"attributes": ["Drawer.cash"]}
+        assert by["limit"]["kind"] == "driftspec:structure.members.attribute"
+
     def test_a_ref_is_located_where_ds_writes_its_relation(self):
         """DS-1048: ref_locations, {ref: {target: {file, line}}}, from each relation the export locates; none else."""
         by = {i["name"]: i for i in DsExport(EXPORT, "w.ds").instances("w")["instances"]}
