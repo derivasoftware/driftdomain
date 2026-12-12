@@ -65,8 +65,14 @@ class TestCheckClauses : public ::testing::Test {
  protected:
   /// The clauses in their order, each as a check over `c x` writes it.
   static std::vector<std::string> clauses() {
-    return {"where empty(x.inherits)", "never empty(x.inherits)", "values { n: count(x.inherits) }", "report at x",
-            "place at x", "binds x", "message \"m\"", "fix \"f\""};
+    return {"where empty(x.inherits)",
+            "never empty(x.inherits)",
+            "values { n: count(x.inherits) }",
+            "report at x",
+            "place at x",
+            "binds x",
+            "message \"m\"",
+            "fix \"f\""};
   }
   /// The check written with these clauses after its for, read; the reader's refusal, or "" when read.
   static std::string read(const std::vector<std::string>& written) {
