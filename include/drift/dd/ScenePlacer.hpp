@@ -1,0 +1,82 @@
+#ifndef DRIFTDOMAIN_DD_SCENEPLACER_HPP
+#define DRIFTDOMAIN_DD_SCENEPLACER_HPP
+
+#include <map>
+#include <string>
+#include <vector>
+
+#include "drift/core/layout/Frame.hpp"
+#include "drift/core/scene/SceneDocument.hpp"
+#include "drift/dd/Json.hpp"
+#include "drift/dd/SceneFacts.hpp"
+
+namespace drift {
+namespace dd {
+
+/// The boxes of a domain's scene, placed (DS-1076): a domain a package, its modules nested in it as they nest by
+/// name, each kind, trait and enum a unit in its module with its attributes, refs and values as rows, packed by the
+/// core's packing engine as ds's scene is. A domain hides nothing, so its lean place is its full one.
+class ScenePlacer {
+ public:
+  /// The node a domain's kind, trait or enum is: its domain, a colon, its name.
+  static std::string id(const std::string& domain, const std::string& name);
+  /// The node of a unit's member row: the unit's, a hash, its name.
+  static std::string row(const std::string& unit, const std::string& member);
+
+  /// The domains of an IR document, each unit labelled as its domain's SceneFacts over `instances` gives it.
+  ScenePlacer(const Json& ir, const Json& instances);
+  /// The nodes, placed, and the world they fill.
+  drift::core::scene::SceneDocument place() const;
+
+ private:
+  // the measures of ds's scene, so that a domain reads as a design does
+  static constexpr double kRow = 11;
+  static constexpr double kHead = 22;
+  static constexpr double kUnitPadBottom = 6;
+  /// a character of a head and of a row as the viewer writes them at zoom 1, measured: its mono font advances 0.602 of
+  /// its size, a head's font is 12 and a row's 0.78 of the row's 11
+  static constexpr double kHeadCharWidth = 7.23;
+  static constexpr double kRowCharWidth = 5.17;
+  /// beside a head's name, the kind's badge before it and the marker after it; beside a row, its inset and bullet
+  /// before it and a margin after it
+  static constexpr double kHeadRoom = 40;
+  static constexpr double kRowRoom = 20;
+  /// the bases the viewer writes after a head, in a font 0.85 of the head's
+  static constexpr double kFarScale = 0.85;
+  /// a head grows for its bases up to this, past which the viewer cuts them
+  static constexpr double kFarMaxW = 260;
+  /// a unit is no narrower, so that the viewer writes its name at the zoom that shows the whole domain
+  static constexpr double kUnitMinW = 200;
+  static constexpr double kUnitMaxW = 560;
+  /// a unit is no shorter, so that the viewer writes its name at the zoom that shows the whole domain
+  static constexpr double kUnitMinH = 50;
+  /// the room above a module for its name, which the viewer writes above it when its head is too short on screen
+  static constexpr double kLabelRoom = 56;
+
+  /// A domain's package, with its modules.
+  drift::core::layout::Frame package(const Json& domain);
+  /// The module `path` of a domain and every module under it.
+  drift::core::layout::Frame module(const std::string& domain, const std::string& path, const std::string& parent);
+  /// A unit and its rows.
+  drift::core::layout::Frame unit(const std::string& domain, const Json& declared, const std::string& stereotype,
+                                  const std::string& parent);
+  /// What the viewer writes after a unit's name: " ◁ " and its bases in another module, each as its own head reads.
+  std::string far(const std::string& domain, const Json& declared) const;
+  /// A frame drawn as nothing that holds a module with room above it for its name.
+  static drift::core::layout::Frame room(drift::core::layout::Frame module);
+  /// A frame of a box that holds others, arranged in shelves.
+  static drift::core::layout::Frame shelves(const std::string& id, double pad, double head, double gap);
+  void node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
+            const std::string& stereotype);
+
+  std::map<std::string, SceneFacts> facts_;  ///< per domain
+  drift::core::layout::Frame root_;
+  std::map<std::string, drift::core::scene::Node> nodes_;
+  /// per domain, each module's path -> its units, as declared: entity, trait or enum
+  std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>> units_;
+};
+
+}  // namespace dd
+}  // namespace drift
+
+#endif  // DRIFTDOMAIN_DD_SCENEPLACER_HPP

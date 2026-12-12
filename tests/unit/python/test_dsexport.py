@@ -62,6 +62,37 @@ class TestDsExport:
         assert by["WALK.1"]["attributes"] == {"text": "t", "label": "Only"}  # its written name (DS-1047)
         assert by["Point"]["location"] == {"file": "w.ds", "line": 3}
 
+    def test_a_state_and_its_views_are_instances_and_a_ref_names_each_target_once(self):
+        """DS-1119: a state machine and its views, its final states split, its subject once though ds relates it once
+        for each place that names it."""
+        export = {
+            "version": "0.3.88",
+            "entities": [
+                {"id": "shop@store", "kind": "module", "fields": {}, "flags": [], "location": loc(1)},
+                {"id": "shop@store::Cart", "kind": "class", "fields": {}, "flags": [], "location": loc(2)},
+                {"id": "shop@store::Cart::state", "kind": "state",
+                 "fields": {"initial": "Open", "final": "Shipped, Cancelled"}, "flags": [], "location": loc(3)},
+                {"id": "shop@store::Cart::state::Open", "kind": "view", "fields": {"text": "t"}, "flags": [],
+                 "location": loc(4)},
+            ],
+            "relations": [
+                {"kind": "contains", "from": "shop@store", "to": "shop@store::Cart"},
+                {"kind": "behaviour-of", "from": "shop@store::Cart::state", "to": "shop@store::Cart",
+                 "location": loc(3)},
+                {"kind": "behaviour-of", "from": "shop@store::Cart::state", "to": "shop@store::Cart",
+                 "location": loc(5)},
+                {"kind": "contains", "from": "shop@store::Cart::state", "to": "shop@store::Cart::state::Open"},
+            ],
+            "findings": [],
+            "coverage": [],
+        }
+        by = {i["name"]: i for i in DsExport(export, "w.ds").instances("w")["instances"]}
+        assert by["Cart.state"]["kind"] == "driftspec:logic.state"
+        assert by["Cart.state"]["attributes"] == {"initial": "Open", "final": ["Shipped", "Cancelled"]}
+        assert by["Cart.state"]["refs"] == {"behaviour-of": ["Cart"]}
+        assert by["Cart.state"]["ref_locations"] == {"behaviour-of": {"Cart": {"file": "w.ds", "line": 3}}}
+        assert by["Cart.state.Open"]["kind"] == "driftspec:behaviour.view"
+
     def test_a_ref_is_located_where_ds_writes_its_relation(self):
         """DS-1048: ref_locations, {ref: {target: {file, line}}}, from each relation the export locates; none else."""
         by = {i["name"]: i for i in DsExport(EXPORT, "w.ds").instances("w")["instances"]}
