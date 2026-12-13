@@ -108,3 +108,21 @@ TEST(TestKindReader, WritesARefMarkedDerivedAsDerivedWithOrWithoutABase) {
   EXPECT_EQ(entity["refs"][1]["base"], "about");  // no base written: the default, not the mark
   EXPECT_FALSE(entity["refs"][2].contains("derived"));
 }
+
+/// An attribute typed by an enum's full path, declared in another file and module, is written as that enum, plain or
+/// optional; a dotted type nothing declares stays as written (DS-1159).
+TEST(TestKindReader, WritesAnEnumTypeWrittenByItsFullPathAsTheEnum) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  module catalogue {\n    module enums {\n      enum mark { red, blue }\n    }\n  }\n}\n"},
+       {"b.dd",
+        "domain d {\n  module shop {\n    entity item {\n      attribute m: catalogue.enums.mark\n      attribute o: catalogue.enums.mark?\n"
+        "      attribute x: catalogue.nothing\n    }\n  }\n}\n"}});
+  const Names names(trees);
+  const KindReader kinds(names);
+  const Json entity = kinds.entity(trees[1], ParsedDd::first(trees[1].root(), "entity"), Scope("d", {}).within("shop"));
+  EXPECT_EQ(entity["attributes"][0]["type"], Json::object({{"enum", "catalogue.enums.mark"}}));
+  EXPECT_EQ(entity["attributes"][1]["type"], Json::object({{"enum", "catalogue.enums.mark"}}));
+  EXPECT_EQ(entity["attributes"][1]["optional"], true);
+  EXPECT_EQ(entity["attributes"][2]["type"], "catalogue.nothing");
+}

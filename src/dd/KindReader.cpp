@@ -80,13 +80,14 @@ std::string KindReader::typeText(const SyntaxTree& tree, TSNode node) const {
   return name + "<" + inside + ">";
 }
 
-// a type with arguments as written; an enum, by its name through the modules or by its own name; else as written
+// a type with arguments as written; an enum, by its name through the modules, by its full path or by its own name;
+// else as written. A full path resolves to itself, so it is an enum because the modules declare it so (DS-1159)
 std::pair<Json, bool> KindReader::type(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
   const std::string name = tree.text(SyntaxTree::field(node, "name"));
   const bool optional = !SyntaxTree::absent(SyntaxTree::field(node, "optional"));
   if (!SyntaxTree::named(node, {"type"}).empty()) return {typeText(tree, node), optional};
-  const std::string resolved = names_.resolve(name, "enum", scope);
-  if (resolved != name || names_.enumNames().count(name)) return {Json::object({{"enum", resolved}}), optional};
+  if (names_.declares(name, "enum", scope) || names_.enumNames().count(name))
+    return {Json::object({{"enum", names_.resolve(name, "enum", scope)}}), optional};
   return {name, optional};
 }
 

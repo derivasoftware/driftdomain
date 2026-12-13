@@ -21,6 +21,9 @@ class Names {
   /// A name as written to the name the IR uses: searched in the scope's module, then outwards to the domain's root;
   /// `d:path` is another domain's and is kept; a name nothing declares as `kind` is kept (the engine reports it).
   std::string resolve(const std::string& text, const std::string& kind, const Scope& scope) const;
+  /// Whether `text` names something declared as `kind`, searched as resolve searches: a name written by its full path
+  /// (analysis.enums.kind) resolves to itself and is still declared (DS-1159).
+  bool declares(const std::string& text, const std::string& kind, const Scope& scope) const;
   /// Every enum value: the names after an enum's own, its family left out.
   const std::set<std::string>& enumValues() const { return enumValues_; }
   /// Every enum's own name, in any domain or trait.
@@ -31,6 +34,8 @@ class Names {
   const std::set<std::string>& refsOf(const std::string& domain) const;
 
  private:
+  /// The declared name `text` stands for as `kind`, or null when nothing declares it so.
+  const std::string* lookup(const std::string& text, const std::string& kind, const Scope& scope) const;
   void gather(const SyntaxTree& tree, TSNode node);
   void declare(const SyntaxTree& tree, TSNode node, const std::string& domain, const std::vector<std::string>& modules);
 

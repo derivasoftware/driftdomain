@@ -34,12 +34,14 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00901-1
       title: Integration tests confirm the reader gives the PoC reader's document byte for byte for the grammar's examples and the PoC's domains, and refuses a file that does not parse and a name declared twice with the PoC reader's messages
-      text: DS-598. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
+      text: DS-598; DS-1159: an attribute typed by an enum's full path, declared in another file and module, is read as the enum and dd check loads the domain. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
       method: test
       tests:
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomains.ReadsTheDocumentThePocsReaderWrites
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.AFileThatDoesNotParseByItsPlace
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomainsRefuses.ANameDeclaredTwiceAtBothPlaces
+        tests/integration/drift/dd/test_qualified_enum_types.cpp::TestQualifiedEnumTypes.LoadsTheDomainAndPassesAValueOfTheEnum
+        tests/integration/drift/dd/test_qualified_enum_types.cpp::TestQualifiedEnumTypes.FindsAValueOutsideTheEnumOnItsInstance
     }
 
     requirement REQ-01431-1 {
@@ -877,10 +879,12 @@ package driftdomain@drift {
       - declared_: std::map<std::string, std::map<std::string, std::string>>   // domain -> name through its modules -> kind
       + Names(trees: std::vector<SyntaxTree>)
       + resolve(text: std::string, kind: std::string, scope: Scope) -> std::string   // from the module outwards
+      + declares(text: std::string, kind: std::string, scope: Scope) -> bool   // a full path is declared too (DS-1159)
       + enumValues() -> std::set<std::string>
       + enumNames() -> std::set<std::string>
       + paths() -> std::set<std::string>
       + refsOf(domain: std::string) -> std::set<std::string>
+      - lookup(text: std::string, kind: std::string, scope: Scope) -> const std::string*   // the declared name, or none
       - gather(tree: SyntaxTree, node: TSNode) -> void
       - declare(tree: SyntaxTree, node: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
     }

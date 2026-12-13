@@ -29,3 +29,20 @@ TEST(TestNames, ResolvesANameFromItsModuleOutwards) {
   EXPECT_EQ(names.refsOf("d"), (std::set<std::string>{"base"}));
   EXPECT_TRUE(names.refsOf("none").empty());
 }
+
+/// A name written by its full path resolves to itself, and is still declared; one nothing declares, or declares as
+/// another kind, is not (DS-1159).
+TEST(TestNames, DeclaresANameWrittenByItsFullPath) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees =
+      parsed.trees({{"a.dd", "domain d {\n  module catalogue {\n    module enums {\n      enum mark { red, blue }\n    }\n  }\n}\n"},
+                    {"b.dd", "domain d {\n  module shop {\n    entity item {\n    }\n  }\n}\n"}});
+  const Names names(trees);
+  const Scope shop = Scope("d", {}).within("shop");
+  EXPECT_EQ(names.resolve("catalogue.enums.mark", "enum", shop), "catalogue.enums.mark");
+  EXPECT_TRUE(names.declares("catalogue.enums.mark", "enum", shop));
+  EXPECT_FALSE(names.declares("catalogue.enums.mark", "entity", shop));
+  EXPECT_FALSE(names.declares("catalogue.mark", "enum", shop));
+  EXPECT_TRUE(names.declares("item", "entity", shop));
+  EXPECT_FALSE(names.declares("other:catalogue.enums.mark", "enum", shop));
+}
