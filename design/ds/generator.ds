@@ -861,8 +861,11 @@ package driftdomain@driftdomain {
       @refines REQ-01678-1
       title: The Python generator shall write, from a domain's dd-ir/0, one Pydantic model per kind, its base the kind's parent, its fields the kind's attributes as the domain types them, its refs as the ids they name, its enums as text-valued enums, with a header naming the generator, its version, the domain and its revision
       text:
-        python -m driftdomain.ir.pygenerator <ir.json> --out <file.py> [--source S] [--revision R] writes one module
-        that imports pydantic 2 and nothing of driftdomain. Each kind is a frozen class in the IR's order, bases
+        python -m driftdomain.ir.pygenerator <ir.json> --out <folder> [--source S] [--revision R] writes one package
+        that imports pydantic 2 and nothing of driftdomain: _runtime.py (the root, the Index and REFS), _enums.py, a
+        module per domain module (structure.members.method is in structure_members) and an __init__.py that gives
+        every name and KINDS; a module a domain module no longer has is removed, and modules taking bases from one
+        another are refused. Each kind is a frozen class in the IR's order, bases
         first, under DomainEntity (id, name) or its parent's class; its docstring is the kind's meaning, its dd_kind
         its qualified name (REQ-01680-1); an abstract kind refuses construction. Text, date and duration are str, a
         quantity float; a list is a tuple, a set a frozenset, a map a dict, an enum inside any of them its enum class;
@@ -938,6 +941,31 @@ package driftdomain@driftdomain {
       method: test
       tests:
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
+    }
+
+    requirement REQ-01690-1 {
+      status: draft
+      @refines REQ-01685-1
+      title: The Python generator shall write, beside the package, the package's design in DriftSpec, read from the package's code, each class with its bases, fields, properties and methods and each enum with its members
+      text:
+        With --design <file.ds> --package <P> [--module kinds] [--requirement R ...] it writes a module of the package
+        P holding a module per file of the package, but its __init__.py: each enum with its members, each class with
+        its bases, its fields and class variables (as annotated), the fields its __init__ gives, its properties and
+        its methods, private ones as such, each part naming the requirements given. Its first line is the package's
+        header, as a comment: the host checks it in and regenerates it with the package.
+      rationale:
+        DS-1170: a host's diagnose holds code it has no design of as an error (ds's W-CODE-NO-DESIGN); the package is
+        generated, so its design is too, from the code itself, so the two never differ (code-f3, 2026-12-15).
+      tags: generator, python, drift-family
+    }
+
+    verification VER-01690-1 {
+      status: draft
+      @requirement REQ-01690-1
+      title: An integration test generates the shop package's design and finds it the one checked in, byte for byte
+      method: test
+      tests:
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
     }
 
     module attribute {
@@ -1861,7 +1889,16 @@ package driftdomain@driftdomain {
         + meanings: dict[str, dict]
         + refuse_clashes() -> None   // two top-level names alike in Python
         + header() -> str
-        + text() -> str
+        + module_of(k: Kind) -> str   // its domain module, dots as underscores
+        + modules() -> dict[str, list[Kind]]
+        + files() -> dict[str, str] { @requirement REQ-01685-1 @requirement REQ-01687-1 }   // the package, by file
+        + refuse_cycles(modules: dict[str, list[Kind]]) -> None
+        + opening(what: str) -> str
+        + static import_line(module: str, names: list[str], indent: str) -> str
+        + runtime_file() -> str
+        + enums_file() -> str
+        + module_file(module: str, kinds: list[Kind]) -> str
+        + init_file(modules: dict[str, list[Kind]]) -> str { @requirement REQ-01687-1 }
         + enums() -> str
         + kind(k: Kind) -> str
         + static claim(k: Kind, name: str, what: str, used: set[str]) -> None   // a member's Python name, taken once
@@ -1878,8 +1915,23 @@ package driftdomain@driftdomain {
         + inverses(k: Kind) -> dict[str, list[Ref]] { @requirement REQ-01686-1 }
         + inherited(k: Kind) -> set[str]
         + static key(r: Ref) -> str
-        + tables() -> str { @requirement REQ-01687-1 }
+        + tables_refs() -> str
         + static main(argv: list[str] | None) -> int
+      }
+    }
+    module pydesign {
+      class PyDesign {                         // a generated package as a DriftSpec module, read from its code (DS-1170)
+        @requirement REQ-01690-1
+        + files: dict[str, str]
+        + package: str
+        + module: str
+        + requirements: list[str]
+        + header: str
+        + text() -> str
+        + file(name: str, text: str) -> str
+        + cls(node: ast.ClassDef) -> str
+        + static held(s: ast.stmt) -> str   // the fields __init__ gives an instance
+        + member(s: ast.stmt) -> str
       }
     }
     module pytypes {

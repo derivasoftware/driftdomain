@@ -1,5 +1,8 @@
+import importlib
 import sys
+import tempfile
 import types
+from pathlib import Path
 
 import pytest
 
@@ -11,12 +14,23 @@ __covers__ = (PyGenerator,)
 pytest.importorskip("pydantic", reason="the generated module imports pydantic")
 
 
-def loaded(text: str) -> types.ModuleType:
-    """The generated module, imported."""
-    module = types.ModuleType("generated_kinds")
-    sys.modules[module.__name__] = module
-    exec(compile(text, "generated_kinds.py", "exec"), module.__dict__)
-    return module
+def loaded(files: dict[str, str], name: str = "generated_kinds") -> types.ModuleType:
+    """The generated package, written to a folder of its own and imported under a name not used before."""
+    global COUNT
+    COUNT += 1
+    name = f"{name}_{COUNT}"
+    root = Path(tempfile.mkdtemp())
+    (root / name).mkdir()
+    for file, text in files.items():
+        (root / name / file).write_text(text, encoding="utf-8")
+    sys.path.insert(0, str(root))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.remove(str(root))
+
+
+COUNT = 0
 
 
 @pytest.fixture
@@ -33,20 +47,56 @@ class TestPyGenerator:
             "(python -m driftdomain.ir.pygenerator) from domains/t at abc1234. Do not edit: regenerate.\n")
 
     def test_the_module_imports_and_has_a_class_per_kind_based_on_its_parent(self, generator):
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         assert set(m.KINDS) == {"t:item", "t:special"}
         assert m.KINDS["t:special"].__bases__ == (m.Item,)
         assert m.Item.__bases__ == (m.DomainEntity,)
         assert m.Item.dd_kind == "t:item"
 
     def test_each_enum_is_a_text_valued_enum(self, generator):
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         assert [s.value for s in m.Status] == ["draft", "approved"]
         assert m.Item(id="i").status is m.Status.OPEN
 
-    def test_the_text_has_each_part_in_order(self, generator):
-        text = generator.text()
-        assert text.index("class Status(") < text.index("class DomainEntity(") < text.index("class Item(") < text.index("KINDS:")
+    def test_the_package_has_the_runtime_the_enums_a_module_per_domain_module_and_its_init(self, generator):
+        files = generator.files()
+        assert list(files) == ["_runtime.py", "_enums.py", "t.py", "__init__.py"]
+        assert "class DomainEntity(" in files["_runtime.py"] and "REFS:" in files["_runtime.py"]
+        assert "class Status(" in files["_enums.py"] and "KINDS:" in files["__init__.py"]
+        assert files["t.py"].index("class Item(") < files["t.py"].index("class Special(")
+
+    def test_a_kind_is_in_the_module_of_its_domain_module(self, generator, model):
+        assert generator.module_of(model.kinds["t:item"]) == "t"
+        model.kinds["t:item"].name = "structure.members.item"
+        assert generator.module_of(model.kinds["t:item"]) == "structure_members"
+        assert list(generator.modules()) == ["structure_members", "t"]
+
+    def test_a_module_imports_its_bases_and_names_the_rest_for_type_checking(self, small):
+        entities = small["domains"][0]["entities"]
+        entities[0]["name"], entities[1]["name"], entities[1]["parent"] = "a.item", "b.special", "a.item"
+        entities[0]["refs"][0]["target"] = "b.special"
+        small["domains"][0]["checks"] = []
+        generator = PyGenerator(Model(small), "domains/t")
+        a, b = generator.files()["a.py"], generator.files()["b.py"]
+        assert "from .a import Item\n" in b and "if TYPE_CHECKING:\n    from .b import Special\n" in a
+        m = loaded(generator.files())
+        x, y = m.Item(id="x", uses=["y"]), m.Special(id="y")
+        m.Index([x, y])
+        assert x.uses == (y,) and isinstance(y, m.Item)
+
+    def test_modules_taking_bases_from_one_another_are_refused(self, small):
+        entities = small["domains"][0]["entities"]
+        entities[0]["name"], entities[1]["name"], entities[1]["parent"] = "a.x", "b.y", "a.x"
+        entities[0]["refs"] = []
+        entities.append({"name": "a.z", "parent": "b.y", "traits": [], "attributes": [], "refs": [], "rules": []})
+        small["domains"][0]["checks"] = []
+        with pytest.raises(ValueError, match="the modules a -> b -> a take bases from one another"):
+            PyGenerator(Model(small), "domains/t").files()
+
+    def test_an_import_wraps_past_120_columns(self):
+        assert PyGenerator.import_line(".a", ["X", "Y"]) == "from .a import X, Y\n"
+        long = PyGenerator.import_line(".a", [f"Name{i:02}" for i in range(20)], "    ")
+        assert long.startswith("    from .a import (\n        Name00,\n") and long.endswith("    )\n")
 
     def test_enums_are_written_with_their_members(self, generator):
         assert '    OPEN = "draft"\n    SENT = "approved"\n' in generator.enums()
@@ -90,7 +140,7 @@ class TestPyGenerator:
     def test_an_own_attribute_spelt_as_a_refs_ids_is_refused(self, small):
         small["domains"][0]["entities"][0]["attributes"].append({"name": "uses_ids", "type": "text", "optional": True})
         with pytest.raises(ValueError, match="t:item: ref uses's ids and another of its members are both uses_ids"):
-            PyGenerator(Model(small), "domains/t").text()
+            PyGenerator(Model(small), "domains/t").files()
 
     def test_refuse_clashes_passes_names_apart(self, generator):
         assert generator.refuse_clashes() is None
@@ -123,7 +173,7 @@ class TestPyGenerator:
         generator = PyGenerator(Model(small), "domains/t")
         uses = generator.model.kinds["t:item"].own_refs[0]
         assert generator.shadowed(uses) and generator.ref_names(uses) == ("uses_ref", "uses_ids")
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         a, b = m.Item(id="a", uses=True, uses_ids=["b"]), m.Item(id="b")
         m.Index([a, b])
         assert a.uses is True and a.uses_ref == (b,) and b.used_by == (a,)
@@ -141,7 +191,7 @@ class TestPyGenerator:
 
     def test_an_inverse_property_reads_the_sources_by_the_refs_keys(self, generator, model):
         text = generator.inverse([model.kinds["t:item"].own_refs[0]], "used_by")
-        assert 'return Index.of(self).sources(self, (\n            "t:item/uses",\n        ))' in text
+        assert 'return Index.of(self).sources(self, ("t:item/uses",))' in text
         assert "def used_by(self) -> tuple[Item, ...]:" in text
 
     def test_the_inverses_of_a_kind_include_its_bases(self, generator, model):
@@ -156,9 +206,8 @@ class TestPyGenerator:
         assert PyGenerator.key(model.kinds["t:item"].own_refs[0]) == "t:item/uses"
 
     def test_the_tables_give_each_kinds_class_and_refs(self, generator):
-        tables = generator.tables()
-        assert '    "t:special": Special,\n' in tables
-        assert '    "t:special": (\n        ("t:item/uses", "uses_ids"),\n    ),\n' in tables
+        assert '    "t:special": Special,\n' in generator.files()["__init__.py"]
+        assert '    "t:special": (\n        ("t:item/uses", "uses_ids"),\n    ),\n' in generator.tables_refs()
 
     def test_two_names_alike_in_python_are_refused(self, small):
         small["domains"][0]["enums"].append({"name": "item", "values": ["a"]})
@@ -168,13 +217,13 @@ class TestPyGenerator:
 
     def test_an_abstract_kind_is_refused_at_construction(self, small):
         small["domains"][0]["entities"][0]["abstract"] = True
-        m = loaded(PyGenerator(Model(small), "domains/t").text())
+        m = loaded(PyGenerator(Model(small), "domains/t").files())
         with pytest.raises(TypeError, match="Item is abstract"):
             m.Item(id="i")
         assert m.Special(id="s").dd_abstract is False
 
     def test_refs_are_followed_both_ways_through_an_index(self, generator):
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         a, b = m.Item(id="a", uses=["b"]), m.Special(id="b")
         index = m.Index([a, b])
         assert a.uses == (b,) and b.used_by == (a,) and index.open == set()
@@ -182,7 +231,7 @@ class TestPyGenerator:
             m.Item(id="c").uses
 
     def test_entities_are_equal_and_hashed_by_kind_and_value_whatever_their_index(self, generator):
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         a = m.Item(id="a", note="n")
         m.Index([a])
         assert a == m.Item(id="a", note="n") and hash(a) == hash(m.Item(id="a", note="n"))
@@ -192,14 +241,27 @@ class TestPyGenerator:
         import json
 
         (tmp_path / "ir.json").write_text(json.dumps(small))
-        assert PyGenerator.main([str(tmp_path / "ir.json"), "--out", str(tmp_path / "k.py"), "--source", "domains/t"]) == 0
-        assert (tmp_path / "k.py").read_text().startswith("# Generated by driftdomain ")
+        (tmp_path / "k").mkdir()
+        (tmp_path / "k" / "gone.py").write_text("")
+        assert PyGenerator.main([str(tmp_path / "ir.json"), "--out", str(tmp_path / "k"), "--source", "domains/t"]) == 0
+        assert (tmp_path / "k" / "__init__.py").read_text().startswith("# Generated by driftdomain ")
+        assert sorted(p.name for p in (tmp_path / "k").iterdir()) == ["__init__.py", "_enums.py", "_runtime.py", "t.py"]
         small["domains"][0]["enums"].append({"name": "index", "values": ["a"]})
         (tmp_path / "ir.json").write_text(json.dumps(small))
-        assert PyGenerator.main([str(tmp_path / "ir.json"), "--out", str(tmp_path / "x.py")]) == 2
+        assert PyGenerator.main([str(tmp_path / "ir.json"), "--out", str(tmp_path / "x")]) == 2
+
+    def test_main_writes_the_packages_design_when_asked(self, small, tmp_path):
+        import json
+
+        (tmp_path / "ir.json").write_text(json.dumps(small))
+        args = [str(tmp_path / "ir.json"), "--out", str(tmp_path / "k"), "--design", str(tmp_path / "k.ds")]
+        assert PyGenerator.main(args + ["--package", "p@p", "--requirement", "REQ-1"]) == 0
+        assert "package p@p {\n  module kinds {\n    @requirement REQ-1\n" in (tmp_path / "k.ds").read_text()
+        with pytest.raises(SystemExit):
+            PyGenerator.main(args)
 
     def test_an_id_the_model_has_none_of_is_open(self, generator):
-        m = loaded(generator.text())
+        m = loaded(generator.files())
         a = m.Item(id="a", uses=["gone", "b"])
         b = m.Special(id="b")
         index = m.Index([a, b])
