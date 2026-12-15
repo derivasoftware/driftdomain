@@ -97,10 +97,10 @@
           "driftspec:shop@store::Pricing"
         ],
         "rules": [
-          "driftspec:shop@store::leaves",
-          "driftspec:shop@store::no-chains",
+          "driftspec:shop@store::abstract-members",
           "driftspec:shop@store::abstract-named-a",
-          "driftspec:shop@store::abstract-members"
+          "driftspec:shop@store::leaves",
+          "driftspec:shop@store::no-chains"
         ]
       },
       "location": {
@@ -131,6 +131,9 @@
       "attributes": {
         "params": "",
         "returns": "string",
+        "types": [
+          "string"
+        ],
         "visibility": "+"
       },
       "refs": {},
@@ -145,6 +148,10 @@
       "attributes": {
         "params": "item: string",
         "returns": "int",
+        "types": [
+          "string",
+          "int"
+        ],
         "visibility": "+",
         "abstract": true
       },
@@ -177,6 +184,9 @@
       "attributes": {
         "params": "",
         "returns": "int",
+        "types": [
+          "int"
+        ],
         "visibility": "+",
         "abstract": true
       },
@@ -192,6 +202,9 @@
       "attributes": {
         "params": "",
         "returns": "int",
+        "types": [
+          "int"
+        ],
         "visibility": "+",
         "abstract": true
       },

@@ -451,7 +451,7 @@ add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
 set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 
 # The checks the generator writes, generated from domains/driftspec, compiled against the double of ds's model and run
-# on the conformance case's workspace, give what ds 0.3.44 recorded of it: a code of several checks and a field a kind
+# on the conformance case's workspace, give what ds at DS_VERSION recorded of it: a code of several checks and a field a kind
 # does not declare (DS-1028: W-PARENT-IGNORED, W-DEFINITION-NO-CASE), the text forms (DS-1029: W-RULE-NO-CLAIM,
 # W-DIAGRAM-DEPTH), any over a closure (DS-1030: W-USECASE-UNREALISED), a binding over unknown(x), values and kind(x)
 # (DS-1031: W-FIELD-UNKNOWN's checks over a kind of ds, in every module), a check over a base under each kind descending

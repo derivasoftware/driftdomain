@@ -58,8 +58,8 @@
       "attributes": {},
       "refs": {
         "modules": [
-          "driftspec:shop@store",
-          "driftspec:shop@parts"
+          "driftspec:shop@parts",
+          "driftspec:shop@store"
         ]
       },
       "location": {
@@ -218,21 +218,21 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart",
           "driftspec:shop@store::Basket",
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Order",
           "driftspec:shop@store::lower"
         ],
         "rules": [
           "driftspec:shop@store::approved",
-          "driftspec:shop@store::titled",
-          "driftspec:shop@store::not-draft",
-          "driftspec:shop@store::no-deep-bases",
-          "driftspec:shop@store::capitalised",
-          "driftspec:shop@store::of-its-kind",
-          "driftspec:shop@store::in-the-store",
           "driftspec:shop@store::bases-in-module",
-          "driftspec:shop@store::has-a-base"
+          "driftspec:shop@store::capitalised",
+          "driftspec:shop@store::has-a-base",
+          "driftspec:shop@store::in-the-store",
+          "driftspec:shop@store::no-deep-bases",
+          "driftspec:shop@store::not-draft",
+          "driftspec:shop@store::of-its-kind",
+          "driftspec:shop@store::titled"
         ]
       },
       "location": {

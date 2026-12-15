@@ -89,23 +89,23 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart",
           "driftspec:shop@store::Basket",
-          "driftspec:shop@store::Loose"
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Loose",
+          "driftspec:shop@store::Order"
         ],
         "definitions": [
           "driftspec:shop@store::based",
           "driftspec:shop@store::derived",
-          "driftspec:shop@store::root",
           "driftspec:shop@store::leaf",
-          "driftspec:shop@store::odd"
+          "driftspec:shop@store::odd",
+          "driftspec:shop@store::root"
         ],
         "rules": [
-          "driftspec:shop@store::no-deep-chains",
-          "driftspec:shop@store::roots-are-leaves",
           "driftspec:shop@store::derived-from-a-root",
-          "driftspec:shop@store::rests-on-odd"
+          "driftspec:shop@store::no-deep-chains",
+          "driftspec:shop@store::rests-on-odd",
+          "driftspec:shop@store::roots-are-leaves"
         ]
       },
       "location": {

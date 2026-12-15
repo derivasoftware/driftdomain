@@ -164,20 +164,20 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Bag",
           "driftspec:shop@store::Basket",
-          "driftspec:shop@store::Bag"
-        ],
-        "definitions": [
-          "driftspec:shop@store::near"
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Order"
         ],
         "rules": [
-          "driftspec:shop@store::refined-twice",
+          "driftspec:shop@store::above-from-the-top",
           "driftspec:shop@store::far-above",
           "driftspec:shop@store::near-is-refined",
           "driftspec:shop@store::no-grand-bases",
-          "driftspec:shop@store::above-from-the-top"
+          "driftspec:shop@store::refined-twice"
+        ],
+        "definitions": [
+          "driftspec:shop@store::near"
         ]
       },
       "location": {

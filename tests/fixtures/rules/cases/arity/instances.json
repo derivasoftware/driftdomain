@@ -41,12 +41,12 @@
         "classes": [
           "driftspec:shop@store::Order"
         ],
+        "rules": [
+          "driftspec:shop@store::applies-right",
+          "driftspec:shop@store::applies-wrong"
+        ],
         "definitions": [
           "driftspec:shop@store::parent-of"
-        ],
-        "rules": [
-          "driftspec:shop@store::applies-wrong",
-          "driftspec:shop@store::applies-right"
         ]
       },
       "location": {
