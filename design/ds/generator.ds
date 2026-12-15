@@ -855,6 +855,84 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp::TestDsGeneratorRefusals.RefusesACheckDsModelCannotSay
     }
 
+    requirement REQ-01685-1 {
+      status: draft
+      @refines REQ-01684-1
+      title: The Python generator shall write, from a domain's dd-ir/0, one Pydantic model per kind, its base the kind's parent, its fields the kind's attributes as the domain types them, its refs as the ids they name, its enums as text-valued enums, with a header naming the generator, its version, the domain and its revision
+      text:
+        python -m driftdomain.ir.pygenerator <ir.json> --out <file.py> [--source S] [--revision R] writes one module
+        that imports pydantic 2 and nothing of driftdomain. Each kind is a frozen class in the IR's order, bases
+        first, under DomainEntity (id, name) or its parent's class; its docstring is the kind's meaning, its dd_kind
+        its qualified name (REQ-01680-1); an abstract kind refuses construction. Text, date and duration are str, a
+        quantity float; a list is a tuple, a set a frozenset, a map a dict, an enum inside any of them its enum class;
+        an optional attribute with no default may be None, a default is kept. A name Python cannot spell is a field
+        with the .dd name as its alias. A ref is a field of ids: one, or a tuple of them. Two kinds or enums spelt
+        alike in Python are refused: exit 2, the reason on stderr, nothing written.
+      rationale:
+        DS-1170 (S1, DS-1194), the Owner's ask of 2026-12-15: a tool's domain as Python objects, generated from its
+        .dd, for the release of 2026-12-19. His rulings: pydantic an extra of the tool that ships the module, refs as
+        ids with navigation properties, no domain validators. Measured with pydantic 2.14.4 over ds's own design
+        (5,703 entities): model_validate 5.5 ms. The checked-in module and its regeneration gate are driftspec's (S2).
+      tags: generator, python, drift-family
+    }
+
+    verification VER-01685-1 {
+      status: draft
+      @requirement REQ-01685-1
+      title: Unit tests confirm each part of the module written, and integration tests the shop module byte for byte and the driftspec module's classes under their parents' classes
+      text: DS-1170. The shop fixture domain (tests/fixtures/pygenerator) holds an abstract base, enums, a set of enums, a family, a quantity, a map and a keyword-named attribute; its module is regenerated as the test's docstring says. The driftspec case reads domains/driftspec with dd and skips naming why without one.
+      method: test
+      tests:
+        tests/unit/python/test_pygenerator.py::TestPyGenerator
+        tests/unit/python/test_pytypes.py::TestPyTypes
+        tests/unit/python/test_pynames.py::TestPyNames
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
+    }
+
+    requirement REQ-01686-1 {
+      status: draft
+      @refines REQ-01684-1
+      title: The Python generator shall give each generated kind read-only properties that follow its refs and their inverses to the typed instances a host resolves
+      text:
+        A ref's property gives the entity its id names, or None, or the tuple of them; an inverse's property, on the
+        kind the ref names and the kinds descending from it, gives the entities whose ref names this one. The host
+        binds a model's entities with the module's Index; an entity in none says so (LookupError). Entities are equal
+        by kind and fields, whatever their Index.
+      rationale: DS-1170, the Owner's ruling of 2026-12-15 (refs as ids plus navigation properties).
+      tags: generator, python, drift-family
+    }
+
+    verification VER-01686-1 {
+      status: draft
+      @requirement REQ-01686-1
+      title: Unit and integration tests follow refs both ways through an Index, over the small domain, the shop and driftspec's requirement and verification
+      method: test
+      tests:
+        tests/unit/python/test_pygenerator.py::TestPyGenerator
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates
+    }
+
+    requirement REQ-01687-1 {
+      status: draft
+      @refines REQ-01684-1
+      title: The generated Python module shall give the table of its classes by qualified kind name, the table equal to the domain's kinds
+      text: KINDS maps each kind's qualified name to its class, in the IR's order; REFS each kind's refs, its own and inherited, to the fields holding their ids.
+      rationale: DS-1170. REQ-01684-1's test of a typed face, its table equal to the loaded one, for the Python face.
+      tags: generator, python, drift-family
+    }
+
+    verification VER-01687-1 {
+      status: draft
+      @requirement REQ-01687-1
+      title: An integration test confirms KINDS of the module generated from driftspec's domain is the domain's kinds as dd reads them
+      method: test
+      tests:
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
+    }
+
     module attribute {
       class Attribute {
         @requirement REQ-00903-1
@@ -1762,6 +1840,51 @@ package driftdomain@driftdomain {
         + files() -> dict[str, str] { @requirement REQ-01329-1 @requirement REQ-01635-1 @requirement REQ-01658-1 }   // the tables alone when asked no codes; --only codes, the catalogue; --only kinds, the whole table
         + write(out: Path) -> list[Path]
         + static main(argv: list[str] | None) -> int
+      }
+    }
+    module pygenerator {
+      class PyGenerator {                      // a domain's kinds as one module of Pydantic models (DS-1170)
+        @requirement REQ-01685-1
+        @requirement REQ-01686-1
+        @requirement REQ-01687-1
+        + refs model: Model
+        + source: str
+        + revision: str | None
+        + names: dict[str, str]   // each kind's class name, by its qualified name
+        + meanings: dict[str, dict]
+        + header() -> str
+        + text() -> str
+        + enums() -> str
+        + kind(k: Kind) -> str
+        + static docstring(text: str) -> str
+        + static field(name: str, written: str, annotation: str, default: str | None) -> str
+        + static ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
+        + targets(target: str) -> str
+        + forward(r: Ref, name: str, field: str) -> str { @requirement REQ-01686-1 }
+        + inverse(refs: list[Ref], name: str) -> str { @requirement REQ-01686-1 }
+        + inverses(k: Kind) -> dict[str, list[Ref]] { @requirement REQ-01686-1 }
+        + inherited(k: Kind) -> set[str]
+        + static key(r: Ref) -> str
+        + tables() -> str { @requirement REQ-01687-1 }
+        + static main(argv: list[str] | None) -> int
+      }
+    }
+    module pytypes {
+      class PyTypes {                          // an attribute's Python annotation and default
+        @requirement REQ-01685-1
+        + static element(text: str, enums: dict | None) -> str
+        + static split(pair: str) -> tuple[str, str]
+        + static value(a: Attribute) -> str
+        + static annotation(a: Attribute) -> str
+        + static default(a: Attribute) -> str | None
+        + static literal(value: object, enum: str | None, text: str, enums: dict) -> str
+      }
+    }
+    module pynames {
+      class PyNames {                          // the Python spelling of kinds and fields
+        @requirement REQ-01685-1
+        + static classes(kinds: list[Kind]) -> dict[str, str]
+        + static field(name: str) -> str
       }
     }
   }

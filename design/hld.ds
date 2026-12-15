@@ -334,7 +334,7 @@ package driftdomain {
 
     module installed {                      // driftdomain.installed (generator.ds)
     }
-    module ir {                             // driftdomain.ir: dd-ir/0 in, a domain's C++ out (generator.ds)
+    module ir {                             // driftdomain.ir: dd-ir/0 in, a domain's C++ and Python out (generator.ds)
     }
   }
 }
