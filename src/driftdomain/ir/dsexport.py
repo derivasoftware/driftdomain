@@ -217,9 +217,20 @@ class DsExport:
         written = json.loads(args.written.read_text()) if args.written else {}
         x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision,
                      DsExport.named_of(json.loads(args.mapping.read_text())))
-        for suffix, doc in (("instances", x.instances(args.stem)), ("names", x.names()), ("ds", x.record())):
+        (args.out / f"{args.stem}.instances.json").write_text(DsExport.compact(x.instances(args.stem)))
+        for suffix, doc in (("names", x.names()), ("ds", x.record())):
             (args.out / f"{args.stem}.{suffix}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
         return 0
+
+    @staticmethod
+    def compact(document: dict) -> str:
+        """The instance document as dd reads it fastest: each instance compact on a line of its own, so a reader's
+        lexer meets no indentation and a diff still shows one instance a line (DS-1168)."""
+        def one(value: object) -> str:
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        head = ",".join(f"{one(k)}:{one(v)}" for k, v in document.items() if k != "instances")
+        lines = ",\n".join(one(instance) for instance in document["instances"])
+        return "{" + head + (',"instances":[\n' + lines + "\n]}\n" if lines else ',"instances":[]}\n')
 
 
 if __name__ == "__main__":

@@ -209,6 +209,15 @@ class TestDsExport:
         by = {i["name"]: i for i in DsExport(seq, "w.ds").instances("w")["instances"]}
         assert by["Point.norm.sequence"]["refs"] == {"behaviour-of": ["Point.norm"]}
 
+    def test_the_instance_document_is_written_one_compact_instance_a_line(self):
+        """REQ-01331-1: the same document, each instance compact on its own line, none at all on the header's (DS-1168)."""
+        doc = {"ir": "dd-ir/0", "workspace": "w", "instances": [{"kind": "k", "name": "ñ", "attributes": {"a": [1, 2]}}, {"name": "b"}]}
+        text = DsExport.compact(doc)
+        assert text == '{"ir":"dd-ir/0","workspace":"w","instances":[\n{"kind":"k","name":"ñ","attributes":{"a":[1,2]}},\n{"name":"b"}\n]}\n'
+        assert json.loads(text) == doc
+        empty = {"ir": "dd-ir/0", "workspace": "w", "instances": []}
+        assert DsExport.compact(empty) == '{"ir":"dd-ir/0","workspace":"w","instances":[]}\n'
+
     def test_main_writes_the_three_files_under_out(self, tmp_path):
         export = tmp_path / "e.json"
         export.write_text(json.dumps(EXPORT))
