@@ -70,7 +70,8 @@ TEST(TestDsCodes, ACodesNoteIsItsValuesCommentInTheEnum) {
   std::ifstream in(std::string(DS_CODES) + "/include/drift/ds/model/Code.hpp");
   const std::string header((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
   std::size_t noted = 0;
-  for (const auto& c : domain().at("codes")) {
+  const nlohmann::json d = domain();  // named: a range over a temporary's member would read freed memory
+  for (const auto& c : d.at("codes")) {
     if (!c.contains("note")) continue;
     ++noted;
     std::string value = c.at("code").get<std::string>();
