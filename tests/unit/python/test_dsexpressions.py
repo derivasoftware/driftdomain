@@ -37,7 +37,7 @@ class TestDsExpressions:
 
     def test_two_reads_of_one_ref_name_as_members_of_other_kinds_are_refused(self, ds_domain):
         """w2:p23 on !82: one check reading R of two holders whose R reaches other kinds; the set's name is R's, so it
-        is said at generation, never one set standing for the other (across checks, DsChecks.every says it)."""
+        is said at generation, never one set standing for the other (across checks, DsWalk.every says it)."""
         x = DsExpressions(ds_domain, {"p": "structure.package"})
         x.expr({"call": "empty", "args": [{"path": ["p", "verifications"]}]})
         x.sets["verifications_held"] = ("members", ("contains", ("Requirement",)))  # as another holder's R would make it

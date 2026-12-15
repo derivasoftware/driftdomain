@@ -1,5 +1,5 @@
 #pragma once
-// A counted cost test where nothing counts (DS-999, VER-00912-1): it skips naming why, unless PRUEBA_REQUIRE_COUNT
+// A counted cost test where nothing counts (DS-999, VER-00912-1, VER-01657-1): it skips naming why, unless PRUEBA_REQUIRE_COUNT
 // is set, as CI sets it on a runner whose kernel lets it count. There it fails: a build that lost its counter would
 // otherwise pass with every counted cost skipped.
 
