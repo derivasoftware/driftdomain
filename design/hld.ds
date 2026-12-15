@@ -67,10 +67,10 @@ package family {                            // the drift family: organisation, n
       or per finding, never inside a solve.
     rationale:
       Family-level. CONFIRMED by code-f3 for the Owner, 2026-12-15 (DS-1201 T4, its seams agreed by w2:p2P, w2:p2N
-      and w2:pS), under the Owner's path of the same day; coded in driftcore !168. CONFIRMED; approved when a local
-      requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it). Driftcore's REQ-01660-1 and
+      and w2:pS), under the Owner's path of the same day; coded in driftcore !168. Driftcore's REQ-01660-1 and
       REQ-01665-1 hold the facts' side.
     tags: architecture, drift-family
+    note: CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it)
   }
 
   requirement REQ-01677-1 {
@@ -151,10 +151,10 @@ package family {                            // the drift family: organisation, n
       namespace of its own beyond drift::core. delta is such a module: what changed between two versions, from their
       facts, with a viewer every tool uses; driftdelta is no tool.
     rationale:
-      Family-level. CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge
-      requests that add those children flip it). CONFIRMED by the Owner: the drift::<x> namespaces, 2026-11-26 (DS-529); delta a module of
+      Family-level. CONFIRMED by the Owner: the drift::<x> namespaces, 2026-11-26 (DS-529); delta a module of
       driftcore, 2026-12-10, via code-f3 (driftcore's delta module, DS-1036).
     tags: architecture, drift-family
+    note: CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it)
   }
 
   requirement REQ-01682-1 {

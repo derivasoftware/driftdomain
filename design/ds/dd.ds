@@ -9,7 +9,7 @@ package driftdomain@drift {
   module dd {                              // drift::dd: one child namespace per tool, the family's rule
     requirement REQ-00901-1 {
       status: draft
-      @refines REQ-01678-1
+      @refines REQ-01695-1
       title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them, and refuse a set it cannot read where it stops
       text:
         The files are .dd files, or folders standing for every .dd file under them in path order; a path means
@@ -877,7 +877,7 @@ package driftdomain@drift {
 
     requirement REQ-00913-1 {
       status: draft
-      @refines REQ-01678-1
+      @refines REQ-01695-1
       title: The reader shall write the clause of the rule language an attribute's text is read as, when the domain marks it syntax(<clause>), and refuse a name that is no clause
       text:
         `attribute holds: text? syntax(holds)` writes "source": "syntax" and "clause": "holds" into the attribute's
