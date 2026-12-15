@@ -2853,6 +2853,31 @@
               "type": "BLANK"
             }
           ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "note"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "note",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "doc"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },

@@ -107,7 +107,7 @@ std::string DomainFacts::qualified(const std::string& domain, const std::string&
 }
 
 FieldClass DomainFacts::classOf(const std::string& field) {
-  return field == "meaning" || field == "message" || field == "fix" ? FieldClass::Prose : FieldClass::Semantic;
+  return field == "meaning" || field == "message" || field == "fix" || field == "note" ? FieldClass::Prose : FieldClass::Semantic;
 }
 
 std::string DomainFacts::text(const Json& value) { return value.is_string() ? value.get<std::string>() : value.dump(); }
