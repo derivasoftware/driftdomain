@@ -60,21 +60,37 @@ class TestPyGenerator:
         assert "def used_by(self) -> tuple[Item, ...]:" in text
 
     def test_attribute_fields_skip_the_roots_and_the_bases(self, generator, model):
-        used = {"note"}
-        fields = generator.attribute_fields(model.kinds["t:item"], used)
+        used: set[str] = set()
+        fields = generator.attribute_fields(model.kinds["t:item"], {"note"}, used)
         assert '    status: Status = Status("draft")' in fields and not any("note" in f for f in fields)
-        assert "status" in used
+        assert "status" in used and "note" not in used
 
     def test_ref_members_give_the_fields_of_ids_and_their_properties(self, generator, model):
         used: set[str] = set()
-        fields, properties = generator.ref_members(model.kinds["t:item"], used)
+        fields, properties = generator.ref_members(model.kinds["t:item"], set(), used)
         assert fields == ['    uses_ids: tuple[str, ...] = _pd.Field(default=(), alias="uses")']
         assert "def uses(self)" in properties[0] and {"uses", "uses_ids"} <= used
 
-    def test_inverse_members_name_the_kind_itself_and_rename_a_taken_name(self, generator, model):
-        assert "def used_by(self)" in generator.inverse_members(model.kinds["t:item"], set())[0]
-        assert "def used_by_sources(self)" in generator.inverse_members(model.kinds["t:item"], {"used_by"})[0]
-        assert generator.inverse_members(model.kinds["t:special"], set()) == []
+    def test_inverse_members_name_the_kind_itself(self, generator, model):
+        assert "def used_by(self)" in generator.inverse_members(model.kinds["t:item"], set(), set())[0]
+        assert generator.inverse_members(model.kinds["t:special"], set(), set()) == []
+
+    def test_an_inverse_spelt_as_another_member_is_refused(self, generator, model):
+        with pytest.raises(ValueError, match="t:item: inverse used-by and another of its members are both used_by"):
+            generator.inverse_members(model.kinds["t:item"], set(), {"used_by"})
+        with pytest.raises(ValueError, match="t:item: inverse used-by and a member of its bases are both used_by"):
+            generator.inverse_members(model.kinds["t:item"], {"used_by"}, set())
+
+    def test_a_member_claims_its_python_name_once(self, model):
+        used: set[str] = set()
+        PyGenerator.claim(model.kinds["t:item"], "a", "attribute a", used)
+        with pytest.raises(ValueError, match="t:item: ref b and another of its members are both a in Python"):
+            PyGenerator.claim(model.kinds["t:item"], "a", "ref b", used)
+
+    def test_an_own_attribute_spelt_as_a_refs_ids_is_refused(self, small):
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "uses_ids", "type": "text", "optional": True})
+        with pytest.raises(ValueError, match="t:item: ref uses's ids and another of its members are both uses_ids"):
+            PyGenerator(Model(small), "domains/t").text()
 
     def test_refuse_clashes_passes_names_apart(self, generator):
         assert generator.refuse_clashes() is None
@@ -118,14 +134,14 @@ class TestPyGenerator:
 
     def test_a_forward_property_gives_one_or_many_targets(self, generator, model):
         uses = model.kinds["t:item"].own_refs[0]
-        assert "return _many(self, self.uses_ids)" in generator.forward(uses, "uses", "uses_ids")
+        assert "return Index.of(self).many(self.uses_ids)" in generator.forward(uses, "uses", "uses_ids")
         uses.max = 1
         assert "-> Item | Special | None" not in generator.forward(uses, "uses", "uses_id")
-        assert "return _one(self, self.uses_id)" in generator.forward(uses, "uses", "uses_id")
+        assert "return Index.of(self).one(self.uses_id)" in generator.forward(uses, "uses", "uses_id")
 
     def test_an_inverse_property_reads_the_sources_by_the_refs_keys(self, generator, model):
         text = generator.inverse([model.kinds["t:item"].own_refs[0]], "used_by")
-        assert 'return _sources(self, (\n            "t:item/uses",\n        ))' in text
+        assert 'return Index.of(self).sources(self, (\n            "t:item/uses",\n        ))' in text
         assert "def used_by(self) -> tuple[Item, ...]:" in text
 
     def test_the_inverses_of_a_kind_include_its_bases(self, generator, model):
@@ -160,8 +176,8 @@ class TestPyGenerator:
     def test_refs_are_followed_both_ways_through_an_index(self, generator):
         m = loaded(generator.text())
         a, b = m.Item(id="a", uses=["b"]), m.Special(id="b")
-        m.Index([a, b])
-        assert a.uses == (b,) and b.used_by == (a,)
+        index = m.Index([a, b])
+        assert a.uses == (b,) and b.used_by == (a,) and index.open == set()
         with pytest.raises(LookupError, match="is in no Index"):
             m.Item(id="c").uses
 
@@ -181,3 +197,11 @@ class TestPyGenerator:
         small["domains"][0]["enums"].append({"name": "index", "values": ["a"]})
         (tmp_path / "ir.json").write_text(json.dumps(small))
         assert PyGenerator.main([str(tmp_path / "ir.json"), "--out", str(tmp_path / "x.py")]) == 2
+
+    def test_an_id_the_model_has_none_of_is_open(self, generator):
+        m = loaded(generator.text())
+        a = m.Item(id="a", uses=["gone", "b"])
+        b = m.Special(id="b")
+        index = m.Index([a, b])
+        assert a.uses == (b,) and index.open == {"gone"} and index.one("gone") is None and index.one(None) is None
+        assert m.Index.of(a) is index and index.sources(b, ("t:item/uses",)) == (a,)

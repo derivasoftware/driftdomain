@@ -48,41 +48,44 @@ class DomainEntity(_pd.BaseModel):
 
 class Index:
     """The entities of one model by their ids, each bound to it, so a ref's property gives its typed targets and an
-    inverse's property the entities whose ref names it."""
+    inverse's property the entities whose ref names it. An id a ref names that the model has none of is open: its
+    property gives None for a ref of one and leaves it out of a ref of many, and open lists it."""
 
     def __init__(self, entities: Iterable[DomainEntity]):
         self.entities: dict[str, DomainEntity] = {e.id: e for e in entities}
         self.referring: dict[tuple[str, str], list[DomainEntity]] = {}
+        self.open: set[str] = set()
         for e in self.entities.values():
             for key, field in REFS.get(type(e).dd_kind, ()):
                 value = getattr(e, field)
                 for target in (value,) if isinstance(value, str) else value or ():
                     self.referring.setdefault((key, target), []).append(e)
+                    if target not in self.entities:
+                        self.open.add(target)
             e._index = self
+
+    @staticmethod
+    def of(entity: DomainEntity) -> Index:
+        """The Index the entity is bound to; LookupError when it is in none."""
+        if entity._index is None:
+            raise LookupError(f"{entity.id} is in no Index: build one over its model to follow its refs")
+        return entity._index
 
     def get(self, id: str) -> DomainEntity | None:
         """The entity of the id, or None when the model has none."""
         return self.entities.get(id)
 
+    def one(self, id: str | None) -> Any:
+        """The entity a ref of one names, or None when it names none or an open id."""
+        return None if id is None else self.entities.get(id)
 
-def _index(entity: DomainEntity) -> Index:
-    if entity._index is None:
-        raise LookupError(f"{entity.id} is in no Index: build one over its model to follow its refs")
-    return entity._index
+    def many(self, ids: Iterable[str]) -> tuple[Any, ...]:
+        """The entities a ref of many names, in its order, its open ids left out."""
+        return tuple(self.entities[i] for i in ids if i in self.entities)
 
-
-def _one(entity: DomainEntity, id: str | None) -> Any:
-    return None if id is None else _index(entity).get(id)
-
-
-def _many(entity: DomainEntity, ids: Iterable[str]) -> tuple[Any, ...]:
-    index = _index(entity)
-    return tuple(found for found in (index.get(i) for i in ids) if found is not None)
-
-
-def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
-    index = _index(entity)
-    return tuple(e for key in keys for e in index.referring.get((key, entity.id), ()))
+    def sources(self, entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
+        """The entities whose refs of the keys name the entity."""
+        return tuple(e for key in keys for e in self.referring.get((key, entity.id), ()))
 
 
 class Thing(DomainEntity):
@@ -96,12 +99,12 @@ class Thing(DomainEntity):
     @property
     def about(self) -> DomainEntity | None:
         """What about names."""
-        return _one(self, self.about_id)
+        return Index.of(self).one(self.about_id)
 
     @property
     def watched_by(self) -> tuple[Order, ...]:
         """What names this one by watched-by."""
-        return _sources(self, (
+        return Index.of(self).sources(self, (
             "shop:goods.order/watched",
         ))
 
@@ -122,19 +125,19 @@ class Item(Thing):
     @property
     def bundled_with(self) -> tuple[Item, ...]:
         """What bundled-with names."""
-        return _many(self, self.bundled_with_ids)
+        return Index.of(self).many(self.bundled_with_ids)
 
     @property
     def bundled_in(self) -> tuple[Item, ...]:
         """What names this one by bundled-in."""
-        return _sources(self, (
+        return Index.of(self).sources(self, (
             "shop:goods.item/bundled-with",
         ))
 
     @property
     def ordered_in(self) -> tuple[Order, ...]:
         """What names this one by ordered-in."""
-        return _sources(self, (
+        return Index.of(self).sources(self, (
             "shop:goods.order/lines",
         ))
 
@@ -152,12 +155,12 @@ class Order(Thing):
     @property
     def lines(self) -> tuple[Item, ...]:
         """What lines names."""
-        return _many(self, self.lines_ids)
+        return Index.of(self).many(self.lines_ids)
 
     @property
     def watched_ref(self) -> tuple[Thing, ...]:
         """What watched names."""
-        return _many(self, self.watched_ids)
+        return Index.of(self).many(self.watched_ids)
 
 
 KINDS: dict[str, type[DomainEntity]] = {

@@ -22,8 +22,8 @@ class PyGenerator:
 
     TOOL = "python -m driftdomain.ir.pygenerator"
     ROOT = "DomainEntity"
-    # the parts every generated module has whatever its domain: the root, the index that binds a model's entities, and
-    # the helpers its properties read through
+    # the parts every generated module has whatever its domain: the root and the index that binds a model's entities,
+    # which the properties read through
     RUNTIME = '''
 
 class DomainEntity(_pd.BaseModel):
@@ -51,41 +51,44 @@ class DomainEntity(_pd.BaseModel):
 
 class Index:
     """The entities of one model by their ids, each bound to it, so a ref's property gives its typed targets and an
-    inverse's property the entities whose ref names it."""
+    inverse's property the entities whose ref names it. An id a ref names that the model has none of is open: its
+    property gives None for a ref of one and leaves it out of a ref of many, and open lists it."""
 
     def __init__(self, entities: Iterable[DomainEntity]):
         self.entities: dict[str, DomainEntity] = {e.id: e for e in entities}
         self.referring: dict[tuple[str, str], list[DomainEntity]] = {}
+        self.open: set[str] = set()
         for e in self.entities.values():
             for key, field in REFS.get(type(e).dd_kind, ()):
                 value = getattr(e, field)
                 for target in (value,) if isinstance(value, str) else value or ():
                     self.referring.setdefault((key, target), []).append(e)
+                    if target not in self.entities:
+                        self.open.add(target)
             e._index = self
+
+    @staticmethod
+    def of(entity: DomainEntity) -> Index:
+        """The Index the entity is bound to; LookupError when it is in none."""
+        if entity._index is None:
+            raise LookupError(f"{entity.id} is in no Index: build one over its model to follow its refs")
+        return entity._index
 
     def get(self, id: str) -> DomainEntity | None:
         """The entity of the id, or None when the model has none."""
         return self.entities.get(id)
 
+    def one(self, id: str | None) -> Any:
+        """The entity a ref of one names, or None when it names none or an open id."""
+        return None if id is None else self.entities.get(id)
 
-def _index(entity: DomainEntity) -> Index:
-    if entity._index is None:
-        raise LookupError(f"{entity.id} is in no Index: build one over its model to follow its refs")
-    return entity._index
+    def many(self, ids: Iterable[str]) -> tuple[Any, ...]:
+        """The entities a ref of many names, in its order, its open ids left out."""
+        return tuple(self.entities[i] for i in ids if i in self.entities)
 
-
-def _one(entity: DomainEntity, id: str | None) -> Any:
-    return None if id is None else _index(entity).get(id)
-
-
-def _many(entity: DomainEntity, ids: Iterable[str]) -> tuple[Any, ...]:
-    index = _index(entity)
-    return tuple(found for found in (index.get(i) for i in ids) if found is not None)
-
-
-def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
-    index = _index(entity)
-    return tuple(e for key in keys for e in index.referring.get((key, entity.id), ()))
+    def sources(self, entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
+        """The entities whose refs of the keys name the entity."""
+        return tuple(e for key in keys for e in self.referring.get((key, entity.id), ()))
 '''
 
     def __init__(self, model: Model, source: str, revision: str | None = None):
@@ -136,42 +139,55 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         meaning = self.meanings.get(k.qname, {}).get("meaning") or k.qname
         lines = [f"\n\nclass {self.names[k.qname]}({base}):", f"    {self.docstring(meaning)}", "",
                  f"    dd_kind: ClassVar[str] = {json.dumps(k.qname)}", f"    dd_abstract: ClassVar[bool] = {k.abstract}"]
-        used = self.inherited(k)
-        attributes = self.attribute_fields(k, used)  # first: an attribute keeps a name a ref shares with it
-        fields, properties = self.ref_members(k, used)
-        return "\n".join(lines + attributes + fields + properties + self.inverse_members(k, used)) + "\n"
+        inherited, used = self.inherited(k), set()
+        attributes = self.attribute_fields(k, inherited, used)  # first: an attribute keeps a name a ref shares with it
+        fields, properties = self.ref_members(k, inherited, used)
+        return "\n".join(lines + attributes + fields + properties + self.inverse_members(k, inherited, used)) + "\n"
 
-    def attribute_fields(self, k: Kind, used: set[str]) -> list[str]:
+    @staticmethod
+    def claim(k: Kind, name: str, what: str, used: set[str]) -> None:
+        """Takes a Python name for one of the kind's members: two members spelt alike would hide one another, refused."""
+        if name in used:
+            raise ValueError(f"{k.qname}: {what} and another of its members are both {name} in Python")
+        used.add(name)
+
+    def attribute_fields(self, k: Kind, inherited: set[str], used: set[str]) -> list[str]:
         """The fields of the kind's own attributes, but for the root's and those its bases have; used gains them."""
         out = []
         for a in k.own_attributes:
             name = PyNames.field(a.name)
-            if a.name in ("id", "name") or name in used:
-                continue
-            used.add(name)
+            if a.name in ("id", "name") or name in inherited:
+                continue  # the root's, or a base's already
+            self.claim(k, name, f"attribute {a.name}", used)
             out.append(self.field(name, a.name, PyTypes.annotation(a), PyTypes.default(a)))
         return out
 
-    def ref_members(self, k: Kind, used: set[str]) -> tuple[list[str], list[str]]:
-        """The fields of ids of the kind's own refs and the properties that follow them; used gains their names."""
+    def ref_members(self, k: Kind, inherited: set[str], used: set[str]) -> tuple[list[str], list[str]]:
+        """The fields of ids of the kind's own refs and the properties that follow them, but for those its bases have;
+        used gains their names."""
         fields, properties = [], []
         for r in k.own_refs:
             name, field = self.ref_names(r)
-            if name in used or field in used:
-                continue
-            used.update((name, field))
+            if name in inherited and field in inherited:
+                continue  # a base's ref already
+            self.claim(k, name, f"ref {r.name}", used)
+            self.claim(k, field, f"ref {r.name}'s ids", used)
             one = r.max == 1
             written = field if self.shadowed(r) else r.name  # the attribute holds the .dd name as its alias
             fields.append(self.field(field, written, "str | None" if one else "tuple[str, ...]", "None" if one else "()"))
             properties.append(self.forward(r, name, field))
         return fields, properties
 
-    def inverse_members(self, k: Kind, used: set[str]) -> list[str]:
+    def inverse_members(self, k: Kind, inherited: set[str], used: set[str]) -> list[str]:
         """The properties of the inverses whose refs name the kind itself: those naming only a base are the base's."""
         out = []
         for name, refs in self.inverses(k).items():
             if any(k.qname in r.target.split("|") for r in refs):
-                out.append(self.inverse(refs, name if name not in used else f"{name}_sources"))
+                if name in inherited:
+                    raise ValueError(f"{k.qname}: inverse {refs[0].inverse} and a member of its bases are both {name} "
+                                     "in Python")
+                self.claim(k, name, f"inverse {refs[0].inverse}", used)
+                out.append(self.inverse(refs, name))
         return out
 
     @staticmethod
@@ -212,9 +228,9 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         what = self.targets(r.target)
         if r.max == 1:
             return (f"\n    @property\n    def {name}(self) -> {what} | None:\n        \"\"\"What {r.name} names.\"\"\"\n"
-                    f"        return _one(self, self.{field})")
+                    f"        return Index.of(self).one(self.{field})")
         return (f"\n    @property\n    def {name}(self) -> tuple[{what}, ...]:\n        \"\"\"What {r.name} names.\"\"\"\n"
-                f"        return _many(self, self.{field})")
+                f"        return Index.of(self).many(self.{field})")
 
     def inverse(self, refs: list[Ref], name: str) -> str:
         """The property that gives, for an inverse, the entities whose refs name this one."""
@@ -222,7 +238,7 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         owners = " | ".join(dict.fromkeys(self.names[r.owner] for r in refs))
         written = refs[0].inverse
         return (f"\n    @property\n    def {name}(self) -> tuple[{owners}, ...]:\n        \"\"\"What names this one by"
-                f" {written}.\"\"\"\n        return _sources(self, ({keys}))")
+                f" {written}.\"\"\"\n        return Index.of(self).sources(self, ({keys}))")
 
     def inverses(self, k: Kind) -> dict[str, list[Ref]]:
         """Each inverse that names the kind or one of its bases as a ref's target, by its Python name, with the refs it

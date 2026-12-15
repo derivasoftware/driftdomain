@@ -858,6 +858,7 @@ package driftdomain@driftdomain {
     requirement REQ-01685-1 {
       status: draft
       @refines REQ-01684-1
+      @refines REQ-01678-1
       title: The Python generator shall write, from a domain's dd-ir/0, one Pydantic model per kind, its base the kind's parent, its fields the kind's attributes as the domain types them, its refs as the ids they name, its enums as text-valued enums, with a header naming the generator, its version, the domain and its revision
       text:
         python -m driftdomain.ir.pygenerator <ir.json> --out <file.py> [--source S] [--revision R] writes one module
@@ -866,13 +867,18 @@ package driftdomain@driftdomain {
         its qualified name (REQ-01680-1); an abstract kind refuses construction. Text, date and duration are str, a
         quantity float; a list is a tuple, a set a frozenset, a map a dict, an enum inside any of them its enum class;
         an optional attribute with no default may be None, a default is kept. A name Python cannot spell is a field
-        with the .dd name as its alias. A ref is a field of ids: one, or a tuple of them. Two kinds or enums spelt
-        alike in Python are refused: exit 2, the reason on stderr, nothing written.
+        with the .dd name as its alias. A ref is a field of ids: one, or a tuple of them. A ref named as an attribute
+        of its kind is the property <name>_ref, its ids field named as any ref's, with no alias. Two kinds or enums
+        spelt alike in Python, or two members of one kind, are refused: exit 2, the reason on stderr, nothing
+        written.
       rationale:
         DS-1170 (S1, DS-1194), the Owner's ask of 2026-12-15: a tool's domain as Python objects, generated from its
         .dd, for the release of 2026-12-19. His rulings: pydantic an extra of the tool that ships the module, refs as
         ids with navigation properties, no domain validators. Measured with pydantic 2.14.4 over ds's own design
         (5,703 entities): model_validate 5.5 ms. The checked-in module and its regeneration gate are driftspec's (S2).
+        It refines REQ-01678-1 (dd generates each tool's domain, approved) and REQ-01684-1 (a typed face, a
+        METADOMAIN-2 recommendation the Owner has not confirmed); it stays OPEN until he answers on REQ-01684-1
+        (code-f3's ruling, 2026-12-15).
       tags: generator, python, drift-family
     }
 
@@ -880,7 +886,7 @@ package driftdomain@driftdomain {
       status: draft
       @requirement REQ-01685-1
       title: Integration tests confirm the shop module byte for byte and typed as its domain says, and the driftspec module's classes under their parents' classes
-      text: DS-1170. The shop fixture domain (tests/fixtures/pygenerator) holds an abstract base, enums, a set of enums, a family, a quantity, a map and a keyword-named attribute; its module is regenerated as the test's docstring says. The driftspec case reads domains/driftspec with dd and skips naming why without one.
+      text: DS-1170. The shop fixture domain (tests/fixtures/pygenerator) holds an abstract base, enums, a set of enums, a family, a quantity, a map, a keyword-named attribute and a ref named as an attribute of its kind; its module is regenerated as the test's docstring says, and compared with its header at the version it names, so a version bump leaves it as it is. The driftspec case reads domains/driftspec with dd and skips naming why without one.
       method: test
       tests:
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
@@ -891,13 +897,18 @@ package driftdomain@driftdomain {
     requirement REQ-01686-1 {
       status: draft
       @refines REQ-01684-1
+      @refines REQ-01678-1
       title: The Python generator shall give each generated kind read-only properties that follow its refs and their inverses to the typed instances a host resolves
       text:
         A ref's property gives the entity its id names, or None, or the tuple of them; an inverse's property, on the
         kind the ref names and the kinds descending from it, gives the entities whose ref names this one. The host
-        binds a model's entities with the module's Index; an entity in none says so (LookupError). Entities are equal
-        by kind and fields, whatever their Index.
-      rationale: DS-1170, the Owner's ruling of 2026-12-15 (refs as ids plus navigation properties).
+        binds a model's entities with the module's Index; an entity in none says so (LookupError). An id a ref names
+        that the model has none of is open, as METADOMAIN-2 calls a dangling reference: the property gives None for
+        a ref of one and leaves it out of a ref of many, and the Index lists it among its open ids. Entities are
+        equal by kind and fields, whatever their Index.
+      rationale:
+        DS-1170, the Owner's ruling of 2026-12-15 (refs as ids plus navigation properties). It refines REQ-01678-1
+        and REQ-01684-1 and stays OPEN until the Owner answers on REQ-01684-1, as REQ-01685-1 says.
       tags: generator, python, drift-family
     }
 
@@ -1853,9 +1864,10 @@ package driftdomain@driftdomain {
         + text() -> str
         + enums() -> str
         + kind(k: Kind) -> str
-        + attribute_fields(k: Kind, used: set[str]) -> list[str]
-        + ref_members(k: Kind, used: set[str]) -> tuple[list[str], list[str]] { @requirement REQ-01686-1 }
-        + inverse_members(k: Kind, used: set[str]) -> list[str] { @requirement REQ-01686-1 }
+        + static claim(k: Kind, name: str, what: str, used: set[str]) -> None   // a member's Python name, taken once
+        + attribute_fields(k: Kind, inherited: set[str], used: set[str]) -> list[str]
+        + ref_members(k: Kind, inherited: set[str], used: set[str]) -> tuple[list[str], list[str]] { @requirement REQ-01686-1 }
+        + inverse_members(k: Kind, inherited: set[str], used: set[str]) -> list[str] { @requirement REQ-01686-1 }
         + static docstring(text: str) -> str
         + static field(name: str, written: str, annotation: str, default: str | None) -> str
         + ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
