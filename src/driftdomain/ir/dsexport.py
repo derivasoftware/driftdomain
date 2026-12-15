@@ -35,7 +35,7 @@ class DsExport:
              "enum": {"values"}, "function": {"escapes", "fails", "template", "types"}, "message": {"args", "expands-path"},
              "method": {"escapes", "fails", "template", "types"}, "operation": {"escapes", "fails", "types"},
              "operator": {"types"}, "requirement": {"tags"},
-             "rule": {"verified-by"}, "state": {"final"}, "step": {"focus", "highlight"},
+             "rule": {"verified-by"}, "sequence": {"types"}, "state": {"final"}, "step": {"focus", "highlight"},
              "usecase": {"escapes", "tags"}, "verification": {"tags", "tests"}}
     VISIBILITY = {"+": "public", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it
     # contains as the domain's ref of that name, by the kinds it joins: a class's attributes and a module's, its
