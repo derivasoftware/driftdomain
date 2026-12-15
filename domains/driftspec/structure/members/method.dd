@@ -7,6 +7,7 @@ domain driftspec {
         attribute label: name syntax "its own name, written after its holder's"  // ds's Entity::name, always written (DS-1062)
         attribute params: params = [] syntax "the parameters, name: type"
         attribute returns: type? syntax "what it gives back"
+        attribute types: names = [] derived "every type name its parameters and what it gives back name, declared or not, once each (DS-1142)"
         attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
         attribute note: text? "a remark kept with the declaration"
         attribute fails: names = [] syntax "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)"

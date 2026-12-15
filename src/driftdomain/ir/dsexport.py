@@ -30,10 +30,11 @@ class DsExport:
             "state": "logic.state", "view": "behaviour.view", "deployment": "structure.deployment"}
     # per ds kind, the fields the domain declares a list<text> or a set: ds writes them as one text, its parts split at
     # the commas outside brackets (DS-1045)
-    LISTS = {"class": {"operators", "stereotypes"}, "constraint": {"bok", "tags"}, "definition": {"parameters"},
-             "diagram": {"close", "exclude", "fold", "hide", "include", "open", "show", "unfold"}, "enum": {"values"},
-             "function": {"escapes", "fails", "template"}, "message": {"args", "expands-path"},
-             "method": {"escapes", "fails", "template"}, "operation": {"escapes", "fails"}, "requirement": {"tags"},
+    LISTS = {"attribute": {"types"}, "class": {"operators", "stereotypes"}, "constraint": {"bok", "tags"},
+             "definition": {"parameters"}, "diagram": {"close", "exclude", "fold", "hide", "include", "open", "show", "unfold"},
+             "enum": {"values"}, "function": {"escapes", "fails", "template", "types"}, "message": {"args", "expands-path"},
+             "method": {"escapes", "fails", "template", "types"}, "operation": {"escapes", "fails", "types"},
+             "operator": {"types"}, "requirement": {"tags"},
              "rule": {"verified-by"}, "state": {"final"}, "step": {"focus", "highlight"},
              "usecase": {"escapes", "tags"}, "verification": {"tags", "tests"}}
     VISIBILITY = {"+": "public", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it
