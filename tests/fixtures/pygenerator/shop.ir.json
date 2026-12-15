@@ -121,6 +121,13 @@
               "name": "count",
               "type": "int",
               "optional": false
+            },
+            {
+              "name": "watched",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "meaning": "a flag as well as the ref of its name"
             }
           ],
           "refs": [

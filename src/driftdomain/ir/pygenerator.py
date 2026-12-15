@@ -137,8 +137,9 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         lines = [f"\n\nclass {self.names[k.qname]}({base}):", f"    {self.docstring(meaning)}", "",
                  f"    dd_kind: ClassVar[str] = {json.dumps(k.qname)}", f"    dd_abstract: ClassVar[bool] = {k.abstract}"]
         used = self.inherited(k)
+        attributes = self.attribute_fields(k, used)  # first: an attribute keeps a name a ref shares with it
         fields, properties = self.ref_members(k, used)
-        return "\n".join(lines + self.attribute_fields(k, used) + fields + properties + self.inverse_members(k, used)) + "\n"
+        return "\n".join(lines + attributes + fields + properties + self.inverse_members(k, used)) + "\n"
 
     def attribute_fields(self, k: Kind, used: set[str]) -> list[str]:
         """The fields of the kind's own attributes, but for the root's and those its bases have; used gains them."""
@@ -160,7 +161,8 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
                 continue
             used.update((name, field))
             one = r.max == 1
-            fields.append(self.field(field, r.name, "str | None" if one else "tuple[str, ...]", "None" if one else "()"))
+            written = field if self.shadowed(r) else r.name  # the attribute holds the .dd name as its alias
+            fields.append(self.field(field, written, "str | None" if one else "tuple[str, ...]", "None" if one else "()"))
             properties.append(self.forward(r, name, field))
         return fields, properties
 
@@ -189,11 +191,17 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
             return f"    {name}: {annotation} = _pd.Field(default={default}, {alias})"
         return f"    {name}: {annotation} = {default}"
 
-    @staticmethod
-    def ref_names(r: Ref) -> tuple[str, str]:
-        """A ref's property, which gives its typed targets, and its field, which holds the ids they have."""
+    def ref_names(self, r: Ref) -> tuple[str, str]:
+        """A ref's property, which gives its typed targets, and its field, which holds the ids they have; a ref named as
+        an attribute of its kind is (as attribute.owns, a flag and a ref) has its property named <name>_ref."""
         name = PyNames.field(r.name)
-        return name, PyNames.field(name.rstrip("_") + ("_id" if r.max == 1 else "_ids"))
+        ids = PyNames.field(name.rstrip("_") + ("_id" if r.max == 1 else "_ids"))
+        return (name.rstrip("_") + "_ref" if self.shadowed(r) else name), ids
+
+    def shadowed(self, r: Ref) -> bool:
+        """Whether an attribute of the ref's kind has the ref's name: the attribute keeps the name and the alias."""
+        owner = self.model.kinds.get(r.owner)
+        return owner is not None and r.name in {a.name for a in self.model.attributes(owner)}
 
     def targets(self, target: str) -> str:
         """The annotation of a ref's targets: their classes, or the root for any kind."""

@@ -94,11 +94,23 @@ class TestPyGenerator:
         assert PyGenerator.field("a_b", "a-b", "str", "'x'") == "    a_b: str = _pd.Field(default='x', alias=\"a-b\")"
         assert PyGenerator.field("n", "n", "int", None) == "    n: int"
 
-    def test_a_ref_names_its_property_and_its_field_of_ids(self, model):
+    def test_a_ref_names_its_property_and_its_field_of_ids(self, generator, model):
         uses = model.kinds["t:item"].own_refs[0]
-        assert PyGenerator.ref_names(uses) == ("uses", "uses_ids")
+        assert generator.ref_names(uses) == ("uses", "uses_ids")
         uses.max = 1
-        assert PyGenerator.ref_names(uses) == ("uses", "uses_id")
+        assert generator.ref_names(uses) == ("uses", "uses_id")
+
+    def test_a_ref_named_as_an_attribute_of_its_kind_is_shadowed(self, small):
+        """attribute.owns is a flag and a ref: the flag keeps owns and its alias, the ref is owns_ref and owns_id."""
+        item = small["domains"][0]["entities"][0]
+        item["attributes"].append({"name": "uses", "type": "bool", "optional": False, "default": False})
+        generator = PyGenerator(Model(small), "domains/t")
+        uses = generator.model.kinds["t:item"].own_refs[0]
+        assert generator.shadowed(uses) and generator.ref_names(uses) == ("uses_ref", "uses_ids")
+        m = loaded(generator.text())
+        a, b = m.Item(id="a", uses=True, uses_ids=["b"]), m.Item(id="b")
+        m.Index([a, b])
+        assert a.uses is True and a.uses_ref == (b,) and b.used_by == (a,)
 
     def test_targets_are_their_classes_or_the_root_for_any_kind(self, generator):
         assert generator.targets("t:item|t:special") == "Item | Special"

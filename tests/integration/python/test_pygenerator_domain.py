@@ -52,10 +52,11 @@ class TestPyGeneratorDomain:
         """REQ-01685-1, REQ-01686-1: enums, sets, aliases, an abstract base refused, refs both ways."""
         m = loaded((FIXTURES / "shop.py").read_text(encoding="utf-8"), "shop_kinds")
         item = m.Item.model_validate({"id": "i1", "price-per-unit": 2.5, "tags": ["sale"], "class": "a"})
-        order = m.Order(id="o1", count=1, lines=["i1"], watched=["i1"])
+        order = m.Order(id="o1", count=1, lines=["i1"], watched=True, watched_ids=["i1"])
         m.Index([item, order])
         assert (item.status, item.tags, item.class_) == (m.Status.OPEN, frozenset({m.Tag.SALE}), "a")
-        assert order.lines == (item,) and item.ordered_in == (order,) and item.watched_by == (order,)
+        assert order.lines == (item,) and item.ordered_in == (order,)
+        assert order.watched is True and order.watched_ref == (item,) and item.watched_by == (order,)
         with pytest.raises(TypeError, match="Thing is abstract"):
             m.Thing(id="t")
 
@@ -68,6 +69,7 @@ class TestPyGeneratorDomain:
             assert cls.__bases__ == ((m.KINDS[parent],) if parent else (m.DomainEntity,))
             assert cls.dd_abstract == driftspec.kinds[qname].abstract
             assert cls.model_json_schema()["title"] == cls.__name__
+            assert {field for _, field in m.REFS[qname]} <= set(cls.model_fields), qname
 
     def test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates(self, driftspec):
         """REQ-01686-1: a requirement and its verification, through an Index; a subclass adds a field."""

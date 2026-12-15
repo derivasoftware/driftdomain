@@ -1858,7 +1858,8 @@ package driftdomain@driftdomain {
         + inverse_members(k: Kind, used: set[str]) -> list[str] { @requirement REQ-01686-1 }
         + static docstring(text: str) -> str
         + static field(name: str, written: str, annotation: str, default: str | None) -> str
-        + static ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
+        + ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
+        + shadowed(r: Ref) -> bool   // an attribute of its kind has its name
         + targets(target: str) -> str
         + forward(r: Ref, name: str, field: str) -> str { @requirement REQ-01686-1 }
         + inverse(refs: list[Ref], name: str) -> str { @requirement REQ-01686-1 }

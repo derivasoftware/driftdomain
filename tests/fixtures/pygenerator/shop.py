@@ -145,8 +145,9 @@ class Order(Thing):
     dd_kind: ClassVar[str] = "shop:goods.order"
     dd_abstract: ClassVar[bool] = False
     count: int
+    watched: bool = False
     lines_ids: tuple[str, ...] = _pd.Field(default=(), alias="lines")
-    watched_ids: tuple[str, ...] = _pd.Field(default=(), alias="watched")
+    watched_ids: tuple[str, ...] = ()
 
     @property
     def lines(self) -> tuple[Item, ...]:
@@ -154,7 +155,7 @@ class Order(Thing):
         return _many(self, self.lines_ids)
 
     @property
-    def watched(self) -> tuple[Thing, ...]:
+    def watched_ref(self) -> tuple[Thing, ...]:
         """What watched names."""
         return _many(self, self.watched_ids)
 
