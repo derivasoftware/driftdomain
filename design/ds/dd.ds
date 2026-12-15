@@ -175,6 +175,36 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt
     }
 
+    requirement REQ-01615-1 {
+      status: draft
+      title: The expression language shall give, by outside(x.a), each value an attribute typed an enum or a list or set of one writes that its enum does not hold, in the order written, in dd check and in the store dd generates alike
+      text:
+        DS-1109. outside(x.a), a an attribute of x typed an enum or a list or set of one (else refused at load, named),
+        is the list of the values x writes to a that the enum does not hold, in the order written, a value written twice
+        twice, as ds's checkFields says them; an unwritten or empty attribute, an empty text and a value that is no text
+        give none. The attribute itself is still refused with E-ATTR-TYPE and reads as absent, as before (the Owner's
+        ruling A, 2026-12-15). The generated store keeps the same values when it refuses the attribute (Instance::outside,
+        StoreBase::outside_of), through the one Values::outside both use, so the two judge alike. The enum stays the only
+        place its values live: a check names them with members(E).
+      rationale:
+        W-FIELD-VALUE, ds's closed fields (StructureCheck::checkFields), could not be said in the domain: a value its enum
+        does not hold was refused at load and read as absent, so no check saw it. Proposal:
+        ~/.local/share/flota/changes/dd-poc/DS-1109-proposal.md.
+      tags: dd, check, store
+    }
+
+    verification VER-01615-1 {
+      status: draft
+      @requirement REQ-01615-1
+      title: Unit tests confirm outside() gives each value outside the enum in the order written, nothing for a held, empty or unwritten value, leaves the attribute refused and absent, is typed a list over an enum attribute and refused over any other, and that the generated store keeps those values for outside_of
+      method: test
+      tests:
+        tests/unit/drift/dd/test_evaluation.cpp::TestOutside
+        tests/unit/drift/dd/test_typing.cpp::TestCallTyper
+        tests/unit/python/test_calls.py::TestCallsOutside
+        tests/unit/python/test_loaders.py::TestLoaders
+    }
+
     requirement REQ-01577-1 {
       status: draft
       title: A domain check shall bind to its finding, besides its subject, exactly the variables its binds clause names, in that order and each once, in dd's facts and in the ds check the generator writes alike, and a check without the clause shall bind every instance it bound, as before

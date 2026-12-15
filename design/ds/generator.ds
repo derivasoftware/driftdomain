@@ -413,6 +413,35 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01616-1 {
+      status: draft
+      title: The ds generator shall write a binding over outside(x.f) as ds's checkFields walks a closed field, so that W-FIELD-VALUE's checks generate as ds reports them
+      text:
+        DS-1109. for x, v in outside(x.f), f an attribute the domain types an enum or a list or set of one (else refused,
+        named), reads x's field f; unwritten or empty, nothing is said; written as a list, it is split at its commas with
+        ds's own splitTrimmed, each part trimmed; each value, as written and a repeated one again, that the enum does not
+        hold is v, an empty part none. join(members(E), sep) is E's values joined by sep, one text written once. Generated
+        with --only all, W-FIELD-VALUE's eight checks are one class over every kind of ds that carries a closed field,
+        each entity's fields in the order ds says them, by name.
+      rationale:
+        The second half of DS-1109: ds's StructureCheck::checkFields replaced by the module generated from the domain
+        (driftspec MR 2), its output identical.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01616-1 {
+      status: draft
+      @requirement REQ-01616-1
+      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds 0.3.116's findings word for word, a value written twice said twice in ds's order; unit tests confirm the loop, the split list and the refusals
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName
+        tests/integration/python/test_ds_every_code.py::TestDsEveryCode::test_every_code_the_domain_checks_generates_in_its_modules_none_refused
+        tests/unit/python/test_dschecks.py::TestDsChecks
+        tests/unit/python/test_dssignatures.py::TestDsSignatures
+    }
+
     requirement REQ-01335-1 {
       status: draft
       title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
