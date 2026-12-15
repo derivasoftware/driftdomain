@@ -396,7 +396,8 @@ add_dependencies(test_ds_kinds_link ds_kinds_generate)
 target_include_directories(test_ds_kinds_link PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/dstables/include")
 target_link_libraries(test_ds_kinds_link PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_ds_kinds_link PRIVATE DS_IR="${ds_artefacts}/driftspec.ir.json"
-                                                      DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json")
+                                                      DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+                                                      DS_METAMODEL="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds/metamodel.json")
 set_target_properties(test_ds_kinds_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 add_test(NAME test_ds_kinds_link COMMAND test_ds_kinds_link)
 

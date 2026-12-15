@@ -326,5 +326,1710 @@
         "state"
       ]
     }
+  ],
+  "table": [
+    {
+      "kind": "package",
+      "meaning": "a box of the system: organisation above the code; packages nest and reopen",
+      "top": true,
+      "flags": [],
+      "parents": [
+        "package"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "what the package is",
+          "values": []
+        },
+        {
+          "name": "owner",
+          "type": "name",
+          "source": "written",
+          "meaning": "who answers for it",
+          "values": []
+        },
+        {
+          "name": "language",
+          "type": "name",
+          "source": "written",
+          "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "module",
+      "meaning": "a namespace of the code inside a package; modules nest and reopen",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module",
+        "deployment"
+      ],
+      "fields": [
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "language",
+          "type": "name",
+          "source": "written",
+          "meaning": "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "deployment",
+      "meaning": "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "deployment"
+      ],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "name",
+          "source": "written",
+          "meaning": "library (linked into another deployment), executable (run as a process) or bundle (shipped as one thing that holds other deployments)",
+          "values": [
+            "library",
+            "executable",
+            "bundle"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "name",
+          "source": "written",
+          "meaning": "its version, when written",
+          "values": []
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it is",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "requirement",
+      "meaning": "what the system or a module promises",
+      "top": false,
+      "flags": [
+        "extension"
+      ],
+      "parents": [
+        "package",
+        "module",
+        "requirement",
+        "class",
+        "method",
+        "attribute",
+        "function",
+        "operator"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "one sentence that names it",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it says, in full",
+          "values": []
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "status",
+          "type": "status",
+          "source": "written",
+          "meaning": "draft, approved or obsolete",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ]
+        },
+        {
+          "name": "tags",
+          "type": "names",
+          "source": "written",
+          "meaning": "words to find it by",
+          "values": []
+        },
+        {
+          "name": "owner",
+          "type": "name",
+          "source": "written",
+          "meaning": "who answers for it",
+          "values": []
+        },
+        {
+          "name": "parent",
+          "type": "name",
+          "source": "written",
+          "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "verification",
+      "meaning": "how a requirement or a constraint is proved",
+      "top": false,
+      "flags": [
+        "extension"
+      ],
+      "parents": [
+        "package",
+        "module",
+        "requirement"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "one sentence that names it",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it says, in full",
+          "values": []
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "status",
+          "type": "status",
+          "source": "written",
+          "meaning": "draft, approved or obsolete",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ]
+        },
+        {
+          "name": "tags",
+          "type": "names",
+          "source": "written",
+          "meaning": "words to find it by",
+          "values": []
+        },
+        {
+          "name": "owner",
+          "type": "name",
+          "source": "written",
+          "meaning": "who answers for it",
+          "values": []
+        },
+        {
+          "name": "method",
+          "type": "name",
+          "source": "written",
+          "meaning": "test, review, analysis or inspection",
+          "values": [
+            "test",
+            "review",
+            "analysis",
+            "inspection"
+          ]
+        },
+        {
+          "name": "tests",
+          "type": "names",
+          "source": "written",
+          "meaning": "the tests that prove it, file::test",
+          "values": []
+        },
+        {
+          "name": "test",
+          "type": "text",
+          "source": "written",
+          "meaning": "one test that proves it",
+          "values": []
+        },
+        {
+          "name": "evidence",
+          "type": "text",
+          "source": "written",
+          "meaning": "what was observed",
+          "values": []
+        },
+        {
+          "name": "level",
+          "type": "name",
+          "source": "written",
+          "meaning": "unit, integration or system",
+          "values": [
+            "unit",
+            "integration",
+            "system"
+          ]
+        },
+        {
+          "name": "precondition",
+          "type": "text",
+          "source": "written",
+          "meaning": "the state before",
+          "values": []
+        },
+        {
+          "name": "postcondition",
+          "type": "text",
+          "source": "written",
+          "meaning": "the state after",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "constraint",
+      "meaning": "a requirement every instance of what it binds obeys",
+      "top": false,
+      "flags": [
+        "extension"
+      ],
+      "parents": [
+        "package",
+        "module",
+        "requirement",
+        "class",
+        "method",
+        "attribute",
+        "function",
+        "operator"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "one sentence that names it",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it says, in full",
+          "values": []
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "status",
+          "type": "status",
+          "source": "written",
+          "meaning": "draft, approved or obsolete",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ]
+        },
+        {
+          "name": "tags",
+          "type": "names",
+          "source": "written",
+          "meaning": "words to find it by",
+          "values": []
+        },
+        {
+          "name": "owner",
+          "type": "name",
+          "source": "written",
+          "meaning": "who answers for it",
+          "values": []
+        },
+        {
+          "name": "category",
+          "type": "name",
+          "source": "written",
+          "meaning": "the category it applies to",
+          "values": []
+        },
+        {
+          "name": "bok",
+          "type": "names",
+          "source": "written",
+          "meaning": "the guides that ground it",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "usecase",
+      "meaning": "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "one sentence that names it",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it says, in full",
+          "values": []
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "status",
+          "type": "status",
+          "source": "written",
+          "meaning": "draft, approved or obsolete",
+          "values": [
+            "draft",
+            "approved",
+            "obsolete"
+          ]
+        },
+        {
+          "name": "tags",
+          "type": "names",
+          "source": "written",
+          "meaning": "words to find it by",
+          "values": []
+        },
+        {
+          "name": "owner",
+          "type": "name",
+          "source": "written",
+          "meaning": "who answers for it",
+          "values": []
+        },
+        {
+          "name": "operation",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the name of its contract, when it has a signature",
+          "values": []
+        },
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the parameters, name: type",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back",
+          "values": []
+        },
+        {
+          "name": "escapes",
+          "type": "names",
+          "source": "derived",
+          "meaning": "the failures that escape it, from where they start and where they are handled",
+          "values": []
+        },
+        {
+          "name": "escape.*",
+          "type": "text",
+          "source": "derived",
+          "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "outcome",
+      "meaning": "one way a use case ends: default when it goes well, a named scenario when it does not",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "usecase"
+      ],
+      "fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what is obtained, in a line",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back when not what the use case returns",
+          "values": []
+        },
+        {
+          "name": "fails",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "meaning": "an external interface of a process or a library",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "name",
+          "source": "written",
+          "meaning": "what the interface is to who uses it",
+          "values": [
+            "cli",
+            "gui",
+            "http",
+            "library",
+            "lsp",
+            "mcp"
+          ]
+        },
+        {
+          "name": "transport",
+          "type": "name",
+          "source": "written",
+          "meaning": "how it travels",
+          "values": []
+        },
+        {
+          "name": "encoding",
+          "type": "text",
+          "source": "written",
+          "meaning": "how it is serialised",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "meaning": "an operation an interface offers",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "interface"
+      ],
+      "fields": [
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the parameters, name: type",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "fails",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+          "values": []
+        },
+        {
+          "name": "escapes",
+          "type": "names",
+          "source": "derived",
+          "meaning": "the failures that escape it, from where they start and where they are handled",
+          "values": []
+        },
+        {
+          "name": "escape.*",
+          "type": "text",
+          "source": "derived",
+          "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+          "values": []
+        },
+        {
+          "name": "command",
+          "type": "text",
+          "source": "written",
+          "meaning": "how it is invoked",
+          "values": []
+        },
+        {
+          "name": "stdout",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it writes out",
+          "values": []
+        },
+        {
+          "name": "stderr",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it writes as errors",
+          "values": []
+        },
+        {
+          "name": "exit *",
+          "type": "name",
+          "source": "written",
+          "meaning": "the scenario each exit code stands for",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "view",
+      "meaning": "a state of an interface's navigation",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "state"
+      ],
+      "fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it shows",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "meaning": "a class or a dataclass",
+      "top": false,
+      "flags": [
+        "dataclass",
+        "extension"
+      ],
+      "parents": [
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        },
+        {
+          "name": "stereotypes",
+          "type": "names",
+          "source": "derived",
+          "meaning": "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable",
+          "values": []
+        },
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the template parameters",
+          "values": []
+        },
+        {
+          "name": "operators",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "the operators it declares",
+          "values": []
+        },
+        {
+          "name": "bound.*",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "the bound of a template parameter",
+          "values": []
+        },
+        {
+          "name": "bases",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "its bases as written, template arguments and all",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "enum",
+      "meaning": "a closed set of values",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "values",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "its values",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "function",
+      "meaning": "a free function of a module",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the parameters, name: type",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        },
+        {
+          "name": "fails",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+          "values": []
+        },
+        {
+          "name": "escapes",
+          "type": "names",
+          "source": "derived",
+          "meaning": "the failures that escape it, from where they start and where they are handled",
+          "values": []
+        },
+        {
+          "name": "escape.*",
+          "type": "text",
+          "source": "derived",
+          "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+          "values": []
+        },
+        {
+          "name": "template",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "its own template parameters",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "method",
+      "meaning": "an operation of a class",
+      "top": false,
+      "flags": [
+        "abstract",
+        "static",
+        "const",
+        "constructor",
+        "destructor"
+      ],
+      "parents": [
+        "class"
+      ],
+      "fields": [
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the parameters, name: type",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        },
+        {
+          "name": "fails",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
+          "values": []
+        },
+        {
+          "name": "escapes",
+          "type": "names",
+          "source": "derived",
+          "meaning": "the failures that escape it, from where they start and where they are handled",
+          "values": []
+        },
+        {
+          "name": "escape.*",
+          "type": "text",
+          "source": "derived",
+          "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
+          "values": []
+        },
+        {
+          "name": "template",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "its own template parameters",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "meaning": "a field of a class, or a variable of a module (DS-26)",
+      "top": false,
+      "flags": [
+        "owns",
+        "refs",
+        "shares",
+        "many",
+        "optional"
+      ],
+      "parents": [
+        "class",
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "its type",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its type names, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "visibility",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "- when private to its parent, + otherwise",
+          "values": []
+        },
+        {
+          "name": "default",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "its initial value",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "operator",
+      "meaning": "an operator of a class",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "class"
+      ],
+      "fields": [
+        {
+          "name": "symbol",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the operator",
+          "values": []
+        },
+        {
+          "name": "params",
+          "type": "params",
+          "source": "syntax",
+          "meaning": "the parameters, name: type",
+          "values": []
+        },
+        {
+          "name": "returns",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "what it gives back",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "sequence",
+      "meaning": "the behaviour of a class, a method, a function, an interface, an operation, a package, a module, a use case or the requirement whose story it tells, as messages in order",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "subject",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "whose behaviour it is",
+          "values": []
+        },
+        {
+          "name": "scenario",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the scenario, when written apart",
+          "values": []
+        },
+        {
+          "name": "local.*",
+          "type": "type",
+          "source": "syntax",
+          "meaning": "a local and its type",
+          "values": []
+        },
+        {
+          "name": "types",
+          "type": "names",
+          "source": "derived",
+          "meaning": "every type name its locals and participants name, declared or not, once each",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "message",
+      "meaning": "one step of a sequence: a call, a return or a fail",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "sequence",
+        "frame"
+      ],
+      "fields": [
+        {
+          "name": "from",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "who sends it",
+          "values": []
+        },
+        {
+          "name": "to",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "who receives it",
+          "values": []
+        },
+        {
+          "name": "op",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the operation called",
+          "values": []
+        },
+        {
+          "name": "args",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "the arguments",
+          "values": []
+        },
+        {
+          "name": "argc",
+          "type": "number",
+          "source": "syntax",
+          "meaning": "how many arguments",
+          "values": []
+        },
+        {
+          "name": "result",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the value it produces",
+          "values": []
+        },
+        {
+          "name": "return",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "what a return gives back",
+          "values": []
+        },
+        {
+          "name": "fails",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the failure a path ends with: fail <Failure>",
+          "values": []
+        },
+        {
+          "name": "scenario",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the scenario of the callee it follows",
+          "values": []
+        },
+        {
+          "name": "type",
+          "type": "type",
+          "source": "derived",
+          "meaning": "the type of its target",
+          "values": []
+        },
+        {
+          "name": "from-type",
+          "type": "type",
+          "source": "derived",
+          "meaning": "who sends it, when the sender is written",
+          "values": []
+        },
+        {
+          "name": "from-outside",
+          "type": "name",
+          "source": "derived",
+          "meaning": "the sender written, when the behaviour does not see it and nobody designs it",
+          "values": []
+        },
+        {
+          "name": "result_type",
+          "type": "type",
+          "source": "derived",
+          "meaning": "the type of its result",
+          "values": []
+        },
+        {
+          "name": "result_scope",
+          "type": "name",
+          "source": "derived",
+          "meaning": "where that type resolves",
+          "values": []
+        },
+        {
+          "name": "expands",
+          "type": "name",
+          "source": "derived",
+          "meaning": "the sequence it expands to",
+          "values": []
+        },
+        {
+          "name": "expands-path",
+          "type": "names",
+          "source": "derived",
+          "meaning": "the path through that sequence",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "frame",
+      "meaning": "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "sequence",
+        "frame"
+      ],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "loop, alt, opt, attempt, group, ref, branch for a side of an alt, handler of an attempt",
+          "values": []
+        },
+        {
+          "name": "story",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the requirement whose story a ref stands for",
+          "values": []
+        },
+        {
+          "name": "over",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "the lifelines a ref stands over, by the names the sequence gives them",
+          "values": []
+        },
+        {
+          "name": "condition",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "its guard, as prose",
+          "values": []
+        },
+        {
+          "name": "failure",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the failure a handler handles: on <Failure>",
+          "values": []
+        },
+        {
+          "name": "scenario",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the scenario a loop, an opt or a branch names",
+          "values": []
+        },
+        {
+          "name": "story-scenario",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the scenario of its story a ref stands for",
+          "values": []
+        },
+        {
+          "name": "expands",
+          "type": "name",
+          "source": "derived",
+          "meaning": "the story a ref stands for",
+          "values": []
+        },
+        {
+          "name": "lanes",
+          "type": "text",
+          "source": "derived",
+          "meaning": "each lifeline a ref stands over, as name=type; no type when it stands outside",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "state",
+      "meaning": "the state machine of a class or the navigation of an interface",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module"
+      ],
+      "fields": [
+        {
+          "name": "initial",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the initial state",
+          "values": []
+        },
+        {
+          "name": "final",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "the states it ends in: a transition out of one is a contradiction",
+          "values": []
+        },
+        {
+          "name": "transitions",
+          "type": "records",
+          "source": "syntax",
+          "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written",
+          "values": []
+        },
+        {
+          "name": "rules",
+          "type": "records",
+          "source": "syntax",
+          "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "diagram",
+      "meaning": "a view asked of the model",
+      "top": true,
+      "flags": [],
+      "parents": [],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "name",
+          "source": "written",
+          "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment",
+          "values": [
+            "class",
+            "sequence",
+            "state",
+            "table",
+            "requirement",
+            "interface",
+            "tour",
+            "walkthrough",
+            "calls",
+            "calltree",
+            "callers",
+            "deployment"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "what a walkthrough is about, in one line",
+          "values": []
+        },
+        {
+          "name": "include",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "what it shows",
+          "values": []
+        },
+        {
+          "name": "exclude",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "what it leaves out",
+          "values": []
+        },
+        {
+          "name": "open",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "the boxes it keeps open, and the way to each; alone, every other box closes",
+          "values": []
+        },
+        {
+          "name": "close",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "the boxes it closes, by name, prefix or kind (module, package); what a closed box holds is lifted to it",
+          "values": []
+        },
+        {
+          "name": "cut",
+          "type": "name",
+          "source": "written",
+          "meaning": "the diagram whose open and close it takes as well",
+          "values": []
+        },
+        {
+          "name": "depth",
+          "type": "number",
+          "source": "written",
+          "meaning": "how deep a sequence expands, or *",
+          "values": []
+        },
+        {
+          "name": "unfold",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "the calls a sequence follows: *, a box, an operation; alone, every other call is folded",
+          "values": []
+        },
+        {
+          "name": "fold",
+          "type": "patterns",
+          "source": "written",
+          "meaning": "the calls a sequence does not follow",
+          "values": []
+        },
+        {
+          "name": "show",
+          "type": "names",
+          "source": "written",
+          "meaning": "the extras it draws",
+          "values": [
+            "ownership",
+            "multiplicity",
+            "operators",
+            "notes",
+            "requirements",
+            "derived-stereotypes",
+            "design",
+            "verifications",
+            "stacks",
+            "rules"
+          ]
+        },
+        {
+          "name": "hide",
+          "type": "names",
+          "source": "written",
+          "meaning": "the compartments it leaves out",
+          "values": [
+            "fields",
+            "methods"
+          ]
+        },
+        {
+          "name": "neighbours",
+          "type": "number",
+          "source": "written",
+          "meaning": "how many steps of neighbours it adds",
+          "values": []
+        },
+        {
+          "name": "for",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "the rows of a table: what it ranges over, as a rule does",
+          "values": []
+        },
+        {
+          "name": "where",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "the rows of a table that stay: the literals each must answer",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "rule",
+      "meaning": "a design statement that makes a requirement real: what it speaks about, which of them, what holds or must never happen",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module",
+        "class",
+        "method",
+        "attribute",
+        "function",
+        "operator"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it states, in one sentence",
+          "values": []
+        },
+        {
+          "name": "for",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "what it speaks about: for <kind> <variable> [in <box>], ...",
+          "values": []
+        },
+        {
+          "name": "where",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "which of them: literals over the model",
+          "values": []
+        },
+        {
+          "name": "holds",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "what holds for each of them: literals over the model",
+          "values": []
+        },
+        {
+          "name": "never",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "what must never happen, instead of holds <literals> over the model",
+          "values": []
+        },
+        {
+          "name": "verified-by",
+          "type": "names",
+          "source": "written",
+          "meaning": "the tests that prove a rule the model cannot evaluate",
+          "values": []
+        },
+        {
+          "name": "severity",
+          "type": "name",
+          "source": "written",
+          "meaning": "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes",
+          "values": [
+            "error",
+            "warning"
+          ]
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "meaning": "a relation derived from others: its parameters, and each case in which it holds for them",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "package",
+        "module",
+        "class"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it names, in one sentence",
+          "values": []
+        },
+        {
+          "name": "parameters",
+          "type": "names",
+          "source": "syntax",
+          "meaning": "what it takes, in order",
+          "values": []
+        },
+        {
+          "name": "if",
+          "type": "text",
+          "source": "syntax",
+          "meaning": "the cases in which it holds: literals over the model, one line each",
+          "values": []
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "source": "written",
+          "meaning": "why it is so",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    },
+    {
+      "kind": "step",
+      "meaning": "one step of a walkthrough: the diagram it shows, what it lights and the sentence it says",
+      "top": false,
+      "flags": [],
+      "parents": [
+        "diagram"
+      ],
+      "fields": [
+        {
+          "name": "show",
+          "type": "name",
+          "source": "written",
+          "meaning": "the diagram it shows, or DIAGRAM / scenario",
+          "values": []
+        },
+        {
+          "name": "scenario",
+          "type": "name",
+          "source": "syntax",
+          "meaning": "the scenario of the diagram's behaviour it shows, read from show:",
+          "values": []
+        },
+        {
+          "name": "focus",
+          "type": "names",
+          "source": "written",
+          "meaning": "what it is about: framed, and the rest dimmed",
+          "values": []
+        },
+        {
+          "name": "highlight",
+          "type": "names",
+          "source": "written",
+          "meaning": "what it talks to: marked, nothing dimmed",
+          "values": []
+        },
+        {
+          "name": "at",
+          "type": "name",
+          "source": "written",
+          "meaning": "what its callout points at; docked beside the drawing without it",
+          "values": []
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "source": "written",
+          "meaning": "what it says, a sentence or two",
+          "values": []
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "source": "written",
+          "meaning": "a remark kept with the declaration",
+          "values": []
+        }
+      ]
+    }
   ]
 }

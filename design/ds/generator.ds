@@ -771,10 +771,11 @@ package driftdomain@driftdomain {
     verification VER-01658-1 {
       status: draft
       @requirement REQ-01658-1
-      title: An integration test links the generated table of kinds against ds's double, every kind once in the mapping's table order, top where the domain says so
+      title: Integration tests link the generated table of kinds against ds's double, every kind once in the mapping's table order, top where the domain says so, and hold it to ds's export recorded at DS_VERSION
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_kinds_link.cpp::TestDsKindsLink.EveryKindOnceInTheMappingsTableOrderAndTopWhereTheDomainSaysSo
+        tests/integration/drift/dd/generated/test_ds_kinds_link.cpp::TestDsKindsLink.TheTableIsDsTableAsDsExportRecordsIt
     }
 
     requirement REQ-00905-1 {

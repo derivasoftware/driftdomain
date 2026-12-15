@@ -26,8 +26,13 @@ PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec
 ```sh
 (cd tests/fixtures/engine/driftspec/ds && <ds> export .) | python3 -c "import json,sys; d=json.load(sys.stdin); m=d['metamodel']; \
   json.dump({'ds': d['version'], 'relations': sorted(({'kind': r['kind'], 'derived': r['derived']} for r in m['relations']), key=lambda r: r['kind']), \
-  'kinds': sorted(({'kind': k['kind'], 'ordered': k['ordered'], 'parents': sorted(k['parents'])} for k in m['kinds']), key=lambda k: k['kind'])}, sys.stdout, indent=2); print()" \
+  'kinds': sorted(({'kind': k['kind'], 'ordered': k['ordered'], 'parents': sorted(k['parents'])} for k in m['kinds']), key=lambda k: k['kind']), \
+  'table': [{'kind': k['kind'], 'meaning': k['meaning'], 'top': k['top'], 'flags': k['flags'], 'parents': k['parents'], \
+  'fields': [{'name': f['name'], 'type': f['type'], 'source': f['source'], 'meaning': f['meaning'], 'values': f['values']} for f in k['fields']]} \
+  for k in m['kinds']]}, sys.stdout, indent=2); print()" \
   > tests/fixtures/engine/driftspec/ds/metamodel.json
 ```
+
+Its `table` is ds's whole table of kinds in ds's order, each kind with its meaning, top, flags, parents and fields (DS-1189). `test_ds_kinds_link` holds the table `dsgenerator --only kinds` writes to it, so the driftspec domain and ds cannot drift apart unseen. ds appends a `note` to every kind that has none, so a generated kind without one matches a recorded kind whose last field is that note.
 
 A difference the test reports is a mark ds and the domain no longer share: mark the domain's ref or contains ref as ds does.
