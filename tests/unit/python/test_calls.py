@@ -242,3 +242,30 @@ class TestCallsMatches:
             {"call": "matches", "args": [{"path": ["depth"]}, {"lit": "^[0-9]+$"}]}, ENV, "t")
         assert code == ('std::regex_search(drift::dd::store::Ojson(get_t_item_depth(id)).dump(), '
                         '[]() -> const std::regex& { static const std::regex r(std::string("^[0-9]+$")); return r; }())')
+
+
+class TestCallsOutside:
+    """outside(x.a) (DS-1109): what an attribute typed an enum, or a list or set of one, writes outside its enum, read from
+    the instance the loader kept it on; any other attribute, or anything that is no attribute, is refused."""
+    ENV = {"v": ("v_v", "t:item"), "": ("v_v", "t:item")}
+
+    @pytest.fixture
+    def marked(self, small):
+        from driftdomain.ir.model import Model
+
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "marks", "type": "set<status>", "optional": True, "rules": []})
+        return Model(small)
+
+    def call(self, model, *args):
+        return Expressions(model, Members(model)).calls.call({"call": "outside", "args": list(args)}, self.ENV, "t")
+
+    def test_an_enum_or_a_set_of_one_reads_what_the_loader_kept(self, marked):
+        assert self.call(marked, {"path": ["v", "status"]}) == ('outside_of(v_v, "status")', ("list", "list<text>"))
+        assert self.call(marked, {"path": ["v", "marks"]}) == ('outside_of(v_v, "marks")', ("list", "list<text>"))
+        assert self.call(marked, {"path": ["status"]}) == ('outside_of(v_v, "status")', ("list", "list<text>"))
+
+    @pytest.mark.parametrize("arg", [{"path": ["v", "note"]}, {"path": ["v", "tags"]}, {"path": ["v", "uses"]}, {"path": ["v"]},
+                                     {"lit": "status"}])
+    def test_any_other_is_refused(self, marked, arg):
+        with pytest.raises(ValueError, match="outside takes an attribute typed an enum or a list or set of one"):
+            self.call(marked, arg)

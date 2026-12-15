@@ -14,7 +14,9 @@
 //   W-LANGUAGE-UNKNOWN (two languages, no language's name, a misspelling; a version, a short name, nothing near and a
 //   language held from the box around said nothing);
 // - a member binding, a flag, a member's own name and a finding placed at the member (DS-1049): E-DATACLASS-ABSTRACT;
-// - a step's label, the name written after step, as ds's Entity::name (DS-1047): W-WALK-EMPTY.
+// - a step's label, the name written after step, as ds's Entity::name (DS-1047): W-WALK-EMPTY;
+// - a binding over outside(x.f) (DS-1109): W-FIELD-VALUE, each value a closed field writes that its enum does not hold,
+//   one a list writes twice said twice.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -33,6 +35,7 @@
 
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/BehaviourChecks.hpp"
+#include "drift/ds/check/FieldChecks.hpp"
 #include "drift/ds/check/LogicChecks.hpp"
 #include "drift/ds/check/StructureChecks.hpp"
 #include "drift/ds/check/ViewChecks.hpp"
@@ -107,7 +110,8 @@ class TestDsGeneratedChecks : public ::testing::Test {
         {"driftspec:structure.function", model::Kind::Function},
         {"driftspec:structure.members.method", model::Kind::Method},
         {"driftspec:structure.members.attribute", model::Kind::Attribute},
-        {"driftspec:structure.members.operator", model::Kind::Operator}};
+        {"driftspec:structure.members.operator", model::Kind::Operator},
+        {"driftspec:structure.deployment", model::Kind::Deployment}};
     // a class's members: dd names one holder.own, ds by its own name, and relates the class to it as contains
     static const std::set<model::Kind> kMembers = {model::Kind::Method, model::Kind::Attribute, model::Kind::Operator};
     // a ref the domain bases on contains, ds relates as contains alone: a class to its members (MemberBinder, DS-1049),
@@ -178,6 +182,7 @@ class TestDsGeneratedChecks : public ::testing::Test {
     drift::ds::check::ViewChecks::run(Context(m), found);
     drift::ds::check::BehaviourChecks::run(Context(m), found);
     drift::ds::check::StructureChecks::run(Context(m), found);
+    drift::ds::check::FieldChecks::run(Context(m), found);
     Seen out;
     for (const auto& f : found)
       if (codes.count(f.code)) out.insert({f.code, f.subject, f.message, static_cast<int>(f.location.line)});
@@ -230,6 +235,27 @@ TEST_F(TestDsGeneratedChecks, EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWor
   const std::set<std::string> codes = {"W-FIELD-UNKNOWN"};
   EXPECT_EQ(recorded(codes).size(), 9u);  // the five over a kind of ds; REQ-2, CST-1 and VER-9, and store::Point, over a base
   EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord) {
+  const std::set<std::string> codes = {"W-FIELD-VALUE"};
+  // REQ-90's status; VER-90's level and method; closed@pager's kind; closed@server's kind; CL_Closed's two hidden, its
+  // kind and its show, colours written twice and said twice, one finding as a set holds it
+  EXPECT_EQ(recorded(codes).size(), 9u);
+  EXPECT_EQ(given(codes), recorded(codes));
+}
+
+TEST_F(TestDsGeneratedChecks, AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName) {
+  // the findings in the order made, ds's: each entity, its fields by name, a list's values as written (DS-435, DS-1109)
+  const model::Model m = workspace();
+  std::vector<drift::core::finding::Finding> found;
+  drift::ds::check::FieldChecks::run(Context(m), found);
+  std::vector<std::string> said;
+  for (const auto& f : found)
+    if (f.subject == "diagram:CL_Closed") said.push_back(f.message.substr(0, f.message.find(',')));
+  EXPECT_EQ(said, (std::vector<std::string>{"diagram CL_Closed has hide: bodies", "diagram CL_Closed has hide: names",
+                                            "diagram CL_Closed has kind: clas", "diagram CL_Closed has show: colours",
+                                            "diagram CL_Closed has show: colours"}));
 }
 
 TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {

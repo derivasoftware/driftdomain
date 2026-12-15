@@ -24,7 +24,8 @@
   "Outcome",
   "Rule",
   "Definition",
-  "Step"
+  "Step",
+  "Deployment"
  ],
  "parents": {
   "Requirement": [
@@ -58,7 +59,8 @@
   ]
  },
  "diagram_name_codes": [
-  "W-FIELD-UNKNOWN"
+  "W-FIELD-UNKNOWN",
+  "W-FIELD-VALUE"
  ],
  "written_name": {
   "Step": "label",

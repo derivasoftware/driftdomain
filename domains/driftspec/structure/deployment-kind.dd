@@ -1,0 +1,6 @@
+domain driftspec {
+  module structure {
+    // a deployment's kind, closed (W-FIELD-VALUE; ds's REQ-01603-1, DS-950)
+    enum deployment-kind { library, executable, bundle }
+  }
+}

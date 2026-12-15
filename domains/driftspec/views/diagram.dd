@@ -2,7 +2,7 @@ domain driftspec {
   module views {
     // view -> view
     entity diagram : view top "a view asked of the model" {                // top
-      attribute kind: diagram-kind? "class, sequence, state, table, requirement, interface, tour or walkthrough"  // closed
+      attribute kind: diagram-kind? "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment"  // closed
       attribute title: text? "what a walkthrough is about, in one line (DS-468)"
       attribute include: patterns = [] "what it shows"  // patterns
       attribute exclude: patterns = [] "what it leaves out"
@@ -18,6 +18,23 @@ domain driftspec {
       attribute for: text? syntax "the rows of a table: what it ranges over, as a rule does"
       attribute where: text? syntax "the rows of a table that stay: the literals each must answer"
       ref steps -> step [0..*] : contains ordered  inverse holder
+    }
+
+    // W-FIELD-VALUE (common/diagnostic.dd says how): a diagram's hide, kind, show
+    check W-FIELD-VALUE : warning {
+      for views.diagram x, v in outside(x.hide)
+      values { kind: kind(x), all: join(members(compartment), ", ") }
+      message "{kind} {x} has hide: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for views.diagram x, v in outside(x.kind)
+      values { kind: kind(x), all: join(members(diagram-kind), ", ") }
+      message "{kind} {x} has kind: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for views.diagram x, v in outside(x.show)
+      values { kind: kind(x), all: join(members(extra), ", ") }
+      message "{kind} {x} has show: {v}, which is none of {all}"
     }
 
 

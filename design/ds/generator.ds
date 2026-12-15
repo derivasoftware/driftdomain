@@ -413,6 +413,32 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_fields_cost.cpp::TestDsFieldsCost.GrowsLinearlyWithTheModel
     }
 
+    requirement REQ-01626-1 {
+      status: draft
+      title: The ds generator shall write a binding over outside(x.f) as ds's checkFields walks a closed field, so that W-FIELD-VALUE's checks generate as ds reports them
+      text:
+        DS-1109. for x, v in outside(x.f), f an attribute the domain types an enum or a list or set of one (else refused,
+        named), reads x's field f; unwritten or empty, nothing is said; written as a list, it is split at its commas with
+        ds's own splitTrimmed, each part trimmed; each value, as written and a repeated one again, that the enum does not
+        hold is v, an empty part none. join(members(E), sep) is E's values joined by sep, one text written once. Generated
+        with --only all, W-FIELD-VALUE's eight checks are one class over every kind of ds that carries a closed field,
+        each entity's fields in the order ds says them, by name.
+      rationale:
+        The second half of DS-1109: ds's StructureCheck::checkFields replaced by the module generated from the domain
+        (driftspec MR 2), its output identical.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01626-1 {
+      status: draft
+      @requirement REQ-01626-1
+      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds 0.3.116's findings word for word, a value written twice said twice in ds's order
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName
+    }
+
     requirement REQ-01335-1 {
       status: draft
       title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
@@ -717,6 +743,7 @@ package driftdomain@driftdomain {
         + inner_enums: dict
         + clause: str                       // syntax(<clause>): a clause of the rule language (DS-960)
         + type_text() -> str  // property
+        + closed() -> Enumeration | None { @requirement REQ-01627-1 }  // property
       }
     }
     module calls {
@@ -749,6 +776,7 @@ package driftdomain@driftdomain {
         + same(args: list, env: dict, domain: str)
         + targets(args: list, env: dict, domain: str)
         + unknown(args: list, env: dict, domain: str)
+        + outside(args: list, env: dict, domain: str) { @requirement REQ-01627-1 }
         + kind(args: list, env: dict, domain: str)
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
@@ -978,6 +1006,28 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
+    }
+
+    requirement REQ-01627-1 {
+      status: draft
+      title: The generator shall write outside(x.a) as C++ that gives what the engine gives, the store keeping, for an attribute it refuses as not of its enum, the values the enum does not hold
+      text:
+        DS-1109. The loader a generated store writes for an attribute typed an enum or a list or set of one reports
+        E-ATTR-TYPE as before and keeps, through the runtime's Values::outside, what was written that the enum does not
+        hold (Instance::outside); outside(x.a) in a check reads it back (StoreBase::outside_of), typed a list of texts.
+        outside over any other attribute is refused, named.
+      rationale:
+        The store dd generates judges as dd check does (REQ-01625-1), through the one Values::outside both use.
+      tags: generator, store
+    }
+
+    verification VER-01627-1 {
+      status: draft
+      @requirement REQ-01627-1
+      title: An integration test confirms the store generated from a domain checking outside() finds what the engine finds there, byte for byte
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generated_outside.cpp::TestGeneratedOutside.AGeneratedCheckOverOutsideFindsWhatTheEngineFindsByteForByte
     }
 
     requirement REQ-00951-1 {
@@ -1386,6 +1436,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01433-1
         @requirement REQ-01434-1
         @requirement REQ-01435-1
+        @requirement REQ-01626-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1396,15 +1447,20 @@ package driftdomain@driftdomain {
         + within(c: dict) -> bool
         + static over(c: dict) -> str
         + checked(code: str, c: dict) -> dict
+        + formed(c: dict, bound: list) -> bool { @requirement REQ-01626-1 }   // one entity, then at most unknown, outside or a member binding
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static binds(code: str, c: dict, entities: list) -> tuple   // binds E, ...: what ds Context::bound binds (DS-1126)
         + static finding(code: str, message: str, at: str, about: str, binds: tuple) -> str
         + static unknown(bound: list) -> bool
+        + static outside(bound: list) -> bool { @requirement REQ-01626-1 }
+        + closed(code: str, c: dict, x: DsExpressions) -> tuple[str, str, bool, str] { @requirement REQ-01626-1 }
+        + outside_loop(var: str, v: str, said: str, closed: tuple) -> str { @requirement REQ-01626-1 }
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
         + parameters(var: str, reads: dict) -> str
         + functions(code: str) -> list[tuple[str, str, str, dict, str]]
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + second(code: str, c: dict, holding: tuple | None, x: DsExpressions) -> tuple[str | None, tuple | None] { @requirement REQ-01626-1 }
         + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
         + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
         + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict, where: str | None) -> str
@@ -1418,7 +1474,8 @@ package driftdomain@driftdomain {
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple, closed: tuple | None) -> str
+        + looped(var: str, over: str | None, said: str, closed: tuple | None) -> str { @requirement REQ-01626-1 }
         + run(made: list[tuple[str, dict, str]]) -> str
         + every(made: list) -> dict { @requirement REQ-01435-1 }
         + static relations(every: dict) -> set { @requirement REQ-01435-1 }
@@ -1450,9 +1507,12 @@ package driftdomain@driftdomain {
     module dssignatures {
       class DsSignatures {                     // a signature's types as InterfaceContracts compares them (DS-958, DS-1131)
         @requirement REQ-01576-1
+        @requirement REQ-01626-1
         + refs x: DsExpressions
         + unqualified(args: list) -> str         // ds's WrittenType, its spaces dropped
-        + join(args: list) -> str                // a parameter list's unqualified types
+        + join(args: list) -> str                // an enum's members or a parameter list's unqualified types
+        + members(args: list) -> str { @requirement REQ-01626-1 }   // an enum's values, one text
+        + types(args: list) -> str               // a parameter list's unqualified types (DS-958)
       }
     }
     module dscycles {

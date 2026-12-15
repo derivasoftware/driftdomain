@@ -14,7 +14,7 @@ class TestDsExportRecords:
         """REQ-01331-1: the instance document, the names and ds's record, from shop.export.json and shop.written.json."""
         shutil.copy(CASE / "shop.export.json", tmp_path / "export.json")
         argv = [str(tmp_path / "export.json"), "--out", str(tmp_path), "--stem", "shop", "--written",
-                str(CASE / "shop.written.json"), "--revision", "driftspec 67fb6a09"]
+                str(CASE / "shop.written.json"), "--revision", "driftspec 70b2d046"]
         assert DsExport.main(argv) == 0
         for name in ("shop.instances.json", "shop.names.json", "shop.ds.json"):
             assert (tmp_path / name).read_bytes() == (CASE / name).read_bytes(), name
@@ -31,7 +31,7 @@ class TestDsExportRecords:
     def test_a_workspace_of_two_packages_with_a_module_of_one_name_is_written_whole(self, tmp_path):
         """REQ-01491-1: the kept export with a second package holding a store module and its Point (DS-1045)."""
         export = json.loads((CASE / "shop.export.json").read_text())
-        store = next(e for e in export["entities"] if e["kind"] == "module")
+        store = next(e for e in export["entities"] if e["kind"] == "module" and e["id"] == "shop@store")
         point = next(e for e in export["entities"] if e["kind"] == "class" and e["id"].startswith(store["id"] + "::"))
         export["entities"] += [dict(store, id="other@" + store["id"].split("@", 1)[1]),
                                dict(point, id="other@" + point["id"].split("@", 1)[1])]

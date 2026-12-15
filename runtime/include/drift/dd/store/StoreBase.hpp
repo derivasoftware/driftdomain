@@ -107,6 +107,13 @@ class StoreBase {
     return it == at(id).written.end() ? kNone : it->second;
   }
 
+  /// outside(x.a): what the attribute writes that its enum does not hold, in the order written (Calls::outside, DS-1109).
+  const std::vector<std::string>& outside_of(int id, const std::string& attribute) const {
+    static const std::vector<std::string> kNone;
+    const auto it = at(id).outside.find(attribute);
+    return it == at(id).outside.end() ? kNone : it->second;
+  }
+
   /// The target a written name names, by its name or its qualified name (the last such), or -1 for one that names
   /// nothing the ref holds: the engine binds it as the text written.
   int named(const std::vector<int>& targets, const std::string& name) const {

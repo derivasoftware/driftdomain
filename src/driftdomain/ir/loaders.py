@@ -59,9 +59,13 @@ class Loaders:
         p = self.parsers.parser(a)
         key = json.dumps(a.name)
         number = self.number(a.name)
+        refused = (f"report(\"E-ATTR-TYPE\", \"error\", id, in.name + \".\" + {Names.string(a.name)} + \" is not a \" + "
+                   f"{Names.string(a.type_text)});")
+        if a.closed:  # the values its enum does not hold, kept for outside() (DS-1109)
+            held = ", ".join(json.dumps(v) for v in a.closed.values)
+            refused = (f"{{ {refused} in.outside[{key}] = drift::dd::store::Values::outside(*w, std::vector<std::string>{{{held}}}); }}")
         assign = (f"{{ {CppTypes.value(a)} v; if ({p}(*w, v)) {{ o.{Names.ident(a.name)} = std::move(v); in.present.insert({number}); }} else "
-                  f"report(\"E-ATTR-TYPE\", \"error\", id, in.name + \".\" + {Names.string(a.name)} + \" is not a \" + "
-                  f"{Names.string(a.type_text)}); }}")
+                  f"{refused} }}")
         lines = [f"  if (const auto w = attrs.find({key}); w != attrs.end() && !w->is_null()) {assign}"]
         if a.has_default:
             lines.append(f"  else in.present.insert({number});")

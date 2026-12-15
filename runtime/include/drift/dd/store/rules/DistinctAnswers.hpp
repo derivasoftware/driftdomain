@@ -17,30 +17,30 @@ namespace rules {
 /// their texts, not by where they are kept: one text at two places is still one answer.
 class DistinctAnswers {
  public:
-  explicit DistinctAnswers(std::vector<int> slots) : slots_(std::move(slots)) {}
+  explicit DistinctAnswers(std::vector<int> slots) : slots_(std::move(slots)) { key_.reserve(slots_.size()); }
 
-  /// Whether every one of the slots is bound: what is left to find can only end in one answer.
   bool bound(const std::vector<const std::string*>& bindings) const {
     for (const int slot : slots_)
       if (!bindings[static_cast<std::size_t>(slot)]) return false;
     return true;
   }
-  /// Whether every one of the slots is bound, and an answer with these has been kept.
   bool answered(const std::vector<const std::string*>& bindings) const {
     return !kept_.empty() && bound(bindings) && kept_.count(key(bindings)) > 0;
   }
-  /// Keeps an answer; whether it is the first with its slots.
   bool keep(const std::vector<const std::string*>& bindings) { return kept_.insert(key(bindings)).second; }
 
  private:
-  std::vector<std::string_view> key(const std::vector<const std::string*>& bindings) const {
-    std::vector<std::string_view> out;
-    for (const int slot : slots_) out.push_back(*bindings[static_cast<std::size_t>(slot)]);
-    return out;
+  using Key = std::vector<std::string_view>;
+  // views of the texts a binding gives the slots, in storage kept for the next ask (DS-1165)
+  const Key& key(const std::vector<const std::string*>& bindings) const {
+    key_.clear();
+    for (const int slot : slots_) key_.push_back(*bindings[static_cast<std::size_t>(slot)]);
+    return key_;
   }
 
   std::vector<int> slots_;
-  std::set<std::vector<std::string_view>> kept_;  ///< views of the bindings' texts, which outlive the solve
+  std::set<Key> kept_;  ///< views of the texts of each answer kept, which outlive the solve
+  mutable Key key_;     ///< the key last asked for, its storage reused
 };
 
 }  // namespace rules

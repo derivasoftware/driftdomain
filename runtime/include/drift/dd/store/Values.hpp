@@ -18,7 +18,7 @@ namespace drift {
 namespace dd {
 namespace store {
 
-/// The calls a generated check makes on values: a name's base and revision, a name's stem and whether two names are one
+/// The calls a generated check makes on values: a name's base and revision, the values an enum attribute holds outside its enum, a name's stem and whether two names are one
 /// edit apart, a type without its qualifiers, a text split and a list made unique, whether two collections meet, the keys two maps differ
 /// on, and a message's text. The engine makes the same calls through these, so the two judge alike.
 class Values {
@@ -106,6 +106,24 @@ class Values {
 
   /// unqualified(x): a type's text as the idea it commits to, as ds's InterfaceContracts compares two signatures
   /// (DS-958): a word that starts a name and is followed by "::" is dropped with it (ds's WrittenType::unqualified),
+  /// outside(x.a): what an attribute typed an enum, or a list or set of one, writes and the enum does not hold, in the
+  /// order written, a value written twice twice, as ds's checkFields says each (DS-435); an empty text, a value that is no
+  /// text and an unwritten attribute say nothing (DS-1109).
+  template <typename C>
+  static std::vector<std::string> outside(const Ojson& written, const C& holds) {
+    std::vector<std::string> out;
+    const auto judge = [&](const Ojson& value) {
+      if (!value.is_string()) return;
+      const std::string& v = value.get_ref<const std::string&>();
+      if (!v.empty() && std::find(std::begin(holds), std::end(holds), v) == std::end(holds)) out.push_back(v);
+    };
+    if (written.is_array())
+      for (const Ojson& value : written) judge(value);
+    else
+      judge(written);
+    return out;
+  }
+
   /// and so is every space. std::map<std::string, int> is map<string,int>.
   static std::string unqualified(const std::string& t) {
     const auto starts = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; };

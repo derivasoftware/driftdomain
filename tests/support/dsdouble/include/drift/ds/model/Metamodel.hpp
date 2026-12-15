@@ -44,7 +44,8 @@ class Metamodel {
                                                        {Code::W_CST_NO_VERIFICATION, "W-CST-NO-VERIFICATION"},
                                                        {Code::W_DIAGRAM_NEIGHBOURS, "W-DIAGRAM-NEIGHBOURS"},
                                                        {Code::W_OPERATION_NO_BEHAVIOUR, "W-OPERATION-NO-BEHAVIOUR"},
-                                                       {Code::W_INTERFACE_SIGNATURE, "W-INTERFACE-SIGNATURE"}};
+                                                       {Code::W_INTERFACE_SIGNATURE, "W-INTERFACE-SIGNATURE"},
+                                                       {Code::W_FIELD_VALUE, "W-FIELD-VALUE"}};
     return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
             std::move(subject)};
   }
@@ -59,7 +60,8 @@ class Metamodel {
         {Kind::Frame, "frame"},         {Kind::State, "state"},     {Kind::Step, "step"},
         {Kind::Module, "module"},       {Kind::Interface, "interface"}, {Kind::Operation, "operation"},
         {Kind::Class, "class"},         {Kind::Enum, "enum"},           {Kind::Function, "function"},
-        {Kind::Method, "method"},       {Kind::Attribute, "attribute"}, {Kind::Operator, "operator"}};
+        {Kind::Method, "method"},       {Kind::Attribute, "attribute"}, {Kind::Operator, "operator"},
+        {Kind::Deployment, "deployment"}};
     return kNames.at(kind);
   }
 
@@ -98,7 +100,8 @@ class Metamodel {
         {Kind::Diagram,
          {"kind", "title", "include", "exclude", "open", "close", "cut", "depth", "unfold", "fold", "show", "hide",
           "neighbours", "for", "where"}},
-        {Kind::Step, {"show", "scenario", "focus", "highlight", "at", "text"}}};
+        {Kind::Step, {"show", "scenario", "focus", "highlight", "at", "text"}},
+        {Kind::Deployment, {"kind", "version", "title"}}};  // ds's DS-950
     static std::map<std::string, FieldSpec> specs;
     const auto declared = kDeclared.find(kind);
     if (declared == kDeclared.end()) return nullptr;
