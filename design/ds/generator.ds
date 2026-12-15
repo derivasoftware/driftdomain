@@ -745,6 +745,38 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_modules_link.cpp::TestDsModulesLink.TheFiveModulesLinkTogetherAndDeclareEveryKindOnce
     }
 
+    requirement REQ-01658-1 {
+      status: draft
+      @refines REQ-01329-1
+      title: The ds generator shall write every kind of the driftspec domain as ds's one table of kinds, in the order ds lists them, as ds's Metamodel writes them
+      text:
+        DS-1189. dsgenerator --only kinds writes src/ds/model/MetamodelKinds.cpp: Metamodel::artefact() and
+        Metamodel::appendKinds(k), every kind of the domain ds has, once each, in the order of the mapping's table,
+        which is the order ds's metamodel lists them in (ds export, ds manual). Each kind row is as ds writes it: top
+        where the domain marks the kind top; a field the domain marks identity held as one (holdingIdentity); a map
+        attribute's key as the mapping's families gives it where that is not <name>.*; the attribute ds keeps as the
+        entity's name (the mapping's written_name) no field; a kind's fields in the mapping's fields order where it
+        gives one. A table that is not the domain's kinds, or a fields order that is not the kind's fields, is refused.
+        It takes no --codes.
+      rationale:
+        DS-1189: ds hand-wrote 20 of its 25 kinds while dd generated the same
+        tables module by module and ds did not use them; measured against ds export on 2026-12-15 they differed in
+        order, top, identity, a family's key, the written name, 2 field orders and the domain's own text. The order,
+        the families and the field orders are the generator's side and live in the mapping (Owner, 2026-11-28), kept
+        to data so the generator stays small (code-f3, 2026-12-15: phase 2 is being reframed). The domain's text now
+        reads as ds's, no card references in it.
+      tags: dsgenerator, driftspec
+    }
+
+    verification VER-01658-1 {
+      status: draft
+      @requirement REQ-01658-1
+      title: An integration test links the generated table of kinds against ds's double, every kind once in the mapping's table order, top where the domain says so
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_kinds_link.cpp::TestDsKindsLink.EveryKindOnceInTheMappingsTableOrderAndTopWhereTheDomainSaysSo
+    }
+
     requirement REQ-00905-1 {
       status: draft
       title: The generator shall write a module of the driftspec domain as ds's own C++, its kinds as the metamodel's builders and the checks of the codes asked as one checker class, so that ds built with them gives the findings it gives with its hand-written ones
@@ -1385,6 +1417,9 @@ package driftdomain@driftdomain {
         + diagram_name_codes: set
         + written_name: dict
         + steps: dict { @requirement REQ-01435-1 }
+        + table: list[str] { @requirement REQ-01658-1 }   // the order ds's metamodel lists its kinds in
+        + fields_order: dict { @requirement REQ-01658-1 }   // a kind's fields in its table's order, where not declared so
+        + families: dict { @requirement REQ-01658-1 }   // a map attribute's key, where not <name>.*
         + kind(entity: str) -> str | None
         + kinds(entity: str, module: str | None) -> list[str]
         + chain(entity: str) -> list[dict]
@@ -1405,10 +1440,11 @@ package driftdomain@driftdomain {
         + field_type(a: dict) -> tuple[str, str, list[str]] { @requirement REQ-01329-1 }   // number, patterns, records, set<enum>
         + field(a: dict) -> str { @requirement REQ-01329-1 }   // closed only when written
         + static flag(a: dict) -> bool
-        + fields_of(entity: str) -> str
-        + kind_row(entity: str) -> str
+        + fields_of(entity: str) -> str { @requirement REQ-01658-1 }   // the written name left out, the mapping's field order
+        + kind_row(entity: str) -> str { @requirement REQ-01658-1 }   // top where the domain says so
         + artefact(module: str) -> str { @requirement REQ-01329-1 }   // artefacts' alone
         + source(module: str) -> str { @requirement REQ-01329-1 }   // append<Module>
+        + kinds_source() -> str { @requirement REQ-01658-1 }   // appendKinds: every kind, in the mapping's table order
       }
     }
     module dsexpressions {
@@ -1687,7 +1723,7 @@ package driftdomain@driftdomain {
         + revision: str | None
         + refs formatter: Formatter
         + header() -> str
-        + files() -> dict[str, str] { @requirement REQ-01329-1 @requirement REQ-01635-1 }   // the tables alone when asked no codes; --only codes, the catalogue
+        + files() -> dict[str, str] { @requirement REQ-01329-1 @requirement REQ-01635-1 @requirement REQ-01658-1 }   // the tables alone when asked no codes; --only codes, the catalogue; --only kinds, the whole table
         + write(out: Path) -> list[Path]
         + static main(argv: list[str] | None) -> int
       }

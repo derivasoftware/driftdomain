@@ -33,6 +33,14 @@ class TestDsGenerator:
         with pytest.raises(ValueError, match="--only codes writes the catalogue of every code, and takes no --codes"):
             DsGenerator(ds_domain, "codes", "X", ["E-SYNTAX"], "domains/driftspec", "r1").files()
 
+    def test_asked_kinds_it_writes_ds_whole_table_of_kinds_alone_and_refuses_codes_beside_it(self, ds_domain):
+        ds_domain.table[:] = ["Package", "Requirement", "Verification"]
+        files = DsGenerator(ds_domain, "kinds", "", [], "domains/driftspec", "r1").files()
+        assert sorted(files) == ["src/ds/model/MetamodelKinds.cpp"]
+        assert "void Metamodel::appendKinds(std::vector<KindSpec>& k) {" in files["src/ds/model/MetamodelKinds.cpp"]
+        with pytest.raises(ValueError, match="--only kinds writes the table of every kind, and takes no --codes"):
+            DsGenerator(ds_domain, "kinds", "X", ["W-VER-NO-TEST"], "domains/driftspec", "r1").files()
+
     def test_main_reads_the_ir_and_the_mapping_and_writes_under_out(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
         ir.write_text(json.dumps(DS_SMALL))
