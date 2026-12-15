@@ -120,29 +120,63 @@ package driftdomain@driftdomain {
 
     requirement REQ-00912-1 {
       status: draft
-      title: The generated command shall execute no more instructions than dd check over the same instance document, and grow linearly with it
+      title: The generated command shall give dd check's findings over the same instance document and grow linearly with it
       text:
-        Over an instance document, <target>_check executes no more user-space instructions than dd check given
-        the same domain and document, counted with the commands' start; and when the document doubles, its count
-        grows less than 2^1.5 times, the generic complexity recogniser's bound for a superlinear site. An any over
-        a kind whose where ties a member's value to something outside it (same(o.f, P) or o.f == P in an and)
-        walks only the members of P's bucket, from an index of o.f built at its first use; load sizes every
-        container once before it fills them.
+        Over an instance document, <target>_check writes the findings dd check writes given the same domain and
+        document; and when the document doubles, its instructions grow less than 2^1.5 times, the generic complexity
+        recogniser's bound for a superlinear site. An any over a kind whose where ties a member's value to something
+        outside it (same(o.f, P) or o.f == P in an and) walks only the members of P's bucket, from an index of o.f
+        built at its first use; load sizes every container once before it fills them. What the generated checks cost
+        where they run is held by the tool that hosts them: ds's REQ-01656-1, under CST-00001-3; what generating them
+        costs is REQ-01657-1.
       rationale:
-        DS-953's rule for generated code: what the generator writes replaces the engine in a tool, so it costs
-        no more than the engine and has no superlinear site the engine's evaluation does not force. W-CREW-IN-
-        TESTS compared each verification's tests with every other's, quadratic in the verifications.
+        DS-953's rule for generated code: what the generator writes replaces the engine in a tool, so it finds what
+        the engine finds and has no superlinear site the engine's evaluation does not force. W-CREW-IN-TWO-PLACES
+        compared each verification's tests with every other's, quadratic in the verifications. DS-1184 (coherence
+        : it no longer holds the command to dd check's instructions; both read the same
+        JSON document, so that comparison measured the document's parse and load, and pulled DS-1133, DS-1134,
+        DS-1165 and DS-1168 onto the document path.
       tags: dd, generator, performance
     }
 
     verification VER-00912-1 {
       status: draft
       @requirement REQ-00912-1
-      title: An integration test confirms the generated commands of the bindings case, the driftspec sketch and the driftspec domain cost no more than dd check at two sizes and grow linearly
+      title: An integration test confirms the generated commands of the bindings case, the driftspec sketch and the driftspec domain give dd check's findings at two sizes and grow linearly
       text: DS-964. The case's instance document copied 25 and 50 times, names and tags renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs. DS-1133: the store loads its document without copying it (an instance's attributes and refs read where the document holds them, each key found once, present and keys as bits by the key table's numbers, the rule language's attributes moved out), and the engine moves each instance out of the document it reads; both still give the same findings, so the bound holds over a cheaper load.
       method: test
       tests:
-        tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.CostsNoMoreThanTheEngineAndGrowsLinearly
+        tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.GivesTheEnginesFindingsAndGrowsLinearly
+    }
+
+    requirement REQ-01657-1 {
+      status: draft
+      @refines REQ-00905-1
+      title: Reading the driftspec domain shall execute fewer than a hundred and thirty million instructions, and generating one class of ds's checks from it fewer than three hundred and sixty-five million
+      text:
+        In a Release build, dd read of domains/driftspec executes fewer than 130 million user-space instructions, and
+        python -m driftdomain.ir.dsgenerator writing one class of ds's checks from that IR (--only, --class, --codes,
+        as ds's tools/regenerate.py runs it) fewer than 365 million, Python's start included. The class is held at
+        BehaviourChecks, one module, and at FieldValueChecks, every module's kinds. Each is counted on its second
+        run in a checkout: the first also compiles driftdomain's Python bytecode, once per checkout.
+      rationale:
+        DS-1184: generation time had no number. It is a build step, not a
+        cost of the tools the code runs in, so it gets its own budget, counted in instructions as CST-00001-3 counts
+        ds's commands. On 2026-12-15: dd read 87.7 million; BehaviourChecks 245 million and FieldValueChecks 220
+        million, of which starting Python is 35 million; ds's ten classes and the read together about 2.4 billion.
+        The budgets are half again those, the margin CST-00001-3's budgets take. Formatting the written files
+        (clang-format, another tool, run by ds's regenerate.py) is not counted.
+      tags: dd, generator, performance
+    }
+
+    verification VER-01657-1 {
+      status: draft
+      @requirement REQ-01657-1
+      title: An integration test counts dd read of the driftspec domain and two classes of ds's checks generated from it, and holds each to its budget
+      text: Each command counted whole with prueba's instruction counter; off a Release build or without the counter it runs them and skips naming why.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_generation_cost.cpp::TestGenerationCost.ReadingTheDomainAndGeneratingAClassOfDsChecksKeepTheirBudgets
     }
 
     requirement REQ-01412-1 {
@@ -1600,6 +1634,7 @@ package driftdomain@driftdomain {
     module dsgenerator {
       class DsGenerator {
         @requirement REQ-00905-1
+        @requirement REQ-01657-1                 // what writing one class costs (DS-1184)
         + refs domain: DsDomain
         + module: str
         + checks: DsChecks
