@@ -378,17 +378,21 @@ class DsChecks:
 
     def outside_loop(self, var: str, v: str, said: str, closed: tuple) -> str:
         """Each value var writes to the closed field that its enum does not hold, as ds's checkFields walks it: an
-        unwritten or empty field none; a list of names split at its commas, each part trimmed, each said as written, one
-        written twice twice; an empty part none (DS-211, DS-435, DS-1109)."""
+        unwritten or empty field none; a list of names split at its commas, each part trimmed, each said once, in the order
+        first written, however often written; an empty part none (DS-211, DS-435, DS-1109, DS-1163)."""
         f, key, listed, members = closed
         at = f"{f.replace('-', '_')}_at"
+        said_ = f"{f.replace('-', '_')}_said"  # the stray values said so far: each once (DS-1163)
         if listed:
             self.uses.add("split")
         values = f"drift::core::text::splitTrimmed({at}->second, ',')" if listed else f"std::vector<std::string>{{{at}->second}}"
         return (f"  const auto {at} = {var}.fields.find({key});  // a closed field (DS-1109)\n"
                 f"  if ({at} == {var}.fields.end() || {at}->second.empty()) return;\n"
+                f"  std::vector<std::string> {said_};\n"
                 f"  for (const std::string& {v} : {values}) {{\n"
                 f"    if ({v}.empty() || std::find({members}.begin(), {members}.end(), {v}) != {members}.end()) continue;\n"
+                f"    if (std::find({said_}.begin(), {said_}.end(), {v}) != {said_}.end()) continue;\n"
+                f"    {said_}.push_back({v});\n"
                 f"{said}  }}\n")
 
     @staticmethod

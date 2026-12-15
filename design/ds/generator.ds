@@ -419,8 +419,8 @@ package driftdomain@driftdomain {
       text:
         DS-1109. for x, v in outside(x.f), f an attribute the domain types an enum or a list or set of one (else refused,
         named), reads x's field f; unwritten or empty, nothing is said; written as a list, it is split at its commas with
-        ds's own splitTrimmed, each part trimmed; each value, as written and a repeated one again, that the enum does not
-        hold is v, an empty part none. join(members(E), sep) is E's values joined by sep, one text written once. Generated
+        ds's own splitTrimmed, each part trimmed; each value that the enum does not hold is v, once, in the order first written however
+        often written (DS-1163), an empty part none. join(members(E), sep) is E's values joined by sep, one text written once. Generated
         with --only all, W-FIELD-VALUE's eight checks are one class over every kind of ds that carries a closed field,
         each entity's fields in the order ds says them, by name.
       rationale:
@@ -432,11 +432,11 @@ package driftdomain@driftdomain {
     verification VER-01626-1 {
       status: draft
       @requirement REQ-01626-1
-      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds 0.3.116's findings word for word, a value written twice said twice in ds's order
+      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds's findings word for word, a value written twice said once in ds's order (DS-1163)
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord
-        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName
+        tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidOnceInTheOrderDsSaysAnEntitysFieldsByName
     }
 
     requirement REQ-01335-1 {

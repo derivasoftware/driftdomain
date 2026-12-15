@@ -95,16 +95,15 @@ class TestDriftspecAsDs : public ::testing::Test {
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
-  // 32, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature, DS-1109's ten closed
-  // values (one written twice, said twice)
-  ASSERT_EQ(ds.size(), 50u);
+  // 32, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature, DS-1109's nine closed
+  // values (one written twice, said once since DS-1163)
+  ASSERT_EQ(ds.size(), 49u);
   const std::set<std::string> ds_alone = {};  // pad's default, a record since DS-1052, is counted: none left
-  // dd's findings are distinct by place, code, subject and message (Findings::sorted, DS-598): what ds says twice word
-  // for word at one line, CL_Closed's colours written twice in show (DS-1109), dd says once; the ds checks the
-  // generator writes say it twice, as ds (test_ds_generated_checks)
+  // dd's findings are distinct by place, code, subject and message (Findings::sorted, DS-598), and so are ds's since it
+  // says a stray value written twice once (DS-1163)
   std::set<std::pair<std::string, int>> distinct;
   for (const auto& [said, line] : ds) distinct.insert({said, line});
-  ASSERT_EQ(ds.size() - distinct.size(), 1u);
+  ASSERT_EQ(ds.size(), distinct.size());
   ASSERT_EQ(dd.size(), distinct.size() - ds_alone.size());
   for (const auto& [said, line] : ds) {
     if (ds_alone.count(said)) {

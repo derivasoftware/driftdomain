@@ -440,8 +440,8 @@ Value Calls::unknown(const Json& args) {
 }
 
 // the values written to x.a, an attribute typed an enum or a list or set of one, that its enum does not hold, in the
-// order written, one written twice twice (as ds says them); none when it is unwritten or empty. The attribute itself reads as absent, as E-ATTR-TYPE refused
-// it (DS-1109)
+// order first written, each once however often written (as ds says them, DS-1163); none when it is unwritten or
+// empty. The attribute itself reads as absent, as E-ATTR-TYPE refused it (DS-1109)
 Value Calls::outside(const Json& args) {
   const auto located = ev_.locate(args[0].at("path"));
   const Instance& in = ev_.workspace().instance(located.first);
