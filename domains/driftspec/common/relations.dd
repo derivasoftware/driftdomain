@@ -1,9 +1,11 @@
 // DriftSpec's relation rows (RelationSpec), in the table's order: a meaning and the kinds each end takes, in order;
 // the refs on the kinds say who carries each. contains is derived from the contains refs.
-// Each relation names its base in the core's relation table (DS-1203 MR 2b, the family's REQ-01682-1): traces, of,
-// shows and about where one fits; the rest the plain root relation. Whether some of those share a base (depends), and
-// what contains and the refs' depends become, is the Owner's open item; constrained-by stays under the root (no
-// reversed ends, code-f3's Q-B). The refs' own bases are unchanged.
+// Each relation names its base in the core's relation table (DS-1203 MR 2b, the family's REQ-01682-1): traces, of or
+// shows where one fits (about leaves an artefact, so traces, as common.lifecycle's ref about says); the rest the plain
+// root relation. satisfies and constrained-by stay under the root: they run from a design entity to an artefact,
+// reversed against traces (no reversed ends, code-f3's Q-B). Whether some of the root's share a base (depends), what
+// contains and the refs' depends become, and exercised-by's base are the Owner's open items. The refs' own bases are
+// unchanged.
 domain driftspec {
   module common {
     relation contains : relation "the parent holds the child"
@@ -11,7 +13,7 @@ domain driftspec {
       from structure.package | structure.module
       to structure.interface
     }
-    relation satisfies : traces "the entity satisfies a requirement" {
+    relation satisfies : relation "the entity satisfies a requirement" {
       from structure.package | structure.module | structure.class | structure.enum | structure.function | structure.members.method | structure.members.attribute | structure.members.operator | structure.interface | structure.members.operation | behaviour.view | behaviour.sequence | logic.state | artefacts.usecase | logic.rule | logic.definition
       to artefacts.requirement
     }
@@ -27,7 +29,7 @@ domain driftspec {
       from artefacts.verification
       to artefacts.requirement | artefacts.constraint
     }
-    relation about : about "an artefact concerns the box it is declared in, where it gives its level" {
+    relation about : traces "an artefact concerns the box it is declared in, where it gives its level" {
       from artefacts.requirement | artefacts.verification | artefacts.constraint | artefacts.usecase
       to *
     }
