@@ -2,7 +2,7 @@
 
 `test_driftspec_as_ds` holds what `dd check` gives over `domains/driftspec` to what ds gives on one workspace. The test reads these files:
 
-- **`shop.ds`**: one case of each of the domain's 16 codes, as ds writes it. This is the only file written by hand.
+- **`shop.ds`**: one case of each of the domain's 17 codes, as ds writes it. This is the only file written by hand.
 - **`shop.written.json`**: what ds's export leaves out, as the author wrote it: a box's language that ds's `Derivation::fillLanguages` rewrites to its first part (`langs`, `f`) before the export.
 - **`shop.export.json`**: ds's export of the workspace, kept so the recording below can be replayed without ds.
 - **`shop.instances.json`**: the workspace as dd reads it.
@@ -17,11 +17,11 @@ PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec
   --stem shop --written tests/fixtures/engine/driftspec/ds/shop.written.json --revision "driftspec <commit>"
 ```
 
-`tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.76 (driftspec 67fb6a09), when DS-958 added W-INTERFACE-SIGNATURE's case at the end of `shop.ds`: the findings already recorded are unchanged, line for line. Its export writes each parameter as a record, param_records, with its default (DS-1053).
+`tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.116 (driftspec 70b2d046), when DS-1109 added W-FIELD-VALUE's case at the end of `shop.ds`, a closed field of each kind written with a value it does not take and a deployment of each kind: the findings already recorded are unchanged, line for line, since 0.3.76 (DS-958's). Its export writes each parameter as a record, param_records, with its default (DS-1053).
 
 ## ds's marks: `metamodel.json` (DS-1093)
 
-`test_ds_marks_parity` holds the driftspec domain's marks to ds's: the relations ds makes (`derived`) and the kinds that keep their children's order (`ordered`), as ds's export says them in its metamodel (DS-1094); and where each kind is held, the kinds ds gives as its `parents` (DS-984: a module's attributes, ds's REQ-00981-1). `metamodel.json` keeps only those, each relation and kind by name with its mark and its parents. It was recorded with ds 0.3.88 (driftspec efb52608, DS-984); to re-record it, from driftdomain's root:
+`test_ds_marks_parity` holds the driftspec domain's marks to ds's: the relations ds makes (`derived`) and the kinds that keep their children's order (`ordered`), as ds's export says them in its metamodel (DS-1094); and where each kind is held, the kinds ds gives as its `parents` (DS-984: a module's attributes, ds's REQ-00981-1). `metamodel.json` keeps only those, each relation and kind by name with its mark and its parents. It was recorded with ds 0.3.116 (driftspec 70b2d046, DS-1109), which adds the deployment, held by a package or a deployment and holding modules (ds's DS-950); to re-record it, from driftdomain's root:
 
 ```sh
 (cd tests/fixtures/engine/driftspec/ds && <ds> export .) | python3 -c "import json,sys; d=json.load(sys.stdin); m=d['metamodel']; \

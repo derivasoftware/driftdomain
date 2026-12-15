@@ -22,10 +22,11 @@ StaticType CallTyper::typeOf(const Json& expr, const TypingScope& scope, const s
       {"stem", &CallTyper::spelling},              {"one-edit-apart", &CallTyper::spelling},
       {"split", &CallTyper::split},
       {"split-outside-quotes", &CallTyper::split},                {"unique", &CallTyper::unique},              {"if", &CallTyper::choice},
-      {"member", &CallTyper::member},              {"each", &CallTyper::each},                  {"unqualified", &CallTyper::unqualified}};
+      {"member", &CallTyper::member},              {"each", &CallTyper::each},                  {"unqualified", &CallTyper::unqualified},
+      {"outside", &CallTyper::outside}};
   if (!expr.contains("args") || !expr.at("args").is_array()) throw LoadError(where + ": a call without args");
   const std::string call = name(expr);
-  const bool first = call == "resolved" || call == "unknown";  // they go before a predicate of the same name
+  const bool first = call == "resolved" || call == "unknown" || call == "outside";  // they go before a predicate of the same name
   if (!first && typer_.model().predicate(call)) return predicate(expr, scope, where);
   const auto found = kCalls.find(call);
   if (found == kCalls.end()) throw LoadError(where + ": unknown call " + call);
@@ -122,6 +123,22 @@ StaticType CallTyper::targets(const Json& expr, const TypingScope&, const std::s
   arguments(expr, 1, where);
   const Json& a = expr.at("args")[0];
   if (!a.contains("path") || a.at("path").size() != 2) throw LoadError(where + ": targets takes a ref, v.ref");
+  return {Form::List};
+}
+
+// the values written to an attribute that its enum does not hold: a, an attribute of the scope's kind, or x.a, x a
+// variable the check binds to a kind; the attribute typed an enum or a list or set of one (DS-1109)
+StaticType CallTyper::outside(const Json& expr, const TypingScope& scope, const std::string& where) const {
+  arguments(expr, 1, where);
+  const Json& a = expr.at("args")[0];
+  const std::string refused = where + ": outside takes an attribute typed an enum or a list or set of one, a or x.a";
+  if (!a.contains("path") || !a.at("path").is_array() || a.at("path").empty() || a.at("path").size() > 2) throw LoadError(refused);
+  int kind = a.at("path").size() == 1 ? scope.kind : -1;
+  if (a.at("path").size() == 2 && scope.vars)
+    for (const auto& bound : *scope.vars)
+      if (bound.first == a.at("path")[0].get<std::string>()) kind = bound.second;
+  const AttributeDecl* declared = kind < 0 ? nullptr : typer_.model().attributeOf(kind, a.at("path").back().get<std::string>());
+  if (!declared || declared->type.enumeration < 0) throw LoadError(refused);
   return {Form::List};
 }
 

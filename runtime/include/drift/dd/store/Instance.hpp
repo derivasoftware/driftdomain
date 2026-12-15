@@ -30,6 +30,8 @@ struct Instance {
   std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> wroteAt;  ///< where each ref writes each target (DS-1048)
   KeySet keys;  ///< every attribute key it writes (any value) and every ref it writes a target for, its kind's: written()
   std::vector<std::string> unknown;  ///< the attributes, then the refs, it writes and its kind does not declare: unknown()
+  std::map<std::string, std::vector<std::string>> outside;  ///< per attribute typed an enum (or a list or set of one) refused, the
+                                                            ///< values it writes the enum does not hold: outside() (DS-1109)
   std::string qname() const { return domain + ":" + name; }
 };
 

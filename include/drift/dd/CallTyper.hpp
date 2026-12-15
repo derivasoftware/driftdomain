@@ -33,6 +33,7 @@ class CallTyper {
   StaticType changedKeys(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType same(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType targets(const Json& expr, const TypingScope& scope, const std::string& where) const;
+  StaticType outside(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType countLike(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType matches(const Json& expr, const TypingScope& scope, const std::string& where) const;
   StaticType written(const Json& expr, const TypingScope& scope, const std::string& where) const;

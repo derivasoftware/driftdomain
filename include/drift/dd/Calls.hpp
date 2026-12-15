@@ -52,6 +52,7 @@ class Calls {
   Value same(const Json& args);
   Value targets(const Json& args);
   Value unknown(const Json& args);
+  Value outside(const Json& args);
   Value folder(const Json& args);
 
   /// A set's ids or a list's members as written, comparable as sets.

@@ -167,3 +167,49 @@ TEST(TestEvaluator, ReadsANameNoVariableBindsAsAbsentInACheck) {
   for (const char* call : {"written", "changed", "targets", "no-cycle", "reachable"})
     EXPECT_THROW(loaded.eval(std::string(R"({"call": ")") + call + R"(", "args": [{"path": ["parent"]}]})"), Absent) << call;
 }
+
+// outside(x.a) (DS-1109): the values an attribute typed an enum, or a set of one, holds that its enum does not, in the
+// order written, one written twice twice as ds's checkFields says it; nothing when the attribute is unwritten, empty, or every value it holds is the enum's. The
+// attribute is still refused with E-ATTR-TYPE, an empty text too, and reads as absent, as before.
+class TestOutside : public ::testing::Test {
+ protected:
+  static std::string domain() {
+    return R"({"ir": "dd-ir/0", "domains": [{"name": "d",
+      "enums": [{"name": "status", "values": ["draft", "approved"]}],
+      "entities": [{"name": "req", "parent": "static",
+        "attributes": [{"name": "status", "type": {"enum": "status"}, "optional": true},
+                       {"name": "marks", "type": "set<status>", "optional": true}]}]}]})";
+  }
+  static std::string instances() {
+    return R"({"ir": "dd-ir/0", "instances": [
+      {"kind": "d:req", "name": "Stray", "attributes": {"status": "aproved", "marks": ["draft", "gone", "lost", "gone"]}},
+      {"kind": "d:req", "name": "Held", "attributes": {"status": "draft", "marks": ["approved"]}},
+      {"kind": "d:req", "name": "Empty", "attributes": {"status": "", "marks": []}},
+      {"kind": "d:req", "name": "Unwritten"}]})";
+  }
+};
+
+TEST_F(TestOutside, GivesEachValueTheEnumDoesNotHoldInTheOrderWritten) {
+  LoadedDomain loaded(domain(), instances());
+  const int stray = loaded.id("Stray");
+  EXPECT_EQ(loaded.eval(R"({"call": "outside", "args": [{"path": ["status"]}]})", stray).raw, Json::parse(R"(["aproved"])"));
+  EXPECT_EQ(loaded.eval(R"({"call": "outside", "args": [{"path": ["marks"]}]})", stray).raw, Json::parse(R"(["gone", "lost", "gone"])"));
+}
+
+TEST_F(TestOutside, GivesNothingForAValueHeldAnEmptyOneOrOneUnwritten) {
+  LoadedDomain loaded(domain(), instances());
+  for (const char* name : {"Held", "Empty", "Unwritten"})
+    for (const char* attribute : {"status", "marks"})
+      EXPECT_EQ(loaded.eval(std::string(R"({"call": "outside", "args": [{"path": [")") + attribute + R"("]}]})", loaded.id(name)).raw,
+                Json::array())
+          << name << "." << attribute;
+}
+
+TEST_F(TestOutside, LeavesTheValueRefusedAndAbsentAsBefore) {
+  LoadedDomain loaded(domain(), instances());
+  std::string refused;
+  for (const Reported& r : loaded.findings->sorted())
+    if (r.finding.code == "E-ATTR-TYPE") refused += r.finding.message + "; ";
+  EXPECT_EQ(refused, "Empty.status is not a status; Stray.marks is not a set<status>; Stray.status is not a status; ") << refused;
+  EXPECT_THROW(loaded.eval(R"({"path": ["status"]})", loaded.id("Stray")), Absent);
+}
