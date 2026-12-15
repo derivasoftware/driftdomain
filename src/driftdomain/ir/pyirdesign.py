@@ -1,5 +1,6 @@
 """The design of the Python package the Python generator writes, in DriftSpec, written from the domain's IR apart from
-the code (DS-1215): a host's E-DRIFT then compares two outputs of one IR, and a generator bug shows as a drift."""
+the code (DS-1215): a host's E-DRIFT then compares two outputs of one IR. It shares only the generator's naming
+(PyNames) and typing (PyTypes), which the goldens hold."""
 from __future__ import annotations
 
 from driftdomain.ir.model import Kind, Model, Ref

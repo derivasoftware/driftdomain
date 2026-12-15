@@ -956,11 +956,15 @@ package driftdomain@driftdomain {
         each and the inverses naming it; the runtime's DomainEntity and Index with the members their code has. Each
         part names the requirements given. Its first line is the package's header, as a comment: the host checks it
         in and regenerates it with the package. The design read back from the written code (PyDesign) equals it, line
-        for line: the generator's tests hold the two outputs to one another.
+        for line: the generator's tests hold the two outputs to one another. The two share only the generator's
+        naming (PyNames: class and field names) and typing (PyTypes: annotations), which the goldens hold.
       rationale:
         DS-1170: a host's diagnose holds code it has no design of as an error (ds's W-CODE-NO-DESIGN); the package is
         generated, so its design is too. Written from the IR, not read from the code (DS-1215, w2:pC's point on
-        !127): the host's E-DRIFT then compares two outputs of one IR, so a generator bug in either shows as a drift.
+        !127): the host's E-DRIFT then compares two outputs of one IR, so a bug in what members a class has, their
+        bases, ref ids, properties or inverses shows as a drift. A bug in the shared naming or typing shows in both
+        alike: the goldens are its guard; giving the design its own naming and typing is DS-1218 (after the
+        release, code-f3).
       tags: generator, python, drift-family
     }
 
