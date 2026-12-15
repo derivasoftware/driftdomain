@@ -746,6 +746,7 @@ package driftdomain@driftdomain {
         + inner_enums: dict
         + clause: str                       // syntax(<clause>): a clause of the rule language (DS-960)
         + type_text() -> str  // property
+        + closed() -> Enumeration | None { @requirement REQ-01617-1 }  // property
       }
     }
     module calls {
@@ -778,6 +779,7 @@ package driftdomain@driftdomain {
         + same(args: list, env: dict, domain: str)
         + targets(args: list, env: dict, domain: str)
         + unknown(args: list, env: dict, domain: str)
+        + outside(args: list, env: dict, domain: str) { @requirement REQ-01617-1 }
         + kind(args: list, env: dict, domain: str)
         + plural(args: list, env: dict, domain: str)
         - _list(args: list, env: dict, domain: str, fn: str) -> tuple[str, tuple]
@@ -1007,6 +1009,29 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKindDerivedFromIt
         tests/integration/drift/dd/generated/test_generated_abstract.cpp::TestGeneratedAbstract.ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy
+    }
+
+    requirement REQ-01617-1 {
+      status: draft
+      title: The generator shall write outside(x.a) as C++ that gives what the engine gives, the store keeping, for an attribute it refuses as not of its enum, the values the enum does not hold
+      text:
+        DS-1109. The loader a generated store writes for an attribute typed an enum or a list or set of one reports
+        E-ATTR-TYPE as before and keeps, through the runtime's Values::outside, what was written that the enum does not
+        hold (Instance::outside); outside(x.a) in a check reads it back (StoreBase::outside_of), typed a list of texts.
+        outside over any other attribute is refused, named.
+      rationale:
+        The store dd generates judges as dd check does (REQ-01615-1), through the one Values::outside both use.
+      tags: generator, store
+    }
+
+    verification VER-01617-1 {
+      status: draft
+      @requirement REQ-01617-1
+      title: Unit tests confirm the generator writes outside() as the store's outside_of, typed a list, refuses it over an attribute no enum closes, and writes the loader that keeps what a refused attribute's enum does not hold
+      method: test
+      tests:
+        tests/unit/python/test_calls.py::TestCallsOutside
+        tests/unit/python/test_loaders.py::TestLoaders
     }
 
     requirement REQ-00951-1 {
@@ -1415,6 +1440,7 @@ package driftdomain@driftdomain {
         @requirement REQ-01433-1
         @requirement REQ-01434-1
         @requirement REQ-01435-1
+        @requirement REQ-01616-1
         + refs domain: DsDomain
         + name: str
         + module: str | None
@@ -1429,6 +1455,9 @@ package driftdomain@driftdomain {
         + static binds(code: str, c: dict, entities: list) -> tuple   // binds E, ...: what ds Context::bound binds (DS-1126)
         + static finding(code: str, message: str, at: str, about: str, binds: tuple) -> str
         + static unknown(bound: list) -> bool
+        + static outside(bound: list) -> bool { @requirement REQ-01616-1 }
+        + closed(code: str, c: dict, x: DsExpressions) -> tuple[str, str, bool, str] { @requirement REQ-01616-1 }
+        + outside_loop(var: str, v: str, said: str, closed: tuple) -> str { @requirement REQ-01616-1 }
         + static bare(cond: str) -> str
         + static read(name: str, var: str, key: str, default: str | None, skip: str) -> str
         + parameters(var: str, reads: dict) -> str
@@ -1447,7 +1476,7 @@ package driftdomain@driftdomain {
         + named(code: str, name: str, x: DsExpressions) -> str
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
-        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple) -> str
+        + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple, closed: tuple | None) -> str
         + run(made: list[tuple[str, dict, str]]) -> str
         + every(made: list) -> dict { @requirement REQ-01435-1 }
         + static relations(every: dict) -> set { @requirement REQ-01435-1 }
@@ -1479,9 +1508,10 @@ package driftdomain@driftdomain {
     module dssignatures {
       class DsSignatures {                     // a signature's types as InterfaceContracts compares them (DS-958, DS-1131)
         @requirement REQ-01576-1
+        @requirement REQ-01616-1
         + refs x: DsExpressions
         + unqualified(args: list) -> str         // ds's WrittenType, its spaces dropped
-        + join(args: list) -> str                // a parameter list's unqualified types
+        + join(args: list) -> str                // a parameter list's unqualified types; an enum's members, one text (DS-1109)
       }
     }
     module dscycles {

@@ -115,6 +115,7 @@ package driftdomain@drift {
         + wroteAt: std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> { @requirement REQ-01411-1 }
         + keys: KeySet
         + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
+        + outside: std::map<std::string, std::vector<std::string>> { @requirement REQ-01615-1 }   // per refused attribute, what its enum does not hold
         + qname() -> std::string
       }
 
@@ -193,6 +194,7 @@ package driftdomain@drift {
         + folder(id: int) -> std::string fails Skip
         + wrote(id: int, ref: std::string) -> std::vector<std::string>
         + named(targets: std::vector<int>, name: std::string) -> int
+        + outside_of(id: int, attribute: std::string) -> std::vector<std::string> { @requirement REQ-01615-1 }   // outside(x.a)
         + static entity(id: int) -> int fails Skip
         + static contains(set: std::vector<int>, id: int) -> bool
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
@@ -262,6 +264,7 @@ package driftdomain@drift {
         + static unqualified(t: std::string) -> std::string { @requirement REQ-01575-1 }
         + static unqualified(xs: std::vector<std::string>) -> std::vector<std::string> { @requirement REQ-01575-1 }
         + static each(records: std::vector<Ojson>, key: std::string) -> std::vector<std::string> { @requirement REQ-01574-1 }
+        + static outside(written: Ojson, holds: C) -> std::vector<std::string> { @requirement REQ-01615-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
