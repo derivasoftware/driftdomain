@@ -1,35 +1,22 @@
 # driftdomain
 
-A typed domain written in DriftSpec, generated as pure C++ with a Python face that
-behaves like the Pydantic models a Python code base already uses.
+dd turns a domain written in `.dd` into code a host tool compiles in and runs in process, over its own model:
 
-- `src/driftdomain/`: the generator (`python -m driftdomain generate <design> --config driftdomain.toml --out <dir>`),
-  reading the domain from `ds export`: `dataclass` and `enum` declarations, defaults
-  (`= ...`), contracts (`[valid: not_blank]`, `[valid: positive]`), inheritance,
-  private dict attributes (`- _x: dict<K, V>`) and hand-written methods.
-- `runtime/`: `field_error.hpp` (pure C++), `capi.hpp` + `src_capi.cpp` (the CPython C API
-  backend: owned references, the object layout, Pydantic's lax reading and its ValidationError)
-  and `python.hpp` (the nanobind backend of the first spike).
-- `cmake/driftdomain.cmake`: `driftdomain_add_module(<target> DESIGN <dir> CONFIG <toml> SOURCES <.cpp>...)`.
+1. `dd read` (C++, on driftcore) reads a domain's `.dd` files into one dd-ir/0 document.
+2. `python -m driftdomain.ir` writes the domain's C++ from it: a struct per entity, an enum class per enum, a store
+   with a table per relation, and every free check, rule and check of the domain.
+3. `python -m driftdomain.ir.dsgenerator` writes the same checks in a host's own shapes; ds hosts DriftSpec's domain
+   this way.
 
-Generated per domain: `model.hpp` / `model.cpp` (structs, enums, equality, validation,
-declarations of the hand-written methods) and its Python face: `module.cpp` with the
-backend `capi` (the default: CPython C API written out, no binding library) or
-`bindings.cpp` with `nanobind`. Construction, model_validate, model_dump, model_copy,
-frozen, ==, hash, repr, properties, real inheritance (isinstance works).
+The generated code compiles against `drift::dd::store`, header only, in `runtime/include/drift`. The wheel ships the
+`dd` command, the domains, the mappings, that runtime and the generators. The sections below follow those steps.
 
-Object layout (capi): [PyObject_HEAD][value*][a slot per field and property][the C++ value];
-a field's Python value is built on its first read and kept in its slot.
-
-Measured on parcels (50k requirements, against Pydantic): model_validate 15.7x faster,
-model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth over
-1M create/read/copy/dump rounds.
-
-First consumer: ~/code/parcels-cpp. Spike, 2026-10-26: local only.
+From `.dd`, dd generates C++ only. The one Python face today is October's spike (last section): it reads a domain
+from `ds export`, not from `.dd`, has no tests and is not part of the design.
 
 ## The metadomain on driftcore (DS-598)
 
-Beside the generator, a C++ library and CLI read the metadomain's `.dd` files through driftcore and check instances
+A C++ library and CLI read the metadomain's `.dd` files through driftcore and check instances
 against them:
 
 - `grammar/`: the `.dd` tree-sitter grammar, copied unchanged from the PoC (`spike/dd-poc-syntax`, `syntax/grammar`).
@@ -95,3 +82,33 @@ walks the model once and hands each entity to its kind's checks, one private mem
 must cost no more instructions than the hand-written code it replaces, and its loops must not grow faster than
 linearly (DS-953's rule). `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
 them, and `test_ds_artefacts` holds them to those files.
+
+## October's spike: a Python face from `ds export` (2026-10-26)
+
+A typed domain written in DriftSpec, generated as pure C++ with a Python face that behaves like the Pydantic models a
+Python code base already uses. It reads `.ds`, not `.dd`, has no tests, and is not modelled in `design/`; what becomes
+of it is DS-1180's. Its pieces:
+
+- `src/driftdomain/{__main__,domain,cpp,binding,capi}.py`: its generator (`python -m driftdomain generate <design> --config driftdomain.toml --out <dir>`),
+  reading the domain from `ds export`: `dataclass` and `enum` declarations, defaults
+  (`= ...`), contracts (`[valid: not_blank]`, `[valid: positive]`), inheritance,
+  private dict attributes (`- _x: dict<K, V>`) and hand-written methods.
+- `runtime/`: `field_error.hpp` (pure C++), `capi.hpp` + `src_capi.cpp` (the CPython C API
+  backend: owned references, the object layout, Pydantic's lax reading and its ValidationError)
+  and `python.hpp` (the nanobind backend of the first spike).
+- `cmake/driftdomain.cmake`: `driftdomain_add_module(<target> DESIGN <dir> CONFIG <toml> SOURCES <.cpp>...)`.
+
+Generated per domain: `model.hpp` / `model.cpp` (structs, enums, equality, validation,
+declarations of the hand-written methods) and its Python face: `module.cpp` with the
+backend `capi` (the default: CPython C API written out, no binding library) or
+`bindings.cpp` with `nanobind`. Construction, model_validate, model_dump, model_copy,
+frozen, ==, hash, repr, properties, real inheritance (isinstance works).
+
+Object layout (capi): [PyObject_HEAD][value*][a slot per field and property][the C++ value];
+a field's Python value is built on its first read and kept in its slot.
+
+Measured on parcels (50k requirements, against Pydantic): model_validate 15.7x faster,
+model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth over
+1M create/read/copy/dump rounds.
+
+First consumer: ~/code/parcels-cpp. Spike, 2026-10-26: local only.
