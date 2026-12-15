@@ -280,6 +280,7 @@ package family {                            // the drift family: organisation, n
     module bind { }
     module check {                          // its findings' content, and the generated checks (DS-1183)
       @consumes family@driftcore@engine::rules
+      @consumes family@driftcore@engine::facts            // a FactBase read through drift::core::rules::Facts (DS-1210)
       @consumes family@driftcore@services::finding
     }
     module render {                         // its render projectors: its model into the core's render IR
