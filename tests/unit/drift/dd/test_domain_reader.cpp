@@ -39,7 +39,7 @@ TEST(TestDomainReader, ReadsACodesNoteAfterItsFix) {
   DomainReader reader(names);
   const Json domain = reader.domain(trees[0], ParsedDd::first(trees[0].root(), "domain"));
   EXPECT_EQ(domain["codes"].dump(),
-            R"([{"code":"W-X","severity":"warning","meaning":"means","fix":"do","note":"of the code (DS-1)"},{"code":"E-Y","severity":"error","meaning":"is"}])");
+            R"j([{"code":"W-X","severity":"warning","meaning":"means","fix":"do","note":"of the code (DS-1)"},{"code":"E-Y","severity":"error","meaning":"is"}])j");
 }
 
 /// A layer's relation with no base is about.
