@@ -28,7 +28,7 @@ TEST(TestDsModulesLink, TheFiveModulesLinkTogetherAndDeclareEveryKindOnce) {
   const std::vector<KindSpec> kinds = Metamodel::build();
   std::map<Kind, int> seen;
   for (const KindSpec& spec : kinds) ++seen[spec.kind];
-  EXPECT_EQ(kinds.size(), static_cast<std::size_t>(Kind::Step) + 1);
+  EXPECT_EQ(kinds.size(), static_cast<std::size_t>(Kind::Deployment) + 1);  // the deployment last, ds's DS-950
   for (const auto& [kind, times] : seen) EXPECT_EQ(times, 1) << static_cast<int>(kind);
   for (const KindSpec& spec : kinds)
     if (spec.kind == Kind::Requirement) {

@@ -1,5 +1,5 @@
 domain driftspec {
   module views {
-    enum diagram-kind { class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers }
+    enum diagram-kind { class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers, deployment }
   }
 }

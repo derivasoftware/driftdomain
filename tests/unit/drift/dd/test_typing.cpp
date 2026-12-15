@@ -60,3 +60,13 @@ TEST_F(TestCallTyper, RefusesFirstAndRestOfASet) {
   EXPECT_THROW(type(R"({"call": "rest", "args": [{"path": ["children"]}]})"), LoadError);
   EXPECT_NO_THROW(type(R"({"call": "first", "args": [{"call": "names", "args": [{"path": ["parent"]}]}]})"));
 }
+
+// outside takes an attribute typed an enum or a list or set of one (DS-1109): a text, a number or a ref is refused
+TEST_F(TestCallTyper, TypesOutsideOverAnEnumAttributeAndRefusesAnyOther) {
+  EXPECT_EQ(type(R"({"call": "outside", "args": [{"path": ["status"]}]})").form, StaticType::Form::List);
+  EXPECT_THROW(type(R"({"call": "outside", "args": [{"path": ["tags"]}]})"), LoadError);
+  EXPECT_THROW(type(R"({"call": "outside", "args": [{"path": ["n"]}]})"), LoadError);
+  EXPECT_THROW(type(R"({"call": "outside", "args": [{"path": ["parent"]}]})"), LoadError);
+  EXPECT_THROW(type(R"({"call": "outside", "args": [{"lit": "status"}]})"), LoadError);
+  EXPECT_THROW(type(R"({"call": "outside", "args": []})"), LoadError);
+}

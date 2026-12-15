@@ -64,6 +64,16 @@ domain driftspec {
       message "{kind} {x} has a field '{k}' that a {kind} does not declare"
     }
 
+    // StructureCheck::checkFields (W-FIELD-VALUE): a closed field takes one of its enum's values; each value written
+    // outside it is said, a list's each of its own as written, an empty or unwritten field nothing (DS-211, DS-435). One check
+    // per closed field, the enum the only place its values live (members), so each check stands in its enum's module; for
+    // each kind, its fields in the order ds says them, by name, the modules read before common (DS-1109)
+    check W-FIELD-VALUE : warning {
+      for common.artefact x, v in outside(x.status)
+      values { kind: kind(x), all: join(members(status), ", ") }
+      message "{kind} {x} has status: {v}, which is none of {all}"
+    }
+
     // what ds reports -> finding
     entity diagnostic : finding {
       attribute code: name

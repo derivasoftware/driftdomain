@@ -23,6 +23,15 @@ class TestLoaders:
         assert "const int k = Store::key(key);" in text and "attrs.contains(" not in text
         assert "E-ATTR-UNKNOWN" in text and "E-NAME-PATTERN" not in text
 
+    def test_a_refused_enum_or_set_of_one_keeps_what_its_enum_does_not_hold_for_outside(self, small):
+        """DS-1109: E-ATTR-TYPE as before, and the values outside the enum kept on the instance; a text keeps nothing."""
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "marks", "type": "set<status>", "optional": True, "rules": []})
+        model = Model(small)
+        text = loaders(model).loader(model.kinds["t:item"])
+        held = 'drift::dd::store::Values::outside(*w, std::vector<std::string>{"draft", "approved"}); }'
+        assert f'in.outside["status"] = {held}' in text and f'in.outside["marks"] = {held}' in text
+        assert text.count("E-ATTR-TYPE") == 5 and text.count("in.outside[") == 2  # status, note, tags, marks, owner
+
     def test_a_kind_with_a_pattern_checks_its_names(self, model):
         assert 'static const std::regex kPattern(std::string("^S-"));' in loaders(model).loader(model.kinds["t:special"])
 

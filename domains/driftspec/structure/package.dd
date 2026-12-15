@@ -11,6 +11,7 @@ domain driftspec {
       attribute title: text? "what the package is"
       attribute owner: name? "who answers for it"
       ref packages -> package [0..*] : contains  inverse holder
+      ref deployments -> deployment [0..*] : contains  inverse holder  // ds's REQ-01600-1 (DS-950)
     }
 
     palette {

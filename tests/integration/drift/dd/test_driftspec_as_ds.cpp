@@ -1,6 +1,6 @@
 // The driftspec domain says what ds reports (DS-1027): tests/fixtures/engine/driftspec/ds holds one case of each of the
-// domain's 16 codes as ds writes it (shop.ds), the same workspace as dd reads it (shop.instances.json, from ds's export),
-// what ds 0.3.76 reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
+// domain's 17 codes as ds writes it (shop.ds), the same workspace as dd reads it (shop.instances.json, from ds's export),
+// what ds 0.3.116 reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
 // domains/driftspec gives the findings ds gives, each with ds's code, subject, message and line, save the differences
 // the domain's language cannot say, each named here with its reason.
 #include <gtest/gtest.h>
@@ -35,7 +35,7 @@ class TestDriftspecAsDs : public ::testing::Test {
         "E-DATACLASS-ABSTRACT",  "E-INHERITANCE-CYCLE", "E-MSG-ARITY",          "E-REFINES-CYCLE",       "W-DEFINITION-NO-CASE",
         "W-DIAGRAM-DEPTH",       "W-FIELD-UNKNOWN",     "W-LANGUAGE-UNKNOWN",   "W-PARENT-IGNORED",      "W-REQ-NO-VERIFICATION",
         "W-RULE-NO-CLAIM",       "W-RULE-NO-REQUIREMENT", "W-USECASE-UNREALISED", "W-VER-NO-TEST",       "W-WALK-EMPTY",
-        "W-INTERFACE-SIGNATURE"};
+        "W-INTERFACE-SIGNATURE", "W-FIELD-VALUE"};
     return codes.count(code) > 0;
   }
 
@@ -95,9 +95,17 @@ class TestDriftspecAsDs : public ::testing::Test {
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
-  ASSERT_EQ(ds.size(), 40u);  // 32, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature
+  // 32, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature, DS-1109's ten closed
+  // values (one written twice, said twice)
+  ASSERT_EQ(ds.size(), 50u);
   const std::set<std::string> ds_alone = {};  // pad's default, a record since DS-1052, is counted: none left
-  ASSERT_EQ(dd.size(), ds.size() - ds_alone.size());
+  // dd's findings are distinct by place, code, subject and message (Findings::sorted, DS-598): what ds says twice word
+  // for word at one line, CL_Closed's colours written twice in show (DS-1109), dd says once; the ds checks the
+  // generator writes say it twice, as ds (test_ds_generated_checks)
+  std::set<std::pair<std::string, int>> distinct;
+  for (const auto& [said, line] : ds) distinct.insert({said, line});
+  ASSERT_EQ(ds.size() - distinct.size(), 1u);
+  ASSERT_EQ(dd.size(), distinct.size() - ds_alone.size());
   for (const auto& [said, line] : ds) {
     if (ds_alone.count(said)) {
       EXPECT_EQ(dd.count(said), 0u) << said;
@@ -105,7 +113,9 @@ TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
     }
     const auto found = dd.find(said);
     ASSERT_NE(found, dd.end()) << "dd does not say: " << said;
-    EXPECT_EQ(dd.count(said), ds.count(said)) << said;
+    std::size_t lines = 0;  // the lines ds says it at, each once
+    for (const auto& [line_said, at] : distinct) lines += line_said == said ? 1 : 0;
+    EXPECT_EQ(dd.count(said), lines) << said;
     EXPECT_EQ(found->second, line) << said;
   }
 }

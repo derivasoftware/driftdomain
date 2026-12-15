@@ -19,7 +19,7 @@ class Calls:
             "written": self.written, "intersects": self.intersects, "base": self.base, "revision": self.revision,
             "changed-keys": self.changed_keys, "no-cycle": self.no_cycle, "stem": self.stem,
             "one-edit-apart": self.one_edit_apart, "join": self.join, "folder": self.folder, "resolved": self.resolved,
-            "same": self.same, "targets": self.targets, "unknown": self.unknown, "kind": self.kind, "plural": self.plural,
+            "same": self.same, "targets": self.targets, "unknown": self.unknown, "outside": self.outside, "kind": self.kind, "plural": self.plural,
             "first": self.first, "rest": self.rest, "key": self.key, "closure": self.closure,
             "reachable": self.reachable, "split": self.split, "split-outside-quotes": self.split_outside_quotes, "unique": self.unique, "if": self.choice,
             "members": self.members, "member": self.member, "each": self.each, "unqualified": self.unqualified,
@@ -162,6 +162,16 @@ class Calls:
     def unknown(self, args: list, env: dict, domain: str):
         """unknown(x): the attributes, then the refs, x writes and its kind does not declare (Calls::unknown)."""
         return f"at({self._entity(args, env, domain, 'unknown')}).unknown", ("list", "list<text>")
+
+    def outside(self, args: list, env: dict, domain: str):
+        """outside(x.a): what x writes to a, an attribute typed an enum or a list or set of one, that the enum does not
+        hold, in the order written (Calls::outside, DS-1109)."""
+        path = args[0].get("path") if len(args) == 1 and isinstance(args[0], dict) else None
+        idc, kind, rest = self.x.walk(path, env) if path else ("", None, [])
+        attribute = self.x.model.attribute(kind, rest[0]) if len(rest) == 1 and isinstance(kind, str) else None
+        if not attribute or not attribute.closed:
+            raise ValueError(f"outside takes an attribute typed an enum or a list or set of one: {'.'.join(path or [])}")
+        return f"outside_of({self.x.sure(idc)}, {json.dumps(rest[0])})", ("list", "list<text>")
 
     def kind(self, args: list, env: dict, domain: str):
         """kind(x): x's kind as the language writes it, without domain or modules (Calls::kind); x of no loaded kind

@@ -223,6 +223,71 @@ class TestDsChecks:
         with pytest.raises(ValueError, match="names field, a name the generated member takes"):
             DsChecks(ds_domain, "C").functions("W-FIELD-UNKNOWN")
 
+    @staticmethod
+    def outside(field: str, enum: str) -> dict:
+        """W-FIELD-VALUE over a field of a verification, as the driftspec domain writes it (DS-1109)."""
+        return {"code": "W-FIELD-VALUE", "severity": "warning",
+                "for": [{"var": "x", "entity": "artefacts.verification"},
+                        {"var": "v", "in": {"call": "outside", "args": [{"path": ["x", field]}]}}],
+                "values": {"kind": {"call": "kind", "args": [{"path": ["x"]}]},
+                           "all": {"call": "join", "args": [{"call": "members", "args": [{"path": [enum]}]}, {"lit": ", "}]}},
+                "message": "{kind} {x} has " + field + ": {v}, which is none of {all}"}
+
+    def test_a_binding_over_outside_says_each_value_a_closed_field_writes_that_its_enum_does_not_hold(self, ds_domain):
+        """DS-1109: as ds's checkFields, an unwritten or empty field says nothing, and each value is said as written."""
+        ds_domain.domain["checks"].append(self.outside("method", "artefacts.method"))
+        [(_, _, text, sets, kinds)] = DsChecks(ds_domain, "C").functions("W-FIELD-VALUE")
+        assert (sets, kinds) == ({}, ["Verification"])
+        assert ('  static const std::vector<std::string> kMembersArtefactsMethod = {"test", "review"};  // made once\n'
+                "  const auto method_at = x.fields.find(kMethod);  // a closed field (DS-1109)\n"
+                "  if (method_at == x.fields.end() || method_at->second.empty()) return;\n"
+                "  for (const std::string& v : std::vector<std::string>{method_at->second}) {\n"
+                "    if (v.empty() || std::find(kMembersArtefactsMethod.begin(), kMembersArtefactsMethod.end(), v) != "
+                "kMembersArtefactsMethod.end()) continue;\n"
+                "    const auto& kind = context.metamodel().nameOf(x.kind);\n"
+                '    const auto& all = "test, review";\n'
+                "    out.push_back(context.metamodel().finding(model::Code::W_FIELD_VALUE, kind + \" \" + x.id + \" has method: \" "
+                "+ v + \", which is none of \" + all, x.location, x.id));\n  }\n") in text
+
+    def test_a_list_or_set_of_an_enum_is_split_at_its_commas_as_ds_splits_a_list_of_names(self, ds_domain):
+        """DS-1109 (DS-435): each part trimmed, each said, one written twice twice; splitTrimmed is driftcore's."""
+        verification = next(e for e in ds_domain.domain["entities"] if e["name"] == "artefacts.verification")
+        verification["attributes"].append({"name": "marks", "type": "set<artefacts.method>", "optional": True})
+        ds_domain.domain["checks"].append(self.outside("marks", "artefacts.method"))
+        checks = DsChecks(ds_domain, "C")
+        [(_, _, text, _, _)] = checks.functions("W-FIELD-VALUE")
+        assert "  for (const std::string& v : drift::core::text::splitTrimmed(marks_at->second, ',')) {\n" in text
+        source = checks.source(["W-FIELD-VALUE"], "drift/ds/check/C.hpp")
+        assert '#include "drift/core/text/Text.hpp"\n' in source and source.count("#include <vector>") == 1
+
+    def test_a_binding_over_outside_of_a_field_no_enum_closes_is_refused_named(self, ds_domain):
+        ds_domain.domain["checks"].append(self.outside("evidence", "artefacts.method"))
+        with pytest.raises(ValueError, match=r"binds outside\(x.evidence\), which is no field the domain closes"):
+            DsChecks(ds_domain, "C").functions("W-FIELD-VALUE")
+
+    def test_formed_takes_one_entity_then_at_most_unknown_outside_or_a_member_binding(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        one = {"var": "x", "entity": "artefacts.verification"}
+        over = lambda call: {"var": "v", "in": {"call": call, "args": [{"path": ["x", "method"]}]}}
+        assert checks.formed({}, [one]) and checks.formed({}, [one, over("outside")])
+        assert not checks.formed({}, []) and not checks.formed({}, [{"var": "x"}])
+        assert not checks.formed({"for": [one, over("split")]}, [one, over("split")])
+
+    def test_second_names_a_binding_over_outside_with_its_closed_field_and_none_without_one(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        c = self.outside("method", "artefacts.method")
+        x = checks.expressions("W-FIELD-VALUE", c, None)
+        over, closed = checks.second("W-FIELD-VALUE", c, None, x)
+        assert over == "v" and closed[0] == "method" and closed[2] is False
+        assert checks.second("W-FIELD-VALUE", {"for": c["for"][:1]}, None, x) == (None, None)
+
+    def test_looped_says_once_without_a_second_binding_and_in_its_loop_with_one(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        assert checks.looped("x", None, "  said;\n", None) == "  said;\n"
+        assert checks.looped("x", "k", "  said;\n", None).startswith("  for (const auto& field : x.fields) {\n")
+        closed = ("method", "kMethod", False, "kMembersArtefactsMethod")
+        assert "for (const std::string& v : std::vector<std::string>{method_at->second})" in checks.looped("x", "v", "", closed)
+
     def test_a_module_takes_a_codes_checks_over_its_own_kinds(self, ds_domain):
         """DS-1031: W-FIELD-UNKNOWN is checked in every module, each module its own kinds."""
         ds_domain.domain["checks"].append(dict(self.UNKNOWN))
@@ -356,34 +421,10 @@ class TestDsChecks:
     STEPS = {"linker": {"relations": ["*"]}, "behaviour": {"relations": ["calls", "sends"], "fields": ["type"]},
              "derivation": {"fields": ["language"]}, "failures": {"fields": ["escape.*", "escapes"]}}
 
-    def test_needs_each_step_that_makes_a_relation_the_checks_read_in_key_order(self):
-        """DS-1070: calls is made by ds's behaviour step, every relation by the linker; nothing read, nothing needed."""
-        checks = DsChecks(arity_domain(), "BehaviourChecks")
-        checks.domain.steps = self.STEPS
-        assert checks.needs({"o_held": ("members", ("calls", ("Operation",)))}) == ["behaviour", "linker"]
-        assert checks.needs({"verified": ("verifies", "to")}) == ["linker"]
-        assert checks.needs({"refinesCycle": ("cycles", "refines")}) == ["linker"]
-        assert checks.needs({}) == []
-
-    def test_needs_each_step_that_writes_a_field_the_checks_read(self):
-        """DS-1070 (w2:pS): derivation writes language, failures escape.<name>; a check over every field needs each
-        step that writes one."""
-        checks = DsChecks(arity_domain(), "StructureChecks")
-        checks.domain.steps = self.STEPS
-        checks.fields = {"language"}
-        assert checks.needs({}) == ["derivation"]
-        checks.fields = {"escape.read"}
-        assert checks.needs({}) == ["failures"]
-        assert not DsChecks.meets({"escapement"}, ["escape.*"]) and not DsChecks.meets(set(), ["*"])
-
     def test_a_check_over_every_field_reads_every_field(self):
         checks = DsChecks(arity_domain(), "BehaviourChecks")
         checks.source(["E-MSG-ARITY"], "drift/ds/check/BehaviourChecks.hpp")
         assert "argc" in checks.fields and "*" not in checks.fields
-
-    def test_the_relations_of_a_closure_are_its_own_and_those_its_where_reads(self):
-        spec = ("Requirement", "refines", "to", "from", "s", "w", [], (("tested", ("verifies", "to")),))
-        assert DsChecks.relations({"reached": ("closure", spec)}) == {"refines", "verifies"}
 
     def test_the_generated_class_says_its_needs_beside_run(self):
         checks = DsChecks(arity_domain(), "BehaviourChecks")

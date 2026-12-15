@@ -27,7 +27,7 @@ class DsExport:
             "definition": "logic.definition", "diagram": "views.diagram", "step": "views.step",
             "attribute": "structure.members.attribute", "operator": "structure.members.operator",
             "enum": "structure.enum", "frame": "behaviour.frame", "outcome": "artefacts.outcome",
-            "state": "logic.state", "view": "behaviour.view"}
+            "state": "logic.state", "view": "behaviour.view", "deployment": "structure.deployment"}
     # per ds kind, the fields the domain declares a list<text> or a set: ds writes them as one text, its parts split at
     # the commas outside brackets (DS-1045)
     LISTS = {"class": {"operators", "stereotypes"}, "constraint": {"bok", "tags"}, "definition": {"parameters"},

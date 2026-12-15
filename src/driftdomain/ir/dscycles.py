@@ -1,6 +1,6 @@
 """DsCycles: a check that binds the cycles of a ref, `for cycle c in R of K`, as ds's own walk (DS-1051).
 
-ds finds a cycle in StructureCheck::checkCycles: R's relations by their start, in id order (a std::map), each start's
+ds finds a cycle by the walk DS-1051 wrote, as it was in StructureCheck (retired in driftspec !700): R's relations by their start, in id order (a std::map), each start's
 edges in the index's order; a target that is expected, or the start itself, is no edge; depth first from every start not
 yet done; one finding per back edge, once per set of ids, its subject the cycle's first id, at the edge that closes it.
 The generated member writes that walk over the relations whose two ends are of K's kinds. ds walks R whole, but its
@@ -106,7 +106,7 @@ class DsCycles:
             f"  const model::Model& model = context.model();\n"
             f"  const auto starts = [](model::Kind kind) {{ return {self.among(starts)}; }};\n"
             f"  const auto ends = [](model::Kind kind) {{ return {self.among(ends)}; }};\n"
-            f"  // R's edges by their start, in id order, each start's in the index's order (StructureCheck::checkCycles)\n"
+            f"  // R's edges by their start, in id order, each start's in the index's order (DS-1051's walk)\n"
             f"  std::map<std::string_view, std::vector<std::pair<std::string_view, drift::core::finding::Location>>> next;\n"
             f"  index.visitOfKind(kRef, [&](const model::Relation& relation) {{\n"
             f"    const model::Entity* from = model.find(relation.from);\n"

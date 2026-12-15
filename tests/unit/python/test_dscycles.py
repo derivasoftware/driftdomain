@@ -67,7 +67,7 @@ class TestDsCycles:
         with pytest.raises(ValueError, match=said.replace("(", r"\(").replace(")", r"\)")):
             DsCycles(d, "ArtefactChecks").function("E-REFINES-CYCLE", c, "refinesCycle")
 
-    def test_dschecks_walks_each_cycle_check_once_before_the_entities_and_asks_none_per_entity(self):
+    def test_dschecks_walks_each_cycle_check_once_and_with_no_check_per_entity_writes_no_loop(self):
         from driftdomain.ir.dschecks import DsChecks
 
         d, _ = domain()
@@ -75,6 +75,20 @@ class TestDsCycles:
         [(member, decl, _, reads, kinds)] = checks.functions("E-REFINES-CYCLE")
         assert (member, reads, kinds) == ("refinesCycle", {"refinesCycle": ("cycles", "refines")}, [])
         text = checks.source(["E-REFINES-CYCLE"], "drift/ds/check/ArtefactChecks.hpp")
-        assert text.index("  refinesCycle(context, index, out);\n") < text.index("for (const auto& entry : model.entities())")
+        assert "  refinesCycle(context, index, out);\n" in text
+        assert "model.entities()" not in text and "switch (e.kind)" not in text  # no empty loop (DS-1103)
         assert "  const model::Index index = model.index();\n" in text and "#include <functional>\n" in text
         assert "case model::Kind::Requirement" not in text
+        assert "StructureCheck::checkCycles" not in text  # the walk ds retired is not cited (DS-1103)
+
+    def test_dschecks_walks_a_mixed_classs_cycles_once_before_its_entities(self):
+        """A class with a cycle check and a check per entity walks the cycles first, then the entities by kind."""
+        from driftdomain.ir.dschecks import DsChecks
+
+        d, _ = domain()
+        text = DsChecks(d, "ArtefactChecks").source(["E-REFINES-CYCLE", "W-REQ-NO-VERIFICATION"],
+                                                    "drift/ds/check/ArtefactChecks.hpp")
+        run = text[text.index("void ArtefactChecks::run("):]
+        assert run.count("  refinesCycle(context, index, out);\n") == 1
+        assert run.index("  refinesCycle(context, index, out);\n") < run.index("for (const auto& entry : model.entities())")
+        assert run.index("for (const auto& entry : model.entities())") < run.index("case model::Kind::Requirement")
