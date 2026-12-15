@@ -235,7 +235,7 @@ package sig {
   }
 }
 // DS-1109: a closed field written with a value it does not take, each such value its own finding, a list's each value
-// as written (one written twice, twice) beside the values it takes; a deployment of a kind it does not take, and one
+// as written (one written twice, said once: DS-1163) beside the values it takes; a deployment of a kind it does not take, and one
 // of a kind it does, holding a module declared elsewhere
 package closed {
   requirement REQ-00090-1 {
