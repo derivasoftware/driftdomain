@@ -955,7 +955,10 @@ package driftdomain@driftdomain {
         header, as a comment: the host checks it in and regenerates it with the package.
       rationale:
         DS-1170: a host's diagnose holds code it has no design of as an error (ds's W-CODE-NO-DESIGN); the package is
-        generated, so its design is too, from the code itself, so the two never differ (code-f3, 2026-12-15).
+        generated, so its design is too. It mirrors the code on purpose: read from the code, the two never differ,
+        so the host's E-DRIFT checks the design against code it was read from and finds no generator bug; the
+        generator's own tests (the goldens) hold its output. A design written from the IR apart from the code, so
+        E-DRIFT compares two outputs, is DS-1215 (code-f3, 2026-12-15).
       tags: generator, python, drift-family
     }
 
