@@ -5,7 +5,7 @@ domain driftspec {
         trait artefacts.holds-artefacts
         trait logic.holds-rules
         attribute type: type? syntax "its type"
-        attribute types: names = [] derived "every type name its type names, declared or not, once each (DS-1142)"
+        attribute types: names = [] derived "every type name its type names, declared or not, once each"  // DS-1142
         attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
         attribute default: text? syntax "its initial value"
         // owns, refs, shares are flags as well as the refs below: DriftSpec keeps both (driftspec-side)

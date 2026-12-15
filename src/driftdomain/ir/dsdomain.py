@@ -17,6 +17,9 @@ class DsDomain:
         self.diagram_name_codes: set = set(mapping.get("diagram_name_codes", []))  # their messages drop diagram: (DS-1047)
         self.written_name: dict = dict(mapping.get("written_name", {}))  # kind -> the attribute ds keeps as Entity::name
         self.steps: dict = dict(mapping.get("steps", {}))  # ds's check step -> the relations it makes, * every one (DS-1070)
+        self.table: list[str] = list(mapping.get("table", []))  # the order ds's metamodel lists its kinds in (DS-1189)
+        self.fields_order: dict = dict(mapping.get("fields", {}))  # kind -> its fields in its table's order, where not declared so
+        self.families: dict = dict(mapping.get("families", {}))  # a map attribute -> the key ds writes for it, where not <name>.*
 
     def kind(self, entity: str) -> str | None:
         """The Kind enumerator an entity is, matched by its last segment (usecase is UseCase); None when ds has none."""

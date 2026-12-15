@@ -8,7 +8,7 @@ domain driftspec {
       attribute for: text? syntax(for) "what it speaks about: for <kind> <variable> [in <box>], ..."
       attribute where: text? syntax(where) "which of them: literals over the model"
       attribute holds: text? syntax(holds) "what holds for each of them: literals over the model"
-      attribute never: text? syntax(never) "what must never happen, instead of holds: literals over the model"
+      attribute never: text? syntax(never) "what must never happen, instead of holds <literals> over the model"
       attribute verified-by: names = [] "the tests that prove a rule the model cannot evaluate"
       attribute severity: rule-severity? "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes"  // closed (DS-1146)
       attribute rationale: text? "why it is so"

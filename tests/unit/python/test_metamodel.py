@@ -52,3 +52,44 @@ class TestMetamodelTables:
         assert 'std::vector<FieldSpec> Metamodel::artefact() { return {writtenField("title", FieldType::Text, "one sentence"), ' in text
         assert text.index("Kind::Requirement,") < text.index("Kind::Verification,")
         assert "void Metamodel::appendArtefacts(std::vector<KindSpec>& k) {" in text
+
+    # DS-1189: ds's whole table of kinds, as ds's own Metamodel.cpp writes it
+    def test_a_kind_the_domain_marks_top_is_a_top_row(self, ds_domain):
+        ds_domain.entities["structure.package"]["top"] = True
+        assert MetamodelTables(ds_domain).kind_row("structure.package").endswith(", true});")
+        assert not MetamodelTables(ds_domain).kind_row("artefacts.requirement").endswith(", true});")
+
+    def test_a_family_takes_the_key_the_mappings_families_give_it(self, ds_domain):
+        ds_domain.families["escape"] = "escape *"
+        escape = ds_domain.member("artefacts.verification", "attributes", "escape")
+        assert MetamodelTables(ds_domain).field(escape) == 'derived("escape *", FieldType::Text, "how it escapes")'
+
+    def test_a_field_the_domain_marks_identity_holds_one(self, ds_domain):
+        a = {"name": "x", "type": "name", "source": "derived", "identity": True, "meaning": "m"}
+        assert MetamodelTables(ds_domain).field(a) == 'holdingIdentity(derived("x", FieldType::Name, "m"))'
+
+    def test_the_written_name_is_no_field(self, ds_domain):
+        ds_domain.written_name["Verification"] = "method"
+        assert '"method"' not in MetamodelTables(ds_domain).fields_of("artefacts.verification")
+
+    def test_the_mapping_orders_a_kinds_fields_and_refuses_an_order_of_other_fields(self, ds_domain):
+        t = MetamodelTables(ds_domain)
+        ds_domain.fields_order["Verification"] = ["escape", "tests", "method"]
+        fields = t.fields_of("artefacts.verification")
+        assert fields.index('"escape.*"') < fields.index('"tests"') < fields.index('"method"')
+        ds_domain.fields_order["Verification"] = ["tests"]
+        with pytest.raises(ValueError, match="the mapping orders Verification's fields"):
+            t.fields_of("artefacts.verification")
+
+    def test_every_kind_is_appended_once_in_the_tables_order_with_artefact_defined(self, ds_domain):
+        ds_domain.table[:] = ["Verification", "Package", "Requirement"]
+        text = MetamodelTables(ds_domain).kinds_source()
+        assert "void Metamodel::appendKinds(std::vector<KindSpec>& k) {" in text
+        assert text.count("std::vector<FieldSpec> Metamodel::artefact()") == 1
+        assert text.index("Kind::Verification,") < text.index("Kind::Package,") < text.index("Kind::Requirement,")
+
+    @pytest.mark.parametrize("table", [[], ["Package", "Requirement"], ["Package", "Requirement", "Verification", "Step"]])
+    def test_a_table_that_is_not_the_domains_kinds_is_refused(self, ds_domain, table):
+        ds_domain.table[:] = table
+        with pytest.raises(ValueError, match="the mapping's table and the domain's kinds differ"):
+            MetamodelTables(ds_domain).kinds_source()

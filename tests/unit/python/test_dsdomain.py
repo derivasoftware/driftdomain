@@ -34,3 +34,14 @@ class TestDsDomainKinds:
         assert ds_domain.kinds("common.artefact", "artefacts") == ["Requirement", "Verification"]
         assert ds_domain.kinds("common.artefact", "structure") == []
         assert ds_domain.kinds("structure.package", "artefacts") == []
+
+    def test_it_reads_the_mappings_table_fields_and_families_and_each_is_empty_when_absent(self):
+        from driftdomain.ir.dsdomain import DsDomain
+
+        from conftest import DS_SMALL
+
+        mapping = {"identity": ["Package"], "table": ["Package"], "fields": {"Package": ["title"]}, "families": {"exit": "exit *"}}
+        d = DsDomain(DS_SMALL, mapping)
+        assert (d.table, d.fields_order, d.families) == (["Package"], {"Package": ["title"]}, {"exit": "exit *"})
+        bare = DsDomain(DS_SMALL, {"identity": ["Package"]})
+        assert (bare.table, bare.fields_order, bare.families) == ([], {}, {})

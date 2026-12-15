@@ -378,6 +378,29 @@ target_link_libraries(test_ds_modules_link PRIVATE GTest::gtest_main)
 set_target_properties(test_ds_modules_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 add_test(NAME test_ds_modules_link COMMAND test_ds_modules_link)
 
+# ds's whole table of kinds in one file, in the order ds lists them (DS-1189): every kind of the domain, top, identity,
+# the families' keys and the written name left out, from the mapping's table; linked against the same double
+set(ds_kinds "${CMAKE_BINARY_DIR}/ds_kinds")
+add_custom_command(
+  OUTPUT "${ds_kinds}/src/ds/model/MetamodelKinds.cpp"
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only kinds
+          --out "${ds_kinds}" --source domains/driftspec
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  COMMENT "driftdomain: generating ds's table of kinds"
+  VERBATIM)
+add_custom_target(ds_kinds_generate DEPENDS "${ds_kinds}/src/ds/model/MetamodelKinds.cpp")
+add_dependencies(ds_kinds_generate ds_ir)
+add_executable(test_ds_kinds_link tests/integration/drift/dd/generated/test_ds_kinds_link.cpp "${ds_kinds}/src/ds/model/MetamodelKinds.cpp")
+add_dependencies(test_ds_kinds_link ds_kinds_generate)
+target_include_directories(test_ds_kinds_link PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/dstables/include")
+target_link_libraries(test_ds_kinds_link PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_ds_kinds_link PRIVATE DS_IR="${ds_artefacts}/driftspec.ir.json"
+                                                      DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+                                                      DS_METAMODEL="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds/metamodel.json")
+set_target_properties(test_ds_kinds_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+add_test(NAME test_ds_kinds_link COMMAND test_ds_kinds_link)
+
 # The driftspec domain's catalogue as ds's Code.hpp and Codes.cpp (DS-1183), compiled against a double of ds's Metamodel
 # (tests/support/dscodes) and handed to driftcore's catalogue as ds hands it: every code of the domain, in its order
 set(ds_codes "${CMAKE_BINARY_DIR}/ds_codes")

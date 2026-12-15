@@ -25,12 +25,13 @@ class DsGenerator:
     TOOL = "python -m driftdomain.ir.dsgenerator"
     ALL = "all"  # --only all: the checks of the codes asked over every module's kinds, as one class, no tables (DS-1106)
     CODES = "codes"  # --only codes: ds's catalogue, Code.hpp and Codes.cpp, from the domain's codes and severities (DS-1183)
+    KINDS = "kinds"  # --only kinds: ds's whole table of kinds, MetamodelKinds.cpp, in the mapping's table order (DS-1189)
 
     def __init__(self, domain: DsDomain, module: str, name: str, codes: list[str], source: str,
                  revision: str | None = None, formatter: Formatter | None = None):
         self.domain: DsDomain = domain
         self.module: str = module
-        self.checks: DsChecks = DsChecks(domain, name, None if module in (self.ALL, self.CODES) else module)
+        self.checks: DsChecks = DsChecks(domain, name, None if module in (self.ALL, self.CODES, self.KINDS) else module)
         self.codes: list[str] = codes
         self.source: str = Generator.relative(source)
         self.revision: str | None = revision
@@ -45,6 +46,11 @@ class DsGenerator:
             if self.codes:
                 raise ValueError("--only codes writes the catalogue of every code, and takes no --codes")
             return {rel: self.formatter.format(self.header() + text, rel) for rel, text in DsCodes(self.domain).files().items()}
+        if self.module == self.KINDS:
+            if self.codes:
+                raise ValueError("--only kinds writes the table of every kind, and takes no --codes")
+            text = MetamodelTables(self.domain).kinds_source()
+            return {"src/ds/model/MetamodelKinds.cpp": self.formatter.format(self.header() + text, "src/ds/model/MetamodelKinds.cpp")}
         if self.module == self.ALL and not self.codes:
             raise ValueError("--only all writes the checks of the codes asked, and no code is asked")
         files = {} if self.module == self.ALL else \
@@ -75,7 +81,7 @@ class DsGenerator:
         ap.add_argument("ir", type=Path)
         ap.add_argument("--only", required=True,
                         help="the domain's module whose kinds are generated: artefacts; all, the checks of the codes asked over every module; "
-                             "codes, ds's catalogue (Code.hpp, Codes.cpp)")
+                             "codes, ds's catalogue (Code.hpp, Codes.cpp); kinds, ds's whole table of kinds (MetamodelKinds.cpp)")
         ap.add_argument("--class", dest="name", help="the checker class the checks are members of, with --codes")
         ap.add_argument("--codes", default="", help="the codes whose checks are generated, comma-separated; none: the tables alone")
         ap.add_argument("--out", type=Path, required=True, help="the root of ds's tree, or any folder")
