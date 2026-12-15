@@ -70,12 +70,14 @@ class PyTypes:
         text = text.strip()
         for outer, _ in PyTypes.COLLECTIONS:
             if text.startswith(outer) and isinstance(value, list):
-                inner = text[len(outer):-1].strip()
-                members = ", ".join(PyTypes.literal(v, enums[inner].type_name if inner in enums else None, inner, enums)
-                                    for v in value)
-                if outer == "set<":
-                    return f"frozenset({{{members}}})" if value else "frozenset()"
-                return f"({members},)" if value else "()"
-        if text.startswith("map<") and isinstance(value, dict):
-            return repr(value)
+                return PyTypes.collection(value, outer, text[len(outer):-1].strip(), enums)
         return repr(value)
+
+    @staticmethod
+    def collection(value: list, outer: str, inner: str, enums: dict[str, Enumeration]) -> str:
+        """A list's or set's value: a tuple or a frozenset of its members, each written as the inner type holds it."""
+        members = ", ".join(PyTypes.literal(v, enums[inner].type_name if inner in enums else None, inner, enums)
+                            for v in value)
+        if outer == "set<":
+            return f"frozenset({{{members}}})" if value else "frozenset()"
+        return f"({members},)" if value else "()"

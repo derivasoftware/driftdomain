@@ -94,9 +94,9 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         self.revision: str | None = revision
         self.names: dict[str, str] = PyNames.classes(model.order)
         self.meanings: dict[str, dict] = {f"{d['name']}:{e['name']}": e for d in model.doc["domains"] for e in d["entities"]}
-        self._refuse_clashes()
+        self.refuse_clashes()
 
-    def _refuse_clashes(self) -> None:
+    def refuse_clashes(self) -> None:
         """Two top-level names alike (a kind's class, an enum's, the runtime's) would hide one another: refused."""
         seen: dict[str, str] = {n: "the runtime" for n in (self.ROOT, "Index", "KINDS", "REFS")}
         named = [(n, f"kind {q}") for q, n in self.names.items()]
@@ -137,26 +137,40 @@ def _sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]:
         lines = [f"\n\nclass {self.names[k.qname]}({base}):", f"    {self.docstring(meaning)}", "",
                  f"    dd_kind: ClassVar[str] = {json.dumps(k.qname)}", f"    dd_abstract: ClassVar[bool] = {k.abstract}"]
         used = self.inherited(k)
+        fields, properties = self.ref_members(k, used)
+        return "\n".join(lines + self.attribute_fields(k, used) + fields + properties + self.inverse_members(k, used)) + "\n"
+
+    def attribute_fields(self, k: Kind, used: set[str]) -> list[str]:
+        """The fields of the kind's own attributes, but for the root's and those its bases have; used gains them."""
+        out = []
         for a in k.own_attributes:
             name = PyNames.field(a.name)
             if a.name in ("id", "name") or name in used:
-                continue  # the root's, or a base's already
+                continue
             used.add(name)
-            lines.append(self.field(name, a.name, PyTypes.annotation(a), PyTypes.default(a)))
-        properties = []
+            out.append(self.field(name, a.name, PyTypes.annotation(a), PyTypes.default(a)))
+        return out
+
+    def ref_members(self, k: Kind, used: set[str]) -> tuple[list[str], list[str]]:
+        """The fields of ids of the kind's own refs and the properties that follow them; used gains their names."""
+        fields, properties = [], []
         for r in k.own_refs:
             name, field = self.ref_names(r)
             if name in used or field in used:
                 continue
             used.update((name, field))
-            lines.append(self.field(field, r.name, "str | None" if r.max == 1 else "tuple[str, ...]", "None" if r.max == 1 else "()"))
+            one = r.max == 1
+            fields.append(self.field(field, r.name, "str | None" if one else "tuple[str, ...]", "None" if one else "()"))
             properties.append(self.forward(r, name, field))
+        return fields, properties
+
+    def inverse_members(self, k: Kind, used: set[str]) -> list[str]:
+        """The properties of the inverses whose refs name the kind itself: those naming only a base are the base's."""
+        out = []
         for name, refs in self.inverses(k).items():
-            if not any(k.qname in r.target.split("|") for r in refs):
-                continue  # every ref of it names a base: the base's property is the kind's already
-            prop = name if name not in used else f"{name}_sources"
-            properties.append(self.inverse(refs, prop))
-        return "\n".join(lines + properties) + "\n"
+            if any(k.qname in r.target.split("|") for r in refs):
+                out.append(self.inverse(refs, name if name not in used else f"{name}_sources"))
+        return out
 
     @staticmethod
     def docstring(text: str) -> str:

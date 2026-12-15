@@ -53,3 +53,8 @@ class TestPyTypes:
         assert PyTypes.literal([], None, "set<status>", {"status": STATUS}) == "frozenset()"
         assert PyTypes.literal({"a": "b"}, None, "map<text, text>", {}) == "{'a': 'b'}"
         assert PyTypes.literal(False, None, "bool", {}) == "False"
+
+    def test_a_collection_is_a_tuple_or_a_frozenset_of_its_members(self):
+        assert PyTypes.collection(["a", "b"], "list<", "text", {}) == "('a', 'b',)"
+        assert PyTypes.collection(["draft"], "set<", "status", {"status": STATUS}) == 'frozenset({Status("draft")})'
+        assert PyTypes.collection([], "set<", "text", {}) == "frozenset()"

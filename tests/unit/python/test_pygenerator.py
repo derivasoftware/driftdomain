@@ -59,6 +59,26 @@ class TestPyGenerator:
         assert "def uses(self) -> tuple[Item, ...]:" in text
         assert "def used_by(self) -> tuple[Item, ...]:" in text
 
+    def test_attribute_fields_skip_the_roots_and_the_bases(self, generator, model):
+        used = {"note"}
+        fields = generator.attribute_fields(model.kinds["t:item"], used)
+        assert '    status: Status = Status("draft")' in fields and not any("note" in f for f in fields)
+        assert "status" in used
+
+    def test_ref_members_give_the_fields_of_ids_and_their_properties(self, generator, model):
+        used: set[str] = set()
+        fields, properties = generator.ref_members(model.kinds["t:item"], used)
+        assert fields == ['    uses_ids: tuple[str, ...] = _pd.Field(default=(), alias="uses")']
+        assert "def uses(self)" in properties[0] and {"uses", "uses_ids"} <= used
+
+    def test_inverse_members_name_the_kind_itself_and_rename_a_taken_name(self, generator, model):
+        assert "def used_by(self)" in generator.inverse_members(model.kinds["t:item"], set())[0]
+        assert "def used_by_sources(self)" in generator.inverse_members(model.kinds["t:item"], {"used_by"})[0]
+        assert generator.inverse_members(model.kinds["t:special"], set()) == []
+
+    def test_refuse_clashes_passes_names_apart(self, generator):
+        assert generator.refuse_clashes() is None
+
     def test_a_kind_derived_from_another_writes_only_what_it_adds(self, generator, model):
         text = generator.kind(model.kinds["t:special"])
         assert "status" not in text and "uses_ids" not in text and "used_by" not in text

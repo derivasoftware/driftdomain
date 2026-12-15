@@ -879,13 +879,10 @@ package driftdomain@driftdomain {
     verification VER-01685-1 {
       status: draft
       @requirement REQ-01685-1
-      title: Unit tests confirm each part of the module written, and integration tests the shop module byte for byte and the driftspec module's classes under their parents' classes
+      title: Integration tests confirm the shop module byte for byte and typed as its domain says, and the driftspec module's classes under their parents' classes
       text: DS-1170. The shop fixture domain (tests/fixtures/pygenerator) holds an abstract base, enums, a set of enums, a family, a quantity, a map and a keyword-named attribute; its module is regenerated as the test's docstring says. The driftspec case reads domains/driftspec with dd and skips naming why without one.
       method: test
       tests:
-        tests/unit/python/test_pygenerator.py::TestPyGenerator
-        tests/unit/python/test_pytypes.py::TestPyTypes
-        tests/unit/python/test_pynames.py::TestPyNames
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
@@ -907,10 +904,9 @@ package driftdomain@driftdomain {
     verification VER-01686-1 {
       status: draft
       @requirement REQ-01686-1
-      title: Unit and integration tests follow refs both ways through an Index, over the small domain, the shop and driftspec's requirement and verification
+      title: Integration tests follow refs both ways through an Index, over the shop and driftspec's requirement and verification
       method: test
       tests:
-        tests/unit/python/test_pygenerator.py::TestPyGenerator
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates
     }
@@ -1852,10 +1848,14 @@ package driftdomain@driftdomain {
         + revision: str | None
         + names: dict[str, str]   // each kind's class name, by its qualified name
         + meanings: dict[str, dict]
+        + refuse_clashes()   // two top-level names alike in Python
         + header() -> str
         + text() -> str
         + enums() -> str
         + kind(k: Kind) -> str
+        + attribute_fields(k: Kind, used: set[str]) -> list[str]
+        + ref_members(k: Kind, used: set[str]) -> tuple[list[str], list[str]] { @requirement REQ-01686-1 }
+        + inverse_members(k: Kind, used: set[str]) -> list[str] { @requirement REQ-01686-1 }
         + static docstring(text: str) -> str
         + static field(name: str, written: str, annotation: str, default: str | None) -> str
         + static ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
@@ -1872,12 +1872,13 @@ package driftdomain@driftdomain {
     module pytypes {
       class PyTypes {                          // an attribute's Python annotation and default
         @requirement REQ-01685-1
-        + static element(text: str, enums: dict | None) -> str
+        + static element(text: str, enums: dict[str, Enumeration] | None) -> str
         + static split(pair: str) -> tuple[str, str]
         + static value(a: Attribute) -> str
         + static annotation(a: Attribute) -> str
         + static default(a: Attribute) -> str | None
-        + static literal(value: object, enum: str | None, text: str, enums: dict) -> str
+        + static literal(value: object, enum: str | None, text: str, enums: dict[str, Enumeration]) -> str
+        + static collection(value: list, outer: str, inner: str, enums: dict[str, Enumeration]) -> str
       }
     }
     module pynames {
