@@ -7,12 +7,13 @@ dd turns a domain written in `.dd` into code a host tool compiles in and runs in
    with a table per relation, and every free check, rule and check of the domain.
 3. `python -m driftdomain.ir.dsgenerator` writes the same checks in a host's own shapes; ds hosts DriftSpec's domain
    this way.
+4. `python -m driftdomain.ir.pygenerator` writes the domain's kinds as one Python module of Pydantic models.
 
 The generated code compiles against `drift::dd::store`, header only, in `runtime/include/drift`. The wheel ships the
 `dd` command, the domains, the mappings, that runtime and the generators. The sections below follow those steps.
 
-From `.dd`, dd generates C++ only. The one Python face today is October's spike (last section): it reads a domain
-from `ds export`, not from `.dd`, has no tests and is not part of the design.
+From `.dd`, dd generates C++ and one Python module (DS-1170). October's spike (last section) is another Python face:
+it reads a domain from `ds export`, not from `.dd`, has no tests and is not part of the design.
 
 ## The metadomain on driftcore (DS-598)
 
@@ -82,6 +83,25 @@ walks the model once and hands each entity to its kind's checks, one private mem
 must cost no more instructions than the hand-written code it replaces, and its loops must not grow faster than
 linearly (DS-953's rule). `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
 them, and `test_ds_artefacts` holds them to those files.
+
+## The domain as Python objects (DS-1170)
+
+`python -m driftdomain.ir.pygenerator` writes a domain's kinds as one module that imports pydantic 2 and nothing of
+driftdomain:
+
+```bash
+dd read domains/driftspec > driftspec.ir.json
+PYTHONPATH=src python -m driftdomain.ir.pygenerator driftspec.ir.json --out kinds.py --source domains/driftspec \
+  --revision <rev>
+```
+
+Each enum is a text-valued enum; each kind a frozen model whose base is its parent's class (`DomainEntity` for a
+child of a base), its `dd_kind` its qualified name, an abstract kind refusing construction. A list is a tuple, a set
+a frozenset, a map a dict; a name Python cannot spell (`constrained-by`, `class`) is a field with the `.dd` name as
+its alias. A ref is held as ids (`verifies_ids`) with a property giving the entities (`verifies`), and an inverse as
+a property on the kinds it names (`verified_by`); both read through `Index(entities)`, which binds a model's
+entities. `KINDS` maps each qualified name to its class. `tests/fixtures/pygenerator/shop.py` is the module written
+for the shop fixture domain, byte for byte (its test's docstring says how to regenerate it).
 
 ## October's spike: a Python face from `ds export` (2026-10-26)
 

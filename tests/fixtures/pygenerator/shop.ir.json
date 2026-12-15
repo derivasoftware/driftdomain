@@ -1,0 +1,158 @@
+{
+  "ir": "dd-ir/0",
+  "traits": [],
+  "layers": [],
+  "domains": [
+    {
+      "name": "shop",
+      "enums": [
+        {
+          "name": "status",
+          "values": [
+            "open",
+            "closed"
+          ]
+        },
+        {
+          "name": "tag",
+          "values": [
+            "new",
+            "sale"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "names",
+          "base": "list<text>"
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "common.thing",
+          "parent": "static",
+          "abstract": true,
+          "traits": [],
+          "meaning": "anything the shop keeps",
+          "attributes": [
+            {
+              "name": "title",
+              "type": "text",
+              "optional": true,
+              "meaning": "its title"
+            }
+          ],
+          "refs": [
+            {
+              "name": "about",
+              "target": "*",
+              "min": 0,
+              "max": 1,
+              "base": "traces",
+              "rules": []
+            }
+          ]
+        },
+        {
+          "name": "goods.item",
+          "parent": "common.thing",
+          "traits": [],
+          "meaning": "what is sold",
+          "attributes": [
+            {
+              "name": "status",
+              "type": {
+                "enum": "status"
+              },
+              "optional": false,
+              "default": "open"
+            },
+            {
+              "name": "tags",
+              "type": "set<tag>",
+              "optional": false,
+              "default": [
+                "new"
+              ]
+            },
+            {
+              "name": "aliases",
+              "type": "names",
+              "optional": false,
+              "default": []
+            },
+            {
+              "name": "price-per-unit",
+              "type": "quantity<eur>",
+              "optional": true
+            },
+            {
+              "name": "notes",
+              "type": "map<text, text>",
+              "optional": false,
+              "default": {}
+            },
+            {
+              "name": "class",
+              "type": "text",
+              "optional": true
+            }
+          ],
+          "refs": [
+            {
+              "name": "bundled-with",
+              "target": "goods.item",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "bundled-in",
+              "rules": []
+            }
+          ]
+        },
+        {
+          "name": "goods.order",
+          "parent": "common.thing",
+          "traits": [],
+          "meaning": "what a buyer asks for",
+          "attributes": [
+            {
+              "name": "count",
+              "type": "int",
+              "optional": false
+            },
+            {
+              "name": "watched",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "meaning": "a flag as well as the ref of its name"
+            }
+          ],
+          "refs": [
+            {
+              "name": "lines",
+              "target": "goods.item",
+              "min": 0,
+              "max": null,
+              "base": "contains",
+              "inverse": "ordered-in",
+              "rules": []
+            },
+            {
+              "name": "watched",
+              "target": "common.thing",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "watched-by",
+              "rules": []
+            }
+          ]
+        }
+      ],
+      "checks": []
+    }
+  ]
+}
