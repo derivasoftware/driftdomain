@@ -378,6 +378,27 @@ target_link_libraries(test_ds_modules_link PRIVATE GTest::gtest_main)
 set_target_properties(test_ds_modules_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 add_test(NAME test_ds_modules_link COMMAND test_ds_modules_link)
 
+# The driftspec domain's catalogue as ds's Code.hpp and Codes.cpp (DS-1183), compiled against a double of ds's Metamodel
+# (tests/support/dscodes) and handed to driftcore's catalogue as ds hands it: every code of the domain, in its order
+set(ds_codes "${CMAKE_BINARY_DIR}/ds_codes")
+add_custom_command(
+  OUTPUT "${ds_codes}/src/ds/model/Codes.cpp"
+  BYPRODUCTS "${ds_codes}/include/drift/ds/model/Code.hpp"
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only codes
+          --out "${ds_codes}" --source domains/driftspec
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  COMMENT "driftdomain: generating the driftspec domain's catalogue for ds"
+  VERBATIM)
+add_custom_target(ds_codes_generate DEPENDS "${ds_codes}/src/ds/model/Codes.cpp")
+add_dependencies(ds_codes_generate ds_ir)
+add_executable(test_ds_codes tests/integration/drift/dd/generated/test_ds_codes.cpp "${ds_codes}/src/ds/model/Codes.cpp")
+add_dependencies(test_ds_codes ds_codes_generate)
+target_include_directories(test_ds_codes PRIVATE "${ds_codes}/include" "${CMAKE_SOURCE_DIR}/tests/support/dscodes/include")
+target_link_libraries(test_ds_codes PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_ds_codes PRIVATE DS_IR="${ds_artefacts}/driftspec.ir.json" DS_CODES="${ds_codes}")
+add_test(NAME test_ds_codes COMMAND test_ds_codes)
+
 # The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
 add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)
 target_link_libraries(test_ds_generator_refusals PRIVATE GTest::gtest_main)
@@ -576,3 +597,17 @@ add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
 set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)
+
+# What generating ds's checks costs (DS-1184, REQ-01657-1): dd read of domains/driftspec and dsgenerator writing one
+# class, each counted whole; held on a Release build (the runs take about 1 s)
+add_executable(test_generation_cost tests/integration/drift/dd/generated/test_generation_cost.cpp)
+add_dependencies(test_generation_cost dd)
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_generation_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_include_directories(test_generation_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")
+target_link_libraries(test_generation_cost PRIVATE GTest::gtest_main)
+target_compile_definitions(test_generation_cost PRIVATE DD_COMMAND="$<TARGET_FILE:dd>" DD_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+  DD_PYTHON="${Python3_EXECUTABLE}" DD_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
+add_test(NAME test_generation_cost COMMAND test_generation_cost)
+set_tests_properties(test_generation_cost PROPERTIES TIMEOUT 300)

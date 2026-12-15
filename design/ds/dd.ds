@@ -44,6 +44,29 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_qualified_enum_types.cpp::TestQualifiedEnumTypes.FindsAValueOutsideTheEnumOnItsInstance
     }
 
+    requirement REQ-01634-1 {
+      status: draft
+      @refines REQ-00901-1
+      title: The metadomain shall read a code's note, written after its fix, into the code's entry of the domain document beside its meaning and fix
+      text:
+        DS-1183. code <C> : <severity> "<meaning>" fix "<fix>" note "<note>": the note is optional and comes last; it
+        says something of the code itself, what ds's Code enum says of the value it generates (a code with no note has
+        none). It is prose, as a meaning and a fix are.
+      rationale:
+        ds's Code.hpp is generated from the domain's codes (DS-1183), and 15 of its values carry a comment; a note keeps
+        them in the one source instead of losing them.
+      tags: reader, codes
+    }
+
+    verification VER-01634-1 {
+      status: draft
+      @requirement REQ-01634-1
+      title: Integration tests confirm each note of the driftspec domain's codes, read by dd and generated, is its Code value's comment in ds's enum
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_codes.cpp::TestDsCodes.ACodesNoteIsItsValuesCommentInTheEnum
+    }
+
     requirement REQ-01431-1 {
       status: draft
       title: dd check shall walk the cycles of a ref with each instance its own node, so two instances of one name are two nodes, as ds keys its walk by id
@@ -1016,7 +1039,7 @@ package driftdomain@drift {
       - predicate(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
       - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - notation(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - palette(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void

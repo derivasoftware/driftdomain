@@ -28,7 +28,8 @@
 //   local.*, exit *) is a map whose value type is its family;
 // - a relation to one of several kinds: a union `-> a | b`, in DriftSpec's `to` order; to any kind: `-> *`;
 //   refers (any -> any) is a domain relation (common/relations.dd);
-// - the code catalogue: `code` lines in Codes.cpp's order (common/code.dd); a check's severity equals its code's.
+// - the code catalogue: `code` lines in its order (common/code.dd), from which ds's Code.hpp and Codes.cpp are
+//   generated (DS-1183); a check's severity equals its code's.
 // - a closed field's family: `enum status : status`; the base relation contains: a domain relation with no ends.
 // Abstract parents kept as taxonomy: artefact (Metamodel::artefact(), a real shared field set), structure,
 // classifier and callable.

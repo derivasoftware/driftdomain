@@ -1196,6 +1196,16 @@
           }
         ]
       },
+      "note": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "doc",
+            "named": true
+          }
+        ]
+      },
       "severity": {
         "multiple": false,
         "required": true,
@@ -4709,6 +4719,10 @@
   },
   {
     "type": "notation",
+    "named": false
+  },
+  {
+    "type": "note",
     "named": false
   },
   {

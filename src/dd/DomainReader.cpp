@@ -121,6 +121,7 @@ void DomainReader::code(const SyntaxTree& tree, TSNode node, Json& out, const Sc
       Json::object({{"code", tree.text(SyntaxTree::field(node, "code"))}, {"severity", tree.text(SyntaxTree::field(node, "severity"))}});
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) c["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "fix"))) c["fix"] = tree.meaning(SyntaxTree::field(node, "fix"));
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "note"))) c["note"] = tree.meaning(SyntaxTree::field(node, "note"));  // DS-1183
   out["codes"].push_back(c);
 }
 
