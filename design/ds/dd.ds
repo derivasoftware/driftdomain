@@ -1087,6 +1087,34 @@ package driftdomain@drift {
       - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json
     }
 
+    requirement REQ-01664-1 {
+      status: draft
+      @refines REQ-01678-1
+      title: dd shall take the base kinds from driftcore's kind table, never a copy, and write them into every dd-ir/0 domain document it reads, so the generator reads them from the document
+      text:
+        Whether a parent a .dd entity names is a base is driftcore's entity kind table's answer (static, dynamic,
+        logic, view and finding today). Every domain document the reader writes carries a top-level "bases", the
+        names of the core's entity and relation kind tables in the core's order, beside "ir". The Python side of
+        dd reads the bases from that member and refuses a domain document without it, so no list of base names is
+        kept in dd. Each kind loaded descends from the base its parents lead to; one written with no parent is
+        static, as before.
+      rationale:
+        METADOMAIN-2 decision 1 (Owner, 2026-11-27) and the Owner's 2026-12-15 choice of the bases: they are the
+        core's, written once (driftcore CoreBases), and every tool's kinds are their children. dd kept its own copy
+        in C++ (Model::isBase) and Python (Model.BASES); the reader is C++ on driftcore, so it asks the core, and the
+        generator, Python with no binding to the core, reads what the reader wrote. DS-1203 step 1.
+      tags: architecture, dd, driftcore
+    }
+
+    verification VER-01664-1 {
+      status: draft
+      @requirement REQ-01664-1
+      title: An integration test reads a domain whose kinds name each base from its .dd files and finds the core's bases in its document and each kind under the base its parents lead to
+      method: test
+      tests:
+        tests/integration/drift/dd/test_core_bases.cpp::TestCoreBases.ADomainReadFromItsDdFilesDescendsFromTheCoresBasesAndItsDocumentCarriesThem
+    }
+
     requirement REQ-00902-1 {
       status: draft
       title: The metadomain shall check instances against a dd-ir/0 domain document loaded at run time, giving the findings the PoC's engine gives byte for byte, each made by driftcore's catalogue of the codes the domain declares
@@ -1473,7 +1501,8 @@ package driftdomain@drift {
 
     class Model {                            // A loaded dd-ir/0 domain document
       @requirement REQ-00902-1
-      + static isBase(name: std::string) -> bool
+      + static isBase(name: std::string) -> bool { @requirement REQ-01664-1 }   // the core's kind table's bases
+      + static bases() -> Json { @requirement REQ-01664-1 }   // the core's bases, as the IR carries them
       + static qualify(written: std::string, domain: std::string) -> std::string
       + internDomain(name: std::string) -> int
       + domainId(name: std::string) -> int

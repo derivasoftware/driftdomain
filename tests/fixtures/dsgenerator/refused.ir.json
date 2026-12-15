@@ -1,5 +1,23 @@
 {
  "ir": "dd-ir/0",
+ "bases": {
+  "entities": [
+   "static",
+   "dynamic",
+   "logic",
+   "view",
+   "finding"
+  ],
+  "relations": [
+   "relation",
+   "of",
+   "constrains",
+   "traces",
+   "shows",
+   "about",
+   "raised-by"
+  ]
+ },
  "traits": [],
  "domains": [
   {

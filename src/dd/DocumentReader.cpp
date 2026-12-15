@@ -4,6 +4,7 @@
 
 #include "drift/dd/Duplicates.hpp"
 #include "drift/dd/ExtensionClashes.hpp"
+#include "drift/dd/Model.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -11,7 +12,9 @@ namespace dd {
 
 Json DocumentReader::document() {
   Duplicates::check(trees_);
-  Json out = Json::object({{"ir", "dd-ir/0"}, {"traits", Json::array()}, {"domains", Json::array()}, {"layers", Json::array()}});
+  // the core's bases ride in the document, so a reader of the IR (the Python generator) takes them from it (DS-1203)
+  Json out = Json::object({{"ir", "dd-ir/0"}, {"bases", Model::bases()}, {"traits", Json::array()}, {"domains", Json::array()},
+                           {"layers", Json::array()}});
   std::map<std::string, std::size_t> read;  // a domain's place in the document, by its name
   for (const SyntaxTree& tree : trees_) {
     for (const TSNode node : SyntaxTree::named(tree.root())) {

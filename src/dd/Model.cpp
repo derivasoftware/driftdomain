@@ -4,14 +4,27 @@
 
 #include <utility>
 
+#include "drift/core/kind/KindTable.hpp"
 #include "drift/core/workspace/QualifiedNames.hpp"
 #include "drift/dd/LoadError.hpp"
 
 namespace drift {
 namespace dd {
 
+// the bases are the core's, written once in its CoreBases (DS-1203): a fresh table holds them and nothing else
 bool Model::isBase(const std::string& name) {
-  return name == "static" || name == "dynamic" || name == "logic" || name == "view" || name == "finding";
+  static const drift::core::kind::KindTable bases = drift::core::kind::KindTable::entities();
+  return bases.idOf(name).has_value();
+}
+
+Json Model::bases() {
+  const auto names = [](const drift::core::kind::KindTable& table) {
+    Json out = Json::array();
+    for (drift::core::kind::KindId k = 0; k < table.size(); ++k) out.push_back(table.nameOf(k));
+    return out;
+  };
+  return Json::object({{"entities", names(drift::core::kind::KindTable::entities())},
+                       {"relations", names(drift::core::kind::KindTable::relations())}});
 }
 
 std::string Model::qualify(const std::string& written, const std::string& domain) {

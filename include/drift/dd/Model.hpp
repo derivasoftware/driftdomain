@@ -22,8 +22,10 @@ namespace dd {
 /// an id in load order, and the lookups the engine reads them through. Names are interned once; ids never leave it.
 class Model {
  public:
-  /// The core bases an entity descends from at its root.
+  /// The core bases an entity descends from at its root: the core's kind table's, never a copy (DS-1203).
   static bool isBase(const std::string& name);
+  /// The core's base kinds as the IR carries them: {"entities": [...], "relations": [...]}, in the core's order.
+  static Json bases();
   /// A name as written, qualified by `domain` when it names none: domain:name.
   static std::string qualify(const std::string& written, const std::string& domain);
 
