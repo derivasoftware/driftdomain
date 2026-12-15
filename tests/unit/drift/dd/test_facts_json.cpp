@@ -54,6 +54,7 @@ TEST(TestFactsJson, NamesEveryPerspectiveAndClass) {
   facts.field("a", "p", FieldClass::Prose);
   facts.field("a", "c", FieldClass::Cosmetic);
   facts.field("a", "d", FieldClass::Derived);
+  facts.field("a", "r", FieldClass::Restated);
   facts.seal();
   const Json out = FactsJson::of(facts, {});
   std::string perspectives;
@@ -61,5 +62,5 @@ TEST(TestFactsJson, NamesEveryPerspectiveAndClass) {
   EXPECT_EQ(perspectives, "static dynamic logic view ");
   std::string classes;
   for (const Json& f : out["fields"]) classes += f["class"].get<std::string>() + " ";
-  EXPECT_EQ(classes, "semantic prose cosmetic derived ");
+  EXPECT_EQ(classes, "semantic prose cosmetic derived restated ");
 }
