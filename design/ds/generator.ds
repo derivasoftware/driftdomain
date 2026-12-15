@@ -1477,10 +1477,6 @@ package driftdomain@driftdomain {
         + static statics(x: DsExpressions) -> str
         + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple, closed: tuple | None) -> str
         + looped(var: str, over: str | None, said: str, closed: tuple | None) -> str { @requirement REQ-01626-1 }
-        + run(made: list[tuple[str, dict, str]]) -> str
-        + every(made: list) -> dict { @requirement REQ-01435-1 }
-        + static holders(name: str, kind: str, targets: tuple) -> str
-        + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
         + source(codes: list[str], header: str) -> str
       }
@@ -1529,6 +1525,21 @@ package driftdomain@driftdomain {
         + static among(kinds: list[str]) -> str
         + static call(member: str) -> str
         + static calls(reads: dict) -> str
+      }
+    }
+    module dswalk {
+      class DsWalk {                           // a generated class's one walk: the sets read made once, then each entity to its kind's checks (DS-1169)
+        @requirement REQ-00905-1
+        @requirement REQ-01334-1
+        @requirement REQ-01336-1
+        @requirement REQ-01413-1
+        @requirement REQ-01433-1
+        @requirement REQ-01435-1
+        + name: str
+        + run(made: list[tuple[str, dict, str]]) -> str
+        + every(made: list) -> dict { @requirement REQ-01435-1 }
+        + static holders(name: str, kind: str, targets: tuple) -> str
+        + static closure(name: str, spec: tuple) -> str
       }
     }
     module dsneeds {
