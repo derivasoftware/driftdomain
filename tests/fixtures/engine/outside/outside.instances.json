@@ -1,0 +1,61 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "outside",
+  "instances": [
+    {
+      "kind": "outside:item",
+      "name": "a",
+      "attributes": {
+        "status": "aproved",
+        "marks": [
+          "gone",
+          "draft",
+          "lost",
+          "gone"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "kind": "outside:item",
+      "name": "b",
+      "attributes": {
+        "status": "draft",
+        "marks": [
+          "approved"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "outside.ds",
+        "line": 2
+      }
+    },
+    {
+      "kind": "outside:item",
+      "name": "c",
+      "attributes": {
+        "status": ""
+      },
+      "refs": {},
+      "location": {
+        "file": "outside.ds",
+        "line": 3
+      }
+    },
+    {
+      "kind": "outside:item",
+      "name": "d",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "outside.ds",
+        "line": 4
+      }
+    }
+  ]
+}

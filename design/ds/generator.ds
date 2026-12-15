@@ -432,14 +432,11 @@ package driftdomain@driftdomain {
     verification VER-01626-1 {
       status: draft
       @requirement REQ-01626-1
-      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds 0.3.116's findings word for word, a value written twice said twice in ds's order; unit tests confirm the loop, the split list and the refusals
+      title: Integration tests confirm W-FIELD-VALUE's checks, generated and run on the conformance case's workspace, give ds 0.3.116's findings word for word, a value written twice said twice in ds's order
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName
-        tests/integration/python/test_ds_every_code.py::TestDsEveryCode::test_every_code_the_domain_checks_generates_in_its_modules_none_refused
-        tests/unit/python/test_dschecks.py::TestDsChecks
-        tests/unit/python/test_dssignatures.py::TestDsSignatures
     }
 
     requirement REQ-01335-1 {
@@ -1027,11 +1024,10 @@ package driftdomain@driftdomain {
     verification VER-01627-1 {
       status: draft
       @requirement REQ-01627-1
-      title: Unit tests confirm the generator writes outside() as the store's outside_of, typed a list, refuses it over an attribute no enum closes, and writes the loader that keeps what a refused attribute's enum does not hold
+      title: An integration test confirms the store generated from a domain checking outside() finds what the engine finds there, byte for byte
       method: test
       tests:
-        tests/unit/python/test_calls.py::TestCallsOutside
-        tests/unit/python/test_loaders.py::TestLoaders
+        tests/integration/drift/dd/generated/test_generated_outside.cpp::TestGeneratedOutside.AGeneratedCheckOverOutsideFindsWhatTheEngineFindsByteForByte
     }
 
     requirement REQ-00951-1 {

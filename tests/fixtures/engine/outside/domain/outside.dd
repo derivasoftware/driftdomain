@@ -1,0 +1,22 @@
+// outside(x.a) (DS-1109): the values an attribute typed an enum, or a set of one, writes that its enum does not hold,
+// each a finding, in the order written; a value it holds, an empty attribute and an unwritten one say nothing. Four
+// items: a writes a status no enum holds and marks with two of them, one twice; b writes values the enum holds; c
+// writes an empty status and no marks; d writes nothing
+domain outside {
+  enum status { draft, approved }
+  entity item : static {
+    attribute status: status?
+    attribute marks: set<status> = []
+  }
+
+  check W-STATUS-OUTSIDE : warning {
+    for item i, v in outside(i.status)
+    values { all: join(members(status), ", ") }
+    message "{i} has status: {v}, which is none of {all}"
+  }
+
+  check W-MARKS-OUTSIDE : warning {
+    for item i, v in outside(i.marks)
+    message "{i} marks {v}"
+  }
+}
