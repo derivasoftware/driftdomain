@@ -71,14 +71,19 @@ class DsChecks:
 
         if DsChain.chained(c):
             DsChain(self).chain(code, c)  # each binding after the first held by an earlier one (DS-958): refused, named, if not
-        elif not 1 <= len(bound) <= 2 or "entity" not in bound[0] or \
-                (len(bound) == 2 and not (self.unknown(bound) or self.outside(bound) or self.holding(c) is not None)):
+        elif not self.formed(c, bound):
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
         if not self.domain.kinds(c["for"][0]["entity"]):
             raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds nor a base of one")
         return c
+
+    def formed(self, c: dict, bound: list) -> bool:
+        """One entity bound and, after it, at most a binding over unknown(x) or outside(x.f), or a member binding."""
+        if not 1 <= len(bound) <= 2 or "entity" not in bound[0]:
+            return False
+        return len(bound) == 1 or self.unknown(bound) or self.outside(bound) or self.holding(c) is not None
 
     def holding(self, c: dict) -> tuple[str, dict, str] | None:
         """m in c.R, c the first binding and R a ref of its entity to one entity of the domain, a kind of ds or a base
@@ -177,8 +182,7 @@ class DsChecks:
         x = self.expressions(code, c, holding)
         at = self.placed(code, c, holding)
         about = self.subject(code, c, holding)
-        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
-        closed = self.closed(code, c, x) if over and self.outside(c["for"]) else None
+        over, closed = self.second(code, c, holding, x)
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
@@ -209,6 +213,12 @@ class DsChecks:
         params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    def second(self, code: str, c: dict, holding: tuple | None, x: DsExpressions) -> tuple[str | None, tuple | None]:
+        """A second binding that is no member one: its name, and when it is over outside(x.f) the closed field it walks
+        (DS-1031, DS-1109); none and none without one."""
+        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
+        return over, (self.closed(code, c, x) if over and self.outside(c["for"]) else None)
 
     def expressions(self, code: str, c: dict, holding: tuple | None) -> DsExpressions:
         """The check's expressions over its first binding and the member a member binding binds (DS-1049)."""
@@ -352,7 +362,11 @@ class DsChecks:
             said = f"{pad}if {self.bare(broken)}\n  {said}"
         else:
             said = after + said
-        said = before + said
+        return self.looped(var, over, before + said, closed)
+
+    def looped(self, var: str, over: str | None, said: str, closed: tuple | None) -> str:
+        """The finding said once; under a second binding, in its loop: over the values a closed field writes outside its
+        enum (DS-1109), else over the fields var writes that its kind does not declare (DS-1031)."""
         if not over:
             return said
         if closed:

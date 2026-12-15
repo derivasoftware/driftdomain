@@ -27,6 +27,12 @@ class TestDsSignatures:
         with pytest.raises(ValueError, match="no members of"):
             x.expr({"call": "join", "args": [{"call": "members", "args": [{"path": ["nothing"]}]}, {"lit": ", "}]})
 
+    def test_members_and_types_are_the_two_lists_join_takes(self, ds_domain):
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification"})
+        assert DsSignatures(x).members([{"call": "members", "args": [{"path": ["common.status"]}]}, {"lit": "|"}]) == '"draft|approved"'
+        with pytest.raises(ValueError, match="but of a parameter list's unqualified types"):
+            DsSignatures(x).types([{"call": "members", "args": []}, {"lit": ", "}])
+
     def test_unqualified_of_a_list_and_any_other_join_or_each_alone_are_refused(self):
         x = DsExpressions(signature_domain(), {"m": "structure.members.method"})
         each = {"call": "each", "args": [{"path": ["m", "params"]}, {"lit": "name"}]}

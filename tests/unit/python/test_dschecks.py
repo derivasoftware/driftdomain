@@ -265,6 +265,29 @@ class TestDsChecks:
         with pytest.raises(ValueError, match=r"binds outside\(x.evidence\), which is no field the domain closes"):
             DsChecks(ds_domain, "C").functions("W-FIELD-VALUE")
 
+    def test_formed_takes_one_entity_then_at_most_unknown_outside_or_a_member_binding(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        one = {"var": "x", "entity": "artefacts.verification"}
+        over = lambda call: {"var": "v", "in": {"call": call, "args": [{"path": ["x", "method"]}]}}
+        assert checks.formed({}, [one]) and checks.formed({}, [one, over("outside")])
+        assert not checks.formed({}, []) and not checks.formed({}, [{"var": "x"}])
+        assert not checks.formed({"for": [one, over("split")]}, [one, over("split")])
+
+    def test_second_names_a_binding_over_outside_with_its_closed_field_and_none_without_one(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        c = self.outside("method", "artefacts.method")
+        x = checks.expressions("W-FIELD-VALUE", c, None)
+        over, closed = checks.second("W-FIELD-VALUE", c, None, x)
+        assert over == "v" and closed[0] == "method" and closed[2] is False
+        assert checks.second("W-FIELD-VALUE", {"for": c["for"][:1]}, None, x) == (None, None)
+
+    def test_looped_says_once_without_a_second_binding_and_in_its_loop_with_one(self, ds_domain):
+        checks = DsChecks(ds_domain, "C")
+        assert checks.looped("x", None, "  said;\n", None) == "  said;\n"
+        assert checks.looped("x", "k", "  said;\n", None).startswith("  for (const auto& field : x.fields) {\n")
+        closed = ("method", "kMethod", False, "kMembersArtefactsMethod")
+        assert "for (const std::string& v : std::vector<std::string>{method_at->second})" in checks.looped("x", "v", "", closed)
+
     def test_a_module_takes_a_codes_checks_over_its_own_kinds(self, ds_domain):
         """DS-1031: W-FIELD-UNKNOWN is checked in every module, each module its own kinds."""
         ds_domain.domain["checks"].append(dict(self.UNKNOWN))

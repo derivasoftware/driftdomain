@@ -1447,6 +1447,7 @@ package driftdomain@driftdomain {
         + within(c: dict) -> bool
         + static over(c: dict) -> str
         + checked(code: str, c: dict) -> dict
+        + formed(c: dict, bound: list) -> bool { @requirement REQ-01626-1 }   // one entity, then at most unknown, outside or a member binding
         + holding(c: dict) -> tuple[str, dict, str] | None
         + static binds(code: str, c: dict, entities: list) -> tuple   // binds E, ...: what ds Context::bound binds (DS-1126)
         + static finding(code: str, message: str, at: str, about: str, binds: tuple) -> str
@@ -1459,6 +1460,7 @@ package driftdomain@driftdomain {
         + parameters(var: str, reads: dict) -> str
         + functions(code: str) -> list[tuple[str, str, str, dict, str]]
         + function(code: str, c: dict, member: str) -> tuple[str, str, dict]
+        + second(code: str, c: dict, holding: tuple | None, x: DsExpressions) -> tuple[str | None, tuple | None] { @requirement REQ-01626-1 }
         + expressions(code: str, c: dict, holding: tuple | None) -> DsExpressions
         + static later(reads: dict, first: dict, holding: tuple | None) -> tuple[dict, dict]
         + held(holding: tuple | None, var: str, inner: dict, said: str, reads: dict, where: str | None) -> str
@@ -1473,6 +1475,7 @@ package driftdomain@driftdomain {
         + broken(c: dict, x: DsExpressions) -> str | None
         + static statics(x: DsExpressions) -> str
         + report(code: str, var: str, over: str | None, values: dict, broken: str | None, message: str, absent: bool, at: str | None, about: str | None, binds: tuple, closed: tuple | None) -> str
+        + looped(var: str, over: str | None, said: str, closed: tuple | None) -> str { @requirement REQ-01626-1 }
         + run(made: list[tuple[str, dict, str]]) -> str
         + every(made: list) -> dict { @requirement REQ-01435-1 }
         + static relations(every: dict) -> set { @requirement REQ-01435-1 }
@@ -1507,7 +1510,9 @@ package driftdomain@driftdomain {
         @requirement REQ-01626-1
         + refs x: DsExpressions
         + unqualified(args: list) -> str         // ds's WrittenType, its spaces dropped
-        + join(args: list) -> str                // a parameter list's unqualified types; an enum's members, one text (DS-1109)
+        + join(args: list) -> str                // an enum's members or a parameter list's unqualified types
+        + members(args: list) -> str { @requirement REQ-01626-1 }   // an enum's values, one text
+        + types(args: list) -> str               // a parameter list's unqualified types (DS-958)
       }
     }
     module dscycles {
