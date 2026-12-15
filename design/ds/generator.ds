@@ -1848,7 +1848,7 @@ package driftdomain@driftdomain {
         + revision: str | None
         + names: dict[str, str]   // each kind's class name, by its qualified name
         + meanings: dict[str, dict]
-        + refuse_clashes()   // two top-level names alike in Python
+        + refuse_clashes() -> None   // two top-level names alike in Python
         + header() -> str
         + text() -> str
         + enums() -> str
