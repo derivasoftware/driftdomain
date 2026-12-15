@@ -328,7 +328,7 @@ package driftdomain@driftdomain {
       title: The ds generator shall translate a cycle binding, for cycle c in R of K, as ds's own cycle walk, each cycle once at the edge that closes it, so that E-REFINES-CYCLE and E-INHERITANCE-CYCLE generate as ds reports them
       text:
         DS-1051, C5. A check binding the cycles of K's R generates one member, called once per walk before the entities
-        are walked: StructureCheck::checkCycles over R's relations whose start is of K's kinds and whose end of the
+        are walked: ds's walk (DS-1051, as it was in StructureCheck, which driftspec !700 retired) over R's relations whose start is of K's kinds and whose end of the
         kinds R targets; an expected end, or the start itself, is no edge; the starts in id order, each start's edges in
         the index's order; depth first from every start not yet done; one finding per back edge, once per set of ids,
         its subject the cycle's first id, binding every id of the cycle through Context::bound (DS-1121: a finding binds

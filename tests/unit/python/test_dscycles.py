@@ -80,3 +80,15 @@ class TestDsCycles:
         assert "  const model::Index index = model.index();\n" in text and "#include <functional>\n" in text
         assert "case model::Kind::Requirement" not in text
         assert "StructureCheck::checkCycles" not in text  # the walk ds retired is not cited (DS-1103)
+
+    def test_dschecks_walks_a_mixed_classs_cycles_once_before_its_entities(self):
+        """A class with a cycle check and a check per entity walks the cycles first, then the entities by kind."""
+        from driftdomain.ir.dschecks import DsChecks
+
+        d, _ = domain()
+        text = DsChecks(d, "ArtefactChecks").source(["E-REFINES-CYCLE", "W-REQ-NO-VERIFICATION"],
+                                                    "drift/ds/check/ArtefactChecks.hpp")
+        run = text[text.index("void ArtefactChecks::run("):]
+        assert run.count("  refinesCycle(context, index, out);\n") == 1
+        assert run.index("  refinesCycle(context, index, out);\n") < run.index("for (const auto& entry : model.entities())")
+        assert run.index("for (const auto& entry : model.entities())") < run.index("case model::Kind::Requirement")
