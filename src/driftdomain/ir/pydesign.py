@@ -52,15 +52,19 @@ class PyDesign:
     def member(self, s: ast.stmt) -> str:
         """A field, a class variable, a property or a method, as DriftSpec writes it; nothing for the rest."""
         if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name):
-            name, annotation = s.target.id, ast.unparse(s.annotation)
-            return f"        {'-' if name.startswith('_') else '+'} {name}: {annotation}\n"
+            return f"        {'-' if s.target.id.startswith('_') else '+'} {s.target.id}: {ast.unparse(s.annotation)}\n"
         if isinstance(s, ast.FunctionDef) and not (s.name.startswith("__") and s.name != "__init__"):
-            decorators = {ast.unparse(d) for d in s.decorator_list}
-            args = [a for a in s.args.posonlyargs + s.args.args if a.arg not in ("self", "cls")]
-            params = ", ".join(f"{a.arg}: {ast.unparse(a.annotation)}" if a.annotation else a.arg for a in args)
-            returns = f" -> {ast.unparse(s.returns)}" if s.returns else ""
-            static = "static " if "staticmethod" in decorators else ""
-            visibility = "-" if s.name.startswith("_") and s.name != "__init__" else "+"
-            note = "   // property" if "property" in decorators else ""
-            return f"        {visibility} {static}{s.name}({params}){returns}{note}\n"
+            return self.method(s)
         return ""
+
+    @staticmethod
+    def method(s: ast.FunctionDef) -> str:
+        """A method as DriftSpec writes it: static, private or a property as the code says."""
+        decorators = {ast.unparse(d) for d in s.decorator_list}
+        args = [a for a in s.args.posonlyargs + s.args.args if a.arg not in ("self", "cls")]
+        params = ", ".join(f"{a.arg}: {ast.unparse(a.annotation)}" if a.annotation else a.arg for a in args)
+        returns = f" -> {ast.unparse(s.returns)}" if s.returns else ""
+        static = "static " if "staticmethod" in decorators else ""
+        visibility = "-" if s.name.startswith("_") and s.name != "__init__" else "+"
+        note = "   // property" if "property" in decorators else ""
+        return f"        {visibility} {static}{s.name}({params}){returns}{note}\n"

@@ -1932,6 +1932,7 @@ package driftdomain@driftdomain {
         + cls(node: ast.ClassDef) -> str
         + static held(s: ast.stmt) -> str   // the fields __init__ gives an instance
         + member(s: ast.stmt) -> str
+        + static method(s: ast.FunctionDef) -> str
       }
     }
     module pytypes {

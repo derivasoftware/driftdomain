@@ -71,3 +71,9 @@ class TestPyDesign:
         import ast
 
         assert design().member(ast.parse("x = 1").body[0]) == ""
+
+    def test_a_method_says_static_private_and_property_as_the_code_does(self):
+        import ast
+
+        f = ast.parse("@staticmethod\ndef _f(a: int) -> str: ...").body[0]
+        assert PyDesign.method(f) == "        - static _f(a: int) -> str\n"
