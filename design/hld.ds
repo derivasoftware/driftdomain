@@ -1,11 +1,26 @@
-// HLD of driftdomain's metadomain on driftcore (DS-598): the package and its namespaces. The LLD of each module is in
-// design/ds. October's generator (src/driftdomain, Python) and its runtime are not modelled here.
+// HLD of driftdomain: dd turns a domain written in .dd into code a host compiles in. Three parts, each with its LLD in
+// design/ds: drift::dd reads a domain's .dd files through driftcore into dd-ir/0 (dd.ds); the generator, Python,
+// writes the domain's C++ from that document (generator.ds); drift::dd::store is the runtime the generated code
+// compiles against (store.ds). October's spike (src/driftdomain/{__main__,domain,cpp,binding,capi}.py,
+// runtime/src_capi.cpp, runtime/include/driftdomain, cmake/driftdomain.cmake), a Python face read from ds export and
+// not from .dd, is not modelled here; what becomes of it is DS-1180's.
 
 package driftdomain {
   language: cpp
 
   package drift {                           // the drift family's one root namespace
     module dd {                             // drift::dd: the .dd language read through driftcore (dd.ds)
+      module store {                        // drift::dd::store: the generated code's runtime, header only (store.ds)
+      }
+    }
+  }
+
+  package driftdomain {                     // the Python package: the generators and where the wheel put them
+    language: python
+
+    module installed {                      // driftdomain.installed (generator.ds)
+    }
+    module ir {                             // driftdomain.ir: dd-ir/0 in, a domain's C++ out (generator.ds)
     }
   }
 }
