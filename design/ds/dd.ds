@@ -9,6 +9,7 @@ package driftdomain@drift {
   module dd {                              // drift::dd: one child namespace per tool, the family's rule
     requirement REQ-00901-1 {
       status: draft
+      @refines REQ-01678-1
       title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them, and refuse a set it cannot read where it stops
       text:
         The files are .dd files, or folders standing for every .dd file under them in path order; a path means
@@ -69,6 +70,7 @@ package driftdomain@drift {
 
     requirement REQ-01431-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd check shall walk the cycles of a ref with each instance its own node, so two instances of one name are two nodes, as ds keys its walk by id
       text:
         DS-1055. The cycle walk's nodes, edges, closing places and the set that reports a cycle once are keyed by
@@ -94,6 +96,7 @@ package driftdomain@drift {
 
     requirement REQ-01411-1 {
       status: draft
+      @refines REQ-01679-1
       title: A domain check shall write its finding where place at P puts it, an entity's line or where the ref that closes a cycle is written, apart from its subject, in dd check and the generated store alike, and at its subject when the place is unwritten
       text:
         DS-1048, gap 2 of the language-gaps proposal (Owner, 2026-12-10). `place at P` follows `report at`: P is an
@@ -125,6 +128,7 @@ package driftdomain@drift {
 
     requirement REQ-01330-1 {
       status: draft
+      @refines REQ-01678-1
       title: The driftspec domain shall give, for each of the codes it checks, the findings ds gives, with ds's subjects, messages, counts and conditions, save what its language cannot say
       text:
         DS-1027, under DS-953; ds's semantics are the reference (code-f3). For E-DATACLASS-ABSTRACT, E-INHERITANCE-CYCLE,
@@ -161,6 +165,7 @@ package driftdomain@drift {
 
     requirement REQ-01426-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall count the members of a collection that pass a condition
       text:
         count(k in c where e) walks the collection c and counts the members for which e holds; a member whose e reads
@@ -183,6 +188,7 @@ package driftdomain@drift {
 
     requirement REQ-01427-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall tell whether a record bound in a collection writes a field
       text:
         written(p.f), p bound to a record (a member of a list of maps), holds when the record holds f with a value; it
@@ -203,6 +209,7 @@ package driftdomain@drift {
 
     requirement REQ-01625-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give, by outside(x.a), each value an attribute typed an enum or a list or set of one writes that its enum does not hold, in the order written, in dd check and in the store dd generates alike
       text:
         DS-1109. outside(x.a), a an attribute of x typed an enum or a list or set of one (else refused at load, named),
@@ -230,6 +237,7 @@ package driftdomain@drift {
 
     requirement REQ-01577-1 {
       status: draft
+      @refines REQ-01679-1
       title: A domain check shall bind to its finding, besides its subject, exactly the variables its binds clause names, in that order and each once, in dd's facts and in the ds check the generator writes alike, and a check without the clause shall bind every instance it bound, as before
       text:
         DS-1126, accepted by the Owner (2026-12-12). `binds E, ...` follows `place at`: each E a variable the check binds,
@@ -259,6 +267,7 @@ package driftdomain@drift {
 
     requirement REQ-01573-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give the member a kind declares by a name, the nearest along a ref
       text:
         member(x.r, n) gives the members x holds through its contains refs whose own name is n, n a text or an instance
@@ -284,6 +293,7 @@ package driftdomain@drift {
 
     requirement REQ-01574-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give one key of every record of a list, in order
       text:
         each(p.f, k), p.f a list of records, gives the text each record writes under k, one per record and in its order;
@@ -304,6 +314,7 @@ package driftdomain@drift {
 
     requirement REQ-01575-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give a written type without its qualifiers and spaces, as ds compares two signatures
       text:
         unqualified(t) drops every word that starts a name and is followed by ::, and every space, from a text, or from
@@ -325,6 +336,7 @@ package driftdomain@drift {
 
     requirement REQ-01430-1 {
       status: draft
+      @refines REQ-01678-1
       title: The driftspec domain shall judge a call to an operation whose parameters have defaults as ds does, taking at least those with none and at most all
       text:
         DS-1052. A parameter is a record, name, type and default, as ds's Param. E-MSG-ARITY is two checks of one code:
@@ -349,6 +361,7 @@ package driftdomain@drift {
 
     requirement REQ-00946-1 {
       status: draft
+      @refines REQ-01678-1
       title: The driftspec domain shall judge the language a package or a module writes as ds does, in one check, W-LANGUAGE-UNKNOWN, with ds's messages word for word
       text:
         A box (the abstract kind package and module derive from: no instance is one, DS-974) that writes language has it cut
@@ -378,6 +391,7 @@ package driftdomain@drift {
 
     requirement REQ-00952-1 {
       status: draft
+      @refines REQ-01682-1
       title: The engine shall refuse an instance whose kind is declared abstract when the instances are loaded, and load one of a kind derived from it
       text:
         An entity may be declared abstract after its parent (`entity box : common.structure abstract { }`); the reader
@@ -403,6 +417,7 @@ package driftdomain@drift {
 
     requirement REQ-00966-1 {
       status: draft
+      @refines REQ-01677-1
       title: A layer shall extend an entity of a domain it uses with attributes from outside, the domain left as it is written, and refuse an attribute the entity already has where the layer writes it
       text:
         A third domain file composes two (DS-1004): its layer, beside relations between the domains it uses, may
@@ -418,6 +433,7 @@ package driftdomain@drift {
         domains, extends their types and adds the relations between them. Refusing instead of replacing keeps a
         bridge from changing what it does not own (w2:p2C: KindMerger's replace is the same-owner case, as DS-955).
       tags: dd, domain, composition
+      note: dd's own (REQ-01677-1); layers across domains are open decision (e) (METADOMAIN-2 §2)
     }
 
     verification VER-00966-1 {
@@ -433,6 +449,7 @@ package driftdomain@drift {
 
     requirement REQ-00967-1 {
       status: draft
+      @refines REQ-01677-1
       title: dd shall take an instance of a kind of a domain not loaded as an external dependency, no finding, and list each such domain once in its output, the first named first
       text:
         An instance whose kind is written domain:kind, of a domain no loaded document declares, is outside what
@@ -450,6 +467,7 @@ package driftdomain@drift {
         bare name carries no domain, so it cannot be known as external and stays N-REF-OPEN, a note and never a
         failure (Owner's rule, code-f3, 2026-12-09; DS-1014).
       tags: dd, domain, composition
+      note: dd's own (REQ-01677-1); references across domains are open decision (e) (METADOMAIN-2 §2)
     }
 
     verification VER-00967-1 {
@@ -464,6 +482,7 @@ package driftdomain@drift {
 
     requirement REQ-00911-1 {
       status: draft
+      @refines REQ-01678-1
       title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
       text:
         dd check, given domains/driftspec and an instance document, reads the domain through the reader and
@@ -492,6 +511,7 @@ package driftdomain@drift {
 
     requirement REQ-00915-1 {
       status: draft
+      @refines REQ-01684-1
       title: dd check shall read the rules and definitions an instance document writes and give, before it evaluates any, the findings ds gives for them, with ds's codes and messages, save where its words are the domain's
       text:
         An instance of a kind whose attributes the domain marks syntax(<clause>) is a rule when its kind has a
@@ -532,6 +552,7 @@ package driftdomain@drift {
 
     requirement REQ-00916-1 {
       status: draft
+      @refines REQ-01684-1
       title: dd check shall evaluate the rules an instance document writes over its instances, giving a finding for each binding of its ranges where a rule does not hold, with ds's message
       text:
         DS-960, phase 2. Each rule REQ-00915-1 reads as valid, of one claim, is evaluated as ds's check::Evaluator
@@ -571,6 +592,7 @@ package driftdomain@drift {
 
     requirement REQ-00917-1 {
       status: draft
+      @refines REQ-01684-1
       title: dd check shall compute the definitions an instance document writes, stratum by stratum to their fixpoint, so that a rule applying one is evaluated over what it holds for, and give a finding for a definition that negates itself through recursion
       text:
         DS-960, phase 3. A definition is found from the scope of the formula that applies it outward, as
@@ -599,6 +621,7 @@ package driftdomain@drift {
 
     requirement REQ-00919-1 {
       status: draft
+      @refines REQ-01684-1
       title: The store generated from a domain shall evaluate the rules and definitions an instance document writes, giving dd check's findings document byte for byte
       text:
         DS-960, phase 4. What the rules read is one set of plain tables in the runtime (store::rules::Tables): the
@@ -615,6 +638,7 @@ package driftdomain@drift {
 
     requirement REQ-01320-1 {
       status: draft
+      @refines REQ-01675-1
       title: dd check and a store generated from a domain shall evaluate the rules and definitions a document writes by ds's own means, so that their solver's steps grow linearly with the facts wherever ds's do
       text:
         DS-1015. ds's check::Solver and check::Evaluator, ported as they are; none changes a finding, a witness or
@@ -634,6 +658,7 @@ package driftdomain@drift {
 
     requirement REQ-01321-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd check and a generated store shall read an instance written more than once under one kind and one name as one instance, standing where it was first written, whose refs gather the targets every writing names, each once
       text:
         DS-955 (gap 3; w2:p3's plan, rules 1, 6, 7), as ds reads a box reopened. One rule, store::Reopenings, which
@@ -656,6 +681,7 @@ package driftdomain@drift {
 
     requirement REQ-01322-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd check and a generated store shall join a text attribute an instance writes differently in two writings as ds joins a reopened module's fields, and gather the members of a list or set attribute
       text:
         DS-955 (rules 2, 3, 4). Absent in the instance so far: taken. Equal: one. A text (its type text, a type
@@ -680,6 +706,7 @@ package driftdomain@drift {
 
     requirement REQ-01324-1 {
       status: draft
+      @refines REQ-01677-1
       title: dd check shall read an instance document written in .dd files, a file or a folder of them, as the PoC's instance reader reads it
       text:
         DS-963 (gap 10: instances were read by the PoC's Python reader, the C++ reader read domains only). dd check's
@@ -694,6 +721,7 @@ package driftdomain@drift {
         only where a folder holds other files. A file that cannot be read or does not parse refuses the document: dd check exits 2, as for any document it refuses, never 1, which says a finding fails. History
         (--before) is not read: DS-1022.
       tags: dd, driftspec
+      note: dd's own (REQ-01677-1); how instances are written is open decision (d) (METADOMAIN-2 decision 4)
     }
 
     verification VER-01324-1 {
@@ -711,6 +739,7 @@ package driftdomain@drift {
 
     requirement REQ-01327-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd shall read an instance written with its path as ds names an entity, and a ref shall name the instance of the path it writes, of a kind it takes
       text:
         DS-957 (gap 1 of driftspec-domain: identity is a path in ds, one flat namespace per domain in .dd). In a .dd
@@ -747,6 +776,7 @@ package driftdomain@drift {
 
     requirement REQ-01328-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd shall read another spec's id written with its domain first as that spec's instance, held to its kind's pattern and revision by its id within its spec
       text:
         DS-957, MR2 (gap 9: ds names an artefact of another spec loaded beside it alpha:REQ-00001-1, and two loaded
@@ -779,6 +809,7 @@ package driftdomain@drift {
 
     requirement REQ-01325-1 {
       status: draft
+      @refines REQ-01679-1
       title: dd check and a generated command shall read each severity's flags from the domain's severity rows, exit 1 after writing their findings when a finding's severity fails, and write the findings of a kept-apart severity under coverage, apart from the others, as ds does
       text:
         DS-963 (gap 10). A domain declares `severity <name> [fails] [kept-apart] editor <how>`; dd read writes
@@ -806,6 +837,7 @@ package driftdomain@drift {
 
     requirement REQ-01323-1 {
       status: draft
+      @refines REQ-01680-1
       title: dd check and a generated store shall keep the first value of any other attribute an instance writes differently in two writings, and give W-ATTR-REOPENED naming both values and both places
       text:
         DS-955 (rule 5). An enum, a number, a bool, a date or a map written differently: the first is read, and the
@@ -845,6 +877,7 @@ package driftdomain@drift {
 
     requirement REQ-00913-1 {
       status: draft
+      @refines REQ-01678-1
       title: The reader shall write the clause of the rule language an attribute's text is read as, when the domain marks it syntax(<clause>), and refuse a name that is no clause
       text:
         `attribute holds: text? syntax(holds)` writes "source": "syntax" and "clause": "holds" into the attribute's
@@ -1089,6 +1122,7 @@ package driftdomain@drift {
 
     requirement REQ-00902-1 {
       status: draft
+      @refines REQ-01684-1
       title: The metadomain shall check instances against a dd-ir/0 domain document loaded at run time, giving the findings the PoC's engine gives byte for byte, each made by driftcore's catalogue of the codes the domain declares
       text:
         The domain document is read from its .dd files, or given as dd-ir/0 JSON; the instances are a dd-ir/0
@@ -1128,6 +1162,7 @@ package driftdomain@drift {
 
     requirement REQ-00918-1 {
       status: draft
+      @refines REQ-01679-1
       title: dd read shall refuse a check that reads an attribute or ref through no variable of its for, at the name's file, line and column
       text:
         DS-1001. A check has no instance of its own: a bare name in it is read through a variable it binds, else it
@@ -1156,6 +1191,7 @@ package driftdomain@drift {
 
     requirement REQ-00920-1 {
       status: draft
+      @refines REQ-01682-1
       title: The metadomain shall check a ref that names several target kinds, or any kind, accepting an instance of any named kind or of a kind descending from one
       text:
         A ref's target is one kind, several (a | b, each in its own domain when qualified), or any kind (*). Each
@@ -1193,6 +1229,7 @@ package driftdomain@drift {
 
     requirement REQ-00922-1 {
       status: draft
+      @refines REQ-01679-1
       title: The metadomain shall read a domain's type families inside a map or a collection as their base types, and take a list or set over an enum
       text:
         A type family (type name : text) is read as its base wherever a type is written: a whole attribute type, a
@@ -1220,6 +1257,7 @@ package driftdomain@drift {
 
     requirement REQ-00921-1 {
       status: draft
+      @refines REQ-01683-1
       title: The metadomain shall read the revision an instance name carries, finding a link that names no revision and a link to another revision than the highest one loaded
       text:
         An entity may say its names carry a revision: revision "<suffix pattern>" beside its name matches pattern,
@@ -1950,6 +1988,7 @@ package driftdomain@drift {
 
     requirement REQ-01460-2 {
       status: draft
+      @refines REQ-01675-1
       title: dd shall give a checked run's facts as driftcore's fact base, holding every kind, ref, attribute, instance, parent, value, ref target and finding its rules read
       text:
         DS-1044, delta step 10. FactsOf fills drift::core::facts::FactBase (driftcore 0.2.48) from what RuleTables
@@ -1989,6 +2028,7 @@ package driftdomain@drift {
 
     requirement REQ-01461-1 {
       status: draft
+      @refines REQ-01675-1
       title: dd facts shall write a run's facts as JSON from the .dd files and instance document it names, or from the same files given as a file set on stdin
       text:
         DS-1044. `dd facts [--revision R] [--instances PATH] DOMAIN...` writes what FactsJson makes of FactsOf's base:
@@ -2012,6 +2052,7 @@ package driftdomain@drift {
 
     requirement REQ-01462-1 {
       status: draft
+      @refines REQ-01678-1
       title: dd facts shall give a domain's declarations as the model, each declaration of the document dd read gives one entity of the fact base
       text:
         DS-1044, delta step 10: a domain's history as driftcore reads a model's. DomainFacts fills the base from the
@@ -2042,6 +2083,7 @@ package driftdomain@drift {
 
     requirement REQ-01463-1 {
       status: draft
+      @refines REQ-01679-1
       title: A domain shall mark a contains ref ordered when what it holds is known by its place, and dd's facts shall know such a kind's children by their place
       text:
         DS-1044, delta step 10 (the roadmap's keyed/ordered containment). `ref steps -> step [0..*] : contains ordered`:
@@ -2066,6 +2108,7 @@ package driftdomain@drift {
 
     requirement REQ-01497-1 {
       status: draft
+      @refines REQ-01679-1
       title: A domain shall mark a ref derived when the relation is made from others rather than written, and dd's facts shall give that relation kind as derived
       text:
         DS-1084. `ref via -> step [0..*] : depends derived inverse owned-by`, or with no base `ref via -> step [0..*]
@@ -2096,6 +2139,7 @@ package driftdomain@drift {
 
     requirement REQ-01493-3 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain shall give each change of a domain between two versions a verdict, breaking, checks, neutral or cosmetic
       text:
         DS-1045, delta step 11 (dd's meaning). Each change of driftcore's delta between the two versions' DomainFacts
@@ -2125,6 +2169,7 @@ package driftdomain@drift {
         read breaking: marking the driftspec domain's seven derived relations read as seven breaking changes with no
         instance hit. It is how the facts know the relation, as the ordered mark is how they know a kind's children.
       tags: dd, delta, meaning
+      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
     }
 
     verification VER-01493-3 {
@@ -2142,6 +2187,7 @@ package driftdomain@drift {
 
     requirement REQ-01494-1 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain shall count the instances of a document a domain's change breaks, predicted from the two versions and observed from what each reports
       text:
         DS-1045. Predicted: each instance held to the later version's kind of its name against the earlier one, member
@@ -2155,6 +2201,7 @@ package driftdomain@drift {
       rationale:
         Two ways to the same count, so each proves the other (REQ-01490-1).
       tags: dd, delta, meaning
+      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
     }
 
     verification VER-01494-1 {
@@ -2169,6 +2216,7 @@ package driftdomain@drift {
 
     requirement REQ-01495-1 {
       status: draft
+      @refines REQ-01677-1
       title: dd meaning shall write what the change between two versions of a domain means over an instance document, from files or from stdin
       text:
         DS-1045. `dd meaning BEFORE AFTER --instances PATH` or `dd meaning --stdin` ({"before": [[path, text], ...],
@@ -2180,6 +2228,7 @@ package driftdomain@drift {
       rationale:
         dd's history is read from git, version by version, with no checkout: stdin as dd facts reads it (REQ-01461-1).
       tags: dd, delta, meaning, cli
+      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
     }
 
     verification VER-01495-1 {
@@ -2194,6 +2243,7 @@ package driftdomain@drift {
 
     requirement REQ-01414-1 {
       status: draft
+      @refines REQ-01675-1
       title: dd scene shall write a domain as the core's scene document, in JSON or as the core viewer's page
       text:
         DS-1076, the delta roadmap's step 12. `dd scene [--instances PATH] [-f json|html] DOMAIN...` writes the domain as
@@ -2226,6 +2276,7 @@ package driftdomain@drift {
 
     requirement REQ-01490-1 {
       status: draft
+      @refines REQ-01677-1
       title: dd meaning shall put each new finding a domain's change adds over an instance document down to the change that explains it, and show a new finding for each instance it predicts broken
       text:
         DS-1045. Over two versions of a domain and one instance document, each observed new finding (REQ-01494-1) is
@@ -2238,6 +2289,7 @@ package driftdomain@drift {
         history: observed = predicted from the schema alone was false by construction. A behaviour dd meaning
         delivers, so a requirement (code-f3).
       tags: dd, delta, meaning
+      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
     }
 
     verification VER-01490-1 {
@@ -2390,6 +2442,7 @@ package driftdomain@drift {
 
     requirement REQ-00940-1 {
       status: draft
+      @refines REQ-01679-1
       title: The engine shall give an instance that writes no value of a held attribute the value its nearest container writes, up the containment tree, in one pass linear in the instances
       text:
         An attribute marked held (`attribute language: text? held`, the IR's "held": true) is held down the
@@ -2414,6 +2467,7 @@ package driftdomain@drift {
 
     requirement REQ-00944-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give the first member of a collection that passes a condition, in the collection's order, and nothing when none does
       text:
         first(k in c where e) walks the collection c in its order and gives the first member for which e holds,
@@ -2436,6 +2490,7 @@ package driftdomain@drift {
 
     requirement REQ-00945-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall split a text at a separator into its parts, each without the spaces around it, dropping the empty ones
       text:
         split(x, sep) is the list of the parts of x between each sep, each part trimmed of spaces and tabs, the
@@ -2458,6 +2513,7 @@ package driftdomain@drift {
 
     requirement REQ-01437-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall split a text at a separator outside double quotes into its parts, each without the spaces around it, dropping the empty ones
       text:
         split-outside-quotes(x, sep) is split(x, sep) save that a sep between double quotes does not cut. A " opens a
@@ -2487,6 +2543,7 @@ package driftdomain@drift {
 
     requirement REQ-00947-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give a list's members once each, sorted
       text:
         unique(l) is the list l with each member once, in ascending order. drift::dd::store::Values::unique
@@ -2508,6 +2565,7 @@ package driftdomain@drift {
 
     requirement REQ-00948-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give the first value of a list of values, and nothing when the list is empty
       text:
         first(x) over a list of values gives its first value; over an empty list it is absent. Over a group of
@@ -2531,6 +2589,7 @@ package driftdomain@drift {
 
     requirement REQ-00949-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give one of two values by a condition, evaluating only the one it gives
       text:
         if(c, a, b) is a when c holds and b otherwise. The side not taken is never evaluated, so an absent value
@@ -2553,6 +2612,7 @@ package driftdomain@drift {
 
     requirement REQ-00950-1 {
       status: draft
+      @refines REQ-01679-1
       title: The expression language shall give the values of an enum of the domain, in the order declared
       text:
         members(e) is the list of the values of the enum e, named as an attribute's type names it, from the
