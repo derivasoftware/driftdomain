@@ -180,8 +180,8 @@ package driftdomain@drift {
       title: The expression language shall give, by outside(x.a), each value an attribute typed an enum or a list or set of one writes that its enum does not hold, in the order written, in dd check and in the store dd generates alike
       text:
         DS-1109. outside(x.a), a an attribute of x typed an enum or a list or set of one (else refused at load, named),
-        is the list of the values x writes to a that the enum does not hold, in the order written, a value written twice
-        twice, as ds's checkFields says them; an unwritten or empty attribute, an empty text and a value that is no text
+        is the list of the values x writes to a that the enum does not hold, in the order first written, each once
+        however often written (DS-1163), as ds says them; an unwritten or empty attribute, an empty text and a value that is no text
         give none. The attribute itself is still refused with E-ATTR-TYPE and reads as absent, as before (the Owner's
         ruling A, 2026-12-15). The generated store keeps the same values when it refuses the attribute (Instance::outside,
         StoreBase::outside_of), through the one Values::outside both use, so the two judge alike. The enum stays the only

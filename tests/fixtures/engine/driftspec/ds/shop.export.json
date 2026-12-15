@@ -3054,21 +3054,6 @@
       "message": "diagram CL_Closed has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, derived-stereotypes, design, verifications, stacks, rules",
       "severity": "warning",
       "subject": "diagram:CL_Closed"
-    },
-    {
-      "code": "W-FIELD-VALUE",
-      "location": {
-        "column": 1,
-        "end": {
-          "column": 2,
-          "line": 270
-        },
-        "file": "./shop.ds",
-        "line": 266
-      },
-      "message": "diagram CL_Closed has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, derived-stereotypes, design, verifications, stacks, rules",
-      "severity": "warning",
-      "subject": "diagram:CL_Closed"
     }
   ],
   "format": 1,
@@ -6961,7 +6946,7 @@
       "to": "spelt@inner"
     }
   ],
-  "version": "0.3.116",
+  "version": "0.3.121",
   "walkthroughs": [
     {
       "id": "diagram:WALK_Empty",

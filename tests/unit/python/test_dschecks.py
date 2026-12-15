@@ -234,29 +234,34 @@ class TestDsChecks:
                 "message": "{kind} {x} has " + field + ": {v}, which is none of {all}"}
 
     def test_a_binding_over_outside_says_each_value_a_closed_field_writes_that_its_enum_does_not_hold(self, ds_domain):
-        """DS-1109: as ds's checkFields, an unwritten or empty field says nothing, and each value is said as written."""
+        """DS-1109: as ds's checkFields, an unwritten or empty field says nothing; each value is said once (DS-1163)."""
         ds_domain.domain["checks"].append(self.outside("method", "artefacts.method"))
         [(_, _, text, sets, kinds)] = DsChecks(ds_domain, "C").functions("W-FIELD-VALUE")
         assert (sets, kinds) == ({}, ["Verification"])
         assert ('  static const std::vector<std::string> kMembersArtefactsMethod = {"test", "review"};  // made once\n'
                 "  const auto method_at = x.fields.find(kMethod);  // a closed field (DS-1109)\n"
                 "  if (method_at == x.fields.end() || method_at->second.empty()) return;\n"
+                "  std::vector<std::string> method_said;\n"
                 "  for (const std::string& v : std::vector<std::string>{method_at->second}) {\n"
                 "    if (v.empty() || std::find(kMembersArtefactsMethod.begin(), kMembersArtefactsMethod.end(), v) != "
                 "kMembersArtefactsMethod.end()) continue;\n"
+                "    if (std::find(method_said.begin(), method_said.end(), v) != method_said.end()) continue;\n"
+                "    method_said.push_back(v);\n"
                 "    const auto& kind = context.metamodel().nameOf(x.kind);\n"
                 '    const auto& all = "test, review";\n'
                 "    out.push_back(context.metamodel().finding(model::Code::W_FIELD_VALUE, kind + \" \" + x.id + \" has method: \" "
                 "+ v + \", which is none of \" + all, x.location, x.id));\n  }\n") in text
 
     def test_a_list_or_set_of_an_enum_is_split_at_its_commas_as_ds_splits_a_list_of_names(self, ds_domain):
-        """DS-1109 (DS-435): each part trimmed, each said, one written twice twice; splitTrimmed is driftcore's."""
+        """DS-1109 (DS-435): each part trimmed, each said once, in the order first written (DS-1163); splitTrimmed is
+        driftcore's."""
         verification = next(e for e in ds_domain.domain["entities"] if e["name"] == "artefacts.verification")
         verification["attributes"].append({"name": "marks", "type": "set<artefacts.method>", "optional": True})
         ds_domain.domain["checks"].append(self.outside("marks", "artefacts.method"))
         checks = DsChecks(ds_domain, "C")
         [(_, _, text, _, _)] = checks.functions("W-FIELD-VALUE")
         assert "  for (const std::string& v : drift::core::text::splitTrimmed(marks_at->second, ',')) {\n" in text
+        assert "    if (std::find(marks_said.begin(), marks_said.end(), v) != marks_said.end()) continue;\n" in text
         source = checks.source(["W-FIELD-VALUE"], "drift/ds/check/C.hpp")
         assert '#include "drift/core/text/Text.hpp"\n' in source and source.count("#include <vector>") == 1
 
