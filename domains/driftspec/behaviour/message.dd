@@ -1,6 +1,6 @@
 domain driftspec {
   module behaviour {
-    entity message : dynamic "one call of a sequence" {
+    entity message : dynamic "one step of a sequence: a call, a return or a fail" {
       attribute from: name? syntax "who sends it"
       attribute to: name? syntax "who receives it"
       attribute op: name? syntax "the operation called"
@@ -12,6 +12,7 @@ domain driftspec {
       attribute scenario: name? syntax "the scenario of the callee it follows"
       attribute type: type? derived "the type of its target"
       attribute from-type: type? derived "who sends it, when the sender is written"
+      attribute from-outside: name? derived "the sender written, when the behaviour does not see it and nobody designs it"
       attribute result_type: type? derived "the type of its result"
       attribute result_scope: name? derived "where that type resolves"
       attribute expands: name? derived identity "the sequence it expands to"  // holds identity

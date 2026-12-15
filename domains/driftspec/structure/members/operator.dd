@@ -8,7 +8,7 @@ domain driftspec {
         attribute symbol: name? syntax "the operator"
         attribute params: params = [] syntax "the parameters, name: type"
         attribute returns: type? syntax "what it gives back"
-        attribute types: names = [] derived "every type name its parameters and what it gives back name, declared or not, once each (DS-1142)"
+        attribute types: names = [] derived "every type name its parameters and what it gives back name, declared or not, once each"  // DS-1142
       }
     }
   }

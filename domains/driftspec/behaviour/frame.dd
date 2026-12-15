@@ -1,11 +1,16 @@
 domain driftspec {
   module behaviour {
-    entity frame : dynamic "a loop, alt, opt or attempt around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers" {
+    entity frame : dynamic "a loop, alt, opt, attempt or group around the steps it holds, in the order written; an alt holds its sides as branches, an attempt its handlers; a ref stands closed for another story, over the lifelines it names" {
       trait sequenced
-      attribute kind: frame-kind? syntax "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt"
+      attribute kind: frame-kind? syntax "loop, alt, opt, attempt, group, ref, branch for a side of an alt, handler of an attempt"
+      attribute story: name? syntax "the requirement whose story a ref stands for"
+      attribute over: text? syntax "the lifelines a ref stands over, by the names the sequence gives them"
       attribute condition: text? syntax "its guard, as prose"
       attribute failure: name? syntax "the failure a handler handles: on <Failure>"
       attribute scenario: name? syntax "the scenario a loop, an opt or a branch names"
+      attribute story-scenario: name? syntax "the scenario of its story a ref stands for"
+      attribute expands: name? derived identity "the story a ref stands for"  // holds identity
+      attribute lanes: text? derived "each lifeline a ref stands over, as name=type; no type when it stands outside"
     }
   }
 }

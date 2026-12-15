@@ -3,7 +3,7 @@ domain driftspec {
     // view -> view
     entity diagram : view top "a view asked of the model" {                // top
       attribute kind: diagram-kind? "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment"  // closed
-      attribute title: text? "what a walkthrough is about, in one line (DS-468)"
+      attribute title: text? "what a walkthrough is about, in one line"  // DS-468
       attribute include: patterns = [] "what it shows"  // patterns
       attribute exclude: patterns = [] "what it leaves out"
       attribute open: patterns = [] "the boxes it keeps open, and the way to each; alone, every other box closes"

@@ -4,7 +4,7 @@
 domain driftspec {
   module structure {
     entity box : common.structure abstract {
-      attribute language: name? held "what its code is written in, one lowercase word; held by what holds it unless it says otherwise"
+      attribute language: name? held "what its code is written in: any language, one lowercase word (cpp, c, python, go, erlang); held by what it holds unless that says otherwise"
       ref modules -> module [0..*] : contains  inverse holder
       ref usecases -> artefacts.usecase [0..*] : contains  inverse holder
       ref interfaces -> interface [0..*] : contains  inverse holder
