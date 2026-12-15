@@ -36,7 +36,9 @@ set(FLEET_GIT
 set(FLEET_GIT_DEFAULT "https://gitlab.semantiqa.dev/deriva/drift")
 set(FLEET_PINNED
     "$ENV{FLEET_PINNED}"
-    CACHE STRING "set: under FLEET_GIT, each library at its PIN, not the change's branch")
+    CACHE
+      STRING
+      "set: under FLEET_GIT, each library at its PIN, not the change's branch")
 set(FLEET_REGISTRY
     "$ENV{FLEET_REGISTRY}"
     CACHE STRING "the generic package registry of third-party archives")
