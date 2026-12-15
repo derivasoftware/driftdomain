@@ -597,3 +597,17 @@ add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
 set_tests_properties(test_generated_cost PROPERTIES TIMEOUT 300)
+
+# What generating ds's checks costs (DS-1184, REQ-01657-1): dd read of domains/driftspec and dsgenerator writing one
+# class, each counted whole; held on a Release build (the runs take about 1 s)
+add_executable(test_generation_cost tests/integration/drift/dd/generated/test_generation_cost.cpp)
+add_dependencies(test_generation_cost dd)
+if(PRUEBA_INCLUDE_DIR)
+  target_include_directories(test_generation_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
+endif()
+target_include_directories(test_generation_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")
+target_link_libraries(test_generation_cost PRIVATE GTest::gtest_main)
+target_compile_definitions(test_generation_cost PRIVATE DD_COMMAND="$<TARGET_FILE:dd>" DD_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+  DD_PYTHON="${Python3_EXECUTABLE}" DD_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
+add_test(NAME test_generation_cost COMMAND test_generation_cost)
+set_tests_properties(test_generation_cost PROPERTIES TIMEOUT 300)
