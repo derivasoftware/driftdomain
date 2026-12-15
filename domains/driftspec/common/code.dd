@@ -64,6 +64,7 @@ domain driftspec {
     code W-RULE-NO-CLAIM : warning "A rule says neither what holds nor what must never happen, or says both." fix "Write one of holds: <condition> or never: <condition>."
     code W-DEFINITION-NO-CASE : warning "A definition says no case in which it holds: nothing ever belongs to it." fix "Write if <literals>."
     code E-RULE-BROKEN : error "The model breaks a rule: a binding of its ranges with no answer to holds, or with one to never." fix "Change the design so the rule holds, or the rule if it says what nobody meant."
+    code W-RULE-BROKEN : warning "The model breaks a rule written with severity: warning, as E-RULE-BROKEN says of any other rule; it marks what is pending and leaves the check passing." fix "Change the design so the rule holds, or remove the rule once what it marks is done."
     code E-RULE-UNKNOWN : error "A rule or a definition names a kind, a relation, an entity or a definition that the language or the model does not declare." fix "Write a kind or a relation of the metamodel, a qualified entity that exists, a definition in scope."
     code E-RULE-ARITY : error "A definition is applied to a number of arguments it does not take." fix "Pass one per parameter."
     code E-RULE-UNSAFE : error "A variable is tested by a negation or a comparison, or is a parameter of a definition, and no positive literal binds it." fix "Name it in a relation, a kind, a containment or a definition first."

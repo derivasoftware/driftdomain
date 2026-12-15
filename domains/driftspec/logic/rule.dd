@@ -10,7 +10,15 @@ domain driftspec {
       attribute holds: text? syntax(holds) "what holds for each of them: literals over the model"
       attribute never: text? syntax(never) "what must never happen, instead of holds: literals over the model"
       attribute verified-by: names = [] "the tests that prove a rule the model cannot evaluate"
+      attribute severity: rule-severity? "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes"  // closed (DS-1146)
       attribute rationale: text? "why it is so"
+    }
+
+    // W-FIELD-VALUE (common/diagnostic.dd says how): a rule's severity (DS-1146)
+    check W-FIELD-VALUE : warning {
+      for logic.rule x, v in outside(x.severity)
+      values { kind: kind(x), all: join(members(rule-severity), ", ") }
+      message "{kind} {x} has severity: {v}, which is none of {all}"
     }
 
     // as ds's RuleCheck: a rule says one claim, one holds or one never; ds export writes a clause's lines joined by `;`,
