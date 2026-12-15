@@ -1478,9 +1478,6 @@ package driftdomain@driftdomain {
         + looped(var: str, over: str | None, said: str, closed: tuple | None) -> str { @requirement REQ-01626-1 }
         + run(made: list[tuple[str, dict, str]]) -> str
         + every(made: list) -> dict { @requirement REQ-01435-1 }
-        + static relations(every: dict) -> set { @requirement REQ-01435-1 }
-        + needs(every: dict) -> list[str] { @requirement REQ-01435-1 }
-        + static meets(read: set, made: list) -> bool { @requirement REQ-01435-1 }
         + static holders(name: str, kind: str, targets: tuple) -> str
         + static closure(name: str, spec: tuple) -> str
         + header(codes: list[str], path: str) -> str
@@ -1531,6 +1528,16 @@ package driftdomain@driftdomain {
         + static among(kinds: list[str]) -> str
         + static call(member: str) -> str
         + static calls(reads: dict) -> str
+      }
+    }
+    module dsneeds {
+      class DsNeeds {                          // the ds steps a generated class's checks need run first (DS-1070)
+        @requirement REQ-01435-1
+        + steps: dict
+        + fields: set
+        + static relations(every: dict) -> set
+        + needs(every: dict) -> list[str]
+        + static meets(read: set, made: list) -> bool
       }
     }
     module dshelpers {

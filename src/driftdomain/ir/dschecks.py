@@ -8,6 +8,7 @@ from driftdomain.ir.dscycles import DsCycles
 from driftdomain.ir.dsdomain import DsDomain
 from driftdomain.ir.dsexpressions import DsExpressions
 from driftdomain.ir.dshelpers import DsHelpers
+from driftdomain.ir.dsneeds import DsNeeds
 from driftdomain.ir.names import Names
 
 
@@ -446,37 +447,6 @@ class DsChecks:
         return every
 
     @staticmethod
-    def relations(every: dict) -> set:
-        """The relations of ds the sets are made of: a set's, a closure's and the sets its where reads, a member
-        index's, a cycle walk's (DS-1070)."""
-        out: set = set()
-        for how, of in every.values():
-            if how == "closure":
-                out |= {of[1]} | {kind for kind, _ in dict(of[7]).values()}
-            elif how in ("members", "cycles"):
-                out.add(of[0] if how == "members" else of)
-            else:
-                out.add(how)
-        return out
-
-    def needs(self, every: dict) -> list[str]:
-        """The ds steps that make what the checks read, by their keys in ds's Checker, in key order: each step the
-        mapping says makes a relation they read or writes a field they read (DS-1070)."""
-        relations = self.relations(every)
-        return sorted(step for step, made in self.domain.steps.items()
-                      if self.meets(relations, made.get("relations", [])) or self.meets(self.fields, made.get("fields", [])))
-
-    @staticmethod
-    def meets(read: set, made: list) -> bool:
-        """Whether a step's makings meet what is read: * on either side any of the other; a name ending .* each name
-        it begins (escape.* is escape.<name>)."""
-        if not read or not made:
-            return False
-        if "*" in made or "*" in read:
-            return True
-        return any(r == m or (m.endswith(".*") and r.startswith(m[:-1])) for r in read for m in made)
-
-    @staticmethod
     def holders(name: str, kind: str, targets: tuple) -> str:
         """Each holder's members by R, the relation ds keeps R as (its base: contains), made once per walk: one pass
         over that relation's own, each member found by its id and kept when of R's kind (DS-1049)."""
@@ -546,7 +516,8 @@ class DsChecks:
         includes = "".join(f"#include <{h}>\n" for h in sorted({"cstddef", "string"} | {
             h for use in self.uses for h in needs.get(use, [])}))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
-        steps = ", ".join(json.dumps(s) for s in self.needs(self.every([(m, sets, k) for m, _, _, sets, k in made])))
+        steps = ", ".join(json.dumps(s) for s in DsNeeds(self.domain.steps, self.fields).needs(
+            self.every([(m, sets, k) for m, _, _, sets, k in made])))
         run += f"\nstd::vector<std::string> {self.name}::needs() {{ return {{{steps}}}; }}\n"
         core = "#include \"drift/core/text/Text.hpp\"\n" if "split" in self.uses else ""  # splitTrimmed (DS-1109)
         model = core + "".join(f"#include \"drift/ds/model/{h}.hpp\"\n" for h in sorted(
