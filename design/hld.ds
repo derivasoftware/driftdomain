@@ -181,88 +181,136 @@ package family {                            // the drift family: organisation, n
     tags: architecture, drift-family
   }
 
-  package driftcore {                       // the engine: its HLD and LLDs are driftcore's (design/hld.ds, design/ds)
+  package driftcore {                       // the engine and the services; its HLD and LLDs are driftcore's
     language: cpp
-    interface parse {                       // a language's files into trees, by the grammar and words a tool hands it
-      kind: library
+    module engine {                         // the generic engine (REQ-01675-1): drift::core::{kind, facts, rules, query}
+      interface kind {                  // the kind table: the bases and the root relation, each domain's kinds by name
+        kind: library
+      }
+      interface facts {                 // one version of a model as facts
+        kind: library
+      }
+      interface rules {                 // the rule engine: facts surface, search, validator, evaluator
+        kind: library
+      }
+      interface query {                 // query patterns over the generic graph
+        kind: library
+      }
+      // The seams the engine declares and each tool carries out (REQ-01676-1): drift::core::rules (DS-1201 T4, !168).
+      // ds carries them out over its model in driftspec's check::DsDomain until DS-1203 generates them; dc and
+      // dd the same. Drawn as realisation once a design can name a class of another workspace (DS-1211).
+      interface IDomain {               // a domain as the engine reads it: IKinds, IRelations and IWords
+        kind: library
+      }
+      interface IKinds {                // whether a word is a kind; constant and namespace kinds
+        kind: library
+      }
+      interface IRelations {            // the relations and the kinds each joins, by descent
+        kind: library
+      }
+      interface IWords {                // the fields, closed values and severity words
+        kind: library
+      }
+      interface FactWords {             // the words a tool's facts are read by
+        kind: library
+      }
+      interface INames {                // how a written name resolves in a scope
+        kind: library
+      }
+      interface IPlaces {               // where the tool read an entity
+        kind: library
+      }
+      interface IOutput {               // what the evaluator hands back: breaches, tables, what a rule speaks of
+        kind: library
+      }
+      interface Checks {                // the row of the tool's catalogue each finding the engine tells stands for
+        kind: library
+      }
     }
-    interface kind {                        // the kind table: the bases, the relation root, each domain's kinds by name
-      kind: library
-    }
-    interface facts {                       // one version of a model as facts, read by any engine part
-      kind: library
-    }
-    interface rules {                       // the rule engine: facts surface, search, validator, evaluator
-      kind: library
-    }
-    interface query {                       // query patterns over the generic graph
-      kind: library
-    }
-    interface finding {                     // the catalogue mechanism and the findings, a tool's rows in it
-      kind: library
-    }
-    interface render {                      // render IR, layout and emit, on a tool's notation and palette
-      kind: library
-    }
-    interface viewer {                      // the scene and the viewer's page every tool shows
-      kind: library
-    }
-    interface delta {                       // what changed between two versions, from their facts
-      kind: library
-    }
-    // The seams a tool carries out for the engine (REQ-01676-1): declared in drift::core::rules, carried out by each
-    // tool over its own model (ds: check/DsDomain until DS-1203 generates them).
-    interface seams {
-      kind: library
+    module services {                       // the generic services every tool uses (REQ-01681-1)
+      interface parse {                 // a language's files into trees, by the grammar and words a tool hands it
+        kind: library
+      }
+      interface render {                // render IR, layout and emit, on a tool's notation and palette
+        kind: library
+      }
+      interface viewer {                // the scene and the viewer's page
+        kind: library
+      }
+      interface delta {                 // what changed between two versions, from their facts
+        kind: library
+      }
+      interface finding {               // the catalogue mechanism and the findings
+        kind: library
+      }
     }
   }
 
-  package driftspec {                       // ds: software design as text; grammar, use cases, projectors stay its own
+  package driftspec {                       // ds: software design as text; its modules are driftspec's (design/hld.ds)
     language: cpp
-    @consumes family@driftcore@parse
-    @consumes family@driftcore@kind
-    @consumes family@driftcore@facts
-    @consumes family@driftcore@rules
-    @consumes family@driftcore@query
-    @consumes family@driftcore@finding
-    @consumes family@driftcore@render
-    @consumes family@driftcore@viewer
-    @consumes family@driftcore@delta
-    @consumes family@driftcore@seams
     interface ds {
       kind: cli
     }
+    interface domain {                      // its domain, generated by dd from its .dd (REQ-01678-1)
+      kind: library
+    }
+    module model {                          // the generated domain lands here: the metamodel's kinds (MetamodelKinds)
+      @consumes family@driftcore@engine::kind
+      @consumes family@driftcore@engine::facts
+    }
+    module parse {                          // its grammar, handed to the core's parse
+      @consumes family@driftcore@services::parse
+    }
+    module bind { }
+    module check {                          // its findings' content, and the generated checks (DS-1183)
+      @consumes family@driftcore@engine::rules
+      @consumes family@driftcore@services::finding
+    }
+    module render {                         // its render projectors: its model into the core's render IR
+      @consumes family@driftcore@services::render
+    }
+    module scene {
+      @consumes family@driftcore@services::viewer
+    }
+    module query {
+      @consumes family@driftcore@engine::query
+    }
+    module axis { }
+    module machine { }
+    module exporter { }
+    module api { }
+    module app {                            // its use cases: the verbs, composed
+      @consumes family@driftcore@services::delta
+    }
   }
 
-  package driftcause {                      // dc: causal models; out of scope for now (Owner, 2026-12-15)
+  package driftcause {            // dc: causal models; out of scope for now (Owner, 2026-12-15)
     language: cpp
-    @consumes family@driftcore@parse
-    @consumes family@driftcore@finding
-    @consumes family@driftcore@render
-    @consumes family@driftcore@seams
     interface dc {
       kind: cli
     }
-  }
-
-  package cinema {                       // a tool: uses driftcore today, a generated domain later
-    language: cpp
-    @consumes family@driftcore@parse
-    @consumes family@driftcore@finding
-    @consumes family@driftcore@seams
-    interface a tool {
-      kind: cli
+    interface domain {                      // its domain, generated by dd from its .dd (REQ-01678-1)
+      kind: library
     }
   }
 
-  package driftdomain {                     // dd: its parts are package driftdomain below, beside the family
+  package cinema {             // a tool: processes; its domain to come
     language: cpp
-    @consumes family@driftcore@parse
-    @consumes family@driftcore@kind
-    @consumes family@driftcore@finding
-    @consumes family@driftcore@seams
+    interface a tool {
+      kind: cli
+    }
+    interface domain {                      // its domain, generated by dd from its .dd (REQ-01678-1)
+      kind: library
+    }
+  }
+
+  package driftdomain {                     // dd: its code is package driftdomain below, beside the family
+    language: cpp
     interface dd {
       kind: cli
+    }
+    interface domain {                      // dd's own domain, generated the same way (DS-1204)
+      kind: library
     }
   }
 }
@@ -287,8 +335,25 @@ package driftdomain {
   }
 }
 
-diagram HLD_Family {
+// Three views of the family, one idea each (DS-1209).
+// Generation: dd's generator (driftdomain.ir's DsGenerator, which writes ds's domain today) writes each tool's domain. ds has no relation for "generates" yet
+// (carded under DS-1180), so the view sets the generator beside the domains it writes, with no arrow.
+diagram HLD_Generation {
+  kind: class
+  include: driftdomain@driftdomain@ir::dsgenerator::DsGenerator, family@driftspec@domain, family@driftcause@domain, family@cinema@domain, family@driftdomain@domain
+  hide: fields, methods
+}
+
+// The seams: the engine's interfaces a tool carries out. ds carries them out in driftspec's check::DsDomain; dc, a tool
+// and dd the same (realisation drawn once DS-1211 lets a design name another workspace's class).
+diagram HLD_Seams {
   kind: interface
-  include: family@*
-  close: package
+  include: family@driftcore@engine::IDomain, family@driftcore@engine::IKinds, family@driftcore@engine::IRelations, family@driftcore@engine::IWords, family@driftcore@engine::FactWords, family@driftcore@engine::INames, family@driftcore@engine::IPlaces, family@driftcore@engine::IOutput, family@driftcore@engine::Checks
+}
+
+// A tool: ds's modules over the core's engine and services. Its generated domain lands in model; its grammar in
+// parse; its findings' content in check; its projectors in render; its use cases in app.
+diagram HLD_Tool {
+  kind: interface
+  include: family@driftspec@*, family@driftcore@engine::kind, family@driftcore@engine::facts, family@driftcore@engine::rules, family@driftcore@engine::query, family@driftcore@services::*
 }
