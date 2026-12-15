@@ -105,7 +105,9 @@ class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*
 
 TEST_P(TestGeneratedCost, GivesTheEnginesFindingsAndGrowsLinearly) {
   const auto [name, instances, domain, check] = GetParam();
-  const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name));
+  // a directory this run owns: stamped, so one another user left in a shared /tmp is never in its way (DS-1184)
+  const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+  const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name) + "-" + std::to_string(stamp));
   fs::create_directories(dir);
   std::array<Run, 2> engine, generated;
   const auto start = std::chrono::steady_clock::now();
