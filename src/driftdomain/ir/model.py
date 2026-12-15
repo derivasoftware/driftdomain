@@ -18,12 +18,13 @@ class Model:
     """Every kind qualified, its descent, and its attributes, refs and rules as the instances of that kind carry them
     (inherited, from its traits, its own); the checks of each domain; the layers' refs on the kinds they join."""
 
-    BASES = frozenset({"static", "dynamic", "logic", "view", "finding"})
-
     def __init__(self, doc: dict):
         if doc.get("ir") != "dd-ir/0":
             raise ValueError("not a dd-ir/0 document")
         self.doc: dict = doc
+        if "bases" not in doc:
+            raise ValueError("a dd-ir/0 document without the core's bases: read it again with this dd")
+        self.bases: frozenset[str] = frozenset(doc["bases"]["entities"])  # the core's, as the reader wrote them (DS-1203)
         self.traits: dict[str, dict] = {t["name"]: t for t in doc.get("traits", [])}
         self.enums: dict[tuple[str, str], Enumeration] = {}
         self.kinds: dict[str, Kind] = {}
@@ -166,7 +167,7 @@ class Model:
 
     def _kind(self, domain: str, e: dict) -> None:
         qname = f"{domain}:{e['name']}"
-        parent = None if e["parent"] in self.BASES else self.qualify(domain, e["parent"])
+        parent = None if e["parent"] in self.bases else self.qualify(domain, e["parent"])
         k = Kind(qname, domain, e["name"], parent, e.get("name_pattern"), e.get("revision"))
         k.abstract = bool(e.get("abstract"))  # DS-974: the generated load refuses an instance of it, as the engine
         for tname in e.get("traits", []):

@@ -7,8 +7,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
+# the core's bases as dd's reader writes them into every document (DS-1203)
+BASES = {"entities": ["static", "dynamic", "logic", "view", "finding"],
+         "relations": ["relation", "of", "constrains", "traces", "shows", "about", "raised-by"]}
+
 SMALL = {
     "ir": "dd-ir/0",
+    "bases": BASES,
     "traits": [],
     "layers": [],
     "domains": [{
@@ -52,6 +57,7 @@ def model(small):
 
 DS_SMALL = {
     "ir": "dd-ir/0",
+    "bases": BASES,
     "traits": [],
     "domains": [{
         "name": "driftspec",

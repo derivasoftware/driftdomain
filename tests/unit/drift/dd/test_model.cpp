@@ -14,8 +14,18 @@ TEST(TestModel, QualifiesABareNameByItsDomain) {
   // a path's :: is no domain: it is qualified as a bare name is, and one written with its domain is kept (DS-957)
   EXPECT_EQ(Model::qualify("shop@store::Order", "d"), "d:shop@store::Order");
   EXPECT_EQ(Model::qualify("e:shop@store::Order", "d"), "e:shop@store::Order");
-  EXPECT_TRUE(Model::isBase("static"));
+}
+
+/// The bases are the core's kind table's, and the IR carries them in the core's order (DS-1203).
+TEST(TestModel, TheBasesAreTheCoresKindTables) {
+  for (const char* base : {"static", "dynamic", "logic", "view", "finding"}) EXPECT_TRUE(Model::isBase(base)) << base;
   EXPECT_FALSE(Model::isBase("req"));
+  EXPECT_FALSE(Model::isBase("artefact"));  // a trait now, lifecycle (METADOMAIN-2)
+  EXPECT_FALSE(Model::isBase("relation"));  // a relation base, not an entity's
+  const Json bases = Model::bases();
+  EXPECT_EQ(bases["entities"], Json::array({"static", "dynamic", "logic", "view", "finding"}));
+  EXPECT_EQ(bases["relations"].front(), "relation");
+  EXPECT_EQ(bases["relations"].size(), 7u);
 }
 
 TEST(TestModel, FindsAKindAndItsDescent) {

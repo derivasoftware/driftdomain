@@ -1413,6 +1413,7 @@ package driftdomain@driftdomain {
       class Model {
         @requirement REQ-00903-1
         + doc: dict
+        + bases: frozenset[str]   // DS-1203: the core's entity bases, as the document carries them
         + traits: dict[str, dict]
         + enums: dict[tuple[str, str], Enumeration]
         + kinds: dict[str, Kind]

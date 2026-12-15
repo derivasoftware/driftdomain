@@ -64,7 +64,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN cd00efd9d2c751998107139d6a9be91a5fb3034d)  # v0.2.100, the core ds pins: its generated checks compile there (DS-1187); FieldClass Restated (DS-1206)
+              PIN 9c3872f28b89cf8a393033b1367a495a468687fe)  # v0.2.106, the core ds pins (DS-1187): the kind table with the root relation, whose bases dd reads (DS-1203)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)

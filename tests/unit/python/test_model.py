@@ -13,6 +13,16 @@ class TestModel:
         with pytest.raises(ValueError, match="not a dd-ir/0 document"):
             Model({"ir": "other", "domains": []})
 
+    def test_a_document_without_the_cores_bases_is_refused(self):
+        """DS-1203: the bases are the core's, carried by the document; the generator keeps no copy of its own."""
+        with pytest.raises(ValueError, match="without the core's bases"):
+            Model({"ir": "dd-ir/0", "domains": []})
+
+    def test_a_parent_the_document_names_a_base_is_a_root(self):
+        doc = {"ir": "dd-ir/0", "bases": {"entities": ["thing"], "relations": ["relation"]}, "traits": [], "layers": [],
+               "domains": [{"name": "t", "entities": [{"name": "a", "parent": "thing"}]}]}
+        assert Model(doc).kinds["t:a"].parent is None
+
     def test_kinds_are_qualified_and_ordered_bases_first(self, model):
         assert [k.qname for k in model.order] == ["t:item", "t:special"]
         assert model.kinds["t:special"].parent == "t:item"
