@@ -1584,6 +1584,7 @@ package driftdomain@driftdomain {
         + kinds(entity: str, module: str | None) -> list[str]
         + chain(entity: str) -> list[dict]
         + descends(entity: str, ancestor: str) -> bool
+        + carries(entity: str, trait: str) -> bool   // the trait on it or an ancestor: common.lifecycle makes an artefact (DS-1203)
         + members(entity: str, what: str, own: bool) -> list[dict]
         + member(entity: str, what: str, name: str) -> dict | None
         + static targets(ref: dict) -> list[str]

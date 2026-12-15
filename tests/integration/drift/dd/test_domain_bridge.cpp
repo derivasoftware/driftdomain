@@ -53,7 +53,7 @@ TEST_F(TestDomainBridge, AnExtensionThatRedeclaresAnAttributeIsRefusedWhereItIsW
   std::string out, err;
   EXPECT_NE(dd({"read", driftspec(), at("bridge-clash").string()}, out, err), 0);
   EXPECT_NE(err.find("clash.dd:3:15: extend driftspec:artefacts.requirement declares title, which driftspec:artefacts.requirement "
-                     "already has from entity driftspec:common.artefact"),
+                     "already has from trait common.lifecycle"),
             std::string::npos)
       << err;
   EXPECT_NE(err.find("clash.dd:5:15: extend driftspec:artefacts.requirement declares extension"), std::string::npos) << err;

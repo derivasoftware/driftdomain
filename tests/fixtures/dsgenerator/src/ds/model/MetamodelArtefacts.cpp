@@ -5,7 +5,7 @@ namespace drift {
 namespace ds {
 namespace model {
 
-// The fields every artefact carries: the domain's common.artefact.
+// The fields every artefact carries: the domain's common.lifecycle.
 std::vector<FieldSpec> Metamodel::artefact() { return {writtenField("title", FieldType::Text, "one sentence that names it"), writtenField("text", FieldType::Text, "what it says, in full"), writtenField("rationale", FieldType::Text, "why it is so"), closed("status", FieldType::Status, "draft, approved or obsolete", {"draft", "approved", "obsolete"}), writtenField("tags", FieldType::Names, "words to find it by"), writtenField("owner", FieldType::Name, "who answers for it")}; }
 
 // The kinds of the domain's module artefacts, in the order of their identities.

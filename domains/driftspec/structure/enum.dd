@@ -1,7 +1,7 @@
 domain driftspec {
   module structure {
     entity enum : common.classifier "a closed set of values" {
-      attribute visibility: visibility? syntax "- when private to its parent, # when protected, + otherwise"
+      attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
       attribute values: names = [] syntax "its values"
     }
   }
