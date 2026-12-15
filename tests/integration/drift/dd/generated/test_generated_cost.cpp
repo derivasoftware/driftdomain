@@ -1,11 +1,14 @@
-// What a generated domain's command costs against the engine it replaces (DS-964, DS-953's rule): over an engine
+// What a generated domain's command does against the engine it replaces (DS-964, DS-953's rule): over an engine
 // case's instance document copied N and 2N times (each copy's names and tags renamed apart, its refs with them), the generated
-// <case>_check gives dd check's findings byte for byte, executes no more instructions than dd check at either size,
-// and grows less than 2^1.5 times when the document doubles, the generic complexity recogniser's bound for a
-// superlinear site (SPIKE-complexity-2). Counted by prueba's hardware counter (DDEV-1655), commands and all, never
-// timed; where the machine or the build cannot count, the test skips naming why. The runs take about 1 s. A command
-// that hangs never comes back from popen, so ctest's TIMEOUT on this test stops it (CMakeLists.txt); the guard here
-// fails one that comes back but took far longer than it should (60 s), counter or not.
+// <case>_check gives dd check's findings byte for byte, and its instructions grow less than 2^1.5 times when the
+// document doubles, the generic complexity recogniser's bound for a superlinear site (SPIKE-complexity-2). It no longer
+// holds the command to dd check's instructions: both read the same JSON document, so that comparison measured the
+// document's parse and load, not the generated checks (DS-1184). What the
+// generated checks cost where they run is ds's REQ-01656-1, counted inside ds check. Counted by prueba's hardware
+// counter (DDEV-1655), commands and all, never timed; where the machine or the build cannot count, the test skips
+// naming why. The runs take about 1 s. A command that hangs never comes back from popen, so ctest's TIMEOUT on this
+// test stops it (CMakeLists.txt); the guard here fails one that comes back but took far longer than it should (60 s),
+// counter or not.
 #include <gtest/gtest.h>
 
 #include "drift/dd/test/Counted.hpp"
@@ -100,7 +103,7 @@ class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*
   }
 };
 
-TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
+TEST_P(TestGeneratedCost, GivesTheEnginesFindingsAndGrowsLinearly) {
   const auto [name, instances, domain, check] = GetParam();
   const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name));
   fs::create_directories(dir);
@@ -117,7 +120,6 @@ TEST_P(TestGeneratedCost, CostsNoMoreThanTheEngineAndGrowsLinearly) {
   fs::remove_all(dir);
   ASSERT_LT(seconds, kHangSeconds) << "a check hung: not a cost, a runaway";
   DD_SKIP_UNLESS_COUNTED(generated[0].why);
-  for (int s = 0; s < 2; ++s) EXPECT_LE(generated[s].instructions, engine[s].instructions) << name << " size " << s;
   const double growth = static_cast<double>(generated[1].instructions) / static_cast<double>(generated[0].instructions);
   RecordProperty("growth", std::to_string(growth));
   EXPECT_LT(growth, kBound) << name << ": " << generated[0].instructions << " then " << generated[1].instructions;
