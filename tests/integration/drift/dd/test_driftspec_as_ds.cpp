@@ -1,6 +1,6 @@
 // The driftspec domain says what ds reports (DS-1027): tests/fixtures/engine/driftspec/ds holds one case of each of the
 // domain's 17 codes as ds writes it (shop.ds), the same workspace as dd reads it (shop.instances.json, from ds's export),
-// what ds 0.3.116 reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
+// what ds at DS_VERSION reports of it (shop.ds.json) and the table from ds's ids to dd's names (shop.names.json). dd check over
 // domains/driftspec gives the findings ds gives, each with ds's code, subject, message and line, save the differences
 // the domain's language cannot say, each named here with its reason.
 #include <gtest/gtest.h>

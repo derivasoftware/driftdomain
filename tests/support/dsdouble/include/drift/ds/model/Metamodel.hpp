@@ -21,8 +21,8 @@ struct FieldSpec {
 };
 
 /// Makes a finding from a code, as ds's Metamodel::finding does through its catalogue, says which fields a kind declares,
-/// as ds's Metamodel::fieldOf does, and names a kind, as its nameOf does: the kinds the double has, from ds's tables
-/// (driftspec 62456d72, include/drift/ds/model/Metamodel.hpp and the artefact, structure, behaviour, logic and views tables).
+/// as ds's Metamodel::fieldOf does, and names a kind, as its nameOf does: the kinds the double has, each with the fields
+/// ds at DS_VERSION declares for it (its export's metamodel, tests/fixtures/engine/driftspec/ds/shop.export.json; DS-1187).
 class Metamodel {
  public:
   drift::core::finding::Finding finding(Code code, std::string message, drift::core::finding::Location location,
@@ -46,22 +46,36 @@ class Metamodel {
                                                        {Code::W_OPERATION_NO_BEHAVIOUR, "W-OPERATION-NO-BEHAVIOUR"},
                                                        {Code::W_INTERFACE_SIGNATURE, "W-INTERFACE-SIGNATURE"},
                                                        {Code::W_FIELD_VALUE, "W-FIELD-VALUE"}};
-    return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location),
-            std::move(subject)};
+    return {kNames.at(code), drift::core::finding::SeverityId(0), std::move(message), std::move(location), std::move(subject)};
   }
 
   /// The word a message names `kind` by, as ds's Metamodel::nameOf writes it: its keyword (Metamodel::buildNames, DS-1031).
   const std::string& nameOf(Kind kind) const {
-    static const std::map<Kind, std::string> kNames = {
-        {Kind::Package, "package"},     {Kind::Requirement, "requirement"}, {Kind::Verification, "verification"},
-        {Kind::Constraint, "constraint"}, {Kind::Definition, "definition"},   {Kind::Rule, "rule"},
-        {Kind::Diagram, "diagram"},     {Kind::UseCase, "usecase"},        {Kind::Outcome, "outcome"},
-        {Kind::View, "view"},           {Kind::Sequence, "sequence"},       {Kind::Message, "message"},
-        {Kind::Frame, "frame"},         {Kind::State, "state"},     {Kind::Step, "step"},
-        {Kind::Module, "module"},       {Kind::Interface, "interface"}, {Kind::Operation, "operation"},
-        {Kind::Class, "class"},         {Kind::Enum, "enum"},           {Kind::Function, "function"},
-        {Kind::Method, "method"},       {Kind::Attribute, "attribute"}, {Kind::Operator, "operator"},
-        {Kind::Deployment, "deployment"}};
+    static const std::map<Kind, std::string> kNames = {{Kind::Package, "package"},
+                                                       {Kind::Requirement, "requirement"},
+                                                       {Kind::Verification, "verification"},
+                                                       {Kind::Constraint, "constraint"},
+                                                       {Kind::Definition, "definition"},
+                                                       {Kind::Rule, "rule"},
+                                                       {Kind::Diagram, "diagram"},
+                                                       {Kind::UseCase, "usecase"},
+                                                       {Kind::Outcome, "outcome"},
+                                                       {Kind::View, "view"},
+                                                       {Kind::Sequence, "sequence"},
+                                                       {Kind::Message, "message"},
+                                                       {Kind::Frame, "frame"},
+                                                       {Kind::State, "state"},
+                                                       {Kind::Step, "step"},
+                                                       {Kind::Module, "module"},
+                                                       {Kind::Interface, "interface"},
+                                                       {Kind::Operation, "operation"},
+                                                       {Kind::Class, "class"},
+                                                       {Kind::Enum, "enum"},
+                                                       {Kind::Function, "function"},
+                                                       {Kind::Method, "method"},
+                                                       {Kind::Attribute, "attribute"},
+                                                       {Kind::Operator, "operator"},
+                                                       {Kind::Deployment, "deployment"}};
     return kNames.at(kind);
   }
 
@@ -69,39 +83,38 @@ class Metamodel {
   /// suffix of one character or more (local.* takes local.x, not local.), as ds's Metamodel::matches.
   const FieldSpec* fieldOf(Kind kind, const std::string& key) const {
     static const std::map<Kind, std::set<std::string>> kDeclared = {
-        {Kind::Requirement, {"title", "status", "text", "rationale", "tags", "owner", "parent"}},
+        {Kind::Requirement, {"title", "status", "text", "rationale", "tags", "owner", "parent", "note"}},
         {Kind::Verification,
          {"title", "status", "text", "rationale", "tags", "owner", "method", "tests", "test", "evidence", "level", "precondition",
-          "postcondition"}},
-        {Kind::Constraint, {"title", "status", "text", "rationale", "tags", "owner", "category", "bok"}},
+          "postcondition", "note"}},
+        {Kind::Constraint, {"title", "status", "text", "rationale", "tags", "owner", "category", "bok", "note"}},
         {Kind::UseCase,
-         {"title", "status", "text", "rationale", "tags", "owner", "operation", "params", "returns", "escapes", "escape.*"}},
-        {Kind::Package, {"title", "owner", "language"}},
-        {Kind::Module, {"visibility", "language"}},
-        {Kind::Interface, {"kind", "transport", "encoding"}},
-        {Kind::Operation,
-         {"params", "returns", "fails", "escapes", "escape.*", "command", "stdout", "stderr", "exit *"}},
+         {"title", "status", "text", "rationale", "tags", "owner", "operation", "params", "returns", "escapes", "escape.*", "note"}},
+        {Kind::Package, {"title", "owner", "language", "note"}},
+        {Kind::Module, {"visibility", "language", "note"}},
+        {Kind::Interface, {"kind", "transport", "encoding", "note"}},
+        {Kind::Operation, {"params", "returns", "fails", "escapes", "escape.*", "command", "stdout", "stderr", "exit *", "types", "note"}},
         {Kind::Class, {"visibility", "note", "stereotypes", "params", "operators", "bound.*", "bases"}},
-        {Kind::Enum, {"visibility", "values"}},
-        {Kind::Function, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template"}},
-        {Kind::Method, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template"}},
-        {Kind::Attribute, {"type", "visibility", "default"}},
-        {Kind::Operator, {"symbol", "params", "returns"}},
-        {Kind::Definition, {"title", "parameters", "if", "rationale"}},
-        {Kind::Outcome, {"text", "returns", "fails"}},
-        {Kind::View, {"text"}},
-        {Kind::Sequence, {"subject", "scenario", "local.*"}},
+        {Kind::Enum, {"visibility", "values", "note"}},
+        {Kind::Function, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template", "types"}},
+        {Kind::Method, {"params", "returns", "visibility", "note", "fails", "escapes", "escape.*", "template", "types"}},
+        {Kind::Attribute, {"type", "visibility", "default", "types", "note"}},
+        {Kind::Operator, {"symbol", "params", "returns", "types", "note"}},
+        {Kind::Definition, {"title", "parameters", "if", "rationale", "note"}},
+        {Kind::Outcome, {"text", "returns", "fails", "note"}},
+        {Kind::View, {"text", "note"}},
+        {Kind::Sequence, {"subject", "scenario", "local.*", "types", "note"}},
         {Kind::Message,
-         {"from", "to", "op", "args", "argc", "result", "return", "fails", "scenario", "type", "from-type", "result_type",
-          "result_scope", "expands", "expands-path", "from-outside"}},
-        {Kind::Frame, {"kind", "condition", "failure", "scenario"}},
-        {Kind::State, {"initial", "final", "transitions", "rules"}},
-        {Kind::Rule, {"title", "for", "where", "holds", "never", "verified-by", "rationale"}},
+         {"from", "to", "op", "args", "argc", "result", "return", "fails", "scenario", "type", "from-type", "result_type", "result_scope",
+          "expands", "expands-path", "from-outside", "note"}},
+        {Kind::Frame, {"kind", "condition", "failure", "scenario", "story", "over", "story-scenario", "expands", "lanes", "note"}},
+        {Kind::State, {"initial", "final", "transitions", "rules", "note"}},
+        {Kind::Rule, {"title", "for", "where", "holds", "never", "verified-by", "rationale", "severity", "note"}},
         {Kind::Diagram,
-         {"kind", "title", "include", "exclude", "open", "close", "cut", "depth", "unfold", "fold", "show", "hide",
-          "neighbours", "for", "where"}},
-        {Kind::Step, {"show", "scenario", "focus", "highlight", "at", "text"}},
-        {Kind::Deployment, {"kind", "version", "title"}}};  // ds's DS-950
+         {"kind", "title", "include", "exclude", "open", "close", "cut", "depth", "unfold", "fold", "show", "hide", "neighbours", "for",
+          "where", "note"}},
+        {Kind::Step, {"show", "scenario", "focus", "highlight", "at", "text", "note"}},
+        {Kind::Deployment, {"kind", "version", "title", "note"}}};  // ds's DS-950
     static std::map<std::string, FieldSpec> specs;
     const auto declared = kDeclared.find(kind);
     if (declared == kDeclared.end()) return nullptr;

@@ -38,8 +38,8 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:p@m::Link",
-          "driftspec:p@m::Client"
+          "driftspec:p@m::Client",
+          "driftspec:p@m::Link"
         ],
         "sequences": [
           "driftspec:p@m::Client::run::sequence"
@@ -72,6 +72,9 @@
       "name": "p@m::Client::link",
       "attributes": {
         "type": "Link",
+        "types": [
+          "Link"
+        ],
         "visibility": "-",
         "refs": true
       },
@@ -91,6 +94,10 @@
       "attributes": {
         "params": "n: int",
         "returns": "none",
+        "types": [
+          "int",
+          "none"
+        ],
         "visibility": "+"
       },
       "refs": {},
@@ -123,7 +130,7 @@
       "kind": "driftspec:behaviour.message",
       "name": "p@m::Client::run::sequence::m0",
       "attributes": {
-        "argc": "2",
+        "argc": 2,
         "args": [
           "50",
           "\"a\""
@@ -149,7 +156,7 @@
       "kind": "driftspec:behaviour.message",
       "name": "p@m::Client::run::sequence::m1",
       "attributes": {
-        "argc": "2",
+        "argc": 2,
         "args": [
           "150",
           "\"b\""
@@ -191,6 +198,11 @@
       "attributes": {
         "params": "msg: int, tag: string",
         "returns": "bool",
+        "types": [
+          "int",
+          "string",
+          "bool"
+        ],
         "visibility": "+"
       },
       "refs": {

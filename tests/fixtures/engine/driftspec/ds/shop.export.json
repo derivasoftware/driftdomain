@@ -1122,7 +1122,8 @@
           }
         ],
         "params": "x: int",
-        "returns": "int"
+        "returns": "int",
+        "types": "int"
       },
       "flags": [],
       "id": "extra@desk::serve",
@@ -1180,6 +1181,7 @@
       "fields": {
         "params": "",
         "returns": "void",
+        "types": "void",
         "visibility": "+"
       },
       "flags": [],
@@ -1782,7 +1784,8 @@
           }
         ],
         "params": "x: int",
-        "returns": "int"
+        "returns": "int",
+        "types": "int"
       },
       "flags": [],
       "id": "shop@api::run",
@@ -1848,6 +1851,7 @@
         ],
         "params": "item: string",
         "returns": "int",
+        "types": "string, int",
         "visibility": "+"
       },
       "flags": [],
@@ -2020,6 +2024,7 @@
       "fields": {
         "params": "",
         "returns": "void",
+        "types": "void",
         "visibility": "+"
       },
       "flags": [],
@@ -2065,6 +2070,7 @@
       "fields": {
         "params": "",
         "returns": "double",
+        "types": "double",
         "visibility": "+"
       },
       "flags": [
@@ -2095,6 +2101,7 @@
         ],
         "params": "unit: string",
         "returns": "int",
+        "types": "string, int",
         "visibility": "+"
       },
       "flags": [],
@@ -2137,6 +2144,7 @@
       "fields": {
         "params": "",
         "returns": "void",
+        "types": "void",
         "visibility": "+"
       },
       "flags": [],
@@ -2169,6 +2177,7 @@
         ],
         "params": "a: int, b: int",
         "returns": "int",
+        "types": "int",
         "visibility": "+"
       },
       "flags": [],
@@ -2202,6 +2211,7 @@
         ],
         "params": "a: int, b: int",
         "returns": "int",
+        "types": "int",
         "visibility": "+"
       },
       "flags": [],
@@ -2284,6 +2294,7 @@
         ],
         "params": "coins: std::set<int>",
         "returns": "int",
+        "types": "std::set, int",
         "visibility": "+"
       },
       "flags": [],
@@ -2331,7 +2342,8 @@
           }
         ],
         "params": "coins: std::vector<int>",
-        "returns": "int"
+        "returns": "int",
+        "types": "std::vector, int"
       },
       "flags": [],
       "id": "sig@drawer::count",
@@ -3691,6 +3703,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none",
             "name": "fails",
             "source": "syntax",
@@ -3900,6 +3919,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -3966,6 +3992,13 @@
             "name": "returns",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {
@@ -4037,6 +4070,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its type names, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "- when private to its parent, + otherwise",
             "name": "visibility",
             "source": "syntax",
@@ -4099,6 +4139,13 @@
             "values": []
           },
           {
+            "meaning": "every type name its parameters and what it gives back name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
+            "values": []
+          },
+          {
             "meaning": "a remark kept with the declaration",
             "name": "note",
             "source": "written",
@@ -4137,6 +4184,13 @@
             "name": "local.*",
             "source": "syntax",
             "type": "type",
+            "values": []
+          },
+          {
+            "meaning": "every type name its locals and participants name, declared or not, once each",
+            "name": "types",
+            "source": "derived",
+            "type": "names",
             "values": []
           },
           {
@@ -4617,6 +4671,16 @@
             "source": "written",
             "type": "names",
             "values": []
+          },
+          {
+            "meaning": "error, when it is not written: a breach fails the check; warning: a breach is told and the check passes",
+            "name": "severity",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "error",
+              "warning"
+            ]
           },
           {
             "meaning": "why it is so",
@@ -6946,7 +7010,7 @@
       "to": "spelt@inner"
     }
   ],
-  "version": "0.3.121",
+  "version": "0.3.130",
   "walkthroughs": [
     {
       "id": "diagram:WALK_Empty",

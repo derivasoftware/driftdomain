@@ -77,10 +77,10 @@
           "driftspec:shop@store::Order"
         ],
         "rules": [
-          "driftspec:shop@store::store-approved",
+          "driftspec:shop@store::classes-in-store",
           "driftspec:shop@store::shop-titled",
-          "driftspec:shop@store::store-untitled-pairs",
-          "driftspec:shop@store::classes-in-store"
+          "driftspec:shop@store::store-approved",
+          "driftspec:shop@store::store-untitled-pairs"
         ]
       },
       "location": {

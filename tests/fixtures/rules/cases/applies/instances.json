@@ -38,14 +38,14 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart"
-        ],
-        "definitions": [
-          "driftspec:shop@store::derived-from"
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Order"
         ],
         "rules": [
           "driftspec:shop@store::bases-are-classes"
+        ],
+        "definitions": [
+          "driftspec:shop@store::derived-from"
         ]
       },
       "location": {
