@@ -947,29 +947,31 @@ package driftdomain@driftdomain {
     requirement REQ-01690-1 {
       status: draft
       @refines REQ-01685-1
-      title: The Python generator shall write, beside the package, the package's design in DriftSpec, read from the package's code, each class with its bases, fields, properties and methods and each enum with its members
+      title: The Python generator shall write, beside the package, the package's design in DriftSpec, written from the domain's IR apart from the code, each class with its bases, fields and properties and each enum with its members
       text:
         With --design <file.ds> --package <P> [--module kinds] [--requirement R ...] it writes a module of the package
-        P holding a module per file of the package, but its __init__.py: each enum with its members, each class with
-        its bases, its fields and class variables (as annotated), the fields its __init__ gives, its properties and
-        its methods, private ones as such, each part naming the requirements given. Its first line is the package's
-        header, as a comment: the host checks it in and regenerates it with the package.
+        P holding a module per Python module of the package, but its __init__.py, from the IR by the package's rules:
+        each enum with its members; each kind's class under its parent's class (the root's under BaseModel), with its
+        class variables, its own attributes as the domain types them, the ids of its own refs, the property following
+        each and the inverses naming it; the runtime's DomainEntity and Index with the members their code has. Each
+        part names the requirements given. Its first line is the package's header, as a comment: the host checks it
+        in and regenerates it with the package. The design read back from the written code (PyDesign) equals it, line
+        for line: the generator's tests hold the two outputs to one another.
       rationale:
         DS-1170: a host's diagnose holds code it has no design of as an error (ds's W-CODE-NO-DESIGN); the package is
-        generated, so its design is too. It mirrors the code on purpose: read from the code, the two never differ,
-        so the host's E-DRIFT checks the design against code it was read from and finds no generator bug; the
-        generator's own tests (the goldens) hold its output. A design written from the IR apart from the code, so
-        E-DRIFT compares two outputs, is DS-1215 (code-f3, 2026-12-15).
+        generated, so its design is too. Written from the IR, not read from the code (DS-1215, w2:pC's point on
+        !127): the host's E-DRIFT then compares two outputs of one IR, so a generator bug in either shows as a drift.
       tags: generator, python, drift-family
     }
 
     verification VER-01690-1 {
       status: draft
       @requirement REQ-01690-1
-      title: An integration test generates the shop package's design and finds it the one checked in, byte for byte
+      title: Integration tests find the shop package's design the one checked in, and for shop and driftspec the design written from the IR the one read back from the written code, line for line
       method: test
       tests:
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_design_from_the_ir_is_the_one_read_from_the_code
     }
 
     module attribute {
@@ -1927,8 +1929,30 @@ package driftdomain@driftdomain {
         + static main(argv: list[str] | None) -> int
       }
     }
+    module pyirdesign {
+      class PyIRDesign {                       // a domain's package as a DriftSpec module, from its IR (DS-1215)
+        @requirement REQ-01690-1
+        + refs model: Model
+        + package: str
+        + module: str
+        + requirements: list[str]
+        + header: str
+        + names: dict[str, str]
+        + text() -> str
+        + block(classes: list[tuple[str, list[str]]]) -> str
+        + enums() -> str
+        + static module_of(k: Kind) -> str
+        + kind(k: Kind) -> str
+        + attributes(k: Kind) -> list
+        + refs(k: Kind) -> list[Ref]
+        + static ids(r: Ref) -> str
+        + follows(k: Kind, r: Ref) -> str
+        + typed(r: Ref) -> str
+        + inverses(k: Kind) -> list[tuple[str, str]]
+      }
+    }
     module pydesign {
-      class PyDesign {                         // a generated package as a DriftSpec module, read from its code (DS-1170)
+      class PyDesign {                         // the package's design read back from its code: the tests' second output (DS-1215)
         @requirement REQ-01690-1
         + files: dict[str, str]
         + package: str
