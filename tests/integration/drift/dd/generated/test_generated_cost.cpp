@@ -4,10 +4,11 @@
 // document doubles, the generic complexity recogniser's bound for a superlinear site (SPIKE-complexity-2). It no longer
 // holds the command to dd check's instructions: both read the same JSON document, so that comparison measured the
 // document's parse and load, not the generated checks (DS-1184). What the
-// generated checks cost where they run is ds's REQ-01656-1, counted inside ds check. Counted by prueba's hardware counter (DDEV-1655), commands and all, never
-// timed; where the machine or the build cannot count, the test skips naming why. The runs take about 1 s. A command
-// that hangs never comes back from popen, so ctest's TIMEOUT on this test stops it (CMakeLists.txt); the guard here
-// fails one that comes back but took far longer than it should (60 s), counter or not.
+// generated checks cost where they run is ds's REQ-01656-1, counted inside ds check. Counted by prueba's hardware
+// counter (DDEV-1655), commands and all, never timed; where the machine or the build cannot count, the test skips
+// naming why. The runs take about 1 s. A command that hangs never comes back from popen, so ctest's TIMEOUT on this
+// test stops it (CMakeLists.txt); the guard here fails one that comes back but took far longer than it should (60 s),
+// counter or not.
 #include <gtest/gtest.h>
 
 #include "drift/dd/test/Counted.hpp"

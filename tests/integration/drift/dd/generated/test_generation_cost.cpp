@@ -9,14 +9,14 @@
 // count).
 #include <gtest/gtest.h>
 
-#include "drift/dd/test/Counted.hpp"
-
 #include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <string>
+
+#include "drift/dd/test/Counted.hpp"
 
 #if __has_include(<prueba/Instructions.hpp>)
 #include <prueba/Instructions.hpp>
@@ -51,8 +51,10 @@ class TestGenerationCost : public ::testing::Test {
     const auto block = [&] { r.status = std::system(command.c_str()); };
 #ifdef DD_GENERATION_COST_COUNTER
     const prueba::Count c = prueba::Instructions::count(block);
-    if (c.counted) r.instructions = c.instructions;
-    else r.why = "no instruction counter: " + c.reason;
+    if (c.counted)
+      r.instructions = c.instructions;
+    else
+      r.why = "no instruction counter: " + c.reason;
 #else
     block();
     r.why = "no instruction counter: prueba is not reachable from this build (configure with -DPRUEBA_INCLUDE_DIR)";
@@ -71,8 +73,8 @@ class TestGenerationCost : public ::testing::Test {
   /// The command that writes class `cls` of module `only` with `codes` from `ir` into `out`, as the build runs it.
   static std::string generate(const fs::path& ir, const char* only, const char* cls, const char* codes, const fs::path& out) {
     return std::string("cd '") + DD_SOURCE_DIR + "' && PYTHONPATH='" + DD_SOURCE_DIR + "/src' '" + DD_PYTHON +
-           "' -m driftdomain.ir.dsgenerator '" + ir.string() + "' --only " + only + " --class " + cls + " --codes " + codes +
-           " --out '" + out.string() + "' --source domains/driftspec > /dev/null 2>&1";
+           "' -m driftdomain.ir.dsgenerator '" + ir.string() + "' --only " + only + " --class " + cls + " --codes " + codes + " --out '" +
+           out.string() + "' --source domains/driftspec > /dev/null 2>&1";
   }
 };
 
@@ -84,8 +86,8 @@ TEST_F(TestGenerationCost, ReadingTheDomainAndGeneratingAClassOfDsChecksKeepThei
   const auto start = std::chrono::steady_clock::now();
   const Run read = run(std::string("'") + DD_COMMAND + "' read '" + DD_SOURCE_DIR + "/domains/driftspec' > '" + ir.string() + "'");
   ASSERT_EQ(read.status, 0) << "dd read of domains/driftspec failed";
-  const std::array<std::array<const char*, 3>, 2> classes{{{"behaviour", "BehaviourChecks", "E-MSG-ARITY"},
-                                                           {"all", "FieldValueChecks", "W-FIELD-VALUE"}}};
+  const std::array<std::array<const char*, 3>, 2> classes{
+      {{"behaviour", "BehaviourChecks", "E-MSG-ARITY"}, {"all", "FieldValueChecks", "W-FIELD-VALUE"}}};
   std::array<Run, 2> generated;
   for (std::size_t i = 0; i < classes.size(); ++i) {
     generated[i] = run(generate(ir, classes[i][0], classes[i][1], classes[i][2], dir / "out"));
