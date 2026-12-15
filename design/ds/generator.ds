@@ -1516,7 +1516,7 @@ package driftdomain@driftdomain {
         + instances(workspace: str) -> dict
         + record() -> dict
         + static main(argv: list[str] | None) -> int
-        + static written(document: dict) -> str { @requirement REQ-01331-1 }   // one compact instance a line (DS-1168)
+        + static compact(document: dict) -> str { @requirement REQ-01331-1 }   // one compact instance a line (DS-1168)
       }
     }
     module dsgenerator {
