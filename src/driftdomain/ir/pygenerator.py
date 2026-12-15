@@ -251,8 +251,10 @@ class Index:
         out = []
         for a in k.own_attributes:
             name = PyNames.field(a.name)
-            if a.name in ("id", "name") or name in inherited:
-                continue  # the root's, or a base's already
+            if a.name in ("id", "name") or name in self.base_attributes(k):
+                continue  # the root's, or a base's attribute already
+            if name in inherited:
+                raise ValueError(f"{k.qname}: attribute {a.name} and a member of its bases are both {name} in Python")
             self.claim(k, name, f"attribute {a.name}", used)
             out.append(self.field(name, a.name, PyTypes.annotation(a), PyTypes.default(a)))
         return out
@@ -349,6 +351,10 @@ class Index:
                 if r.inverse and r.target != "*" and chain & set(r.target.split("|")):
                     out.setdefault(PyNames.field(r.inverse), []).append(r)
         return out
+
+    def base_attributes(self, k: Kind) -> set[str]:
+        """The Python names of its bases' attributes."""
+        return {PyNames.field(a.name) for base in self.model.chain(k)[:-1] for a in base.own_attributes}
 
     def inherited(self, k: Kind) -> set[str]:
         """The Python names its bases' classes already have."""

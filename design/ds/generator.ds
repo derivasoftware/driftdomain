@@ -1913,6 +1913,7 @@ package driftdomain@driftdomain {
         + forward(r: Ref, name: str, field: str) -> str { @requirement REQ-01686-1 }
         + inverse(refs: list[Ref], name: str) -> str { @requirement REQ-01686-1 }
         + inverses(k: Kind) -> dict[str, list[Ref]] { @requirement REQ-01686-1 }
+        + base_attributes(k: Kind) -> set[str]
         + inherited(k: Kind) -> set[str]
         + static key(r: Ref) -> str
         + tables_refs() -> str

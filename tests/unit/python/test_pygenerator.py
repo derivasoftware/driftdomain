@@ -109,11 +109,14 @@ class TestPyGenerator:
         assert "def uses(self) -> tuple[Item, ...]:" in text
         assert "def used_by(self) -> tuple[Item, ...]:" in text
 
-    def test_attribute_fields_skip_the_roots_and_the_bases(self, generator, model):
+    def test_attribute_fields_skip_the_roots_and_the_bases(self, small):
+        small["domains"][0]["entities"][1]["attributes"].append({"name": "note", "type": "text", "optional": True})
+        generator = PyGenerator(Model(small), "domains/t")
         used: set[str] = set()
-        fields = generator.attribute_fields(model.kinds["t:item"], {"note"}, used)
-        assert '    status: Status = Status("draft")' in fields and not any("note" in f for f in fields)
-        assert "status" in used and "note" not in used
+        special = generator.model.kinds["t:special"]
+        assert generator.attribute_fields(special, generator.inherited(special), used) == [] and used == set()
+        fields = generator.attribute_fields(generator.model.kinds["t:item"], set(), used)
+        assert '    status: Status = Status("draft")' in fields and "status" in used
 
     def test_ref_members_give_the_fields_of_ids_and_their_properties(self, generator, model):
         used: set[str] = set()
@@ -267,3 +270,12 @@ class TestPyGenerator:
         index = m.Index([a, b])
         assert a.uses == (b,) and index.open == {"gone"} and index.one("gone") is None and index.one(None) is None
         assert m.Index.of(a) is index and index.sources(b, ("t:item/uses",)) == (a,)
+
+    def test_an_attribute_spelt_as_a_bases_ref_is_refused(self, small):
+        small["domains"][0]["entities"][1]["attributes"].append({"name": "uses_ids", "type": "text", "optional": True})
+        with pytest.raises(ValueError, match="t:special: attribute uses_ids and a member of its bases are both uses_ids"):
+            PyGenerator(Model(small), "domains/t").files()
+
+    def test_base_attributes_are_its_bases_attributes(self, generator, model):
+        assert {"status", "owner", "note", "tags"} <= generator.base_attributes(model.kinds["t:special"])
+        assert generator.base_attributes(model.kinds["t:item"]) == set()
