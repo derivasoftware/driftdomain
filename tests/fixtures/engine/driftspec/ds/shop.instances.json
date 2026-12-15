@@ -92,6 +92,19 @@
       }
     },
     {
+      "kind": "driftspec:artefacts.requirement",
+      "name": "REQ-00090-1",
+      "attributes": {
+        "status": "aproved",
+        "title": "The till shall count"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 241
+      }
+    },
+    {
       "kind": "driftspec:artefacts.usecase",
       "name": "UC-00001-1",
       "attributes": {
@@ -351,6 +364,128 @@
       "location": {
         "file": "shop.ds",
         "line": 148
+      }
+    },
+    {
+      "kind": "driftspec:artefacts.verification",
+      "name": "VER-00090-1",
+      "attributes": {
+        "level": "component",
+        "method": "testing",
+        "status": "approved",
+        "title": "The till counts"
+      },
+      "refs": {
+        "verifies": [
+          "REQ-00090-1"
+        ]
+      },
+      "location": {
+        "file": "shop.ds",
+        "line": 245
+      },
+      "ref_locations": {
+        "verifies": {
+          "REQ-00090-1": {
+            "file": "shop.ds",
+            "line": 246
+          }
+        }
+      }
+    },
+    {
+      "kind": "driftspec:structure.package",
+      "name": "closed",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 240
+      }
+    },
+    {
+      "kind": "driftspec:structure.deployment",
+      "name": "core",
+      "attributes": {
+        "kind": "library"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 262
+      }
+    },
+    {
+      "kind": "driftspec:structure.module",
+      "name": "kept",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 255
+      }
+    },
+    {
+      "kind": "driftspec:structure.interface",
+      "name": "pager",
+      "attributes": {
+        "kind": "grpc"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 252
+      }
+    },
+    {
+      "kind": "driftspec:structure.deployment",
+      "name": "server",
+      "attributes": {
+        "kind": "service",
+        "version": "1.0.0"
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 257
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "CL_Closed",
+      "attributes": {
+        "hide": [
+          "bodies",
+          "names",
+          "fields"
+        ],
+        "kind": "clas",
+        "show": [
+          "colours",
+          "notes",
+          "colours",
+          "stacks"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 266
+      }
+    },
+    {
+      "kind": "driftspec:views.diagram",
+      "name": "DEP_Closed",
+      "attributes": {
+        "kind": "deployment",
+        "show": [
+          "rules"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "shop.ds",
+        "line": 271
       }
     },
     {

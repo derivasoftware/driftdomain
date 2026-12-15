@@ -1,0 +1,20 @@
+// what is built and shipped (ds's REQ-01600-1, DS-950): it stands in a package or another deployment and nests the
+// modules and deployments it holds; one declared elsewhere it holds with @contains, which ds resolves (REQ-01601-1)
+domain driftspec {
+  module structure {
+    entity deployment : common.structure "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains" {
+      attribute kind: deployment-kind? "library (linked into another deployment), executable (run as a process) or bundle (shipped as one thing that holds other deployments)"  // closed
+      attribute version: name? "its version, when written"
+      attribute title: text? "what it is"
+      ref modules -> module [0..*] : contains  inverse holder
+      ref deployments -> deployment [0..*] : contains  inverse holder
+    }
+
+    // W-FIELD-VALUE (common/diagnostic.dd says how): a deployment's kind
+    check W-FIELD-VALUE : warning {
+      for structure.deployment x, v in outside(x.kind)
+      values { kind: kind(x), all: join(members(deployment-kind), ", ") }
+      message "{kind} {x} has kind: {v}, which is none of {all}"
+    }
+  }
+}

@@ -12,6 +12,18 @@ domain driftspec {
       ref verifies -> artefacts.requirement | artefacts.constraint [0..*] : traces  inverse verified-by
     }
 
+    // W-FIELD-VALUE (common/diagnostic.dd says how): a verification's level, method
+    check W-FIELD-VALUE : warning {
+      for artefacts.verification x, v in outside(x.level)
+      values { kind: kind(x), all: join(members(level), ", ") }
+      message "{kind} {x} has level: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for artefacts.verification x, v in outside(x.method)
+      values { kind: kind(x), all: join(members(method), ", ") }
+      message "{kind} {x} has method: {v}, which is none of {all}"
+    }
+
     check W-VER-NO-TEST : coverage {
       for verification v where v.method == test
       never empty(v.tests)  // ds reads tests alone: a lone test: field names none (StructureCheck)

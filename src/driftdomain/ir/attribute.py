@@ -22,6 +22,17 @@ class Attribute:
     clause: str = ""  # syntax(<clause>): its text is that clause of the rule language (DS-960)
 
     @property
+    def closed(self) -> Enumeration | None:
+        """The enum its values come from: its own, or the element's of a list or a set of one (outside(), DS-1109)."""
+        if self.enum:
+            return self.enum
+        t = str(self.type).strip()
+        for outer in ("list<", "set<"):
+            if t.startswith(outer) and t.endswith(">"):
+                return self.inner_enums.get(t[len(outer):-1].strip())
+        return None
+
+    @property
     def type_text(self) -> str:
         """The type as a message names it."""
         return self.enum.name if self.enum else str(self.type)

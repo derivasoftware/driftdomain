@@ -276,6 +276,27 @@
     {
       "expected": false,
       "fields": {
+        "status": "aproved",
+        "title": "The till shall count"
+      },
+      "flags": [],
+      "id": "REQ-00090-1",
+      "kind": "requirement",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 244
+        },
+        "file": "./shop.ds",
+        "line": 241
+      },
+      "name": "REQ-00090-1",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {
         "operation": "greet",
         "params": "",
         "returns": "int",
@@ -544,6 +565,169 @@
       },
       "name": "VER-00009-1",
       "scope": "extra@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "level": "component",
+        "method": "testing",
+        "status": "approved",
+        "title": "The till counts"
+      },
+      "flags": [],
+      "id": "VER-00090-1",
+      "kind": "verification",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 251
+        },
+        "file": "./shop.ds",
+        "line": 245
+      },
+      "name": "VER-00090-1",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "closed",
+      "kind": "package",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 265
+        },
+        "file": "./shop.ds",
+        "line": 240
+      },
+      "name": "closed",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "library"
+      },
+      "flags": [],
+      "id": "closed@core",
+      "kind": "deployment",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 264
+        },
+        "file": "./shop.ds",
+        "line": 262
+      },
+      "name": "core",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {},
+      "flags": [],
+      "id": "closed@kept",
+      "kind": "module",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 256
+        },
+        "file": "./shop.ds",
+        "line": 255
+      },
+      "name": "kept",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "grpc"
+      },
+      "flags": [],
+      "id": "closed@pager",
+      "kind": "interface",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 254
+        },
+        "file": "./shop.ds",
+        "line": 252
+      },
+      "name": "pager",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "service",
+        "version": "1.0.0"
+      },
+      "flags": [],
+      "id": "closed@server",
+      "kind": "deployment",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 261
+        },
+        "file": "./shop.ds",
+        "line": 257
+      },
+      "name": "server",
+      "scope": "closed@"
+    },
+    {
+      "expected": false,
+      "fields": {
+        "hide": "bodies, names, fields",
+        "kind": "clas",
+        "show": "colours, notes, colours, stacks"
+      },
+      "flags": [],
+      "id": "diagram:CL_Closed",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "name": "CL_Closed",
+      "scope": ""
+    },
+    {
+      "expected": false,
+      "fields": {
+        "kind": "deployment",
+        "show": "rules"
+      },
+      "flags": [],
+      "id": "diagram:DEP_Closed",
+      "kind": "diagram",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 274
+        },
+        "file": "./shop.ds",
+        "line": 271
+      },
+      "name": "DEP_Closed",
+      "scope": ""
     },
     {
       "expected": false,
@@ -2735,6 +2919,156 @@
       "message": "sig@cash::Drawer::count takes and gives (set<int>) -> int, and sig@drawer::count, which sig@cash::Drawer realises, takes and gives (vector<int>) -> int",
       "severity": "warning",
       "subject": "sig@cash::Drawer::count"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 244
+        },
+        "file": "./shop.ds",
+        "line": 241
+      },
+      "message": "requirement REQ-00090-1 has status: aproved, which is none of draft, approved, obsolete",
+      "severity": "warning",
+      "subject": "REQ-00090-1"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 251
+        },
+        "file": "./shop.ds",
+        "line": 245
+      },
+      "message": "verification VER-00090-1 has level: component, which is none of unit, integration, system",
+      "severity": "warning",
+      "subject": "VER-00090-1"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 251
+        },
+        "file": "./shop.ds",
+        "line": 245
+      },
+      "message": "verification VER-00090-1 has method: testing, which is none of test, review, analysis, inspection",
+      "severity": "warning",
+      "subject": "VER-00090-1"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 254
+        },
+        "file": "./shop.ds",
+        "line": 252
+      },
+      "message": "interface closed@pager has kind: grpc, which is none of cli, gui, http, library, lsp, mcp",
+      "severity": "warning",
+      "subject": "closed@pager"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 261
+        },
+        "file": "./shop.ds",
+        "line": 257
+      },
+      "message": "deployment closed@server has kind: service, which is none of library, executable, bundle",
+      "severity": "warning",
+      "subject": "closed@server"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "message": "diagram CL_Closed has hide: bodies, which is none of fields, methods",
+      "severity": "warning",
+      "subject": "diagram:CL_Closed"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "message": "diagram CL_Closed has hide: names, which is none of fields, methods",
+      "severity": "warning",
+      "subject": "diagram:CL_Closed"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "message": "diagram CL_Closed has kind: clas, which is none of class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers, deployment",
+      "severity": "warning",
+      "subject": "diagram:CL_Closed"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "message": "diagram CL_Closed has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, derived-stereotypes, design, verifications, stacks, rules",
+      "severity": "warning",
+      "subject": "diagram:CL_Closed"
+    },
+    {
+      "code": "W-FIELD-VALUE",
+      "location": {
+        "column": 1,
+        "end": {
+          "column": 2,
+          "line": 270
+        },
+        "file": "./shop.ds",
+        "line": 266
+      },
+      "message": "diagram CL_Closed has show: colours, which is none of ownership, multiplicity, operators, notes, requirements, derived-stereotypes, design, verifications, stacks, rules",
+      "severity": "warning",
+      "subject": "diagram:CL_Closed"
     }
   ],
   "format": 1,
@@ -2812,7 +3146,54 @@
         "ordered": false,
         "parents": [
           "package",
-          "module"
+          "module",
+          "deployment"
+        ],
+        "top": false
+      },
+      {
+        "category": "structure",
+        "fields": [
+          {
+            "meaning": "library (linked into another deployment), executable (run as a process) or bundle (shipped as one thing that holds other deployments)",
+            "name": "kind",
+            "source": "written",
+            "type": "name",
+            "values": [
+              "library",
+              "executable",
+              "bundle"
+            ]
+          },
+          {
+            "meaning": "its version, when written",
+            "name": "version",
+            "source": "written",
+            "type": "name",
+            "values": []
+          },
+          {
+            "meaning": "what it is",
+            "name": "title",
+            "source": "written",
+            "type": "text",
+            "values": []
+          },
+          {
+            "meaning": "a remark kept with the declaration",
+            "name": "note",
+            "source": "written",
+            "type": "text",
+            "values": []
+          }
+        ],
+        "flags": [],
+        "kind": "deployment",
+        "meaning": "what is built and shipped: a library, an executable or a bundle; it nests modules and deployments, and holds one declared elsewhere with @contains",
+        "ordered": false,
+        "parents": [
+          "package",
+          "deployment"
         ],
         "top": false
       },
@@ -4061,7 +4442,7 @@
         "category": "view",
         "fields": [
           {
-            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree or callers",
+            "meaning": "class, sequence, state, table, requirement, interface, tour, walkthrough, calls, calltree, callers or deployment",
             "name": "kind",
             "source": "written",
             "type": "name",
@@ -4076,7 +4457,8 @@
               "walkthrough",
               "calls",
               "calltree",
-              "callers"
+              "callers",
+              "deployment"
             ]
           },
           {
@@ -4400,6 +4782,7 @@
         "from": [
           "package",
           "module",
+          "deployment",
           "requirement",
           "class",
           "method",
@@ -4427,6 +4810,18 @@
           [
             "module",
             "module"
+          ],
+          [
+            "deployment",
+            "module"
+          ],
+          [
+            "package",
+            "deployment"
+          ],
+          [
+            "deployment",
+            "deployment"
           ],
           [
             "package",
@@ -4640,6 +5035,7 @@
         "to": [
           "package",
           "module",
+          "deployment",
           "requirement",
           "verification",
           "constraint",
@@ -5207,6 +5603,20 @@
       "to": "REQ-00003-1"
     },
     {
+      "from": "REQ-00090-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 244
+        },
+        "file": "./shop.ds",
+        "line": 241
+      },
+      "to": "closed"
+    },
+    {
       "from": "UC-00001-1",
       "kind": "about",
       "location": {
@@ -5471,6 +5881,104 @@
         "line": 148
       },
       "to": "extra"
+    },
+    {
+      "from": "VER-00090-1",
+      "kind": "about",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 251
+        },
+        "file": "./shop.ds",
+        "line": 245
+      },
+      "to": "closed"
+    },
+    {
+      "from": "VER-00090-1",
+      "kind": "verifies",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 29,
+          "line": 246
+        },
+        "file": "./shop.ds",
+        "line": 246
+      },
+      "to": "REQ-00090-1"
+    },
+    {
+      "from": "closed",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 264
+        },
+        "file": "./shop.ds",
+        "line": 262
+      },
+      "to": "closed@core"
+    },
+    {
+      "from": "closed",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 256
+        },
+        "file": "./shop.ds",
+        "line": 255
+      },
+      "to": "closed@kept"
+    },
+    {
+      "from": "closed",
+      "kind": "exposes",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 254
+        },
+        "file": "./shop.ds",
+        "line": 252
+      },
+      "to": "closed@pager"
+    },
+    {
+      "from": "closed",
+      "kind": "contains",
+      "location": {
+        "column": 3,
+        "end": {
+          "column": 4,
+          "line": 261
+        },
+        "file": "./shop.ds",
+        "line": 257
+      },
+      "to": "closed@server"
+    },
+    {
+      "from": "closed@server",
+      "kind": "contains",
+      "location": {
+        "column": 5,
+        "end": {
+          "column": 26,
+          "line": 260
+        },
+        "file": "./shop.ds",
+        "line": 260
+      },
+      "to": "closed@kept"
     },
     {
       "from": "diagram:WALK_Odd",
@@ -6453,7 +6961,7 @@
       "to": "spelt@inner"
     }
   ],
-  "version": "0.3.76",
+  "version": "0.3.116",
   "walkthroughs": [
     {
       "id": "diagram:WALK_Empty",

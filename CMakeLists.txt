@@ -204,6 +204,13 @@ target_link_libraries(test_generated_expression_forms PRIVATE generated_expressi
 set_target_properties(test_generated_expression_forms PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_expression_forms PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
 add_test(NAME test_generated_expression_forms COMMAND test_generated_expression_forms)
+# outside(x.a): a refused attribute's values outside its enum kept by the generated store, its checks the engine's (DS-1109)
+driftdomain_generate(generated_outside DD "${engine_fixtures}/outside/domain")
+add_executable(test_generated_outside tests/integration/drift/dd/generated/test_generated_outside.cpp)
+target_link_libraries(test_generated_outside PRIVATE generated_outside GTest::gtest_main)
+set_target_properties(test_generated_outside PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_outside PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
+add_test(NAME test_generated_outside COMMAND test_generated_outside)
 # forms: predicate calls (recursive), the in operator, report at a ref, doubled braces in a message (DS-964)
 driftdomain_generate(generated_forms IR "${engine_fixtures}/forms.ir.json")
 # type-families: a domain's named types at any depth, an enum inside a collection, a map's default (DS-964)
@@ -408,17 +415,18 @@ set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 # from it (DS-1032: W-FIELD-UNKNOWN over common.artefact and common.structure), unique, stem, an enum's members, first
 # over them, one-edit-apart and a value that may be absent (DS-1033: W-LANGUAGE-UNKNOWN), a step's label as ds's
 # Entity::name (DS-1047: W-WALK-EMPTY), a member binding, a flag and a place at the member (DS-1049: E-DATACLASS-ABSTRACT),
-# any along a plain ref, its where opening with kind() (DS-1108: W-CST-NO-VERIFICATION)
+# any along a plain ref, its where opening with kind() (DS-1108: W-CST-NO-VERIFICATION), a binding over outside(x.f),
+# over every module's kinds as ds's one FieldChecks (DS-1109: W-FIELD-VALUE)
 set(ds_several "${CMAKE_BINARY_DIR}/ds_generated_checks")
-set(ds_check_sources "")  # the five generated families, named once (DS-1079)
-foreach(family Artefact Logic View Behaviour Structure)
+set(ds_check_sources "")  # the six generated families, named once (DS-1079)
+foreach(family Artefact Logic View Behaviour Structure Field)
   list(APPEND ds_check_sources "${ds_several}/src/ds/check/${family}Checks.cpp")
 endforeach()
 add_custom_command(
   OUTPUT ${ds_check_sources}
   BYPRODUCTS "${ds_several}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_several}/include/drift/ds/check/LogicChecks.hpp"
              "${ds_several}/include/drift/ds/check/ViewChecks.hpp" "${ds_several}/include/drift/ds/check/BehaviourChecks.hpp"
-             "${ds_several}/include/drift/ds/check/StructureChecks.hpp"
+             "${ds_several}/include/drift/ds/check/StructureChecks.hpp" "${ds_several}/include/drift/ds/check/FieldChecks.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
           --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-CST-NO-VERIFICATION --out "${ds_several}"
@@ -438,6 +446,9 @@ add_custom_command(
           "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
           --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE,W-OPERATION-NO-BEHAVIOUR,W-INTERFACE-SIGNATURE --out "${ds_several}"
           --source domains/driftspec
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only all
+          --class FieldChecks --codes W-FIELD-VALUE --out "${ds_several}" --source domains/driftspec
   DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)

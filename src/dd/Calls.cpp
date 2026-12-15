@@ -12,7 +12,7 @@ namespace drift {
 namespace dd {
 
 Value Calls::call(const Json& expr) {
-  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "split-outside-quotes", "unique", "if", "member", "each", "unqualified"};
+  static const std::set<std::string> kBeforePredicates = {"empty", "count", "matches", "changed", "no-cycle", "written", "intersects", "base", "revision", "resolved", "stem", "one-edit-apart", "split", "split-outside-quotes", "unique", "if", "member", "each", "unqualified", "outside"};
   static const std::map<std::string, Call> kCalls = {
       {"empty", &Calls::emptyOrCount}, {"count", &Calls::emptyOrCount},     {"matches", &Calls::matches},          {"changed", &Calls::changed},
       {"no-cycle", &Calls::noCycle},   {"written", &Calls::written},        {"intersects", &Calls::intersects},    {"base", &Calls::baseOrRevision},
@@ -20,6 +20,7 @@ Value Calls::call(const Json& expr) {
       {"rest", &Calls::firstOrRest},   {"reachable", &Calls::reachable},    {"names", &Calls::names},              {"kind", &Calls::kind},
       {"plural", &Calls::plural},      {"closure", &Calls::closure},        {"join", &Calls::join},                {"changed-keys", &Calls::changedKeys},
       {"same", &Calls::same},          {"targets", &Calls::targets},        {"unknown", &Calls::unknown},          {"folder", &Calls::folder},
+      {"outside", &Calls::outside},
       {"stem", &Calls::spelling},      {"one-edit-apart", &Calls::spelling}, {"split", &Calls::split},
       {"split-outside-quotes", &Calls::split},
       {"unique", &Calls::unique},      {"if", &Calls::choice},
@@ -435,6 +436,22 @@ Value Calls::unknown(const Json& args) {
     if (!model.attributeOf(in.kind, entry.key())) out.raw.push_back(entry.key());
   for (const auto& entry : in.refs.items())
     if (!model.refOf(in.kind, entry.key())) out.raw.push_back(entry.key());
+  return out;
+}
+
+// the values written to x.a, an attribute typed an enum or a list or set of one, that its enum does not hold, in the
+// order written, one written twice twice (as ds says them); none when it is unwritten or empty. The attribute itself reads as absent, as E-ATTR-TYPE refused
+// it (DS-1109)
+Value Calls::outside(const Json& args) {
+  const auto located = ev_.locate(args[0].at("path"));
+  const Instance& in = ev_.workspace().instance(located.first);
+  Value out = Value::ofList(Json::array());
+  if (in.kind < 0 || !in.attributes.contains(located.second)) return out;
+  const AttributeDecl* declared = ev_.workspace().model().attributeOf(in.kind, located.second);
+  if (!declared || declared->type.enumeration < 0) return out;
+  for (const std::string& v :
+       store::Values::outside(in.attributes.at(located.second), ev_.workspace().model().enumAt(declared->type.enumeration).values))
+    out.raw.push_back(v);
   return out;
 }
 

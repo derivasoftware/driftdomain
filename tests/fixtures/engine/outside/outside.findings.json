@@ -1,0 +1,64 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "outside:a",
+      "message": "a.marks is not a set<status>",
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "outside:a",
+      "message": "a.status is not a status",
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-MARKS-OUTSIDE",
+      "severity": "warning",
+      "subject": "outside:a",
+      "message": "a marks gone",
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-MARKS-OUTSIDE",
+      "severity": "warning",
+      "subject": "outside:a",
+      "message": "a marks lost",
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-STATUS-OUTSIDE",
+      "severity": "warning",
+      "subject": "outside:a",
+      "message": "a has status: aproved, which is none of draft, approved",
+      "location": {
+        "file": "outside.ds",
+        "line": 1
+      }
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "outside:c",
+      "message": "c.status is not a status",
+      "location": {
+        "file": "outside.ds",
+        "line": 3
+      }
+    }
+  ]
+}

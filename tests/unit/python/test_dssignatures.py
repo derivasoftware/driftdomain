@@ -19,6 +19,20 @@ class TestDsSignatures:
         assert x.expr(joined) == 'types(m.params, ", ")'
         assert {"idea", "types"} <= x.uses
 
+    def test_join_of_an_enums_members_is_its_values_joined_once_as_a_text_and_of_no_enum_refused(self, ds_domain):
+        """DS-1109: W-FIELD-VALUE names the values a closed field takes, as ds's metamodel joins them."""
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification"})
+        members = {"call": "members", "args": [{"path": ["artefacts.method"]}]}
+        assert x.expr({"call": "join", "args": [members, {"lit": ", "}]}) == '"test, review"'
+        with pytest.raises(ValueError, match="no members of"):
+            x.expr({"call": "join", "args": [{"call": "members", "args": [{"path": ["nothing"]}]}, {"lit": ", "}]})
+
+    def test_members_and_types_are_the_two_lists_join_takes(self, ds_domain):
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification"})
+        assert DsSignatures(x).members([{"call": "members", "args": [{"path": ["common.status"]}]}, {"lit": "|"}]) == '"draft|approved"'
+        with pytest.raises(ValueError, match="but of a parameter list's unqualified types"):
+            DsSignatures(x).types([{"call": "members", "args": []}, {"lit": ", "}])
+
     def test_unqualified_of_a_list_and_any_other_join_or_each_alone_are_refused(self):
         x = DsExpressions(signature_domain(), {"m": "structure.members.method"})
         each = {"call": "each", "args": [{"path": ["m", "params"]}, {"lit": "name"}]}

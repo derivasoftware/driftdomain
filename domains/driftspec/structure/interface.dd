@@ -8,6 +8,13 @@ domain driftspec {
       ref operations -> structure.members.operation [0..*] : contains  inverse holder
     }
 
+    // W-FIELD-VALUE (common/diagnostic.dd says how): a interface's kind
+    check W-FIELD-VALUE : warning {
+      for structure.interface x, v in outside(x.kind)
+      values { kind: kind(x), all: join(members(interface-kind), ", ") }
+      message "{kind} {x} has kind: {v}, which is none of {all}"
+    }
+
     notation {
       interface: card  badge "I"
     }

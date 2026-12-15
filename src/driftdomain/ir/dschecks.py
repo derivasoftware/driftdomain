@@ -62,7 +62,8 @@ class DsChecks:
 
     def checked(self, code: str, c: dict) -> dict:
         """The check, refused when it binds other than one entity of ds by a name of its own, and after it, at most the
-        fields that entity writes and its kind does not declare (k in unknown(x), DS-1031)."""
+        fields that entity writes and its kind does not declare (k in unknown(x), DS-1031), or the values it writes to a
+        closed field outside the field's enum (v in outside(x.f), DS-1109)."""
         if DsCycles.binds(c):  # the cycles of a ref: ds's walk (DS-1051)
             return DsCycles(self.domain, self.name).checked(c)
         bound = c.get("for", [])
@@ -70,14 +71,19 @@ class DsChecks:
 
         if DsChain.chained(c):
             DsChain(self).chain(code, c)  # each binding after the first held by an earlier one (DS-958): refused, named, if not
-        elif not 1 <= len(bound) <= 2 or "entity" not in bound[0] or \
-                (len(bound) == 2 and not (self.unknown(bound) or self.holding(c) is not None)):
+        elif not self.formed(c, bound):
             raise ValueError(f"{code} binds other than one entity: ds checks have no such form")
         if c["for"][0]["var"] in self.TAKEN:
             raise ValueError(f"{code} binds {c['for'][0]['var']}, a name the generated member takes")
         if not self.domain.kinds(c["for"][0]["entity"]):
             raise ValueError(f"{code} is over {c['for'][0]['entity']}, which is no kind of ds nor a base of one")
         return c
+
+    def formed(self, c: dict, bound: list) -> bool:
+        """One entity bound and, after it, at most a binding over unknown(x) or outside(x.f), or a member binding."""
+        if not 1 <= len(bound) <= 2 or "entity" not in bound[0]:
+            return False
+        return len(bound) == 1 or self.unknown(bound) or self.outside(bound) or self.holding(c) is not None
 
     def holding(self, c: dict) -> tuple[str, dict, str] | None:
         """m in c.R, c the first binding and R a ref of its entity to one entity of the domain, a kind of ds or a base
@@ -106,6 +112,28 @@ class DsChecks:
         """Whether the second binding is k in unknown(x), x the first (DS-1031)."""
         inner = bound[1].get("in", {})
         return inner.get("call") == "unknown" and inner.get("args") == [{"path": [bound[0]["var"]]}]
+
+    @staticmethod
+    def outside(bound: list) -> bool:
+        """Whether the second binding is v in outside(x.f), x the first (DS-1109)."""
+        inner = bound[1].get("in", {})
+        args = inner.get("args", [])
+        return inner.get("call") == "outside" and len(args) == 1 and len(args[0].get("path", [])) == 2 and \
+            args[0]["path"][0] == bound[0]["var"]
+
+    def closed(self, code: str, c: dict, x: DsExpressions) -> tuple[str, str, bool, str]:
+        """v in outside(x.f): (f, the constant holding its name, whether ds writes it as a list of names, the constant
+        holding its enum's values); refused, named, when f is no attribute the domain types an enum or a list or set of
+        one (DS-1109)."""
+        var, f = c["for"][1]["in"]["args"][0]["path"]
+        a = self.domain.member(c["for"][0]["entity"], "attributes", f)
+        t = a.get("type") if a else None
+        listed = re.fullmatch(r"\s*(?:set|list)<\s*([\w.\-]+)\s*>\s*", t) if isinstance(t, str) else None
+        enum = t["enum"] if isinstance(t, dict) and "enum" in t else (listed.group(1) if listed else None)
+        if enum is None or enum not in self.domain.enums:
+            raise ValueError(f"{code} binds outside({var}.{f}), which is no field the domain closes with an enum")
+        x.uses.add("members")
+        return f, x.field_key(f), listed is not None, x.enum([{"path": [enum]}])
 
     @staticmethod
     def bare(cond: str) -> str:
@@ -154,7 +182,7 @@ class DsChecks:
         x = self.expressions(code, c, holding)
         at = self.placed(code, c, holding)
         about = self.subject(code, c, holding)
-        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
+        over, closed = self.second(code, c, holding, x)
         x.assure(c.get("where"))
         where = x.expr(c["where"]) if c.get("where") else None
         first = dict(x.reads)
@@ -179,12 +207,18 @@ class DsChecks:
                         for n, (t, sep) in x.lists.items())
         reads = {**x.sets, **{n: ("closure", spec) for n, spec in x.closures.items()}}
         made = self.report(code, var, over, values, broken, message, x.absent, at, about,
-                           self.binds(code, c, [var] + ([holding[0]] if holding else [])))
+                           self.binds(code, c, [var] + ([holding[0]] if holding else [])), closed)
         body += self.held(holding, var, inner, made, reads,
                           member_where)
         params = self.parameters(var, reads)
         return (f"  /// {code}\n  static void {member}({params});\n",
                 f"// {code}\nvoid {self.name}::{member}({params}) {{\n{body}}}\n", reads)
+
+    def second(self, code: str, c: dict, holding: tuple | None, x: DsExpressions) -> tuple[str | None, tuple | None]:
+        """A second binding that is no member one: its name, and when it is over outside(x.f) the closed field it walks
+        (DS-1031, DS-1109); none and none without one."""
+        over = self.named(code, c["for"][1]["var"], x) if len(c["for"]) == 2 and holding is None else None
+        return over, (self.closed(code, c, x) if over and self.outside(c["for"]) else None)
 
     def expressions(self, code: str, c: dict, holding: tuple | None) -> DsExpressions:
         """The check's expressions over its first binding and the member a member binding binds (DS-1049)."""
@@ -311,7 +345,8 @@ class DsChecks:
         return cond if c["assert"]["mode"] == "never" else f"!({cond})"
 
     def report(self, code: str, var: str, over: str | None, values: dict, broken: str | None, message: str,
-               absent: bool = False, at: str | None = None, about: str | None = None, binds: tuple = ()) -> str:
+               absent: bool = False, at: str | None = None, about: str | None = None, binds: tuple = (),
+               closed: tuple | None = None) -> str:
         """The finding, for each field var writes that its kind does not declare when the check binds them (DS-1031);
         none when a value read is absent (DS-1033); binding what binds names besides its subject, through ds's
         Context::bound (DS-1126)."""
@@ -327,12 +362,33 @@ class DsChecks:
             said = f"{pad}if {self.bare(broken)}\n  {said}"
         else:
             said = after + said
-        said = before + said
+        return self.looped(var, over, before + said, closed)
+
+    def looped(self, var: str, over: str | None, said: str, closed: tuple | None) -> str:
+        """The finding said once; under a second binding, in its loop: over the values a closed field writes outside its
+        enum (DS-1109), else over the fields var writes that its kind does not declare (DS-1031)."""
         if not over:
             return said
+        if closed:
+            return self.outside_loop(var, over, said, closed)
         return (f"  for (const auto& field : {var}.fields) {{\n"
                 f"    if (context.metamodel().fieldOf({var}.kind, field.first) != nullptr) continue;  // declared\n"
                 f"    const std::string& {over} = field.first;\n{said}  }}\n")
+
+    def outside_loop(self, var: str, v: str, said: str, closed: tuple) -> str:
+        """Each value var writes to the closed field that its enum does not hold, as ds's checkFields walks it: an
+        unwritten or empty field none; a list of names split at its commas, each part trimmed, each said as written, one
+        written twice twice; an empty part none (DS-211, DS-435, DS-1109)."""
+        f, key, listed, members = closed
+        at = f"{f.replace('-', '_')}_at"
+        if listed:
+            self.uses.add("split")
+        values = f"drift::core::text::splitTrimmed({at}->second, ',')" if listed else f"std::vector<std::string>{{{at}->second}}"
+        return (f"  const auto {at} = {var}.fields.find({key});  // a closed field (DS-1109)\n"
+                f"  if ({at} == {var}.fields.end() || {at}->second.empty()) return;\n"
+                f"  for (const std::string& {v} : {values}) {{\n"
+                f"    if ({v}.empty() || std::find({members}.begin(), {members}.end(), {v}) != {members}.end()) continue;\n"
+                f"{said}  }}\n")
 
     @staticmethod
     def finding(code: str, message: str, at: str, about: str, binds: tuple) -> str:
@@ -482,13 +538,14 @@ class DsChecks:
                  "idea": ["algorithm", "cctype"],
                  "whole": ["charconv", "system_error"],
                  "cycles": list(DsCycles.HEADERS),
-                 "parts": ["set"]}
-        includes = "".join(f"#include <{h}>\n" for h in sorted(["cstddef", "string"] + [
-            h for use in sorted(self.uses) for h in needs.get(use, [])]))
+                 "parts": ["set"], "split": ["vector"]}
+        includes = "".join(f"#include <{h}>\n" for h in sorted({"cstddef", "string"} | {
+            h for use in self.uses for h in needs.get(use, [])}))
         run = self.run([(member, sets, kind) for member, _, _, sets, kind in made])
         steps = ", ".join(json.dumps(s) for s in self.needs(self.every([(m, sets, k) for m, _, _, sets, k in made])))
         run += f"\nstd::vector<std::string> {self.name}::needs() {{ return {{{steps}}}; }}\n"
-        model = "".join(f"#include \"drift/ds/model/{h}.hpp\"\n" for h in sorted(
+        core = "#include \"drift/core/text/Text.hpp\"\n" if "split" in self.uses else ""  # splitTrimmed (DS-1109)
+        model = core + "".join(f"#include \"drift/ds/model/{h}.hpp\"\n" for h in sorted(
             {"Metamodel"} | {self.MODEL[use] for use in self.uses if use in self.MODEL}))
         return (f"#include \"{header}\"\n\n{includes}\n{model}\n"
                 f"namespace drift {{\nnamespace ds {{\nnamespace check {{\n\n{run}\n{functions}\n"
