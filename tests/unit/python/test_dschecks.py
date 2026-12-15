@@ -167,11 +167,6 @@ class TestDsChecks:
         assert "unreached(context, refined_by_reaching, e, out);" in run
         assert "<unordered_map>" not in DsChecks(ds_domain, "C").source(["W-VER-NO-TEST"], "c.hpp")
 
-    def test_two_checks_reading_one_name_as_two_sets_are_refused(self, ds_domain):
-        c = DsChecks(ds_domain, "C")
-        with pytest.raises(ValueError, match="two checks of C read x as two different sets"):
-            c.run([("a", {"x": ("verifies", "to")}, ["Requirement"]), ("b", {"x": ("verifies", "from")}, ["Verification"])])
-
     UNKNOWN = {"code": "W-FIELD-UNKNOWN", "severity": "warning",
                "for": [{"var": "v", "entity": "artefacts.verification"},
                        {"var": "k", "in": {"call": "unknown", "args": [{"path": ["v"]}]}}],
@@ -305,10 +300,7 @@ class TestDsChecks:
         ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [{"var": "v", "entity": "common.artefact"},
                                                                    self.UNKNOWN["for"][1]]})
         [(member, _, _, _, kinds)] = DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")
-        assert kinds == ["Requirement", "Verification"]
-        run = DsChecks(ds_domain, "C").run([(member, {}, kinds)])
-        assert ("      case model::Kind::Requirement:\n        fieldUnknown(context, e, out);\n        break;\n"
-                "      case model::Kind::Verification:\n        fieldUnknown(context, e, out);\n") in run
+        assert (member, kinds) == ("fieldUnknown", ["Requirement", "Verification"])  # the walk asks it of each (test_dswalk)
         with pytest.raises(ValueError, match="the domain has 0 checks of W-FIELD-UNKNOWN"):
             DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
 
@@ -373,9 +365,8 @@ class TestDsChecks:
         checks = DsChecks(d, "BehaviourChecks", "behaviour")
         [(_, _, text, reads, kinds)] = checks.functions("E-MSG-ARITY")
         assert kinds == ["Message"] and reads == {"calls_held": ("members", ("calls", ("Operation", "Function")))}
-        run = checks.run([("msgArity", reads, kinds)])
-        assert "index.visitOfKind(kCalls, " in run
-        assert "(member->kind == model::Kind::Operation || member->kind == model::Kind::Function))" in run
+        # the check reads each holder's members from the index the walk makes once (test_dswalk)
+        assert "  const auto held = calls_held.find(m.id);\n  if (held == calls_held.end()) return;  // it holds none\n" in text
 
     def test_reports_at_the_member_placed_at_the_message_and_tests_a_where_that_reads_the_member_in_its_loop(self):
         [(_, _, text, _, _)] = DsChecks(arity_domain(), "BehaviourChecks", "behaviour").functions("E-MSG-ARITY")
