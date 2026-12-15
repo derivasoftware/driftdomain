@@ -106,13 +106,13 @@ argos-diagnose:
     - !reference [.argos-diagnose-gate, script]
 
 # The domain generator's unit tests (DS-966): Python, the standard library only, driven by pytest, as driftspec's
-# python job runs its own.
+# python job runs its own; pydantic 2 for the module the Python generator writes (DS-1170).
 python:
   extends: [.on-mr]
   stage: test
   script:
     - python3 -m venv .python && . .python/bin/activate
-    - pip install -q pytest
+    - pip install -q pytest 'pydantic>=2'
     - python -m pytest -q -p no:cacheprovider tests/unit/python --junitxml=python.junit.xml
   artifacts:
     when: always
@@ -139,7 +139,7 @@ python-wheel:
     - CMAKE_BUILD_PARALLEL_LEVEL="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" python -m build --wheel  # scikit-build reads it
     - ls -l dist/
     - deactivate && python3 -m venv .installed && . .installed/bin/activate
-    - pip install -q pytest dist/driftdomain-*.whl
+    - pip install -q pytest 'pydantic>=2' dist/driftdomain-*.whl
     - python -m pytest -q -p no:cacheprovider tests/integration/python --junitxml=wheel.junit.xml
   artifacts:
     when: always
