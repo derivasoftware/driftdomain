@@ -13,6 +13,7 @@ import pytest
 
 from driftdomain.ir.model import Model
 from driftdomain.ir.pydesign import PyDesign
+from driftdomain.ir.pyirdesign import PyIRDesign
 from driftdomain.ir.pygenerator import PyGenerator
 
 pytest.importorskip("pydantic", reason="the generated module imports pydantic")
@@ -65,8 +66,17 @@ class TestPyGeneratorDomain:
         monkeypatch.setattr(Generator, "version", classmethod(lambda cls: named))
         generator = PyGenerator(Model.read(FIXTURES / "shop.ir.json"), SHOP, "0000000")
         assert generator.files() == kept
-        design = PyDesign(kept, "shop@shop", "kinds", ["REQ-1"], generator.header()).text()
+        design = PyIRDesign(generator.model, "shop@shop", "kinds", ["REQ-1"], generator.header()).text()
         assert design == (FIXTURES / "shop.ds").read_text(encoding="utf-8")
+
+    @pytest.mark.parametrize("domain", ["shop", "driftspec"])
+    def test_the_design_from_the_ir_is_the_one_read_from_the_code(self, domain, request):
+        """REQ-01690-1: two outputs of one IR, the design written from it and the one read back from the code it
+        generates, line for line: a generator bug in either is a difference here before a host's E-DRIFT."""
+        model = Model.read(FIXTURES / "shop.ir.json") if domain == "shop" else request.getfixturevalue("driftspec")
+        generator = PyGenerator(model, domain)
+        read = PyDesign(generator.files(), "p@p", "kinds", ["R"], generator.header()).text()
+        assert PyIRDesign(model, "p@p", "kinds", ["R"], generator.header()).text().splitlines() == read.splitlines()
 
     def test_the_shop_module_types_its_fields_and_follows_its_refs(self):
         """REQ-01685-1, REQ-01686-1: enums, sets, aliases, an abstract base refused, refs both ways."""

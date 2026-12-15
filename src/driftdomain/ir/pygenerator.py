@@ -11,7 +11,7 @@ from pathlib import Path
 from driftdomain.ir.generator import Generator
 from driftdomain.ir.kind import Kind
 from driftdomain.ir.model import Model
-from driftdomain.ir.pydesign import PyDesign
+from driftdomain.ir.pyirdesign import PyIRDesign
 from driftdomain.ir.pynames import PyNames
 from driftdomain.ir.pytypes import PyTypes
 from driftdomain.ir.ref import Ref
@@ -432,7 +432,7 @@ class Index:
             print(f"driftdomain.ir.pygenerator: {e}", file=sys.stderr)
             return 2
         if args.design:
-            design = PyDesign(files, args.package, args.module, args.requirement, generator.header())
+            design = PyIRDesign(generator.model, args.package, args.module, args.requirement, generator.header())
             args.design.write_text(design.text(), encoding="utf-8")
         return 0
 
