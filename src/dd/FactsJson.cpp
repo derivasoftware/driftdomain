@@ -32,6 +32,8 @@ const char* FactsJson::className(FieldClass c) {
       return "cosmetic";
     case FieldClass::Derived:
       return "derived";
+    case FieldClass::Restated:  // another field told again item by item (DS-1206)
+      return "restated";
     case FieldClass::Semantic:
       break;
   }
