@@ -19,14 +19,17 @@ class DistinctAnswers {
  public:
   explicit DistinctAnswers(std::vector<int> slots) : slots_(std::move(slots)) { key_.reserve(slots_.size()); }
 
+  /// Whether every one of the slots is bound: what is left to find can only end in one answer.
   bool bound(const std::vector<const std::string*>& bindings) const {
     for (const int slot : slots_)
       if (!bindings[static_cast<std::size_t>(slot)]) return false;
     return true;
   }
+  /// Whether every one of the slots is bound, and an answer with these has been kept.
   bool answered(const std::vector<const std::string*>& bindings) const {
     return !kept_.empty() && bound(bindings) && kept_.count(key(bindings)) > 0;
   }
+  /// Keeps an answer; whether it is the first with its slots.
   bool keep(const std::vector<const std::string*>& bindings) { return kept_.insert(key(bindings)).second; }
 
  private:
