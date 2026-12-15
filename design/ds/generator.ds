@@ -473,6 +473,36 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AValueAListWritesTwiceIsSaidOnceInTheOrderDsSaysAnEntitysFieldsByName
     }
 
+    requirement REQ-01635-1 {
+      status: draft
+      @refines REQ-00905-1
+      title: The ds generator shall write ds's catalogue of finding codes, its Code enum and its two builders, from the driftspec domain's codes and severities, in the domain's order
+      text:
+        DS-1183. --only codes writes include/drift/ds/model/Code.hpp, one Code value per code of the domain in its
+        order (the printed code with - as _), the code's note as the value's comment and last_ the last, and
+        src/ds/model/Codes.cpp, Metamodel::buildSeverities() (a row per severity row of the domain, in its order: name,
+        fails, kept apart, editor) and Metamodel::buildCodes() (a row per code: its Code, its printed code, its
+        Severity, its meaning and fix word for word, as ASCII literals), each checking its rows against the order of
+        Code as ds's does. A domain with no code or no severity, a code not written as ds prints one, a code written
+        twice, or a severity the domain has no row of is refused, named, and nothing is written; --only codes takes
+        no --codes.
+      rationale:
+        DS-1180: ds's catalogue and the domain's codes were two copies that had drifted (10 codes
+        missing, 15 texts apart). Generated, a code is added to the domain once, and ds's regenerate job fails when
+        its copy differs.
+      tags: dsgenerator, driftspec, codes
+    }
+
+    verification VER-01635-1 {
+      status: draft
+      @requirement REQ-01635-1
+      title: Integration tests confirm the driftspec domain's catalogue, generated and compiled against a double of ds's Metamodel (tests/support/dscodes), holds every code of the domain in its order word for word, which driftcore's catalogue takes, and the domain's severity rows
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_ds_codes.cpp::TestDsCodes.EveryCodeOfTheDomainIsOneRowInItsOrderWordForWordAndDriftcoresCatalogueTakesThem
+        tests/integration/drift/dd/generated/test_ds_codes.cpp::TestDsCodes.TheSeverityTableIsTheDomainsRowsInItsOrder
+    }
+
     requirement REQ-01335-1 {
       status: draft
       title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
@@ -1631,6 +1661,20 @@ package driftdomain@driftdomain {
         + static compact(document: dict) -> str { @requirement REQ-01331-1 }   // one compact instance a line (DS-1168)
       }
     }
+    module dscodes {
+      // ds's catalogue (Code.hpp, Codes.cpp) from the domain's codes and severities (DS-1183)
+      class DsCodes {
+        @requirement REQ-01635-1
+        + refs domain: DsDomain
+        + static literal(text: str) -> str   // an ASCII C++ literal, as ds writes one
+        + static value(code: str) -> str   // E-SYNTAX is E_SYNTAX
+        + codes() -> list[dict]   // the domain's, in its order; refused what ds could not hold
+        + severities() -> list[dict]
+        + header() -> str   // Code.hpp
+        + source() -> str   // Codes.cpp
+        + files() -> dict[str, str]
+      }
+    }
     module dsgenerator {
       class DsGenerator {
         @requirement REQ-00905-1
@@ -1643,7 +1687,7 @@ package driftdomain@driftdomain {
         + revision: str | None
         + refs formatter: Formatter
         + header() -> str
-        + files() -> dict[str, str] { @requirement REQ-01329-1 }   // the tables alone when asked no codes
+        + files() -> dict[str, str] { @requirement REQ-01329-1 @requirement REQ-01635-1 }   // the tables alone when asked no codes; --only codes, the catalogue
         + write(out: Path) -> list[Path]
         + static main(argv: list[str] | None) -> int
       }

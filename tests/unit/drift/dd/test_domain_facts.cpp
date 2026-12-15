@@ -31,7 +31,7 @@ Json document() {
       {"name": "m.part", "parent": "m.box", "refs": [{"name": "far", "target": "e:thing", "base": "about"}]},
       {"name": "m.far", "parent": "e:base"}],
     "checks": [{"code": "W-X", "severity": "warning", "message": "first"}, {"code": "W-X", "severity": "warning", "message": "second"}],
-    "codes": [{"code": "W-X", "severity": "warning", "meaning": "it", "fix": "do"}],
+    "codes": [{"code": "W-X", "severity": "warning", "meaning": "it", "fix": "do", "note": "of it"}],
     "relations": [{"name": "refers", "base": "about", "from": {"entity": "*"}}],
     "types": [{"name": "name", "base": "text"}],
     "words": {"box": "Box"}, "notation": {"box": "[]"}, "palette": {"box": "#fff"}}]})");
@@ -101,6 +101,7 @@ TEST(TestDomainFacts, KeepsWhatTheDocumentWritesButNamesAndChildrenWithTheirClas
   EXPECT_EQ(facts.classOf(facts.fieldNamed("entity", "meaning")), FieldClass::Prose);
   EXPECT_EQ(facts.classOf(facts.fieldNamed("check", "message")), FieldClass::Prose);
   EXPECT_EQ(facts.classOf(facts.fieldNamed("code", "fix")), FieldClass::Prose);
+  EXPECT_EQ(facts.classOf(facts.fieldNamed("code", "note")), FieldClass::Prose);  // DS-1183
   EXPECT_EQ(facts.classOf(facts.fieldNamed("attribute", "type")), FieldClass::Semantic);
 }
 
