@@ -87,6 +87,11 @@ TEST(TestTableFacts, GivesTheInstancesTheirRefsInTheOrderWritten) {
   EXPECT_EQ(facts.parentOf("p@m::r"), "p@m");
   EXPECT_EQ(facts.children("p@m"), (std::vector<std::string>{"p@m::s", "p@m::r"}));
   EXPECT_TRUE(facts.written("status", "draft"));
+  EXPECT_TRUE(facts.written("status", "draft"));  // asked again: the values gathered the first time
+  EXPECT_FALSE(facts.written("status", "approved"));
+  EXPECT_FALSE(facts.written("nothing", "draft"));
+  EXPECT_TRUE(facts.written("tags"));
+  EXPECT_FALSE(facts.written("nothing"));
   EXPECT_EQ(facts.writtenFields(), (std::set<std::string>{"flaky", "for", "status", "tags"}));
   EXPECT_EQ(facts.fieldOf("REQ-2", "tags"), "a, 2");
   EXPECT_EQ(facts.fieldOf("p@m::r", "name"), "r");

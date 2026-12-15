@@ -542,6 +542,7 @@ package driftdomain@drift {
           - nameOf(i: int) -> std::string
           - names(s: Span) -> std::vector<std::string>
           - find(id: std::string) -> const TableInstance*
+          - gatheredFields() -> std::set<std::string>
           - isA(kind: int, ancestor: int) -> bool
           - related(kind: std::vector<int>) -> std::set<int>
           - stands(r: int, kind: std::vector<int>, declaring: bool) -> bool
@@ -554,7 +555,9 @@ package driftdomain@drift {
           - first_: std::vector<int>                         // an instance -> the first instance of its name
           - byName_: std::vector<int>                        // the first instance of each name, in the order of the names
           - rank_: std::vector<int>                          // such an instance -> its place in byName_
-          - written_: std::map<std::string, std::set<std::string>>
+          - written_: std::map<std::string, std::set<std::string>>   // a field -> the values written, gathered once asked (DS-1165)
+          - many fieldsWritten_: std::set<std::string>               // every field an instance writes, gathered once asked
+          - fieldsGathered_: bool
           - members_: std::map<std::string, std::vector<std::string>>
           - words_: std::map<std::string, std::size_t>       // a relation's word -> its place in relations_
           - relations_: std::vector<RelationIndex>           // each relation's pairs, held both ways by index
@@ -611,9 +614,10 @@ package driftdomain@drift {
           + bound(bindings: std::vector<const std::string*>) -> bool
           + answered(bindings: std::vector<const std::string*>) -> bool
           + keep(bindings: std::vector<const std::string*>) -> bool
-          - key(bindings: std::vector<const std::string*>) -> std::vector<std::string_view>
+          - key(bindings: std::vector<const std::string*>) -> Key   // views of the slots' texts, in storage kept for the next ask (DS-1165)
           - many slots_: std::vector<int>
-          - kept_: std::set<std::vector<std::string_view>>
+          - kept_: std::set<Key>
+          - many key_: Key                                          // the key last asked for, its storage reused
         }
         class Strata {                     // the order definitions are computed in, as ds's Strata gives it
           @requirement REQ-00917-1
