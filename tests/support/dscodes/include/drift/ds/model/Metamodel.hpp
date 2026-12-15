@@ -1,5 +1,5 @@
-// A double of ds's include/drift/ds/model/Metamodel.hpp at driftspec 0.3.128: the two builders of its catalogue, as ds
-// declares them, so the generated Code.hpp and Codes.cpp compile and link as in ds (DS-1183).
+// A double of ds's include/drift/ds/model/Metamodel.hpp at driftspec 9486f958 (ds 0.3.128): the two builders of its
+// catalogue, as ds declares them, so the generated Code.hpp and Codes.cpp compile and link as in ds (DS-1183).
 #ifndef DRIFTDOMAIN_DSCODES_MODEL_METAMODEL_HPP
 #define DRIFTDOMAIN_DSCODES_MODEL_METAMODEL_HPP
 

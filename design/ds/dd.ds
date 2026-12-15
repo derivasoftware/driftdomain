@@ -46,6 +46,7 @@ package driftdomain@drift {
 
     requirement REQ-01634-1 {
       status: draft
+      @refines REQ-00901-1
       title: The metadomain shall read a code's note, written after its fix, into the code's entry of the domain document beside its meaning and fix
       text:
         DS-1183. code <C> : <severity> "<meaning>" fix "<fix>" note "<note>": the note is optional and comes last; it

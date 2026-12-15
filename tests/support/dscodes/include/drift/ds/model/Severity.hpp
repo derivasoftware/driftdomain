@@ -1,4 +1,5 @@
-// A copy of ds's include/drift/ds/model/Severity.hpp at driftspec 0.3.128: the severities Codes.cpp names (DS-1183).
+// A double of ds's include/drift/ds/model/Severity.hpp at driftspec 9486f958 (ds 0.3.128), kept to ds's text: the
+// severities the generated Codes.cpp names (DS-1183).
 #ifndef DRIFTDOMAIN_DSCODES_MODEL_SEVERITY_HPP
 #define DRIFTDOMAIN_DSCODES_MODEL_SEVERITY_HPP
 
