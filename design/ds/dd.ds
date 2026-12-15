@@ -175,7 +175,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_expression_forms.cpp::TestExpressionForms.WrittenOfARecordsFieldHoldsWhenTheRecordWritesIt
     }
 
-    requirement REQ-01615-1 {
+    requirement REQ-01625-1 {
       status: draft
       title: The expression language shall give, by outside(x.a), each value an attribute typed an enum or a list or set of one writes that its enum does not hold, in the order written, in dd check and in the store dd generates alike
       text:
@@ -193,9 +193,9 @@ package driftdomain@drift {
       tags: dd, check, store
     }
 
-    verification VER-01615-1 {
+    verification VER-01625-1 {
       status: draft
-      @requirement REQ-01615-1
+      @requirement REQ-01625-1
       title: Unit tests confirm outside() gives each value outside the enum in the order written, nothing for a held, empty or unwritten value, leaves the attribute refused and absent, and is typed a list over an enum attribute and refused over any other
       method: test
       tests:
@@ -1650,7 +1650,7 @@ package driftdomain@drift {
       - member(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01573-1 }
       - each(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01574-1 }
       - unqualified(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01575-1 }
-      - outside(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01615-1 }
+      - outside(expr: Json, scope: TypingScope, where: std::string) -> StaticType { @requirement REQ-01625-1 }
       - static arguments(expr: Json, count: std::size_t, where: std::string) -> void
       - typeAll(expr: Json, scope: TypingScope, where: std::string) -> void
       - static name(expr: Json) -> std::string
@@ -1853,7 +1853,7 @@ package driftdomain@drift {
       - member(args: Json) -> Value { @requirement REQ-01573-1 }   // reads a check's variable as closure does
       - each(args: Json) -> Value { @requirement REQ-01574-1 }
       - unqualified(args: Json) -> Value { @requirement REQ-01575-1 }
-      - outside(args: Json) -> Value { @requirement REQ-01615-1 }   // the values written that the attribute's enum does not hold
+      - outside(args: Json) -> Value { @requirement REQ-01625-1 }   // the values written that the attribute's enum does not hold
       - static members(value: Value) -> std::set<std::string>
       - reached(from: int, ref: std::string) -> std::set<int>
       - nameOrText(value: Value) -> std::string
