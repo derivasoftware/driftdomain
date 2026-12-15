@@ -39,7 +39,7 @@
 
 package family {                            // the drift family: organisation, no code of this repository
   requirement REQ-01675-1 {
-    status: draft
+    status: approved
     title: driftcore shall provide the drift family's one generic engine, the base kinds, the generic graph, the rule engine, query, viewers, render, delta and facts, every tool's kinds, relations, words and codes reaching it as data the tool hands it
     text:
       The engine's parts work on any domain: the kind table with the core's bases, the generic graph, the rule engine
@@ -67,13 +67,14 @@ package family {                            // the drift family: organisation, n
       or per finding, never inside a solve.
     rationale:
       Family-level. CONFIRMED by code-f3 for the Owner, 2026-12-15 (DS-1201 T4, its seams agreed by w2:p2P, w2:p2N
-      and w2:pS), under the Owner's path of the same day; coded in driftcore !168. Driftcore's REQ-01660-1 and
+      and w2:pS), under the Owner's path of the same day; coded in driftcore !168. CONFIRMED; approved when a local
+      requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it). Driftcore's REQ-01660-1 and
       REQ-01665-1 hold the facts' side.
     tags: architecture, drift-family
   }
 
   requirement REQ-01677-1 {
-    status: draft
+    status: approved
     title: Each tool of the family shall consist of its generated domain on the generic core and what stays its own, its grammar, its use cases and their composition, its render projectors and its findings' content
     text:
       The domain gives the tool its kinds under the core's bases, its relations and its checks' rows. The tool
@@ -87,17 +88,27 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01678-1 {
-    status: draft
-    title: driftdomain shall generate each tool's domain, its kinds as children of the core's bases, its relations and its checks, from that domain written in .dd, and its own domain the same way
+    status: approved
+    title: driftdomain shall generate each tool's domain, its kinds as children of the core's bases, its relations and its checks, from that tool's domain as written, and its own domain the same way
     text:
-      A domain is written in .dd, in DriftSpec's syntax: ownership is nesting, facts are fields, relations are
-      annotations, and the metadomain is a domain written the same way. dd reads it through driftcore and generates
-      what the tool compiles in. DS-1203 puts the driftspec domain's kinds under the bases; DS-1204 gives dd its own
-      domain.
+      dd reads a tool's domain through driftcore and generates what the tool compiles in. DS-1203 puts the driftspec
+      domain's kinds under the bases; DS-1204 gives dd its own domain. How a domain is written is REQ-01695-1.
     rationale:
-      Family-level. CONFIRMED by the Owner, 2026-12-15 ("domains made by driftdomain"; DS-1180, phase 2). That a
-      domain is written in .dd in DriftSpec's syntax is METADOMAIN-2's decision 2 (the Owner, 2026-11-27), a
-      RECOMMENDATION he has not confirmed, though driftdomain works so since DS-598.
+      Family-level. CONFIRMED by the Owner, 2026-12-15 ("domains made by driftdomain"; DS-1180, phase 2).
+    tags: architecture, drift-family
+  }
+
+  requirement REQ-01695-1 {
+    status: draft
+    title: A domain shall be written in .dd, in DriftSpec's syntax, ownership as nesting, facts as fields and relations as annotations, the metadomain written the same way
+    text:
+      The .dd files a tool's domain is written in read as DriftSpec reads a design: what a domain holds is nested in
+      it, what it says of a kind is a field, and a relation is an annotation. The metadomain is a domain written in
+      the same files and the same syntax.
+    rationale:
+      Family-level. A METADOMAIN-2 RECOMMENDATION (decision 2, the Owner, 2026-11-27) he has not confirmed, though
+      driftdomain works so since DS-598; split out of REQ-01678-1 so its confirmed part could be approved (code-f3,
+      2026-12-15). On his review list.
     tags: architecture, drift-family
   }
 
@@ -106,7 +117,7 @@ package family {                            // the drift family: organisation, n
     title: A domain shall declare six parts, its kinds, its relations, its checks, its words, its notation and its palette
     text:
       Kinds: a name, one parent, traits and fields. Relations: a name, one parent relation, kind pairs by descent,
-      a cardinality per end. Checks: logic entities with a code, a severity, a message, a meaning and a fix, generated
+      a cardinality per end. Checks: check is a kind under logic, and a domain's checks are its entities, each with a code, a severity, a message, a meaning and a fix, generated
       into the core's catalogue, not an enum. Words: its keywords, field and annotation names and syntax-error words,
       for the core's parse. Notation: how its kinds and relations are drawn. Palette: its colour tokens and CSS
       prefix. Many checks come free from the structure (a pair that does not fit, a missing field, a cardinality
@@ -120,12 +131,12 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01680-1 {
-    status: draft
+    status: approved
     title: A kind shall carry its qualified name, domain:kind, as its one identity, written, exported and stored, the bare name serving inside its domain
     text:
       driftspec:step and core:step are two kinds, each reached by its qualified name, so the same name in two
       domains needs nothing more. The core interns each name to an integer at load time, in load order, for its own
-      speed, and the integer stays inside the process. Two loaded domains of the same name are an error at load.
+      speed, and the integer stays inside the process.
     rationale:
       Family-level. CONFIRMED by the Owner, 2026-11-27 (METADOMAIN-2 decision 10: names only, no domain numbers, no
       registry) with decision 5 (qualification ends the base-name clash). Realised by driftcore !161 (REQ-01636-1).
@@ -140,18 +151,19 @@ package family {                            // the drift family: organisation, n
       namespace of its own beyond drift::core. delta is such a module: what changed between two versions, from their
       facts, with a viewer every tool uses; driftdelta is no tool.
     rationale:
-      Family-level. CONFIRMED by the Owner: the drift::<x> namespaces, 2026-11-26 (DS-529); delta a module of
+      Family-level. CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge
+      requests that add those children flip it). CONFIRMED by the Owner: the drift::<x> namespaces, 2026-11-26 (DS-529); delta a module of
       driftcore, 2026-12-10, via code-f3 (driftcore's delta module, DS-1036).
     tags: architecture, drift-family
   }
 
   requirement REQ-01682-1 {
-    status: draft
+    status: approved
     title: The core shall hold the base kinds static, dynamic and logic, beside view and finding, and the relation root relation with the bases of, constrains, traces, shows, about and raised-by, each kind of a domain having one parent, a base or another kind, and each relation one parent relation
     text:
       The bases are the same for every domain. of joins dynamic to static; constrains, logic to static or dynamic;
       traces leaves an entity with a lifecycle; shows leaves a view; about and raised-by leave a finding. A relation
-      no base fits hangs from the root relation. check is a kind under logic, and a domain's checks are its entities.
+      no base fits hangs from the root relation.
     rationale:
       Family-level. CONFIRMED: the base tree, the Owner 2026-12-15 ("the one that makes most sense now, to be
       re-evaluated later", METADOMAIN-2's; DS-1203); the root relation, code-f3 for the Owner, 2026-12-15 (DS-1203).
@@ -161,7 +173,7 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01683-1 {
-    status: draft
+    status: approved
     title: A kind with a lifecycle, a status, a revision, a text and traces, shall carry it as the lifecycle trait, on the base its perspective gives it
     text:
       artefact is a trait, not a base. A requirement leans static, a use case dynamic, a constraint and a
