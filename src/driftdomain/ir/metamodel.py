@@ -18,7 +18,7 @@ class MetamodelTables:
 
     TYPES = {"text": "Text", "name": "Name", "names": "Names", "params": "Params", "type": "Type", "int": "Number",
              "number": "Number", "patterns": "Patterns", "records": "Records"}  # the domain's types.dd, DS-1026
-    ARTEFACT = "common.artefact"
+    ARTEFACT = "common.lifecycle"  # a trait: the kinds that carry it are ds's artefacts (DS-1203)
 
     def __init__(self, domain: DsDomain):
         self.domain: DsDomain = domain
@@ -59,10 +59,11 @@ class MetamodelTables:
     def fields_of(self, entity: str) -> str:
         """Its fields: an artefact's are artefact()'s and then its own; never the one ds keeps as its name; in the
         mapping's order for its kind where it gives one, else as declared."""
-        artefact = self.domain.descends(entity, self.ARTEFACT)
+        artefact = self.domain.carries(entity, self.ARTEFACT)
         kind = self.domain.kind(entity)
-        own = [a for a in self.domain.members(entity, "attributes", own=artefact)
-               if not self.flag(a) and a["name"] != self.domain.written_name.get(kind)]
+        lifecycle = {a["name"] for a in self.domain.traits[self.ARTEFACT]["attributes"]} if artefact else set()
+        own = [a for a in self.domain.members(entity, "attributes")
+               if not self.flag(a) and a["name"] != self.domain.written_name.get(kind) and a["name"] not in lifecycle]
         if kind in self.domain.fields_order:
             order = self.domain.fields_order[kind]
             if sorted(order) != sorted(a["name"] for a in own):
@@ -80,11 +81,11 @@ class MetamodelTables:
                 f"{{{', '.join(self.q(f) for f in flags)}}}, {{{parents}}}{top}}});")
 
     def artefact(self, module: str) -> str:
-        """Metamodel::artefact(), defined by the module that declares common.artefact's kinds, artefacts, and by no
+        """Metamodel::artefact(), the lifecycle trait's fields, defined by the module whose kinds carry it, artefacts, and by no
         other: one definition however many modules ds links (DS-1026)."""
         if module != "artefacts":
             return ""
-        fields = ", ".join(self.field(a) for a in self.domain.members(self.ARTEFACT, "attributes") if not self.flag(a))
+        fields = ", ".join(self.field(a) for a in self.domain.traits[self.ARTEFACT]["attributes"] if not self.flag(a))
         return f"""// The fields every artefact carries: the domain's {self.ARTEFACT}.
 std::vector<FieldSpec> Metamodel::artefact() {{ return {{{fields}}}; }}
 

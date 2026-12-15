@@ -53,16 +53,9 @@
        "rules": []
       }
      ]
-    }
-   ],
-   "entities": [
+    },
     {
-     "name": "common.artefact",
-     "parent": "logic",
-     "traits": [],
-     "module": [
-      "common"
-     ],
+     "name": "common.lifecycle",
      "attributes": [
       {
        "name": "title",
@@ -80,7 +73,9 @@
       }
      ],
      "refs": []
-    },
+    }
+   ],
+   "entities": [
     {
      "name": "structure.package",
      "parent": "static",
@@ -95,8 +90,9 @@
     },
     {
      "name": "artefacts.requirement",
-     "parent": "common.artefact",
+     "parent": "static",
      "traits": [
+      "common.lifecycle",
       "artefacts.holds-verifications"
      ],
      "module": [
@@ -115,8 +111,10 @@
     },
     {
      "name": "artefacts.verification",
-     "parent": "common.artefact",
-     "traits": [],
+     "parent": "logic",
+     "traits": [
+      "common.lifecycle"
+     ],
      "module": [
       "artefacts"
      ],

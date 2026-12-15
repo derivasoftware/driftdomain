@@ -14,7 +14,7 @@ domain driftspec {
         attribute shares: bool = false
         attribute many: bool = false
         attribute optional: bool = false
-        ref owns -> structure.class | structure.enum [0..1] : depends  inverse owned-by                       // class or enum
+        ref owns -> structure.class | structure.enum [0..*] : depends  inverse owned-by                       // class or enum: every one its type names, as ds relates them (DS-1203, w2:p2M)
         ref refs -> common.classifier [0..1] : depends  inverse referred-by                    // class, enum or interface
         ref shares -> structure.class | structure.enum [0..1] : depends  inverse shared-by                    // class or enum
       }

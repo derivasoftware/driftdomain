@@ -1,5 +1,5 @@
-// what a package and a module both are: a box that holds and exposes, written in one language. Abstract, as
-// common.artefact: an instance is a package or a module, never a box (DS-974). It is the kind a check over both binds
+// what a package and a module both are: a box that holds and exposes, written in one language. Abstract: an
+// instance is a package or a module, never a box (DS-974). It is the kind a check over both binds
 // to, here only, not in ds's kinds
 domain driftspec {
   module structure {

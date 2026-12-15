@@ -296,13 +296,13 @@ class TestDsChecks:
             DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
 
     def test_a_check_over_a_base_is_asked_of_every_kind_descending_from_it_in_its_module(self, ds_domain):
-        """DS-1032: common.artefact is no kind of ds; its check runs under requirement and verification."""
-        ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [{"var": "v", "entity": "common.artefact"},
+        """DS-1032: common.structure is no kind of ds; its check runs under the kinds descending from it, package."""
+        ds_domain.domain["checks"].append({**self.UNKNOWN, "for": [{"var": "v", "entity": "common.structure"},
                                                                    self.UNKNOWN["for"][1]]})
-        [(member, _, _, _, kinds)] = DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")
-        assert (member, kinds) == ("fieldUnknown", ["Requirement", "Verification"])  # the walk asks it of each (test_dswalk)
+        [(member, _, _, _, kinds)] = DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
+        assert (member, kinds) == ("fieldUnknown", ["Package"])  # the walk asks it of each (test_dswalk)
         with pytest.raises(ValueError, match="the domain has 0 checks of W-FIELD-UNKNOWN"):
-            DsChecks(ds_domain, "C", "structure").functions("W-FIELD-UNKNOWN")
+            DsChecks(ds_domain, "C", "artefacts").functions("W-FIELD-UNKNOWN")
 
     def test_a_base_no_kind_of_ds_descends_from_is_refused(self, ds_domain):
         ds_domain.domain["entities"].append({"name": "common.lonely", "module": ["common"], "attributes": [], "refs": []})

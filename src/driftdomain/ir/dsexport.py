@@ -37,7 +37,7 @@ class DsExport:
              "operator": {"types"}, "requirement": {"tags"},
              "rule": {"verified-by"}, "sequence": {"types"}, "state": {"final"}, "step": {"focus", "highlight"},
              "usecase": {"escapes", "tags"}, "verification": {"tags", "tests"}}
-    VISIBILITY = {"+": "public", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it
+    VISIBILITY = {"+": "public", "#": "protected", "-": "private"}  # ds writes a visibility as its sign, the domain's enum names it (protected: DS-1203)
     # contains as the domain's ref of that name, by the kinds it joins: a class's attributes and a module's, its
     # variables (ds's REQ-00981-1, DS-1117), as the domain holds them
     CONTAINS = {("diagram", "step"): "steps", ("class", "method"): "methods", ("interface", "operation"): "operations",

@@ -262,7 +262,7 @@ class TestDsExpressionsTexts:
     def test_a_code_ds_names_without_diagram_names_every_entity_by_its_diagram_name(self, ds_domain):
         """DS-1047: in a code the mapping's diagram_name_codes lists, every {x}, of any kind or base, is
         Identity::diagramName, as ds's checkFields writes it; elsewhere the id itself, as WalkthroughCheck writes it."""
-        x = DsExpressions(ds_domain, {"v": "artefacts.verification", "a": "common.artefact"})
+        x = DsExpressions(ds_domain, {"v": "artefacts.verification", "a": "common.structure"})
         assert x.message("{v} and {a}") == 'v.id + " and " + a.id' and "identity" not in x.uses
         x.diagram_names = True
         assert x.message("{v} and {a}") == 'model::Identity(v.id).diagramName() + " and " + model::Identity(a.id).diagramName()'

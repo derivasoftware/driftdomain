@@ -46,6 +46,10 @@ class DsDomain:
     def descends(self, entity: str, ancestor: str) -> bool:
         return any(e["name"] == ancestor for e in self.chain(entity))
 
+    def carries(self, entity: str, trait: str) -> bool:
+        """Whether it carries the trait, itself or through an ancestor."""
+        return any(trait in e.get("traits", []) for e in self.chain(entity))
+
     def members(self, entity: str, what: str, own: bool = False) -> list[dict]:
         """Its attributes or refs (`what`) in declaration order, a trait's before the entity's own; with `own`, only
         what it declares itself and through its traits, not its ancestors'."""

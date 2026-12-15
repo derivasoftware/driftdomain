@@ -3,8 +3,24 @@ domain driftspec {
     // StructureCheck::checkFields (W-FIELD-UNKNOWN): every entity, each field its kind does not declare, once. A check
     // binds one kind (and what derives from it), and no kind holds them all: one check per group, together every kind
     // of ds, each once (DS-1027)
+    // the four kinds with the lifecycle, each its own: a check binds a kind, and the lifecycle is a trait (DS-1203)
     check W-FIELD-UNKNOWN : warning {
-      for common.artefact x, k in unknown(x)
+      for artefacts.requirement x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for artefacts.verification x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for artefacts.constraint x, k in unknown(x)
+      values { kind: kind(x) }
+      message "{kind} {x} has a field '{k}' that a {kind} does not declare"
+    }
+    check W-FIELD-UNKNOWN : warning {
+      for artefacts.usecase x, k in unknown(x)
       values { kind: kind(x) }
       message "{kind} {x} has a field '{k}' that a {kind} does not declare"
     }
@@ -68,8 +84,24 @@ domain driftspec {
     // outside it is said, a list's each of its own as written, an empty or unwritten field nothing (DS-211, DS-435). One check
     // per closed field, the enum the only place its values live (members), so each check stands in its enum's module; for
     // each kind, its fields in the order ds says them, by name, the modules read before common (DS-1109)
+    // the lifecycle's status, on each kind that carries it (DS-1203)
     check W-FIELD-VALUE : warning {
-      for common.artefact x, v in outside(x.status)
+      for artefacts.requirement x, v in outside(x.status)
+      values { kind: kind(x), all: join(members(status), ", ") }
+      message "{kind} {x} has status: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for artefacts.verification x, v in outside(x.status)
+      values { kind: kind(x), all: join(members(status), ", ") }
+      message "{kind} {x} has status: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for artefacts.constraint x, v in outside(x.status)
+      values { kind: kind(x), all: join(members(status), ", ") }
+      message "{kind} {x} has status: {v}, which is none of {all}"
+    }
+    check W-FIELD-VALUE : warning {
+      for artefacts.usecase x, v in outside(x.status)
       values { kind: kind(x), all: join(members(status), ", ") }
       message "{kind} {x} has status: {v}, which is none of {all}"
     }
