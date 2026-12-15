@@ -175,9 +175,10 @@ module.exports = grammar({
       optional(field('cardinality', choice('one', 'many')))),
     // PROVISIONAL: a field type family of the domain, read as its base (name, names, params... are text)
     type_alias: $ => seq('type', field('name', $.name), ':', field('base', $.type)),
-    // PROVISIONAL: a code of the catalogue, in order, with its severity, meaning and fix
+    // PROVISIONAL: a code of the catalogue, in order, with its severity, meaning and fix, and a note on the code itself
+    // (DS-1183: what ds's Code enum says of it)
     code: $ => seq('code', field('code', $.name), ':', field('severity', $.name), optional(field('meaning', $.doc)),
-      optional(seq('fix', field('fix', $.doc)))),
+      optional(seq('fix', field('fix', $.doc))), optional(seq('note', field('note', $.doc)))),
 
     // ---- instances: the generic block syntax, no grammar of their own ----------------------------------------------
     instance: $ => seq(field('kind', $._type_name), field('name', choice($.name, $.path, $.qualified_name, $.spec_name)), '{', repeat(choice($.field, $.link)), '}'),

@@ -30,6 +30,18 @@ TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
   EXPECT_EQ(reader.orders().at("d")[0].first, "m.e");
 }
 
+/// A code's note, written after its fix, is read beside its meaning and fix (DS-1183); a code without one has none.
+TEST(TestDomainReader, ReadsACodesNoteAfterItsFix) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  code W-X : warning \"means\" fix \"do\" note \"of the code (DS-1)\"\n  code E-Y : error \"is\"\n}\n"}});
+  const Names names(trees);
+  DomainReader reader(names);
+  const Json domain = reader.domain(trees[0], ParsedDd::first(trees[0].root(), "domain"));
+  EXPECT_EQ(domain["codes"].dump(),
+            R"([{"code":"W-X","severity":"warning","meaning":"means","fix":"do","note":"of the code (DS-1)"},{"code":"E-Y","severity":"error","meaning":"is"}])");
+}
+
 /// A layer's relation with no base is about.
 TEST(TestDomainReader, ReadsALayer) {
   ParsedDd parsed;
