@@ -1,0 +1,6 @@
+domain driftspec {
+  module logic {
+    // a rule's severity, closed (W-FIELD-VALUE; ds's REQ-01633-1, DS-1146): error, when it is not written, or warning
+    enum rule-severity { error, warning }
+  }
+}
