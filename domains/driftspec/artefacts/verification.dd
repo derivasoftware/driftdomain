@@ -1,6 +1,8 @@
 domain driftspec {
   module artefacts {
-    entity verification : common.artefact "how a requirement or a constraint is proved" {
+    // a proof: logic, with the lifecycle (REQ-01683-1, DS-1203)
+    entity verification : logic "how a requirement or a constraint is proved" {
+      trait common.lifecycle
       attribute method: method? "test, review, analysis or inspection"  // closed
       attribute tests: names = [] "the tests that prove it, file::test"  // file::test
       attribute test: text? "one test that proves it"

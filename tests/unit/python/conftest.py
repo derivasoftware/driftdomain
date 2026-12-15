@@ -65,18 +65,21 @@ DS_SMALL = {
                   {"name": "artefacts.method", "values": ["test", "review"]}],
         "traits": [{"name": "artefacts.holds-verifications", "attributes": [], "refs": [
             {"name": "verifications", "target": "artefacts.verification", "min": 0, "max": None, "base": "contains",
-             "inverse": "holder", "rules": []}]}],
+             "inverse": "holder", "rules": []}]},
+                   # the artefact lifecycle: a trait, on the kinds' own bases (DS-1203)
+                   {"name": "common.lifecycle", "attributes": [
+                       {"name": "title", "type": "text", "optional": True, "meaning": "one sentence"},
+                       {"name": "status", "type": {"enum": "common.status"}, "optional": True, "meaning": "draft or approved"}],
+                    "refs": []}],
         "entities": [
-            {"name": "common.artefact", "parent": "logic", "traits": [], "module": ["common"], "attributes": [
-                {"name": "title", "type": "text", "optional": True, "meaning": "one sentence"},
-                {"name": "status", "type": {"enum": "common.status"}, "optional": True, "meaning": "draft or approved"}],
-             "refs": []},
-            {"name": "structure.package", "parent": "static", "traits": ["artefacts.holds-verifications"],
+            {"name": "common.structure", "parent": "static", "abstract": True, "traits": [], "module": ["common"],
+             "attributes": [], "refs": []},
+            {"name": "structure.package", "parent": "common.structure", "traits": ["artefacts.holds-verifications"],
              "module": ["structure"], "attributes": [], "refs": []},
-            {"name": "artefacts.requirement", "parent": "common.artefact", "traits": ["artefacts.holds-verifications"],
+            {"name": "artefacts.requirement", "parent": "static", "traits": ["common.lifecycle", "artefacts.holds-verifications"],
              "module": ["artefacts"], "meaning": "what it promises", "attributes": [
                  {"name": "extension", "type": "bool", "optional": False, "default": False}], "refs": []},
-            {"name": "artefacts.verification", "parent": "common.artefact", "traits": [], "module": ["artefacts"],
+            {"name": "artefacts.verification", "parent": "logic", "traits": ["common.lifecycle"], "module": ["artefacts"],
              "meaning": "how it is proved", "attributes": [
                  {"name": "method", "type": {"enum": "artefacts.method"}, "optional": True, "meaning": "test or review"},
                  {"name": "tests", "type": "names", "optional": False, "default": [], "meaning": "the tests"},

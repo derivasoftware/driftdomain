@@ -1,6 +1,8 @@
 domain driftspec {
   module artefacts {
-    entity usecase : common.artefact "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in" {
+    // what the system does: dynamic, with the lifecycle (REQ-01683-1, DS-1203)
+    entity usecase : dynamic "a contract an interface operation realises: what goes in, what comes out, the outcomes it ends in" {
+      trait common.lifecycle
       trait common.classifier-user
       trait traceable
       trait constrainable

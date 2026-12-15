@@ -1,6 +1,7 @@
 domain driftspec {
   module logic {
-    entity state : logic "the state machine of a class or the navigation of an interface" {
+    // dynamic: METADOMAIN-2 §3 lists state under dynamic (DS-1203, code-f3's Q-A)
+    entity state : dynamic "the state machine of a class or the navigation of an interface" {
       trait artefacts.traceable
       trait artefacts.constrainable
       attribute initial: name? syntax "the initial state"

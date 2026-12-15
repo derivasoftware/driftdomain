@@ -31,5 +31,6 @@
 // - the code catalogue: `code` lines in its order (common/code.dd), from which ds's Code.hpp and Codes.cpp are
 //   generated (DS-1183); a check's severity equals its code's.
 // - a closed field's family: `enum status : status`; the base relation contains: a domain relation with no ends.
-// Abstract parents kept as taxonomy: artefact (Metamodel::artefact(), a real shared field set), structure,
-// classifier and callable.
+// Abstract parents kept as taxonomy: structure, classifier and callable. artefact is the lifecycle trait
+// (Metamodel::artefact(), a real shared field set), carried by requirement, usecase, constraint and verification
+// on their bases (DS-1203).

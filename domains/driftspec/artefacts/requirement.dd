@@ -1,7 +1,8 @@
 domain driftspec {
   module artefacts {
-    // artefacts -> logic + lifecycle
-    entity requirement : common.artefact "what the system or a module promises" {
+    // a promise about what the system is: static, with the lifecycle (REQ-01683-1, DS-1203)
+    entity requirement : static "what the system or a module promises" {
+      trait common.lifecycle
       trait holds-artefacts
       trait holds-verifications
       attribute parent: name? "ignored: nesting or @refines say it (W-PARENT-IGNORED)"  // ignored (W-PARENT-IGNORED)

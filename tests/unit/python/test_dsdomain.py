@@ -6,12 +6,15 @@ __covers__ = (DsDomain,)
 class TestDsDomain:
     def test_an_entity_is_the_kind_its_last_segment_names(self, ds_domain):
         assert ds_domain.kind("artefacts.verification") == "Verification"
-        assert ds_domain.kind("common.artefact") is None
+        assert ds_domain.kind("common.structure") is None
 
     def test_its_members_are_its_ancestors_then_its_traits_then_its_own(self, ds_domain):
         names = [a["name"] for a in ds_domain.members("artefacts.verification", "attributes")]
         assert names == ["title", "status", "method", "tests", "escape"]
-        assert [a["name"] for a in ds_domain.members("artefacts.requirement", "attributes", own=True)] == ["extension"]
+        # own: what it declares itself and through its traits (the lifecycle's here, DS-1203), not its ancestors'
+        assert [a["name"] for a in ds_domain.members("artefacts.requirement", "attributes", own=True)] == ["title", "status", "extension"]
+        assert ds_domain.carries("artefacts.requirement", "common.lifecycle")
+        assert not ds_domain.carries("structure.package", "common.lifecycle")
 
     def test_an_inverse_names_the_ref_that_reaches_the_entity(self, ds_domain):
         assert ds_domain.inverse("artefacts.requirement", "verified-by")["name"] == "verifies"
@@ -30,9 +33,9 @@ class TestDsDomainKinds:
     def test_a_kind_is_its_own_and_a_base_every_kind_descending_from_it_in_identity_order(self, ds_domain):
         """DS-1032: the kinds a check is asked of; with a module, only that module's."""
         assert ds_domain.kinds("artefacts.verification") == ["Verification"]
-        assert ds_domain.kinds("common.artefact") == ["Requirement", "Verification"]
-        assert ds_domain.kinds("common.artefact", "artefacts") == ["Requirement", "Verification"]
-        assert ds_domain.kinds("common.artefact", "structure") == []
+        assert ds_domain.kinds("common.structure") == ["Package"]
+        assert ds_domain.kinds("common.structure", "structure") == ["Package"]
+        assert ds_domain.kinds("common.structure", "artefacts") == []
         assert ds_domain.kinds("structure.package", "artefacts") == []
 
     def test_it_reads_the_mappings_table_fields_and_families_and_each_is_empty_when_absent(self):

@@ -6,7 +6,7 @@ domain driftspec {
       trait logic.holds-rules
       trait logic.holds-definitions
       trait consumer
-      attribute visibility: visibility? syntax "- when private to its parent, + otherwise"
+      attribute visibility: visibility? syntax "- when private to its parent, # when protected, + otherwise"
       attribute note: text? "a remark kept with the declaration"
       attribute stereotypes: set<structure.stereotype> = [] derived "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable"
       attribute params: params = [] syntax "the template parameters"  // template parameters

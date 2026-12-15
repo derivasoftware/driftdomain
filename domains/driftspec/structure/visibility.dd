@@ -1,5 +1,5 @@
 domain driftspec {
   module structure {
-    enum visibility { private, public }  // the model's names; ds's grammar writes them - and +, which dsexport names (DS-1045, DS-1059)
+    enum visibility { private, protected, public }  // the model's names; ds's grammar writes them -, # and +, which dsexport names (DS-1045, DS-1059; protected, DS-1203)
   }
 }
