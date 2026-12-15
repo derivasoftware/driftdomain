@@ -240,13 +240,14 @@ TEST_F(TestDsGeneratedChecks, EveryFieldNoKindDeclaresGivesWhatDsGivesWordForWor
 TEST_F(TestDsGeneratedChecks, AValueAClosedFieldDoesNotTakeGivesWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-FIELD-VALUE"};
   // REQ-90's status; VER-90's level and method; closed@pager's kind; closed@server's kind; CL_Closed's two hidden, its
-  // kind and its show, colours written twice and said twice, one finding as a set holds it
+  // kind and its show, colours written twice and said once (DS-1163)
   EXPECT_EQ(recorded(codes).size(), 9u);
   EXPECT_EQ(given(codes), recorded(codes));
 }
 
-TEST_F(TestDsGeneratedChecks, AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysAnEntitysFieldsByName) {
-  // the findings in the order made, ds's: each entity, its fields by name, a list's values as written (DS-435, DS-1109)
+TEST_F(TestDsGeneratedChecks, AValueAListWritesTwiceIsSaidOnceInTheOrderDsSaysAnEntitysFieldsByName) {
+  // the findings in the order made, ds's: each entity, its fields by name, a list's values in the order first written,
+  // each once (DS-435, DS-1109, DS-1163)
   const model::Model m = workspace();
   std::vector<drift::core::finding::Finding> found;
   drift::ds::check::FieldChecks::run(Context(m), found);
@@ -254,8 +255,7 @@ TEST_F(TestDsGeneratedChecks, AValueAListWritesTwiceIsSaidTwiceInTheOrderDsSaysA
   for (const auto& f : found)
     if (f.subject == "diagram:CL_Closed") said.push_back(f.message.substr(0, f.message.find(',')));
   EXPECT_EQ(said, (std::vector<std::string>{"diagram CL_Closed has hide: bodies", "diagram CL_Closed has hide: names",
-                                            "diagram CL_Closed has kind: clas", "diagram CL_Closed has show: colours",
-                                            "diagram CL_Closed has show: colours"}));
+                                            "diagram CL_Closed has kind: clas", "diagram CL_Closed has show: colours"}));
 }
 
 TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {

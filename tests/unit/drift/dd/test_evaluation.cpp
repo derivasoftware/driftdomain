@@ -193,7 +193,7 @@ TEST_F(TestOutside, GivesEachValueTheEnumDoesNotHoldInTheOrderWritten) {
   LoadedDomain loaded(domain(), instances());
   const int stray = loaded.id("Stray");
   EXPECT_EQ(loaded.eval(R"({"call": "outside", "args": [{"path": ["status"]}]})", stray).raw, Json::parse(R"(["aproved"])"));
-  EXPECT_EQ(loaded.eval(R"({"call": "outside", "args": [{"path": ["marks"]}]})", stray).raw, Json::parse(R"(["gone", "lost", "gone"])"));
+  EXPECT_EQ(loaded.eval(R"({"call": "outside", "args": [{"path": ["marks"]}]})", stray).raw, Json::parse(R"(["gone", "lost"])"));  // gone once (DS-1163)
 }
 
 TEST_F(TestOutside, GivesNothingForAValueHeldAnEmptyOneOrOneUnwritten) {

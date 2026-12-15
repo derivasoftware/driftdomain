@@ -107,15 +107,17 @@ class Values {
   /// unqualified(x): a type's text as the idea it commits to, as ds's InterfaceContracts compares two signatures
   /// (DS-958): a word that starts a name and is followed by "::" is dropped with it (ds's WrittenType::unqualified),
   /// outside(x.a): what an attribute typed an enum, or a list or set of one, writes and the enum does not hold, in the
-  /// order written, a value written twice twice, as ds's checkFields says each (DS-435); an empty text, a value that is no
-  /// text and an unwritten attribute say nothing (DS-1109).
+  /// order first written, each once however often written, as ds says each name it does not take once (DS-435,
+  /// DS-1163); an empty text, a value that is no text and an unwritten attribute say nothing (DS-1109).
   template <typename C>
   static std::vector<std::string> outside(const Ojson& written, const C& holds) {
     std::vector<std::string> out;
     const auto judge = [&](const Ojson& value) {
       if (!value.is_string()) return;
       const std::string& v = value.get_ref<const std::string&>();
-      if (!v.empty() && std::find(std::begin(holds), std::end(holds), v) == std::end(holds)) out.push_back(v);
+      if (!v.empty() && std::find(std::begin(holds), std::end(holds), v) == std::end(holds) &&
+          std::find(out.begin(), out.end(), v) == out.end())
+        out.push_back(v);
     };
     if (written.is_array())
       for (const Ojson& value : written) judge(value);

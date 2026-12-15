@@ -29,7 +29,7 @@ class TestOutsideChecks : public ::testing::Test {
 };
 
 TEST_F(TestOutsideChecks, ACheckOverOutsideSaysEachValueTheEnumDoesNotHoldAndNothingForAHeldEmptyOrUnwrittenOne) {
-  // a's status and each stray mark said, gone once though written twice (dd's findings are distinct, DS-598); b, c and
+  // a's status and each stray mark said, gone once though written twice (outside() says each once, DS-1163); b, c and
   // d said nothing by the checks; the refused attributes still E-ATTR-TYPE, an empty status too (ruling A, DS-1109)
   int exit = 0;
   EXPECT_EQ(checked(exit), (std::vector<std::string>{"E-ATTR-TYPE: a.marks is not a set<status>",
