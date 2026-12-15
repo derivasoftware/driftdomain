@@ -194,7 +194,7 @@ package driftdomain@driftdomain {
     verification VER-01410-1 {
       status: draft
       @requirement REQ-01410-1
-      title: Integration tests confirm W-WALK-EMPTY, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, a step by its label
+      title: Integration tests confirm W-WALK-EMPTY, generated and run on the conformance case's workspace, gives ds's (DS_VERSION) findings word for word, a step by its label
       text: DS-1047. Its three findings (WALK_Empty has no step; WALK_Shop's Second says nothing and its Third shows no diagram), by code, subject, message and line; test_driftspec_as_ds no longer lists a step's name as unsaid. DS-1062. Two packages' dataclass Point, named in full, each says its abstract member as norm.
       method: test
       tests:
@@ -224,7 +224,7 @@ package driftdomain@driftdomain {
     verification VER-01337-1 {
       status: draft
       @requirement REQ-01337-1
-      title: Integration tests confirm W-LANGUAGE-UNKNOWN, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, and costs in proportion to the model
+      title: Integration tests confirm W-LANGUAGE-UNKNOWN, generated and run on the conformance case's workspace, gives ds's (DS_VERSION) findings word for word, and costs in proportion to the model
       text: DS-1033. Its four findings, two languages, no language's name and two misspellings, and none for a version, a short name, nothing near, one language written twice and a language held from the box around, by code, subject, message and line; its instructions from 6000 to 12000 boxes grow less than 2^1.5 times (2.00 measured).
       method: test
       tests:
@@ -312,7 +312,7 @@ package driftdomain@driftdomain {
     verification VER-01434-1 {
       status: draft
       @requirement REQ-01434-1
-      title: Integration tests confirm E-MSG-ARITY, generated and run on the conformance case's workspace, gives ds 0.3.44's two findings word for word at the messages, that every code the domain checks generates, 15 of 15, and that the check's cost grows linearly
+      title: Integration tests confirm E-MSG-ARITY, generated and run on the conformance case's workspace, gives ds's (DS_VERSION) two findings word for word at the messages, that every code the domain checks generates, 15 of 15, and that the check's cost grows linearly
       text: DS-1063. shop@store::add takes 2 parameters, 1 given (line 99); shop@store::pad takes 1 to 2 parameters, 3 given (101, b has a default). Every code of domains/driftspec generates in each module its checks are over, none refused. 4000 and 8000 messages and operations, instructions growing less than 2^1.5 times.
       method: test
       tests:
@@ -350,7 +350,7 @@ package driftdomain@driftdomain {
     verification VER-01433-1 {
       status: draft
       @requirement REQ-01433-1
-      title: Integration tests confirm the cycle codes, generated and run on the conformance case's workspace, give ds 0.3.44's three cycles word for word at the edges that close them, that each kind's walk finds its own cycle and none across two kinds, and that the walk's cost grows as n log n
+      title: Integration tests confirm the cycle codes, generated and run on the conformance case's workspace, give ds's (DS_VERSION) three cycles word for word at the edges that close them, that each kind's walk finds its own cycle and none across two kinds, and that the walk's cost grows as n log n
       text: DS-1051. REQ-00003-1 (line 23), UC-00001-1 (39), shop@store::Left (87), by code, subject, message and line; a class cycle and a use case cycle of inherits each found once, an edge between a class and a use case walked by neither; a cycle entered from outside it, an expected end and a loop to self; 6000 and 12000 requirements in cycles of three, instructions growing less than 2^1.5 times.
       method: test
       tests:
@@ -380,7 +380,7 @@ package driftdomain@driftdomain {
     verification VER-01413-1 {
       status: draft
       @requirement REQ-01413-1
-      title: Integration tests confirm E-DATACLASS-ABSTRACT, generated and run on the conformance case's workspace, gives ds 0.3.44's finding word for word at the abstract method's line
+      title: Integration tests confirm E-DATACLASS-ABSTRACT, generated and run on the conformance case's workspace, gives ds's (DS_VERSION) finding word for word at the abstract method's line
       text: DS-1049. store::Point's abstract norm, by code, subject, message and line (92, the method's; the class is at 90).
       method: test
       tests:
@@ -404,7 +404,7 @@ package driftdomain@driftdomain {
     verification VER-01336-1 {
       status: draft
       @requirement REQ-01336-1
-      title: Integration tests confirm W-FIELD-UNKNOWN's 12 checks, generated and run on the conformance case's workspace, give all of ds 0.3.44's W-FIELD-UNKNOWN findings word for word, and cost in proportion to the model
+      title: Integration tests confirm W-FIELD-UNKNOWN's 12 checks, generated and run on the conformance case's workspace, give all of ds's (DS_VERSION) W-FIELD-UNKNOWN findings word for word, and cost in proportion to the model
       text: DS-1032. The nine findings, four of them over a base (REQ-00002-1, CST-00001-1, VER-00009-1, store::Point), by code, subject, message and line; their instructions from 6000 to 12000 rules, steps, messages and classes grow less than 2^1.5 times (2.00 measured).
       method: test
       tests:
@@ -462,7 +462,7 @@ package driftdomain@driftdomain {
     verification VER-01335-1 {
       status: draft
       @requirement REQ-01335-1
-      title: Integration tests confirm W-FIELD-UNKNOWN's checks over a kind of ds, generated and run on the conformance case's workspace, give ds 0.3.44's findings for those kinds word for word, and cost in proportion to the model
+      title: Integration tests confirm W-FIELD-UNKNOWN's checks over a kind of ds, generated and run on the conformance case's workspace, give ds's (DS_VERSION) findings for those kinds word for word, and cost in proportion to the model
       text: DS-1031. The five findings for deep, RULE-9, DEF-9, Till::open's sequence and WALK_Odd's step, by code, subject, message and line; their instructions from 6000 to 12000 rules, steps and messages grow less than 2^1.5 times (2.00 measured). DS-1106: generated with --only all over the driftspec domain whole, the class cases each kind of ds once and needs no step.
       method: test
       tests:
@@ -497,8 +497,8 @@ package driftdomain@driftdomain {
     verification VER-01334-1 {
       status: draft
       @requirement REQ-01334-1
-      title: Integration tests confirm W-USECASE-UNREALISED, generated and run on the conformance case's workspace, gives ds 0.3.44's findings word for word, and costs in proportion to the model
-      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted). DS-1108: W-CST-NO-VERIFICATION, any along governs, on the eight constraints of a probe ds 0.3.83 checked: CST-00003-1 (a rule of two claims), CST-00004-1 (of none), CST-00005-1 (a class writing holds:) and CST-00007-1 (nothing) said; the verified one, a rule of one holds, of one never, and a draft not. DS-1110: W-OPERATION-NO-BEHAVIOUR, the same form along an inverse (behaviour-of), over the operations of a probe ds 0.3.85 checked: four not handled, as ds said.
+      title: Integration tests confirm W-USECASE-UNREALISED, generated and run on the conformance case's workspace, gives ds's (DS_VERSION) findings word for word, and costs in proportion to the model
+      text: DS-1030. The five findings of the code in shop.ds.json (UC-00001-1, UC-00002-1 on a cycle, UC-00003-1, UC-00005-1, UC-00006-1), and none for UC-00007-1 and UC-00008-1, realised two and one levels down; its instructions from 4000 to 8000 use cases in four chains grow less than 2^1.5 times (1.98 measured; 4.10 with the closure walked from each use case planted). DS-1108: W-CST-NO-VERIFICATION, any along governs, on the eight constraints of ds's own probe (driftspec tests/identity/probe-cst), as ds at DS_VERSION checks them: CST-00003-1 (a rule of two claims), CST-00004-1 (of none), CST-00005-1 (a class writing holds:) and CST-00007-1 (nothing) said; the verified one, a rule of one holds, of one never, and a draft not. DS-1110: W-OPERATION-NO-BEHAVIOUR, the same form along an inverse (behaviour-of), over the operations of ds's own probe (driftspec tests/identity/probe-op): four not handled, as ds at DS_VERSION says.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.AnyOverAClosureGivesWhatDsGivesWordForWord
@@ -529,8 +529,8 @@ package driftdomain@driftdomain {
     verification VER-01333-1 {
       status: draft
       @requirement REQ-01333-1
-      title: Integration tests confirm W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH, generated and run on the conformance case's workspace, give ds 0.3.44's findings word for word, and cost in proportion to the model
-      text: DS-1029. The five findings of these codes in shop.ds.json (RULE-1, RULE-3, RULE-4, deep, back) by code, subject, message and line; their instructions from 4000 to 8000 rules and diagrams grow less than 2^1.5 times (1.96 measured). Every cost test has ctest's TIMEOUT for its hang guard, a runaway never reaching its own bound (test_ds_cost_timeouts). DS-1107: W-DIAGRAM-NEIGHBOURS, the same matches with no *, over the depth's edges and a fraction: ten flagged, as ds 0.3.84 said of a probe.
+      title: Integration tests confirm W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH, generated and run on the conformance case's workspace, give ds's (DS_VERSION) findings word for word, and cost in proportion to the model
+      text: DS-1029. The five findings of these codes in shop.ds.json (RULE-1, RULE-3, RULE-4, deep, back) by code, subject, message and line; their instructions from 4000 to 8000 rules and diagrams grow less than 2^1.5 times (1.96 measured). Every cost test has ctest's TIMEOUT for its hang guard, a runaway never reaching its own bound (test_ds_cost_timeouts). DS-1107: W-DIAGRAM-NEIGHBOURS, the same matches with no *, over the depth's edges and a fraction: ten flagged; on the values ds's own probe writes (driftspec tests/identity/probe-neighbours), what ds at DS_VERSION says.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_ds_generated_checks.cpp::TestDsGeneratedChecks.TheTextFormsGiveWhatDsGivesWordForWord
@@ -560,7 +560,7 @@ package driftdomain@driftdomain {
     verification VER-01332-1 {
       status: draft
       @requirement REQ-01332-1
-      title: An integration test confirms W-PARENT-IGNORED and W-DEFINITION-NO-CASE, generated from the domain and run on the conformance case's workspace against the double of ds's model, give ds 0.3.44's findings word for word
+      title: An integration test confirms W-PARENT-IGNORED and W-DEFINITION-NO-CASE, generated from the domain and run on the conformance case's workspace against the double of ds's model, give ds's (DS_VERSION) findings word for word
       text: DS-1028. tests/fixtures/engine/driftspec/ds: the four findings of these codes in shop.ds.json, by code, subject, message and line.
       method: test
       tests:
@@ -1089,7 +1089,7 @@ package driftdomain@driftdomain {
     verification VER-01429-1 {
       status: draft
       @requirement REQ-01429-1
-      title: An integration test confirms dsexport, with no written overlay, reads pad's parameters from ds 0.3.50's param_records, its default among them, and writes no param_records attribute
+      title: An integration test confirms dsexport, with no written overlay, reads pad's parameters from ds's (DS_VERSION) param_records, its default among them, and writes no param_records attribute
       method: test
       tests:
         tests/integration/python/test_dsexport_records.py::TestDsExportRecords::test_a_default_comes_from_the_exports_param_records_not_from_the_written_overlay

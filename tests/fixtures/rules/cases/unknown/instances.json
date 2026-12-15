@@ -39,14 +39,14 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart"
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Order"
         ],
         "rules": [
-          "driftspec:shop@store::knows-nothing-odd",
-          "driftspec:shop@store::ranges-wrong",
-          "driftspec:shop@store::names-nothing",
           "driftspec:shop@store::applies-nothing",
+          "driftspec:shop@store::knows-nothing-odd",
+          "driftspec:shop@store::names-nothing",
+          "driftspec:shop@store::ranges-wrong",
           "driftspec:shop@store::reads-odd"
         ]
       },
@@ -91,6 +91,9 @@
       "attributes": {
         "params": "",
         "returns": "int",
+        "types": [
+          "int"
+        ],
         "visibility": "+"
       },
       "refs": {},

@@ -1,7 +1,7 @@
 // The checks the ds generator writes say what ds reports. Generated at build time from domains/driftspec and compiled
 // against a double of ds's model (tests/support/dsdouble), they run on the conformance case's workspace
 // (tests/fixtures/engine/driftspec/ds: shop.instances.json, named by shop.names.json as ds names it) and give, word for
-// word and at the same line, the findings of their codes ds 0.3.44 recorded in shop.ds.json:
+// word and at the same line, the findings of their codes ds at DS_VERSION recorded in shop.ds.json:
 // - a code of several checks, and a field a kind does not declare (DS-1028): W-PARENT-IGNORED (a requirement's parent:,
 //   and a verification's or a constraint's undeclared one) and W-DEFINITION-NO-CASE (no if, or an empty one);
 // - the text forms (DS-1029): W-RULE-NO-CLAIM (if, count, split, > over numbers) and W-DIAGRAM-DEPTH (matches);
@@ -20,19 +20,17 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
 #include <fstream>
 #include <map>
-#include <charconv>
+#include <nlohmann/json.hpp>
 #include <set>
 #include <string>
 #include <tuple>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
 #include "drift/dd/store/Values.hpp"
-
 #include "drift/ds/check/ArtefactChecks.hpp"
 #include "drift/ds/check/BehaviourChecks.hpp"
 #include "drift/ds/check/FieldChecks.hpp"
@@ -58,7 +56,7 @@ class TestDsGeneratedChecks : public ::testing::Test {
     } else if (value.is_array()) {
       out.clear();
       for (const auto& item : value) {  // a parameter's record as ds's params text writes it, name: type (DS-1052)
-        const std::string text = !item.is_object() ? item.get<std::string>()
+        const std::string text = !item.is_object()       ? item.get<std::string>()
                                  : item.contains("type") ? item["name"].get<std::string>() + ": " + item["type"].get<std::string>()
                                                          : item["name"].get<std::string>();
         out += (out.empty() ? "" : ", ") + text;
@@ -86,32 +84,31 @@ class TestDsGeneratedChecks : public ::testing::Test {
   /// every instance's refs as ds's relations of that name, from it to each it names, at the line it writes it (DS-1030,
   /// DS-1051), save a ref ds keeps as contains, related as contains alone, as ds relates it (DS-1049, DS-1096).
   static model::Model workspace() {
-    static const std::map<std::string, model::Kind> kKinds = {
-        {"driftspec:artefacts.requirement", model::Kind::Requirement},
-        {"driftspec:artefacts.verification", model::Kind::Verification},
-        {"driftspec:artefacts.constraint", model::Kind::Constraint},
-        {"driftspec:logic.definition", model::Kind::Definition},
-        {"driftspec:logic.rule", model::Kind::Rule},
-        {"driftspec:views.diagram", model::Kind::Diagram},
-        {"driftspec:artefacts.usecase", model::Kind::UseCase},
-        {"driftspec:artefacts.outcome", model::Kind::Outcome},
-        {"driftspec:behaviour.view", model::Kind::View},
-        {"driftspec:behaviour.sequence", model::Kind::Sequence},
-        {"driftspec:behaviour.message", model::Kind::Message},
-        {"driftspec:behaviour.frame", model::Kind::Frame},
-        {"driftspec:logic.state", model::Kind::State},
-        {"driftspec:views.step", model::Kind::Step},
-        {"driftspec:structure.package", model::Kind::Package},
-        {"driftspec:structure.module", model::Kind::Module},
-        {"driftspec:structure.interface", model::Kind::Interface},
-        {"driftspec:structure.members.operation", model::Kind::Operation},
-        {"driftspec:structure.class", model::Kind::Class},
-        {"driftspec:structure.enum", model::Kind::Enum},
-        {"driftspec:structure.function", model::Kind::Function},
-        {"driftspec:structure.members.method", model::Kind::Method},
-        {"driftspec:structure.members.attribute", model::Kind::Attribute},
-        {"driftspec:structure.members.operator", model::Kind::Operator},
-        {"driftspec:structure.deployment", model::Kind::Deployment}};
+    static const std::map<std::string, model::Kind> kKinds = {{"driftspec:artefacts.requirement", model::Kind::Requirement},
+                                                              {"driftspec:artefacts.verification", model::Kind::Verification},
+                                                              {"driftspec:artefacts.constraint", model::Kind::Constraint},
+                                                              {"driftspec:logic.definition", model::Kind::Definition},
+                                                              {"driftspec:logic.rule", model::Kind::Rule},
+                                                              {"driftspec:views.diagram", model::Kind::Diagram},
+                                                              {"driftspec:artefacts.usecase", model::Kind::UseCase},
+                                                              {"driftspec:artefacts.outcome", model::Kind::Outcome},
+                                                              {"driftspec:behaviour.view", model::Kind::View},
+                                                              {"driftspec:behaviour.sequence", model::Kind::Sequence},
+                                                              {"driftspec:behaviour.message", model::Kind::Message},
+                                                              {"driftspec:behaviour.frame", model::Kind::Frame},
+                                                              {"driftspec:logic.state", model::Kind::State},
+                                                              {"driftspec:views.step", model::Kind::Step},
+                                                              {"driftspec:structure.package", model::Kind::Package},
+                                                              {"driftspec:structure.module", model::Kind::Module},
+                                                              {"driftspec:structure.interface", model::Kind::Interface},
+                                                              {"driftspec:structure.members.operation", model::Kind::Operation},
+                                                              {"driftspec:structure.class", model::Kind::Class},
+                                                              {"driftspec:structure.enum", model::Kind::Enum},
+                                                              {"driftspec:structure.function", model::Kind::Function},
+                                                              {"driftspec:structure.members.method", model::Kind::Method},
+                                                              {"driftspec:structure.members.attribute", model::Kind::Attribute},
+                                                              {"driftspec:structure.members.operator", model::Kind::Operator},
+                                                              {"driftspec:structure.deployment", model::Kind::Deployment}};
     // a class's members: dd names one holder.own, ds by its own name, and relates the class to it as contains
     static const std::set<model::Kind> kMembers = {model::Kind::Method, model::Kind::Attribute, model::Kind::Operator};
     // a ref the domain bases on contains, ds relates as contains alone: a class to its members (MemberBinder, DS-1049),
@@ -135,11 +132,10 @@ class TestDsGeneratedChecks : public ::testing::Test {
       for (const auto& [key, value] : i["attributes"].items())
         if (key != "label" && field(value, text)) e.fields[key] = text;  // the label is its name, not a field
       for (const auto& [key, value] : i["attributes"].items())
-        if (value.is_boolean() && value.get<bool>()) e.flags.push_back(key);  // a flag, as ds keeps it (R19)
+        if (value.is_boolean() && value.get<bool>()) e.flags.push_back(key);           // a flag, as ds keeps it (R19)
       if (i["attributes"].contains("params") && i["attributes"]["params"].is_array())  // ds's Param records (DS-1063)
         for (const auto& p : i["attributes"]["params"])
-          if (p.is_object())
-            e.params.push_back({p.value("name", ""), p.value("type", ""), p.value("default", "")});
+          if (p.is_object()) e.params.push_back({p.value("name", ""), p.value("type", ""), p.value("default", "")});
       m.declare(e);
     }
     for (const auto& i : instances["instances"]) {
@@ -189,14 +185,13 @@ class TestDsGeneratedChecks : public ::testing::Test {
     return out;
   }
 
-  /// What ds 0.3.44 recorded on the workspace, of the codes asked: its findings and its coverage.
+  /// What ds at DS_VERSION recorded on the workspace, of the codes asked: its findings and its coverage.
   static Seen recorded(const std::set<std::string>& codes) {
     const Json ds = read("shop.ds.json");
     Seen out;
     for (const char* list : {"findings", "coverage"})
       for (const auto& f : ds[list])
-        if (codes.count(f["code"].get<std::string>()))
-          out.insert({f["code"], f["subject"], f["message"], f["line"].get<int>()});
+        if (codes.count(f["code"].get<std::string>())) out.insert({f["code"], f["subject"], f["message"], f["line"].get<int>()});
     return out;
   }
 };
@@ -213,8 +208,6 @@ TEST_F(TestDsGeneratedChecks, TheTextFormsGiveWhatDsGivesWordForWord) {
   EXPECT_EQ(given(codes), recorded(codes));
 }
 
-
-
 TEST_F(TestDsGeneratedChecks, AnyOverAClosureGivesWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-USECASE-UNREALISED"};
   EXPECT_EQ(recorded(codes).size(), 5u);
@@ -223,10 +216,9 @@ TEST_F(TestDsGeneratedChecks, AnyOverAClosureGivesWhatDsGivesWordForWord) {
 
 TEST_F(TestDsGeneratedChecks, FieldsAKindOfDsDoesNotDeclareGiveWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-FIELD-UNKNOWN"};
-  const std::set<std::string> subjects = of({model::Kind::Outcome, model::Kind::View, model::Kind::Sequence,
-                                             model::Kind::Message, model::Kind::Frame, model::Kind::State,
-                                             model::Kind::Rule, model::Kind::Definition, model::Kind::Diagram,
-                                             model::Kind::Step});
+  const std::set<std::string> subjects =
+      of({model::Kind::Outcome, model::Kind::View, model::Kind::Sequence, model::Kind::Message, model::Kind::Frame, model::Kind::State,
+          model::Kind::Rule, model::Kind::Definition, model::Kind::Diagram, model::Kind::Step});
   EXPECT_EQ(about(recorded(codes), subjects).size(), 5u);  // deep; RULE-9, DEF-9, Till::open's sequence, WALK_Odd's step
   EXPECT_EQ(about(given(codes), subjects), about(recorded(codes), subjects));
 }
@@ -277,7 +269,7 @@ TEST_F(TestDsGeneratedChecks, AMemberBindingGivesWhatDsGivesWordForWordAtTheMemb
 }
 
 // The cycle binding (DS-1051): ds's walk, one per cycle check, at the edge that closes the cycle. The workspace's three
-// cycles ds 0.3.44 recorded: two requirements refining each other, two use cases, and two classes deriving from each
+// cycles ds at DS_VERSION recorded: two requirements refining each other, two use cases, and two classes deriving from each
 // other, each from where ds's walk enters it.
 TEST_F(TestDsGeneratedChecks, TheCycleCodesAreDsWordForWordAtTheEdgeThatClosesEachCycle) {
   const std::set<std::string> codes = {"E-REFINES-CYCLE", "E-INHERITANCE-CYCLE"};
@@ -286,7 +278,7 @@ TEST_F(TestDsGeneratedChecks, TheCycleCodesAreDsWordForWordAtTheEdgeThatClosesEa
 }
 
 // E-MSG-ARITY (DS-1063): a member binding over a message's calls, the operation reported at the message that calls it,
-// its parameters counted as ds's Param records. The workspace's two calls ds 0.3.44 recorded: add, two parameters and
+// its parameters counted as ds's Param records. The workspace's two calls ds at DS_VERSION recorded: add, two parameters and
 // one given; pad, one to two (b has a default) and three given.
 TEST_F(TestDsGeneratedChecks, TheArityCodeIsDsWordForWordAtTheMessageThatCallsTheOperation) {
   const std::set<std::string> codes = {"E-MSG-ARITY"};
@@ -335,9 +327,9 @@ TEST_F(TestDsGeneratedChecks, ARuleWithOneClaimWhoseTextHasASemicolonIsOneClaim)
 
 TEST_F(TestDsGeneratedChecks, AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIsCheckedOrNot) {
   // DS-1108: any(r in c.governs where kind(r) == "rule" and <one claim>), one step along constrained-by from its other
-  // end. The eight constraints of a probe ds 0.3.83 (0c85edd0) checked, and what it said: a verification checks one, a
-  // rule of one holds or one never checks one, a draft owes nothing; a rule of two claims or none, a class that writes
-  // a holds: field (no rule), and nothing at all check none
+  // end. The eight constraints of ds's own probe (driftspec tests/identity/probe-cst), and what ds at DS_VERSION says: a verification
+  // checks one, a rule of one holds or one never checks one, a draft owes nothing; a rule of two claims or none, a class that writes a
+  // holds: field (no rule), and nothing at all check none
   model::Model m;
   const auto constraint = [&m](const std::string& id, const std::string& status, int line) {
     m.declare({model::Kind::Constraint, id, {{"status", status}}, {"cst.ds", line}, false, id});
@@ -366,9 +358,9 @@ TEST_F(TestDsGeneratedChecks, AnyAlongARefGivesWhatDsGivesOfEachWayAConstraintIs
 
 TEST_F(TestDsGeneratedChecks, AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndItsSequences) {
   // DS-1110: any(s in o.behaviour where not written(s.scenario)), one step along behaviour-of from its other end. The
-  // operations of a probe ds 0.3.85 checked, and what it said: one with its default sequence, one with a default and a
-  // scenario, and an overload whose own default is written are handled; one with only a scenario written apart (by
-  // its path or by a scenario: field), one with nothing, and an overload whose other overload is written are not
+  // operations of ds's own probe (driftspec tests/identity/probe-op), and what ds at DS_VERSION says: one with its default sequence, one
+  // with a default and a scenario, and an overload whose own default is written are handled; one with only a scenario written apart (by its
+  // path or by a scenario: field), one with nothing, and an overload whose other overload is written are not
   model::Model m;
   const auto operation = [&m](const std::string& id, int line) {
     m.declare({model::Kind::Operation, id, {}, {"op.ds", line}, false, id.substr(id.rfind(':') + 1)});
@@ -381,7 +373,8 @@ TEST_F(TestDsGeneratedChecks, AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndI
     m.relate({"behaviour-of", id, of});
   };
   int line = 6;
-  for (const std::string name : {"sell", "refund", "both", "field", "bare", "pick(int)", "pick(int,int)"}) operation("p@shop::" + name, line++);
+  for (const std::string name : {"sell", "refund", "both", "field", "bare", "pick(int)", "pick(int,int)"})
+    operation("p@shop::" + name, line++);
   sequence("p@shop::sell", "");
   sequence("p@shop::refund", "out-of-stock");
   sequence("p@shop::both", "");
@@ -394,7 +387,8 @@ TEST_F(TestDsGeneratedChecks, AnyAlongAnInverseGivesWhatDsGivesOfAnOperationAndI
   for (const auto& f : found)
     if (f.code == "W-OPERATION-NO-BEHAVIOUR") said.insert(f.message);
   const std::string tail = " has no sequence that says how it is handled";
-  EXPECT_EQ(said, (std::set<std::string>{"p@shop::refund" + tail, "p@shop::field" + tail, "p@shop::bare" + tail, "p@shop::pick(int)" + tail}));
+  EXPECT_EQ(said,
+            (std::set<std::string>{"p@shop::refund" + tail, "p@shop::field" + tail, "p@shop::bare" + tail, "p@shop::pick(int)" + tail}));
 }
 
 TEST_F(TestDsGeneratedChecks, AChainOfBindingsGivesWhatDsGivesOfEachRealisedOperationAgainstItsMethod) {
@@ -486,9 +480,8 @@ TEST_F(TestDsGeneratedChecks, TheGeneratedCountOutsideQuotesAgreesWithTheRuntime
 TEST_F(TestDsGeneratedChecks, ADepthIsStarOrDigitsThatFitAnIntAsDsReadsANumber) {
   // DS-596: W-DIAGRAM-DEPTH over each edge against ds's own reading, Entity::number (digits, from_chars into an int,
   // DS-337): the int's bound and one past it, leading zeros, a run of digits too long, a sign, a word, nothing
-  const std::vector<std::string> depths{"*",          "0",           "007",         "2147483647", "2147483648",
-                                        "0002147483647", "0002147483648", "99999999999", "-1",         "+3",
-                                        "lots",       "**",          "",            "1999999999", "2147483650"};
+  const std::vector<std::string> depths{"*",  "0",  "007",  "2147483647", "2147483648", "0002147483647", "0002147483648", "99999999999",
+                                        "-1", "+3", "lots", "**",         "",           "1999999999",    "2147483650"};
   const auto number = [](const std::string& t) {
     int read = 0;
     return !t.empty() && t.find_first_not_of("0123456789") == std::string::npos &&
@@ -512,11 +505,10 @@ TEST_F(TestDsGeneratedChecks, ADepthIsStarOrDigitsThatFitAnIntAsDsReadsANumber) 
 
 TEST_F(TestDsGeneratedChecks, NeighboursAreDigitsThatFitAnIntAsDsReadsANumberWithNoStar) {
   // DS-1107: W-DIAGRAM-NEIGHBOURS over the same edges, read as depth is but with no * of its own (DiagramCheck reads it
-  // with Entity::number alone, DS-362). ds 0.3.84 said, of a probe: 2, 0002 and 2147483647 nothing; 2147483648, two,
-  // -1, * and 1.5 each a finding
-  const std::vector<std::string> written{"*",          "0",           "007",         "2147483647", "2147483648",
-                                         "0002147483647", "0002147483648", "99999999999", "-1",         "+3",
-                                         "lots",       "**",          "1.5",         "1999999999", "2147483650"};
+  // with Entity::number alone, DS-362). on the values of ds's own probe (driftspec tests/identity/probe-neighbours), ds at DS_VERSION says:
+  // 2, 0002 and 2147483647 nothing; 2147483648, two, -1, * and 1.5 each a finding
+  const std::vector<std::string> written{"*",  "0",  "007",  "2147483647", "2147483648", "0002147483647", "0002147483648", "99999999999",
+                                         "-1", "+3", "lots", "**",         "1.5",        "1999999999",    "2147483650"};
   const auto number = [](const std::string& t) {
     int read = 0;
     return !t.empty() && t.find_first_not_of("0123456789") == std::string::npos &&

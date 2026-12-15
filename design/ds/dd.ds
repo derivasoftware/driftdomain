@@ -91,7 +91,7 @@ package driftdomain@drift {
     verification VER-01411-1 {
       status: draft
       @requirement REQ-01411-1
-      title: Integration tests confirm the driftspec domain's findings are at ds 0.3.44's lines, each placed one too, and unit tests confirm place at is read, typed, generated and falls back to the subject
+      title: Integration tests confirm the driftspec domain's findings are at ds's (DS_VERSION) lines, each placed one too, and unit tests confirm place at is read, typed, generated and falls back to the subject
       text: DS-1048. test_driftspec_as_ds holds every finding at ds's line, no list of findings elsewhere. The engine case places (a cycle whose closing ref is written and one whose is not, a part written and one not, a place absent) gives the same findings in dd check and the generated store, byte for byte.
       method: test
       tests:
@@ -125,12 +125,15 @@ package driftdomain@drift {
     verification VER-01330-1 {
       status: draft
       @requirement REQ-01330-1
-      title: An integration test confirms dd check over the driftspec domain gives the findings ds 0.3.44 gives on one workspace of every code, word for word and at their lines, save the named differences
-      text: DS-1027. tests/fixtures/engine/driftspec/ds: shop.ds, the case as ds writes it; shop.instances.json, the same from ds's export; shop.ds.json, what ds 0.3.44 reports; shop.names.json, ds's ids as dd names them. Restoring any of the domain's files as they were fails it. DS-984: each kind is held where ds's metamodel holds it (metamodel.json, ds 0.3.88's parents), so a module's attributes (ds's REQ-00981-1) are no unknown field; the domain as it was, a module holding none, fails it.
+      title: An integration test confirms dd check over the driftspec domain gives the findings ds at DS_VERSION gives on one workspace of every code, word for word and at their lines, save the named differences
+      text: DS-1027. ds is one version throughout, DS_VERSION in .gitlab-ci.yml: the gate's reader, the rule reader's fuzz oracle and every recording, which test_one_ds_version holds to it (DS-1187). tests/fixtures/engine/driftspec/ds: shop.ds, the case as ds writes it; shop.instances.json, the same from ds's export; shop.ds.json, what ds at DS_VERSION reports; shop.names.json, ds's ids as dd names them. Restoring any of the domain's files as they were fails it. DS-984: each kind is held where ds's metamodel holds it (metamodel.json, ds's parents at DS_VERSION), so a module's attributes (ds's REQ-00981-1) are no unknown field; the domain as it was, a module holding none, fails it.
       method: test
       tests:
         tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
         tests/integration/drift/dd/test_ds_marks_parity.cpp::TestDsMarksParity.HoldsEachKindWhereDsHoldsIt
+        tests/integration/python/test_one_ds_version.py::test_the_gate_reads_the_design_with_ds_version
+        tests/integration/python/test_one_ds_version.py::test_the_driftspec_case_was_exported_and_checked_by_ds_version
+        tests/integration/python/test_one_ds_version.py::test_the_rule_cases_and_the_grammar_corpus_are_ds_version
     }
 
     requirement REQ-01426-1 {
@@ -314,7 +317,7 @@ package driftdomain@drift {
     verification VER-01430-1 {
       status: draft
       @requirement REQ-01430-1
-      title: Integration tests confirm dd check over the driftspec domain gives every E-MSG-ARITY finding ds 0.3.50 gives on the conformance case, pad's included, and the spec document's call that leaves out a default gives none
+      title: Integration tests confirm dd check over the driftspec domain gives every E-MSG-ARITY finding ds at DS_VERSION gives on the conformance case, pad's included, and the spec document's call that leaves out a default gives none
       method: test
       tests:
         tests/integration/drift/dd/test_driftspec_as_ds.cpp::TestDriftspecAsDs.DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay
@@ -495,7 +498,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00915-1
       title: Integration tests confirm dd check gives ds's findings of the rule language for each case made from a ds design, and the rule reader reads ds's grammar corpus and fuzzed clauses as ds does
-      text: DS-960. tests/fixtures/rules/designs, exported by ds 0.3.31 (driftspec !649: a definition's parameters) into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks ds (DD_RULE_FUZZ_DS, else the one on the PATH; CI installs driftspec==DS_VERSION from the group's index, .gitlab-ci.yml) and skips saying so where none is.
+      text: DS-960. tests/fixtures/rules/designs, exported by ds at DS_VERSION into tests/fixtures/rules/cases (tools/rule_fixtures.py case), each finding of the rule language at least once; ds's grammar corpus copied into tests/fixtures/rules/corpus (tools/rule_fixtures.py corpus --check); the fuzz test asks ds (DD_RULE_FUZZ_DS, else the one on the PATH; CI installs driftspec==DS_VERSION from the group's index, .gitlab-ci.yml) and skips saying so where none is.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracle.ChecksTheRulesADocumentWritesAsDsChecksThem
@@ -536,7 +539,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00916-1
       title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
-      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds 0.3.31 into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Re-exported by ds 0.3.34 with each entity's place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case re-exported by ds 0.3.39 with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds at DS_VERSION into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Each entity at its place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
@@ -565,7 +568,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00917-1
       title: Integration tests confirm dd check gives ds's findings for rules over definitions, recursion, negation, strata and arg() in the cases made from ds designs
-      text: DS-960, phase 3. tests/fixtures/rules/designs/{definitions,applies,args}, exported by ds 0.3.31 into tests/fixtures/rules/cases: a recursive definition in an outer scope, negation across strata, a definition negating itself through recursion and the rule resting on it, a never's through, arg() holding and broken.
+      text: DS-960, phase 3. tests/fixtures/rules/designs/{definitions,applies,args}, exported by ds at DS_VERSION into tests/fixtures/rules/cases: a recursive definition in an outer scope, negation across strata, a definition negating itself through recursion and the rule resting on it, a never's through, arg() holding and broken.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleDefinitions.ComputesTheDefinitionsARuleAppliesAsDsComputesThem

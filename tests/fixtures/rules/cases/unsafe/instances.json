@@ -42,8 +42,8 @@
           "driftspec:shop@store::Order"
         ],
         "rules": [
-          "driftspec:shop@store::unbound",
-          "driftspec:shop@store::bare-text"
+          "driftspec:shop@store::bare-text",
+          "driftspec:shop@store::unbound"
         ],
         "definitions": [
           "driftspec:shop@store::parent-of"

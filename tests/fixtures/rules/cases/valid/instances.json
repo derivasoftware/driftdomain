@@ -39,8 +39,8 @@
       "attributes": {},
       "refs": {
         "classes": [
-          "driftspec:shop@store::Order",
-          "driftspec:shop@store::Cart"
+          "driftspec:shop@store::Cart",
+          "driftspec:shop@store::Order"
         ],
         "rules": [
           "driftspec:shop@store::classes-in-store",

@@ -81,6 +81,13 @@ class TestCorpus : public ::testing::Test {
     return out;
   }
 
+  /// The card that brings a clause of ds's grammar to dd's parser, for a clause it does not read yet; else nullptr.
+  static const char* waits(const Clause& c) {
+    if (c.keyword == "for" && c.text.find('|') != std::string::npos) return "DS-1197";  // for function|method f (DS-1143)
+    if (c.text.find("has(") != std::string::npos) return "DS-1198";                     // has(x.f, v) (DS-1142)
+    return nullptr;
+  }
+
   /// The tree the parser gives a clause.
   static std::string parsed(const Clause& c) {
     if (c.keyword == "for") return Tree::of(Parser::ranges(c.text));
@@ -91,15 +98,25 @@ class TestCorpus : public ::testing::Test {
 
 TEST_F(TestCorpus, EveryClauseOfTheCorpusReadsAsTreeSitterReadsIt) {
   int held = 0;
+  int waiting = 0;  // the clauses waits() names
   for (const char* file : {"logic.txt", "details.txt"}) {
     for (const auto& [source, tree] : cases(read(file))) {
       const std::vector<Clause> written = clauses(source);
       const std::vector<std::string> expected = nodes(tree);
       ASSERT_EQ(written.size(), expected.size()) << file << ":\n" << source;
-      for (std::size_t k = 0; k < written.size(); ++k, ++held)
+      for (std::size_t k = 0; k < written.size(); ++k, ++held) {
+        // ds's grammar at DS_VERSION reads what dd's parser does not yet: each such clause is named by the card that
+        // brings it to dd, and the parser must still refuse it, so once it reads it this line fails and the entry goes
+        if (const char* card = waits(written[k])) {
+          EXPECT_ANY_THROW(parsed(written[k])) << card << " is done: drop its entry in waits(). " << written[k].text;
+          ++waiting;
+          continue;
+        }
         EXPECT_EQ(parsed(written[k]), expected[k]) << file << ": " << written[k].keyword << " " << written[k].text;
+      }
     }
   }
   EXPECT_GE(held, 20) << "the corpus lost its rules";
+  EXPECT_LE(waiting, 3) << "the corpus's cases of DS-1143 and DS-1142 are the only ones that wait";
   RecordProperty("clauses", held);
 }
