@@ -674,7 +674,7 @@ domain d {
           (name))))))
 
 ========================================================================
-Provisional metamodel forms: meanings, sources, top, types, unions, any, relations, codes
+Provisional metamodel forms: meanings, sources, top, types, unions, any, relations, codes with a note
 ========================================================================
 
 domain driftspec {
@@ -712,6 +712,7 @@ domain driftspec {
 
   code E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
   code W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
+  code W-WALK-EMPTY : warning "a walkthrough says nothing" fix "give it a step" note "a walkthrough with no step (DS-469)"
 }
 
 ---
@@ -830,6 +831,15 @@ domain driftspec {
     (code
       (name)
       (name)
+      (doc
+        (string)))
+    (code
+      (name)
+      (name)
+      (doc
+        (string))
+      (doc
+        (string))
       (doc
         (string)))))
 

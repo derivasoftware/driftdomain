@@ -64,7 +64,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN 4f17e421b69cdbcd0aefaeac58450fcd0207b624)  # !140's merge: the viewer moved into the core (DS-1071) with its line fix (DS-1090)
+              PIN 37096a101e1eee897d8d4aec07d53da00340d0e3)  # v0.2.95, the core ds pins: its generated checks compile there (DS-1187)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -377,6 +377,27 @@ target_include_directories(test_ds_modules_link PRIVATE "${CMAKE_SOURCE_DIR}/tes
 target_link_libraries(test_ds_modules_link PRIVATE GTest::gtest_main)
 set_target_properties(test_ds_modules_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 add_test(NAME test_ds_modules_link COMMAND test_ds_modules_link)
+
+# The driftspec domain's catalogue as ds's Code.hpp and Codes.cpp (DS-1183), compiled against a double of ds's Metamodel
+# (tests/support/dscodes) and handed to driftcore's catalogue as ds hands it: every code of the domain, in its order
+set(ds_codes "${CMAKE_BINARY_DIR}/ds_codes")
+add_custom_command(
+  OUTPUT "${ds_codes}/src/ds/model/Codes.cpp"
+  BYPRODUCTS "${ds_codes}/include/drift/ds/model/Code.hpp"
+  COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only codes
+          --out "${ds_codes}" --source domains/driftspec
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  COMMENT "driftdomain: generating the driftspec domain's catalogue for ds"
+  VERBATIM)
+add_custom_target(ds_codes_generate DEPENDS "${ds_codes}/src/ds/model/Codes.cpp")
+add_dependencies(ds_codes_generate ds_ir)
+add_executable(test_ds_codes tests/integration/drift/dd/generated/test_ds_codes.cpp "${ds_codes}/src/ds/model/Codes.cpp")
+add_dependencies(test_ds_codes ds_codes_generate)
+target_include_directories(test_ds_codes PRIVATE "${ds_codes}/include" "${CMAKE_SOURCE_DIR}/tests/support/dscodes/include")
+target_link_libraries(test_ds_codes PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
+target_compile_definitions(test_ds_codes PRIVATE DS_IR="${ds_artefacts}/driftspec.ir.json" DS_CODES="${ds_codes}")
+add_test(NAME test_ds_codes COMMAND test_ds_codes)
 
 # The generator refuses what it cannot write (DS-968): run as the build runs it, on a fixture domain.
 add_executable(test_ds_generator_refusals tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp)

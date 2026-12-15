@@ -79,8 +79,9 @@ class TestGenerationCost : public ::testing::Test {
 };
 
 TEST_F(TestGenerationCost, ReadingTheDomainAndGeneratingAClassOfDsChecksKeepTheirBudgets) {
-  const fs::path dir = fs::temp_directory_path() / "dd-generation-cost";
-  fs::remove_all(dir);
+  // a directory this run owns: stamped, so one another user left in a shared /tmp is never in its way (DS-1184)
+  const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+  const fs::path dir = fs::temp_directory_path() / ("dd-generation-cost-" + std::to_string(stamp));
   fs::create_directories(dir / "out");
   const fs::path ir = dir / "driftspec.ir.json";
   const auto start = std::chrono::steady_clock::now();
