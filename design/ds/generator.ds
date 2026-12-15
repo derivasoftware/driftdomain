@@ -10,6 +10,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00954-1 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain shall be installable from a linux x86_64 wheel that gives the dd command as a driftdomain script, the Python generators and the domains and mappings they read, naming its version and the git sha it was built from
       text:
         pip install driftdomain (project 69's registry) installs one py3-none-linux_x86_64 wheel, built on the fleet's
@@ -27,6 +28,7 @@ package driftdomain@driftdomain {
         Decided by code-f3 on 2026-12-08: published on every merge to main, linux x86_64 only, checked by version
         with the git sha second. driftdomain's own licence file is the Owner's call and is not in the wheel yet.
       tags: dd, generator, packaging
+      note: dd's own (REQ-01677-1): how dd ships, its wheel
     }
 
     verification VER-00954-1 {
@@ -40,6 +42,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00955-1 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain's wheel shall ship the generated store's runtime headers and the JSON library they include, so a store generated from the installed wheel compiles with no checkout
       text:
         The wheel carries runtime/include with drift/dd/store (the header-only runtime every generated store
@@ -51,6 +54,7 @@ package driftdomain@driftdomain {
         DS-981, w2:p23's note on driftdomain !16 (DS-979): the wheel gave the generators but not what their output
         compiles against, so a consumer generating a store still needed a checkout.
       tags: dd, generator, packaging
+      note: dd's own (REQ-01677-1): how dd ships, the store's headers in its wheel
     }
 
     verification VER-00955-1 {
@@ -83,6 +87,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00903-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generator shall build, from a domain's .dd files or its dd-ir/0 document, a C++ library whose findings over an instance document are the ones the PoC's engine gives, byte for byte
       text:
         driftdomain_generate(<target> DD <files>|IR <file>) reads the domain with dd when given its .dd files,
@@ -120,6 +125,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00912-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generated command shall give dd check's findings over the same instance document and grow linearly with it
       text:
         Over an instance document, <target>_check writes the findings dd check writes given the same domain and
@@ -181,6 +187,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01412-1 {
       status: draft
+      @refines REQ-01684-1
       title: The store generator shall write a check's place as dd check places its finding, and dsexport shall write where ds writes each ref, as the instance document's ref_locations
       text:
         DS-1048, the generator's half of REQ-01411-1. A check with `place at closing(c)` is reported where the
@@ -206,6 +213,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01410-1 {
       status: draft
+      @refines REQ-01678-1
       title: The driftspec domain shall hold a step's and a method's written name as a required label attribute, read by W-WALK-EMPTY's and E-DATACLASS-ABSTRACT's messages, and the ds generator shall write it as ds's Entity::name and name an entity without diagram: only in the codes whose messages ds writes so
       text:
         DS-1047, gap 1 of the language-gaps proposal (Owner, 2026-12-10). A step's label is the name written after
@@ -238,6 +246,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01337-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write unique of split as a set made once per binding, stem, an enum's members, the first of them where a condition holds, one-edit-apart as ds's Spelling, and a value that may be absent so the binding says nothing, so that W-LANGUAGE-UNKNOWN generates as ds reports it
       text:
         DS-1033. unique(split(x.f, sep)) is a std::set of x.f's parts at sep, trimmed and the empty dropped, made once
@@ -269,6 +278,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01435-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall declare, per family, the ds steps its checks need, the steps of ds's Checker that make the relations and write the fields those checks read
       text:
         DS-1070. Each generated class has needs() beside run(): the keys of ds's check steps, in key order, that make a
@@ -301,6 +311,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01576-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall translate a chain of bindings, each held by an earlier one through a ref or found as a class's member by its name, and a signature's unqualified types, so that W-INTERFACE-SIGNATURE generates as ds reports it
       text:
         DS-958. After the first binding, v in x.R, x any earlier binding and R a ref of its entity to one kind of ds, is
@@ -326,6 +337,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01434-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall translate E-MSG-ARITY as ds's BehaviourTyping::call reports it, the operation a message calls as its subject at the message, its parameters counted as ds's Param records, so that every code the driftspec domain checks generates
       text:
         DS-1063, C6. A member binding m in c.R reaches every kind of ds R's target is or descends from (calls ->
@@ -359,6 +371,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01433-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall translate a cycle binding, for cycle c in R of K, as ds's own cycle walk, each cycle once at the edge that closes it, so that E-REFINES-CYCLE and E-INHERITANCE-CYCLE generate as ds reports them
       text:
         DS-1051, C5. A check binding the cycles of K's R generates one member, called once per walk before the entities
@@ -397,6 +410,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01413-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall translate a member binding, for K c, m in c.R, reading a bool attribute as ds's flag and a member by its own name, and shall place the finding at the member a check places it at, so that E-DATACLASS-ABSTRACT generates as ds reports it
       text:
         DS-1049, C3. m in c.R, R a ref of c's kind to one kind of ds, is a loop over the members c holds by R: an index
@@ -423,6 +437,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01336-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall ask a check over a base kind, one no kind of ds is, of every kind of ds descending from it in the module generated, so that W-FIELD-UNKNOWN's checks over common.artefact and common.structure generate as ds reports them
       text:
         DS-1032. A check over an entity no kind of ds is (common.artefact, common.structure) is asked of every kind of
@@ -449,6 +464,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01626-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write a binding over outside(x.f) as ds's checkFields walks a closed field, so that W-FIELD-VALUE's checks generate as ds reports them
       text:
         DS-1109. for x, v in outside(x.f), f an attribute the domain types an enum or a list or set of one (else refused,
@@ -505,6 +521,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01335-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write a binding over the fields an entity writes and its kind does not declare, a check with no assertion, named values and kind(x), so that W-FIELD-UNKNOWN's checks over a kind of ds generate as ds reports them
       text:
         DS-1031. for x, k in unknown(x) is a loop over x's fields, each one the metamodel declares (fieldOf) passed,
@@ -538,6 +555,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01334-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write any over a closure as a set made once per walk, so that W-USECASE-UNREALISED generates as ds reports it, in proportion to the model
       text:
         DS-1030. any(s in closure(x.R) where W(s)), with R a ref or an inverse from x's kind to itself, holds when x
@@ -574,6 +592,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01333-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write a check's text forms, if, count of a split, > over numbers and matches, as the engine evaluates them, so that W-RULE-NO-CLAIM and W-DIAGRAM-DEPTH generate as ds reports them
       text:
         DS-1029. if(c, a, b) is a ternary: only the side chosen is evaluated, as the engine's Calls::choice; a
@@ -607,6 +626,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01332-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall take a code the domain checks with several checks, and a field a kind does not declare, so that W-PARENT-IGNORED and W-DEFINITION-NO-CASE generate as ds reports them
       text:
         DS-1028. A code of several checks is a member per check, numbered in the domain's order (parentIgnored1,
@@ -633,6 +653,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01331-1 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain shall re-record, from a ds export of a workspace, the driftspec domain's instance document of it, the table from ds's ids to dd's names and what ds reported
       text:
         DS-1027. python -m driftdomain.ir.dsexport <export.json> --out <dir> --stem <name> [--written <json>]
@@ -647,6 +668,7 @@ package driftdomain@driftdomain {
         w2:p23 and w2:pC on !43: the case was recorded by a script outside the repository, so nobody could
         regenerate it.
       tags: dsexport, driftspec
+      note: dd's own (REQ-01677-1): the dsexport path, retires with DS-1192
     }
 
     verification VER-01331-1 {
@@ -663,6 +685,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01491-1 {
       status: draft
+      @refines REQ-01677-1
       title: dsexport shall write every entity of a ds export, each of the domain's kinds, under a name no other entity of it has
       text:
         DS-1045. Each of ds's kinds the driftspec domain declares is written as that kind, attribute, operator, enum,
@@ -674,6 +697,7 @@ package driftdomain@driftdomain {
         DS-1045 counts the instances a change of the domain breaks over driftspec's own design: dsexport refused it,
         57 of its ids giving one name and 5 kinds unwritten.
       tags: dsexport, driftspec
+      note: dd's own (REQ-01677-1): the dsexport path, retires with DS-1192
     }
 
     verification VER-01491-1 {
@@ -688,6 +712,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01492-1 {
       status: draft
+      @refines REQ-01677-1
       title: dsexport shall write each field as the driftspec domain types it, and a sequence as the behaviour of its subject
       text:
         DS-1045. ds writes a list or a set as one text and a visibility as its sign. A field the domain types
@@ -699,6 +724,7 @@ package driftdomain@driftdomain {
         Over driftspec's own design dd check gave 5116 E-ATTR-TYPE and 307 E-MULTIPLICITY that were the export's
         text form, not the model; over the conformance case 17 and 2, unseen because that test reads ds's codes alone.
       tags: dsexport, driftspec
+      note: dd's own (REQ-01677-1): the dsexport path, retires with DS-1192
     }
 
     verification VER-01492-1 {
@@ -718,6 +744,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01329-1 {
       status: draft
+      @refines REQ-01678-1
       title: The ds generator shall write every module of the driftspec domain as ds's Metamodel tables, its field types mapped to ds's, each module appending its own kinds
       text:
         DS-1026, under DS-953. dsgenerator --only <module> writes src/ds/model/Metamodel<Module>.cpp for each module of
@@ -780,6 +807,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00905-1 {
       status: draft
+      @refines REQ-01678-1
       title: The generator shall write a module of the driftspec domain as ds's own C++, its kinds as the metamodel's builders and the checks of the codes asked as one checker class, so that ds built with them gives the findings it gives with its hand-written ones
       text:
         python -m driftdomain.ir.dsgenerator reads the driftspec domain's dd-ir/0 document (dd read
@@ -1084,6 +1112,7 @@ package driftdomain@driftdomain {
     }
     requirement REQ-00953-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generated store shall refuse an instance of a kind declared abstract when it loads, with the engine's message, and load one of a kind derived from it
       text:
         The generator keeps an entity's "abstract": true on its kind. In the generated load, the abstract kind's case
@@ -1108,6 +1137,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01627-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generator shall write outside(x.a) as C++ that gives what the engine gives, the store keeping, for an attribute it refuses as not of its enum, the values the enum does not hold
       text:
         DS-1109. The loader a generated store writes for an attribute typed an enum or a list or set of one reports
@@ -1130,6 +1160,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00951-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generator shall write first(k in c where e), split, unique, if and members(enum) as C++ that gives what the engine gives, if as a choice whose untaken side never runs
       text:
         first(k in c where e) is one loop, as any's, that gives the first member whose where holds (an instance over a
@@ -1147,6 +1178,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01428-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generator shall write count(k in c where e) and written() of a bound record's field as C++ that gives what the engine gives
       text:
         DS-1052. count(k in c where e) is one loop, as first's, that counts the members whose where holds; a where that
@@ -1170,6 +1202,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-01429-1 {
       status: draft
+      @refines REQ-01677-1
       title: driftdomain shall read a ds export's parameters as records, name, type and default, from its param_records when it writes them
       text:
         DS-1052. dsexport writes each callable's and template's params as the domain's records: ds's param_records
@@ -1181,6 +1214,7 @@ package driftdomain@driftdomain {
         DS-953 C4, route A (code-f3): ds's export now carries the parameters its binder parsed, so no reader parses the
         text again and a default reaches dd from ds, not from a hand-written overlay.
       tags: dsexport, driftspec
+      note: dd's own (REQ-01677-1): the dsexport path, retires with DS-1192
     }
 
     verification VER-01429-1 {
@@ -1205,6 +1239,7 @@ package driftdomain@driftdomain {
 
     requirement REQ-00942-1 {
       status: draft
+      @refines REQ-01684-1
       title: The generated store shall give every instance the value of a held attribute the engine gives it, filled once after its refs are resolved
       text:
         hold() runs at the end of load(). Each instance's holder is the first loaded instance that holds it through

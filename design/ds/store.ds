@@ -8,6 +8,7 @@ package driftdomain@drift {
 
       requirement REQ-01432-1 {
         status: draft
+        @refines REQ-01684-1
         title: The generated store shall walk the cycles of a ref with each instance its own node, as dd check walks them
         text:
           DS-1055. The store's Cycles keys its nodes, edges, closing places and reported sets by instance, in the order
@@ -29,6 +30,7 @@ package driftdomain@drift {
 
       requirement REQ-00904-1 {
         status: draft
+        @refines REQ-01684-1
         title: The generated code's store runtime shall give every generated store its instances interned in load order, its relation tables both ways, the findings document byte for byte and the calls its checks make on values
         text:
           drift::dd::store, header only in runtime/include, is what driftdomain_generate puts on every generated
@@ -59,6 +61,7 @@ package driftdomain@drift {
 
       requirement REQ-00941-1 {
         status: draft
+        @refines REQ-01684-1
         title: The store runtime shall give a name's stem without its trailing version and whether two names are one edit apart, and the engine shall judge both calls through it
         text:
           stem(x) is x without the digits at its end, keeping one character (python3 is python, go is go).
