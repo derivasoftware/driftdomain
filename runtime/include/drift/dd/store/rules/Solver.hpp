@@ -6,6 +6,7 @@
 #include <map>
 #include <regex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/dd/store/rules/CompiledBody.hpp"
@@ -163,14 +164,16 @@ class Solver {
   // each answer of the literal, the rest of the body continued from it; once the slots that tell answers apart are bound
   // and answered, no other way to that answer is walked
   bool walked(Search& s, std::size_t at) {
-    const bool fixed = s.distinct && s.distinct->bound(s.bindings);
-    bool enough = false;
-    const bool go = answers(s, at, [&]() {
-      const bool on = from(s);
-      enough = fixed && s.distinct->answered(s.bindings);
-      return on && !enough;
+    // the search, and whether it may stop and does: two captures, so the continuation stays in std::function's own
+    // storage and a walk allocates nothing (DS-1165)
+    std::pair<Search*, std::pair<bool, bool>> walk{&s, {s.distinct && s.distinct->bound(s.bindings), false}};
+    const bool go = answers(s, at, [this, &walk]() {
+      Search& in = *walk.first;
+      const bool on = from(in);
+      walk.second.second = walk.second.first && in.distinct->answered(in.bindings);
+      return on && !walk.second.second;
     });
-    return go || enough;  // this walk has what it was for; the one around it goes on
+    return go || walk.second.second;  // this walk has what it was for; the one around it goes on
   }
 
   // the ready literal to answer next: a recursive pass's fresh call first; else the cheapest where the order is free,
@@ -276,7 +279,15 @@ class Solver {
   bool offer(Search& s, std::size_t at, const std::vector<std::pair<std::size_t, const std::string*>>& given, const Next& next) {
     ++steps_;
     const Literal& l = s.body[at];
-    std::vector<int> touched;
+    static constexpr std::size_t kInline = 8;
+    int local[kInline];
+    std::vector<int> spilled;  // a literal of more terms than kInline: rare; the rest allocate nothing (DS-1165)
+    int* touched = local;
+    if (given.size() > kInline) {
+      spilled.resize(given.size());
+      touched = spilled.data();
+    }
+    std::size_t bound = 0;
     bool fits = true;
     for (const auto& g : given) {
       const Term& t = l.terms[g.first];
@@ -286,10 +297,10 @@ class Solver {
         fits = false;
         break;
       }
-      if (open && s.bindings[slot]) touched.push_back(slot);
+      if (open && s.bindings[slot]) touched[bound++] = slot;
     }
     const bool go = fits ? next() : true;
-    for (const int slot : touched) s.bindings[slot] = nullptr;
+    for (std::size_t k = 0; k < bound; ++k) s.bindings[touched[k]] = nullptr;
     return go;
   }
 

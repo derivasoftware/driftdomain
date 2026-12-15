@@ -41,7 +41,6 @@ class TableFacts : public Facts {
       const TableInstance& in = tables_.instances[i];
       first_[i] = instances_.emplace(in.name, static_cast<int>(i)).first->second;  // a name is its first instance
       if (first_[i] == static_cast<int>(i)) byName_.push_back(static_cast<int>(i));
-      for (const auto& [field, value] : in.attributes) written_[field].insert(value.text);
     }
     std::sort(byName_.begin(), byName_.end(), [this](int a, int b) { return nameOf(a) < nameOf(b); });
     rank_.assign(n, 0);
@@ -100,16 +99,20 @@ class TableFacts : public Facts {
     const TableInstance* in = find(id);
     return !in || in->kind < 0 ? "" : tables_.kinds[static_cast<std::size_t>(in->kind)].word;
   }
-  bool written(const std::string& field) const override { return written_.count(field) > 0; }
+  bool written(const std::string& field) const override { return gatheredFields().count(field) > 0; }
   bool written(const std::string& field, const std::string& value) const override {
-    const auto it = written_.find(field);
-    return it != written_.end() && it->second.count(value) > 0;
+    auto it = written_.find(field);
+    if (it == written_.end()) {  // the values of a field, gathered the first time it is asked of (DS-1165)
+      std::set<std::string> values;
+      for (const TableInstance& in : tables_.instances) {
+        const auto v = in.attributes.find(field);
+        if (v != in.attributes.end()) values.insert(v->second.text);
+      }
+      it = written_.emplace(field, std::move(values)).first;
+    }
+    return it->second.count(value) > 0;
   }
-  std::set<std::string> writtenFields() const override {
-    std::set<std::string> out;
-    for (const auto& w : written_) out.insert(w.first);
-    return out;
-  }
+  std::set<std::string> writtenFields() const override { return gatheredFields(); }
 
   std::vector<std::string> members(const std::string& kind) const override {
     const auto it = members_.find(kind);
@@ -299,6 +302,14 @@ class TableFacts : public Facts {
     return heldCounts_[static_cast<std::size_t>(i)] = n;
   }
   static constexpr std::size_t kUncounted = static_cast<std::size_t>(-1);
+  const std::set<std::string>& gatheredFields() const {
+    if (!fieldsGathered_) {
+      for (const TableInstance& in : tables_.instances)
+        for (const auto& attribute : in.attributes) fieldsWritten_.insert(attribute.first);
+      fieldsGathered_ = true;
+    }
+    return fieldsWritten_;
+  }
   const TableInstance* find(const std::string& id) const {
     const auto it = instances_.find(id);
     return it == instances_.end() ? nullptr : &tables_.instances[static_cast<std::size_t>(it->second)];
@@ -339,7 +350,9 @@ class TableFacts : public Facts {
   std::vector<int> first_;   // instance -> the first instance of its name
   std::vector<int> byName_;  // the first instance of each name, in the order of the names
   std::vector<int> rank_;    // such an instance -> its place in byName_
-  std::map<std::string, std::set<std::string>> written_;  // field -> the values written
+  mutable std::map<std::string, std::set<std::string>> written_;  // field -> the values written, once asked
+  mutable std::set<std::string> fieldsWritten_;                   // every field some instance writes, once asked
+  mutable bool fieldsGathered_ = false;
   std::map<std::string, std::vector<std::string>> members_;  // short kind -> its instances, by name
   std::map<std::string, std::size_t> words_;  // a relation's word -> its place in relations_
   std::vector<RelationIndex> relations_;
