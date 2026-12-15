@@ -372,9 +372,13 @@ class DsChecks:
         walks = DsCycles.calls(every)  # each cycle check walked once, before the entities (DS-1051)
         made += walks
         index = "  const model::Index index = model.index();\n" if any((sets, closures, holders, walks)) else ""
+        # a class whose checks are all cycle walks asks nothing per entity: no loop, rather than one with an empty
+        # switch (DS-1103)
+        loop = (f"  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
+                f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n"
+                if cases else "")
         return (f"void {self.name}::run(const Context& context, {self.FINDING}) {{\n  const model::Model& model = context.model();\n"
-                f"{index}{made}  for (const auto& entry : model.entities()) {{\n    const model::Entity& e = entry.second;\n"
-                f"    if (e.expected) continue;\n    switch (e.kind) {{\n{cases}      default:\n        break;\n    }}\n  }}\n}}\n")
+                f"{index}{made}{loop}}}\n")
 
     def every(self, made: list) -> dict:
         """Every set the checks read, each name once: name -> (how it is made, what it is made of)."""
