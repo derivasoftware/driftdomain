@@ -258,7 +258,8 @@ TEST_F(TestDsGeneratedChecks, ALanguageABoxWritesGivesWhatDsGivesWordForWord) {
 
 TEST_F(TestDsGeneratedChecks, WalkthroughsGiveWhatDsGivesWordForWord) {
   const std::set<std::string> codes = {"W-WALK-EMPTY"};
-  EXPECT_EQ(recorded(codes).size(), 3u);  // WALK_Empty has no step; WALK_Shop's Second says nothing, its Third shows none
+  // WALK_Empty has no step; WALK_Shop's Second says nothing; its Third, with no show:, is a map step (DS-1162)
+  EXPECT_EQ(recorded(codes).size(), 2u);
   EXPECT_EQ(given(codes), recorded(codes));
 }
 

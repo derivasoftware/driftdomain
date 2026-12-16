@@ -103,7 +103,7 @@ TEST_F(TestDsKindsLink, EveryKindOnceInTheMappingsTableOrderAndTopWhereTheDomain
 }
 
 /// REQ-01658-1: the generated table is ds's, kind by kind and field by field, as ds's export records it at DS_VERSION. The
-/// one difference declared: ds 0.3.130 still writes attribute's meaning with its card, " (DS-26)", which the domain drops
+/// one difference declared: ds 0.3.170 still writes attribute's meaning with its card, " (DS-26)", which the domain drops
 /// (DS-1189); the driftspec half of DS-1189 drops it in ds, and the recording at the next DS_VERSION loses this line.
 TEST_F(TestDsKindsLink, TheTableIsDsTableAsDsExportRecordsIt) {
   const Json mapping = read(DS_MAPPING);

@@ -1,6 +1,6 @@
 # ds's grammar corpus, the files that write rules and definitions
 
-Copied from driftspec `grammar/test/corpus/` at v0.3.130 (4d0beeb8): `logic.txt`, `details.txt`.
+Copied from driftspec `grammar/test/corpus/` at v0.3.170 (aa5a8124): `logic.txt`, `details.txt`.
 `test_rules_corpus` reads every rule and definition clause in their sources with the runtime's rule parser
 (`drift::dd::store::rules::Parser`) and holds what it reads to the tree tree-sitter writes for it here, so the hand
 parser and ds's grammar cannot drift silently. `tools/rule_fixtures.py corpus --check <driftspec checkout>` says whether these
