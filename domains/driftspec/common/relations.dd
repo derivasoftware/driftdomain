@@ -1,117 +1,123 @@
 // DriftSpec's relation rows (RelationSpec), in the table's order: a meaning and the kinds each end takes, in order;
 // the refs on the kinds say who carries each. contains is derived from the contains refs.
+// Each relation names its base in the core's relation table (DS-1203 MR 2b, the family's REQ-01682-1): traces, of or
+// shows where one fits (about leaves an artefact, so traces, as common.lifecycle's ref about says); the rest the plain
+// root relation. satisfies and constrained-by stay under the root: they run from a design entity to an artefact,
+// reversed against traces (no reversed ends, code-f3's Q-B). Whether some of the root's share a base (depends), what
+// contains and the refs' depends become, and exercised-by's base are the Owner's open items. The refs' own bases are
+// unchanged.
 domain driftspec {
   module common {
-    relation contains "the parent holds the child"
-    relation exposes "a package or a module offers an interface" {
+    relation contains : relation "the parent holds the child"
+    relation exposes : relation "a package or a module offers an interface" {
       from structure.package | structure.module
       to structure.interface
     }
-    relation satisfies "the entity satisfies a requirement" {
+    relation satisfies : relation "the entity satisfies a requirement" {
       from structure.package | structure.module | structure.class | structure.enum | structure.function | structure.members.method | structure.members.attribute | structure.members.operator | structure.interface | structure.members.operation | behaviour.view | behaviour.sequence | logic.state | artefacts.usecase | logic.rule | logic.definition
       to artefacts.requirement
     }
-    relation constrained-by "the entity obeys a constraint" {
+    relation constrained-by : relation "the entity obeys a constraint" {
       from structure.package | structure.module | structure.class | structure.enum | structure.function | structure.members.method | structure.members.attribute | structure.members.operator | structure.interface | structure.members.operation | behaviour.view | behaviour.sequence | logic.state | artefacts.usecase | logic.rule | logic.definition
       to artefacts.constraint
     }
-    relation refines "a requirement details another" {
+    relation refines : traces "a requirement details another" {
       from artefacts.requirement
       to artefacts.requirement
     }
-    relation verifies "a verification proves a requirement or a constraint" {
+    relation verifies : traces "a verification proves a requirement or a constraint" {
       from artefacts.verification
       to artefacts.requirement | artefacts.constraint
     }
-    relation about "an artefact concerns the box it is declared in, where it gives its level" {
+    relation about : traces "an artefact concerns the box it is declared in, where it gives its level" {
       from artefacts.requirement | artefacts.verification | artefacts.constraint | artefacts.usecase
       to *
     }
-    relation realises "the entity carries out an interface, or an interface operation a use case" {
+    relation realises : relation "the entity carries out an interface, or an interface operation a use case" {
       from structure.class | structure.members.operation
       to structure.interface | artefacts.usecase
     }
-    relation exercised-by "a behaviour is run by a verification" {
+    relation exercised-by : relation "a behaviour is run by a verification" {
       from behaviour.sequence
       to artefacts.verification
     }
-    relation inherits "a class derives from another; a use case specialises another" {
+    relation inherits : relation "a class derives from another; a use case specialises another" {
       from structure.class | artefacts.usecase
       to structure.class | artefacts.usecase
     }
-    relation bounded-by "a template parameter is bounded by a class" {
+    relation bounded-by : relation "a template parameter is bounded by a class" {
       from structure.class
       to structure.class
     }
-    relation owns "an attribute owns its value" {
+    relation owns : relation "an attribute owns its value" {
       from structure.members.attribute
       to structure.class | structure.enum
     }
-    relation refs "an attribute refers to a value it does not own" {
+    relation refs : relation "an attribute refers to a value it does not own" {
       from structure.members.attribute
       to structure.class | structure.enum | structure.interface
     }
-    relation shares "an attribute shares ownership of its value" {
+    relation shares : relation "an attribute shares ownership of its value" {
       from structure.members.attribute
       to structure.class | structure.enum
     }
-    relation uses "the entity names a type" {
+    relation uses : relation "the entity names a type" {
       from structure.function | structure.members.method | structure.members.operation | structure.members.operator | behaviour.sequence | artefacts.usecase | artefacts.outcome
       to structure.class | structure.enum | structure.interface
     }
-    relation behaviour-of "a sequence or a state machine is the behaviour of its subject" {
+    relation behaviour-of : of "a sequence or a state machine is the behaviour of its subject" {
       from behaviour.sequence | logic.state
       to structure.class | structure.function | structure.members.method | structure.members.operation | structure.interface | structure.package | structure.module | artefacts.usecase
     }
-    relation calls "a message calls an operation" {
+    relation calls : relation "a message calls an operation" {
       from behaviour.message
       to structure.function | structure.members.method | structure.members.operation
     }
-    relation expands-to "a message expands to the sequence of what it calls" {
+    relation expands-to : relation "a message expands to the sequence of what it calls" {
       from behaviour.message
       to behaviour.sequence
     }
-    relation couples-transient "a behaviour touches a type for the length of a call" {
+    relation couples-transient : relation "a behaviour touches a type for the length of a call" {
       from behaviour.sequence
       to structure.class | structure.enum | structure.function | structure.interface
     }
-    relation couples-structural "a behaviour reaches a type through an attribute" {
+    relation couples-structural : relation "a behaviour reaches a type through an attribute" {
       from behaviour.sequence
       to structure.class | structure.enum | structure.interface
     }
-    relation on "a transition fires on an operation" {
+    relation on : relation "a transition fires on an operation" {
       from logic.state
       to structure.members.method | structure.members.operation
     }
-    relation does "a transition runs an operation" {
+    relation does : relation "a transition runs an operation" {
       from logic.state
       to structure.members.method | structure.members.operation
     }
-    relation consumes "a box depends on an interface another box offers (@consumes)" {
+    relation consumes : relation "a box depends on an interface another box offers (@consumes)" {
       from structure.package | structure.module | structure.class
       to structure.interface
     }
-    relation sends "in a scenario written between them, one participant sends a message to another" {
+    relation sends : relation "in a scenario written between them, one participant sends a message to another" {
       from structure.package | structure.module | structure.interface | structure.class
       to structure.package | structure.module | structure.interface | structure.class | structure.enum | structure.function
     }
-    relation refers "an annotation the language gives no meaning to" {
+    relation refers : relation "an annotation the language gives no meaning to" {
       from *
       to *
     }
-    relation shows "a step of a walkthrough shows a diagram" {
+    relation shows : shows "a step of a walkthrough shows a diagram" {
       from views.step
       to views.diagram
     }
-    relation focuses "a step of a walkthrough is about an entity: framed, the rest dimmed" {
+    relation focuses : shows "a step of a walkthrough is about an entity: framed, the rest dimmed" {
       from views.step
       to *
     }
-    relation highlights "a step of a walkthrough marks an entity it talks to" {
+    relation highlights : shows "a step of a walkthrough marks an entity it talks to" {
       from views.step
       to *
     }
-    relation points-at "a step of a walkthrough anchors its callout to an entity" {
+    relation points-at : shows "a step of a walkthrough anchors its callout to an entity" {
       from views.step
       to *
     }
