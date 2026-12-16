@@ -3,4 +3,4 @@
 # holds. This file is the one place to bump them: a bump is a merge request of its own.
 argos-design-driftspec==0.0.81
 # the reader of design/*.ds the plugin runs
-driftspec==0.3.169
+driftspec==0.3.130
