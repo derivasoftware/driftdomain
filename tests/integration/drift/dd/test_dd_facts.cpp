@@ -18,7 +18,7 @@ using drift::dd::Json;
 
 class TestDdFacts : public ::testing::Test {
  public:
-  static fs::path domain() { return fs::path(DD_ENGINE_FIXTURES).parent_path().parent_path().parent_path() / "domains" / "driftspec"; }
+  static fs::path domain() { return fs::path(DD_DOMAINS) / "driftspec"; }
   static fs::path shop() { return fs::path(DD_ENGINE_FIXTURES) / "driftspec" / "ds" / "shop.instances.json"; }
 
   static std::string text(const fs::path& path) {

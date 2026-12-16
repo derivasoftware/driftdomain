@@ -88,12 +88,24 @@ class TestDsGenerator:
         assert not (tmp_path / "ds").exists()
 
     def test_main_refuses_codes_without_a_class(self, tmp_path, capsys):
+        ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
+        ir.write_text(json.dumps(DS_SMALL))
+        mapping.write_text(json.dumps(DS_MAPPING))
+        with pytest.raises(SystemExit) as e:
+            DsGenerator.main([str(ir), "--only", "artefacts", "--codes", "W-X", "--out", str(tmp_path / "ds"),
+                              "--mapping", str(mapping)])
+        assert e.value.code == 2
+        assert "--codes needs --class" in capsys.readouterr().err
+
+    def test_main_refuses_without_a_mapping(self, tmp_path, capsys):
+        """DS-1190: the mapping is the tool's own (driftspec's mappings/driftspec.json); driftdomain ships none, so the
+        generator is told which, and without one it is a usage error that writes nothing."""
         ir = tmp_path / "ds.ir.json"
         ir.write_text(json.dumps(DS_SMALL))
         with pytest.raises(SystemExit) as e:
-            DsGenerator.main([str(ir), "--only", "artefacts", "--codes", "W-X", "--out", str(tmp_path / "ds")])
-        assert e.value.code == 2
-        assert "--codes needs --class" in capsys.readouterr().err
+            DsGenerator.main([str(ir), "--only", "artefacts", "--out", str(tmp_path / "ds")])
+        assert e.value.code == 2 and "--mapping" in capsys.readouterr().err
+        assert not (tmp_path / "ds").exists()
 
     def test_main_refuses_what_it_cannot_generate_saying_why_and_writing_nothing(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"

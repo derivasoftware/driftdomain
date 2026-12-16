@@ -1,8 +1,0 @@
-// what consumes an interface: a package, a module, a class
-domain driftspec {
-  module structure {
-    trait consumer {
-      ref consumes -> interface [0..*] : depends  inverse consumed-by
-    }
-  }
-}

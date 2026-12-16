@@ -17,12 +17,12 @@ METAMODEL = Path(__file__).resolve().parents[2] / "fixtures" / "engine" / "drift
 
 
 @pytest.fixture(scope="module")
-def model():
-    """The driftspec domain as dd reads it."""
+def model(driftspec):
+    """The driftspec domain as dd reads it (driftspec's, at driftspec.pin)."""
     installed = Installed()
     if not installed.dd().exists():
         pytest.skip(f"no dd at {installed.dd()}")
-    read = subprocess.run([str(installed.dd()), "read", str(installed.domains() / "driftspec")], capture_output=True,
+    read = subprocess.run([str(installed.dd()), "read", str(driftspec / "domains" / "driftspec")], capture_output=True,
                           check=True)
     return Model(json.loads(read.stdout))
 
@@ -45,19 +45,19 @@ class TestDsExportDomain:
         kinds = {k["kind"] for k in json.loads(METAMODEL.read_text(encoding="utf-8"))["kinds"]}
         assert set(DsExport.KIND) == kinds
 
-    def test_each_contains_it_writes_is_a_contains_ref_of_the_holders_kind_to_the_held_kind(self, model):
+    def test_each_contains_it_writes_is_a_contains_ref_of_the_holders_kind_to_the_held_kind(self, model, driftspec):
         """REQ-01331-1, DS-1117: each pair CONTAINS maps, holder and held, is a ref of the holder's kind (its own, a
         trait's or a base kind's) of that name, based on contains, that takes the held kind."""
-        refs = self.contains_refs()
+        refs = self.contains_refs(driftspec)
         for (holder, held), name in DsExport.CONTAINS.items():
             assert (DsExport.KIND[holder], name) in refs, f"{holder} has no contains ref {name}"
             assert DsExport.KIND[held] in refs[(DsExport.KIND[holder], name)], f"{holder}.{name} does not take {held}"
 
     @staticmethod
-    def contains_refs() -> dict[tuple[str, str], set[str]]:
+    def contains_refs(driftspec: Path) -> dict[tuple[str, str], set[str]]:
         """{(kind, ref): the kinds it names} for each contains ref a kind holds, as dd facts --domain gives them."""
         installed = Installed()
-        domain = str(installed.domains() / "driftspec")
+        domain = str(driftspec / "domains" / "driftspec")
         facts = json.loads(subprocess.run([str(installed.dd()), "facts", "--domain", domain], capture_output=True,
                                           check=True).stdout)
         local = lambda key: key.split(":", 1)[-1]  # noqa: E731

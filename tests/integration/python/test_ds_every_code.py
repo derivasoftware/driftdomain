@@ -14,14 +14,14 @@ Installed = pytest.importorskip("driftdomain.installed", reason="driftdomain is 
 
 
 @pytest.fixture(scope="module")
-def domain():
-    """The driftspec domain as dd reads it, with ds's mapping."""
+def domain(driftspec):
+    """The driftspec domain as dd reads it, with ds's mapping (driftspec's, at driftspec.pin)."""
     installed = Installed()
     if not installed.dd().exists():
         pytest.skip(f"no dd at {installed.dd()}")
-    read = subprocess.run([str(installed.dd()), "read", str(installed.domains() / "driftspec")], capture_output=True,
+    read = subprocess.run([str(installed.dd()), "read", str(driftspec / "domains" / "driftspec")], capture_output=True,
                           check=True)
-    mapping = json.loads((installed.mappings() / "driftspec.json").read_text())
+    mapping = json.loads((driftspec / "mappings" / "driftspec.json").read_text())
     return DsDomain(json.loads(read.stdout), mapping)
 
 

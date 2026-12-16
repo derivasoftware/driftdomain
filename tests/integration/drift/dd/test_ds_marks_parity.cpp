@@ -24,7 +24,7 @@ using drift::dd::Json;
 
 class TestDsMarksParity : public ::testing::Test {
  public:
-  static fs::path domain() { return fs::path(DD_ENGINE_FIXTURES).parent_path().parent_path().parent_path() / "domains" / "driftspec"; }
+  static fs::path domain() { return fs::path(DD_DOMAINS) / "driftspec"; }
 
   /// What ds's export marks: the relations it makes, the kinds that keep their children's order.
   static void dsMarks(std::set<std::string>& out_derived, std::set<std::string>& out_ordered) {
