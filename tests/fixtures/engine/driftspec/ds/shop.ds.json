@@ -1,5 +1,5 @@
 {
-  "about": "ds check of shop.ds, recorded with ds 0.3.130 (driftspec 4d0beeb8 (v0.3.130)): its export's findings and coverage, each with its line (DS-1027)",
+  "about": "ds check of shop.ds, recorded with ds 0.3.170 (driftspec aa5a8124 (v0.3.170)): its export's findings and coverage, each with its line (DS-1027)",
   "findings": [
     {
       "code": "W-LANGUAGE-UNKNOWN",
@@ -120,12 +120,6 @@
       "subject": "diagram:WALK_Shop::2",
       "message": "diagram:WALK_Shop::2 (Second) says nothing: write text: <a sentence>",
       "line": 136
-    },
-    {
-      "code": "W-WALK-EMPTY",
-      "subject": "diagram:WALK_Shop::3",
-      "message": "diagram:WALK_Shop::3 (Third) shows no diagram: write show: <diagram>",
-      "line": 139
     },
     {
       "code": "W-FIELD-UNKNOWN",

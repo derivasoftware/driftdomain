@@ -16,7 +16,7 @@ class TestDsExportRecords:
         shutil.copy(CASE / "shop.export.json", tmp_path / "export.json")
         argv = [str(tmp_path / "export.json"), "--out", str(tmp_path), "--stem", "shop", "--written",
                 str(CASE / "shop.written.json"), "--revision",
-                "driftspec 4d0beeb8 (v0.3.130)", "--mapping", str(driftspec / "mappings" / "driftspec.json")]
+                "driftspec aa5a8124 (v0.3.170)", "--mapping", str(driftspec / "mappings" / "driftspec.json")]
         assert DsExport.main(argv) == 0
         for name in ("shop.instances.json", "shop.names.json", "shop.ds.json"):
             assert (tmp_path / name).read_bytes() == (CASE / name).read_bytes(), name
