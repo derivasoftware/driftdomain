@@ -7,7 +7,7 @@ rules and definitions and without them (the same document, the formulas dropped)
 `--runs`. Writes one row per size: classes, then seconds for dd check and the store with and without the rules, then
 the rules' own share in each (with - without).
 
-    python tools/rule_bench.py --dd build/dd --store build/generated_driftspec_check --domain domains/driftspec \
+    python tools/rule_bench.py --dd build/dd --store build/generated_driftspec_check --domain <driftspec>/domains/driftspec \
         --case tests/fixtures/rules/cases/definitions --sizes 250 500 1000 2000 4000
 
 With --ds DS --design DIR (the case's design, tests/fixtures/rules/designs/<case>), ds itself is timed the same way on

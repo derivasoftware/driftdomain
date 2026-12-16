@@ -66,16 +66,30 @@ against `drift::dd::store`, its runtime, header only in `runtime/include` (on th
 
 ## The driftspec domain, as ds's own C++ (DS-968)
 
-`domains/driftspec` is DriftSpec's domain in `.dd` (from the PoC, `spike/dd-poc-domains` 8416ef4), and
-`mappings/driftspec.json` holds the orders it does not say: the Kind identities and a few kinds' parents. From them,
-`python -m driftdomain.ir.dsgenerator` writes a module of the domain in ds's own shapes:
+DriftSpec's domain is driftspec's own (DS-1190): `domains/driftspec` in `.dd` (from the PoC, `spike/dd-poc-domains`
+8416ef4) and `mappings/driftspec.json`, the orders it does not say (the Kind identities and a few kinds' parents), live
+in the driftspec repository, with their history. driftdomain is their generator and keeps no copy. From them,
+`python -m driftdomain.ir.dsgenerator` writes a module of the domain in ds's own shapes; from driftspec's root, where
+`tools/regenerate.py --write` runs every generation:
 
 ```bash
 dd read domains/driftspec > driftspec.ir.json
-PYTHONPATH=src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts --class ArtefactChecks \
-  --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out <driftspec> --source domains/driftspec --revision <rev> \
-  --clang-format clang-format --style-file <driftspec>/.clang-format
+PYTHONPATH=<driftdomain>/src python -m driftdomain.ir.dsgenerator driftspec.ir.json --only artefacts \
+  --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out . --mapping mappings/driftspec.json \
+  --source domains/driftspec --revision <rev> --clang-format clang-format --style-file .clang-format
 ```
+
+driftdomain's tests that are about ds's domain (the ds generator, the generated ds checks and their costs, the marks
+parity) read it at the driftspec commit `driftspec.pin` names: a full sha, moved by hand in a driftdomain merge
+request. The configure fetches the two paths alone (`cmake/driftspec_domain.cmake`), and the Python tests the same
+(`tests/support/driftspec_domain.py`); a fetch that fails stops them, saying why. `-DDD_DRIFTSPEC_SOURCE=<driftspec>`
+(or the environment variable for pytest) reads a driftspec checkout instead.
+
+The two repositories pin each other, and neither is a build dependency of the other: driftspec's generated files name
+the driftdomain revision that generated them, and driftdomain's tests name the driftspec commit they read. driftspec's
+`regenerate` job decides whether ds's domain generates. A change that needs a new generator and a domain edit goes in
+three steps: the generator, in a driftdomain merge request; then the driftspec merge request that edits the domain and
+regenerates at that driftdomain; then `driftspec.pin` moves to that driftspec commit.
 
 It writes `src/ds/model/MetamodelArtefacts.cpp` (`Metamodel::artefact()` and `Metamodel::appendArtefacts(k)`), and
 `include/drift/ds/check/ArtefactChecks.hpp` with `src/ds/check/ArtefactChecks.cpp`: `ArtefactChecks::run(context, out)`
@@ -92,7 +106,7 @@ giving every name and `KINDS`. With `--design` it also writes the package's desi
 apart from the code, so a host's E-DRIFT compares two outputs of one IR (DS-1215):
 
 ```bash
-dd read domains/driftspec > driftspec.ir.json
+dd read <driftspec>/domains/driftspec > driftspec.ir.json
 PYTHONPATH=src python -m driftdomain.ir.pygenerator driftspec.ir.json --out kinds --source domains/driftspec \
   --revision <rev> --design kinds.ds --package driftspec@driftspec --requirement REQ-01688-1
 ```

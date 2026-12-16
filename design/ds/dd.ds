@@ -483,9 +483,10 @@ package driftdomain@drift {
     requirement REQ-00911-1 {
       status: draft
       @refines REQ-01678-1
-      title: The engine shall load the driftspec domain driftdomain keeps in domains/driftspec without refusing any of its declarations
+      title: The engine shall load the driftspec domain, driftspec's domains/driftspec at the commit driftspec.pin names, without refusing any of its declarations
       text:
-        dd check, given domains/driftspec and an instance document, reads the domain through the reader and
+        dd check, given domains/driftspec (driftspec's, fetched at driftspec.pin) and an instance document, reads
+        the domain through the reader and
         loads it into the engine: every declaration of the domain is one the engine takes, so the load ends
         without an error and the instances are checked. A form the reader writes and the engine refuses fails
         here, in driftdomain, not later in a tool generated from the domain.
@@ -494,6 +495,8 @@ package driftdomain@drift {
         wrote it, and domains/driftspec carried four such inverses that nothing reads; and it refused a type
         family inside a map until DS-971. Nothing in driftdomain ran the domain through the engine, so neither
         showed until DS-965 needed it. The inverses are dropped from the domain, and this holds it loadable.
+        DS-1190: the domain is driftspec's own language and lives there; driftdomain, its generator, keeps no copy
+        and reads it at a pinned driftspec commit, so a domain edit reaches these tests when the pin moves.
       tags: dd, driftspec, domain
     }
 
