@@ -18,8 +18,7 @@ class TestInstalled:
         package = self.wheel(tmp_path)
         installed = Installed(package)
         assert installed.wheel()
-        assert installed.dd() == package / "bin" / "dd" and installed.domains() == package / "domains"
-        assert installed.mappings() == package / "mappings" and installed.style_file() == package / "clang-format"
+        assert installed.dd() == package / "bin" / "dd" and installed.style_file() == package / "clang-format"
         assert installed.runtime_include() == package / "runtime" / "include"
         assert (installed.version(), installed.revision()) == ("0.1.14", "0123456789abcdef")
 
@@ -29,7 +28,7 @@ class TestInstalled:
         (tmp_path / "version.json").write_text(json.dumps({"version": "0.1.14"}), encoding="utf-8")
         installed = Installed(package)
         assert not installed.wheel()
-        assert installed.dd() == tmp_path / "build" / "dd" and installed.domains() == tmp_path / "domains"
+        assert installed.dd() == tmp_path / "build" / "dd"
         assert installed.style_file() == tmp_path / ".clang-format"
         assert installed.runtime_include() == tmp_path / "runtime" / "include"
         assert (installed.version(), installed.revision()) == ("0.1.14", None)

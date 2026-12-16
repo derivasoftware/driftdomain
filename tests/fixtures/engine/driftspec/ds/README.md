@@ -1,6 +1,6 @@
 # The driftspec domain against ds (DS-1027)
 
-`test_driftspec_as_ds` holds what `dd check` gives over `domains/driftspec` to what ds gives on one workspace. The test reads these files:
+`test_driftspec_as_ds` holds what `dd check` gives over `domains/driftspec` (driftspec's, at `driftspec.pin`, DS-1190) to what ds gives on one workspace. The test reads these files:
 
 - **`shop.ds`**: one case of each of the domain's 17 codes, as ds writes it. This is the only file written by hand.
 - **`shop.written.json`**: what ds's export leaves out, as the author wrote it: a box's language that ds's `Derivation::fillLanguages` rewrites to its first part (`langs`, `f`) before the export.
@@ -14,7 +14,8 @@ The last three are recorded from `shop.ds` with a ds build. To re-record them, f
 ```sh
 (cd tests/fixtures/engine/driftspec/ds && <ds> export .) > tests/fixtures/engine/driftspec/ds/shop.export.json
 PYTHONPATH=src python -m driftdomain.ir.dsexport tests/fixtures/engine/driftspec/ds/shop.export.json --out tests/fixtures/engine/driftspec/ds \
-  --stem shop --written tests/fixtures/engine/driftspec/ds/shop.written.json --revision "driftspec <commit>"
+  --stem shop --written tests/fixtures/engine/driftspec/ds/shop.written.json --revision "driftspec <commit>" \
+  --mapping <driftspec>/mappings/driftspec.json
 ```
 
 `tests/integration/python/test_dsexport_records.py` replays the second step over the kept export. Then run `test_driftspec_as_ds`. A difference it reports is a change in ds: align the domain to it, or name it in the test if the domain's language cannot say it. The files here were recorded with ds 0.3.130 (driftspec v0.3.130, 4d0beeb8), the repository's DS_VERSION (`.gitlab-ci.yml`), which `test_one_ds_version` holds them to: re-record them when DS_VERSION moves. Against 0.3.121's recording, ds's findings are unchanged line for line; its export adds the derived `types` of every callable and sequence (DS-1176, DS-1178), which the double of ds's metamodel (`tests/support/dsdouble`) now declares as ds does.

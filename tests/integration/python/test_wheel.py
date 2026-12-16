@@ -25,7 +25,8 @@ class TestWheel:
             pytest.skip(f"driftdomain at {installed.package} is not installed from its wheel (no BUILD_INFO)")
         return installed
 
-    def test_the_installed_wheels_driftdomain_script_reads_its_driftspec_domain_and_the_ds_generator_writes_ds_files(self, installed, tmp_path):
+    def test_the_installed_wheels_driftdomain_script_reads_the_driftspec_domain_and_the_ds_generator_writes_ds_files(
+            self, installed, driftspec, tmp_path):
         assert installed.version() == json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
         assert installed.revision() == os.environ.get("CI_COMMIT_SHA", installed.revision())
         scripts = Path(sys.executable).parent
@@ -33,11 +34,12 @@ class TestWheel:
         dd = shutil.which("driftdomain", path=str(scripts))
         assert dd, "the wheel installs no driftdomain script"
         ir = tmp_path / "driftspec.ir.json"
-        ir.write_bytes(subprocess.run([dd, "read", str(installed.domains() / "driftspec")], capture_output=True, check=True).stdout)
+        ir.write_bytes(subprocess.run([dd, "read", str(driftspec / "domains" / "driftspec")], capture_output=True, check=True).stdout)
         assert json.loads(ir.read_text(encoding="utf-8"))["ir"] == "dd-ir/0"
         subprocess.run([sys.executable, "-m", "driftdomain.ir.dsgenerator", str(ir), "--only", "artefacts", "--class",
                         "ArtefactChecks", "--codes", "W-REQ-NO-VERIFICATION,W-VER-NO-TEST", "--out", str(tmp_path / "tree"),
-                        "--source", "domains/driftspec", "--revision", installed.revision()[:7]],
+                        "--mapping", str(driftspec / "mappings" / "driftspec.json"), "--source", "domains/driftspec",
+                        "--revision", installed.revision()[:7]],
                        check=True, capture_output=True, cwd=tmp_path)
         for f in FILES:
             assert (tmp_path / "tree" / f).read_text(encoding="utf-8").startswith(

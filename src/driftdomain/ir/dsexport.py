@@ -6,7 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-from driftdomain.installed import Installed
 
 
 class DsExport:
@@ -204,7 +203,7 @@ class DsExport:
 
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
-        """<export.json> --out <dir> --stem <name> [--written <json>] [--revision R]: writes <stem>.instances.json, <stem>.names.json and
+        """<export.json> --out <dir> --stem <name> --mapping <json> [--written <json>] [--revision R]: writes <stem>.instances.json, <stem>.names.json and
         <stem>.ds.json in out, from `ds export <folder>` of a folder holding <stem>.ds."""
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsexport")
         ap.add_argument("export", type=Path)
@@ -212,8 +211,8 @@ class DsExport:
         ap.add_argument("--stem", required=True)
         ap.add_argument("--written", type=Path)
         ap.add_argument("--revision", help="the ds the record was made with, beside its version: driftspec 62456d72")
-        ap.add_argument("--mapping", type=Path, default=Installed().mappings() / "driftspec.json",
-                        help="its written_name: Kind -> attribute; the generator's, in its wheel or its checkout")
+        ap.add_argument("--mapping", type=Path, required=True,
+                        help="its written_name: Kind -> attribute; driftspec's mappings/driftspec.json (DS-1190)")
         args = ap.parse_args(argv)
         written = json.loads(args.written.read_text()) if args.written else {}
         x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision,

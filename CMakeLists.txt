@@ -88,7 +88,8 @@ target_compile_definitions(driftdomain_dd PRIVATE DRIFTDOMAIN_VERSION="${driftdo
 add_executable(dd tools/dd/main.cpp)
 target_link_libraries(dd PRIVATE driftdomain::dd)
 
-# the wheel (pyproject.toml, DS-979): dd, the domains, the mappings and the style beside the Python package, and
+# the wheel (pyproject.toml, DS-979): dd and the style beside the Python package (the driftspec domain is driftspec's,
+# DS-1190), and
 # BUILD_INFO, its version then the git sha it is built from (CI_COMMIT_SHA in CI, else the checkout's HEAD)
 if(DRIFTDOMAIN_WHEEL)
   if(DEFINED ENV{CI_COMMIT_SHA})
@@ -99,7 +100,6 @@ if(DRIFTDOMAIN_WHEEL)
   endif()
   file(WRITE "${CMAKE_BINARY_DIR}/BUILD_INFO" "${SKBUILD_PROJECT_VERSION}\n${driftdomain_revision}\n")
   install(TARGETS dd RUNTIME DESTINATION driftdomain/bin COMPONENT wheel)
-  install(DIRECTORY domains mappings DESTINATION driftdomain COMPONENT wheel)
   install(FILES .clang-format DESTINATION driftdomain RENAME clang-format COMPONENT wheel)
   install(FILES "${CMAKE_BINARY_DIR}/BUILD_INFO" DESTINATION driftdomain COMPONENT wheel)
   # the generated store's runtime (drift::dd::store, header only) and the JSON library it includes, so a store
@@ -108,6 +108,15 @@ if(DRIFTDOMAIN_WHEEL)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
 endif()
+
+# The tests (DS-1190): what follows builds them, and they read driftspec's domain at driftspec.pin, which the configure
+# fetches. The wheel builds dd alone and fetches nothing, so a build from source (driftspec's regenerate job installs
+# driftdomain so) never reaches driftspec.
+option(DRIFTDOMAIN_TESTS "build the tests; they fetch driftspec's domain at driftspec.pin" ${PROJECT_IS_TOP_LEVEL})
+if(DRIFTDOMAIN_WHEEL OR NOT DRIFTDOMAIN_TESTS)
+  return()
+endif()
+include(driftspec_domain)  # the driftspec domain the tests read, at driftspec.pin
 
 enable_testing()
 # one test binary per test file, unit and integration, as the fleet's cpp-test runs every build/test_* it finds
@@ -119,7 +128,7 @@ foreach(test_source ${driftdomain_TESTS})
   target_include_directories(${test_name} PRIVATE tests/unit/drift/dd)
   target_compile_definitions(${test_name} PRIVATE DD_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/reader"
                                                     DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine"
-                                                    DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains"
+                                                    DD_DOMAINS="${DD_DRIFTSPEC}/domains"
                                                     DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
                                                     DD_INSTANCE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/instances")
   add_test(NAME ${test_name} COMMAND ${test_name})
@@ -221,7 +230,7 @@ driftdomain_generate(generated_records IR "${engine_fixtures}/records.ir.json")
 driftdomain_generate(generated_revisions IR "${engine_fixtures}/revisions.ir.json")
 # the whole driftspec domain, generated from domains/driftspec at build time, held to the engine over language/ (the
 # boxes w2:p3's DS-973 golden holds the engine to, word for word with ds check) (DS-964)
-file(GLOB_RECURSE driftspec_domain_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/domains/driftspec/*.dd")
+file(GLOB_RECURSE driftspec_domain_dd CONFIGURE_DEPENDS "${DD_DRIFTSPEC}/domains/driftspec/*.dd")
 driftdomain_generate(generated_driftspec DD ${driftspec_domain_dd})
 # the driftspec sketch (DS-953's driftspec-domain/domain, as the reader example example-sketch): generated from its
 # .dd at build time, held to the engine over the sketch's project/ and broken/ (DS-964)
@@ -266,7 +275,7 @@ add_executable(test_generated_rules tests/integration/drift/dd/generated/test_ge
 target_link_libraries(test_generated_rules PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_rules PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_rules PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
-                                                        DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+                                                        DD_DOMAINS="${DD_DRIFTSPEC}/domains")
 add_test(NAME test_generated_rules COMMAND test_generated_rules)
 # instances named by their paths, and a ref among instances that share a name (DS-957): dd check over .dd folders and
 # the generated driftspec and sketch stores over the documents the instance reader makes of them, byte for byte
@@ -274,7 +283,7 @@ add_executable(test_generated_paths tests/integration/drift/dd/generated/test_ge
 target_link_libraries(test_generated_paths PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_paths PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_paths PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
-                                                        DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+                                                        DD_DOMAINS="${DD_DRIFTSPEC}/domains")
 add_test(NAME test_generated_paths COMMAND test_generated_paths)
 driftdomain_generate(generated_sketch_shared DD ${sketch_dd})
 add_executable(test_generated_shared_names tests/integration/drift/dd/generated/test_generated_shared_names.cpp)
@@ -295,7 +304,7 @@ add_executable(test_generated_reopened tests/integration/drift/dd/generated/test
 target_link_libraries(test_generated_reopened PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_reopened PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_reopened PRIVATE DD_REOPENED_FIXTURE="${CMAKE_SOURCE_DIR}/tests/fixtures/reopened"
-                                                           DD_DOMAINS="${CMAKE_SOURCE_DIR}/domains")
+                                                           DD_DOMAINS="${DD_DRIFTSPEC}/domains")
 add_test(NAME test_generated_reopened COMMAND test_generated_reopened)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
@@ -311,12 +320,12 @@ add_test(NAME test_generated_command COMMAND test_generated_command)
 
 # DS-968: the driftspec domain's artefacts module as ds's own C++ (python -m driftdomain.ir.dsgenerator), read by dd
 # and generated at build time, held to the files ds was built and proven with (tests/fixtures/dsgenerator)
-file(GLOB_RECURSE driftspec_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/domains/driftspec/*.dd")
+file(GLOB_RECURSE driftspec_dd CONFIGURE_DEPENDS "${DD_DRIFTSPEC}/domains/driftspec/*.dd")
 file(GLOB dsgenerator_files "${CMAKE_SOURCE_DIR}/src/driftdomain/ir/*.py")
 set(ds_artefacts "${CMAKE_BINARY_DIR}/ds_artefacts")
 add_custom_command(
   OUTPUT "${ds_artefacts}/driftspec.ir.json"
-  COMMAND ${CMAKE_COMMAND} "-DDD=$<TARGET_FILE:dd>" "-DPATHS=${CMAKE_SOURCE_DIR}/domains/driftspec"
+  COMMAND ${CMAKE_COMMAND} "-DDD=$<TARGET_FILE:dd>" "-DPATHS=${DD_DRIFTSPEC}/domains/driftspec"
           "-DOUT=${ds_artefacts}/driftspec.ir.json" -P "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
   DEPENDS ${driftspec_dd} dd "${CMAKE_SOURCE_DIR}/cmake/driftdomain_read.cmake"
   COMMENT "driftdomain: reading the driftspec domain"
@@ -329,9 +338,9 @@ add_custom_command(
   OUTPUT "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp"
   BYPRODUCTS "${ds_artefacts}/include/drift/ds/check/ArtefactChecks.hpp" "${ds_artefacts}/src/ds/model/MetamodelArtefacts.cpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only artefacts
           --class ArtefactChecks --codes W-REQ-NO-VERIFICATION,W-VER-NO-TEST --out "${ds_artefacts}" --source domains/driftspec
-  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${DD_DRIFTSPEC}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the driftspec domain's artefacts for ds"
   VERBATIM)
 add_custom_target(ds_artefacts_generate DEPENDS "${ds_artefacts}/src/ds/check/ArtefactChecks.cpp")
@@ -355,9 +364,9 @@ foreach(module structure behaviour logic views)
   add_custom_command(
     OUTPUT "${out}"
     COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-            "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only ${module}
+            "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only ${module}
             --out "${ds_modules}" --source domains/driftspec
-    DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+    DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${DD_DRIFTSPEC}/mappings/driftspec.json"
     COMMENT "driftdomain: generating the driftspec domain's ${module} tables for ds"
     VERBATIM)
   list(APPEND ds_module_outputs "${out}")
@@ -384,9 +393,9 @@ set(ds_kinds "${CMAKE_BINARY_DIR}/ds_kinds")
 add_custom_command(
   OUTPUT "${ds_kinds}/src/ds/model/MetamodelKinds.cpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only kinds
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only kinds
           --out "${ds_kinds}" --source domains/driftspec
-  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${DD_DRIFTSPEC}/mappings/driftspec.json"
   COMMENT "driftdomain: generating ds's table of kinds"
   VERBATIM)
 add_custom_target(ds_kinds_generate DEPENDS "${ds_kinds}/src/ds/model/MetamodelKinds.cpp")
@@ -396,7 +405,7 @@ add_dependencies(test_ds_kinds_link ds_kinds_generate)
 target_include_directories(test_ds_kinds_link PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/dstables/include")
 target_link_libraries(test_ds_kinds_link PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_ds_kinds_link PRIVATE DS_IR="${ds_artefacts}/driftspec.ir.json"
-                                                      DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+                                                      DS_MAPPING="${DD_DRIFTSPEC}/mappings/driftspec.json"
                                                       DS_METAMODEL="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds/metamodel.json")
 set_target_properties(test_ds_kinds_link PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 add_test(NAME test_ds_kinds_link COMMAND test_ds_kinds_link)
@@ -408,9 +417,9 @@ add_custom_command(
   OUTPUT "${ds_codes}/src/ds/model/Codes.cpp"
   BYPRODUCTS "${ds_codes}/include/drift/ds/model/Code.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only codes
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only codes
           --out "${ds_codes}" --source domains/driftspec
-  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${DD_DRIFTSPEC}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the driftspec domain's catalogue for ds"
   VERBATIM)
 add_custom_target(ds_codes_generate DEPENDS "${ds_codes}/src/ds/model/Codes.cpp")
@@ -472,28 +481,28 @@ add_custom_command(
              "${ds_several}/include/drift/ds/check/ViewChecks.hpp" "${ds_several}/include/drift/ds/check/BehaviourChecks.hpp"
              "${ds_several}/include/drift/ds/check/StructureChecks.hpp" "${ds_several}/include/drift/ds/check/FieldChecks.hpp"
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only artefacts
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only artefacts
           --class ArtefactChecks --codes W-PARENT-IGNORED,W-USECASE-UNREALISED,W-FIELD-UNKNOWN,E-REFINES-CYCLE,E-INHERITANCE-CYCLE,W-CST-NO-VERIFICATION --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only logic
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only logic
           --class LogicChecks --codes W-DEFINITION-NO-CASE,W-RULE-NO-CLAIM,W-FIELD-UNKNOWN --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only views
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only views
           --class ViewChecks --codes W-DIAGRAM-DEPTH,W-FIELD-UNKNOWN,W-WALK-EMPTY,W-DIAGRAM-NEIGHBOURS --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only behaviour
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only behaviour
           --class BehaviourChecks --codes W-FIELD-UNKNOWN,E-MSG-ARITY --out "${ds_several}" --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only structure
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only structure
           --class StructureChecks --codes W-FIELD-UNKNOWN,W-LANGUAGE-UNKNOWN,E-DATACLASS-ABSTRACT,E-INHERITANCE-CYCLE,W-OPERATION-NO-BEHAVIOUR,W-INTERFACE-SIGNATURE --out "${ds_several}"
           --source domains/driftspec
   COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_SOURCE_DIR}" ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_SOURCE_DIR}/src"
-          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --only all
+          "${Python3_EXECUTABLE}" -m driftdomain.ir.dsgenerator "${ds_artefacts}/driftspec.ir.json" --mapping "${DD_DRIFTSPEC}/mappings/driftspec.json" --only all
           --class FieldChecks --codes W-FIELD-VALUE --out "${ds_several}" --source domains/driftspec
-  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+  DEPENDS "${ds_artefacts}/driftspec.ir.json" ${dsgenerator_files} "${DD_DRIFTSPEC}/mappings/driftspec.json"
   COMMENT "driftdomain: generating the checks proven against ds's findings"
   VERBATIM)
 add_custom_target(ds_checks_generate DEPENDS ${ds_check_sources})
@@ -526,7 +535,7 @@ target_include_directories(test_ds_generated_checks PRIVATE "${ds_several}/inclu
                                                           "${CMAKE_SOURCE_DIR}/runtime/include")  # Values, DS-1088
 target_link_libraries(test_ds_generated_checks PRIVATE driftcore::driftcore nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_ds_generated_checks PRIVATE DS_CASE="${CMAKE_SOURCE_DIR}/tests/fixtures/engine/driftspec/ds"
-                                                          DS_MAPPING="${CMAKE_SOURCE_DIR}/mappings/driftspec.json"
+                                                          DS_MAPPING="${DD_DRIFTSPEC}/mappings/driftspec.json"
                                                           DS_IR="${ds_artefacts}/driftspec.ir.json")  # its contains refs (DS-1096)
 add_test(NAME test_ds_generated_checks COMMAND test_ds_generated_checks)
 # The text forms cost in proportion to the model (DS-1029, DS-953's rule), counted as test_ds_artefact_cost counts
@@ -615,7 +624,7 @@ target_compile_definitions(test_generated_cost PRIVATE
   DD_BINDINGS_IR="${engine_fixtures}/bindings.ir.json" DD_BINDINGS_CHECK="$<TARGET_FILE:generated_bindings_check>"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
   DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>"
-  DD_DRIFTSPEC_DOMAIN="${CMAKE_SOURCE_DIR}/domains/driftspec" DD_DRIFTSPEC_CHECK="$<TARGET_FILE:generated_driftspec_check>")
+  DD_DRIFTSPEC_DOMAIN="${DD_DRIFTSPEC}/domains/driftspec" DD_DRIFTSPEC_CHECK="$<TARGET_FILE:generated_driftspec_check>")
 add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)
@@ -631,6 +640,7 @@ endif()
 target_include_directories(test_generation_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")
 target_link_libraries(test_generation_cost PRIVATE GTest::gtest_main)
 target_compile_definitions(test_generation_cost PRIVATE DD_COMMAND="$<TARGET_FILE:dd>" DD_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+  DD_DRIFTSPEC="${DD_DRIFTSPEC}"
   DD_PYTHON="${Python3_EXECUTABLE}" DD_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
 add_test(NAME test_generation_cost COMMAND test_generation_cost)
 set_tests_properties(test_generation_cost PROPERTIES TIMEOUT 300)

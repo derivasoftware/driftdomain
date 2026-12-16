@@ -18,7 +18,7 @@ using drift::dd::Json;
 
 class TestOrderedRefs : public ::testing::Test {
  public:
-  static fs::path domain() { return fs::path(DD_ENGINE_FIXTURES).parent_path().parent_path().parent_path() / "domains" / "driftspec"; }
+  static fs::path domain() { return fs::path(DD_DOMAINS) / "driftspec"; }
 };
 
 TEST_F(TestOrderedRefs, KnowsASequencesAndADiagramsChildrenByTheirPlace) {

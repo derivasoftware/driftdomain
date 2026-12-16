@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-from driftdomain.ir import dsexport
 from driftdomain.ir.dsexport import DsExport
 
 __covers__ = (DsExport,)
@@ -172,12 +171,11 @@ class TestDsExport:
         assert x.name("shop@store::Point::norm") == "Point.norm"  # no other id is named so: short
         assert len(set(x.names().values())) == len(x.kinds)
 
-    def test_a_method_under_a_holder_named_in_full_keeps_its_own_name_as_its_label(self):
+    def test_a_method_under_a_holder_named_in_full_keeps_its_own_name_as_its_label(self, driftspec):
         """DS-1062: the mapping's written_name says a method's label, its own name, ds's Entity::name: two packages'
         Point::norm, the other's under a module the export does not declare, so dotted past its holder: each is labelled
         norm."""
-        from driftdomain.installed import Installed
-        named = DsExport.named_of(json.loads((Installed().mappings() / "driftspec.json").read_text()))
+        named = DsExport.named_of(json.loads((driftspec / "mappings" / "driftspec.json").read_text()))
         assert named["method"] == "label" and named["step"] == "label"
         norm = {"id": "shop@store::Point::norm", "name": "norm", "kind": "method", "fields": {}, "flags": ["abstract"],
                 "location": loc(4)}
@@ -218,21 +216,25 @@ class TestDsExport:
         empty = {"ir": "dd-ir/0", "workspace": "w", "instances": []}
         assert DsExport.compact(empty) == '{"ir":"dd-ir/0","workspace":"w","instances":[]}\n'
 
-    def test_main_writes_the_three_files_under_out(self, tmp_path):
+    def test_main_writes_the_three_files_under_out(self, tmp_path, driftspec):
         export = tmp_path / "e.json"
         export.write_text(json.dumps(EXPORT))
-        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
+        mapping = str(driftspec / "mappings" / "driftspec.json")
+        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w", "--mapping", mapping]) == 0
         assert sorted(p.name for p in tmp_path.glob("w.*.json")) == ["w.ds.json", "w.instances.json", "w.names.json"]
         by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
-        assert by["WALK.1"]["attributes"]["label"] == "Only"  # the generator's mapping, by default (DS-1048)
+        assert by["WALK.1"]["attributes"]["label"] == "Only"  # driftspec's mapping (DS-1048, DS-1190)
 
-    def test_main_takes_the_mapping_where_driftdomain_is_installed(self, tmp_path, monkeypatch):
-        """DS-1048 (!55 review): the default mapping is Installed's, in the wheel as in a checkout, as dsgenerator's."""
-        (tmp_path / "mappings").mkdir()
-        (tmp_path / "mappings" / "driftspec.json").write_text(json.dumps({"written_name": {"Step": "title"}}))
-        monkeypatch.setattr(dsexport, "Installed", lambda: type("I", (), {"mappings": lambda self: tmp_path / "mappings"})())
+    def test_main_takes_the_mapping_it_is_given_and_refuses_without_one(self, tmp_path, capsys):
+        """DS-1048, DS-1190: the mapping is the tool's own (driftspec's mappings/driftspec.json), named on the command
+        line; driftdomain ships none, so main without --mapping is a usage error."""
+        mapping = tmp_path / "m.json"
+        mapping.write_text(json.dumps({"written_name": {"Step": "title"}}))
         export = tmp_path / "e.json"
         export.write_text(json.dumps(EXPORT))
-        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"]) == 0
+        assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w", "--mapping", str(mapping)]) == 0
         by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
         assert by["WALK.1"]["attributes"] == {"text": "t", "title": "Only"}
+        with pytest.raises(SystemExit) as refused:
+            DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"])
+        assert refused.value.code == 2 and "--mapping" in capsys.readouterr().err

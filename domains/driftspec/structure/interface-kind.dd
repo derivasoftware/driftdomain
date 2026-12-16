@@ -1,5 +1,0 @@
-domain driftspec {
-  module structure {
-    enum interface-kind { cli, gui, http, library, lsp, mcp }
-  }
-}

@@ -47,7 +47,7 @@ TEST_F(TestCheckDomains, ChecksADomainDocumentAsThePocsEngine) {
   EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
 }
 
-// the driftspec domain driftdomain keeps (domains/driftspec, DS-968) loads in the engine, not only in the reader: a
+// the driftspec domain (driftspec's domains/driftspec at driftspec.pin, DS-968, DS-1190) loads in the engine, not only in the reader: a
 // form the reader takes and the engine refuses (DS-956's inverse on *) fails here, not later in DS-965's ds
 TEST_F(TestCheckDomains, LoadsTheDriftspecDomainItKeeps) {
   std::ostringstream out;

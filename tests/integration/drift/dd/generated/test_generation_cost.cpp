@@ -73,7 +73,8 @@ class TestGenerationCost : public ::testing::Test {
   /// The command that writes class `cls` of module `only` with `codes` from `ir` into `out`, as the build runs it.
   static std::string generate(const fs::path& ir, const char* only, const char* cls, const char* codes, const fs::path& out) {
     return std::string("cd '") + DD_SOURCE_DIR + "' && PYTHONPATH='" + DD_SOURCE_DIR + "/src' '" + DD_PYTHON +
-           "' -m driftdomain.ir.dsgenerator '" + ir.string() + "' --only " + only + " --class " + cls + " --codes " + codes + " --out '" +
+           "' -m driftdomain.ir.dsgenerator '" + ir.string() + "' --mapping '" + DD_DRIFTSPEC +
+           "/mappings/driftspec.json' --only " + only + " --class " + cls + " --codes " + codes + " --out '" +
            out.string() + "' --source domains/driftspec > /dev/null 2>&1";
   }
 };
@@ -85,7 +86,7 @@ TEST_F(TestGenerationCost, ReadingTheDomainAndGeneratingAClassOfDsChecksKeepThei
   fs::create_directories(dir / "out");
   const fs::path ir = dir / "driftspec.ir.json";
   const auto start = std::chrono::steady_clock::now();
-  const Run read = run(std::string("'") + DD_COMMAND + "' read '" + DD_SOURCE_DIR + "/domains/driftspec' > '" + ir.string() + "'");
+  const Run read = run(std::string("'") + DD_COMMAND + "' read '" + DD_DRIFTSPEC + "/domains/driftspec' > '" + ir.string() + "'");
   ASSERT_EQ(read.status, 0) << "dd read of domains/driftspec failed";
   const std::array<std::array<const char*, 3>, 2> classes{
       {{"behaviour", "BehaviourChecks", "E-MSG-ARITY"}, {"all", "FieldValueChecks", "W-FIELD-VALUE"}}};

@@ -11,13 +11,13 @@ package driftdomain@driftdomain {
     requirement REQ-00954-1 {
       status: draft
       @refines REQ-01677-1
-      title: driftdomain shall be installable from a linux x86_64 wheel that gives the dd command as a driftdomain script, the Python generators and the domains and mappings they read, naming its version and the git sha it was built from
+      title: driftdomain shall be installable from a linux x86_64 wheel that gives the dd command as a driftdomain script and the Python generators, naming its version and the git sha it was built from
       text:
         pip install driftdomain (project 69's registry) installs one py3-none-linux_x86_64 wheel, built on the fleet's
         runners (their glibc; not a manylinux wheel). A driftdomain script runs the dd command the wheel ships, and no
         script is named dd, which would shadow coreutils' dd in every venv the wheel is installed in; python -m driftdomain.ir and python -m driftdomain.ir.dsgenerator run as in a
-        checkout and find the mappings and the clang-format style in the package. driftdomain.installed.Installed
-        names where the domains' .dd files are, the version (version.json's, the one every merge request bumps)
+        checkout and find the clang-format style in the package; a domain and its mapping are the tool's own, named
+        on the command line (driftspec's, DS-1190). driftdomain.installed.Installed names where dd is, the version (version.json's, the one every merge request bumps)
         and the git sha the wheel was built from, written in BUILD_INFO as its first and second lines; a generated
         file's header names that version. The notices of the third-party code compiled into dd (driftcore,
         tree-sitter, JSON for Modern C++) travel with it. Every merge to main publishes its version; until the Owner
@@ -27,6 +27,7 @@ package driftdomain@driftdomain {
         fails on any diff, and to do it installs driftdomain at a pinned version instead of cloning and building it.
         Decided by code-f3 on 2026-12-08: published on every merge to main, linux x86_64 only, checked by version
         with the git sha second. driftdomain's own licence file is the Owner's call and is not in the wheel yet.
+        DS-1190: the driftspec domain and its mapping move into driftspec, so the wheel carries none.
       tags: dd, generator, packaging
       note: dd's own (REQ-01677-1): how dd ships, its wheel
     }
@@ -34,10 +35,10 @@ package driftdomain@driftdomain {
     verification VER-00954-1 {
       status: draft
       @requirement REQ-00954-1
-      title: An integration test over the installed wheel confirms it installs no dd script, its driftdomain script reads the driftspec domain it carries and the ds generator writes ds's files naming the wheel's version
+      title: An integration test over the installed wheel confirms it installs no dd script, its driftdomain script reads the driftspec domain (driftspec's, at driftspec.pin) and the ds generator writes ds's files naming the wheel's version
       method: test
       tests:
-        tests/integration/python/test_wheel.py::TestWheel::test_the_installed_wheels_driftdomain_script_reads_its_driftspec_domain_and_the_ds_generator_writes_ds_files
+        tests/integration/python/test_wheel.py::TestWheel::test_the_installed_wheels_driftdomain_script_reads_the_driftspec_domain_and_the_ds_generator_writes_ds_files
     }
 
     requirement REQ-00955-1 {
@@ -72,8 +73,6 @@ package driftdomain@driftdomain {
       + root: Path
       + wheel() -> bool
       + dd() -> Path
-      + domains() -> Path
-      + mappings() -> Path
       + runtime_include() -> Path { @requirement REQ-00955-1 }
       + style_file() -> Path
       + version() -> str
@@ -837,7 +836,9 @@ package driftdomain@driftdomain {
         fewer instructions than the hand-written code at the places it replaces (callgrind, inclusive, ds check:
         StructureCheck::checkArtefacts 9 to 29% fewer, Metamodel::build 0.8% fewer), measured against ds in DS-968's
         comparison page, its evidence; driftdomain does not build ds, so DS-965 verifies it in driftspec (DS-953's
-        rule: sites no more than stock, the whole program reported).
+        rule: sites no more than stock, the whole program reported). DS-1190: the domain and its mapping move on
+        into driftspec, ds's own language, with their history; driftdomain stays the generator, and its tests read
+        them at the driftspec commit driftspec.pin names.
       tags: architecture, dd, generator, driftspec
     }
 

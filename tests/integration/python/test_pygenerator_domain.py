@@ -43,12 +43,12 @@ COUNT = 0
 
 
 @pytest.fixture(scope="module")
-def driftspec() -> Model:
-    """The driftspec domain as dd reads it."""
+def driftspec_model(driftspec) -> Model:
+    """The driftspec domain as dd reads it (driftspec's, at driftspec.pin)."""
     installed = Installed()
     if not installed.dd().exists():
         pytest.skip(f"no dd at {installed.dd()}")
-    read = subprocess.run([str(installed.dd()), "read", str(installed.domains() / "driftspec")], capture_output=True,
+    read = subprocess.run([str(installed.dd()), "read", str(driftspec / "domains" / "driftspec")], capture_output=True,
                           check=True)
     return Model(json.loads(read.stdout))
 
@@ -73,7 +73,7 @@ class TestPyGeneratorDomain:
     def test_the_design_from_the_ir_is_the_one_read_from_the_code(self, domain, request):
         """REQ-01690-1: two outputs of one IR, the design written from it and the one read back from the code it
         generates, line for line: a generator bug in either is a difference here before a host's E-DRIFT."""
-        model = Model.read(FIXTURES / "shop.ir.json") if domain == "shop" else request.getfixturevalue("driftspec")
+        model = Model.read(FIXTURES / "shop.ir.json") if domain == "shop" else request.getfixturevalue("driftspec_model")
         generator = PyGenerator(model, domain)
         read = PyDesign(generator.files(), "p@p", "kinds", ["R"], generator.header()).text()
         assert PyIRDesign(model, "p@p", "kinds", ["R"], generator.header()).text().splitlines() == read.splitlines()
@@ -90,20 +90,20 @@ class TestPyGeneratorDomain:
         with pytest.raises(TypeError, match="Thing is abstract"):
             m.Thing(id="t")
 
-    def test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent(self, driftspec):
+    def test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent(self, driftspec_model):
         """REQ-01685-1, REQ-01687-1: KINDS is the domain's kinds; each class's base is its parent's class."""
-        m = loaded(PyGenerator(driftspec, "domains/driftspec").files(), "driftspec_kinds")
-        assert list(m.KINDS) == [k.qname for k in driftspec.order]
+        m = loaded(PyGenerator(driftspec_model, "domains/driftspec").files(), "driftspec_kinds")
+        assert list(m.KINDS) == [k.qname for k in driftspec_model.order]
         for qname, cls in m.KINDS.items():
-            parent = driftspec.kinds[qname].parent
+            parent = driftspec_model.kinds[qname].parent
             assert cls.__bases__ == ((m.KINDS[parent],) if parent else (m.DomainEntity,))
-            assert cls.dd_abstract == driftspec.kinds[qname].abstract
+            assert cls.dd_abstract == driftspec_model.kinds[qname].abstract
             assert cls.model_json_schema()["title"] == cls.__name__
             assert {field for _, field in m.REFS[qname]} <= set(cls.model_fields), qname
 
-    def test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates(self, driftspec):
+    def test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates(self, driftspec_model):
         """REQ-01686-1: a requirement and its verification, through an Index; a subclass adds a field."""
-        m = loaded(PyGenerator(driftspec, "domains/driftspec").files(), "driftspec_kinds")
+        m = loaded(PyGenerator(driftspec_model, "domains/driftspec").files(), "driftspec_kinds")
         req = m.Requirement.model_validate({"id": "REQ-1", "status": "draft"})
         ver = m.Verification.model_validate({"id": "VER-1", "verifies": ["REQ-1"], "tests": ["t::a"]})
         m.Index([req, ver])

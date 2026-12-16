@@ -1,5 +1,0 @@
-domain driftspec {
-  module common {
-    entity classifier : structure { }      // class, enum, interface: what owns, refs, shares and uses name
-  }
-}

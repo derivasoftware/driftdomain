@@ -1,5 +1,0 @@
-domain driftspec {
-  module behaviour {
-    enum frame-kind { loop, alt, opt, attempt, group, ref, branch, handler }
-  }
-}

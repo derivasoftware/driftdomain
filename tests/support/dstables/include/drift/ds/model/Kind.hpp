@@ -7,7 +7,7 @@ namespace drift {
 namespace ds {
 namespace model {
 
-/// Every kind of ds, in the order of their identities (mappings/driftspec.json).
+/// Every kind of ds, in the order of their identities (driftspec's mappings/driftspec.json).
 enum class Kind { Package, Module, Requirement, Verification, Interface, Operation, View, Constraint, Class, Enum, Function, Method, Attribute, Operator, Sequence, Message, Frame, State, Diagram, UseCase, Outcome, Rule, Definition, Step, Deployment };
 
 }  // namespace model

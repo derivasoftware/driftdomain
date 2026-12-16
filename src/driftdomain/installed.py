@@ -8,9 +8,10 @@ from pathlib import Path
 
 
 class Installed:
-    """Where the dd command, the domains, the mappings and the style file are, and which driftdomain this is. The
-    wheel puts them in the package (bin/dd, domains/, mappings/, runtime/include, clang-format) with BUILD_INFO: its version, then the
-    git sha it was built from. A checkout has them at its root and its version in version.json."""
+    """Where the dd command, the runtime and the style file are, and which driftdomain this is. The wheel puts them in
+    the package (bin/dd, runtime/include, clang-format) with BUILD_INFO: its version, then the git sha it was built
+    from. A checkout has them at its root and its version in version.json. A domain and its mapping are the tool's
+    own (driftspec's, DS-1190): whoever generates names them."""
 
     def __init__(self, package: Path | None = None):
         self.package: Path = package or Path(__file__).resolve().parent
@@ -23,14 +24,6 @@ class Installed:
     def dd(self) -> Path:
         """The dd command the wheel ships; a checkout builds its own (build/dd)."""
         return self.package / "bin" / "dd" if self.wheel() else self.root / "build" / "dd"
-
-    def domains(self) -> Path:
-        """The folder of the domains' .dd files this driftdomain was built with."""
-        return self.root / "domains"
-
-    def mappings(self) -> Path:
-        """The folder of the mappings onto a tool's model (driftspec.json)."""
-        return self.root / "mappings"
 
     def runtime_include(self) -> Path:
         """The include folder a generated store compiles with: drift/dd/store and, in the wheel, nlohmann/json.hpp."""

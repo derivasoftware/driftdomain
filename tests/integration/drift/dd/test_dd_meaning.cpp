@@ -21,7 +21,7 @@ using drift::dd::Json;
 class TestDdMeaning : public ::testing::Test {
  public:
   static fs::path fixture(const std::string& name) { return fs::path(DD_ENGINE_FIXTURES) / "meaning" / name; }
-  static fs::path driftspec() { return fs::path(DD_ENGINE_FIXTURES).parent_path().parent_path().parent_path() / "domains" / "driftspec"; }
+  static fs::path driftspec() { return fs::path(DD_DOMAINS) / "driftspec"; }
   static fs::path shop() { return fs::path(DD_ENGINE_FIXTURES) / "driftspec" / "ds" / "shop.instances.json"; }
 
   static Json meaning(const std::vector<std::string>& args, const std::string& stdinText = "") {

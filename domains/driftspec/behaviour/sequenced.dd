@@ -1,9 +1,0 @@
-// what holds messages and frames: a sequence, a frame
-domain driftspec {
-  module behaviour {
-    trait sequenced {
-      ref messages -> message [0..*] : contains ordered  inverse holder
-      ref frames -> frame [0..*] : contains ordered  inverse holder
-    }
-  }
-}

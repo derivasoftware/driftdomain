@@ -73,10 +73,10 @@ class DsGenerator:
 
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
-        """<driftspec.ir.json> --only <module> [--class <Name> --codes C1,C2] --out <dir> [--mapping M] [--source S]
+        """<driftspec.ir.json> --only <module> [--class <Name> --codes C1,C2] --out <dir> --mapping M [--source S]
         [--revision R] [--clang-format B] [--style-file F]: 0 when written; 2, writing nothing and saying why on
         stderr, when the domain has no check for a code asked or a check says what ds's model cannot."""
-        installed = Installed()  # its mappings and style, in its wheel or its checkout (DS-979)
+        installed = Installed()  # its style, in its wheel or its checkout (DS-979)
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsgenerator")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--only", required=True,
@@ -85,7 +85,8 @@ class DsGenerator:
         ap.add_argument("--class", dest="name", help="the checker class the checks are members of, with --codes")
         ap.add_argument("--codes", default="", help="the codes whose checks are generated, comma-separated; none: the tables alone")
         ap.add_argument("--out", type=Path, required=True, help="the root of ds's tree, or any folder")
-        ap.add_argument("--mapping", type=Path, default=installed.mappings() / "driftspec.json")
+        ap.add_argument("--mapping", type=Path, required=True,
+                        help="the domain's mapping onto ds's model: driftspec's mappings/driftspec.json (DS-1190)")
         ap.add_argument("--source", help="the domain as the header names it (default: the IR's path)")
         ap.add_argument("--revision")
         ap.add_argument("--clang-format", dest="clang_format")

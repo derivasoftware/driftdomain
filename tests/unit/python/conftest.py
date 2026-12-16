@@ -6,6 +6,15 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "support"))
+
+from driftspec_domain import fetch  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def driftspec(tmp_path_factory) -> Path:
+    """driftspec's domains/driftspec and mappings/driftspec.json at driftspec.pin (DS-1190), fetched once a session."""
+    return fetch(tmp_path_factory.mktemp("driftspec-domain"))
 
 # the core's bases as dd's reader writes them into every document (DS-1203)
 BASES = {"entities": ["static", "dynamic", "logic", "view", "finding"],

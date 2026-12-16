@@ -126,7 +126,7 @@ class TestFactsOfTables : public ::testing::Test {
 
 TEST_F(TestFactsOfTables, HoldsWhatTheRulesReadOverTheDriftspecDomainAndTheShopCase) {
   Engine engine;
-  load(engine, fs::path(DD_ENGINE_FIXTURES).parent_path().parent_path().parent_path() / "domains" / "driftspec",
+  load(engine, fs::path(DD_DOMAINS) / "driftspec",
        fs::path(DD_ENGINE_FIXTURES) / "driftspec" / "ds" / "shop.instances.json");
   const auto found = engine.run();
   const FactBase facts = FactsOf::of(engine, found, "r1");
