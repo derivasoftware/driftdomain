@@ -21,7 +21,6 @@ endif()
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 include(FetchContent)
 include(fleet)
-include(driftspec_domain)  # the driftspec domain the tests read, at driftspec.pin (DS-1190)
 
 third_party(
   tree_sitter
@@ -109,6 +108,15 @@ if(DRIFTDOMAIN_WHEEL)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
 endif()
+
+# The tests (DS-1190): what follows builds them, and they read driftspec's domain at driftspec.pin, which the configure
+# fetches. The wheel builds dd alone and fetches nothing, so a build from source (driftspec's regenerate job installs
+# driftdomain so) never reaches driftspec.
+option(DRIFTDOMAIN_TESTS "build the tests; they fetch driftspec's domain at driftspec.pin" ${PROJECT_IS_TOP_LEVEL})
+if(DRIFTDOMAIN_WHEEL OR NOT DRIFTDOMAIN_TESTS)
+  return()
+endif()
+include(driftspec_domain)  # the driftspec domain the tests read, at driftspec.pin
 
 enable_testing()
 # one test binary per test file, unit and integration, as the fleet's cpp-test runs every build/test_* it finds

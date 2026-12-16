@@ -37,7 +37,9 @@ def fetch(into: Path) -> Path:
         for step in (["init", "-q"], ["remote", "add", "origin", f"{git}/driftspec.git"],
                      ["fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", sha],
                      ["sparse-checkout", "set", "--no-cone", "/domains/driftspec/", "/mappings/driftspec.json"],
-                     ["checkout", "-q", "FETCH_HEAD"]):
+                     ["checkout", "-q", "FETCH_HEAD"],
+                     # the checkout took the blobs from the remote; now it names deriva's GitLab, never a token
+                     ["remote", "set-url", "origin", f"{PUBLIC}/driftspec.git"]):
             done = subprocess.run(["git", "-C", str(root), *step], capture_output=True, text=True)
             if done.returncode:
                 said = re.sub(r"//[^@/]*@", "//", f"{' '.join(step)}: {done.stderr}")  # never a token in the log
