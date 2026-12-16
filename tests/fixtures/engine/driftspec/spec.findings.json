@@ -171,12 +171,6 @@
     {
       "code": "W-WALK-EMPTY",
       "severity": "warning",
-      "subject": "driftspec:deep.3",
-      "message": "deep.3 (Third) shows no diagram: write show: <diagram>"
-    },
-    {
-      "code": "W-WALK-EMPTY",
-      "severity": "warning",
       "subject": "driftspec:empty",
       "message": "empty has no step: write step <title> { ... }"
     }

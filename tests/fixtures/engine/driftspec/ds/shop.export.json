@@ -2723,21 +2723,6 @@
       "subject": "diagram:WALK_Shop::2"
     },
     {
-      "code": "W-WALK-EMPTY",
-      "location": {
-        "column": 3,
-        "end": {
-          "column": 4,
-          "line": 141
-        },
-        "file": "./shop.ds",
-        "line": 139
-      },
-      "message": "diagram:WALK_Shop::3 (Third) shows no diagram: write show: <diagram>",
-      "severity": "warning",
-      "subject": "diagram:WALK_Shop::3"
-    },
-    {
       "code": "W-FIELD-UNKNOWN",
       "location": {
         "column": 3,
@@ -7010,7 +6995,7 @@
       "to": "spelt@inner"
     }
   ],
-  "version": "0.3.130",
+  "version": "0.3.169",
   "walkthroughs": [
     {
       "id": "diagram:WALK_Empty",

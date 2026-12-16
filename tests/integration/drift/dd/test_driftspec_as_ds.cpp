@@ -95,9 +95,10 @@ class TestDriftspecAsDs : public ::testing::Test {
 TEST_F(TestDriftspecAsDs, DdCheckGivesWhatDsGivesSaveWhatTheDomainCannotSay) {
   const Said ds = TestDriftspecAsDs::ds();
   const Said dd = TestDriftspecAsDs::dd();
-  // 32, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature, DS-1109's nine closed
-  // values (one written twice, said once since DS-1163)
-  ASSERT_EQ(ds.size(), 49u);
+  // 31, DS-1031's four fields no kind declares, DS-1033's three languages, DS-958's signature, DS-1109's nine closed
+  // values (one written twice, said once since DS-1163); WALK_Shop's Third shows no diagram: a map step, said nothing
+  // since ds 0.3.167 (REQ-00242-2, DS-1162)
+  ASSERT_EQ(ds.size(), 48u);
   const std::set<std::string> ds_alone = {};  // pad's default, a record since DS-1052, is counted: none left
   // dd's findings are distinct by place, code, subject and message (Findings::sorted, DS-598), and so are ds's since it
   // says a stray value written twice once (DS-1163)

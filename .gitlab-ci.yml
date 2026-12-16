@@ -21,7 +21,7 @@ variables:
   # the repository's one ds (DS-1187): the rule reader's fuzz oracle (DS-960), the reader ci/argos-plugins.txt pins for
   # the gate, and the ds every recording under tests/fixtures was made with; test_one_ds_version holds them to it. It
   # moves by a merge request of its own, which re-records them (the fixtures' READMEs say how).
-  DS_VERSION: "0.3.130"
+  DS_VERSION: "0.3.169"
 
 # prueba, the fleet's test harness, at a pinned version, as driftcore's CI installs it: its instruction counter gives
 # the generated checks' cost (DS-968). A runner that cannot count, or a prueba that cannot be installed, leaves that
