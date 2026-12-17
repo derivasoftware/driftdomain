@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import keyword
 import re
+from collections import Counter
 
 from driftdomain.ir.kind import Kind
 from driftdomain.ir.names import Names
@@ -22,8 +23,8 @@ class PyNames:
         """Each kind's class name, by its qualified name: its last word in Pascal case (structure.members.method ->
         Method), or every word of its name when another kind ends with the same word (Structure, StructureClass)."""
         last = {k.qname: Names.pascal(k.name.split(".")[-1]) for k in kinds}
-        shared = {n for n in last.values() if list(last.values()).count(n) > 1}
-        return {k.qname: Names.pascal(k.name) if last[k.qname] in shared else last[k.qname] for k in kinds}
+        count = Counter(last.values())  # counted once: a count per name made it quadratic in the kinds (DS-1278)
+        return {k.qname: Names.pascal(k.name) if count[last[k.qname]] > 1 else last[k.qname] for k in kinds}
 
     @staticmethod
     def field(name: str) -> str:

@@ -350,12 +350,9 @@ class Index:
     def inverses(self, k: Kind) -> dict[str, list[Ref]]:
         """Each inverse that names the kind or one of its bases as a ref's target, by its Python name, with the refs it
         is the inverse of: a property on the kind gives the sources of all of them, its bases' among them."""
-        chain = {c.qname for c in self.model.chain(k)}
         out: dict[str, list[Ref]] = {}
-        for other in self.model.order:
-            for r in other.own_refs:
-                if r.inverse and r.target != "*" and chain & set(r.target.split("|")):
-                    out.setdefault(PyNames.field(r.inverse), []).append(r)
+        for r in self.model.refs_naming(k):
+            out.setdefault(PyNames.field(r.inverse), []).append(r)
         return out
 
     def base_attributes(self, k: Kind) -> set[str]:

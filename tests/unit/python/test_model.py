@@ -187,6 +187,27 @@ class TestModel:
                           "driftspec:structure.operation"]
         assert m.inverse("driftspec:artefacts.requirement", "satisfied-by").owner == owners[0]
 
+    @staticmethod
+    def scanned(m, k):
+        """refs_naming as every ref was scanned for each kind before DS-1278: the oracle."""
+        chain = {c.qname for c in m.chain(k)}
+        return [r for other in m.order for r in other.own_refs
+                if r.inverse and r.target != "*" and chain & set(r.target.split("|"))]
+
+    def test_the_refs_naming_a_kind_or_its_bases_by_inverse_are_every_kinds_scan_in_the_models_order(self, model):
+        ir = Path(__file__).parents[2] / "fixtures" / "engine" / "trait-refs.ir.json"
+        for m in (model, Model(json.loads(ir.read_text()))):
+            for k in m.order:
+                assert [id(r) for r in m.refs_naming(k)] == [id(r) for r in self.scanned(m, k)], k.qname
+        assert [r.name for r in model.refs_naming(model.kinds["t:special"])] == ["uses"]  # named through its base
+
+    def test_the_refs_by_target_are_gathered_once_however_many_kinds_ask(self, model, monkeypatch):
+        model.refs_naming(model.kinds["t:item"])  # the first ask gathers them
+        monkeypatch.setattr(type(model), "order", property(lambda m: pytest.fail("the refs were walked again")),
+                            raising=False)
+        for k in model.kinds.values():
+            model.refs_naming(k)
+
     def test_a_type_family_is_read_as_the_type_it_names_at_any_depth(self):
         import json
         import pathlib
