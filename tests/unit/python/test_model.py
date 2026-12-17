@@ -104,6 +104,22 @@ class TestModel:
         assert m.refs(m.kinds["t:item"])[0].target == "*"
         assert [k.qname for k in m.concrete("*")] == [k.qname for k in m.order]
 
+    def test_a_target_takes_each_kind_it_names_and_its_descendants_once_in_the_models_order(self, model):
+        assert [k.qname for k in model.concrete("t:item")] == ["t:item", "t:special"]
+        assert [k.qname for k in model.concrete("t:special | t:item")] == ["t:item", "t:special"]
+        assert [k.qname for k in model.concrete("t:special")] == ["t:special"]
+        assert model.concrete("t:nothing") == []
+        assert [model.position(k) for k in model.order] == list(range(len(model.order)))
+
+    def test_the_descent_is_walked_once_per_kind_however_many_targets_are_asked(self, model, monkeypatch):
+        calls = []
+        chain = model.chain
+        monkeypatch.setattr(model, "chain", lambda k: calls.append(k.qname) or chain(k))
+        for _ in range(3):
+            for k in model.order:
+                model.concrete(k.qname)
+        assert len(calls) == len(model.order)  # DS-1276: a scan per target made the store generator quadratic
+
     def test_a_kinds_revision_is_its_own_or_inherited(self, small):
         small["domains"][0]["entities"][0]["revision"] = "-\\d+$"
         m = Model(small)
