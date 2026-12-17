@@ -90,6 +90,34 @@ class TestPyGeneratorDomain:
         with pytest.raises(TypeError, match="Thing is abstract"):
             m.Thing(id="t")
 
+    def test_an_entity_sets_its_private_state_once_whatever_its_depth_and_a_subclass_keeps_its_own_post_init(self):
+        """REQ-01685-1 (DS-1241): every kind runs DomainEntity's one model_post_init wrapper, so the private state is set
+        once and an abstract kind is still refused; a host's subclass with a model_post_init of its own runs it, the
+        private state set; an empty map default is a new dict per entity."""
+        m = loaded({p.name: p.read_text(encoding="utf-8") for p in (FIXTURES / "shop").glob("*.py")}, "shop_post_init")
+        kinds = [k for k in vars(m).values() if isinstance(k, type) and issubclass(k, m.DomainEntity)]
+        assert all(k.model_post_init is m.DomainEntity.model_post_init for k in kinds)
+        item = m.Item(id="i1")
+        assert item._index is None
+        assert item.notes == {} and m.Item(id="i9").notes is not item.notes
+        with pytest.raises(TypeError, match="Thing is abstract"):
+            m.Thing(id="t")
+        seen = []
+
+        class Mine(m.Item):
+            def model_post_init(self, context, /) -> None:
+                super().model_post_init(context)
+                seen.append(self.id)
+
+        mine = Mine(id="i2")
+        assert seen == ["i2"] and mine._index is None
+
+        class Deeper(Mine):
+            pass
+
+        Deeper(id="i3")
+        assert seen == ["i2", "i3"]
+
     def test_the_shop_module_builds_a_kinds_validator_on_its_first_use_not_at_import(self):
         """REQ-01685-1 (DS-1238): importing the module builds no validator; the first use of a kind builds its own and
         leaves the kinds not used yet unbuilt."""
