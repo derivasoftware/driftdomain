@@ -1592,6 +1592,7 @@ package driftdomain@drift {
       - many kinds_: std::vector<KindDecl>
       - kindIds_: std::unordered_map<std::string, int>
       - many refs_: std::vector<RefDecl>
+      - refDerived_: std::unordered_map<std::string, bool>   // each ref name: whether its refs are derived (DS-1277)
       - many rules_: std::vector<RuleDecl>
       - many checks_: std::vector<CheckDecl>
       - predicates_: std::map<std::string, PredicateDecl>

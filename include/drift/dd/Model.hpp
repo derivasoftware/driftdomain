@@ -115,6 +115,7 @@ class Model {
   std::vector<KindDecl> kinds_;
   std::unordered_map<std::string, int> kindIds_;
   std::vector<RefDecl> refs_;
+  std::unordered_map<std::string, bool> refDerived_;  // each ref name: whether its refs are derived (DS-1277)
   std::vector<RuleDecl> rules_;
   std::vector<CheckDecl> checks_;
   std::map<std::string, PredicateDecl> predicates_;
