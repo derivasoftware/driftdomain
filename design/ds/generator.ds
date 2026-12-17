@@ -1410,6 +1410,7 @@ package driftdomain@driftdomain {
         + refs model: Model
         + helpers: list[str]
         + decls: list[str]
+        + declared: set[str]   // the declarations again, looked up at once (DS-1276)
         + table(k: Kind) -> str
         + kind_index(k: Kind) -> int
         + add(name: str, body: str, decl: str) -> str
@@ -1464,6 +1465,10 @@ package driftdomain@driftdomain {
         + revision(kind: Kind) -> str | None
         + descends(kind: str, ancestor: str) -> bool
         + concrete(ancestor: str) -> list[Kind]
+        + position(kind: Kind) -> int
+        - _positions() -> dict[str, int]   // property: each kind's place in the order, gathered once (DS-1276)
+        - _descendants() -> dict[str, list[Kind]]   // property: each kind and what descends from it, gathered once
+        - _concrete() -> dict[str, list[Kind]]   // property: concrete()'s answers, kept by target
         + inverse(kind: str, name: str) -> Ref | None
         + inverses(kind: str, name: str) -> list[Ref]
         + ref(kind: str, name: str) -> Ref | None

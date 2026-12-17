@@ -310,12 +310,36 @@ class Model:
         return False
 
     def concrete(self, ancestor: str) -> list[Kind]:
-        """Every kind that is the ancestor or descends from it; a ref's target may name several, joined by |, or any
-        kind (*)."""
+        """Every kind that is the ancestor or descends from it, in the model's order; a ref's target may name several,
+        joined by |, or any kind (*). Read from each kind's descendants, gathered once (DS-1276)."""
         if ancestor == "*":
             return list(self.order)
-        targets = [a.strip() for a in ancestor.split("|")]
-        return [k for k in self.order if any(self.descends(k.qname, a) for a in targets)]
+        found = self._concrete.get(ancestor)
+        if found is None:
+            kinds = {k.qname: k for a in ancestor.split("|") for k in self._descendants.get(a.strip(), ())}
+            found = self._concrete[ancestor] = sorted(kinds.values(), key=self.position)
+        return list(found)
+
+    def position(self, kind: Kind) -> int:
+        """The kind's place in the model's order."""
+        return self._positions[kind.qname]
+
+    @cached_property
+    def _positions(self) -> dict[str, int]:
+        return {k.qname: i for i, k in enumerate(self.order)}
+
+    @cached_property
+    def _descendants(self) -> dict[str, list[Kind]]:
+        """Each kind's qname -> the kind and every kind that descends from it, in the model's order."""
+        out: dict[str, list[Kind]] = {}
+        for k in self.order:
+            for a in self.chain(k):
+                out.setdefault(a.qname, []).append(k)
+        return out
+
+    @cached_property
+    def _concrete(self) -> dict[str, list[Kind]]:
+        return {}
 
     def inverse(self, kind: str, name: str) -> Ref | None:
         """The first ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
