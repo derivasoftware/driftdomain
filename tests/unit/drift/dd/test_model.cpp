@@ -165,3 +165,24 @@ TEST(TestModel, SaysWhichRefAVariableRangesThroughWhenItNamesSeveralKindsOrAny) 
   EXPECT_EQ(model.throughRef(Json::parse(R"({"path": ["y", "two"]})"), vars), -1);
   EXPECT_EQ(model.throughRef(Json::parse(R"({"call": "f"})"), vars), -1);
 }
+
+/// A ref's name is made or written, not both (DS-1084), whichever of the two comes first; the same mark again is
+/// one relation kind, and a ref refused is not kept. Looked up by name, not by every ref before it (DS-1277).
+TEST(TestModel, RefusesARefNameDerivedInOneRefAndWrittenInAnotherInEitherOrder) {
+  Model model = threeKinds();
+  RefDecl written;
+  written.name = "holds";
+  RefDecl derived;
+  derived.name = "holds";
+  derived.derived = true;
+  EXPECT_EQ(model.addRef(written), 0);
+  EXPECT_EQ(model.addRef(written), 1);  // the same name, written again, in another kind
+  EXPECT_THROW(model.addRef(derived), LoadError);
+  EXPECT_EQ(model.refs().size(), 2u);
+  derived.name = "reaches";
+  written.name = "reaches";
+  EXPECT_EQ(model.addRef(derived), 2);
+  EXPECT_EQ(model.addRef(derived), 3);
+  EXPECT_THROW(model.addRef(written), LoadError);
+  EXPECT_EQ(model.refs().size(), 4u);
+}
