@@ -16,6 +16,7 @@ class Members:
         self.model: Model = model
         self.helpers: list[str] = []  # generated member functions (bodies)
         self.decls: list[str] = []  # their declarations
+        self.declared: set[str] = set()  # the same, to look a declaration up at once (DS-1276)
 
     def table(self, k: Kind) -> str:
         """The store member that holds the kind's typed instances."""
@@ -23,11 +24,12 @@ class Members:
 
     def kind_index(self, k: Kind) -> int:
         """The kind's id in the generated store: its place in the model's order."""
-        return self.model.order.index(k)
+        return self.model.position(k)
 
     def add(self, name: str, body: str, decl: str) -> str:
         """A member function, kept once by its declaration; its name."""
-        if decl not in self.decls:
+        if decl not in self.declared:
+            self.declared.add(decl)
             self.decls.append(decl)
             self.helpers.append(body)
         return name
