@@ -118,6 +118,18 @@ class TestPyGeneratorDomain:
         Deeper(id="i3")
         assert seen == ["i2", "i3"]
 
+    def test_an_index_builds_its_inverse_refs_on_their_first_use(self):
+        """REQ-01686-1 (DS-1242): binding a model builds no inverse; the first inverse followed, or open read, builds
+        them once, with what an eager index held."""
+        m = loaded({p.name: p.read_text(encoding="utf-8") for p in (FIXTURES / "shop").glob("*.py")}, "shop_lazy_index")
+        item = m.Item(id="i1")
+        order = m.Order(id="o1", count=1, lines=["i1", "gone"])
+        index = m.Index([item, order])
+        assert "referring" not in vars(index) and "open" not in vars(index)
+        assert item.ordered_in == (order,) and order.lines == (item,)
+        assert index.referring == {("shop:goods.order/lines", "i1"): [order], ("shop:goods.order/lines", "gone"): [order]}
+        assert index.open == {"gone"} and index.referring is index.referring
+
     def test_the_shop_module_builds_a_kinds_validator_on_its_first_use_not_at_import(self):
         """REQ-01685-1 (DS-1238): importing the module builds no validator; the first use of a kind builds its own and
         leaves the kinds not used yet unbuilt."""
