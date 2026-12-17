@@ -71,16 +71,25 @@ class Index:
 
     def __init__(self, entities: Iterable[DomainEntity]):
         self.entities: dict[str, DomainEntity] = {e.id: e for e in entities}
-        self.referring: dict[tuple[str, str], list[DomainEntity]] = {}
-        self.open: set[str] = set()
+        for e in self.entities.values():
+            e._index = self
+
+    @functools.cached_property
+    def referring(self) -> dict[tuple[str, str], list[DomainEntity]]:
+        """The entities whose ref of a key names a target, by (key, target), in the entities' order: built on its
+        first use, so a host that follows no inverse never builds it (DS-1242)."""
+        referring: dict[tuple[str, str], list[DomainEntity]] = {}
         for e in self.entities.values():
             for key, field in REFS.get(type(e).dd_kind, ()):
                 value = getattr(e, field)
                 for target in (value,) if isinstance(value, str) else value or ():
-                    self.referring.setdefault((key, target), []).append(e)
-                    if target not in self.entities:
-                        self.open.add(target)
-            e._index = self
+                    referring.setdefault((key, target), []).append(e)
+        return referring
+
+    @functools.cached_property
+    def open(self) -> set[str]:
+        """The ids a ref names that the model has none of."""
+        return {target for _key, target in self.referring if target not in self.entities}
 
     @staticmethod
     def of(entity: DomainEntity) -> Index:
@@ -189,7 +198,7 @@ class Index:
 
     def runtime_file(self) -> str:
         """The root, the Index and REFS: what every module reads through."""
-        imports = "\nfrom typing import Any, ClassVar, Iterable\n\nimport pydantic as _pd\n"
+        imports = "\nimport functools\nfrom typing import Any, ClassVar, Iterable\n\nimport pydantic as _pd\n"
         return self.opening("runtime: the root of its kinds, the Index and REFS") + imports + self.RUNTIME + self.tables_refs()
 
     def enums_file(self) -> str:

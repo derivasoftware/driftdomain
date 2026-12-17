@@ -927,6 +927,7 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_an_index_builds_its_inverse_refs_on_their_first_use
     }
 
     requirement REQ-01687-1 {

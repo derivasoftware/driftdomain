@@ -17,12 +17,13 @@ class PyIRDesign:
     RUNTIME = [
         ("class DomainEntity : BaseModel", ["+ dd_kind: ClassVar[str]", "+ dd_abstract: ClassVar[bool]", "+ id: str",
                                             "+ name: str", "- _index: Any", "+ model_post_init(context: Any) -> None"]),
-        ("class Index", ["+ __init__(entities: Iterable[DomainEntity])", "+ static of(entity: DomainEntity) -> Index",
+        ("class Index", ["+ __init__(entities: Iterable[DomainEntity])",
+                         "+ referring() -> dict[tuple[str, str], list[DomainEntity]]",  # built on first use (DS-1242)
+                         "+ open() -> set[str]", "+ static of(entity: DomainEntity) -> Index",
                          "+ get(id: str) -> DomainEntity | None", "+ one(id: str | None) -> Any",
                          "+ many(ids: Iterable[str]) -> tuple[Any, ...]",
                          "+ sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]",
-                         "+ entities: dict[str, DomainEntity]", "+ referring: dict[tuple[str, str], list[DomainEntity]]",
-                         "+ open: set[str]"]),
+                         "+ entities: dict[str, DomainEntity]"]),
     ]
 
     def __init__(self, model: Model, package: str, module: str, requirements: list[str], header: str):

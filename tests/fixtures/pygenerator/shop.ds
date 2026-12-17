@@ -26,14 +26,14 @@ package shop@shop {
       class Index {
         @requirement REQ-1
         + __init__(entities: Iterable[DomainEntity])
+        + referring() -> dict[tuple[str, str], list[DomainEntity]]
+        + open() -> set[str]
         + static of(entity: DomainEntity) -> Index
         + get(id: str) -> DomainEntity | None
         + one(id: str | None) -> Any
         + many(ids: Iterable[str]) -> tuple[Any, ...]
         + sources(entity: DomainEntity, keys: tuple[str, ...]) -> tuple[Any, ...]
         + entities: dict[str, DomainEntity]
-        + referring: dict[tuple[str, str], list[DomainEntity]]
-        + open: set[str]
       }
     }
     module common {
