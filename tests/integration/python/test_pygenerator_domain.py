@@ -90,6 +90,15 @@ class TestPyGeneratorDomain:
         with pytest.raises(TypeError, match="Thing is abstract"):
             m.Thing(id="t")
 
+    def test_the_shop_module_builds_a_kinds_validator_on_its_first_use_not_at_import(self):
+        """REQ-01685-1 (DS-1238): importing the module builds no validator; the first use of a kind builds its own and
+        leaves the kinds not used yet unbuilt."""
+        m = loaded({p.name: p.read_text(encoding="utf-8") for p in (FIXTURES / "shop").glob("*.py")}, "shop_lazy")
+        kinds = [k for k in vars(m).values() if isinstance(k, type) and issubclass(k, m.DomainEntity)]
+        assert kinds and not any(k.__pydantic_complete__ for k in kinds)
+        m.Item(id="i1", price_per_unit=1.0)
+        assert m.Item.__pydantic_complete__ and not m.Order.__pydantic_complete__
+
     def test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent(self, driftspec_model):
         """REQ-01685-1, REQ-01687-1: KINDS is the domain's kinds; each class's base is its parent's class."""
         m = loaded(PyGenerator(driftspec_model, "domains/driftspec").files(), "driftspec_kinds")

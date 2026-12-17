@@ -896,6 +896,7 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
+        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_builds_a_kinds_validator_on_its_first_use_not_at_import
         tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
     }
 

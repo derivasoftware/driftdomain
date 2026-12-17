@@ -11,7 +11,9 @@ import pydantic as _pd
 class DomainEntity(_pd.BaseModel):
     """An entity of the domain: its id, its name, and the kind it is of, by its qualified name (REQ-01680-1)."""
 
-    model_config = _pd.ConfigDict(frozen=True, populate_by_name=True)
+    # each kind's validator is built on its first use, not at import: a host typing a model pays only for the kinds
+    # it holds (DS-1238)
+    model_config = _pd.ConfigDict(frozen=True, populate_by_name=True, defer_build=True)
     dd_kind: ClassVar[str] = ""
     dd_abstract: ClassVar[bool] = True
     id: str
