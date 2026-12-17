@@ -98,11 +98,8 @@ class PyIRDesign:
     def inverses(self, k: Kind) -> list[tuple[str, str]]:
         """Each inverse a ref targeting the kind itself declares, with the classes of every ref of that inverse that
         targets the kind or a base."""
-        chain = {c.qname for c in self.model.chain(k)}
         found: dict[str, list[Ref]] = {}
-        for other in self.model.order:
-            for r in other.own_refs:
-                if r.inverse and r.target != "*" and chain & set(r.target.split("|")):
-                    found.setdefault(PyNames.field(r.inverse), []).append(r)
+        for r in self.model.refs_naming(k):
+            found.setdefault(PyNames.field(r.inverse), []).append(r)
         return [(name, " | ".join(dict.fromkeys(self.names[r.owner] for r in refs))) for name, refs in found.items()
                 if any(k.qname in r.target.split("|") for r in refs)]

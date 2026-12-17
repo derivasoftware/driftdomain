@@ -1469,6 +1469,8 @@ package driftdomain@driftdomain {
         - _positions() -> dict[str, int]   // property: each kind's place in the order, gathered once (DS-1276)
         - _descendants() -> dict[str, list[Kind]]   // property: each kind and what descends from it, gathered once
         - _concrete() -> dict[str, list[Kind]]   // property: concrete()'s answers, kept by target
+        + refs_naming(kind: Kind) -> list[Ref]
+        - _inverse_targets() -> dict[str, list[tuple[int, Ref]]]   // property: the refs with an inverse by the kinds they target, gathered once (DS-1278)
         + inverse(kind: str, name: str) -> Ref | None
         + inverses(kind: str, name: str) -> list[Ref]
         + ref(kind: str, name: str) -> Ref | None

@@ -341,6 +341,23 @@ class Model:
     def _concrete(self) -> dict[str, list[Kind]]:
         return {}
 
+    def refs_naming(self, kind: Kind) -> list[Ref]:
+        """Every ref with an inverse whose target names the kind or one of its bases (any kind, *, aside), in the model's
+        order: read from the refs by target, gathered once (DS-1278)."""
+        found = {id(r): (i, r) for c in self.chain(kind) for i, r in self._inverse_targets.get(c.qname, ())}
+        return [r for _, r in sorted(found.values(), key=lambda p: p[0])]
+
+    @cached_property
+    def _inverse_targets(self) -> dict[str, list[tuple[int, Ref]]]:
+        """Each kind's qname -> the refs with an inverse whose target names it, each numbered in the model's order."""
+        out: dict[str, list[tuple[int, Ref]]] = {}
+        refs = (r for other in self.order for r in other.own_refs)
+        for i, r in enumerate(refs):
+            if r.inverse and r.target != "*":
+                for t in dict.fromkeys(r.target.split("|")):
+                    out.setdefault(t, []).append((i, r))
+        return out
+
     def inverse(self, kind: str, name: str) -> Ref | None:
         """The first ref whose inverse is `name` and whose target (one of them) is `kind` or one of its ancestors."""
         found = self.inverses(kind, name)
