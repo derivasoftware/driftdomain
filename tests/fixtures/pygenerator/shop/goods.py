@@ -21,7 +21,7 @@ class Item(Thing):
     tags: frozenset[Tag] = frozenset({Tag("new")})
     aliases: tuple[str, ...] = ()
     price_per_unit: float | None = _pd.Field(default=None, alias="price-per-unit")
-    notes: dict[str, str] = {}
+    notes: dict[str, str] = _pd.Field(default_factory=dict)
     class_: str | None = _pd.Field(default=None, alias="class")
     bundled_with_ids: tuple[str, ...] = _pd.Field(default=(), alias="bundled-with")
 

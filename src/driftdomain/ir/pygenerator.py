@@ -44,6 +44,17 @@ class DomainEntity(_pd.BaseModel):
         if type(self).dd_abstract:
             raise TypeError(f"{type(self).__name__} is abstract: an entity is of a kind derived from it")
 
+    @classmethod
+    def __pydantic_init_subclass__(cls, **kwargs: Any) -> None:
+        """Pydantic wraps the model_post_init a class inherits again at every level of a hierarchy with private
+        attributes, so an entity set its private state once per level (DS-1241). A class whose wrapper only wraps its
+        parent's takes its parent's: one wrapper, whatever the depth; a class's own model_post_init stays wrapped."""
+        super().__pydantic_init_subclass__(**kwargs)
+        wrapper = cls.__dict__.get("model_post_init")
+        inner = getattr(wrapper, "__wrapped__", None)
+        if inner is not None and getattr(inner, "__code__", None) is wrapper.__code__:
+            cls.model_post_init = inner
+
     def __eq__(self, other: object) -> bool:
         """Equal by kind and fields: the Index an entity is bound to is not part of what it is."""
         return type(self) is type(other) and self.__dict__ == other.__dict__
@@ -304,6 +315,8 @@ class Index:
     def field(name: str, written: str, annotation: str, default: str | None) -> str:
         """A field, with the dd name as its alias when Python spells it otherwise."""
         alias = f"alias={json.dumps(written)}" if name != written else ""
+        if default == "{}":  # an empty map made new per instance, not deep-copied from a shared one (DS-1241)
+            return f"    {name}: {annotation} = _pd.Field(default_factory=dict" + (f", {alias})" if alias else ")")
         if default is None:
             return f"    {name}: {annotation}" + (f" = _pd.Field({alias})" if alias else "")
         if alias:
