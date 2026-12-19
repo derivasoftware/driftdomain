@@ -28,6 +28,12 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
     for (const char* list : {"entities", "traits"})
       for (const Json& d : SceneFacts::list(domain, list)) links(SceneFacts::text(domain, "name"), d, drawn, doc.links);
   }
+  for (const Json& layer : SceneFacts::list(ir_, "layers"))  // a layer's relation, from its row to the entity it reaches (DS-1345)
+    for (const Json& rel : SceneFacts::list(layer, "relations")) {
+      const std::string from = ScenePlacer::row(SceneFacts::end(rel, "from"), SceneFacts::text(rel, "name"));
+      const std::string to = SceneFacts::end(rel, "to");
+      if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
+    }
   RuleViews rules(ir_);
   rules.breach(found, instances_);
   doc.rules = rules.rules();

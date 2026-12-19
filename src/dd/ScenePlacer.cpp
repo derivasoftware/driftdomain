@@ -37,7 +37,26 @@ ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) {
         units_[name][dot == std::string::npos ? std::string() : declared.substr(0, dot)].emplace_back(&d, stereotype);
       }
     }
-    root_.kids.push_back(package(domain));
+  }
+  layers(ir);
+  for (const Json& domain : SceneFacts::list(ir, "domains")) root_.kids.push_back(package(domain));
+}
+
+// a layer owns no domain: what it brings is drawn on the units of the domains it uses, each row marked with it (DS-1345)
+void ScenePlacer::layers(const Json& ir) {
+  for (const Json& layer : SceneFacts::list(ir, "layers")) {
+    const std::string name = SceneFacts::text(layer, "name");
+    for (const Json& rel : SceneFacts::list(layer, "relations")) {
+      const std::string from = SceneFacts::end(rel, "from");
+      if (!from.empty() && !SceneFacts::end(rel, "to").empty())
+        related_[from].emplace_back(SceneFacts::text(rel, "name"), SceneFacts::relation(rel, name));
+    }
+    for (const Json& ext : SceneFacts::list(layer, "extensions")) {
+      for (Json a : SceneFacts::list(ext, "attributes")) {
+        a["source"] = "layer " + name;
+        added_[SceneFacts::text(ext, "entity")].emplace_back(SceneFacts::text(a, "name"), SceneFacts::attribute(a));
+      }
+    }
   }
 }
 
@@ -99,10 +118,20 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
     rows.emplace_back(row(uid, SceneFacts::text(a, "name")), SceneFacts::attribute(a));
     kinds.push_back("attribute");
   }
+  const auto layered = [&](const std::map<std::string, std::vector<std::pair<std::string, std::string>>>& from, const char* kind) {
+    const auto it = from.find(uid);
+    if (it == from.end()) return;
+    for (const auto& [member, label] : it->second) {
+      rows.emplace_back(row(uid, member), label);
+      kinds.push_back(kind);
+    }
+  };
+  layered(added_, "attribute");
   for (const Json& r : SceneFacts::list(declared, "refs")) {
     rows.emplace_back(row(uid, SceneFacts::text(r, "name")), SceneFacts::ref(r));
     kinds.push_back("ref");
   }
+  layered(related_, "ref");
   for (const auto& [first, line] : SceneFacts::values(declared)) {  // several to a row, so an enum is no column
     rows.emplace_back(row(uid, first), line);
     kinds.push_back("value");

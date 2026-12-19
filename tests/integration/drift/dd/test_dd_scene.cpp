@@ -1,6 +1,7 @@
 // dd scene (DS-1076, the delta roadmap's step 12): a domain as the core's scene document, for the core's viewer.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -35,6 +36,25 @@ class TestDdScene : public ::testing::Test {
       Json one = Json::object();
       for (std::size_t i = 0; i < scene.at("fields").at(fields).size(); ++i) one[scene.at("fields").at(fields).at(i).get<std::string>()] = row.at(i);
       out.push_back(one);
+    }
+    return out;
+  }
+  // DS-1345: a layer's relations and extensions (DS-1004) drawn across the domains it uses
+  static std::string bridge(const std::string& name) { return DD_ENGINE_FIXTURES "/bridge/" + name; }
+  /// The scene's nodes by id.
+  static std::map<std::string, Json> nodes(const Json& scene) {
+    std::map<std::string, Json> out;
+    for (const Json& n : records(scene, "nodes", "node")) out[n.at("id").get<std::string>()] = n;
+    return out;
+  }
+  /// The scene's links, their ends named by their nodes' ids.
+  static std::vector<Json> links(const Json& scene) {
+    const std::vector<Json> all = records(scene, "nodes", "node");
+    std::vector<Json> out;
+    for (Json l : records(scene, "links", "link")) {
+      l["from"] = all.at(l.at("from").get<std::size_t>()).at("id");
+      l["to"] = all.at(l.at("to").get<std::size_t>()).at("id");
+      out.push_back(l);
     }
     return out;
   }
@@ -133,4 +153,59 @@ TEST_F(TestDdScene, OpensThePageFramedOnTheModuleFocusNames) {
   EXPECT_EQ(Commands::run({"scene", "-f", "html", "--focus", "aviary", zoo("zoo.dd")}, out, err), 2);
   EXPECT_NE(err.str().find("--focus aviary names no box of the scene"), std::string::npos);
   run({"scene", "--focus", "beasts", zoo("zoo.dd")}, 2);  // a focus frames a page, never JSON
+}
+
+TEST_F(TestDdScene, DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInTheOtherDomain) {
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const std::map<std::string, Json> drawn = nodes(scene);
+  const std::vector<Json> joined = links(scene);
+  const std::vector<std::vector<std::string>> expected = {{"cinema:process", "satisfies", "driftspec:artefacts.requirement"},
+                                                          {"cinema:control", "verifies", "driftspec:artefacts.requirement"},
+                                                          {"cinema:tool", "observes", "driftspec:structure.class"}};
+  for (const auto& e : expected) {
+    const std::string row = e[0] + "#" + e[1];
+    ASSERT_TRUE(drawn.count(row)) << row;
+    const Json& n = drawn.at(row);
+    EXPECT_EQ(n.at("kind"), "row");
+    EXPECT_EQ(n.at("stereotype"), "ref");
+    EXPECT_EQ(drawn.at(e[0]).at("id"), e[0]);
+    EXPECT_EQ(n.at("label"), e[1] + " -> " + e[2] + " [0..*] : traces  «layer process-design»");
+    std::size_t found = 0;
+    for (const Json& l : joined)
+      if (l.at("from") == row && l.at("to") == e[2] && l.at("kind") == "refs" && l.at("multiplicity") == "*") ++found;
+    EXPECT_EQ(found, 1u) << row;
+  }
+  std::size_t marked = 0;  // the other layer, which only extends, marks its one attribute's row and no relation
+  for (const Json& n : records(scene, "nodes", "node")) marked += n.at("label").get<std::string>().find("«layer process-ownership»") != std::string::npos;
+  EXPECT_EQ(marked, 1u);
+}
+
+TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedWithItsLayer) {
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const std::map<std::string, Json> drawn = nodes(scene);
+  const std::string row = "driftspec:artefacts.requirement#owner-process";
+  ASSERT_TRUE(drawn.count(row));
+  EXPECT_EQ(drawn.at(row).at("stereotype"), "attribute");
+  EXPECT_EQ(drawn.at(row).at("label"), "owner-process: name?  «layer process-ownership»");
+  const std::vector<Json> all = records(scene, "nodes", "node");
+  EXPECT_EQ(all.at(drawn.at(row).at("parent").get<std::size_t>()).at("id"), "driftspec:artefacts.requirement");
+  // after the requirement's own attributes, before its refs
+  std::vector<std::string> kinds;
+  for (const Json& n : all)
+    if (n.at("parent") == drawn.at(row).at("parent")) kinds.push_back(n.at("id") == row ? "layer" : n.at("stereotype").get<std::string>());
+  const auto at = std::find(kinds.begin(), kinds.end(), "layer");
+  ASSERT_NE(at, kinds.end());
+  EXPECT_TRUE(std::all_of(kinds.begin(), at, [](const std::string& k) { return k == "attribute"; }));
+  EXPECT_TRUE(std::none_of(at + 1, kinds.end(), [](const std::string& k) { return k == "attribute"; }));
+  // a kind derived from the requirement takes the attribute, but only the requirement draws it
+  std::size_t rows = 0;
+  for (const auto& [id, n] : drawn) rows += id.size() > 14 && id.compare(id.size() - 14, 14, "#owner-process") == 0;
+  EXPECT_EQ(rows, 1u);
+}
+
+TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
+  const Json alone = Json::parse(run({"scene", driftspec()}));
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("bridge")}));
+  for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer process-design»"), std::string::npos) << n.at("id");
+  EXPECT_EQ(scene.at("links").size(), alone.at("links").size());
 }

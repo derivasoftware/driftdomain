@@ -34,6 +34,12 @@ class SceneFacts {
   static std::vector<std::pair<std::string, std::string>> values(const Json& declared);
   /// A ref's row: name -> target [bounds], its base after a colon when it has one, «derived» when it is derived.
   static std::string ref(const Json& r);
+  /// A layer's relation as a row of its from entity (DS-1345): name -> domain:entity [bounds] : base «layer NAME».
+  static std::string relation(const Json& rel, const std::string& layer);
+  /// A layer's relation's multiplicity at its to end: * when many, as a relation end is unless it says one, else 0..1.
+  static std::string reach(const Json& rel);
+  /// The entity at a relation's end, "from" or "to", as domain:entity; empty when the relation has no ends.
+  static std::string end(const Json& rel, const char* side);
   /// A ref's multiplicity as the scene's links write it: 1, 0..1, * or min..max.
   static std::string multiplicity(const Json& r);
   /// A ref's targets: one, or each of a union.

@@ -2392,6 +2392,38 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.OpensThePageFramedOnTheModuleFocusNames
     }
 
+    requirement REQ-01694-1 {
+      status: draft
+      @refines REQ-01414-1
+      title: dd scene shall draw each layer of the domains it reads, each relation a row of the entity it starts at linked to the entity it reaches in the other domain, and each extension's attributes rows of the extended entity, every row marked with its layer
+      text:
+        DS-1345. A layer (`layer X uses A, B { relation ... extend ... }`, DS-1004) owns no domain and gets no box. Each
+        of its relations is a row of the unit of its from entity, written as a ref's row is (its name, the to entity
+        named domain:entity, its bounds and its relation kind), and a link from that row to the unit of its to entity
+        with the to end's multiplicity, drawn as a ref's link is. Each attribute an extension adds is a row of the unit
+        of the extended entity after its own attributes, written as an attribute's row is. Every such row ends with
+        «layer NAME», so the reader sees which layer brings it. A relation or an extension whose entity is not a unit of
+        the scene, its domain not loaded, draws nothing and refuses nothing. dd-live shows them as it shows dd scene.
+      rationale:
+        DS-1345, under DS-1330: dd read kept the layers (REQ-00966-1) and dd scene dropped them, so a folder of several
+        domains joined by a layer showed them unrelated. The core's link carries no label (drift::core::scene::Link), so
+        a relation's name and kind ride on a row at its start, as a ref's do; the layer's mark rides on the row as an
+        attribute's source does. A layer owns no domain in the grammar, so no box answers for it.
+      tags: dd, scene, viewer, composition
+    }
+
+    verification VER-01694-1 {
+      status: draft
+      @requirement REQ-01694-1
+      title: Integration tests confirm dd scene draws the bridge's relations as rows of their from entities linked to their to entities across the domains, its extension's attribute as a row of driftspec's requirement, each marked with its layer, and nothing of a layer whose other domain is not loaded
+      text: DS-1345. tests/fixtures/engine/bridge (bridge.dd over domains/driftspec and cinema-min), and driftspec alone with bridge.dd beside it.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInTheOtherDomain
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedWithItsLayer
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene
+    }
+
     requirement REQ-01490-1 {
       status: draft
       @refines REQ-01677-1
@@ -2833,6 +2865,9 @@ package driftdomain@drift {
       + static typeName(type: Json) -> std::string
       + static values(declared: Json) -> std::vector<std::pair<std::string, std::string>>
       + static ref(r: Json) -> std::string
+      + static relation(rel: Json, layer: std::string) -> std::string { @requirement REQ-01694-1 }   // a layer's relation as a row of its from entity
+      + static reach(rel: Json) -> std::string { @requirement REQ-01694-1 }   // its multiplicity at the to end
+      + static end(rel: Json, side: const char*) -> std::string { @requirement REQ-01694-1 }
       + static multiplicity(r: Json) -> std::string
       + static targets(r: Json) -> std::vector<std::string>
       + static text(holder: Json, key: std::string) -> std::string
@@ -2856,6 +2891,8 @@ package driftdomain@drift {
       - root_: drift::core::layout::Frame
       - nodes_: std::map<std::string, drift::core::scene::Node>
       - units_: std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>>
+      - added_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>     // per unit, the attributes a layer adds (DS-1345)
+      - related_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>   // per unit, the relations a layer starts there
       - kRow: double            // ds's scene's measures, so that a domain reads as a design does
       - kHead: double
       - kUnitPadBottom: double
@@ -2873,6 +2910,7 @@ package driftdomain@drift {
       + static row(unit: std::string, member: std::string) -> std::string
       + ScenePlacer(ir: Json, instances: Json)
       + place() -> drift::core::scene::SceneDocument
+      - layers(ir: Json) -> void { @requirement REQ-01694-1 }
       - package(domain: Json) -> drift::core::layout::Frame
       - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
       - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame
@@ -2921,7 +2959,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 }   // a layer's relations linked too
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 

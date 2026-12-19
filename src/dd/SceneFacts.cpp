@@ -70,6 +70,20 @@ std::string SceneFacts::ref(const Json& r) {
   return r.value("derived", false) ? row + "  «derived»" : row;  // marked as an attribute's source is (DS-1084, DS-1091)
 }
 
+std::string SceneFacts::relation(const Json& rel, const std::string& layer) {
+  const std::string most = reach(rel) == "*" ? "*" : "1";
+  return text(rel, "name") + " -> " + end(rel, "to") + " [0.." + most + "] : " + text(rel, "base") + "  «layer " + layer + "»";
+}
+
+std::string SceneFacts::end(const Json& rel, const char* side) {
+  return rel.is_object() && rel.contains(side) ? text(rel.at(side), "entity") : std::string();
+}
+
+std::string SceneFacts::reach(const Json& rel) {
+  const bool many = rel.is_object() && rel.contains("to") && rel.at("to").is_object() ? rel.at("to").value("many", true) : true;
+  return many ? "*" : "0..1";
+}
+
 std::string SceneFacts::multiplicity(const Json& r) {
   const int least = r.value("min", 0);
   const Json& most = r.value("max", Json());
