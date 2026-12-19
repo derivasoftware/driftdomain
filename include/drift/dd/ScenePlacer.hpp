@@ -53,6 +53,8 @@ class ScenePlacer {
   /// the room above a module for its name, which the viewer writes above it when its head is too short on screen
   static constexpr double kLabelRoom = 56;
 
+  /// What the layers of an IR document bring to the units of the domains they use: rows by unit (DS-1345).
+  void layers(const Json& ir);
   /// A domain's package, with its modules.
   drift::core::layout::Frame package(const Json& domain);
   /// The module `path` of a domain and every module under it.
@@ -72,6 +74,11 @@ class ScenePlacer {
   std::map<std::string, SceneFacts> facts_;  ///< per domain
   drift::core::layout::Frame root_;
   std::map<std::string, drift::core::scene::Node> nodes_;
+  /// per unit, as domain:entity: the attributes a layer's extension adds, each its member's name and its row, marked
+  /// with its layer
+  std::map<std::string, std::vector<std::pair<std::string, std::string>>> added_;
+  /// per unit, as domain:entity: the relations a layer starts there, as added_
+  std::map<std::string, std::vector<std::pair<std::string, std::string>>> related_;
   /// per domain, each module's path -> its units, as declared: entity, trait or enum
   std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>> units_;
 };
