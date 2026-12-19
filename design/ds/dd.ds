@@ -2393,7 +2393,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01694-1 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: dd scene shall draw each layer of the domains it reads, each relation a row of the entity it starts at linked to the entity it reaches in the other domain, and each extension's attributes rows of the extended entity, every row marked with its layer
       text:
@@ -2413,7 +2413,7 @@ package driftdomain@drift {
     }
 
     verification VER-01694-1 {
-      status: draft
+      status: approved
       @requirement REQ-01694-1
       title: Integration tests confirm dd scene draws the bridge's relations as rows of their from entities linked to their to entities across the domains, its extension's attribute as a row of driftspec's requirement, each marked with its layer, and nothing of a layer whose other domain is not loaded
       text: DS-1345. tests/fixtures/engine/bridge (bridge.dd over domains/driftspec and cinema-min), and driftspec alone with bridge.dd beside it.
