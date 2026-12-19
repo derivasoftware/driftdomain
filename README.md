@@ -46,6 +46,22 @@ cmake -S . -B build && cmake --build build && (cd build && ctest)
 driftcore comes through `cmake/fleet.cmake` at its public pin; `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>` builds
 against a local copy.
 
+## A domain seen live (DS-1327)
+
+`dd-live serve <folder> [--port 4747] [--open]` serves a folder of `.dd` files in driftcore's live viewer
+(`drift_core.live`, the server `driftspec-live` also runs): the page is `dd scene`'s, it reloads on every save, and a
+`.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
+the domain's; any other `.dd` file in the folder is an instance file, and the page shows `dd check`'s findings of those
+instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`. The other commands
+(`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
+
+```bash
+dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
+```
+
+The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
+`python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
+
 ## The domain generator (DS-966)
 
 A domain as C++ a tool compiles against: `python -m driftdomain.ir <domain.ir.json> --out <dir>` (Python, the standard
