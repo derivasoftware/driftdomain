@@ -85,7 +85,7 @@ package driftdomain@driftdomain {
   module live {                              // driftdomain.live: dd-live, the tool driftcore's live session follows
 
     requirement REQ-01691-1 {
-      status: draft
+      status: approved
       @refines REQ-01677-1
       title: dd-live shall serve a folder of .dd files in driftcore's live viewer, dd scene's page reloaded on every save, dd check's findings of the instances written beside the domain, and each node of the scene taken to the lines of its declaration
       text:
@@ -118,7 +118,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01691-1 {
-      status: draft
+      status: approved
       @requirement REQ-01691-1
       title: Integration tests confirm dd-live serves the driftspec domain's fixture as the core's viewer, reloads it on a save and tells a .dd that does not parse without stopping, takes an entity to its lines, and shows dd check's findings of instances written beside a domain
       text: DS-1327. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server; tests/fixtures/instances' domain with its broken instances against broken.findings.json. tests/unit/python/test_live.py covers the classes with dd as a double, over tests/fixtures/scene/zoo.dd.
