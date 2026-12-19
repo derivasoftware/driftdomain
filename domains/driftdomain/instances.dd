@@ -1,0 +1,20 @@
+// Instances: the generic block syntax a domain's data is written in, with no grammar of its own.
+domain driftdomain {
+  module instances {
+    entity instance : static "an instance of a kind: its name, its fields and its links" {
+      attribute kind: name "its kind, bare in the loaded domain or qualified"
+      attribute name: name "its name, a path as ds names an entity, or another spec's id (DS-957)"
+      ref items -> field | link [0..*] : contains ordered "its fields and links"
+    }
+
+    entity field : static "a value an instance writes for an attribute" {
+      attribute key: name "the attribute"
+      attribute value: text "a string, a number, a boolean, an enum value or a list of them"
+    }
+
+    entity link : static "an instance's ref to one or several targets" {
+      attribute relation: name "the ref"
+      attribute target: names "the instances it names, resolved or open"
+    }
+  }
+}

@@ -31,6 +31,10 @@
 // whether the 18 relations under the root relation want a shared base (depends), and whether constrained-by becomes
 // constrains, written from the constraint.
 //
+// dd's own language is written in .dd in domains/driftdomain, the metadomain (DS-1331, REQ-01693-1): a kind for each
+// construct of the grammar, held to the grammar's node types by test_metadomain. Generating anything from it is
+// later work (DS-1204).
+//
 // driftdomain's own parts, each with its LLD in design/ds: drift::dd reads a domain's .dd files through driftcore into
 // dd-ir/0 (dd.ds); the generator, Python, writes the domain's C++ from that document (generator.ds); drift::dd::store
 // is the runtime the generated code compiles against (store.ds). October's spike (src/driftdomain/{__main__,domain,
