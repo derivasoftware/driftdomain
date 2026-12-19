@@ -85,7 +85,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01693-1 {
-      status: draft
+      status: approved
       @refines REQ-01695-1
       title: The metadomain shall be written in .dd in domains/driftdomain, a kind for each construct of the .dd grammar and a member for each of its fields, so that dd reads, checks and draws its own language as it does any domain
       text:
@@ -106,7 +106,7 @@ package driftdomain@drift {
     }
 
     verification VER-01693-1 {
-      status: draft
+      status: approved
       @requirement REQ-01693-1
       title: Integration tests confirm the metadomain names a kind for every construct of the grammar's node types and no other, each field of a construct a member of its kind and each construct it holds a contains target, and that dd read, dd check of a domain written as its instances, dd scene and dd-live take it without error
       text: DS-1331. grammar/src/node-types.json walked from source_file, the rule language's expressions and the values (doc, list, map, type, multiplicity, union, chain, flag, badge, tip) left as text and rule_block seen through; domains/driftdomain read by Reader; tests/fixtures/metadomain/shop.dd, a small domain written as the metadomain's instances, with no finding, and broken.dd with a missing name, a base that names no entity and a severity flag outside its enum.
