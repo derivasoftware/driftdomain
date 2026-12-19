@@ -7,10 +7,10 @@
 
 package driftdomain@drift {
   module dd {                              // drift::dd: one child namespace per tool, the family's rule
-    requirement REQ-00901-1 {
+    requirement REQ-00901-2 {
       status: draft
       @refines REQ-01695-1
-      title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them, and refuse a set it cannot read where it stops
+      title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them with each declaration's place beside, and refuse a set it cannot read where it stops
       text:
         The files are .dd files, or folders standing for every .dd file under them in path order; a path means
         nothing, since modules are declared in the files. Each is parsed with the .dd grammar through driftcore's
@@ -20,22 +20,25 @@ package driftdomain@drift {
         qualified name kept, a name nothing declares kept for the engine to report. Its conventions hold: an
         entity with no base is static's, a ref with no base is about, an unnamed rule is named after the call it
         is or after its owner and place, a rule with no severity is an error, and a domain's order lists its
-        entities first. The document is written indented by two, UTF-8 as is, a newline at the end, byte for
-        byte the PoC reader's. A file that cannot be read or does not parse, a name declared twice, or an order
+        entities first. The document is written indented by two, UTF-8 as is, a newline at the end, key for key
+        and in order the PoC reader's, with each declaration's location last in it (REQ-01692-1). A file that cannot be read or does not parse, a name declared twice, or an order
         naming what is no entity of its domain stops the read with every place, `file:line:column: what`, as the
         PoC's reader says it.
       rationale:
         METADOMAIN-2 decision 8: the data loaded at run time is the truth, and driftcore loads a .dd. The PoC
-        proved the language with a Python reader; this one moves it onto driftcore without changing a byte of
-        its document, so the PoC's proof (prove.sh READER) and its goldens hold for it as they held for Python.
+        proved the language with a Python reader; this one moved it onto driftcore without changing a byte of
+        its document, so the PoC's proof (prove.sh READER) and its goldens held for it as they held for Python.
+        Revised to -2 by DS-1328 (the Owner, 2026-12-19: dd keeps where each declaration is written): the
+        document gains each declaration's location, the PoC's keys unchanged and in their order, so its goldens
+        hold once the locations are taken out.
       tags: architecture, dd, driftcore
     }
 
-    verification VER-00901-1 {
+    verification VER-00901-2 {
       status: draft
-      @requirement REQ-00901-1
-      title: Integration tests confirm the reader gives the PoC reader's document byte for byte for the grammar's examples and the PoC's domains, and refuses a file that does not parse and a name declared twice with the PoC reader's messages
-      text: DS-598; DS-1159: an attribute typed by an enum's full path, declared in another file and module, is read as the enum and dd check loads the domain. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
+      @requirement REQ-00901-2
+      title: Integration tests confirm the reader gives the PoC reader's document, with each declaration's location, byte for byte the recorded one for the grammar's examples and the PoC's domains, and refuses a file that does not parse and a name declared twice with the PoC reader's messages
+      text: DS-598; DS-1159: an attribute typed by an enum's full path, declared in another file and module, is read as the enum and dd check loads the domain. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them, re-recorded by DS-1328 with each declaration's location and equal to it once the locations are taken out; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
       method: test
       tests:
         tests/integration/drift/dd/test_read_domains.cpp::TestReadDomains.ReadsTheDocumentThePocsReaderWrites
@@ -45,9 +48,45 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_qualified_enum_types.cpp::TestQualifiedEnumTypes.FindsAValueOutsideTheEnumOnItsInstance
     }
 
+    requirement REQ-01692-1 {
+      status: draft
+      @refines REQ-00901-2
+      title: dd's domain document shall say where each declaration is written, its file under the domain's folder and its first and last lines, and dd check and dd scene shall place by it
+      text:
+        Each entity, trait and enum, each attribute and ref, each rule and each check carries `location: {file,
+        line, end_line}`, last among its keys: the file as the domain names it, its path under the deepest folder
+        holding every file read together (a folder's files by their path inside it, a file read alone by its name),
+        so the document is the same wherever the folder is read from; line and end_line are 1-based, the lines its
+        declaration starts and ends on. A document read from memory names its files the same way. dd check places
+        the finding of a check with no for, which has no subject, at the check's file and line; a document that says
+        nothing of where a check is written leaves it unplaced, as before. dd scene gives each rule the file and line
+        of its check. A domain's modules, an enum's values and a layer's parts carry none.
+      rationale:
+        DS-1328 (under DS-1180): the Owner, reviewing DS-1327 on 2026-12-19, ruled that dd keeps where each
+        declaration is written instead of a reader scanning the .dd text for it; the reader knows each node's
+        place when it parses. dd-live (REQ-01691-1) reads it to take a node of the scene to its lines. The places
+        are relative to the folder so the recorded documents hold on any machine.
+      tags: dd, reader, location, viewer
+    }
+
+    verification VER-01692-1 {
+      status: draft
+      @requirement REQ-01692-1
+      title: Integration tests confirm the zoo's units, rows and check at their lines, a folder's file named by its path inside the folder wherever it is read from, each file under the deepest shared folder, a check with no for found at its line and unplaced when its document says nothing, and each rule of the scene at its check's line
+      text: DS-1328. tests/fixtures/scene/zoo.dd and tests/fixtures/reader/domain-driftspec/input; a shop written for the test whose one check has no for and always fails. Every recorded document under tests/fixtures/reader and the engine's .ir.json read from .dd fix the locations of their examples.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.GivesEveryUnitRowAndCheckOfTheZooItsFileAndLines
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.NamesAFolderFileByItsPathInsideTheFolderWhereverTheFolderIsReadFrom
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.NamesEachFileUnderTheDeepestFolderHoldingThemAll
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.PlacesTheFindingOfACheckWithNoForAtTheCheck
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.LeavesTheFindingOfACheckUnplacedWhenTheDocumentSaysNothingOfWhereItIsWritten
+        tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.GivesEachRuleOfTheSceneTheFileAndLineOfItsCheck
+    }
+
     requirement REQ-01634-1 {
       status: draft
-      @refines REQ-00901-1
+      @refines REQ-00901-2
       title: The metadomain shall read a code's note, written after its fix, into the code's entry of the domain document beside its meaning and fix
       text:
         DS-1183. code <C> : <severity> "<meaning>" fix "<fix>" note "<note>": the note is optional and comes last; it
@@ -905,28 +944,33 @@ package driftdomain@drift {
     }
 
     class ReadError : std::runtime_error {   // every place a read stops, one per line
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
     }
 
     class DdLanguage {                       // the .dd grammar as driftcore's parse::Language
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       + static language() -> std::shared_ptr<const drift::core::parse::Language>   // made once: grammar, .dd, its fields in its own order
     }
 
     class Reader {                           // the read's one entry: files to document
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       + static files(named: std::vector<std::string>) -> std::vector<std::string>   // a folder stands for its .dd files, sorted
       + static document(paths: std::vector<std::string>) -> Json fails ReadError
       + static documentOf(texts: std::vector<std::pair<std::string, std::string>>) -> Json fails ReadError { @requirement REQ-01461-1 }   // from memory
+      + static sources(texts: std::vector<std::pair<std::string, std::string>>) -> std::vector<std::string> { @requirement REQ-01692-1 }   // each file under the deepest shared folder
       + static written(document: Json) -> std::string                                 // indented by two, a newline at the end
     }
 
     class SyntaxTree {                       // one parsed file as the reader reads it
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - file_: drift::core::parse::ParsedFile   // outlives it
       - root_: TSNode
+      - source_: std::string { @requirement REQ-01692-1 }
       + SyntaxTree(file: drift::core::parse::ParsedFile)
       + path() -> std::string
+      + source() -> std::string { @requirement REQ-01692-1 }   // the file as the domain names it
+      + source(name: std::string) -> void { @requirement REQ-01692-1 }
+      + location(node: TSNode) -> Json { @requirement REQ-01692-1 }   // {file, line, end_line}, 1-based
       + root() -> TSNode
       + text(node: TSNode) -> std::string
       + place(node: TSNode) -> std::string                 // file:line:column, 1-based
@@ -946,7 +990,7 @@ package driftdomain@drift {
     }
 
     class Scope {                            // the domain and the modules a name is read in
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - domain_: std::string
       - many modules_: std::vector<std::string>
       - inDomain_: bool                      // false outside every domain: nothing resolves
@@ -960,7 +1004,7 @@ package driftdomain@drift {
     }
 
     class Names {                            // what every file declares, read once before the document
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - many enumValues_: std::set<std::string>
       - many enumNames_: std::set<std::string>
       - many paths_: std::set<std::string>   // attribute and ref names, and name
@@ -979,7 +1023,7 @@ package driftdomain@drift {
     }
 
     class Expressions {                      // an expression node to its JSON tree
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - tree_: SyntaxTree
       - names_: Names
       - scope_: Scope
@@ -1006,7 +1050,7 @@ package driftdomain@drift {
     }
 
     class Duplicates {                       // a name declared twice, at both places
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - seen_: std::map<std::string, std::string>
       - many errors_: std::vector<std::string>
       + static check(trees: std::vector<SyntaxTree>) -> void fails ReadError
@@ -1017,7 +1061,7 @@ package driftdomain@drift {
     }
 
     class KindReader {                       // entities, traits and enums with the PoC's conventions
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - names_: Names
       + KindReader(names: Names)
       + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
@@ -1040,7 +1084,7 @@ package driftdomain@drift {
     }
 
     class CheckReader {                      // a domain's checks and predicates
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - names_: Names
       - kinds_: KindReader
       + CheckReader(names: Names, kinds: KindReader)
@@ -1055,7 +1099,7 @@ package driftdomain@drift {
     }
 
     class DomainReader {                     // one domain block, or one layer
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - names_: Names
       - owns kinds_: KindReader
       - owns checks_: CheckReader
@@ -1111,7 +1155,7 @@ package driftdomain@drift {
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
-      @requirement REQ-00901-1
+      @requirement REQ-00901-2
       - many trees_: std::vector<SyntaxTree>
       - owns names_: Names
       - owns domains_: DomainReader
@@ -1464,6 +1508,8 @@ package driftdomain@drift {
       + hasPlace: bool { @requirement REQ-01411-1 }
       + place: Json { @requirement REQ-01411-1 }
       + many binds: std::vector<std::string> { @requirement REQ-01577-1 }   // binds E, ...: the variables, by name
+      + located: bool { @requirement REQ-01692-1 }   // the document says where it is written
+      + location: drift::core::finding::Location { @requirement REQ-01692-1 }
     }
 
     class PredicateDecl {                    // A domain's predicate, callable in its checks; a call back into itself reads as false.
@@ -1858,6 +1904,7 @@ package driftdomain@drift {
       + emitAt(code: std::string, about: Instance, placed: Instance, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-00916-1 }
       + emitAt(code: std::string, about: Instance, placed: drift::core::finding::Location, message: std::string, bound: std::vector<std::string>) -> void { @requirement REQ-00916-1 }
       + emitFree(code: std::string, message: std::string) -> void
+      + emitFree(code: std::string, message: std::string, placed: drift::core::finding::Location) -> void { @requirement REQ-01692-1 }
       + clear() -> void
       + sorted() -> std::vector<Reported>
       + written(findings: std::vector<Reported>, notRead: std::vector<std::string>) -> std::string { @requirement REQ-00967-1 }

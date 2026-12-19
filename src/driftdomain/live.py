@@ -11,7 +11,8 @@
 
 <folder> holds a domain's .dd files, and may hold instances written in .dd beside them: a file that opens a domain
 block is the domain's, any other .dd file an instance file. The session reloads on every save: the page is dd scene's,
-over the instances when there are any, and the findings are dd check's of those instances.
+over the instances when there are any, the findings are dd check's of those instances, and where each node of
+the scene is written is what dd read's document says (DS-1328).
 
 The session is driftcore's (drift_core.live, DS-1071): this module is the tool it follows (engine.tool), the shape
 drift_core.live.engine documents, and dd-live is its command line, as driftspec-live is ds's.
@@ -56,121 +57,41 @@ class Entity:
 
 
 class Declarations:
-    """The places of a domain's declarations, read from the text of its .dd files: dd-ir/0 carries no place, so the
-    files are scanned for the words that open a declaration, and each is named as dd scene names its node. A block's
-    last line is the line of the brace that closes it."""
+    """The places of a domain's declarations as dd read's document gives them (DS-1328): each unit (entity, trait,
+    enum), each of its attributes and refs and each check, named as dd scene names its node, at the file and lines the
+    document says, its file taken from the folder the domain files share. A node the document gives no place (the
+    domain, a module, an enum's values) has none of its own."""
 
-    WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*")
-    UNITS = ("entity", "trait", "enum")
-    ROWS = ("attribute", "ref")
+    UNITS = ("entities", "traits", "enums")
+    KIND = {"entities": "entity", "traits": "trait", "enums": "enum"}
 
-    def __init__(self, files: dict[str, str]):
+    def __init__(self, document: dict, folder: str):
+        self.folder: str = folder
         self.entities: dict[str, Entity] = {}
-        self.checks: list[Entity] = []  # the checks in reading order: dd scene numbers its rules so
-        self.written: dict[str, int] = {}  # each kind of declaration, counted as written: a ref and an attribute
-        # of one name are two rows, which dd scene names alike
-        for path in sorted(files):
-            self.scan(path, files[path])
-        for k, check in enumerate(self.checks, start=1):
-            check.id = f"{check.id}#{k}"
-            self.entities[check.id] = check
+        self.written: dict[str, int] = {}  # each kind of declaration, counted as the document holds it
+        for domain in document.get("domains", []):
+            self.domain(domain)
 
-    @staticmethod
-    def code(text: str) -> str:
-        """A line without its comment and with every string emptied, so neither counts a brace or a word."""
-        out, quoted, k = [], False, 0
-        while k < len(text):
-            c = text[k]
-            if quoted:
-                if c == "\\":
-                    k += 1
-                elif c == '"':
-                    quoted = False
-                    out.append('"')
-            elif c == '"':
-                quoted = True
-                out.append('"')
-            elif text.startswith("//", k):
-                break
-            else:
-                out.append(c)
-            k += 1
-        return "".join(out)
+    def domain(self, domain: dict) -> None:
+        name = domain.get("name", "")
+        for key in self.UNITS:
+            for unit in domain.get(key, []):
+                identity = f"{name}:{unit.get('name', '')}"
+                self.add(identity, self.KIND[key], unit)
+                for row in ("attributes", "refs"):
+                    for member in unit.get(row, []):
+                        self.add(f"{identity}#{member.get('name', '')}", row[:-1], member)
+        for k, check in enumerate(domain.get("checks", []), start=1):  # dd scene numbers a domain's rules so
+            self.add(f"{name}:{check.get('code', '')}#{k}", "rule", check, check.get("code", ""))
 
-    def scan(self, path: str, text: str) -> None:
-        """One file, line by line: what each line declares, then the blocks its braces open and close."""
-        self.path: str = path
-        self.domain: str = ""
-        self.frames: list[tuple[str, str, Entity | None]] = []  # (what a block is, its name, the declaration it holds)
-        for number, raw in enumerate(text.split("\n"), start=1):
-            line = self.code(raw)
-            self.braces(line, number, self.declare(self.WORD.findall(line), line, number))
-
-    def declare(self, words: list[str], line: str, number: int) -> Entity | None:
-        """The declaration a line opens, by its first word and the block it is in; an enum's values on their lines."""
-        kind = self.frames[-1][0] if self.frames else ""
-        head = words[0] if len(words) > 1 else ""
-        if head == "domain" and not self.frames:
-            self.domain = words[1]
-            return self.add(self.domain, "domain", self.domain, number)
-        if head in ("module", "check") + self.UNITS and kind in ("domain", "module"):
-            return self.block(head, words[1], line, number)
-        if head in self.ROWS and kind in self.UNITS:
-            self.count(head)
-            self.add(f"{self.frames[-1][2].id}#{words[1]}", head, words[1], number)
-        elif kind == "enum":
-            self.values(self.frames[-1][2], line, number)
-        return None
-
-    def block(self, head: str, name: str, line: str, number: int) -> Entity | None:
-        """A module, a check or a unit declared in a domain or a module; a trait a kind takes opens no block."""
-        if head == "check":
-            check = Entity(f"{self.domain}:{name}", "rule", name, Place(self.path, number, number))
-            self.checks.append(check)
-            return check
-        if head != "module" and "{" not in line:
-            return None
-        declared = self.add(self.qualified(self.domain, self.frames, name), head, name, number)
-        if head != "module":
-            self.count(head)
-        if head == "enum":
-            self.values(declared, line, number)
-        return declared
-
-    def braces(self, line: str, number: int, declared: Entity | None) -> None:
-        """The blocks a line opens and closes: the first it opens holds what the line declares, and a declaration's
-        last line is the one of the brace that closes its block in its own file."""
-        for c in line:
-            if c == "{":
-                self.frames.append((declared.kind if declared else "", declared.name if declared else "", declared))
-                declared = None
-            elif c == "}" and self.frames:
-                closed = self.frames.pop()[2]
-                if closed is not None and closed.location.file == self.path:  # not a reopening elsewhere
-                    closed.location = Place(self.path, closed.location.line, number)
-
-    def count(self, kind: str) -> None:
+    def add(self, identity: str, kind: str, written: dict, name: str = "") -> None:
         self.written[kind] = self.written.get(kind, 0) + 1
-
-    @staticmethod
-    def qualified(domain: str, frames: list, name: str) -> str:
-        """A name inside its modules, as dd scene writes a node's identity: domain:module.sub.name."""
-        modules = [n for k, n, _ in frames if k == "module"]
-        return f"{domain}:{'.'.join(modules + [name])}"
-
-    def add(self, identity: str, kind: str, name: str, number: int) -> Entity:
-        if identity not in self.entities:  # a module reopened in another file keeps its first place
-            self.entities[identity] = Entity(identity, kind, name, Place(self.path, number, number))
-        return self.entities[identity]
-
-    def values(self, enum: Entity | None, line: str, number: int) -> None:
-        """An enum's values on one line, each a row of the enum: the part between its braces when the line holds them."""
-        if enum is None:
+        at = written.get("location")
+        if not at or identity in self.entities:  # a name written twice keeps its first place
             return
-        inside = line.split("{", 1)[1] if "{" in line else line
-        inside = inside.split("}", 1)[0]
-        for name in self.WORD.findall(inside):
-            self.add(f"{enum.id}#{name}", "value", name, number)
+        place = Place(os.path.join(self.folder, at["file"]), int(at["line"]), int(at.get("end_line", at["line"])))
+        name = name or written.get("name", "").rsplit(".", 1)[-1]  # a unit's name without the modules it sits in
+        self.entities[identity] = Entity(identity, kind, name, place)
 
     def in_file(self, path: str) -> list[Entity]:
         want = os.path.realpath(path)
@@ -222,11 +143,11 @@ class Dd:
 
 
 def opens_domain(text: str) -> bool:
-    """Whether a .dd file is a domain's: its first word, outside comments, opens a domain block."""
+    """Whether a .dd file is a domain's: its first word, after blank lines and // comments, opens a domain block."""
     for raw in text.split("\n"):
-        words = Declarations.WORD.findall(Declarations.code(raw))
-        if words:
-            return words[0] == "domain"
+        line = raw.split("//", 1)[0].strip()
+        if line:
+            return re.match(r"domain\b", line) is not None
     return False
 
 
@@ -239,7 +160,8 @@ class Workspace:
     def __init__(self, files: dict[str, str]):
         self.files: dict[str, str] = {os.path.realpath(p): t for p, t in files.items()}
         self.root: str = os.path.commonpath([os.path.dirname(p) for p in self.files]) if self.files else ""
-        self.declarations: Declarations = Declarations({p: t for p, t in self.files.items() if opens_domain(t)})
+        mine = [p for p, t in self.files.items() if opens_domain(t)]
+        self.domain_root: str = os.path.commonpath([os.path.dirname(p) for p in mine]) if mine else self.root
         self.held: tempfile.TemporaryDirectory = tempfile.TemporaryDirectory(prefix="dd-live-")
         self.domain_dir: str = os.path.join(self.held.name, "domain")
         self.instances_dir: str = os.path.join(self.held.name, "instances")
@@ -254,6 +176,7 @@ class Workspace:
             with open(target, "w", encoding="utf-8") as out:
                 out.write(text)
         self._report: Report | None = None
+        self._declarations: Declarations | None = None
 
     def command(self) -> Dd:
         return Workspace.dd or Dd()
@@ -266,8 +189,15 @@ class Workspace:
     def instances(self) -> list[str]:
         return ["--instances", self.instances_dir] if self.has_instances else []
 
+    def declarations(self) -> Declarations:
+        """The places dd read's document gives the domain's declarations, read once."""
+        if self._declarations is None:
+            document = json.loads(self.command().run(["read", *self.domain()]))
+            self._declarations = Declarations(document, self.domain_root)
+        return self._declarations
+
     def model(self) -> DomainModel:
-        return DomainModel(self.declarations)
+        return DomainModel(self.declarations())
 
     def page(self, title: str, focus: list[str], line: bool = False) -> str:
         """dd scene's page, over the instances when the folder holds any, opened on what focus names."""
@@ -280,25 +210,27 @@ class Workspace:
             found: dict = {"findings": [], "coverage": []}
             if self.has_instances:
                 found = json.loads(self.command().run(["check", *self.domain(), self.instances_dir], fails_ok=True))
-            written = self.declarations.written
+            written = self.declarations().written
             self._report = Report([self.finding(f) for f in found.get("findings", [])],
                                   [self.finding(f) for f in found.get("coverage", [])],
-                                  {"entities": sum(written.get(k, 0) for k in Declarations.UNITS),
+                                  {"entities": sum(written.get(k, 0) for k in ("entity", "trait", "enum")),
                                    "relations": written.get("ref", 0)})
         return self._report
 
     def finding(self, written: dict) -> Finding:
-        """A finding of dd check with its place in the folder: dd names the file inside the instances it read."""
+        """A finding of dd check with its place in the folder: dd names an instance's file inside the instances it read,
+        and a finding with no subject (a check with no for) at the check, in the domain's files (DS-1328)."""
         at = written.get("location") or {}
-        file = os.path.join(self.root, at["file"]) if at.get("file") else ""
+        base = self.root if written.get("subject") else self.domain_root
+        file = os.path.join(base, at["file"]) if at.get("file") else ""
         line = int(at.get("line", 0))
         return Finding(written.get("code", ""), written.get("severity", ""), written.get("message", ""),
                        written.get("subject", ""), Place(file, line, line))
 
     def find(self, identity: str) -> Entity | None:
-        """Where a node of the scene is written: its own declaration, else the one that holds it (a row of values is
-        named by its first value; a row a domain does not write by hand falls back to its unit)."""
-        entities = self.declarations.entities
+        """Where a node of the scene is written: its own declaration, else the unit that holds it (a row of values is
+        named by its first value, which has no place of its own)."""
+        entities = self.declarations().entities
         if identity in entities:
             return entities[identity]
         if "#" in identity:

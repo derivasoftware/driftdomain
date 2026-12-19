@@ -78,7 +78,7 @@ class TestLive:
         assert until(lambda: session.error != ""), "a .dd that does not parse left no error"
         target.write_text(text, encoding="utf-8")
         assert until(lambda: session.error == "" and session.version >= 3), "the session did not recover"
-        assert "driftspec:structure.class#remark" not in session.loaded.declarations.entities
+        assert "driftspec:structure.class#remark" not in session.loaded.declarations().entities
 
     def test_takes_an_entity_of_the_scene_to_its_line_in_its_dd_file(self, served):
         folder, session = served

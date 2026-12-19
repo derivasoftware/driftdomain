@@ -1,5 +1,6 @@
 // The C++ reader against the PoC's (DS-598): every example of the grammar and every domain of the PoC read into the
-// document the Python reader (spike/dd-poc-syntax, syntax/reader/dd_read.py) wrote for it, byte for byte.
+// document the Python reader (spike/dd-poc-syntax, syntax/reader/dd_read.py) wrote for it, re-recorded with each
+// declaration's location (DS-1328), byte for byte.
 #include <gtest/gtest.h>
 
 #include <filesystem>

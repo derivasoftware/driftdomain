@@ -4,6 +4,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "drift/core/finding/Location.hpp"
 #include "drift/dd/Json.hpp"
 
 namespace drift {
@@ -29,6 +31,8 @@ struct CheckDecl {
   bool hasPlace = false;  ///< place at P: where the finding is written, an entity or closing(c) (DS-1048)
   Json place;
   std::vector<std::string> binds;  ///< binds E, ...: the variables the finding binds besides its subject (DS-1126)
+  bool located = false;            ///< the document says where the check is written (DS-1328)
+  drift::core::finding::Location location;  ///< its file in the domain and its first line, when located
 };
 
 }  // namespace dd

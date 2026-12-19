@@ -22,6 +22,8 @@ class Reader {
   static Json document(const std::vector<std::string>& paths);
   /// The document of files given as (path, text), read from memory (DS-1044): nothing touches the disk.
   static Json documentOf(const std::vector<std::pair<std::string, std::string>>& texts);
+  /// The name each file of `texts` has in the document: its path under the deepest folder holding them all (DS-1328).
+  static std::vector<std::string> sources(const std::vector<std::pair<std::string, std::string>>& texts);
   /// The document as the PoC writes it: indented by two, UTF-8 as is, a newline at the end.
   static std::string written(const Json& document);
 };

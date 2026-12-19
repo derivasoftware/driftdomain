@@ -29,7 +29,12 @@
           "values": [
             "public",
             "private"
-          ]
+          ],
+          "location": {
+            "file": "modules.dd",
+            "line": 8,
+            "end_line": 8
+          }
         }
       ],
       "traits": [],
@@ -43,11 +48,21 @@
               "name": "name",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 4,
+                "end_line": 4
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 3,
+            "end_line": 5
+          }
         },
         {
           "name": "structure.class",
@@ -64,7 +79,12 @@
               },
               "optional": false,
               "default": "public",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 10,
+                "end_line": 10
+              }
             }
           ],
           "refs": [
@@ -75,10 +95,20 @@
               "max": 1,
               "base": "traces",
               "inverse": "derived",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 9,
+            "end_line": 12
+          }
         },
         {
           "name": "structure.members.operation",
@@ -97,10 +127,20 @@
               "max": 1,
               "base": "about",
               "inverse": "operations",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 15,
+                "end_line": 15
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 14,
+            "end_line": 16
+          }
         },
         {
           "name": "behaviour.class",
@@ -117,10 +157,20 @@
               "min": 0,
               "max": 1,
               "base": "traces",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 22,
+                "end_line": 22
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 21,
+            "end_line": 23
+          }
         },
         {
           "name": "structure.interface",
@@ -137,10 +187,20 @@
               "min": 0,
               "max": null,
               "base": "traces",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 28,
+                "end_line": 28
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 27,
+            "end_line": 29
+          }
         }
       ],
       "checks": [
@@ -167,7 +227,12 @@
               ]
             }
           },
-          "message": "{c} has no operation"
+          "message": "{c} has no operation",
+          "location": {
+            "file": "modules.dd",
+            "line": 32,
+            "end_line": 36
+          }
         }
       ],
       "words": {},
@@ -194,10 +259,20 @@
               "min": 0,
               "max": null,
               "base": "traces",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "modules.dd",
+                "line": 41,
+                "end_line": 41
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "modules.dd",
+            "line": 40,
+            "end_line": 42
+          }
         }
       ],
       "checks": [],

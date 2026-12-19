@@ -23,6 +23,7 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["for"] = bindings;
   clauses(tree, node);
   tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 

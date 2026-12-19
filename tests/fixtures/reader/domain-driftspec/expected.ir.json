@@ -30,7 +30,12 @@
             "unit",
             "integration",
             "system"
-          ]
+          ],
+          "location": {
+            "file": "artefacts/level.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "artefacts.method",
@@ -39,7 +44,12 @@
             "review",
             "analysis",
             "inspection"
-          ]
+          ],
+          "location": {
+            "file": "artefacts/method.dd",
+            "line": 4,
+            "end_line": 4
+          }
         },
         {
           "name": "behaviour.frame-kind",
@@ -50,7 +60,12 @@
             "attempt",
             "branch",
             "handler"
-          ]
+          ],
+          "location": {
+            "file": "behaviour/frame-kind.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "common.status",
@@ -59,7 +74,12 @@
             "approved",
             "obsolete"
           ],
-          "family": "status"
+          "family": "status",
+          "location": {
+            "file": "common/artefact.dd",
+            "line": 4,
+            "end_line": 4
+          }
         },
         {
           "name": "common.severity",
@@ -67,7 +87,12 @@
             "error",
             "warning",
             "coverage"
-          ]
+          ],
+          "location": {
+            "file": "common/severity.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "structure.interface-kind",
@@ -78,7 +103,12 @@
             "library",
             "lsp",
             "mcp"
-          ]
+          ],
+          "location": {
+            "file": "structure/interface-kind.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "structure.language",
@@ -88,7 +118,12 @@
             "python",
             "typescript",
             "lua"
-          ]
+          ],
+          "location": {
+            "file": "structure/language.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "structure.stereotype",
@@ -100,21 +135,36 @@
             "ordered",
             "hashable",
             "printable"
-          ]
+          ],
+          "location": {
+            "file": "structure/stereotype.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "structure.visibility",
           "values": [
             "private",
             "public"
-          ]
+          ],
+          "location": {
+            "file": "structure/visibility.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "views.compartment",
           "values": [
             "fields",
             "methods"
-          ]
+          ],
+          "location": {
+            "file": "views/compartment.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "views.diagram-kind",
@@ -127,7 +177,12 @@
             "interface",
             "tour",
             "walkthrough"
-          ]
+          ],
+          "location": {
+            "file": "views/diagram-kind.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "views.extra",
@@ -140,7 +195,12 @@
             "derived-stereotypes",
             "design",
             "verifications"
-          ]
+          ],
+          "location": {
+            "file": "views/extra.dd",
+            "line": 3,
+            "end_line": 3
+          }
         }
       ],
       "traits": [
@@ -156,11 +216,21 @@
               "max": null,
               "base": "constrains",
               "inverse": "governs",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/constrainable.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/constrainable.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "artefacts.holds-artefacts",
@@ -174,7 +244,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/holds-artefacts.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "constraints",
@@ -183,11 +258,21 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/holds-artefacts.dd",
+                "line": 6,
+                "end_line": 6
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/holds-artefacts.dd",
+            "line": 4,
+            "end_line": 7
+          }
         },
         {
           "name": "artefacts.holds-verifications",
@@ -201,11 +286,21 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/holds-verifications.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/holds-verifications.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "artefacts.traceable",
@@ -219,11 +314,21 @@
               "max": null,
               "base": "traces",
               "inverse": "satisfied-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/traceable.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/traceable.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "behaviour.sender",
@@ -244,11 +349,21 @@
               "max": null,
               "base": "depends",
               "inverse": "sent-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sender.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/sender.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "behaviour.sequenced",
@@ -262,7 +377,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequenced.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "frames",
@@ -271,11 +391,21 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequenced.dd",
+                "line": 6,
+                "end_line": 6
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/sequenced.dd",
+            "line": 4,
+            "end_line": 7
+          }
         },
         {
           "name": "common.classifier-user",
@@ -289,11 +419,21 @@
               "max": null,
               "base": "depends",
               "inverse": "used-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/classifier-user.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/classifier-user.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "logic.holds-definitions",
@@ -307,11 +447,21 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/holds-definitions.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "logic/holds-definitions.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "logic.holds-rules",
@@ -325,11 +475,21 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/holds-rules.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "logic/holds-rules.dd",
+            "line": 4,
+            "end_line": 6
+          }
         },
         {
           "name": "structure.box",
@@ -343,7 +503,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "usecases",
@@ -352,7 +517,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "interfaces",
@@ -361,7 +531,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "sequences",
@@ -370,7 +545,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "states",
@@ -379,7 +559,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "exposes",
@@ -388,11 +573,21 @@
               "max": null,
               "base": "depends",
               "inverse": "exposed-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/box.dd",
+                "line": 10,
+                "end_line": 10
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/box.dd",
+            "line": 4,
+            "end_line": 11
+          }
         },
         {
           "name": "structure.consumer",
@@ -406,11 +601,21 @@
               "max": null,
               "base": "depends",
               "inverse": "consumed-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/consumer.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/consumer.dd",
+            "line": 4,
+            "end_line": 6
+          }
         }
       ],
       "entities": [
@@ -437,21 +642,36 @@
               "type": "text",
               "optional": true,
               "meaning": "what the package is",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/package.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "owner",
               "type": "name",
               "optional": true,
               "meaning": "who answers for it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/package.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "language",
               "type": "name",
               "optional": true,
               "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/package.dd",
+                "line": 14,
+                "end_line": 14
+              }
             }
           ],
           "refs": [
@@ -462,10 +682,20 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/package.dd",
+                "line": 15,
+                "end_line": 15
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/package.dd",
+            "line": 4,
+            "end_line": 16
+          }
         },
         {
           "name": "structure.module",
@@ -492,14 +722,24 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/module.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "language",
               "type": "name",
               "optional": true,
               "meaning": "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/module.dd",
+                "line": 12,
+                "end_line": 12
+              }
             }
           ],
           "refs": [
@@ -510,7 +750,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/module.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "enums",
@@ -519,7 +764,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/module.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "functions",
@@ -528,10 +778,20 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/module.dd",
+                "line": 15,
+                "end_line": 15
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/module.dd",
+            "line": 3,
+            "end_line": 16
+          }
         },
         {
           "name": "artefacts.requirement",
@@ -550,14 +810,24 @@
               "type": "name",
               "optional": true,
               "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/requirement.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "extension",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/requirement.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
           "refs": [
@@ -568,10 +838,20 @@
               "max": null,
               "base": "traces",
               "inverse": "refined-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/requirement.dd",
+                "line": 9,
+                "end_line": 9
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/requirement.dd",
+            "line": 4,
+            "end_line": 10
+          }
         },
         {
           "name": "artefacts.verification",
@@ -589,7 +869,12 @@
               },
               "optional": true,
               "meaning": "test, review, analysis or inspection",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 4,
+                "end_line": 4
+              }
             },
             {
               "name": "tests",
@@ -597,21 +882,36 @@
               "optional": false,
               "meaning": "the tests that prove it, file::test",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "test",
               "type": "text",
               "optional": true,
               "meaning": "one test that proves it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "evidence",
               "type": "text",
               "optional": true,
               "meaning": "what was observed",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "level",
@@ -620,28 +920,48 @@
               },
               "optional": true,
               "meaning": "unit, integration or system",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "precondition",
               "type": "text",
               "optional": true,
               "meaning": "the state before",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "postcondition",
               "type": "text",
               "optional": true,
               "meaning": "the state after",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "extension",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [
@@ -655,10 +975,20 @@
               "max": null,
               "base": "traces",
               "inverse": "verified-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/verification.dd",
+                "line": 12,
+                "end_line": 12
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/verification.dd",
+            "line": 3,
+            "end_line": 13
+          }
         },
         {
           "name": "artefacts.constraint",
@@ -674,7 +1004,12 @@
               "type": "name",
               "optional": true,
               "meaning": "the category it applies to",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/constraint.dd",
+                "line": 4,
+                "end_line": 4
+              }
             },
             {
               "name": "bok",
@@ -682,18 +1017,33 @@
               "optional": false,
               "meaning": "the guides that ground it",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/constraint.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "extension",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/constraint.dd",
+                "line": 6,
+                "end_line": 6
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/constraint.dd",
+            "line": 3,
+            "end_line": 7
+          }
         },
         {
           "name": "artefacts.usecase",
@@ -714,7 +1064,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the name of its contract, when it has a signature",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "params",
@@ -723,7 +1078,12 @@
               "source": "syntax",
               "meaning": "the parameters, name: type",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "returns",
@@ -731,7 +1091,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "escapes",
@@ -740,7 +1105,12 @@
               "source": "derived",
               "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "escape",
@@ -749,7 +1119,12 @@
               "source": "derived",
               "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [
@@ -760,7 +1135,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "inherits",
@@ -769,10 +1149,20 @@
               "max": null,
               "base": "depends",
               "inverse": "specialised-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/usecase.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/usecase.dd",
+            "line": 3,
+            "end_line": 14
+          }
         },
         {
           "name": "artefacts.outcome",
@@ -790,7 +1180,12 @@
               "type": "text",
               "optional": true,
               "meaning": "what is obtained, in a line",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/outcome.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "returns",
@@ -798,7 +1193,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back when not what the use case returns",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/outcome.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "fails",
@@ -806,11 +1206,21 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the failure it is the end of: one escaping the use case's scenario ends in this outcome (DS-467)",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts/outcome.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts/outcome.dd",
+            "line": 4,
+            "end_line": 9
+          }
         },
         {
           "name": "structure.interface",
@@ -830,21 +1240,36 @@
               },
               "optional": true,
               "meaning": "what the interface is to who uses it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/interface.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "transport",
               "type": "name",
               "optional": true,
               "meaning": "how it travels",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/interface.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "encoding",
               "type": "text",
               "optional": true,
               "meaning": "how it is serialised",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/interface.dd",
+                "line": 7,
+                "end_line": 7
+              }
             }
           ],
           "refs": [
@@ -855,10 +1280,20 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/interface.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/interface.dd",
+            "line": 3,
+            "end_line": 9
+          }
         },
         {
           "name": "structure.members.operation",
@@ -877,7 +1312,12 @@
               "source": "syntax",
               "meaning": "the parameters, name: type",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "returns",
@@ -885,7 +1325,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "fails",
@@ -894,7 +1339,12 @@
               "source": "syntax",
               "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "escapes",
@@ -903,7 +1353,12 @@
               "source": "derived",
               "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "escape",
@@ -912,28 +1367,48 @@
               "source": "derived",
               "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "command",
               "type": "text",
               "optional": true,
               "meaning": "how it is invoked",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "stdout",
               "type": "text",
               "optional": true,
               "meaning": "what it writes out",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "stderr",
               "type": "text",
               "optional": true,
               "meaning": "what it writes as errors",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "exit",
@@ -941,7 +1416,12 @@
               "optional": false,
               "meaning": "the scenario each exit code stands for",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
           "refs": [
@@ -952,10 +1432,20 @@
               "max": 1,
               "base": "depends",
               "inverse": "realised-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operation.dd",
+                "line": 14,
+                "end_line": 14
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/members/operation.dd",
+            "line": 4,
+            "end_line": 15
+          }
         },
         {
           "name": "behaviour.view",
@@ -974,11 +1464,21 @@
               "type": "text",
               "optional": true,
               "meaning": "what it shows",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/view.dd",
+                "line": 6,
+                "end_line": 6
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/view.dd",
+            "line": 3,
+            "end_line": 7
+          }
         },
         {
           "name": "structure.class",
@@ -1003,14 +1503,24 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "note",
               "type": "text",
               "optional": true,
               "meaning": "a remark kept with the declaration",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "stereotypes",
@@ -1019,7 +1529,12 @@
               "source": "derived",
               "meaning": "what the check reads from the declaration: interface, abstract, value, equatable, ordered, hashable, printable",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "params",
@@ -1028,7 +1543,12 @@
               "source": "syntax",
               "meaning": "the template parameters",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "operators",
@@ -1037,7 +1557,12 @@
               "source": "syntax",
               "meaning": "the operators it declares",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "bound",
@@ -1046,7 +1571,12 @@
               "source": "syntax",
               "meaning": "the bound of a template parameter",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "bases",
@@ -1054,21 +1584,36 @@
               "optional": true,
               "source": "syntax",
               "meaning": "its bases as written, template arguments and all",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 15,
+                "end_line": 15
+              }
             },
             {
               "name": "dataclass",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 16,
+                "end_line": 16
+              }
             },
             {
               "name": "extension",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 17,
+                "end_line": 17
+              }
             }
           ],
           "refs": [
@@ -1079,7 +1624,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 18,
+                "end_line": 18
+              }
             },
             {
               "name": "attributes",
@@ -1088,7 +1638,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 19,
+                "end_line": 19
+              }
             },
             {
               "name": "operator-members",
@@ -1097,7 +1652,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 20,
+                "end_line": 20
+              }
             },
             {
               "name": "realises",
@@ -1106,7 +1666,12 @@
               "max": null,
               "base": "depends",
               "inverse": "realised-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 21,
+                "end_line": 21
+              }
             },
             {
               "name": "inherits",
@@ -1115,7 +1680,12 @@
               "max": null,
               "base": "depends",
               "inverse": "derived-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 22,
+                "end_line": 22
+              }
             },
             {
               "name": "bounded-by",
@@ -1124,10 +1694,20 @@
               "max": null,
               "base": "depends",
               "inverse": "bounds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/class.dd",
+                "line": 23,
+                "end_line": 23
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/class.dd",
+            "line": 3,
+            "end_line": 24
+          }
         },
         {
           "name": "structure.enum",
@@ -1146,7 +1726,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/enum.dd",
+                "line": 4,
+                "end_line": 4
+              }
             },
             {
               "name": "values",
@@ -1155,11 +1740,21 @@
               "source": "syntax",
               "meaning": "its values",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/enum.dd",
+                "line": 5,
+                "end_line": 5
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/enum.dd",
+            "line": 3,
+            "end_line": 6
+          }
         },
         {
           "name": "structure.function",
@@ -1180,7 +1775,12 @@
               "source": "syntax",
               "meaning": "the parameters, name: type",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "returns",
@@ -1188,7 +1788,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "visibility",
@@ -1198,14 +1803,24 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "note",
               "type": "text",
               "optional": true,
               "meaning": "a remark kept with the declaration",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "fails",
@@ -1214,7 +1829,12 @@
               "source": "syntax",
               "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "escapes",
@@ -1223,7 +1843,12 @@
               "source": "derived",
               "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "escape",
@@ -1232,7 +1857,12 @@
               "source": "derived",
               "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "template",
@@ -1241,11 +1871,21 @@
               "source": "syntax",
               "meaning": "its own template parameters",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/function.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/function.dd",
+            "line": 3,
+            "end_line": 14
+          }
         },
         {
           "name": "structure.members.method",
@@ -1267,7 +1907,12 @@
               "source": "syntax",
               "meaning": "the parameters, name: type",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "returns",
@@ -1275,7 +1920,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "visibility",
@@ -1285,14 +1935,24 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "note",
               "type": "text",
               "optional": true,
               "meaning": "a remark kept with the declaration",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "fails",
@@ -1301,7 +1961,12 @@
               "source": "syntax",
               "meaning": "what it promises it may fail with: fails A, B; fails nothing promises none (DS-189)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "escapes",
@@ -1310,7 +1975,12 @@
               "source": "derived",
               "meaning": "the failures that escape it, from where they start and where they are handled (DS-188)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "escape",
@@ -1319,7 +1989,12 @@
               "source": "derived",
               "meaning": "how a failure escapes it: the operations it comes up through, and the behaviour that starts it",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "template",
@@ -1328,46 +2003,81 @@
               "source": "syntax",
               "meaning": "its own template parameters",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "abstract",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 15,
+                "end_line": 15
+              }
             },
             {
               "name": "static",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 16,
+                "end_line": 16
+              }
             },
             {
               "name": "const",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 17,
+                "end_line": 17
+              }
             },
             {
               "name": "constructor",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 18,
+                "end_line": 18
+              }
             },
             {
               "name": "destructor",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/method.dd",
+                "line": 19,
+                "end_line": 19
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/members/method.dd",
+            "line": 4,
+            "end_line": 20
+          }
         },
         {
           "name": "structure.members.attribute",
@@ -1388,7 +2098,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "its type",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "visibility",
@@ -1398,7 +2113,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "- when private to its parent, + otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "default",
@@ -1406,42 +2126,72 @@
               "optional": true,
               "source": "syntax",
               "meaning": "its initial value",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "owns",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "refs",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "shares",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "many",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "optional",
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 15,
+                "end_line": 15
+              }
             }
           ],
           "refs": [
@@ -1455,7 +2205,12 @@
               "max": 1,
               "base": "depends",
               "inverse": "owned-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 16,
+                "end_line": 16
+              }
             },
             {
               "name": "refs",
@@ -1464,7 +2219,12 @@
               "max": 1,
               "base": "depends",
               "inverse": "referred-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 17,
+                "end_line": 17
+              }
             },
             {
               "name": "shares",
@@ -1476,10 +2236,20 @@
               "max": 1,
               "base": "depends",
               "inverse": "shared-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/attribute.dd",
+                "line": 18,
+                "end_line": 18
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/members/attribute.dd",
+            "line": 4,
+            "end_line": 19
+          }
         },
         {
           "name": "structure.members.operator",
@@ -1501,7 +2271,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the operator",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operator.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "params",
@@ -1510,7 +2285,12 @@
               "source": "syntax",
               "meaning": "the parameters, name: type",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operator.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "returns",
@@ -1518,11 +2298,21 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure/members/operator.dd",
+                "line": 10,
+                "end_line": 10
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure/members/operator.dd",
+            "line": 4,
+            "end_line": 11
+          }
         },
         {
           "name": "behaviour.sequence",
@@ -1544,7 +2334,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "whose behaviour it is",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "scenario",
@@ -1552,7 +2347,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the scenario, when written apart",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "local",
@@ -1561,7 +2361,12 @@
               "source": "syntax",
               "meaning": "a local and its type",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [
@@ -1581,7 +2386,12 @@
               "max": 1,
               "base": "of",
               "inverse": "behaviour",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "exercised-by",
@@ -1590,7 +2400,12 @@
               "max": null,
               "base": "traces",
               "inverse": "exercises",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "couples-transient",
@@ -1604,7 +2419,12 @@
               "max": null,
               "base": "depends",
               "inverse": "touched-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "couples-structural",
@@ -1613,10 +2433,20 @@
               "max": null,
               "base": "depends",
               "inverse": "reached-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/sequence.dd",
+                "line": 15,
+                "end_line": 15
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/sequence.dd",
+            "line": 4,
+            "end_line": 16
+          }
         },
         {
           "name": "behaviour.message",
@@ -1633,7 +2463,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "who sends it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 4,
+                "end_line": 4
+              }
             },
             {
               "name": "to",
@@ -1641,7 +2476,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "who receives it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "op",
@@ -1649,7 +2489,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the operation called",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "args",
@@ -1658,7 +2503,12 @@
               "source": "syntax",
               "meaning": "the arguments",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "argc",
@@ -1666,7 +2516,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "how many arguments",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "result",
@@ -1674,7 +2529,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the value it produces",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "return",
@@ -1682,7 +2542,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what a return gives back",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "fails",
@@ -1690,7 +2555,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the failure a path ends with: fail <Failure>",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "scenario",
@@ -1698,7 +2568,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the scenario of the callee it follows",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "type",
@@ -1706,7 +2581,12 @@
               "optional": true,
               "source": "derived",
               "meaning": "the type of its target",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "from-type",
@@ -1714,7 +2594,12 @@
               "optional": true,
               "source": "derived",
               "meaning": "who sends it, when the sender is written",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "result_type",
@@ -1722,7 +2607,12 @@
               "optional": true,
               "source": "derived",
               "meaning": "the type of its result",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 15,
+                "end_line": 15
+              }
             },
             {
               "name": "result_scope",
@@ -1730,7 +2620,12 @@
               "optional": true,
               "source": "derived",
               "meaning": "where that type resolves",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 16,
+                "end_line": 16
+              }
             },
             {
               "name": "expands",
@@ -1739,7 +2634,12 @@
               "source": "derived",
               "identity": true,
               "meaning": "the sequence it expands to",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 17,
+                "end_line": 17
+              }
             },
             {
               "name": "expands-path",
@@ -1748,7 +2648,12 @@
               "source": "derived",
               "meaning": "the path through that sequence",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 18,
+                "end_line": 18
+              }
             }
           ],
           "refs": [
@@ -1759,7 +2664,12 @@
               "max": 1,
               "base": "depends",
               "inverse": "called-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 19,
+                "end_line": 19
+              }
             },
             {
               "name": "expands-to",
@@ -1768,10 +2678,20 @@
               "max": 1,
               "base": "depends",
               "inverse": "expanded-from",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/message.dd",
+                "line": 20,
+                "end_line": 20
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/message.dd",
+            "line": 3,
+            "end_line": 21
+          }
         },
         {
           "name": "behaviour.frame",
@@ -1792,7 +2712,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "loop, alt, opt, attempt, branch for a side of an alt, handler of an attempt",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/frame.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "condition",
@@ -1800,7 +2725,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "its guard, as prose",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/frame.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "failure",
@@ -1808,7 +2738,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the failure a handler handles: on <Failure>",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/frame.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "scenario",
@@ -1816,11 +2751,21 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the scenario a loop, an opt or a branch names",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "behaviour/frame.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "behaviour/frame.dd",
+            "line": 3,
+            "end_line": 9
+          }
         },
         {
           "name": "logic.state",
@@ -1840,7 +2785,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the initial state",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "final",
@@ -1849,7 +2799,12 @@
               "source": "syntax",
               "meaning": "the states it ends in (DS-442): a transition out of one is a contradiction",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "transitions",
@@ -1858,7 +2813,12 @@
               "source": "syntax",
               "meaning": "its transitions, one record each in the order written: from, to, event, and guard and action when written (DS-384)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "rules",
@@ -1867,7 +2827,12 @@
               "source": "syntax",
               "meaning": "its states as rules over the context of its subject, one record each: state, and its literals, each with left, op and right when compared, and negated when it says not (DS-249, DS-384)",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 9,
+                "end_line": 9
+              }
             }
           ],
           "refs": [
@@ -1878,7 +2843,12 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "behaviour-of",
@@ -1890,7 +2860,12 @@
               "max": 1,
               "base": "of",
               "inverse": "machine",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "on",
@@ -1902,7 +2877,12 @@
               "max": null,
               "base": "depends",
               "inverse": "fired-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "does",
@@ -1914,10 +2894,20 @@
               "max": null,
               "base": "depends",
               "inverse": "run-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/state.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "logic/state.dd",
+            "line": 3,
+            "end_line": 14
+          }
         },
         {
           "name": "views.diagram",
@@ -1936,14 +2926,24 @@
               },
               "optional": true,
               "meaning": "class, sequence, state, table, requirement, interface, tour or walkthrough",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "title",
               "type": "text",
               "optional": true,
               "meaning": "what a walkthrough is about, in one line (DS-468)",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "include",
@@ -1951,7 +2951,12 @@
               "optional": false,
               "meaning": "what it shows",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "exclude",
@@ -1959,7 +2964,12 @@
               "optional": false,
               "meaning": "what it leaves out",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "open",
@@ -1967,7 +2977,12 @@
               "optional": false,
               "meaning": "the boxes it keeps open, and the way to each; alone, every other box closes",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "close",
@@ -1975,21 +2990,36 @@
               "optional": false,
               "meaning": "the boxes it closes, by name, prefix or kind (module, package); what a closed box holds is lifted to it",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "cut",
               "type": "name",
               "optional": true,
               "meaning": "the diagram whose open and close it takes as well",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "depth",
               "type": "number",
               "optional": true,
               "meaning": "how deep a sequence expands, or *",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "unfold",
@@ -1997,7 +3027,12 @@
               "optional": false,
               "meaning": "the calls a sequence follows: *, a box, an operation; alone, every other call is folded",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "fold",
@@ -2005,7 +3040,12 @@
               "optional": false,
               "meaning": "the calls a sequence does not follow",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "show",
@@ -2013,7 +3053,12 @@
               "optional": false,
               "meaning": "the extras it draws",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 15,
+                "end_line": 15
+              }
             },
             {
               "name": "hide",
@@ -2021,14 +3066,24 @@
               "optional": false,
               "meaning": "the compartments it leaves out",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 16,
+                "end_line": 16
+              }
             },
             {
               "name": "neighbours",
               "type": "number",
               "optional": true,
               "meaning": "how many steps of neighbours it adds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 17,
+                "end_line": 17
+              }
             },
             {
               "name": "for",
@@ -2036,7 +3091,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the rows of a table: what it ranges over, as a rule does",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 18,
+                "end_line": 18
+              }
             },
             {
               "name": "where",
@@ -2044,7 +3104,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the rows of a table that stay: the literals each must answer",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 19,
+                "end_line": 19
+              }
             }
           ],
           "refs": [
@@ -2055,10 +3120,20 @@
               "max": null,
               "base": "contains",
               "inverse": "holder",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/diagram.dd",
+                "line": 20,
+                "end_line": 20
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "views/diagram.dd",
+            "line": 4,
+            "end_line": 21
+          }
         },
         {
           "name": "logic.rule",
@@ -2077,7 +3152,12 @@
               "type": "text",
               "optional": true,
               "meaning": "what it states, in one sentence",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "for",
@@ -2085,7 +3165,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what it speaks about: for <kind> <variable> [in <box>], ...",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "where",
@@ -2093,7 +3178,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "which of them: literals over the model",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "holds",
@@ -2101,7 +3191,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what holds for each of them: literals over the model",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "never",
@@ -2109,7 +3204,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "what must never happen, instead of holds: literals over the model",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "verified-by",
@@ -2117,18 +3217,33 @@
               "optional": false,
               "meaning": "the tests that prove a rule the model cannot evaluate",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "rationale",
               "type": "text",
               "optional": true,
               "meaning": "why it is so",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/rule.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "logic/rule.dd",
+            "line": 4,
+            "end_line": 14
+          }
         },
         {
           "name": "logic.definition",
@@ -2147,7 +3262,12 @@
               "type": "text",
               "optional": true,
               "meaning": "what it names, in one sentence",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/definition.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "if",
@@ -2155,18 +3275,33 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the cases in which it holds: literals over the model, one line each",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/definition.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "rationale",
               "type": "text",
               "optional": true,
               "meaning": "why it is so",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "logic/definition.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "logic/definition.dd",
+            "line": 3,
+            "end_line": 9
+          }
         },
         {
           "name": "views.step",
@@ -2182,7 +3317,12 @@
               "type": "name",
               "optional": true,
               "meaning": "the diagram it shows, or DIAGRAM / scenario",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 4,
+                "end_line": 4
+              }
             },
             {
               "name": "scenario",
@@ -2190,7 +3330,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the scenario of the diagram's behaviour it shows, read from show:",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "focus",
@@ -2198,7 +3343,12 @@
               "optional": false,
               "meaning": "what it is about: framed, and the rest dimmed",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "highlight",
@@ -2206,21 +3356,36 @@
               "optional": false,
               "meaning": "what it talks to: marked, nothing dimmed",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "at",
               "type": "name",
               "optional": true,
               "meaning": "what its callout points at; docked beside the drawing without it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "text",
               "type": "text",
               "optional": true,
               "meaning": "what it says, a sentence or two",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 9,
+                "end_line": 9
+              }
             }
           ],
           "refs": [
@@ -2231,7 +3396,12 @@
               "max": 1,
               "base": "shows",
               "inverse": "shown-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "focuses",
@@ -2239,7 +3409,12 @@
               "min": 0,
               "max": null,
               "base": "shows",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "highlights",
@@ -2247,7 +3422,12 @@
               "min": 0,
               "max": null,
               "base": "shows",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "points-at",
@@ -2255,10 +3435,20 @@
               "min": 0,
               "max": 1,
               "base": "shows",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "views/step.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "views/step.dd",
+            "line": 3,
+            "end_line": 14
+          }
         },
         {
           "name": "common.artefact",
@@ -2273,21 +3463,36 @@
               "type": "text",
               "optional": true,
               "meaning": "one sentence that names it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 8,
+                "end_line": 8
+              }
             },
             {
               "name": "text",
               "type": "text",
               "optional": true,
               "meaning": "what it says, in full",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 9,
+                "end_line": 9
+              }
             },
             {
               "name": "rationale",
               "type": "text",
               "optional": true,
               "meaning": "why it is so",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "status",
@@ -2296,7 +3501,12 @@
               },
               "optional": true,
               "meaning": "draft, approved or obsolete",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "tags",
@@ -2304,14 +3514,24 @@
               "optional": false,
               "meaning": "words to find it by",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "owner",
               "type": "name",
               "optional": true,
               "meaning": "who answers for it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
           "refs": [
@@ -2321,10 +3541,20 @@
               "min": 0,
               "max": 1,
               "base": "traces",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/artefact.dd",
+                "line": 14,
+                "end_line": 14
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/artefact.dd",
+            "line": 7,
+            "end_line": 15
+          }
         },
         {
           "name": "common.callable",
@@ -2337,7 +3567,12 @@
           ],
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/callable.dd",
+            "line": 3,
+            "end_line": 5
+          }
         },
         {
           "name": "common.classifier",
@@ -2348,7 +3583,12 @@
           ],
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/classifier.dd",
+            "line": 3,
+            "end_line": 3
+          }
         },
         {
           "name": "common.diagnostic",
@@ -2362,7 +3602,12 @@
               "name": "code",
               "type": "name",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/diagnostic.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "severity",
@@ -2370,17 +3615,32 @@
                 "enum": "common.severity"
               },
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/diagnostic.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "message",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "common/diagnostic.dd",
+                "line": 7,
+                "end_line": 7
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/diagnostic.dd",
+            "line": 4,
+            "end_line": 8
+          }
         },
         {
           "name": "common.structure",
@@ -2394,7 +3654,12 @@
           ],
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "common/structure.dd",
+            "line": 5,
+            "end_line": 8
+          }
         }
       ],
       "checks": [
@@ -2421,7 +3686,12 @@
               ]
             }
           },
-          "message": "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>"
+          "message": "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>",
+          "location": {
+            "file": "artefacts/requirement.dd",
+            "line": 12,
+            "end_line": 16
+          }
         },
         {
           "code": "E-REFINES-CYCLE",
@@ -2446,7 +3716,12 @@
               ]
             }
           },
-          "message": "{r} refines itself through a cycle: a requirement cannot detail itself."
+          "message": "{r} refines itself through a cycle: a requirement cannot detail itself.",
+          "location": {
+            "file": "artefacts/requirement.dd",
+            "line": 18,
+            "end_line": 22
+          }
         },
         {
           "code": "W-REQ-NO-VERIFICATION",
@@ -2483,7 +3758,12 @@
               ]
             }
           },
-          "message": "{r} is approved and nothing verifies it"
+          "message": "{r} is approved and nothing verifies it",
+          "location": {
+            "file": "artefacts/requirement.dd",
+            "line": 25,
+            "end_line": 29
+          }
         },
         {
           "code": "E-INHERITANCE-CYCLE",
@@ -2508,7 +3788,12 @@
               ]
             }
           },
-          "message": "{u} specialises itself through a cycle."
+          "message": "{u} specialises itself through a cycle.",
+          "location": {
+            "file": "artefacts/usecase.dd",
+            "line": 16,
+            "end_line": 20
+          }
         },
         {
           "code": "W-USECASE-UNREALISED",
@@ -2547,7 +3832,12 @@
               }
             }
           },
-          "message": "No interface operation realises {u}, nor any use case that specialises it."
+          "message": "No interface operation realises {u}, nor any use case that specialises it.",
+          "location": {
+            "file": "artefacts/usecase.dd",
+            "line": 22,
+            "end_line": 26
+          }
         },
         {
           "code": "W-VER-NO-TEST",
@@ -2601,7 +3891,12 @@
               }
             }
           },
-          "message": "{v} verifies by test but names no tests"
+          "message": "{v} verifies by test but names no tests",
+          "location": {
+            "file": "artefacts/verification.dd",
+            "line": 15,
+            "end_line": 19
+          }
         },
         {
           "code": "E-MSG-ARITY",
@@ -2655,7 +3950,12 @@
               }
             }
           },
-          "message": "{m} passes {m.argc} arguments to {o}, which takes another number."
+          "message": "{m} passes {m.argc} arguments to {o}, which takes another number.",
+          "location": {
+            "file": "behaviour/message.dd",
+            "line": 23,
+            "end_line": 27
+          }
         },
         {
           "code": "W-FIELD-UNKNOWN",
@@ -2679,7 +3979,12 @@
               }
             }
           ],
-          "message": "{a} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+          "message": "{a} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know.",
+          "location": {
+            "file": "common/artefact.dd",
+            "line": 18,
+            "end_line": 21
+          }
         },
         {
           "code": "W-FIELD-UNKNOWN",
@@ -2703,7 +4008,12 @@
               }
             }
           ],
-          "message": "{s} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+          "message": "{s} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know.",
+          "location": {
+            "file": "common/structure.dd",
+            "line": 10,
+            "end_line": 13
+          }
         },
         {
           "code": "W-DEFINITION-NO-CASE",
@@ -2728,7 +4038,12 @@
               ]
             }
           },
-          "message": "{d} says no case in which it holds: nothing ever belongs to it."
+          "message": "{d} says no case in which it holds: nothing ever belongs to it.",
+          "location": {
+            "file": "logic/definition.dd",
+            "line": 11,
+            "end_line": 15
+          }
         },
         {
           "code": "W-RULE-NO-CLAIM",
@@ -2767,7 +4082,12 @@
               }
             }
           },
-          "message": "{r} says neither what holds nor what must never happen, or says both."
+          "message": "{r} says neither what holds nor what must never happen, or says both.",
+          "location": {
+            "file": "logic/rule.dd",
+            "line": 16,
+            "end_line": 20
+          }
         },
         {
           "code": "W-RULE-NO-REQUIREMENT",
@@ -2806,7 +4126,12 @@
               }
             }
           },
-          "message": "{r} answers to no requirement or constraint: nothing says what it makes real or holds."
+          "message": "{r} answers to no requirement or constraint: nothing says what it makes real or holds.",
+          "location": {
+            "file": "logic/rule.dd",
+            "line": 22,
+            "end_line": 26
+          }
         },
         {
           "code": "E-INHERITANCE-CYCLE",
@@ -2831,7 +4156,12 @@
               ]
             }
           },
-          "message": "{c} derives from itself through a cycle."
+          "message": "{c} derives from itself through a cycle.",
+          "location": {
+            "file": "structure/class.dd",
+            "line": 26,
+            "end_line": 30
+          }
         },
         {
           "code": "E-DATACLASS-ABSTRACT",
@@ -2866,7 +4196,12 @@
               ]
             }
           },
-          "message": "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour."
+          "message": "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour.",
+          "location": {
+            "file": "structure/class.dd",
+            "line": 32,
+            "end_line": 36
+          }
         },
         {
           "code": "W-FIELD-UNKNOWN",
@@ -2890,7 +4225,12 @@
               }
             }
           ],
-          "message": "{d} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know."
+          "message": "{d} writes the field '{k}', which its kind does not declare in the metamodel: a typo, or a field the language does not know.",
+          "location": {
+            "file": "views/diagram.dd",
+            "line": 23,
+            "end_line": 26
+          }
         },
         {
           "code": "W-DIAGRAM-DEPTH",
@@ -2929,7 +4269,12 @@
               ]
             }
           },
-          "message": "{d} asks for depth {d.depth}, which is neither a number nor *."
+          "message": "{d} asks for depth {d.depth}, which is neither a number nor *.",
+          "location": {
+            "file": "views/diagram.dd",
+            "line": 28,
+            "end_line": 32
+          }
         },
         {
           "code": "W-WALK-EMPTY",
@@ -2974,7 +4319,12 @@
               }
             }
           },
-          "message": "{s} shows no diagram or says nothing."
+          "message": "{s} shows no diagram or says nothing.",
+          "location": {
+            "file": "views/step.dd",
+            "line": 16,
+            "end_line": 20
+          }
         }
       ],
       "words": {

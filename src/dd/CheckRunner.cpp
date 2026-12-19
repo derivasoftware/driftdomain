@@ -81,7 +81,11 @@ void CheckRunner::finding() {
   Evaluator ev = evaluator(check_->vars.size());
   if (!reports(ev)) return;
   if (check_->vars.empty()) {  // a check with no for: one finding with no subject
-    findings_.emitFree(check_->code, Template(ev).fill(check_->message, check_->domain, -1));
+    const std::string message = Template(ev).fill(check_->message, check_->domain, -1);
+    if (check_->located)  // at the check itself, where the domain writes it (DS-1328)
+      findings_.emitFree(check_->code, message, check_->location);
+    else
+      findings_.emitFree(check_->code, message);
     return;
   }
   const int about = subject(ev);

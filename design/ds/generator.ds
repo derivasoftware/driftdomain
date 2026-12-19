@@ -96,19 +96,20 @@ package driftdomain@driftdomain {
         domain block is the domain's; any other .dd file is an instance file. Each version is loaded once: the page is
         dd scene -f html over the domain, with --instances when the folder holds instance files; the findings and the
         coverage are dd check's of those instances, at their files in the folder, and none without instances; the
-        counts are the units (entities, traits, enums) and the refs as written. A version dd refuses (a .dd it cannot
+        counts are the units (entities, traits, enums) and the refs dd read's document holds. A version dd refuses (a .dd it cannot
         read or parse, a folder with no domain file) is the session's error, told to every page, and the session goes
-        on watching. Each node of the scene (the domain, a module, a unit, a row, a check's rule) is found at the file
-        and the lines of its declaration, its last line the one of the brace that closes it; a row the files do not
-        declare by its name is found at its unit. Findings are coloured by dd's severities where a domain declares
+        on watching. Each node of the scene that dd read's document places (a unit, an attribute, a ref, a check's
+        rule; REQ-01692-1) is found at the file and the lines the document gives, its file taken under the folder the
+        domain's files share; a row it does not place (an enum's values) is found at its unit, and the domain and its
+        modules have no place. Findings are coloured by dd's severities where a domain declares
         none (error fails, coverage is kept apart), and dd draws no diagram apart from its scene. driftdomain's wheel
         carries drift_core beside driftdomain and installs a dd-live script; a checkout's build copies drift_core into
         build/python.
       rationale:
         DS-1327 (under DS-1180): the live server is driftcore's and generic; only ds had a tool for it, so a domain
-        could only be seen as a fixed page (dd scene -f html). dd-ir/0 carries no place, so the tool reads the places
-        from the .dd texts, naming each declaration as dd scene names its node; a dd that wrote places would replace
-        that scan. The wheel carries drift_core as driftspec's does, from the driftcore dd is built on: both pin the
+        could only be seen as a fixed page (dd scene -f html). The places are dd's (DS-1328, the Owner, 2026-12-19:
+        dd keeps where each declaration is written, no tool scans the .dd text for it). A finding with no subject (a
+        check with no for) is at the check, in the domain's files. The wheel carries drift_core as driftspec's does, from the driftcore dd is built on: both pin the
         same driftcore (driftcore's RELEASING.md, case 1), so the copy either wheel installs last is the same. The
         viewer's defects with domains that are not ds's (arrows, cut names, ds's vocabulary) are driftcore's, carded
         apart.
@@ -148,23 +149,13 @@ package driftdomain@driftdomain {
       + scope: str
     }
 
-    class Declarations {                     // the places of a domain's declarations, scanned from its .dd texts
+    class Declarations {                     // the places dd read's document gives a domain's declarations
       @requirement REQ-01691-1
+      + folder: str
       + entities: dict[str, Entity]
-      + checks: list[Entity]
       + written: dict[str, int]
-      + path: str
-      + domain: str
-      + frames: list[tuple[str, str, Entity | None]]
-      + static code(text: str) -> str
-      + scan(path: str, text: str) -> None
-      + declare(words: list[str], line: str, number: int) -> Entity | None
-      + block(head: str, name: str, line: str, number: int) -> Entity | None
-      + braces(line: str, number: int, declared: Entity | None) -> None
-      + count(kind: str) -> None
-      + static qualified(domain: str, frames: list, name: str) -> str
-      + add(identity: str, kind: str, name: str, number: int) -> Entity
-      + values(enum: Entity | None, line: str, number: int) -> None
+      + domain(domain: dict) -> None
+      + add(identity: str, kind: str, written: dict, name: str) -> None
       + in_file(path: str) -> list[Entity]
     }
 
@@ -204,14 +195,16 @@ package driftdomain@driftdomain {
       + dd: Dd | None                       // class-wide: the dd every version runs; the tests set a double
       + files: dict[str, str]
       + root: str
-      + declarations: Declarations
+      + domain_root: str                    // the folder the domain's files share: dd names their files under it
       + held: tempfile.TemporaryDirectory
       + domain_dir: str
       + instances_dir: str
       + has_domain: bool
       + has_instances: bool
       - _report: Report | None
+      - _declarations: Declarations | None
       + command() -> Dd
+      + declarations() -> Declarations
       + domain() -> list[str]
       + instances() -> list[str]
       + model() -> DomainModel

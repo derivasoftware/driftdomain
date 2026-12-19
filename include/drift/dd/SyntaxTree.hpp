@@ -4,6 +4,7 @@
 #include <functional>
 #include <initializer_list>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "drift/core/parse/Parser.hpp"
@@ -21,6 +22,13 @@ class SyntaxTree {
   explicit SyntaxTree(const drift::core::parse::ParsedFile& file);
 
   const std::string& path() const { return file_->path; }
+  /// The file as the domain names it in the document: its path under the folder of the files read together (DS-1328);
+  /// the path itself until the reader names it.
+  const std::string& source() const { return source_.empty() ? file_->path : source_; }
+  void source(std::string name) { source_ = std::move(name); }
+  /// Where a declaration is written, as the document carries it: {"file": source(), "line", "end_line"}, 1-based,
+  /// the last line the one its node ends on (DS-1328).
+  Json location(TSNode node) const;
   TSNode root() const { return root_; }
   std::string text(TSNode node) const;
   /// `file:line:column` of a node, 1-based.
@@ -53,6 +61,7 @@ class SyntaxTree {
  private:
   const drift::core::parse::ParsedFile* file_;
   TSNode root_;
+  std::string source_;
 };
 
 }  // namespace dd

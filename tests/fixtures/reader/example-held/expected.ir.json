@@ -38,7 +38,12 @@
               "optional": true,
               "held": true,
               "meaning": "what its code is written in; held by what holds it unless it says otherwise",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 4,
+                "end_line": 4
+              }
             }
           ],
           "refs": [
@@ -50,7 +55,12 @@
               "base": "contains",
               "inverse": "in",
               "meaning": "the boxes it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "racks",
@@ -60,7 +70,12 @@
               "base": "contains",
               "inverse": "rack-in",
               "meaning": "the racks it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 6,
+                "end_line": 6
+              }
             },
             {
               "name": "crates",
@@ -70,10 +85,20 @@
               "base": "contains",
               "inverse": "crate-in",
               "meaning": "the crates it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 7,
+                "end_line": 7
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "held.dd",
+            "line": 3,
+            "end_line": 8
+          }
         },
         {
           "name": "rack",
@@ -86,7 +111,12 @@
               "type": "int",
               "optional": true,
               "meaning": "its number, which is no language",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 12,
+                "end_line": 12
+              }
             }
           ],
           "refs": [
@@ -98,10 +128,20 @@
               "base": "contains",
               "inverse": "in-rack",
               "meaning": "the boxes it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "held.dd",
+            "line": 11,
+            "end_line": 14
+          }
         },
         {
           "name": "crate",
@@ -118,10 +158,20 @@
               "base": "contains",
               "inverse": "in-crate",
               "meaning": "the boxes it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "held.dd",
+                "line": 18,
+                "end_line": 18
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "held.dd",
+            "line": 17,
+            "end_line": 19
+          }
         }
       ],
       "checks": [
@@ -152,7 +202,12 @@
               }
             }
           },
-          "message": "{b} is held in cobol"
+          "message": "{b} is held in cobol",
+          "location": {
+            "file": "held.dd",
+            "line": 22,
+            "end_line": 26
+          }
         },
         {
           "code": "W-SPELT-IN",
@@ -199,7 +254,12 @@
               }
             }
           },
-          "message": "{b} writes {b.language}, which looks like a misspelling of cobol"
+          "message": "{b} writes {b.language}, which looks like a misspelling of cobol",
+          "location": {
+            "file": "held.dd",
+            "line": 29,
+            "end_line": 33
+          }
         },
         {
           "code": "W-WRITES-IN",
@@ -239,7 +299,12 @@
               }
             }
           },
-          "message": "{b} writes cobol"
+          "message": "{b} writes cobol",
+          "location": {
+            "file": "held.dd",
+            "line": 36,
+            "end_line": 40
+          }
         }
       ],
       "words": {},

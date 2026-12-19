@@ -1,5 +1,6 @@
 """dd-live's tool, the shape driftcore's live session follows (DS-1327): the folder's files, where each declaration of
-the domain is written, and what dd answers read into the session's page and findings. dd is a double here; the
+the domain is written as dd read's document says (DS-1328), and what dd answers read into the session's page and
+findings. dd is a double here; the
 integration test over the installed wheel runs the real one under the real session."""
 import json
 import os
@@ -23,9 +24,29 @@ INSTANCE = """requirement REQ-00001-1 {
 }
 """
 
+def at(file: str, line: int, end: int) -> dict:
+    return {"file": file, "line": line, "end_line": end}
+
+
+# a document as dd read writes it of zoo.dd, cut to what the places read
+DOCUMENT = {"ir": "dd-ir/0", "domains": [{
+    "name": "zoo",
+    "enums": [{"name": "beasts.diet", "values": ["meat", "plants"], "location": at("zoo.dd", 5, 5)}],
+    "traits": [{"name": "beasts.named", "attributes": [{"name": "name", "location": at("zoo.dd", 8, 8)}],
+                "location": at("zoo.dd", 7, 9)}],
+    "entities": [
+        {"name": "beasts.animal", "attributes": [{"name": "diet", "location": at("zoo.dd", 13, 13)}],
+         "refs": [{"name": "mother", "location": at("zoo.dd", 14, 14)}], "location": at("zoo.dd", 11, 15)},
+        {"name": "beasts.birds.bird", "attributes": [{"name": "wings", "location": at("birds/bird.dd", 3, 3)}],
+         "refs": [], "location": at("birds/bird.dd", 2, 4)},
+        {"name": "beasts.cat", "attributes": [], "refs": [], "location": at("zoo.dd", 17, 17)},
+        {"name": "grounds.old", "attributes": [], "refs": []}],
+    "checks": [{"code": "W-ONE", "location": at("zoo.dd", 20, 24)}, {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
+
 FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject": "zoo:REQ-00001-1",
                        "message": "REQ-00001-1.status is not a status", "location": {"file": "inst/one.dd", "line": 3}}],
-         "coverage": [{"code": "W-COVER", "severity": "coverage", "subject": "", "message": "not yet"}]}
+         "coverage": [{"code": "W-COVER", "severity": "coverage", "subject": "", "message": "not yet",
+                       "location": {"file": "zoo.dd", "line": 20}}]}
 
 
 class Double:
@@ -45,7 +66,8 @@ class Double:
 
 @pytest.fixture
 def folder(tmp_path):
-    (tmp_path / "zoo.dd").write_text(ZOO, encoding="utf-8")
+    (tmp_path / "dom").mkdir()
+    (tmp_path / "dom" / "zoo.dd").write_text(ZOO, encoding="utf-8")
     (tmp_path / "inst").mkdir()
     (tmp_path / "inst" / "one.dd").write_text(INSTANCE, encoding="utf-8")
     (tmp_path / ".hidden").mkdir()
@@ -56,20 +78,16 @@ def folder(tmp_path):
 
 @pytest.fixture
 def dd():
-    double = Double({"scene": "<html>scene</html>", "check": json.dumps(FOUND)})
+    double = Double({"scene": "<html>scene</html>", "check": json.dumps(FOUND), "read": json.dumps(DOCUMENT)})
     live.Workspace.dd = double
     yield double
     live.Workspace.dd = None
 
 
-def line_of(text: str, needle: str) -> int:
-    return next(k for k, line in enumerate(text.split("\n"), start=1) if needle in line)
-
-
 class TestFiles:
     def test_the_session_watches_every_dd_file_below_the_folder_and_reads_their_texts(self, folder):
-        assert live.files(str(folder)) == [str(folder / "inst" / "one.dd"), str(folder / "zoo.dd")]
-        assert live.read(str(folder))[str(folder / "zoo.dd")] == ZOO
+        assert live.files(str(folder)) == [str(folder / "dom" / "zoo.dd"), str(folder / "inst" / "one.dd")]
+        assert live.read(str(folder))[str(folder / "dom" / "zoo.dd")] == ZOO
 
     def test_a_file_that_opens_a_domain_block_is_the_domains_and_any_other_an_instance_file(self):
         assert live.opens_domain("// a comment\n\ndomain zoo {\n}\n")
@@ -78,36 +96,25 @@ class TestFiles:
 
 
 class TestDeclarations:
-    def test_names_every_declaration_as_dd_scene_names_its_node_and_places_it_on_its_lines(self):
-        found = live.Declarations({"/w/zoo.dd": ZOO}).entities
+    def test_names_every_unit_row_and_check_as_dd_scene_names_its_node_at_the_place_the_document_gives(self):
+        found = live.Declarations(DOCUMENT, "/w").entities
         animal = found["zoo:beasts.animal"]
-        assert (animal.kind, animal.name, animal.location.file) == ("entity", "animal", "/w/zoo.dd")
-        assert animal.location.line == line_of(ZOO, "entity animal")
-        assert animal.location.end_line == line_of(ZOO, "ref mother") + 1
-        assert found["zoo:beasts.birds.bird#wings"].location.line == line_of(ZOO, "attribute wings")
-        assert found["zoo:beasts.diet#meat"].location.line == line_of(ZOO, "enum diet")
-        assert found["zoo:beasts.named"].kind == "trait"
-        assert found["zoo:grounds"].kind == "module"
-        assert found["zoo:W-EMPTY-ENCLOSURE#1"].location.line == line_of(ZOO, "check W-EMPTY-ENCLOSURE")
+        assert (animal.kind, animal.name, animal.location) == ("entity", "animal", live.Place("/w/zoo.dd", 11, 15))
+        assert found["zoo:beasts.animal#diet"].location == live.Place("/w/zoo.dd", 13, 13)
+        assert found["zoo:beasts.animal#mother"].kind == "ref"
+        assert found["zoo:beasts.named"].kind == "trait" and found["zoo:beasts.named#name"].kind == "attribute"
+        assert found["zoo:beasts.diet"].location == live.Place("/w/zoo.dd", 5, 5)
+        assert found["zoo:beasts.birds.bird#wings"].location == live.Place("/w/birds/bird.dd", 3, 3)
+        assert (found["zoo:W-ONE#1"].kind, found["zoo:W-TWO#2"].location.line) == ("rule", 26)
 
-    def test_a_trait_a_kind_takes_is_no_declaration_and_a_string_or_comment_opens_no_block(self):
-        text = 'domain d {\n  entity a : static "{ not a block" {   // } nor this\n    trait t\n  }\n}\n'
-        found = live.Declarations({"/w/d.dd": text}).entities
-        assert set(found) == {"d", "d:a"}
-        assert found["d:a"].location.end_line == 4
-
-    def test_a_module_reopened_in_another_file_keeps_its_first_place_and_checks_are_numbered_in_reading_order(self):
-        one = "domain d {\n  module m {\n    check W-ONE : warning {\n    }\n  }\n}\n"
-        two = "domain d {\n  module m {\n    entity e : static {}\n    check W-TWO : warning {\n    }\n  }\n}\n"
-        found = live.Declarations({"/w/b.dd": two, "/w/a.dd": one}).entities
-        assert found["d:m"].location.file == "/w/a.dd"
-        assert found["d:m.e"].location.file == "/w/b.dd"
-        assert found["d:W-ONE#1"].location.file == "/w/a.dd"
-        assert found["d:W-TWO#2"].location.line == 4
+    def test_a_declaration_the_document_gives_no_place_has_none_and_still_counts(self):
+        places = live.Declarations(DOCUMENT, "/w")
+        assert "zoo:grounds.old" not in places.entities and "zoo:beasts" not in places.entities
+        assert places.written == {"enum": 1, "trait": 1, "attribute": 3, "entity": 4, "ref": 1, "rule": 2}
 
     def test_lists_the_declarations_written_in_one_file(self):
-        model = live.DomainModel(live.Declarations({"/w/zoo.dd": ZOO, "/w/other.dd": "domain o {\n}\n"}))
-        assert {e.id for e in model.in_file("/w/other.dd")} == {"o"}
+        model = live.DomainModel(live.Declarations(DOCUMENT, "/w"))
+        assert {e.id for e in model.in_file("/w/birds/bird.dd")} == {"zoo:beasts.birds.bird", "zoo:beasts.birds.bird#wings"}
         assert "zoo:beasts.cat" in {e.id for e in model.in_file("/w/zoo.dd")}
 
 
@@ -119,24 +126,26 @@ class TestWorkspace:
         assert args[:3] == ["scene", "-f", "html"]
         assert args[args.index("--focus") + 1] == "beasts"
         domain, instances = Path(args[-1]), Path(args[args.index("--instances") + 1])
-        assert (domain / "zoo.dd").read_text(encoding="utf-8") == ZOO
+        assert (domain / "dom" / "zoo.dd").read_text(encoding="utf-8") == ZOO
         assert (instances / "inst" / "one.dd").read_text(encoding="utf-8") == INSTANCE
 
     def test_reads_dd_checks_findings_and_coverage_with_their_places_in_the_folder(self, folder, dd):
         report = live.Workspace(live.read(str(folder))).report()
-        assert dd.asked[-1][0] == "check"
+        assert "check" in [a[0] for a in dd.asked]
         (finding,) = report.findings
         assert (finding.code, finding.severity, finding.subject) == ("W-FIELD-VALUE", "warning", "zoo:REQ-00001-1")
         assert (finding.location.file, finding.location.line) == (os.path.join(str(folder), "inst", "one.dd"), 3)
-        assert [f.code for f in report.coverage] == ["W-COVER"]
-        assert report.counts == {"entities": 6, "relations": 4}
+        (free,) = report.coverage  # a check with no for: at the check, in the domain's files (DS-1328)
+        assert (free.code, free.location.file, free.location.line) == ("W-COVER", str(folder / "dom" / "zoo.dd"), 20)
+        assert report.counts == {"entities": 6, "relations": 1}
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):
         os.remove(folder / "inst" / "one.dd")
         loaded = live.Workspace(live.read(str(folder)))
         assert loaded.report().findings == []
         loaded.page("zoo", [])
-        assert [a[0] for a in dd.asked] == ["scene"] and "--instances" not in dd.asked[0]
+        assert sorted(a[0] for a in dd.asked) == ["read", "scene"]
+        assert all("--instances" not in a for a in dd.asked)
 
     def test_a_refusal_of_dd_and_a_folder_with_no_domain_raise_what_went_wrong(self, folder):
         live.Workspace.dd = Double(refuse="zoo.dd:3: cannot parse")
@@ -150,7 +159,9 @@ class TestWorkspace:
 
     def test_finds_a_node_of_the_scene_or_the_unit_that_holds_a_row_it_cannot_place(self, folder, dd):
         loaded = live.Workspace(live.read(str(folder)))
-        assert loaded.find("zoo:beasts.cat").location.line == line_of(ZOO, "entity cat")
+        cat = loaded.find("zoo:beasts.cat").location
+        assert (cat.file, cat.line) == (str(folder / "dom" / "zoo.dd"), 17)
+        assert dd.asked[-1][:2] == ["read", loaded.domain_dir]
         assert loaded.find("zoo:beasts.animal#unwritten").id == "zoo:beasts.animal"
         assert loaded.find("zoo:nothing") is None
 

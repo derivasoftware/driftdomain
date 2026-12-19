@@ -35,11 +35,21 @@
               "name": "identity",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "groups.dd",
+                "line": 4,
+                "end_line": 4
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "groups.dd",
+            "line": 3,
+            "end_line": 5
+          }
         },
         {
           "name": "scenario",
@@ -50,17 +60,32 @@
               "name": "behaviour",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "groups.dd",
+                "line": 7,
+                "end_line": 7
+              }
             },
             {
               "name": "title",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "groups.dd",
+                "line": 8,
+                "end_line": 8
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "groups.dd",
+            "line": 6,
+            "end_line": 9
+          }
         }
       ],
       "checks": [
@@ -112,7 +137,12 @@
               ]
             }
           },
-          "message": "{d} has the identity {d.identity} of {f}"
+          "message": "{d} has the identity {d.identity} of {f}",
+          "location": {
+            "file": "groups.dd",
+            "line": 11,
+            "end_line": 16
+          }
         },
         {
           "code": "W-SCENARIO-TWICE",
@@ -184,7 +214,12 @@
               ]
             }
           },
-          "message": "{all} are one scenario written {n} times"
+          "message": "{all} are one scenario written {n} times",
+          "location": {
+            "file": "groups.dd",
+            "line": 18,
+            "end_line": 22
+          }
         }
       ],
       "words": {},

@@ -23,6 +23,10 @@ RuleViews::RuleViews(const Json& ir) {
       r.name = SceneFacts::text(check, "code");
       r.title = SceneFacts::text(check, "message");
       r.lines = CheckText::lines(check);
+      if (check.contains("location")) {  // where the check is written, as the document says (DS-1328)
+        r.file = SceneFacts::text(check.at("location"), "file");
+        r.line = check.at("location").value("line", 0);
+      }
       for (const Json& b : SceneFacts::list(check, "for")) {
         const std::string kind = b.contains("cycles") ? SceneFacts::text(b.at("cycles"), "entity") : SceneFacts::text(b, "entity");
         const std::string node = ScenePlacer::id(name, kind);

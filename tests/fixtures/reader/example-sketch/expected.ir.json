@@ -30,7 +30,12 @@
             "draft",
             "approved",
             "obsolete"
-          ]
+          ],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 5,
+            "end_line": 5
+          }
         },
         {
           "name": "method",
@@ -39,7 +44,12 @@
             "review",
             "analysis",
             "inspection"
-          ]
+          ],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 6,
+            "end_line": 6
+          }
         },
         {
           "name": "level",
@@ -47,7 +57,12 @@
             "unit",
             "integration",
             "system"
-          ]
+          ],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 7,
+            "end_line": 7
+          }
         },
         {
           "name": "deployment-kind",
@@ -55,14 +70,24 @@
             "library",
             "executable",
             "bundle"
-          ]
+          ],
+          "location": {
+            "file": "deploy.dd",
+            "line": 6,
+            "end_line": 6
+          }
         },
         {
           "name": "visibility",
           "values": [
             "public",
             "private"
-          ]
+          ],
+          "location": {
+            "file": "structure.dd",
+            "line": 5,
+            "end_line": 5
+          }
         },
         {
           "name": "interface-kind",
@@ -73,7 +98,12 @@
             "library",
             "lsp",
             "mcp"
-          ]
+          ],
+          "location": {
+            "file": "structure.dd",
+            "line": 6,
+            "end_line": 6
+          }
         }
       ],
       "traits": [
@@ -85,19 +115,34 @@
               "name": "title",
               "type": "text",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "text",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "rationale",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "status",
@@ -106,23 +151,43 @@
               },
               "optional": false,
               "default": "draft",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 14,
+                "end_line": 14
+              }
             },
             {
               "name": "tags",
               "type": "set<text>",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 15,
+                "end_line": 15
+              }
             },
             {
               "name": "owner",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 16,
+                "end_line": 16
+              }
             }
           ],
           "transitions": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 10,
+            "end_line": 17
+          }
         }
       ],
       "entities": [
@@ -134,7 +199,12 @@
           ],
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 20,
+            "end_line": 22
+          }
         },
         {
           "name": "requirement",
@@ -146,7 +216,12 @@
               "name": "parent",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 26,
+                "end_line": 26
+              }
             }
           ],
           "refs": [
@@ -157,10 +232,20 @@
               "max": null,
               "base": "traces",
               "inverse": "refined-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 27,
+                "end_line": 27
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 24,
+            "end_line": 28
+          }
         },
         {
           "name": "theme",
@@ -169,7 +254,12 @@
           "name_pattern": "^THEME-\\d{5}-\\d+$",
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 31,
+            "end_line": 33
+          }
         },
         {
           "name": "constraint",
@@ -181,17 +271,32 @@
               "name": "category",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 37,
+                "end_line": 37
+              }
             },
             {
               "name": "bok",
               "type": "set<text>",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 38,
+                "end_line": 38
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 35,
+            "end_line": 39
+          }
         },
         {
           "name": "verification",
@@ -207,7 +312,12 @@
                 "enum": "method"
               },
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 44,
+                "end_line": 44
+              }
             },
             {
               "name": "level",
@@ -215,20 +325,35 @@
                 "enum": "level"
               },
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 45,
+                "end_line": 45
+              }
             },
             {
               "name": "tests",
               "type": "list<text>",
               "optional": false,
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 46,
+                "end_line": 46
+              }
             },
             {
               "name": "evidence",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 47,
+                "end_line": 47
+              }
             }
           ],
           "refs": [
@@ -239,10 +364,20 @@
               "max": null,
               "base": "traces",
               "inverse": "verified-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "artefacts.dd",
+                "line": 48,
+                "end_line": 48
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "artefacts.dd",
+            "line": 41,
+            "end_line": 49
+          }
         },
         {
           "name": "deployment",
@@ -255,13 +390,23 @@
                 "enum": "deployment-kind"
               },
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "deploy.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "version",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "deploy.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [
@@ -272,10 +417,20 @@
               "max": null,
               "base": "contains",
               "inverse": "captured-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "deploy.dd",
+                "line": 12,
+                "end_line": 12
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "deploy.dd",
+            "line": 9,
+            "end_line": 13
+          }
         },
         {
           "name": "spec",
@@ -290,10 +445,20 @@
               "max": 1,
               "base": "about",
               "inverse": "spec-of",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "deploy.dd",
+                "line": 17,
+                "end_line": 17
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "deploy.dd",
+            "line": 16,
+            "end_line": 18
+          }
         },
         {
           "name": "element",
@@ -307,13 +472,23 @@
               },
               "optional": false,
               "default": "public",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 10,
+                "end_line": 10
+              }
             },
             {
               "name": "note",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [
@@ -324,7 +499,12 @@
               "max": null,
               "base": "satisfies",
               "inverse": "satisfied-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "constrained-by",
@@ -333,10 +513,20 @@
               "max": null,
               "base": "constrains",
               "inverse": "constrains",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 13,
+                "end_line": 13
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 9,
+            "end_line": 14
+          }
         },
         {
           "name": "box",
@@ -347,7 +537,12 @@
               "name": "language",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 18,
+                "end_line": 18
+              }
             }
           ],
           "refs": [
@@ -358,7 +553,12 @@
               "max": null,
               "base": "depends",
               "inverse": "exposed-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 19,
+                "end_line": 19
+              }
             },
             {
               "name": "consumes",
@@ -367,10 +567,20 @@
               "max": null,
               "base": "depends",
               "inverse": "consumed-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 20,
+                "end_line": 20
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 17,
+            "end_line": 21
+          }
         },
         {
           "name": "package",
@@ -381,13 +591,23 @@
               "name": "title",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 24,
+                "end_line": 24
+              }
             },
             {
               "name": "owner",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 25,
+                "end_line": 25
+              }
             }
           ],
           "refs": [
@@ -398,10 +618,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "packages",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 26,
+                "end_line": 26
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 23,
+            "end_line": 27
+          }
         },
         {
           "name": "module",
@@ -416,10 +646,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "modules",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 30,
+                "end_line": 30
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 29,
+            "end_line": 31
+          }
         },
         {
           "name": "type",
@@ -434,10 +674,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "types",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 35,
+                "end_line": 35
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 34,
+            "end_line": 36
+          }
         },
         {
           "name": "class",
@@ -449,13 +699,23 @@
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 39,
+                "end_line": 39
+              }
             },
             {
               "name": "stereotypes",
               "type": "set<text>",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 40,
+                "end_line": 40
+              }
             }
           ],
           "refs": [
@@ -466,7 +726,12 @@
               "max": null,
               "base": "depends",
               "inverse": "derived-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 41,
+                "end_line": 41
+              }
             },
             {
               "name": "owns",
@@ -475,7 +740,12 @@
               "max": null,
               "base": "contains",
               "inverse": "owned-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 42,
+                "end_line": 42
+              }
             },
             {
               "name": "realises",
@@ -484,10 +754,20 @@
               "max": null,
               "base": "depends",
               "inverse": "realised-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 43,
+                "end_line": 43
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 38,
+            "end_line": 44
+          }
         },
         {
           "name": "enum",
@@ -498,11 +778,21 @@
               "name": "values",
               "type": "list<text>",
               "optional": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 47,
+                "end_line": 47
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 46,
+            "end_line": 48
+          }
         },
         {
           "name": "interface",
@@ -515,11 +805,21 @@
                 "enum": "interface-kind"
               },
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 51,
+                "end_line": 51
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 50,
+            "end_line": 52
+          }
         },
         {
           "name": "callable",
@@ -530,13 +830,23 @@
               "name": "returns",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 56,
+                "end_line": 56
+              }
             },
             {
               "name": "fails",
               "type": "set<text>",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 57,
+                "end_line": 57
+              }
             }
           ],
           "refs": [
@@ -547,10 +857,20 @@
               "max": null,
               "base": "depends",
               "inverse": "used-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 58,
+                "end_line": 58
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 55,
+            "end_line": 59
+          }
         },
         {
           "name": "function",
@@ -565,10 +885,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "functions",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 62,
+                "end_line": 62
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 61,
+            "end_line": 63
+          }
         },
         {
           "name": "method",
@@ -580,7 +910,12 @@
               "type": "bool",
               "optional": false,
               "default": false,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 66,
+                "end_line": 66
+              }
             }
           ],
           "refs": [
@@ -591,10 +926,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "methods",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 67,
+                "end_line": 67
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 65,
+            "end_line": 68
+          }
         },
         {
           "name": "operation",
@@ -605,7 +950,12 @@
               "name": "command",
               "type": "text",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 71,
+                "end_line": 71
+              }
             }
           ],
           "refs": [
@@ -616,10 +966,20 @@
               "max": 1,
               "base": "contains",
               "inverse": "operations",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 72,
+                "end_line": 72
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 70,
+            "end_line": 73
+          }
         },
         {
           "name": "sequence",
@@ -634,7 +994,12 @@
               "max": 1,
               "base": "about",
               "inverse": "behaviours",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 77,
+                "end_line": 77
+              }
             },
             {
               "name": "satisfies",
@@ -643,7 +1008,12 @@
               "max": null,
               "base": "satisfies",
               "inverse": "satisfied-in",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 78,
+                "end_line": 78
+              }
             },
             {
               "name": "exercised-by",
@@ -652,10 +1022,20 @@
               "max": null,
               "base": "traces",
               "inverse": "exercises",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "structure.dd",
+                "line": 79,
+                "end_line": 79
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "structure.dd",
+            "line": 76,
+            "end_line": 80
+          }
         }
       ],
       "checks": [
@@ -691,7 +1071,12 @@
             }
           },
           "message": "{r} refines itself through {r.refines}",
-          "fix": "break the cycle: a requirement cannot detail itself"
+          "fix": "break the cycle: a requirement cannot detail itself",
+          "location": {
+            "file": "checks.dd",
+            "line": 15,
+            "end_line": 20
+          }
         },
         {
           "code": "E-INHERITANCE-CYCLE",
@@ -724,7 +1109,12 @@
               }
             }
           },
-          "message": "{c} derives from itself"
+          "message": "{c} derives from itself",
+          "location": {
+            "file": "checks.dd",
+            "line": 22,
+            "end_line": 26
+          }
         },
         {
           "code": "E-OWNERSHIP-CYCLE",
@@ -757,7 +1147,12 @@
               }
             }
           },
-          "message": "{c} owns itself through what it owns: a composition must be a tree"
+          "message": "{c} owns itself through what it owns: a composition must be a tree",
+          "location": {
+            "file": "checks.dd",
+            "line": 28,
+            "end_line": 32
+          }
         },
         {
           "code": "E-DATACLASS-ABSTRACT",
@@ -816,7 +1211,12 @@
               }
             }
           },
-          "message": "{c} is a dataclass and declares the abstract method {m}"
+          "message": "{c} is a dataclass and declares the abstract method {m}",
+          "location": {
+            "file": "checks.dd",
+            "line": 34,
+            "end_line": 38
+          }
         },
         {
           "code": "E-DUPLICATE-IDENTITY",
@@ -866,7 +1266,12 @@
               ]
             }
           },
-          "message": "{d} is declared twice, as {f} is"
+          "message": "{d} is declared twice, as {f} is",
+          "location": {
+            "file": "checks.dd",
+            "line": 40,
+            "end_line": 45
+          }
         },
         {
           "code": "W-PARENT-IGNORED",
@@ -891,7 +1296,12 @@
               ]
             }
           },
-          "message": "{r} carries a parent: field, which ds does not read: nest it or write @refines"
+          "message": "{r} carries a parent: field, which ds does not read: nest it or write @refines",
+          "location": {
+            "file": "checks.dd",
+            "line": 47,
+            "end_line": 51
+          }
         },
         {
           "code": "W-LANGUAGE-UNKNOWN",
@@ -930,7 +1340,12 @@
               ]
             }
           },
-          "message": "{b} says language {b.language}, which is not one lowercase word"
+          "message": "{b} says language {b.language}, which is not one lowercase word",
+          "location": {
+            "file": "checks.dd",
+            "line": 53,
+            "end_line": 57
+          }
         },
         {
           "code": "W-OPERATION-NO-BEHAVIOUR",
@@ -955,7 +1370,12 @@
               ]
             }
           },
-          "message": "{o} has no sequence that says how it is handled"
+          "message": "{o} has no sequence that says how it is handled",
+          "location": {
+            "file": "checks.dd",
+            "line": 59,
+            "end_line": 63
+          }
         },
         {
           "code": "W-REQ-NO-VERIFICATION",
@@ -992,7 +1412,12 @@
               ]
             }
           },
-          "message": "{r} is approved and nothing verifies it"
+          "message": "{r} is approved and nothing verifies it",
+          "location": {
+            "file": "checks.dd",
+            "line": 66,
+            "end_line": 70
+          }
         },
         {
           "code": "W-CST-NO-VERIFICATION",
@@ -1029,7 +1454,12 @@
               ]
             }
           },
-          "message": "{c} is approved and nothing verifies it"
+          "message": "{c} is approved and nothing verifies it",
+          "location": {
+            "file": "checks.dd",
+            "line": 72,
+            "end_line": 76
+          }
         },
         {
           "code": "W-REQ-UNREALISED",
@@ -1094,7 +1524,12 @@
               }
             }
           },
-          "message": "{r} is approved and nothing satisfies it"
+          "message": "{r} is approved and nothing satisfies it",
+          "location": {
+            "file": "checks.dd",
+            "line": 78,
+            "end_line": 82
+          }
         },
         {
           "code": "W-VER-NO-TEST",
@@ -1131,7 +1566,12 @@
               ]
             }
           },
-          "message": "{v} is verified by test and names no tests"
+          "message": "{v} is verified by test and names no tests",
+          "location": {
+            "file": "checks.dd",
+            "line": 84,
+            "end_line": 88
+          }
         },
         {
           "code": "E-CAPTURE-CYCLE",
@@ -1164,7 +1604,12 @@
               }
             }
           },
-          "message": "{d} captures itself"
+          "message": "{d} captures itself",
+          "location": {
+            "file": "checks.dd",
+            "line": 91,
+            "end_line": 95
+          }
         },
         {
           "code": "E-SPEC-PACKAGE-TWICE",
@@ -1212,7 +1657,12 @@
               }
             }
           },
-          "message": "{a} and {b} both declare the package {a.top}"
+          "message": "{a} and {b} both declare the package {a.top}",
+          "location": {
+            "file": "checks.dd",
+            "line": 97,
+            "end_line": 101
+          }
         }
       ],
       "words": {},
