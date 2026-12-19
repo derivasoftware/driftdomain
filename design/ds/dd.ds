@@ -8,7 +8,7 @@
 package driftdomain@drift {
   module dd {                              // drift::dd: one child namespace per tool, the family's rule
     requirement REQ-00901-2 {
-      status: draft
+      status: approved
       @refines REQ-01695-1
       title: The metadomain shall read a set of .dd files through driftcore into one dd-ir/0 domain document, the document the PoC's reader writes for them with each declaration's place beside, and refuse a set it cannot read where it stops
       text:
@@ -35,7 +35,7 @@ package driftdomain@drift {
     }
 
     verification VER-00901-2 {
-      status: draft
+      status: approved
       @requirement REQ-00901-2
       title: Integration tests confirm the reader gives the PoC reader's document, with each declaration's location, byte for byte the recorded one for the grammar's examples and the PoC's domains, and refuses a file that does not parse and a name declared twice with the PoC reader's messages
       text: DS-598; DS-1159: an attribute typed by an enum's full path, declared in another file and module, is read as the enum and dd check loads the domain. Each case of tests/fixtures/reader holds its .dd files and the document the PoC's reader (spike/dd-poc-syntax 9dcc4453) wrote for them, re-recorded by DS-1328 with each declaration's location and equal to it once the locations are taken out; the PoC's domains read several files each, reopened domains and orders among them. The PoC's own harness (spike/dd-poc-domains tools/prove.sh, READER="dd read") agrees.
@@ -49,7 +49,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01692-1 {
-      status: draft
+      status: approved
       @refines REQ-00901-2
       title: dd's domain document shall say where each declaration is written, its file under the domain's folder and its first and last lines, and dd check and dd scene shall place by it
       text:
@@ -70,7 +70,7 @@ package driftdomain@drift {
     }
 
     verification VER-01692-1 {
-      status: draft
+      status: approved
       @requirement REQ-01692-1
       title: Integration tests confirm the zoo's units, rows and check at their lines, a folder's file named by its path inside the folder wherever it is read from, each file under the deepest shared folder, a check with no for found at its line and unplaced when its document says nothing, and each rule of the scene at its check's line
       text: DS-1328. tests/fixtures/scene/zoo.dd and tests/fixtures/reader/domain-driftspec/input; a shop written for the test whose one check has no for and always fails. Every recorded document under tests/fixtures/reader and the engine's .ir.json read from .dd fix the locations of their examples.
