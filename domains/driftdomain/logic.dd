@@ -1,0 +1,69 @@
+// The logic a domain declares: rules on members, checks over instances, predicates and renamed core checks. Their
+// expressions are the rule language's text.
+domain driftdomain {
+  module logic {
+    entity rule : logic "a condition on a member: unnamed (an expression and a severity) or named, with a message" {
+      attribute name: name? "its name, its code when named"
+      attribute severity: name? "the severity of its finding, error when none"
+      attribute expression: expression? "the condition, when it is one expression"
+      attribute when: expression? "with then: read as when implies then"
+      attribute then: expression? "what must hold when when holds"
+      attribute message: text? "what its finding says"
+    }
+
+    entity check : logic "a code of the domain: the bindings it ranges over, its condition and its finding" {
+      attribute code: name "its code, the finding's"
+      attribute severity: name "its severity, one the domain declares"
+      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what it ranges over; none, one evaluation over the workspace"
+      attribute where: expression? "the bindings it keeps"
+      attribute quantifier: quantifier? "never or always; none, every binding kept is a finding"
+      attribute condition: expression? "what never or always holds"
+      ref values -> value-entry [0..*] : contains ordered "names its message reads"
+      attribute subject: expression? "report at: the finding's subject"
+      attribute place: expression? "place at: where the finding is written, apart from its subject (DS-1048)"
+      attribute binds: names = [] "the entities the finding binds besides its subject (DS-1126)"
+      attribute message: text? "what its finding says, {variables} filled"
+      attribute fix: text? "how to clear it"
+    }
+
+    entity binding : logic "a variable over every instance of a kind" {
+      ref kind -> kinds.entity [1] : names "the kind"
+      attribute variable: name "the variable"
+    }
+
+    entity element-binding : logic "a variable over every member of a collection, or every target a ref writes" {
+      attribute variable: name "the variable"
+      attribute collection: expression "the collection"
+    }
+
+    entity cycle-binding : logic "each cycle of a ref over a kind, once, as its closed path" {
+      attribute variable: name "the variable"
+      attribute ref: name "the ref the cycle follows"
+      ref kind -> kinds.entity [1] : names "the kind"
+    }
+
+    entity group-binding : logic "each group of instances of a kind with the same key, in instance order" {
+      attribute variable: name "the group's variable"
+      ref kind -> kinds.entity [1] : names "the kind"
+      attribute member: name "the variable of each member"
+      attribute key: expression "what the members share"
+    }
+
+    entity value-entry : logic "a name a check's message reads, and the expression it stands for" {
+      attribute key: name "the name"
+      attribute value: expression "the expression"
+    }
+
+    entity predicate : logic "a named condition over typed parameters, callable in checks, recursive if it calls itself" {
+      attribute name: name "the predicate's name"
+      ref parameters -> binding [1..*] : contains ordered "its typed parameters"
+      attribute expression: expression "what it holds"
+    }
+
+    entity rename : logic "a free check of the core under the domain's own code and severity" {
+      attribute core: name "the core's check"
+      attribute code: name "the domain's code for it"
+      attribute severity: name "the domain's severity for it"
+    }
+  }
+}

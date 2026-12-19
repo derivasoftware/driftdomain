@@ -66,6 +66,24 @@ dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
 `python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
 
+## dd's own language in .dd (DS-1331)
+
+`domains/driftdomain` is the metadomain: the `.dd` language described in `.dd`, one file per module (files, kinds,
+relations, logic, catalogue, presentation, instances). Each kind is a construct of the grammar, named as
+`grammar/grammar.js` names it with `-` for `_` (`severity_row` is `severity-row`); each field the grammar gives a
+construct is an attribute or a ref of the same name, and what a construct holds are its `contains` refs. The rule
+language's expressions, a type, a multiplicity and a meaning are text. `test_metadomain` holds it to the grammar's
+node types both ways, so a construct added to the grammar needs its kind here.
+
+A domain can be written as its instances; the kinds are the language's keywords, so each is written with its domain
+(`tests/fixtures/metadomain/shop.dd`):
+
+```bash
+dd read domains/driftdomain
+dd check domains/driftdomain tests/fixtures/metadomain/shop.dd
+dd-live serve domains/driftdomain
+```
+
 ## The domain generator (DS-966)
 
 A domain as C++ a tool compiles against: `python -m driftdomain.ir <domain.ir.json> --out <dir>` (Python, the standard

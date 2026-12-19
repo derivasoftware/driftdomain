@@ -1,0 +1,58 @@
+// A small domain written as the metadomain's instances (DS-1331): the kinds are the language's keywords, so each is
+// written with its domain, driftdomain:kinds.entity. dd check finds nothing in it.
+driftdomain:files.source-file shop-dd {
+  @items shop
+}
+
+driftdomain:files.domain shop {
+  name: "shop"
+  @items sales status order customer placed-by-rule
+}
+
+driftdomain:files.module sales {
+  name: "sales"
+}
+
+driftdomain:kinds.enum status {
+  name: "status"
+  values: [open, paid]
+}
+
+driftdomain:kinds.entity customer {
+  name: "customer"
+  meaning: "who buys"
+}
+
+driftdomain:kinds.entity order {
+  name: "order"
+  meaning: "what a customer buys"
+  @base customer
+  @items total placed-by
+}
+
+driftdomain:kinds.attribute total {
+  name: "total"
+  type: "int"
+  modifier: [derived]
+}
+
+driftdomain:kinds.ref placed-by {
+  name: "placed-by"
+  multiplicity: "[1]"
+  inverse: "orders"
+  @target customer
+}
+
+driftdomain:logic.check placed-by-rule {
+  code: "E-ORDER-NO-CUSTOMER"
+  severity: "error"
+  quantifier: never
+  condition: "empty(o.placed-by)"
+  message: "{o} is placed by no customer"
+  @bindings each-order
+}
+
+driftdomain:logic.binding each-order {
+  variable: "o"
+  @kind order
+}

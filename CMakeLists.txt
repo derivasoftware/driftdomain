@@ -136,7 +136,10 @@ foreach(test_source ${driftdomain_TESTS})
                                                     DD_ENGINE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/engine"
                                                     DD_DOMAINS="${DD_DRIFTSPEC}/domains"
                                                     DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
-                                                    DD_INSTANCE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/instances")
+                                                    DD_INSTANCE_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/instances"
+                                                    DD_METADOMAIN="${CMAKE_SOURCE_DIR}/domains/driftdomain"
+                                                    DD_METADOMAIN_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/metadomain"
+                                                    DD_GRAMMAR_NODE_TYPES="${CMAKE_SOURCE_DIR}/grammar/src/node-types.json")
   add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
 

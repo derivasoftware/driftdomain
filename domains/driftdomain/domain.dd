@@ -1,0 +1,38 @@
+// The metadomain (DS-1331, REQ-01693-1): the .dd language described in .dd. Each kind is one construct the grammar
+// (grammar/grammar.js) accepts, named as the grammar names it with '-' for '_' (severity_row is severity-row); each
+// field the grammar gives a construct is an attribute or a ref of the same name; the constructs a construct holds are
+// its contains refs. The rule language's expressions are text here: they are read by dd, not described (out of
+// DS-1331's scope). tests/integration/drift/dd/test_metadomain.cpp holds this description to the grammar.
+domain driftdomain {
+  // the field type families: what a construct's field holds, read as text
+  type name : text
+  type names : list<text>
+  type pattern : text
+  type expression : text
+  type meaning : text
+
+  enum severity-flag { fails, kept-apart }
+  enum quantifier { never, always }
+  enum modifier { derived, identity, held, syntax }
+  enum side { from, to }
+  enum cardinality { one, many }
+
+  relation contains "the construct holds the construct written inside it"
+  relation names "a construct names another declaration by its name"
+
+  severity error fails editor error
+  severity warning editor warning
+
+  order {
+    files.source-file, files.domain, files.module, files.layer, files.extension,
+    kinds.trait, kinds.entity, kinds.uses-trait, kinds.name-rule, kinds.revision-rule, kinds.enum, kinds.type-alias,
+    kinds.attribute, kinds.ref, kinds.transitions,
+    relations.relation, relations.relation-end,
+    logic.rule, logic.check, logic.binding, logic.element-binding, logic.cycle-binding, logic.group-binding,
+    logic.value-entry, logic.predicate, logic.rename,
+    catalogue.code, catalogue.severity-row, catalogue.order,
+    presentation.words, presentation.word-entry, presentation.notation, presentation.notation-entry,
+    presentation.palette, presentation.palette-entry,
+    instances.instance, instances.field, instances.link
+  }
+}

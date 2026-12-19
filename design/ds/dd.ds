@@ -84,6 +84,44 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.GivesEachRuleOfTheSceneTheFileAndLineOfItsCheck
     }
 
+    requirement REQ-01693-1 {
+      status: approved
+      @refines REQ-01695-1
+      title: The metadomain shall be written in .dd in domains/driftdomain, a kind for each construct of the .dd grammar and a member for each of its fields, so that dd reads, checks and draws its own language as it does any domain
+      text:
+        domains/driftdomain holds the domain driftdomain, one file per module (files, kinds, relations, logic,
+        catalogue, presentation, instances). Each construct the grammar's parse tree holds above the rule language
+        and the values is a kind named as the grammar names it, '-' for '_' (severity_row is severity-row); each
+        field the grammar gives that construct is an attribute or a ref of the same name; each construct it holds is
+        the target of one of its contains refs. No kind names a construct the grammar does not have. The rule
+        language's expressions, a type, a multiplicity, a meaning and a literal are text. dd read gives its document
+        with no error, dd check holds a domain written as its instances to it, and dd scene and dd-live draw it.
+      rationale:
+        DS-1331 (under DS-1330, resuming the epic DS-593): driftspec has its domain in .dd and driftdomain had none;
+        REQ-01695-1 asks that the metadomain be written in the same files and syntax. Naming each kind after its
+        grammar construct makes the grammar the oracle: a construct added to the grammar and not to the metadomain,
+        or a kind kept after its construct is gone, fails the test. Generating dd's reader from it is out of scope
+        (DS-1204 and later); what the language cannot say of itself is listed in the merge request.
+      tags: dd, metadomain, grammar
+    }
+
+    verification VER-01693-1 {
+      status: approved
+      @requirement REQ-01693-1
+      title: Integration tests confirm the metadomain names a kind for every construct of the grammar's node types and no other, each field of a construct a member of its kind and each construct it holds a contains target, and that dd read, dd check of a domain written as its instances, dd scene and dd-live take it without error
+      text: DS-1331. grammar/src/node-types.json walked from source_file, the rule language's expressions and the values (doc, list, map, type, multiplicity, union, chain, flag, badge, tip) left as text and rule_block seen through; domains/driftdomain read by Reader; tests/fixtures/metadomain/shop.dd, a small domain written as the metadomain's instances, with no finding, and broken.dd with a missing name, a base that names no entity and a severity flag outside its enum.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.GivesEachFieldOfAConstructAMemberOfItsKind
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.HoldsEachConstructAConstructHoldsByAContainsRef
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdReadGivesItsDocumentWithNoError
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdCheckFindsNothingInADomainWrittenAsItsInstances
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdCheckFindsWhatABrokenDomainBreaks
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdSceneDrawsEveryKind
+        tests/integration/python/test_live_session.py::TestLive::test_serves_the_metadomain_and_a_domain_written_as_its_instances_with_no_finding
+    }
+
     requirement REQ-01634-1 {
       status: draft
       @refines REQ-00901-2

@@ -103,6 +103,18 @@ class TestLive:
         assert {f["file"] for f in session.findings} == {"broken/finding.dd"}
         assert len(session.coverage) == len(expected.get("coverage", []))
 
+    def test_serves_the_metadomain_and_a_domain_written_as_its_instances_with_no_finding(self, session_engine, tmp_path):
+        # DS-1331: dd's own language, domains/driftdomain, seen live as any domain is, shop.dd beside it
+        from drift_core.live.live_session import Live
+        metadomain = Path(__file__).resolve().parents[3] / "domains" / "driftdomain"
+        folder = tmp_path / "driftdomain"
+        shutil.copytree(metadomain, folder)
+        shutil.copy(FIXTURES / "metadomain" / "shop.dd", folder / "shop.dd")
+        session = Live(str(folder))
+        assert session.reload() and session.error == ""
+        assert session.findings == [] and session.title == "driftdomain"
+        assert "<html" in session.page
+
     def test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live(self):
         done = subprocess.run([sys.executable, "-m", "driftdomain.live", "--version"], capture_output=True, text=True,
                               check=True)

@@ -1,0 +1,18 @@
+// The relation kinds a domain or a layer declares.
+domain driftdomain {
+  module relations {
+    entity relation : static "a relation kind: its meaning, its one parent relation and the kinds each end takes" {
+      attribute name: name "the relation's name"
+      attribute base: name? "its parent relation"
+      attribute meaning: meaning? "what the relation says"
+      ref ends -> relation-end [0..2] : contains ordered "its from end and its to end"
+    }
+
+    entity relation-end : static "one end of a relation: the kinds it takes and how many" {
+      attribute side: side "from or to"
+      ref kind -> kinds.entity [0..*] : names "the kinds the end takes: one, a union, or any kind when none"
+      attribute any-kind: bool = false "the end takes any kind (*)"
+      attribute cardinality: cardinality? "one or many"
+    }
+  }
+}

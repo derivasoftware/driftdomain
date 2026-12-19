@@ -1,0 +1,16 @@
+// A domain the metadomain finds broken (DS-1331): a domain with no name, an entity whose base is no entity, and a
+// severity flag outside its enum.
+driftdomain:files.domain shop {
+  @items order
+}
+
+driftdomain:kinds.entity order {
+  name: "order"
+  @base shop
+}
+
+driftdomain:catalogue.severity-row loud {
+  name: "loud"
+  editor: "error"
+  flag: [fails, noisy]
+}

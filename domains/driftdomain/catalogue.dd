@@ -1,0 +1,22 @@
+// The domain's catalogue: its codes, its severities and the order its entities are listed in.
+domain driftdomain {
+  module catalogue {
+    entity code : static "a code of the catalogue, in order: its severity, its meaning, its fix and a note on it" {
+      attribute code: name "the code"
+      attribute severity: name "its severity"
+      attribute meaning: meaning? "what a finding of it means"
+      attribute fix: meaning? "how to clear it"
+      attribute note: meaning? "a note on the code itself (DS-1183)"
+    }
+
+    entity severity-row : static "a severity: whether a finding of it fails the check or is kept apart, and the editor's word" {
+      attribute name: name "the severity's name"
+      attribute flag: set<severity-flag> = [] "fails, kept-apart"
+      attribute editor: name "the editor's word for it"
+    }
+
+    entity order : static "the order the domain's entities are listed in, whatever the files'" {
+      ref entities -> kinds.entity [0..*] : names "the entities, in order"
+    }
+  }
+}

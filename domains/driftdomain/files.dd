@@ -1,0 +1,29 @@
+// What a .dd file holds at its top, and the blocks that group a domain's declarations.
+domain driftdomain {
+  module files {
+    entity source-file : static top "a .dd file: top traits, domains, layers and instances, in the order written" {
+      ref items -> kinds.trait | domain | layer | instances.instance [0..*] : contains ordered "what the file declares"
+    }
+
+    entity domain : static "a domain: a tool's kinds, relations, checks and words; reopened in several files, one domain" {
+      attribute name: name "the domain's name, the first part of each of its kinds' qualified names"
+      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.check | presentation.words | presentation.notation | presentation.palette | relations.relation | kinds.type-alias | catalogue.code | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the domain declares, in file order"
+    }
+
+    entity module : static "a group of a domain's declarations; it nests, and a module reopened is one" {
+      attribute name: name "the module's name, a part of the dotted names of what it holds"
+      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.check | presentation.words | presentation.notation | presentation.palette | relations.relation | kinds.type-alias | catalogue.code | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the module declares"
+    }
+
+    entity layer : static "relations between domains loaded together, and entities of those domains extended from outside" {
+      attribute name: name "the layer's name"
+      attribute uses: names "the domains the layer joins"
+      ref items -> relations.relation | extension [0..*] : contains ordered "the layer's relations and extensions"
+    }
+
+    entity extension : static "attributes given to an entity of a domain the layer uses, the domain unedited (DS-1004)" {
+      attribute entity: name "the entity extended, by its qualified name"
+      ref attributes -> kinds.attribute [0..*] : contains ordered "the attributes it gains"
+    }
+  }
+}
