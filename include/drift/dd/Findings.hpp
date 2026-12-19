@@ -29,6 +29,8 @@ class Findings {
   void emitAt(const std::string& code, const Instance& about, const drift::core::finding::Location& placed,
               const std::string& message, const std::vector<std::string>& bound = {});
   void emitFree(const std::string& code, const std::string& message);
+  /// A finding with no subject at the place of what raised it: a check with no for, where it is written (DS-1328).
+  void emitFree(const std::string& code, const std::string& message, const drift::core::finding::Location& placed);
   void clear() { reported_.clear(); }
   /// The findings so far, sorted (no place first, then file, line, code, subject, message, severity, bound keys), each
   /// once.

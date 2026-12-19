@@ -23,6 +23,8 @@ dev = ["pytest", "pydantic>=2"]
 [project.scripts]
 # named driftdomain, not dd: a dd script would shadow coreutils' dd in every venv it is installed in
 driftdomain = "driftdomain.installed:Installed.run"
+# the live viewer of a folder of .dd files, on driftcore's live session (DS-1327)
+dd-live = "driftdomain.live:main"
 
 [tool.scikit-build]
 cmake.build-type = "Release"

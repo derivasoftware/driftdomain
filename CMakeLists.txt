@@ -88,6 +88,11 @@ target_compile_definitions(driftdomain_dd PRIVATE DRIFTDOMAIN_VERSION="${driftdo
 add_executable(dd tools/dd/main.cpp)
 target_link_libraries(dd PRIVATE driftdomain::dd)
 
+# driftcore's live session (drift_core.live, DS-1071), which dd-live follows (src/driftdomain/live.py, DS-1327): copied
+# into the build for a checkout's dd-live and its tests, and carried in the wheel beside driftdomain, as driftspec's
+# wheel carries it; both pin the same driftcore (driftcore's RELEASING.md, case 1)
+file(COPY "${driftcore_SOURCE_DIR}/python/drift_core" DESTINATION "${CMAKE_BINARY_DIR}/python" PATTERN __pycache__ EXCLUDE)
+
 # the wheel (pyproject.toml, DS-979): dd and the style beside the Python package (the driftspec domain is driftspec's,
 # DS-1190), and
 # BUILD_INFO, its version then the git sha it is built from (CI_COMMIT_SHA in CI, else the checkout's HEAD)
@@ -107,6 +112,7 @@ if(DRIFTDOMAIN_WHEEL)
   install(DIRECTORY runtime/include/drift DESTINATION driftdomain/runtime/include COMPONENT wheel)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
+  install(DIRECTORY "${driftcore_SOURCE_DIR}/python/drift_core" DESTINATION . COMPONENT wheel PATTERN __pycache__ EXCLUDE)
 endif()
 
 # The tests (DS-1190): what follows builds them, and they read driftspec's domain at driftspec.pin, which the configure

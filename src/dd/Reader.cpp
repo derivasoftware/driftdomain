@@ -46,15 +46,35 @@ Json Reader::document(const std::vector<std::string>& paths) {
 Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& texts) {
   drift::core::parse::Parser parser(DdLanguage::language());
   const std::vector<drift::core::parse::ParsedFile> parsed = parser.parseAll(texts);
+  const std::vector<std::string> named = sources(texts);
   std::vector<SyntaxTree> trees;
   for (const drift::core::parse::ParsedFile& file : parsed) {
     if (file.hasEncodingError)
       throw ReadError(file.path + ":" + std::to_string(file.errorLine) + ":" + std::to_string(file.errorColumn) + ": not UTF-8");
     trees.emplace_back(file);
+    trees.back().source(named[trees.size() - 1]);
     if (ts_node_has_error(trees.back().root()))
       throw ReadError(trees.back().place(SyntaxTree::firstError(trees.back().root())) + ": syntax error");
   }
   return DocumentReader(trees).document();
+}
+
+// each file under the deepest folder holding them all, so a document names its files the same wherever the folder is
+// read from: a folder's files by their path inside it, a file read alone by its name (DS-1328)
+std::vector<std::string> Reader::sources(const std::vector<std::pair<std::string, std::string>>& texts) {
+  std::vector<std::filesystem::path> folders;
+  for (const auto& text : texts) folders.push_back(std::filesystem::path(text.first).lexically_normal().parent_path());
+  std::filesystem::path common = folders.empty() ? std::filesystem::path() : folders.front();
+  for (const std::filesystem::path& folder : folders) {
+    std::filesystem::path shared;
+    auto a = common.begin();
+    for (auto b = folder.begin(); a != common.end() && b != folder.end() && *a == *b; ++a, ++b) shared /= *a;
+    common = shared;
+  }
+  std::vector<std::string> out;
+  for (const auto& text : texts)
+    out.push_back(std::filesystem::path(text.first).lexically_normal().lexically_relative(common).generic_string());
+  return out;
 }
 
 std::string Reader::written(const Json& document) { return document.dump(2, ' ', false) + "\n"; }

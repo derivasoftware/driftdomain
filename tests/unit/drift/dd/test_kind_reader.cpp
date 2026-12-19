@@ -39,7 +39,7 @@ TEST(TestKindReader, ReadsAnEnumsFamilyAndATargetsForms) {
   const Names names(trees);
   const KindReader kinds(names);
   EXPECT_EQ(kinds.enumeration(trees[0], ParsedDd::first(trees[0].root(), "enum")).dump(),
-            R"({"name":"s","values":["a","b"],"family":"text"})");
+            R"({"name":"s","values":["a","b"],"family":"text","location":{"file":"a.dd","line":2,"end_line":2}})");
   const Json entity = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
   EXPECT_EQ(entity["refs"][0]["target"].dump(), R"(["e","f"])");
   EXPECT_EQ(entity["refs"][1]["target"], "*");

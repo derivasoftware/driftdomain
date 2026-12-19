@@ -37,7 +37,12 @@
               "type": "int",
               "optional": true,
               "meaning": "how heavy",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "quantifiers.dd",
+                "line": 5,
+                "end_line": 5
+              }
             },
             {
               "name": "tags",
@@ -45,7 +50,12 @@
               "optional": false,
               "meaning": "words about it",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "quantifiers.dd",
+                "line": 6,
+                "end_line": 6
+              }
             }
           ],
           "refs": [
@@ -57,10 +67,20 @@
               "base": "depends",
               "inverse": "needed-by",
               "meaning": "the parts it needs",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "quantifiers.dd",
+                "line": 7,
+                "end_line": 7
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "quantifiers.dd",
+            "line": 4,
+            "end_line": 8
+          }
         }
       ],
       "checks": [
@@ -110,7 +130,12 @@
               }
             }
           },
-          "message": "{p} is outweighed"
+          "message": "{p} is outweighed",
+          "location": {
+            "file": "quantifiers.dd",
+            "line": 11,
+            "end_line": 15
+          }
         },
         {
           "code": "W-NEEDS-LIGHT",
@@ -176,7 +201,12 @@
               ]
             }
           },
-          "message": "{p} needs only light parts: {listed}"
+          "message": "{p} needs only light parts: {listed}",
+          "location": {
+            "file": "quantifiers.dd",
+            "line": 18,
+            "end_line": 23
+          }
         },
         {
           "code": "W-TAGGED-OLD",
@@ -227,7 +257,12 @@
               ]
             }
           },
-          "message": "{p} is tagged old among {every}"
+          "message": "{p} is tagged old among {every}",
+          "location": {
+            "file": "quantifiers.dd",
+            "line": 26,
+            "end_line": 31
+          }
         },
         {
           "code": "N-PLAIN-TAGS",
@@ -292,7 +327,12 @@
               }
             }
           },
-          "message": "{p} has only known tags"
+          "message": "{p} has only known tags",
+          "location": {
+            "file": "quantifiers.dd",
+            "line": 34,
+            "end_line": 38
+          }
         }
       ],
       "words": {},

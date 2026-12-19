@@ -82,6 +82,150 @@ package driftdomain@driftdomain {
     }
   }
 
+  module live {                              // driftdomain.live: dd-live, the tool driftcore's live session follows
+
+    requirement REQ-01691-1 {
+      status: draft
+      @refines REQ-01677-1
+      title: dd-live shall serve a folder of .dd files in driftcore's live viewer, dd scene's page reloaded on every save, dd check's findings of the instances written beside the domain, and each node of the scene taken to the lines of its declaration
+      text:
+        dd-live serve <folder> [--port N] [--open] runs driftcore's live session (drift_core.live, DS-1071) with
+        driftdomain.live as the tool it follows, the shape drift_core.live.engine documents; dd-live's other commands
+        (focus, note, highlight, clear, selection, state, mcp) are the session's operations, as driftspec-live's are.
+        The session watches every .dd file below the folder, hidden folders aside. A file whose first word opens a
+        domain block is the domain's; any other .dd file is an instance file. Each version is loaded once: the page is
+        dd scene -f html over the domain, with --instances when the folder holds instance files; the findings and the
+        coverage are dd check's of those instances, at their files in the folder, and none without instances; the
+        counts are the units (entities, traits, enums) and the refs dd read's document holds. A version dd refuses (a .dd it cannot
+        read or parse, a folder with no domain file) is the session's error, told to every page, and the session goes
+        on watching. Each node of the scene that dd read's document places (a unit, an attribute, a ref, a check's
+        rule; REQ-01692-1) is found at the file and the lines the document gives, its file taken under the folder the
+        domain's files share; a row it does not place (an enum's values) is found at its unit, and the domain and its
+        modules have no place. Findings are coloured by dd's severities where a domain declares
+        none (error fails, coverage is kept apart), and dd draws no diagram apart from its scene. driftdomain's wheel
+        carries drift_core beside driftdomain and installs a dd-live script; a checkout's build copies drift_core into
+        build/python.
+      rationale:
+        DS-1327 (under DS-1180): the live server is driftcore's and generic; only ds had a tool for it, so a domain
+        could only be seen as a fixed page (dd scene -f html). The places are dd's (DS-1328, the Owner, 2026-12-19:
+        dd keeps where each declaration is written, no tool scans the .dd text for it). A finding with no subject (a
+        check with no for) is at the check, in the domain's files. The wheel carries drift_core as driftspec's does, from the driftcore dd is built on: both pin the
+        same driftcore (driftcore's RELEASING.md, case 1), so the copy either wheel installs last is the same. The
+        viewer's defects with domains that are not ds's (arrows, cut names, ds's vocabulary) are driftcore's, carded
+        apart.
+      tags: dd, live, viewer, cli, packaging
+      note: dd's own (REQ-01677-1): one of its use cases on the core's viewer service
+    }
+
+    verification VER-01691-1 {
+      status: draft
+      @requirement REQ-01691-1
+      title: Integration tests confirm dd-live serves the driftspec domain's fixture as the core's viewer, reloads it on a save and tells a .dd that does not parse without stopping, takes an entity to its lines, and shows dd check's findings of instances written beside a domain
+      text: DS-1327. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server; tests/fixtures/instances' domain with its broken instances against broken.findings.json. tests/unit/python/test_live.py covers the classes with dd as a double, over tests/fixtures/scene/zoo.dd.
+      method: test
+      tests:
+        tests/integration/python/test_live_session.py::TestLive::test_serves_the_driftspec_domain_as_the_cores_viewer_with_dd_scenes_page
+        tests/integration/python/test_live_session.py::TestLive::test_a_save_reloads_the_page_and_a_dd_that_does_not_parse_is_told_not_fatal
+        tests/integration/python/test_live_session.py::TestLive::test_takes_an_entity_of_the_scene_to_its_line_in_its_dd_file
+        tests/integration/python/test_live_session.py::TestLive::test_shows_dd_checks_findings_of_the_instances_beside_the_domain_at_their_lines
+        tests/integration/python/test_live_session.py::TestLive::test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live
+    }
+
+    class Place {                            // where a declaration is written: its file and its first and last lines
+      @requirement REQ-01691-1
+      + file: str
+      + line: int
+      + end_line: int
+    }
+
+    class Entity {                           // a declaration as the session reads it, named as dd scene's node
+      @requirement REQ-01691-1
+      + id: str
+      + kind: str
+      + name: str
+      + location: Place
+      + expected: bool
+      + fields: dict
+      + scope: str
+    }
+
+    class Declarations {                     // the places dd read's document gives a domain's declarations
+      @requirement REQ-01691-1
+      + folder: str
+      + entities: dict[str, Entity]
+      + written: dict[str, int]
+      + domain(domain: dict) -> None
+      + add(identity: str, kind: str, written: dict, name: str) -> None
+      + in_file(path: str) -> list[Entity]
+    }
+
+    class DomainModel {                      // a version's model as the session reads it
+      @requirement REQ-01691-1
+      + declarations: Declarations
+      + entities: dict[str, Entity]
+      + relations: list
+      + breaches: dict
+      + in_file(path: str) -> list[Entity]
+    }
+
+    class Finding {                          // one of dd check's findings at its place in the folder
+      @requirement REQ-01691-1
+      + code: str
+      + severity: str
+      + message: str
+      + subject: str
+      + location: Place
+    }
+
+    class Report {                           // a version's findings, its coverage and its counts
+      @requirement REQ-01691-1
+      + findings: list[Finding]
+      + coverage: list[Finding]
+      + counts: dict
+    }
+
+    class Dd {                               // the dd command: the wheel's, or a checkout's build/dd
+      @requirement REQ-01691-1
+      + command: str
+      + run(args: list[str], fails_ok: bool) -> str
+    }
+
+    class Workspace {                        // one version of the folder, loaded once
+      @requirement REQ-01691-1
+      + dd: Dd | None                       // class-wide: the dd every version runs; the tests set a double
+      + files: dict[str, str]
+      + root: str
+      + domain_root: str                    // the folder the domain's files share: dd names their files under it
+      + held: tempfile.TemporaryDirectory
+      + domain_dir: str
+      + instances_dir: str
+      + has_domain: bool
+      + has_instances: bool
+      - _report: Report | None
+      - _declarations: Declarations | None
+      + command() -> Dd
+      + declarations() -> Declarations
+      + domain() -> list[str]
+      + instances() -> list[str]
+      + model() -> DomainModel
+      + page(title: str, focus: list[str], line: bool) -> str
+      + report() -> Report
+      + finding(written: dict) -> Finding
+      + find(identity: str) -> Entity | None
+    }
+
+    class Command {                          // one command line of dd-live
+      @requirement REQ-01691-1
+      + port: int
+      + tone: str
+      + add: bool
+      + args: list[str]
+      + name: str
+      + static option(args: list[str], flag: str, default: object) -> object
+      + word(k: int, default: str) -> str
+    }
+  }
+
   module ir {                                // driftdomain.ir
 
     requirement REQ-00903-1 {

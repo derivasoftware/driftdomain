@@ -1,0 +1,333 @@
+"""dd-live: a domain seen live while it is written (DS-1327).
+
+    dd-live serve <folder> [--port 4747] [--open]   the viewer in the browser, following the folder's .dd files
+    dd-live focus <identity>                         take the reader to an identity
+    dd-live note <identity> <text> [--tone t]        a bubble on an identity (empty text removes it)
+    dd-live highlight <identity>... [--tone t] [--add]
+    dd-live clear [notes|highlights|all]
+    dd-live selection                                what the reader has selected
+    dd-live state                                    version, the findings
+    dd-live mcp [--port 4747]                        the same, as MCP tools over stdio
+
+<folder> holds a domain's .dd files, and may hold instances written in .dd beside them: a file that opens a domain
+block is the domain's, any other .dd file an instance file. The session reloads on every save: the page is dd scene's,
+over the instances when there are any, the findings are dd check's of those instances, and where each node of
+the scene is written is what dd read's document says (DS-1328).
+
+The session is driftcore's (drift_core.live, DS-1071): this module is the tool it follows (engine.tool), the shape
+drift_core.live.engine documents, and dd-live is its command line, as driftspec-live is ds's.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+
+from driftdomain.installed import Installed
+
+PORT = 4747
+
+
+@dataclass(frozen=True)
+class Place:
+    """Where a declaration is written: its file, absolute, and its first and last lines."""
+
+    file: str
+    line: int
+    end_line: int
+
+
+@dataclass
+class Entity:
+    """A declaration of the domain as the session reads it: its identity in dd scene's scene, its kind there (domain,
+    module, entity, trait, enum, attribute, ref, value or rule), its name and where it is written."""
+
+    id: str
+    kind: str
+    name: str
+    location: Place
+    expected: bool = False  # the session's rule list reads it: no declaration of a domain is an expected one
+    fields: dict = field(default_factory=dict)
+    scope: str = ""
+
+
+class Declarations:
+    """The places of a domain's declarations as dd read's document gives them (DS-1328): each unit (entity, trait,
+    enum), each of its attributes and refs and each check, named as dd scene names its node, at the file and lines the
+    document says, its file taken from the folder the domain files share. A node the document gives no place (the
+    domain, a module, an enum's values) has none of its own."""
+
+    UNITS = ("entities", "traits", "enums")
+    KIND = {"entities": "entity", "traits": "trait", "enums": "enum"}
+
+    def __init__(self, document: dict, folder: str):
+        self.folder: str = folder
+        self.entities: dict[str, Entity] = {}
+        self.written: dict[str, int] = {}  # each kind of declaration, counted as the document holds it
+        for domain in document.get("domains", []):
+            self.domain(domain)
+
+    def domain(self, domain: dict) -> None:
+        name = domain.get("name", "")
+        for key in self.UNITS:
+            for unit in domain.get(key, []):
+                identity = f"{name}:{unit.get('name', '')}"
+                self.add(identity, self.KIND[key], unit)
+                for row in ("attributes", "refs"):
+                    for member in unit.get(row, []):
+                        self.add(f"{identity}#{member.get('name', '')}", row[:-1], member)
+        for k, check in enumerate(domain.get("checks", []), start=1):  # dd scene numbers a domain's rules so
+            self.add(f"{name}:{check.get('code', '')}#{k}", "rule", check, check.get("code", ""))
+
+    def add(self, identity: str, kind: str, written: dict, name: str = "") -> None:
+        self.written[kind] = self.written.get(kind, 0) + 1
+        at = written.get("location")
+        if not at or identity in self.entities:  # a name written twice keeps its first place
+            return
+        place = Place(os.path.join(self.folder, at["file"]), int(at["line"]), int(at.get("end_line", at["line"])))
+        name = name or written.get("name", "").rsplit(".", 1)[-1]  # a unit's name without the modules it sits in
+        self.entities[identity] = Entity(identity, kind, name, place)
+
+    def in_file(self, path: str) -> list[Entity]:
+        want = os.path.realpath(path)
+        return [e for e in self.entities.values() if os.path.realpath(e.location.file) == want]
+
+
+class DomainModel:
+    """A version's model as the session reads it: its declarations, and no relation or breach of its own (dd draws
+    them in the scene)."""
+
+    def __init__(self, declarations: Declarations):
+        self.declarations = declarations
+        self.entities: dict[str, Entity] = declarations.entities
+        self.relations: list = []
+        self.breaches: dict = {}
+
+    def in_file(self, path: str) -> list[Entity]:
+        return self.declarations.in_file(path)
+
+
+@dataclass(frozen=True)
+class Finding:
+    code: str
+    severity: str
+    message: str
+    subject: str
+    location: Place
+
+
+@dataclass
+class Report:
+    findings: list[Finding]
+    coverage: list[Finding]
+    counts: dict
+
+
+class Dd:
+    """The dd command: the wheel's, or a checkout's build/dd."""
+
+    def __init__(self, command: str | None = None):
+        self.command: str = command or os.environ.get("DD_LIVE_DD") or str(Installed().dd())
+
+    def run(self, args: list[str], fails_ok: bool = False) -> str:
+        """dd's output; a refusal (exit 2, or 1 where findings cannot explain it) raised with what dd said."""
+        done = subprocess.run([self.command, *args], capture_output=True, text=True)
+        if done.returncode == 0 or (fails_ok and done.returncode == 1):
+            return done.stdout
+        raise RuntimeError(done.stderr.strip() or f"dd {args[0]} exited {done.returncode}")
+
+
+def opens_domain(text: str) -> bool:
+    """Whether a .dd file is a domain's: its first word, after blank lines and // comments, opens a domain block."""
+    for raw in text.split("\n"):
+        line = raw.split("//", 1)[0].strip()
+        if line:
+            return re.match(r"domain\b", line) is not None
+    return False
+
+
+class Workspace:
+    """One version of the folder, loaded once: its domain files and its instance files written apart in a folder of
+    its own, as dd reads them, and every answer of dd read from there. Paths in what it answers are the folder's."""
+
+    dd: Dd | None = None  # the dd command every version runs; set by the tests to a double
+
+    def __init__(self, files: dict[str, str]):
+        self.files: dict[str, str] = {os.path.realpath(p): t for p, t in files.items()}
+        self.root: str = os.path.commonpath([os.path.dirname(p) for p in self.files]) if self.files else ""
+        mine = [p for p, t in self.files.items() if opens_domain(t)]
+        self.domain_root: str = os.path.commonpath([os.path.dirname(p) for p in mine]) if mine else self.root
+        self.held: tempfile.TemporaryDirectory = tempfile.TemporaryDirectory(prefix="dd-live-")
+        self.domain_dir: str = os.path.join(self.held.name, "domain")
+        self.instances_dir: str = os.path.join(self.held.name, "instances")
+        self.has_domain: bool = False
+        self.has_instances: bool = False
+        for path, text in self.files.items():
+            is_domain = opens_domain(text)
+            self.has_domain |= is_domain
+            self.has_instances |= not is_domain
+            target = os.path.join(self.domain_dir if is_domain else self.instances_dir, os.path.relpath(path, self.root))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8") as out:
+                out.write(text)
+        self._report: Report | None = None
+        self._declarations: Declarations | None = None
+
+    def command(self) -> Dd:
+        return Workspace.dd or Dd()
+
+    def domain(self) -> list[str]:
+        if not self.has_domain:
+            raise RuntimeError("no .dd file of the folder opens a domain block")
+        return [self.domain_dir]
+
+    def instances(self) -> list[str]:
+        return ["--instances", self.instances_dir] if self.has_instances else []
+
+    def declarations(self) -> Declarations:
+        """The places dd read's document gives the domain's declarations, read once."""
+        if self._declarations is None:
+            document = json.loads(self.command().run(["read", *self.domain()]))
+            self._declarations = Declarations(document, self.domain_root)
+        return self._declarations
+
+    def model(self) -> DomainModel:
+        return DomainModel(self.declarations())
+
+    def page(self, title: str, focus: list[str], line: bool = False) -> str:
+        """dd scene's page, over the instances when the folder holds any, opened on what focus names."""
+        framing = [w for name in focus for w in ("--focus", name)]
+        return self.command().run(["scene", "-f", "html", *self.instances(), *framing, *self.domain()])
+
+    def report(self) -> Report:
+        """dd check's findings of the instances, those of a kept-apart severity as coverage; none without instances."""
+        if self._report is None:
+            found: dict = {"findings": [], "coverage": []}
+            if self.has_instances:
+                found = json.loads(self.command().run(["check", *self.domain(), self.instances_dir], fails_ok=True))
+            written = self.declarations().written
+            self._report = Report([self.finding(f) for f in found.get("findings", [])],
+                                  [self.finding(f) for f in found.get("coverage", [])],
+                                  {"entities": sum(written.get(k, 0) for k in ("entity", "trait", "enum")),
+                                   "relations": written.get("ref", 0)})
+        return self._report
+
+    def finding(self, written: dict) -> Finding:
+        """A finding of dd check with its place in the folder: dd names an instance's file inside the instances it read,
+        and a finding with no subject (a check with no for) at the check, in the domain's files (DS-1328)."""
+        at = written.get("location") or {}
+        base = self.root if written.get("subject") else self.domain_root
+        file = os.path.join(base, at["file"]) if at.get("file") else ""
+        line = int(at.get("line", 0))
+        return Finding(written.get("code", ""), written.get("severity", ""), written.get("message", ""),
+                       written.get("subject", ""), Place(file, line, line))
+
+    def find(self, identity: str) -> Entity | None:
+        """Where a node of the scene is written: its own declaration, else the unit that holds it (a row of values is
+        named by its first value, which has no place of its own)."""
+        entities = self.declarations().entities
+        if identity in entities:
+            return entities[identity]
+        if "#" in identity:
+            return entities.get(identity.split("#", 1)[0])
+        return None
+
+
+def files(workspace: str) -> list[str]:
+    """The .dd files below the folder, the session watches them."""
+    found = []
+    for top, dirs, names in os.walk(workspace):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        found += [os.path.join(top, n) for n in names if n.endswith(".dd")]
+    return sorted(found)
+
+
+def read(workspace: str) -> dict[str, str]:
+    out = {}
+    for path in files(workspace):
+        with open(path, encoding="utf-8") as f:
+            out[path] = f.read()
+    return out
+
+
+def severities() -> list[dict]:
+    """dd's severities where a domain declares none: error fails the check; coverage is kept apart."""
+    return [{"name": "error", "editor": "error", "fails": True, "keptApart": False},
+            {"name": "warning", "editor": "warning", "fails": False, "keptApart": False},
+            {"name": "coverage", "editor": "information", "fails": False, "keptApart": True}]
+
+
+def render(workspace: str, diagram: str, form: str) -> str:
+    """dd draws no diagram apart from its scene: nothing, which the session answers as not found."""
+    return ""
+
+
+def engine():
+    """driftcore's live session, following this tool: the wheel carries drift_core beside driftdomain; a checkout's
+    build copies it into build/python."""
+    try:
+        from drift_core.live import engine as live
+    except ImportError:
+        sys.path.insert(0, str(Installed().root / "build" / "python"))
+        from drift_core.live import engine as live
+    live.tool = sys.modules[__name__]
+    return live
+
+
+class Command:
+    """One command line: the command, its words, and the options it takes out of them."""
+
+    def __init__(self, argv: list[str]):
+        args = list(argv)
+        self.port: int = int(self.option(args, "--port", PORT))
+        self.tone: str = self.option(args, "--tone", "accent")
+        self.add: bool = "--add" in args
+        self.args: list[str] = [a for a in args if a != "--add"]
+        self.name: str = self.args[0] if self.args else "serve"
+
+    @staticmethod
+    def option(args: list[str], flag: str, default: object) -> object:
+        if flag not in args:
+            return default
+        k = args.index(flag)
+        value = args[k + 1]
+        del args[k : k + 2]
+        return value
+
+    def word(self, k: int, default: str) -> str:
+        return self.args[k] if len(self.args) > k else default
+
+
+def main(argv: list[str] | None = None) -> None:
+    command = Command(sys.argv[1:] if argv is None else argv)
+    if command.name == "--version":
+        print(f"dd-live {Installed().version()}")
+        return
+    engine()
+    from drift_core.live.live_contract import LIVE
+    from drift_core.live.live_http import serve
+    from drift_core.live.live_mcp import call, mcp
+
+    def ask(op):
+        word = op.word
+        print(json.dumps(word.show(call(command.port, op.path, word.body(command))), indent=word.indent))
+
+    commands = {"serve": lambda: serve(command.word(1, "."), command.port, open_browser="--open" in command.args),
+                **{op.word.word: (lambda op=op: ask(op)) for op in LIVE.words()},
+                "mcp": lambda: mcp(command.port)}
+    if command.name not in commands:
+        print(__doc__)
+        return
+    try:
+        commands[command.name]()
+    except ConnectionError as e:
+        sys.exit(f"dd-live: {e}")
+
+
+if __name__ == "__main__":
+    main()

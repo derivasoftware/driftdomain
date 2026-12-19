@@ -23,7 +23,10 @@ against them:
 - `grammar/`: the `.dd` tree-sitter grammar, copied unchanged from the PoC (`spike/dd-poc-syntax`, `syntax/grammar`).
 - `drift::dd::DdLanguage`: that grammar as a driftcore `parse::Language`.
 - `drift::dd::Reader`: a domain's `.dd` files read into one dd-ir/0 document, the PoC's reader (`dd_read.py domain`) in
-  C++, the same document byte for byte.
+  C++, the same document key for key, with where each declaration is written added last in it (DS-1328): `location:
+  {file, line, end_line}` on every entity, trait, enum, attribute, ref, rule and check, its file named under the folder
+  the files share. `dd check` places the finding of a check with no `for` at the check, and `dd scene` each rule at its
+  check.
 - `drift::dd::Engine`: the PoC's engine (`spike/dd-engine`) moved behind the reader: the free checks, the rules and
   the domain's checks over a dd-ir/0 instance document, the same findings byte for byte, each made by driftcore's
   catalogue of the codes the domain declares (`finding::CodeId`). A domain that prints one code with two severities
@@ -45,6 +48,23 @@ cmake -S . -B build && cmake --build build && (cd build && ctest)
 
 driftcore comes through `cmake/fleet.cmake` at its public pin; `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>` builds
 against a local copy.
+
+## A domain seen live (DS-1327)
+
+`dd-live serve <folder> [--port 4747] [--open]` serves a folder of `.dd` files in driftcore's live viewer
+(`drift_core.live`, the server `driftspec-live` also runs): the page is `dd scene`'s, it reloads on every save, and a
+`.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
+the domain's; any other `.dd` file in the folder is an instance file, and the page shows `dd check`'s findings of those
+instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
+document gives it. The other commands
+(`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
+
+```bash
+dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
+```
+
+The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
+`python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
 
 ## The domain generator (DS-966)
 

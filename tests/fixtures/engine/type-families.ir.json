@@ -30,7 +30,12 @@
             "fragile",
             "heavy",
             "cold"
-          ]
+          ],
+          "location": {
+            "file": "type-families.dd",
+            "line": 7,
+            "end_line": 7
+          }
         }
       ],
       "traits": [],
@@ -45,31 +50,56 @@
               "type": "map<text, name>",
               "optional": false,
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "type-families.dd",
+                "line": 11,
+                "end_line": 11
+              }
             },
             {
               "name": "sizes",
               "type": "map<name, count>",
               "optional": true,
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "type-families.dd",
+                "line": 12,
+                "end_line": 12
+              }
             },
             {
               "name": "tags",
               "type": "list<name>",
               "optional": false,
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "type-families.dd",
+                "line": 13,
+                "end_line": 13
+              }
             },
             {
               "name": "marks",
               "type": "set<catalogue.mark>",
               "optional": false,
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "type-families.dd",
+                "line": 14,
+                "end_line": 14
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "type-families.dd",
+            "line": 10,
+            "end_line": 15
+          }
         }
       ],
       "checks": [],

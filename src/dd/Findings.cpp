@@ -40,6 +40,12 @@ void Findings::emitFree(const std::string& code, const std::string& message) {
   reported_.push_back(Reported{codes_.catalogue().finding(codes_.of(code), message, {}, ""), false, {}});
 }
 
+void Findings::emitFree(const std::string& code, const std::string& message, const drift::core::finding::Location& placed) {
+  emitFree(code, message);
+  reported_.back().finding.location = placed;
+  reported_.back().located = true;
+}
+
 bool Findings::fails(const std::vector<Reported>& findings) const {
   return std::any_of(findings.begin(), findings.end(),
                      [this](const Reported& r) { return codes_.catalogue().severityOf(r.finding.severity).fails; });

@@ -19,6 +19,12 @@ std::string SyntaxTree::place(TSNode node) const {
   return path() + ":" + std::to_string(p.row + 1) + ":" + std::to_string(p.column + 1);
 }
 
+Json SyntaxTree::location(TSNode node) const {
+  return Json::object({{"file", source()},
+                       {"line", ts_node_start_point(node).row + 1},
+                       {"end_line", ts_node_end_point(node).row + 1}});
+}
+
 std::string SyntaxTree::string(TSNode node) const {
   const std::string written = text(node);
   const std::string raw = written.substr(1, written.size() - 2);

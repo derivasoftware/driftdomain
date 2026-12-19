@@ -31,6 +31,7 @@ Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   const std::string name = out["name"];
   out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, name, 1); });
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 
@@ -43,6 +44,7 @@ Json KindReader::trait(const SyntaxTree& tree, TSNode node, const Scope& scope) 
   if (!SyntaxTree::named(node, {"ref"}).empty()) out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   out["transitions"] = each(node, "transitions", [&](TSNode n) { return transitions(tree, n); });
   out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, "", 1); });
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 
@@ -59,6 +61,7 @@ Json KindReader::enumeration(const SyntaxTree& tree, TSNode node) const {
   }
   Json out = Json::object({{"name", name}, {"values", values}});
   if (!SyntaxTree::absent(family)) out["family"] = tree.text(family);  // PROVISIONAL: its field type family
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 
@@ -105,6 +108,7 @@ Json KindReader::attribute(const SyntaxTree& tree, TSNode node, const Scope& sco
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "default"))) out["default"] = defaultOf(tree, SyntaxTree::field(node, "default"));
   out["rules"] = rulesOf(tree, node, scope, name);
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 
@@ -150,6 +154,7 @@ Json KindReader::ref(const SyntaxTree& tree, TSNode node, const Scope& scope) co
   if (!SyntaxTree::absent(SyntaxTree::field(node, "inverse"))) out["inverse"] = tree.text(SyntaxTree::field(node, "inverse"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   out["rules"] = rulesOf(tree, node, scope, out["name"].get<std::string>());
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 
@@ -193,6 +198,7 @@ Json KindReader::rule(const SyntaxTree& tree, TSNode node, const Scope& scope, c
   out["severity"] = SyntaxTree::absent(severity) ? std::string("error") : tree.text(severity);
   out["expr"] = expr;
   if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
+  out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
 

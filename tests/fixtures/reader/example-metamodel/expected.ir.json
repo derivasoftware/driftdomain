@@ -31,7 +31,12 @@
             "approved",
             "obsolete"
           ],
-          "family": "status"
+          "family": "status",
+          "location": {
+            "file": "metamodel.dd",
+            "line": 7,
+            "end_line": 7
+          }
         }
       ],
       "traits": [],
@@ -51,7 +56,12 @@
               "type": "text",
               "optional": true,
               "meaning": "what the package is",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 18,
+                "end_line": 18
+              }
             },
             {
               "name": "owner",
@@ -59,7 +69,12 @@
               "optional": true,
               "identity": true,
               "meaning": "who answers for it",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 19,
+                "end_line": 19
+              }
             },
             {
               "name": "stereotypes",
@@ -68,7 +83,12 @@
               "source": "derived",
               "meaning": "what the checker derives",
               "default": [],
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 20,
+                "end_line": 20
+              }
             },
             {
               "name": "operation",
@@ -76,7 +96,12 @@
               "optional": true,
               "source": "syntax",
               "meaning": "the name of its contract",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 21,
+                "end_line": 21
+              }
             },
             {
               "name": "exit",
@@ -85,7 +110,12 @@
               "source": "syntax",
               "meaning": "how each failure leaves",
               "default": {},
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 23,
+                "end_line": 23
+              }
             }
           ],
           "refs": [
@@ -97,10 +127,20 @@
               "base": "contains",
               "inverse": "holder",
               "meaning": "the packages it holds",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 22,
+                "end_line": 22
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "metamodel.dd",
+            "line": 17,
+            "end_line": 24
+          }
         },
         {
           "name": "artefacts.verification",
@@ -122,7 +162,12 @@
               "max": null,
               "base": "traces",
               "inverse": "verified-by",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 29,
+                "end_line": 29
+              }
             },
             {
               "name": "about",
@@ -130,10 +175,20 @@
               "min": 0,
               "max": null,
               "base": "about",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 30,
+                "end_line": 30
+              }
             }
           ],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "metamodel.dd",
+            "line": 28,
+            "end_line": 31
+          }
         },
         {
           "name": "artefacts.requirement",
@@ -149,11 +204,21 @@
               "type": "name",
               "optional": true,
               "meaning": "ignored: nesting or @refines say it (W-PARENT-IGNORED)",
-              "rules": []
+              "rules": [],
+              "location": {
+                "file": "metamodel.dd",
+                "line": 11,
+                "end_line": 11
+              }
             }
           ],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "metamodel.dd",
+            "line": 10,
+            "end_line": 12
+          }
         },
         {
           "name": "artefacts.constraint",
@@ -165,7 +230,12 @@
           "meaning": "a requirement every instance of what it binds obeys",
           "attributes": [],
           "refs": [],
-          "rules": []
+          "rules": [],
+          "location": {
+            "file": "metamodel.dd",
+            "line": 13,
+            "end_line": 13
+          }
         }
       ],
       "checks": [],
