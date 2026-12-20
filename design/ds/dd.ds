@@ -2626,7 +2626,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01758-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall say how its instances are drawn in drawn blocks alone, and dd read shall refuse a notation or a palette block as a construct the language does not have
       text:
@@ -2642,7 +2642,7 @@ package driftdomain@drift {
         to drawn in DS-1353's step 2, so the pin moves and they go.
       tags: dd, grammar
       verification VER-01758-1 {
-        status: draft
+        status: approved
         title: Tests confirm a notation or a palette block refuses the domain at its line, the metadomain and the grammar have neither, and driftspec's domain at the pin is read with its drawn blocks
         method: test
         tests:
