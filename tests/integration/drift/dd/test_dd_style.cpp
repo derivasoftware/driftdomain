@@ -123,3 +123,19 @@ TEST_F(TestDdStyle, DdSceneWarnsOfARuleLeftOutAndOneThatMatchesNothing) {
   EXPECT_EQ(err.find("tag derived"), std::string::npos) << err;
   EXPECT_EQ(Json::parse(out).at("looks").at("rules").size(), 2u);
 }
+
+/// A rule that cannot be read is left out with a warning where it is written, in dd read as in dd scene: no finding,
+/// no new code, the document written and the read ended as without it.
+TEST_F(TestDdStyle, ARuleThatCannotBeReadIsLeftOutWithAWarningWhereItIsWritten) {
+  const fs::path dir = folder("style {\n  tag derived: italic\n  colour zoo: dim\n  id zoo: shine\n}\n");
+  std::ostringstream out, err;
+  ASSERT_EQ(Commands::run({"read", dir.string()}, out, err), 0) << err.str();
+  EXPECT_EQ(Json::parse(out.str()).at("styles").size(), 1u);
+  EXPECT_NE(err.str().find("warning: style.dd:3: "), std::string::npos) << err.str();
+  EXPECT_NE(err.str().find("warning: style.dd:4: "), std::string::npos) << err.str();
+  EXPECT_EQ(err.str().find("style.dd:2"), std::string::npos) << err.str();
+  std::string scened, said;
+  ASSERT_EQ(scene(dir, scened, said), 0);
+  EXPECT_NE(said.find("warning: style.dd:3: "), std::string::npos) << said;
+  EXPECT_NE(said.find("warning: style.dd:4: "), std::string::npos) << said;
+}
