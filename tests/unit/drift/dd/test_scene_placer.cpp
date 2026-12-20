@@ -1,10 +1,12 @@
-// ScenePlacer (DS-1076): a domain's boxes, nested as its modules nest, placed by the core's packing engine.
+// ScenePlacer (DS-1076): a domain's boxes, nested as its modules nest, measured for the core to place with its packing
+// engine (DS-1348).
 #include <gtest/gtest.h>
 
 #include <map>
 #include <set>
 #include <string>
 
+#include "DdPlacement.hpp"
 #include "drift/core/scene/Placer.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/ScenePlacer.hpp"
@@ -30,8 +32,9 @@ TEST(TestScenePlacer, NestsAModuleInTheModuleItsNameIsUnderAndAUnitsRowsInTheUni
   EXPECT_EQ(by.at("zoo:beasts.diet#value:meat").label, "meat, plants");
   EXPECT_EQ(by.at("zoo:beasts.diet#value:meat").stereotype, "value");
   EXPECT_EQ(by.at("zoo:beasts.diet").stereotype, "enum");
-  EXPECT_GE(by.at("zoo:beasts.cat").full.h, 50);  // no rows, still tall enough for the viewer to write its name
-  EXPECT_DOUBLE_EQ(doc.world.w, by.at("zoo").full.w);
+  const auto boxes = drift::dd::testing::coreBoxes(doc);
+  EXPECT_GE(boxes.at("zoo:beasts.cat").h, 50);  // no rows, still tall enough for the viewer to write its name
+  EXPECT_DOUBLE_EQ(drift::core::scene::Placer(doc, doc.placement).place({}).world.w, boxes.at("zoo").w);
   EXPECT_EQ(ScenePlacer::id("zoo", "beasts.cat"), "zoo:beasts.cat");
   EXPECT_EQ(ScenePlacer::row("zoo:beasts.cat", "attr", "name"), "zoo:beasts.cat#attr:name");
 }
@@ -41,12 +44,11 @@ TEST(TestScenePlacer, LeavesRoomAboveEveryModuleForTheNameTheViewerWritesThere) 
   const Json ir = Json::parse(R"({"domains": [{"name": "zoo",
     "entities": [{"name": "beasts.cat", "parent": "static", "attributes": [], "refs": []},
                  {"name": "beasts.birds.bird", "parent": "static", "attributes": [], "refs": []}], "traits": [], "enums": []}]})");
-  std::map<std::string, Node> by;
-  for (const Node& n : ScenePlacer(ir, Json::object()).place().nodes) by[n.id] = n;
-  const auto& zoo = by.at("zoo").full;
-  const auto& beasts = by.at("zoo:beasts").full;
-  const auto& birds = by.at("zoo:beasts.birds").full;
-  const auto& cat = by.at("zoo:beasts.cat").full;
+  const auto by = drift::dd::testing::coreBoxes(ScenePlacer(ir, Json::object()).place());
+  const auto& zoo = by.at("zoo");
+  const auto& beasts = by.at("zoo:beasts");
+  const auto& birds = by.at("zoo:beasts.birds");
+  const auto& cat = by.at("zoo:beasts.cat");
   EXPECT_GE(beasts.y - zoo.y, 90 + 56);  // the package's own head, and the room above its first module
   const bool below = birds.y >= cat.y + cat.h;
   EXPECT_GE(below ? birds.y - (cat.y + cat.h) : birds.y - (beasts.y + 46), 56);
@@ -60,12 +62,11 @@ TEST(TestScenePlacer, MakesAUnitAsWideAsItsLongestRowUpToItsWidest) {
     {"name": "m.huge", "parent": "static", "attributes": [{"name": "a", "type": "text"}], "refs": [{"name": "r",
       "target": "m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge | m.short | m.long | m.huge",
       "min": 0, "max": null}]}], "traits": [], "enums": []}]})");
-  std::map<std::string, Node> by;
-  for (const Node& n : ScenePlacer(ir, Json::object()).place().nodes) by[n.id] = n;
-  EXPECT_DOUBLE_EQ(by.at("zoo:m.short").full.w, 200);
+  const auto by = drift::dd::testing::coreBoxes(ScenePlacer(ir, Json::object()).place());
+  EXPECT_DOUBLE_EQ(by.at("zoo:m.short").w, 200);
   const double longest = std::string("a-rather-long-attribute-name: map<text, text>").size() * 5.17 + 20;
-  EXPECT_NEAR(by.at("zoo:m.long").full.w, longest, 0.01);
-  EXPECT_DOUBLE_EQ(by.at("zoo:m.huge").full.w, 560);
+  EXPECT_NEAR(by.at("zoo:m.long").w, longest, 0.01);
+  EXPECT_DOUBLE_EQ(by.at("zoo:m.huge").w, 560);
 }
 
 // the viewer writes a unit's bases in another module after its name: the head is as wide as both
@@ -79,11 +80,10 @@ TEST(TestScenePlacer, MakesAHeadWideEnoughForTheBasesTheViewerWritesAfterIt) {
     {"name": "m.many", "parent": "far.a-base-with-a-long-name", "traits": ["far.another-base-with-a-longer-name"],
      "attributes": [], "refs": []}],
     "traits": [], "enums": []}]})");
-  std::map<std::string, Node> by;
-  for (const Node& n : ScenePlacer(ir, Json::object()).place().nodes) by[n.id] = n;
-  EXPECT_DOUBLE_EQ(by.at("zoo:m.sub").full.w, 200);  // a base in its own module is a line, not words
-  EXPECT_NEAR(by.at("zoo:m.unit").full.w, (4 + (3 + 23) * 0.85) * 7.23 + 40, 0.01);
-  EXPECT_DOUBLE_EQ(by.at("zoo:m.many").full.w, 260);  // past which the viewer cuts them, so the whole domain stays named
+  const auto by = drift::dd::testing::coreBoxes(ScenePlacer(ir, Json::object()).place());
+  EXPECT_DOUBLE_EQ(by.at("zoo:m.sub").w, 200);  // a base in its own module is a line, not words
+  EXPECT_NEAR(by.at("zoo:m.unit").w, (4 + (3 + 23) * 0.85) * 7.23 + 40, 0.01);
+  EXPECT_DOUBLE_EQ(by.at("zoo:m.many").w, 260);  // past which the viewer cuts them, so the whole domain stays named
 }
 
 // DS-1333's friction 4: a unit's attribute and ref of one name are two rows, so each row's identity carries its kind
@@ -113,8 +113,9 @@ TEST(TestScenePlacer, GivesTheCoreTheMeasuresAndTheProfileItPlacesTheSameBoxesFr
                  {"name": "beasts.cat", "parent": "beasts.animal", "attributes": [], "refs": []},
                  {"name": "plants.tree", "parent": "static", "attributes": [], "refs": []}],
     "traits": [], "enums": [{"name": "beasts.diet", "values": ["meat", "plants"]}]}]})");
-  const SceneDocument doc = ScenePlacer(ir, Json::object()).place();
-  ASSERT_TRUE(doc.placement.has_value());
+  const ScenePlacer placer(ir, Json::object());
+  const SceneDocument doc = placer.place();
+  const auto dd = drift::dd::testing::ddBoxes(placer);
   std::map<std::string, Node> by;
   for (const Node& n : doc.nodes) by[n.id] = n;
   EXPECT_GT(by.at("zoo:beasts.animal").measures.head, 0);
@@ -122,9 +123,9 @@ TEST(TestScenePlacer, GivesTheCoreTheMeasuresAndTheProfileItPlacesTheSameBoxesFr
               std::string("a-rather-long-attribute-name: text").size() * 5.17 + 20, 0.01);
   EXPECT_NEAR(by.at("zoo:beasts.animal#attr:a-rather-long-attribute-name").measures.name,
               std::string("a-rather-long-attribute-name").size() * 5.17 + 20, 0.01);
-  const auto placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+  const auto placed = drift::core::scene::Placer(doc, doc.placement).place({});
   for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
-    const auto& tool = doc.nodes[i].full;
+    const auto& tool = dd.at(doc.nodes[i].id);
     const auto& core = placed.boxes[i];
     EXPECT_TRUE(placed.shown[i]) << doc.nodes[i].id;
     EXPECT_NEAR(core.x, tool.x, 1e-6) << doc.nodes[i].id;
@@ -132,6 +133,7 @@ TEST(TestScenePlacer, GivesTheCoreTheMeasuresAndTheProfileItPlacesTheSameBoxesFr
     EXPECT_NEAR(core.w, tool.w, 1e-6) << doc.nodes[i].id;
     EXPECT_NEAR(core.h, tool.h, 1e-6) << doc.nodes[i].id;
   }
-  EXPECT_NEAR(placed.world.w, doc.world.w, 1e-6);
-  EXPECT_NEAR(placed.world.h, doc.world.h, 1e-6);
+  const auto& zoo = dd.at("zoo");  // dd's one domain fills the world
+  EXPECT_NEAR(placed.world.w, zoo.w, 1e-6);
+  EXPECT_NEAR(placed.world.h, zoo.h, 1e-6);
 }

@@ -20,8 +20,6 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
   }
   const SceneDocument placed = ScenePlacer(ir_, instances_).place();
   doc.nodes = placed.nodes;
-  doc.world = placed.world;
-  doc.leanWorld = placed.leanWorld;
   doc.placement = placed.placement;  // the core places the scene from the nodes' measures (DS-1347)
   std::set<std::string> drawn;
   for (const auto& n : doc.nodes) drawn.insert(n.id);
