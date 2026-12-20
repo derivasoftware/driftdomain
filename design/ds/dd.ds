@@ -2425,7 +2425,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01731-2 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: dd scene shall give each node of its scene what it asks of its box and the scene dd's placement profile, each node's children in dd's reading order, so that driftcore placing from them puts every node in the box dd places it in, and shall give each row an identity carrying its kind, so that no two nodes share one
       text:
@@ -2454,7 +2454,7 @@ package driftdomain@drift {
     }
 
     verification VER-01731-2 {
-      status: draft
+      status: approved
       @requirement REQ-01731-2
       title: Tests confirm driftcore's placer puts every node of dd's scene, from dd's measures and profile, in the box dd places it in, on domain-driftspec's 281 nodes and on the bridge's domains and layers, and that no two nodes share an identity, an attribute and a ref of one name and a layer's rows included
       text: DS-1347, DS-1348 (dd's own boxes now the tests', from its frames). tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand (486 of 486), as the merge request says. The zoo's scene re-recorded with the rows' new identities, its boxes unchanged.
