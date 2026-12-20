@@ -2497,7 +2497,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01749-1 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: A domain shall write how its own scene looks in style blocks, in driftcore's rule language as ds writes it, and dd scene shall hand them to driftcore whole, with their file and line, as the design's layer
       text:
@@ -2521,7 +2521,7 @@ package driftdomain@drift {
     }
 
     verification VER-01749-1 {
-      status: draft
+      status: approved
       @requirement REQ-01749-1
       title: Tests confirm a style block parses at the top of a .dd file as one piece of text, is kept in the domain document with its file and line, reaches the scene as the design's layer and places it, a rule that cannot be read is left out with a warning where it is written in dd read and dd scene, and dd scene warns of a rule that matches nothing
       text: DS-1336. tests/fixtures/scene/zoo.dd with a style file beside it; ~/poc/ds-1336/shots/dd-before.png and dd-after.png, the same pixels with no block, as the merge request says.
