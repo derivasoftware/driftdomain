@@ -5,8 +5,6 @@ namespace dd {
 
 SceneFacts::SceneFacts(const Json& domain, const Json& instances) {
   for (const Json& e : SceneFacts::list(domain, "entities")) parent_[e.at("name")] = SceneFacts::text(e, "parent");
-  for (const Json& t : SceneFacts::list(domain, "traits")) traits_.push_back(t.at("name"));
-  for (const Json& e : SceneFacts::list(domain, "enums")) enums_.push_back(e.at("name"));
   if (!instances.is_object() || !instances.contains("instances")) return;
   counting_ = true;
   const std::string prefix = SceneFacts::text(domain, "name") + ":";
@@ -22,14 +20,6 @@ std::string SceneFacts::perspective(const std::string& entity) const {
   return at == entity ? std::string() : at;
 }
 
-std::vector<std::pair<std::string, std::string>> SceneFacts::categories() const {
-  std::vector<std::pair<std::string, std::string>> out;
-  for (const auto& [kind, base] : parent_) out.emplace_back(kind, perspective(kind));
-  for (const std::string& t : traits_) out.emplace_back(t, "trait");
-  for (const std::string& e : enums_) out.emplace_back(e, "enum");
-  return out;
-}
-
 std::string SceneFacts::unit(const std::string& name) const {
   if (!counting_ || !parent_.count(name)) return own(name);
   const auto it = counted_.find(name);
@@ -37,13 +27,21 @@ std::string SceneFacts::unit(const std::string& name) const {
   return own(name) + " · " + std::to_string(n);
 }
 
-std::string SceneFacts::attribute(const Json& a) {
-  const Json& type = a.value("type", Json());
-  std::string out = SceneFacts::text(a, "name") + ": " + typeName(type);
-  if (a.value("optional", false)) out += "?";
-  if (a.contains("default")) out += " = " + (a.at("default").is_string() ? a.at("default").get<std::string>() : a.at("default").dump());
-  const std::string source = SceneFacts::text(a, "source");
-  return source.empty() ? out : out + "  «" + source + "»";
+ScenePart SceneFacts::attribute(const Json& a) {
+  ScenePart p;
+  p.member.name = SceneFacts::text(a, "name");
+  p.member.type = typeName(a.value("type", Json()));
+  if (a.value("optional", false)) p.member.multiplicity = "?";  // as dd writes an optional attribute
+  if (a.contains("default")) p.member.defaultValue = a.at("default").is_string() ? a.at("default").get<std::string>() : a.at("default").dump();
+  p.tags = tagsOf(SceneFacts::text(a, "source"));
+  return p;
+}
+
+std::vector<drift::core::scene::Tag> SceneFacts::tagsOf(const std::string& source) {
+  if (source.empty()) return {};
+  const std::size_t space = source.find(' ');
+  if (space == std::string::npos) return {{source, ""}};
+  return {{source.substr(0, space), source.substr(space + 1)}};  // layer NAME: the word layer, its value the layer
 }
 
 std::vector<std::pair<std::string, std::string>> SceneFacts::values(const Json& declared) {
@@ -59,20 +57,26 @@ std::vector<std::pair<std::string, std::string>> SceneFacts::values(const Json& 
   return out;
 }
 
-std::string SceneFacts::ref(const Json& r) {
-  std::string targets;
-  for (const std::string& t : SceneFacts::targets(r)) targets += (targets.empty() ? "" : " | ") + own(t);
+ScenePart SceneFacts::ref(const Json& r) {
+  ScenePart p;
+  for (const std::string& t : SceneFacts::targets(r)) p.member.type += (p.member.type.empty() ? "" : " | ") + own(t);
   const Json& most = r.value("max", Json());
   const std::string least = std::to_string(r.value("min", 0));
-  const std::string bounds = most.is_null() ? least + "..*" : most.dump() == least ? least : least + ".." + most.dump();
-  const std::string base = SceneFacts::text(r, "base");
-  const std::string row = SceneFacts::text(r, "name") + " -> " + targets + " [" + bounds + "]" + (base.empty() ? "" : " : " + base);
-  return r.value("derived", false) ? row + "  «derived»" : row;  // marked as an attribute's source is (DS-1084, DS-1091)
+  p.member.name = SceneFacts::text(r, "name");
+  p.member.multiplicity = most.is_null() ? least + "..*" : most.dump() == least ? least : least + ".." + most.dump();
+  p.member.detail = SceneFacts::text(r, "base");
+  if (r.value("derived", false)) p.tags.push_back({"derived", ""});  // marked as an attribute's source is (DS-1084, DS-1091)
+  return p;
 }
 
-std::string SceneFacts::relation(const Json& rel, const std::string& layer) {
-  const std::string most = reach(rel) == "*" ? "*" : "1";
-  return text(rel, "name") + " -> " + end(rel, "to") + " [0.." + most + "] : " + text(rel, "base") + "  «layer " + layer + "»";
+ScenePart SceneFacts::relation(const Json& rel, const std::string& layer) {
+  ScenePart p;
+  p.member.name = text(rel, "name");
+  p.member.type = end(rel, "to");
+  p.member.multiplicity = std::string("0..") + (reach(rel) == "*" ? "*" : "1");
+  p.member.detail = text(rel, "base");
+  p.tags.push_back({"layer", layer});
+  return p;
 }
 
 std::string SceneFacts::end(const Json& rel, const char* side) {

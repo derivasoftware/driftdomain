@@ -64,7 +64,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN a72313141bf294e7ae95a7a7991adb3041f8efaf)  # v0.3.10, the scene without boxes, the core places it (DS-1348); ds pins the same
+              PIN 578b0434e2d0ae7c4c495c1297ee94d480d482cf)  # v0.3.11: every scene placed by the core, no box from dd (DS-1348); each row's label composed from its parts (DS-1335); the placer packed (DS-1351)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)

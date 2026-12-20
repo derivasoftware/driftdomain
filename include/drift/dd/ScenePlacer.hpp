@@ -9,8 +9,10 @@
 #include "drift/core/layout/Frame.hpp"
 #include "drift/core/scene/PlacementProfile.hpp"
 #include "drift/core/scene/SceneDocument.hpp"
+#include "drift/core/scene/Vocabulary.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneFacts.hpp"
+#include "drift/dd/SceneWords.hpp"
 
 namespace drift {
 namespace dd {
@@ -87,14 +89,15 @@ class ScenePlacer {
   /// As wide as the viewer writes `text` in a row at zoom 1, after its bullet.
   static double rowWidth(const std::string& text);
 
+  drift::core::scene::Vocabulary words_;  ///< the words dd declares to driftcore, which composes a row's label (DS-1335)
   std::map<std::string, SceneFacts> facts_;  ///< per domain
   drift::core::layout::Frame root_;
   std::map<std::string, drift::core::scene::Node> nodes_;
   /// per unit, as domain:entity: the attributes a layer's extension adds, each its layer, its member's name and its
   /// row, marked with its layer
-  std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>> added_;
+  std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>> added_;
   /// per unit, as domain:entity: the relations a layer starts there, as added_
-  std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>> related_;
+  std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>> related_;
   /// per domain, each module's path -> its units, as declared: entity, trait or enum
   std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>> units_;
 };

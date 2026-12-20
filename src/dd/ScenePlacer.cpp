@@ -69,7 +69,7 @@ double ScenePlacer::rowWidth(const std::string& text) {
   return static_cast<double>(drift::core::text::characters(text)) * kRowCharWidth + kRowRoom;
 }
 
-ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) {
+ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) : words_(SceneWords::declared(ir)) {
   root_.arrangement = layout::Frame::Arrangement::Shelves;
   root_.gap = 120;
   root_.factor = 1.6;
@@ -162,27 +162,37 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
   const std::string name = SceneFacts::text(declared, "name");
   const std::string uid = id(domain, name);
   struct Row {
-    std::string id, name, label, stereotype;
+    std::string id, name, stereotype;
+    ScenePart part;
+    std::string label;
   };
   std::vector<Row> rows;  // by its order
   for (const Json& a : SceneFacts::list(declared, "attributes")) {
     const std::string member = SceneFacts::text(a, "name");
-    rows.push_back({row(uid, "attr", member), member, SceneFacts::attribute(a), "attribute"});
+    rows.push_back({row(uid, "attr", member), member, "attribute", SceneFacts::attribute(a), ""});
   }
-  using Layered = std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>;
+  using Layered = std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>>;
   const auto layered = [&](const Layered& from, const char* kind, const char* stereo) {
     const auto it = from.find(uid);
     if (it == from.end()) return;
-    for (const auto& [layer, member, label] : it->second) rows.push_back({row(uid, std::string(kind) + "@" + layer, member), member, label, stereo});
+    for (const auto& [layer, member, part] : it->second) rows.push_back({row(uid, std::string(kind) + "@" + layer, member), member, stereo, part, ""});
   };
   layered(added_, "attr", "attribute");
   for (const Json& r : SceneFacts::list(declared, "refs")) {
     const std::string member = SceneFacts::text(r, "name");
-    rows.push_back({row(uid, "ref", member), member, SceneFacts::ref(r), "ref"});
+    rows.push_back({row(uid, "ref", member), member, "ref", SceneFacts::ref(r), ""});
   }
   layered(related_, "ref", "ref");
   for (const auto& [first, line] : SceneFacts::values(declared))  // several to a row, so an enum is no column
-    rows.push_back({row(uid, "value", first), line, line, "value"});
+    rows.push_back({row(uid, "value", first), line, "value", ScenePart{drift::core::scene::Member{line, std::nullopt, "", "", "", ""}, {}}, ""});
+  for (Row& r : rows) {  // driftcore composes each row's label from its parts, with dd's notation (DS-1335)
+    Node n;
+    n.kind = "row";
+    n.stereotype = r.stereotype;
+    n.member = r.part.member;
+    n.tags = r.part.tags;
+    r.label = words_.label(n);
+  }
   const std::string label = facts_.at(domain).unit(name);
   // as wide as the viewer writes them when the box is read (zoom 1): the head in its font after the kind's badge and
   // before the marker, each row in its own after its bullet; measured on the viewer's mono font, 0.602 of its size
@@ -197,6 +207,8 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
   f.h = std::max(kUnitMinH, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
   node(uid, "unit", parent, label, stereotype);
   nodes_[uid].measures.head = asked;
+  const std::string perspective = facts_.at(domain).perspective(name);  // a kind's perspective, a tag of its unit (DS-1335)
+  if (!perspective.empty()) nodes_[uid].tags.push_back({"perspective", perspective});
   for (std::size_t i = 0; i < rows.size(); ++i) {
     layout::Frame r;
     r.id = rows[i].id;
@@ -205,6 +217,8 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
     f.kids.push_back(r);
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
     node(rows[i].id, "row", uid, rows[i].label, rows[i].stereotype);
+    nodes_[rows[i].id].member = rows[i].part.member;
+    nodes_[rows[i].id].tags = rows[i].part.tags;
     nodes_[rows[i].id].measures.text = rowWidth(rows[i].label);
     nodes_[rows[i].id].measures.name = rowWidth(rows[i].name);
   }

@@ -2464,6 +2464,38 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsTheZooAsItsGoldenScene
     }
 
+    requirement REQ-01740-1 {
+      status: approved
+      @refines REQ-01731-2
+      title: dd scene shall declare dd's words to driftcore with their roles, give each row its parts and tags and each kind its perspective as a tag, so driftcore composes every row's label as dd writes it and categories keeps one meaning
+      text:
+        DS-1335, on driftcore's REQ-01735-1 to REQ-01738-1. dd declares a domain and a module containers, an entity a
+        type, a trait a contract, an enum a value and its rows members, each row's kind with dd's notation: an
+        attribute name: type, ? when optional, = its default; a ref name -> its targets [its bounds] : its base; a row
+        of values as written. Its tags are written in a row's label as before: «syntax» and «derived» from an
+        attribute's source or a derived ref, «layer NAME» on what a layer brings, and any other source an attribute
+        says; perspective, a kind's (static, dynamic, logic, view or another root), is a tag of its unit, for the styles
+        alone. Each row carries its parts and tags and driftcore composes its label from them, the text dd measures,
+        which is the label dd wrote before, byte for byte; the boxes stay where they were. categories is no longer
+        filled with kinds' identities: dd's words carry no category, so the scene's categories are empty.
+      rationale:
+        DS-1335, after DS-1329's spike (frictions 3 and 4): the viewer guessed that a trait is a contract, a word of dd
+        in the core, and dd filled categories entity by entity where ds fills it word by word. A row's tags lived inside
+        its label as «…»; now they are facts a style picks (tag derived: italic).
+      tags: dd, scene, viewer
+    }
+
+    verification VER-01740-1 {
+      status: approved
+      @requirement REQ-01740-1
+      title: Tests confirm every row of dd's scene carries its parts and its label is the one driftcore composes from them, a trait is a contract and an enum a value, a kind's perspective is a tag of its unit, a source, a derived ref and a layer's rows are tags written as before, and categories is empty
+      text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand, every label as before, as the merge request says.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.ComposesEveryRowsLabelFromItsPartsAsDdWroteIt
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachUnitItsRoleAndAKindItsPerspectiveAsATag
+    }
+
     requirement REQ-01490-1 {
       status: draft
       @refines REQ-01677-1
@@ -2892,20 +2924,18 @@ package driftdomain@drift {
     class SceneFacts {                       // what a domain says that ds's scene has no field for, in the fields it has (DS-1076)
       @requirement REQ-01414-1
       - parent_: std::map<std::string, std::string>
-      - many traits_: std::vector<std::string>
-      - many enums_: std::vector<std::string>
       - counted_: std::map<std::string, int>
       - counting_: bool
       - kValuesWide: std::size_t   // an enum's row of values is no wider
       + SceneFacts(domain: Json, instances: Json)
       + perspective(entity: std::string) -> std::string
-      + categories() -> std::vector<std::pair<std::string, std::string>>
       + unit(name: std::string) -> std::string
-      + static attribute(a: Json) -> std::string
+      + static attribute(a: Json) -> ScenePart { @requirement REQ-01740-1 }   // its parts and its source as a tag
       + static typeName(type: Json) -> std::string
       + static values(declared: Json) -> std::vector<std::pair<std::string, std::string>>
-      + static ref(r: Json) -> std::string
-      + static relation(rel: Json, layer: std::string) -> std::string { @requirement REQ-01694-1 }   // a layer's relation as a row of its from entity
+      + static ref(r: Json) -> ScenePart { @requirement REQ-01740-1 }
+      + static relation(rel: Json, layer: std::string) -> ScenePart { @requirement REQ-01694-1 @requirement REQ-01740-1 }   // a layer's relation as a row of its from entity
+      + static tagsOf(source: std::string) -> std::vector<drift::core::scene::Tag> { @requirement REQ-01740-1 }   // syntax, derived, layer NAME
       + static reach(rel: Json) -> std::string { @requirement REQ-01694-1 }   // its multiplicity at the to end
       + static end(rel: Json, side: const char*) -> std::string { @requirement REQ-01694-1 }
       + static multiplicity(r: Json) -> std::string
@@ -2913,6 +2943,19 @@ package driftdomain@drift {
       + static text(holder: Json, key: std::string) -> std::string
       + static list(holder: Json, key: const char*) -> Json
       + static own(name: std::string) -> std::string
+    }
+
+    dataclass ScenePart {                    // a row's parts and its tags, for driftcore to compose its label (DS-1335)
+      @requirement REQ-01740-1
+      + member: drift::core::scene::Member
+      + tags: std::vector<drift::core::scene::Tag>
+    }
+
+    class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
+      @requirement REQ-01740-1
+      + static kinds() -> std::vector<drift::core::scene::SceneKind>
+      + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
+      + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
 
     class CheckText {                        // a check of the IR read back as its clauses (DS-1076)
@@ -2931,8 +2974,9 @@ package driftdomain@drift {
       - root_: drift::core::layout::Frame
       - nodes_: std::map<std::string, drift::core::scene::Node>
       - units_: std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>>
-      - added_: std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>     // per unit, the attributes a layer adds, each its layer, name and row (DS-1345, DS-1347)
-      - related_: std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>   // per unit, the relations a layer starts there
+      - added_: std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>>     // per unit, the attributes a layer adds, each its layer, name and row's parts (DS-1345, DS-1347, DS-1335)
+      - related_: std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>>   // per unit, the relations a layer starts there
+      - words_: drift::core::scene::Vocabulary   // dd's words, which compose a row's label (DS-1335)
       - kRow: double            // ds's scene's measures, so that a domain reads as a design does
       - kHead: double
       - kUnitPadBottom: double
@@ -2955,7 +2999,7 @@ package driftdomain@drift {
       - layers(ir: Json) -> void { @requirement REQ-01694-1 }
       - package(domain: Json) -> drift::core::layout::Frame
       - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
-      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame
+      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 }   // its rows' parts and tags, its perspective
       - far(domain: std::string, declared: Json) -> std::string
       - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
       - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
@@ -3003,7 +3047,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 }   // a layer's relations linked too
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 }   // a layer's relations linked too; dd's words declared
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 
