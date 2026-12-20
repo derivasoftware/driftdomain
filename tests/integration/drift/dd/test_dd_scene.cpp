@@ -13,10 +13,12 @@
 #include "drift/core/format/Format.hpp"
 #include "DdPlacement.hpp"
 #include "drift/core/scene/Placer.hpp"
+#include "drift/core/scene/StyleSheet.hpp"
 #include "drift/core/scene/Vocabulary.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneBuilder.hpp"
+#include "drift/dd/SceneWords.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -64,6 +66,48 @@ class TestDdScene : public ::testing::Test {
     return out;
   }
 };
+
+/// dd scene hands dd's layer first among its sources, the tool's, read by driftcore with no problem against the words
+/// dd declares, and with nothing to warn of (REQ-01751-1).
+TEST_F(TestDdScene, HandsDdsLayerFirstReadWithNoProblem) {
+  const Json ir = Json::parse(run({"read", zoo("zoo.dd")}));
+  const auto doc = SceneBuilder(ir, Json::object()).build({});
+  ASSERT_EQ(doc.styles.size(), 1u);
+  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
+  EXPECT_EQ(doc.styles[0].text, drift::dd::SceneWords::style());
+  std::set<std::string> declared;
+  for (const auto& k : doc.kinds) declared.insert(k.name);
+  for (const auto& t : doc.tags) declared.insert(t.name);
+  const drift::core::scene::StyleSheet sheet({doc.styles[0]}, declared);
+  EXPECT_TRUE(sheet.problems().empty());
+  EXPECT_EQ(sheet.rules().size(), 3u);
+  std::ostringstream out, err;
+  ASSERT_EQ(Commands::run({"scene", zoo("zoo.dd")}, out, err), 0);
+  EXPECT_EQ(err.str(), "");
+}
+
+/// An entity, a trait and an enum carry the letter, chip and accent dd's layer gives their kind; a domain and a module
+/// the core's look of their node kind (REQ-01751-1).
+TEST_F(TestDdScene, GivesAnEntityATraitAndAnEnumTheLookOfTheirKind) {
+  const Json scene = Json::parse(run({"scene", zoo("zoo.dd")}));
+  const Json& sets = scene.at("looks").at("sets");
+  const auto look = [&](const std::string& id) {
+    std::map<std::string, std::string> out;
+    for (const Json& v : sets.at(nodes(scene).at(id).at("look").get<std::size_t>())) out[v.at(0).get<std::string>()] = v.at(1).get<std::string>();
+    return out;
+  };
+  const std::map<std::string, std::vector<std::string>> want = {{"zoo:beasts.cat", {"E", "ENT", "hue-1"}},
+                                                                {"zoo:beasts.named", {"T", "TRT", "hue-2"}},
+                                                                {"zoo:beasts.diet", {"E", "ENM", "hue-4"}}};
+  for (const auto& [id, l] : want) {
+    auto got = look(id);
+    EXPECT_EQ(got["letter"], l[0]) << id;
+    EXPECT_EQ(got["chip"], l[1]) << id;
+    EXPECT_EQ(got["accent"], l[2]) << id;
+  }
+  EXPECT_EQ(look("zoo")["chip"], "PKG");
+  EXPECT_EQ(look("zoo:beasts")["chip"], "MOD");
+}
 
 TEST_F(TestDdScene, DrawsTheZooAsItsGoldenScene) {
   const std::string written = run({"scene", "--instances", zoo("zoo.instances.json"), zoo("zoo.dd")});

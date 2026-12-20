@@ -13,6 +13,14 @@ using drift::core::scene::Role;
 using drift::core::scene::SceneKind;
 using drift::core::scene::SceneTag;
 
+const std::string& SceneWords::style() {
+  static const std::string layer =
+      "kind entity: letter E, chip ENT, accent hue-1\n"
+      "kind trait: letter T, chip TRT, accent hue-2\n"
+      "kind enum: letter E, chip ENM, accent hue-4\n";
+  return layer;
+}
+
 std::vector<SceneKind> SceneWords::kinds() {
   return {{"domain", Role::Container, "", ""},
           {"module", Role::Container, "", ""},

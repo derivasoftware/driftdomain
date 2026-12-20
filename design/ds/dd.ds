@@ -2534,6 +2534,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.ARuleThatCannotBeReadIsLeftOutWithAWarningWhereItIsWritten
     }
 
+    requirement REQ-01751-1 {
+      status: approved
+      @refines REQ-01740-1
+      title: dd scene shall hand dd's layer of rules first among its style sources, the letter, chip and accent of each kind dd declares, so an entity and a trait are drawn as dd's and an enum as it was
+      text:
+        DS-1337, on driftcore's REQ-01747-1. dd scene hands driftcore dd's layer, a source of the tool's layer, before
+        the domain's style blocks: an entity E, chip ENT, accent hue-1; a trait T, chip TRT, accent hue-2; an enum E,
+        chip ENM, accent hue-4, as the viewer drew it. A domain, a module and the rows take the core's look of their
+        role and node kind. The layer names only the kinds dd declares, and driftcore reads it with no problem and no
+        warning. A domain's own style blocks, the design's layer, come after it and win.
+      rationale:
+        DS-1337, DS-1329's friction 2: the viewer's tables held ds's words alone, so dd's entity and trait fell to a
+        grey C. dd now says how its words look in the same rules a domain writes, and the viewer keeps no table.
+      tags: dd, scene, viewer, style
+    }
+
+    verification VER-01751-1 {
+      status: approved
+      @requirement REQ-01751-1
+      title: Tests confirm dd scene hands dd's layer first among its sources, read by driftcore with no problem, and each node of an entity, a trait and an enum carries the letter, chip and accent the layer gives its kind
+      text: DS-1337. tests/fixtures/scene/zoo.dd; the driftspec domain drawn before and after, an entity and a trait with their own badge and the rest as before, as the merge request says.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.HandsDdsLayerFirstReadWithNoProblem
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesAnEntityATraitAndAnEnumTheLookOfTheirKind
+    }
+
     requirement REQ-01490-1 {
       status: draft
       @refines REQ-01677-1
@@ -2992,6 +3019,9 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
+      + static style() -> std::string {      // dd's layer of rules: the look of each kind dd writes (DS-1337)
+        @requirement REQ-01751-1
+      }
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
