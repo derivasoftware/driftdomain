@@ -194,7 +194,7 @@ package family {                            // the drift family: organisation, n
     status: draft
     title: The core shall build its tables from the domain loaded at run time, the truth, and a typed face generated from the same .dd shall declare the kinds the data has
     text:
-      driftcore reads a domain and builds its kind table, catalogue, words, notation and palette; the generic engine
+      driftcore reads a domain and builds its kind table, catalogue, words and its kinds' looks; the generic engine
       works on it with no build. A typed C++ or Python face generated from the same .dd is for a domain with
       hand-written logic that must be fast or typed; its test is that its table equals the loaded one.
     rationale:
