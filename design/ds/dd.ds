@@ -2535,7 +2535,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01751-1 {
-      status: draft
+      status: approved
       @refines REQ-01740-1
       title: dd scene shall hand dd's layer of rules first among its style sources, the letter, chip and accent of each kind dd declares, so an entity and a trait are drawn as dd's and an enum as it was
       text:
@@ -2551,7 +2551,7 @@ package driftdomain@drift {
     }
 
     verification VER-01751-1 {
-      status: draft
+      status: approved
       @requirement REQ-01751-1
       title: Tests confirm dd scene hands dd's layer first among its sources, read by driftcore with no problem, and each node of an entity, a trait and an enum carries the letter, chip and accent the layer gives its kind
       text: DS-1337. tests/fixtures/scene/zoo.dd; the driftspec domain drawn before and after, an entity and a trait with their own badge and the rest as before, as the merge request says.
