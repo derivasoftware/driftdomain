@@ -21,6 +21,14 @@ Json DocumentReader::document() {
       const std::string t = SyntaxTree::type(node);
       if (t == "trait") out["traits"].push_back(KindReader(names_).trait(tree, node, Scope()));
       if (t == "layer") out["layers"].push_back(domains_.layer(tree, node));
+      if (t == "style") {  // kept whole with where its brace is, for driftcore to read (DS-1336); only when written
+        const TSNode body = SyntaxTree::field(node, "body");
+        const std::string text = tree.text(body);
+        if (!out.contains("styles")) out["styles"] = Json::array();
+        out["styles"].push_back(Json::object({{"file", tree.source()},
+                                              {"line", ts_node_start_point(body).row + 1},
+                                              {"text", text.size() < 2 ? std::string() : text.substr(1, text.size() - 2)}}));
+      }
       if (t != "domain") continue;
       Json part = domains_.domain(tree, node);
       const auto first = read.emplace(part["name"].get<std::string>(), out["domains"].size());

@@ -214,6 +214,11 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     }
     const drift::core::scene::SceneDocument scene = SceneBuilder(ir, document).build(found);
     const SceneIdentities identities;
+    // what the style blocks' rules leave to say, a line each with its file and line; the scene is written all the same
+    // (DS-1336)
+    if (!scene.styles.empty())
+      for (const auto& w : drift::core::viewer::SceneDescription(scene, identities).warnings())
+        err << "warning: " << (w.file.empty() ? "" : w.file + ":" + std::to_string(w.line) + ": ") << w.message << "\n";
     auto sink = drift::core::emit::SinkFactory::json(!asked.page());
     if (asked.page()) {
       out << drift::core::viewer::ViewerPage(identities).write(scene, asked.options(ir, scene), *sink);

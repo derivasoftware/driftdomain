@@ -4118,10 +4118,30 @@
           "named": true
         },
         {
+          "type": "style",
+          "named": true
+        },
+        {
           "type": "trait",
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "style",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "style_body",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -4807,6 +4827,14 @@
   },
   {
     "type": "string",
+    "named": true
+  },
+  {
+    "type": "style",
+    "named": false
+  },
+  {
+    "type": "style_body",
     "named": true
   },
   {
