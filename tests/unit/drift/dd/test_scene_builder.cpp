@@ -27,7 +27,7 @@ TEST(TestSceneBuilder, LinksABaseATraitAndARefThatHoldsAndDrawsNoLinkToWhatIsNot
   };
   EXPECT_TRUE(has("zoo:m.cat", "zoo:m.animal", "inherits"));
   EXPECT_TRUE(has("zoo:m.animal", "zoo:m.named", "realises"));
-  EXPECT_TRUE(has("zoo:m.animal#young", "zoo:m.animal", "owns"));
+  EXPECT_TRUE(has("zoo:m.animal#ref:young", "zoo:m.animal", "owns"));
   EXPECT_EQ(doc.links.size(), 3u);  // the vet is on no box of this scene
   EXPECT_FALSE(doc.categories.empty());
 }

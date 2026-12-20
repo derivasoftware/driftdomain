@@ -3,9 +3,11 @@
 
 #include <map>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "drift/core/layout/Frame.hpp"
+#include "drift/core/scene/PlacementProfile.hpp"
 #include "drift/core/scene/SceneDocument.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneFacts.hpp"
@@ -15,13 +17,19 @@ namespace dd {
 
 /// The boxes of a domain's scene, placed (DS-1076): a domain a package, its modules nested in it as they nest by
 /// name, each kind, trait and enum a unit in its module with its attributes, refs and values as rows, packed by the
-/// core's packing engine as ds's scene is. A domain hides nothing, so its lean place is its full one.
+/// core's packing engine as ds's scene is. A domain hides nothing, so its lean place is its full one. Each node also
+/// carries its measures and the document dd's placement profile, every node's children in dd's reading order, so that
+/// the core places the same boxes from them (DS-1347); the boxes go when the core alone places (DS-1348).
 class ScenePlacer {
  public:
   /// The node a domain's kind, trait or enum is: its domain, a colon, its name.
   static std::string id(const std::string& domain, const std::string& name);
-  /// The node of a unit's member row: the unit's, a hash, its name.
-  static std::string row(const std::string& unit, const std::string& member);
+  /// The node of a unit's member row: the unit's, a hash, the row's kind (attr, ref or value; a row a layer brings
+  /// adds @ and its layer), a colon, its name, so that no two rows of a unit share an identity (DS-1347).
+  static std::string row(const std::string& unit, const std::string& kind, const std::string& member);
+  /// How dd measures and arranges its scene, for the core to place it (DS-1347): ds's measures, no inheritance tree,
+  /// no ports, units in the order dd gives them and room above a nested module for its name.
+  static drift::core::scene::PlacementProfile profile();
 
   /// The domains of an IR document, each unit labelled as its domain's SceneFacts over `instances` gives it.
   ScenePlacer(const Json& ir, const Json& instances);
@@ -34,7 +42,8 @@ class ScenePlacer {
   static constexpr double kHead = 22;
   static constexpr double kUnitPadBottom = 6;
   /// a character of a head and of a row as the viewer writes them at zoom 1, measured: its mono font advances 0.602 of
-  /// its size, a head's font is 12 and a row's 0.78 of the row's 11
+  /// its size, a head's font is 12 and a row's 0.78 of the row's 11. driftcore declares no viewer metric yet
+  /// (DS-1333's friction 3, not in DS-1334), so dd keeps its own
   static constexpr double kHeadCharWidth = 7.23;
   static constexpr double kRowCharWidth = 5.17;
   /// beside a head's name, the kind's badge before it and the marker after it; beside a row, its inset and bullet
@@ -59,7 +68,7 @@ class ScenePlacer {
   drift::core::layout::Frame package(const Json& domain);
   /// The module `path` of a domain and every module under it.
   drift::core::layout::Frame module(const std::string& domain, const std::string& path, const std::string& parent);
-  /// A unit and its rows.
+  /// A unit and its rows, each row with its kind of identity (attr, ref, value, with @layer when a layer brings it).
   drift::core::layout::Frame unit(const std::string& domain, const Json& declared, const std::string& stereotype,
                                   const std::string& parent);
   /// What the viewer writes after a unit's name: " ◁ " and its bases in another module, each as its own head reads.
@@ -70,15 +79,19 @@ class ScenePlacer {
   static drift::core::layout::Frame shelves(const std::string& id, double pad, double head, double gap);
   void node(const std::string& id, const std::string& kind, const std::string& parent, const std::string& label,
             const std::string& stereotype);
+  /// As wide as the viewer writes `text` in a head at zoom 1, after the kind's badge and before the marker.
+  static double headWidth(const std::string& text);
+  /// As wide as the viewer writes `text` in a row at zoom 1, after its bullet.
+  static double rowWidth(const std::string& text);
 
   std::map<std::string, SceneFacts> facts_;  ///< per domain
   drift::core::layout::Frame root_;
   std::map<std::string, drift::core::scene::Node> nodes_;
-  /// per unit, as domain:entity: the attributes a layer's extension adds, each its member's name and its row, marked
-  /// with its layer
-  std::map<std::string, std::vector<std::pair<std::string, std::string>>> added_;
+  /// per unit, as domain:entity: the attributes a layer's extension adds, each its layer, its member's name and its
+  /// row, marked with its layer
+  std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>> added_;
   /// per unit, as domain:entity: the relations a layer starts there, as added_
-  std::map<std::string, std::vector<std::pair<std::string, std::string>>> related_;
+  std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>> related_;
   /// per domain, each module's path -> its units, as declared: entity, trait or enum
   std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>> units_;
 };

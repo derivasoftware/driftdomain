@@ -2424,6 +2424,44 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene
     }
 
+    requirement REQ-01731-1 {
+      status: approved
+      @refines REQ-01414-1
+      title: dd scene shall give each node of its scene what it asks of its box and the scene dd's placement profile, each node's children in dd's reading order, so that driftcore placing from them puts every node in the box dd places it in, and shall give each row an identity carrying its kind, so that no two nodes share one
+      text:
+        DS-1347, steps 4 and 5 of DS-1333's proposal, on driftcore's contract of DS-1334 (v0.3.7). Each unit's measures
+        carry the width its head asks for (its label, and the bases written after it up to where the viewer cuts them),
+        each row's the width of its text and of its name alone, and each module's and package's the width of its head.
+        The scene carries dd's profile: ds's measures of a unit (head 22, row 11, pad 6, 200 to 560 wide, at least 50
+        tall), each container's room and shelves as dd's frames have them, the room kept above a nested module for its
+        name, and none of ds's arranging rules (no inheritance trees, ports, inheritance order or sorting by height):
+        dd gives a module's units tallest first, then its nested modules, and a package's own units before its modules.
+        Placed by driftcore from them (drift::core::scene::Placer), every node of a scene takes the box dd's own frames
+        give it, and the world is the same. The scene keeps its boxes until the core alone places it (DS-1348). A row's
+        identity is its unit's, a hash, its kind (attr, ref or value; a row a layer brings adds @ and the layer's name),
+        a colon and its member's name, its first value for a row of values: `domain:unit#attr:owns`, `#ref:owns`,
+        `#ref@process-design:satisfies`. dd-live names a declaration's row as dd scene does.
+      rationale:
+        DS-1333 found the core can place dd's scene from measures with the same boxes (281 of 281 on domain-driftspec);
+        what it lacked was the measures and the profile in the scene (frictions 1 and 6), and an identity per row: an
+        attribute and a ref of one name were two rows of one identity, so a placement by identity lost three boxes on
+        driftspec's domain (friction 4). The layer's name rides on its rows because nothing refuses two layers' relations
+        of one name from one entity, nor one named as a ref of that entity. Friction 3 stays open: driftcore declares
+        no viewer metric in DS-1334, so dd keeps the character widths it measured on the viewer's font.
+      tags: dd, scene, viewer, placement
+    }
+
+    verification VER-01731-1 {
+      status: approved
+      @requirement REQ-01731-1
+      title: Tests confirm driftcore's placer puts every node of dd's scene, from dd's measures and profile, in the box dd places it in, on domain-driftspec's 281 nodes and on the bridge's domains and layers, and that no two nodes share an identity, an attribute and a ref of one name and a layer's rows included
+      text: DS-1347. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand (486 of 486), as the merge request says. The zoo's scene re-recorded with the rows' new identities, its boxes unchanged.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsTheZooAsItsGoldenScene
+    }
+
     requirement REQ-01490-1 {
       status: draft
       @refines REQ-01677-1
@@ -2891,12 +2929,12 @@ package driftdomain@drift {
       - root_: drift::core::layout::Frame
       - nodes_: std::map<std::string, drift::core::scene::Node>
       - units_: std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>>
-      - added_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>     // per unit, the attributes a layer adds (DS-1345)
-      - related_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>   // per unit, the relations a layer starts there
+      - added_: std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>     // per unit, the attributes a layer adds, each its layer, name and row (DS-1345, DS-1347)
+      - related_: std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>   // per unit, the relations a layer starts there
       - kRow: double            // ds's scene's measures, so that a domain reads as a design does
       - kHead: double
       - kUnitPadBottom: double
-      - kHeadCharWidth: double
+      - kHeadCharWidth: double  // measured on the viewer's font: driftcore declares no viewer metric yet (DS-1347)
       - kRowCharWidth: double
       - kHeadRoom: double
       - kRowRoom: double
@@ -2907,7 +2945,8 @@ package driftdomain@drift {
       - kUnitMinH: double       // no unit is shorter: the viewer writes its name at the zoom that shows the whole domain
       - kLabelRoom: double      // above a module, for the name the viewer writes there when its head is short on screen
       + static id(domain: std::string, name: std::string) -> std::string
-      + static row(unit: std::string, member: std::string) -> std::string
+      + static row(unit: std::string, kind: std::string, member: std::string) -> std::string { @requirement REQ-01731-1 }   // a row's identity carries its kind
+      + static profile() -> drift::core::scene::PlacementProfile { @requirement REQ-01731-1 }   // dd's measures and rules, for the core to place
       + ScenePlacer(ir: Json, instances: Json)
       + place() -> drift::core::scene::SceneDocument
       - layers(ir: Json) -> void { @requirement REQ-01694-1 }
@@ -2918,6 +2957,8 @@ package driftdomain@drift {
       - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
       - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
       - node(id: std::string, kind: std::string, parent: std::string, label: std::string, stereotype: std::string) -> void
+      - static headWidth(text: std::string) -> double { @requirement REQ-01731-1 }
+      - static rowWidth(text: std::string) -> double { @requirement REQ-01731-1 }
     }
 
     class RuleViews {                        // a domain's checks as the scene's logic layer, with what breaks them (DS-1076)

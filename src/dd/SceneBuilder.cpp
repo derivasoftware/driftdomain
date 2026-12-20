@@ -22,6 +22,7 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
   doc.nodes = placed.nodes;
   doc.world = placed.world;
   doc.leanWorld = placed.leanWorld;
+  doc.placement = placed.placement;  // the core places the scene from the nodes' measures (DS-1347)
   std::set<std::string> drawn;
   for (const auto& n : doc.nodes) drawn.insert(n.id);
   for (const Json& domain : SceneFacts::list(ir_, "domains")) {
@@ -30,7 +31,8 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
   }
   for (const Json& layer : SceneFacts::list(ir_, "layers"))  // a layer's relation, from its row to the entity it reaches (DS-1345)
     for (const Json& rel : SceneFacts::list(layer, "relations")) {
-      const std::string from = ScenePlacer::row(SceneFacts::end(rel, "from"), SceneFacts::text(rel, "name"));
+      const std::string from =
+          ScenePlacer::row(SceneFacts::end(rel, "from"), "ref@" + SceneFacts::text(layer, "name"), SceneFacts::text(rel, "name"));
       const std::string to = SceneFacts::end(rel, "to");
       if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
     }
@@ -52,7 +54,7 @@ void SceneBuilder::links(const std::string& domain, const Json& declared, const 
   for (const Json& r : SceneFacts::list(declared, "refs")) {
     const std::string kind = SceneFacts::text(r, "base") == "contains" ? "owns" : "refs";
     for (const std::string& target : SceneFacts::targets(r))
-      add(ScenePlacer::row(unit, SceneFacts::text(r, "name")), ScenePlacer::id(domain, target), kind, SceneFacts::multiplicity(r));
+      add(ScenePlacer::row(unit, "ref", SceneFacts::text(r, "name")), ScenePlacer::id(domain, target), kind, SceneFacts::multiplicity(r));
   }
 }
 
