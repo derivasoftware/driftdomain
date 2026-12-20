@@ -1,6 +1,13 @@
 {
   "behaviours": [],
-  "categories": {},
+  "categories": {
+    "zoo:beasts.animal": "static",
+    "zoo:beasts.birds.bird": "static",
+    "zoo:beasts.cat": "static",
+    "zoo:beasts.diet": "enum",
+    "zoo:beasts.named": "trait",
+    "zoo:grounds.enclosure": "static"
+  },
   "diagrams": [],
   "fields": {
     "behaviour": [
@@ -33,8 +40,7 @@
       "kind",
       "count",
       "multiplicity",
-      "behaviours",
-      "role"
+      "behaviours"
     ],
     "node": [
       "id",
@@ -47,10 +53,7 @@
       "full",
       "lean",
       "language",
-      "measures",
-      "role",
-      "tags",
-      "member"
+      "measures"
     ],
     "requirement": [
       "id",
@@ -104,8 +107,7 @@
       "realises",
       1,
       "",
-      [],
-      "contract"
+      []
     ],
     [
       4,
@@ -113,8 +115,7 @@
       "refs",
       1,
       "0..1",
-      [],
-      "use"
+      []
     ],
     [
       5,
@@ -122,8 +123,7 @@
       "inherits",
       1,
       "",
-      [],
-      "hierarchy"
+      []
     ],
     [
       11,
@@ -131,8 +131,7 @@
       "inherits",
       1,
       "",
-      [],
-      "hierarchy"
+      []
     ],
     [
       15,
@@ -140,8 +139,7 @@
       "refs",
       1,
       "1",
-      [],
-      "use"
+      []
     ],
     [
       16,
@@ -149,8 +147,7 @@
       "owns",
       1,
       "*",
-      [],
-      "ownership"
+      []
     ],
     [
       17,
@@ -158,8 +155,7 @@
       "refs",
       1,
       "*",
-      [],
-      "use"
+      []
     ]
   ],
   "nodes": [
@@ -189,10 +185,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "container",
-      [],
-      null
+      ]
     ],
     [
       "zoo:beasts",
@@ -220,10 +213,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "container",
-      [],
-      null
+      ]
     ],
     [
       "zoo:beasts.animal",
@@ -251,12 +241,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "type",
-      [
-        "perspective static"
-      ],
-      null
+      ]
     ],
     [
       "zoo:beasts.animal#attr:diet",
@@ -284,16 +269,6 @@
         71.7,
         40.68,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "diet",
-        null,
-        "diet",
-        "",
-        "",
-        ""
       ]
     ],
     [
@@ -322,16 +297,6 @@
         175.1,
         51.019999999999996,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "mother",
-        null,
-        "animal",
-        "0..1",
-        "",
-        "refs"
       ]
     ],
     [
@@ -360,12 +325,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "type",
-      [
-        "perspective static"
-      ],
-      null
+      ]
     ],
     [
       "zoo:beasts.named",
@@ -393,10 +353,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "contract",
-      [],
-      null
+      ]
     ],
     [
       "zoo:beasts.named#attr:name",
@@ -424,16 +381,6 @@
         71.7,
         40.68,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "name",
-        null,
-        "text",
-        "",
-        "",
-        ""
       ]
     ],
     [
@@ -462,10 +409,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "value",
-      [],
-      null
+      ]
     ],
     [
       "zoo:beasts.diet#value:meat",
@@ -493,16 +437,6 @@
         82.03999999999999,
         82.03999999999999,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "meat, plants",
-        null,
-        "",
-        "",
-        "",
-        ""
       ]
     ],
     [
@@ -531,10 +465,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "container",
-      [],
-      null
+      ]
     ],
     [
       "zoo:beasts.birds.bird",
@@ -562,12 +493,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "type",
-      [
-        "perspective static"
-      ],
-      null
+      ]
     ],
     [
       "zoo:beasts.birds.bird#attr:wings",
@@ -595,16 +521,6 @@
         92.38,
         45.85,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "wings",
-        null,
-        "int",
-        "",
-        "2",
-        ""
       ]
     ],
     [
@@ -633,10 +549,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "container",
-      [],
-      null
+      ]
     ],
     [
       "zoo:grounds.enclosure",
@@ -664,12 +577,7 @@
         0.0,
         0.0,
         -1.0
-      ],
-      "type",
-      [
-        "perspective static"
-      ],
-      null
+      ]
     ],
     [
       "zoo:grounds.enclosure#ref:keeper",
@@ -697,16 +605,6 @@
         159.59,
         51.019999999999996,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "keeper",
-        null,
-        "animal",
-        "1",
-        "",
-        "refs"
       ]
     ],
     [
@@ -735,16 +633,6 @@
         190.60999999999999,
         45.85,
         -1.0
-      ],
-      "member",
-      [],
-      [
-        "holds",
-        null,
-        "animal",
-        "0..*",
-        "",
-        "contains"
       ]
     ],
     [
@@ -773,18 +661,6 @@
         226.8,
         45.85,
         -1.0
-      ],
-      "member",
-      [
-        "derived"
-      ],
-      [
-        "feeds",
-        null,
-        "animal",
-        "0..*",
-        "",
-        "refs"
       ]
     ]
   ],

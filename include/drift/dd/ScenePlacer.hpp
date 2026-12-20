@@ -17,11 +17,10 @@
 namespace drift {
 namespace dd {
 
-/// The boxes of a domain's scene, placed (DS-1076): a domain a package, its modules nested in it as they nest by
-/// name, each kind, trait and enum a unit in its module with its attributes, refs and values as rows, packed by the
-/// core's packing engine as ds's scene is. A domain hides nothing, so its lean place is its full one. Each node also
-/// carries its measures and the document dd's placement profile, every node's children in dd's reading order, so that
-/// the core places the same boxes from them (DS-1347); the boxes go when the core alone places (DS-1348).
+/// The boxes of a domain's scene, measured (DS-1076): a domain a package, its modules nested in it as they nest by
+/// name, each kind, trait and enum a unit in its module with its attributes, refs and values as rows. Each node carries
+/// its measures and the document dd's placement profile, every node's children in dd's reading order, and the core
+/// places every box from them with its packing engine, as it places ds's scene (DS-1347); dd gives no box (DS-1348).
 class ScenePlacer {
  public:
   /// The node a domain's kind, trait or enum is: its domain, a colon, its name.
@@ -35,8 +34,12 @@ class ScenePlacer {
 
   /// The domains of an IR document, each unit labelled as its domain's SceneFacts over `instances` gives it.
   ScenePlacer(const Json& ir, const Json& instances);
-  /// The nodes, placed, and the world they fill.
+  /// The nodes in drawing order, each with its measures, and dd's profile: the core places them, dd gives no box
+  /// (DS-1348).
   drift::core::scene::SceneDocument place() const;
+  /// dd's frames, each sized as dd measures it, the top one holding the domains: what the layout's packing engine places
+  /// where the core places the scene, which the tests hold the core to.
+  const drift::core::layout::Frame& frames() const;
 
  private:
   // the measures of ds's scene, so that a domain reads as a design does
