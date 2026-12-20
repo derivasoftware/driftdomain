@@ -2466,7 +2466,7 @@ package driftdomain@drift {
 
     requirement REQ-01740-1 {
       status: approved
-      @refines REQ-01731-1
+      @refines REQ-01731-2
       title: dd scene shall declare dd's words to driftcore with their roles, give each row its parts and tags and each kind its perspective as a tag, so driftcore composes every row's label as dd writes it and categories keeps one meaning
       text:
         DS-1335, on driftcore's REQ-01735-1 to REQ-01738-1. dd declares a domain and a module containers, an entity a
