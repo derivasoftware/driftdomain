@@ -94,22 +94,26 @@ TEST_F(TestDdStyle, TheSceneHandsThemToTheCoreAsTheDesignsLayerAndIsPlacedByThem
   const Json ir =
       Reader::documentOf({{"zoo.dd", zoo()}, {"style.dd", "style {\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n}\n"}});
   const auto doc = SceneBuilder(ir, Json::object()).build({});
-  ASSERT_EQ(doc.styles.size(), 1u);
-  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Design);
-  EXPECT_EQ(doc.styles[0].file, "style.dd");
-  EXPECT_EQ(doc.styles[0].line, 1);
+  ASSERT_EQ(doc.styles.size(), 2u);  // dd's layer first (DS-1337), then the block
+  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
+  EXPECT_EQ(doc.styles[1].layer, drift::core::scene::StyleLayer::Design);
+  EXPECT_EQ(doc.styles[1].file, "style.dd");
+  EXPECT_EQ(doc.styles[1].line, 1);
   std::string out, err;
   const fs::path dir = folder("style {\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n}\n");
   ASSERT_EQ(scene(dir, out, err), 0) << err;
   EXPECT_EQ(err, "");
   const Json written = Json::parse(out);
-  EXPECT_EQ(written.at("looks").at("sources")[0],
+  EXPECT_EQ(written.at("looks").at("sources").back(),
             Json::parse(R"(["design","style.dd",1,"\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n"])"));
   EXPECT_TRUE(box(written, "zoo:beasts.birds.bird").is_null());  // inside the collapsed module
   EXPECT_FALSE(box(written, "zoo:beasts.birds").is_null());
   std::ostringstream plain, said;
   ASSERT_EQ(Commands::run({"scene", (dir / "zoo.dd").string()}, plain, said), 0);
-  EXPECT_FALSE(Json::parse(plain.str()).contains("looks"));
+  // with no block, the core's and dd's layers alone (DS-1337), and nothing to warn of
+  const Json bare = Json::parse(plain.str());
+  for (const Json& s : bare.at("looks").at("sources")) EXPECT_NE(s.at(0).get<std::string>(), "design");
+  EXPECT_EQ(said.str(), "");
 }
 
 /// dd scene writes the scene with a warning for each rule driftcore leaves out and each rule that matches nothing, with
@@ -121,7 +125,10 @@ TEST_F(TestDdStyle, DdSceneWarnsOfARuleLeftOutAndOneThatMatchesNothing) {
   EXPECT_NE(err.find("warning: style.dd:3: the rule \"id zoo:beasts.dog\" matches nothing"), std::string::npos) << err;
   EXPECT_LT(err.find("style.dd:4"), err.find("style.dd:3")) << err;
   EXPECT_EQ(err.find("tag derived"), std::string::npos) << err;
-  EXPECT_EQ(Json::parse(out).at("looks").at("rules").size(), 2u);
+  std::size_t design = 0;
+  const Json written = Json::parse(out);  // named: a loop over a temporary's member would outlive it
+  for (const Json& r : written.at("looks").at("rules")) design += r.at(0).get<std::string>() == "design" ? 1 : 0;
+  EXPECT_EQ(design, 2u);
 }
 
 /// A rule that cannot be read is left out with a warning where it is written, in dd read as in dd scene: no finding,

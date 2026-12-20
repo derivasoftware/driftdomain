@@ -3019,6 +3019,9 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
+      + static style() -> std::string {      // dd's layer of rules: the look of each kind dd writes (DS-1337)
+        @requirement REQ-01751-1
+      }
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
