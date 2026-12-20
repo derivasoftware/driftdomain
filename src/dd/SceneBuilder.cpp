@@ -3,6 +3,7 @@
 #include "drift/dd/RuleViews.hpp"
 #include "drift/dd/SceneFacts.hpp"
 #include "drift/dd/ScenePlacer.hpp"
+#include "drift/dd/SceneWords.hpp"
 
 namespace drift {
 namespace dd {
@@ -14,10 +15,11 @@ SceneBuilder::SceneBuilder(const Json& ir, const Json& instances) : ir_(ir), ins
 
 SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
   SceneDocument doc;
-  for (const Json& domain : SceneFacts::list(ir_, "domains")) {
-    const SceneFacts facts(domain, instances_);
-    for (const auto& [kind, category] : facts.categories()) doc.categories.emplace_back(ScenePlacer::id(SceneFacts::text(domain, "name"), kind), category);
-  }
+  // the words dd writes, declared to driftcore, which writes each node's role and tags and composes each row's label;
+  // a kind's perspective is a tag of its unit, no category keyed by its identity (DS-1335)
+  const SceneDocument words = SceneWords::declared(ir_);
+  doc.kinds = words.kinds;
+  doc.tags = words.tags;
   const SceneDocument placed = ScenePlacer(ir_, instances_).place();
   doc.nodes = placed.nodes;
   doc.world = placed.world;

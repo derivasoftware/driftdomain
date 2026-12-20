@@ -29,5 +29,12 @@ TEST(TestSceneBuilder, LinksABaseATraitAndARefThatHoldsAndDrawsNoLinkToWhatIsNot
   EXPECT_TRUE(has("zoo:m.animal", "zoo:m.named", "realises"));
   EXPECT_TRUE(has("zoo:m.animal#ref:young", "zoo:m.animal", "owns"));
   EXPECT_EQ(doc.links.size(), 3u);  // the vet is on no box of this scene
-  EXPECT_FALSE(doc.categories.empty());
+  // dd declares its words and gives a kind's perspective as a tag of its unit, no category keyed by its identity (DS-1335)
+  EXPECT_TRUE(doc.categories.empty());
+  EXPECT_FALSE(doc.kinds.empty());
+  bool tagged = false;
+  for (const auto& n : doc.nodes)
+    if (n.id == "zoo:m.cat")
+      for (const auto& t : n.tags) tagged = tagged || (t.name == "perspective" && t.value == "static");
+  EXPECT_TRUE(tagged);
 }

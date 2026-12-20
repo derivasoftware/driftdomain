@@ -209,9 +209,11 @@ TEST_F(TestMetadomain, DdSceneDrawsEveryKind) {
   std::string out, err;
   ASSERT_EQ(run({"scene", "-f", "json", DD_METADOMAIN}, out, err), 0) << err;
   const Json scene = Json::parse(out);
-  ASSERT_TRUE(scene.contains("categories")) << out.substr(0, 200);
+  ASSERT_TRUE(scene.contains("nodes")) << out.substr(0, 200);
+  std::set<std::string> drawn;  // each node's identity, its first column
+  for (const Json& n : scene["nodes"]) drawn.insert(n[0].get<std::string>());
   for (const auto& [kind, entity] : kinds_)
-    EXPECT_TRUE(scene["categories"].contains("driftdomain:" + entity["name"].get<std::string>())) << kind << " is not drawn";
+    EXPECT_TRUE(drawn.count("driftdomain:" + entity["name"].get<std::string>())) << kind << " is not drawn";
 }
 
 }  // namespace

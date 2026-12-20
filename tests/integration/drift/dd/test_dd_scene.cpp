@@ -12,6 +12,7 @@
 
 #include "drift/core/format/Format.hpp"
 #include "drift/core/scene/Placer.hpp"
+#include "drift/core/scene/Vocabulary.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneBuilder.hpp"
@@ -242,4 +243,55 @@ TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
     EXPECT_NEAR(placed.world.w, doc.world.w, 1e-6);
     EXPECT_NEAR(placed.world.h, doc.world.h, 1e-6);
   }
+}
+
+// DS-1335: every row carries its parts and tags, and driftcore composes its label from them with dd's notation, the
+// label dd wrote before: «syntax», «derived» and «layer NAME» as tags written in it.
+TEST_F(TestDdScene, ComposesEveryRowsLabelFromItsPartsAsDdWroteIt) {
+  const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
+                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+  for (const auto& read : cases) {
+    std::vector<std::string> args = {"read"};
+    args.insert(args.end(), read.begin(), read.end());
+    const Json ir = Json::parse(run(args));
+    const drift::core::scene::SceneDocument doc = SceneBuilder(ir, Json::object()).build({});
+    const drift::core::scene::Vocabulary words(doc);
+    std::map<std::string, const drift::core::scene::Node*> by;
+    for (const auto& n : doc.nodes) {
+      by[n.id] = &n;
+      if (n.kind != "row") continue;
+      ASSERT_TRUE(n.member.has_value()) << n.id;
+      EXPECT_EQ(words.label(n), n.label) << n.id;
+    }
+    EXPECT_TRUE(doc.categories.empty());
+    if (read.size() > 1) continue;
+    EXPECT_EQ(by.at("driftspec:artefacts.usecase#attr:operation")->label, "operation: name?  «syntax»");
+    EXPECT_EQ(by.at("driftspec:artefacts.usecase#attr:escapes")->label, "escapes: names = []  «derived»");
+    EXPECT_EQ(by.at("driftspec:artefacts.verification#ref:verifies")->label, "verifies -> requirement | constraint [0..*] : traces");
+    const auto& verifies = *by.at("driftspec:artefacts.verification#ref:verifies")->member;
+    EXPECT_EQ(verifies.type, "requirement | constraint");
+    EXPECT_EQ(verifies.multiplicity, "0..*");
+    EXPECT_EQ(verifies.detail, "traces");
+  }
+}
+
+// DS-1335: a trait is a contract, an enum a value, an entity a type, and a kind's perspective a tag of its unit, not a
+// category keyed by its identity.
+TEST_F(TestDdScene, GivesEachUnitItsRoleAndAKindItsPerspectiveAsATag) {
+  const Json ir = Json::parse(run({"read", DD_FIXTURES "/domain-driftspec/input"}));
+  const drift::core::scene::SceneDocument doc = SceneBuilder(ir, Json::object()).build({});
+  const drift::core::scene::Vocabulary words(doc);
+  std::map<std::string, const drift::core::scene::Node*> by;
+  for (const auto& n : doc.nodes) by[n.id] = &n;
+  using drift::core::scene::Role;
+  EXPECT_EQ(words.role(*by.at("driftspec:artefacts.traceable")), Role::Contract);
+  EXPECT_EQ(words.role(*by.at("driftspec:artefacts.level")), Role::Value);
+  EXPECT_EQ(words.role(*by.at("driftspec:artefacts.requirement")), Role::Type);
+  EXPECT_EQ(words.role(*by.at("driftspec:artefacts")), Role::Container);
+  EXPECT_EQ(words.role(*by.at("driftspec")), Role::Container);
+  const auto& tags = by.at("driftspec:artefacts.requirement")->tags;
+  ASSERT_EQ(tags.size(), 1u);
+  EXPECT_EQ(tags[0].name, "perspective");
+  EXPECT_EQ(tags[0].value, "logic");
+  EXPECT_TRUE(by.at("driftspec:artefacts.traceable")->tags.empty());
 }
