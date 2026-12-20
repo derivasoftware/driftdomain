@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "drift/core/format/Format.hpp"
+#include "DdPlacement.hpp"
 #include "drift/core/scene/Placer.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
@@ -225,13 +226,16 @@ TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
     const Json ir = Json::parse(run(args));
     const Json none = Json::object();
     const drift::core::scene::SceneDocument doc = SceneBuilder(ir, none).build({});
-    ASSERT_TRUE(doc.placement.has_value());
+    const auto dd = drift::dd::testing::ddBoxes(drift::dd::ScenePlacer(ir, none));  // dd's own boxes (DS-1348)
     if (read.size() == 1) EXPECT_EQ(doc.nodes.size(), 281u);
     std::set<std::string> ids;
     for (const auto& n : doc.nodes) EXPECT_TRUE(ids.insert(n.id).second) << n.id;
-    const auto placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+    const auto placed = drift::core::scene::Placer(doc, doc.placement).place({});
+    double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
     for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
-      const auto& tool = doc.nodes[i].full;
+      const auto& tool = dd.at(doc.nodes[i].id);
+      x0 = i == 0 ? tool.x : std::min(x0, tool.x), y0 = i == 0 ? tool.y : std::min(y0, tool.y);
+      x1 = i == 0 ? tool.x + tool.w : std::max(x1, tool.x + tool.w), y1 = i == 0 ? tool.y + tool.h : std::max(y1, tool.y + tool.h);
       const auto& core = placed.boxes[i];
       EXPECT_TRUE(placed.shown[i]) << doc.nodes[i].id;
       EXPECT_NEAR(core.x, tool.x, 1e-6) << doc.nodes[i].id;
@@ -239,7 +243,7 @@ TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
       EXPECT_NEAR(core.w, tool.w, 1e-6) << doc.nodes[i].id;
       EXPECT_NEAR(core.h, tool.h, 1e-6) << doc.nodes[i].id;
     }
-    EXPECT_NEAR(placed.world.w, doc.world.w, 1e-6);
-    EXPECT_NEAR(placed.world.h, doc.world.h, 1e-6);
+    EXPECT_NEAR(placed.world.w, x1 - x0, 1e-6);  // the world dd's boxes filled
+    EXPECT_NEAR(placed.world.h, y1 - y0, 1e-6);
   }
 }

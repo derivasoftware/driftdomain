@@ -6,9 +6,7 @@
 #include <memory>
 #include <set>
 
-#include "drift/core/layout/EngineFactory.hpp"
 #include "drift/core/layout/Graph.hpp"
-#include "drift/core/layout/Placement.hpp"
 #include "drift/core/text/Text.hpp"
 
 namespace drift {
@@ -244,41 +242,24 @@ void ScenePlacer::node(const std::string& id, const std::string& kind, const std
   n.label = label;
   n.stereotype = stereotype;
   n.visibility = "+";
-  n.lean = true;
   nodes_[id] = n;
 }
 
-// nodes in drawing order, parents first, which is the order the packing engine numbers the frames in (the root 0), and
-// so each node's children in dd's reading order: a module's units tallest first, then its nested modules
+// nodes in drawing order, parents first, and so each node's children in dd's reading order: a module's units tallest
+// first, then its nested modules. dd places none: the core places them from their measures and dd's profile (DS-1348)
 SceneDocument ScenePlacer::place() const {
-  layout::Graph graph;
-  graph.root = &root_;
-  const layout::Placement placed = layout::EngineFactory::packing()->place(graph);
   SceneDocument doc;
-  std::size_t next = 1;
   std::function<void(const layout::Frame&)> walk = [&](const layout::Frame& f) {
-    const std::size_t number = next++;
     const auto it = nodes_.find(f.id);
-    if (it != nodes_.end()) {  // a module's room is drawn as nothing
-      Node n = it->second;
-      n.full = number < placed.boxes.size() ? placed.boxes[number] : layout::Box{};
-      n.leanBox = n.full;
-      doc.nodes.push_back(n);
-    }
+    if (it != nodes_.end()) doc.nodes.push_back(it->second);  // a module's room is drawn as nothing
     for (const layout::Frame& k : f.kids) walk(k);
   };
   for (const layout::Frame& k : root_.kids) walk(k);
-  double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-  for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
-    const layout::Box& b = doc.nodes[i].full;
-    x0 = i == 0 ? b.x : std::min(x0, b.x), y0 = i == 0 ? b.y : std::min(y0, b.y);
-    x1 = i == 0 ? b.x + b.w : std::max(x1, b.x + b.w), y1 = i == 0 ? b.y + b.h : std::max(y1, b.y + b.h);
-  }
-  doc.world = {x0, y0, x1 - x0, y1 - y0};
-  doc.leanWorld = doc.world;
   doc.placement = profile();
   return doc;
 }
+
+const layout::Frame& ScenePlacer::frames() const { return root_; }
 
 }  // namespace dd
 }  // namespace drift
