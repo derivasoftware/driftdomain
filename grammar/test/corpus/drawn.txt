@@ -1,0 +1,50 @@
+==========================================================================
+a drawn block in an entity, its fields as an instance writes them (DS-1353)
+==========================================================================
+
+domain d {
+  entity requirement : static "a promise" {
+    attribute extension: bool = false
+    drawn {
+      letter: R
+      chip: REQ
+      accent: "#c0392b"
+      italic: true
+      dash: [5, 4]
+    }
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (entity
+      (name)
+      (name)
+      (doc
+        (string))
+      (attribute
+        (name)
+        (type
+          (name))
+        (boolean))
+      (drawn
+        (field
+          (key)
+          (name))
+        (field
+          (key)
+          (name))
+        (field
+          (key)
+          (string))
+        (field
+          (key)
+          (boolean))
+        (field
+          (key)
+          (list
+            (number)
+            (number)))))))

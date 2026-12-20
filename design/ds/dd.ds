@@ -1102,7 +1102,7 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       + KindReader(names: Names)
-      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 }   // and its drawn block (DS-1353)
       + trait(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + enumeration(tree: SyntaxTree, node: TSNode) -> Json
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
@@ -1119,6 +1119,16 @@ package driftdomain@drift {
       - rule(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string, index: int) -> Json
       - rulesOf(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string) -> Json
       - static each(node: TSNode, type: const char*, read: Read) -> Json
+    }
+
+    class DrawnReader {                      // an entity's drawn block: how its instances are drawn in its tool (DS-1353)
+      @requirement REQ-01752-1
+      + static block(tree: SyntaxTree, entity: TSNode, name: std::string) -> Json fails ReadError   // null when it writes none
+      + static keys() -> std::set<std::string>                     // the properties a domain gives its kinds
+      + static tokens() -> std::set<std::string>                   // the viewer's palette's tokens, through driftcore
+      + static ruleValue(value: Json) -> std::string               // a field as driftcore's rule language writes it
+      - static field(tree: SyntaxTree, field: TSNode, key: std::string) -> Json fails ReadError
+      - static check(tree: SyntaxTree, field: TSNode, entity: std::string, key: std::string, value: Json) -> void fails ReadError   // as driftcore reads a rule of a tool's layer
     }
 
     class CheckReader {                      // a domain's checks and predicates
@@ -2534,31 +2544,85 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.ARuleThatCannotBeReadIsLeftOutWithAWarningWhereItIsWritten
     }
 
-    requirement REQ-01751-1 {
+    requirement REQ-01751-2 {
       status: approved
       @refines REQ-01740-1
-      title: dd scene shall hand dd's layer of rules first among its style sources, the letter, chip and accent of each kind dd declares, so an entity and a trait are drawn as dd's and an enum as it was
+      title: dd scene shall hand its metadomain's looks first among its style sources, generated from domains/driftdomain and checked in, so an entity and a trait are drawn as the metadomain says and an enum as it was
       text:
-        DS-1337, on driftcore's REQ-01747-1. dd scene hands driftcore dd's layer, a source of the tool's layer, before
-        the domain's style blocks: an entity E, chip ENT, accent hue-1; a trait T, chip TRT, accent hue-2; an enum E,
-        chip ENM, accent hue-4, as the viewer drew it. A domain, a module and the rows take the core's look of their
-        role and node kind. The layer names only the kinds dd declares, and driftcore reads it with no problem and no
-        warning. A domain's own style blocks, the design's layer, come after it and win.
+        DS-1353, on driftcore's REQ-01747-1 and REQ-01752-1. dd's layer of rules is no longer written by hand: the
+        metadomain declares the look of the kinds dd draws in their drawn blocks (domains/driftdomain/kinds.dd: an
+        entity E, chip ENT, accent hue-1; a trait T, chip TRT, accent hue-2; an enum E, chip ENM, accent hue-4), and
+        src/dd/SceneLooks.cpp, written from them by the look generator (REQ-01753-1) and checked in, gives them as
+        sources of the tool's layer, one per block with its file and the line of its keyword. dd scene hands them
+        first, then the domain's style blocks, the design's layer, which come after them and win. A domain, a module
+        and the rows take the core's look of their role and node kind. dd keeps no layer of its own: no word it
+        declares besides the metadomain's entities has a look of its own, and no hand-written rule names an entity of
+        the metadomain. The layer names only the kinds dd declares, and driftcore reads it with no problem and no
+        warning.
       rationale:
-        DS-1337, DS-1329's friction 2: the viewer's tables held ds's words alone, so dd's entity and trait fell to a
-        grey C. dd now says how its words look in the same rules a domain writes, and the viewer keeps no table.
+        DS-1337 gave dd a layer of rules written by hand; DS-1353 (the Owner, 2026-12-20, decision 8): dd works as ds
+        does, its domain, the metadomain, says how its instances look by default, and the generation carries it to dd,
+        checked in and kept up to date by tools/regenerate.py (REQ-01754-1), with no step of its own in CMake. The hover
+        names the drawn block that set each property, where the look is changed.
       tags: dd, scene, viewer, style
     }
 
-    verification VER-01751-1 {
+    verification VER-01751-2 {
       status: approved
-      @requirement REQ-01751-1
-      title: Tests confirm dd scene hands dd's layer first among its sources, read by driftcore with no problem, and each node of an entity, a trait and an enum carries the letter, chip and accent the layer gives its kind
-      text: DS-1337. tests/fixtures/scene/zoo.dd; the driftspec domain drawn before and after, an entity and a trait with their own badge and the rest as before, as the merge request says.
+      @requirement REQ-01751-2
+      title: Tests confirm dd scene hands the metadomain's looks first among its sources, each a drawn block of the metadomain at its file and line, read by driftcore with no problem, and each node of an entity, a trait and an enum carries the letter, chip and accent its kind's block gives
+      text: DS-1353. tests/fixtures/scene/zoo.dd; the zoo's golden scene with the looks' new origin and every box as before.
       method: test
       tests:
-        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.HandsDdsLayerFirstReadWithNoProblem
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.HandsTheMetadomainsLooksFirstReadWithNoProblem
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.EachSourceOfTheToolsLayerIsADrawnBlockOfTheMetadomain
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesAnEntityATraitAndAnEnumTheLookOfTheirKind
+    }
+
+    requirement REQ-01752-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: An entity of a domain shall declare how its instances are drawn in its tool in a drawn block of fields, and dd read shall refuse a domain whose drawn block is malformed, where it is written
+      text:
+        DS-1353. An entity may hold one block drawn { } among its members, after its traits, attributes and refs, and
+        in it fields as an instance writes them, key: value one per line (the grammar's field). The keys are the
+        properties of driftcore's rule language (driftcore REQ-01741-1) a domain gives the nodes of its kinds: letter,
+        chip, accent, fill, stroke, text, italic, bold, dim, dash and layout. A colour is a token of the viewer's
+        palette written as a name (accent: hue-7) or a literal #rrggbb written as a string (accent: "#c0392b"); italic,
+        bold and dim are true or false; dash a list of numbers ([5, 4]); letter, chip and layout a name or a string.
+        An entity with no block takes, field by field, the block of its nearest ancestor that writes it; an abstract
+        entity's block reaches its descendants alone. dd read keeps each block in its entity in the domain document,
+        as written, under drawn: its fields and its location, the file and the line of its keyword. dd reads each
+        block as driftcore reads a rule of a tool's layer, kind ENTITY: its properties: a field driftcore cannot read,
+        a key outside the list, a token the viewer's palette does not hold, a literal that is not #rrggbb, a key
+        written twice or a second block in one entity refuses the domain as a .dd file dd cannot parse is, FILE:LINE:
+        what is wrong, at the field's line, in every command that reads the domain. A change of a drawn block is
+        cosmetic (dd meaning).
+      rationale:
+        DS-1353, the Owner's decisions of 2026-12-20: the look of a domain's instances is a fact of its kind, written
+        with the constructs .dd and .ds already have (a member of the entity, a nested block, an instance's fields),
+        distinct from a style rule (no selector); its keys are the rule language's properties, so a design that
+        retouches it sees what it changes. A malformed block would spoil every design of the tool, so it breaks the
+        reading, and with it every generation, instead of being left out with a warning as a style block's rule is
+        (REQ-01749-1). Literals are allowed beside tokens (decision 6); driftcore accepts both in any layer.
+      tags: dd, grammar, scene, style
+    }
+
+    verification VER-01752-1 {
+      status: approved
+      @requirement REQ-01752-1
+      title: Tests confirm a drawn block of fields parses in an entity and is kept in the domain document with its file and line, a colour is a token of the palette or a #rrggbb literal, a field driftcore cannot read, a key outside the list or written twice, an unknown token, a bad literal and a second block each refuse the domain at their line, and a change of a block is cosmetic
+      text: DS-1353. tests/fixtures/drawn: a small domain with blocks, and one broken file per refusal.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.ABlockOfFieldsParsesInAnEntity
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.EachBlockIsKeptInItsEntityWithItsFileAndLine
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.AColourIsATokenOfThePaletteOrALiteral
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.AFieldDriftcoreCannotReadRefusesTheDomainAtItsLine
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.AKeyOutsideTheListOrWrittenTwiceRefusesTheDomain
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.ASecondBlockInAnEntityRefusesTheDomain
+        tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.AChangeOfADrawnBlockIsCosmetic
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
     }
 
     requirement REQ-01490-1 {
@@ -2652,7 +2716,7 @@ package driftdomain@drift {
       + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta, pairs: drift::core::delta::Correspondence) -> std::vector<DomainChange>
       + static name(verdict: Verdict) -> char
       - static change(key: std::string, kind: std::string, how: std::string, fields: std::vector<std::string>) -> DomainChange
-      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> Verdict
+      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> Verdict { @requirement REQ-01752-1 }   // a drawn block's change is cosmetic
       - static kept(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> bool   // Extract Superclass and its kin (DS-1067)
       - static closure(facts: drift::core::facts::FactBase, key: std::string) -> std::set<std::string>   // through parent and traits, up
       - static members(facts: drift::core::facts::FactBase, key: std::string) -> std::map<std::string, bool>   // by name: required
@@ -3019,11 +3083,13 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
-      + static style() -> std::string {      // dd's layer of rules: the look of each kind dd writes (DS-1337)
-        @requirement REQ-01751-1
-      }
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
+    }
+
+    class SceneLooks {                       // dd's layer of rules: the metadomain's drawn blocks, generated and checked in (DS-1353)
+      @requirement REQ-01751-2
+      + static domain() -> std::vector<drift::core::scene::StyleSource>   // src/dd/SceneLooks.cpp, by the look generator
     }
 
     class CheckText {                        // a check of the IR read back as its clauses (DS-1076)
@@ -3115,7 +3181,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 }   // a layer's relations linked too; dd's words declared; the style blocks as the design's layer
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 @requirement REQ-01751-2 }   // a layer's relations linked too; dd's words declared; the metadomain's looks first; the style blocks as the design's layer
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 

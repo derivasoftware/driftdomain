@@ -2,6 +2,7 @@
 
 #include <set>
 
+#include "drift/dd/DrawnReader.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -31,6 +32,8 @@ Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   const std::string name = out["name"];
   out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, name, 1); });
+  const Json drawn = DrawnReader::block(tree, node, name);  // how its instances are drawn in its tool (DS-1353)
+  if (!drawn.is_null()) out["drawn"] = drawn;
   out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }

@@ -1,0 +1,8 @@
+domain broken {
+  entity thing : static {
+    drawn {
+      letter: R
+      letter: T
+    }
+  }
+}

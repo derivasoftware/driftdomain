@@ -1,0 +1,7 @@
+domain broken {
+  entity thing : static {
+    drawn {
+      accent: "#c0392"
+    }
+  }
+}

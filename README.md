@@ -83,6 +83,41 @@ style {
 }
 ```
 
+## How a domain's instances look in its tool: `drawn` (DS-1353)
+
+An entity may hold one `drawn` block: how its instances are drawn, by default, in the tool built on the domain (how
+ds draws a requirement, how dd draws an entity). Its fields are written as an instance's, one per line, keyed by the
+properties of driftcore's rule language; a colour is a token of the viewer's palette, as a name, or `#rrggbb`, as a
+string; a flag `true` or `false`; a dash a list of numbers. An entity with no block takes its nearest ancestor's,
+field by field.
+
+```
+entity requirement : static "what the system or a module promises" {
+  trait common.lifecycle
+  drawn {
+    letter: R
+    chip: REQ
+    accent: hue-7          // or "#c0392b"
+  }
+}
+```
+
+`dd read` keeps each block in its entity, under `"drawn"`, with its file and line, and reads each field as driftcore
+reads a rule of a tool's layer: a block it cannot take (an unknown property, a token the palette does not hold, a
+literal that is not `#rrggbb`, a key twice, a second block) refuses the domain at the field's line, as a file that does
+not parse does, so every generation fails with it. `python -m driftdomain.ir.lookgenerator` writes a domain's blocks
+as a tool's layer, `SceneLooks::domain()`: one source per block at its `.dd` file and line, so the viewer's hover names
+where a default look is changed. A design retouches it with its `style` blocks, which win.
+
+dd draws its own instances so: the metadomain's blocks (`domains/driftdomain/kinds.dd`) are `src/dd/SceneLooks.cpp`,
+generated and checked in, and dd keeps no layer written by hand. After a change of the metadomain or of the generator:
+
+```bash
+cmake --build build --target dd && python tools/regenerate.py --write && python tools/regenerate.py
+```
+
+The `regenerate` job runs `tools/regenerate.py` with the wheel the pipeline built, and fails when a byte differs.
+
 ## dd's own language in .dd (DS-1331)
 
 `domains/driftdomain` is the metadomain: the `.dd` language described in `.dd`, one file per module (files, kinds,

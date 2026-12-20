@@ -1790,6 +1790,21 @@
     }
   },
   {
+    "type": "drawn",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "field",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "element_binding",
     "named": true,
     "fields": {
@@ -1948,6 +1963,10 @@
       "types": [
         {
           "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "drawn",
           "named": true
         },
         {
@@ -4628,6 +4647,10 @@
   {
     "type": "dotted_name",
     "named": true
+  },
+  {
+    "type": "drawn",
+    "named": false
   },
   {
     "type": "editor",

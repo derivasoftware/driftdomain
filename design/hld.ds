@@ -117,20 +117,22 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01679-1 {
-    status: draft
-    title: A domain shall declare six parts, its kinds, its relations, its checks, its words, its notation and its palette
+    status: approved
+    title: A domain shall declare five parts, its kinds, its relations, its checks, its words and how its instances are drawn in its tool
     text:
       Kinds: a name, one parent, traits and fields. Relations: a name, one parent relation, kind pairs by descent,
       a cardinality per end. Checks: check is a kind under logic, and a domain's checks are its entities, each with a code, a severity, a message, a meaning and a fix, generated
       into the core's catalogue, not an enum. Words: its keywords, field and annotation names and syntax-error words,
-      for the core's parse. Notation: how its kinds and relations are drawn. Palette: its colour tokens and CSS
-      prefix. Many checks come free from the structure (a pair that does not fit, a missing field, a cardinality
-      broken, a value outside its set, a dangling reference as an open item); a domain names them or takes the core's
-      code.
+      for the core's parse. Look: how the instances of each of its kinds are drawn in the tool built on it, by default,
+      written in the kind (a drawn block) and generated into the tool's layer of the core's rules, which every design
+      of the tool may retouch with its style blocks. Many checks come free from the structure (a pair that does not
+      fit, a missing field, a cardinality broken, a value outside its set, a dangling reference as an open item); a
+      domain names them or takes the core's code.
     rationale:
       Family-level. A METADOMAIN-2 RECOMMENDATION (§1, 2026-11-27) the Owner has not confirmed; on his review list
       (DS-1209). 21 of driftdomain's requirements refine it, pending his answer: if he declines it, they need a new
-      parent.
+      parent. DS-1353 (the Owner, 2026-12-20): notation and palette, which no tool read, give way to the look a kind
+      declares, which the tool's generation carries to its layer of rules (driftcore REQ-01747-1).
     tags: architecture, drift-family
   }
 

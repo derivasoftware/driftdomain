@@ -166,6 +166,20 @@ python-wheel:
       junit: wheel.junit.xml
     expire_in: 1 week
 
+# The files driftdomain generates from its own metadomain (DS-1353, REQ-01754-1): dd's layer of rules, src/dd/SceneLooks.cpp,
+# made again by the wheel this pipeline built (its dd and its generators) and compared byte for byte with the copy
+# checked in, as driftspec's regenerate job holds ds's generated files. A file that differs fails it: run
+# tools/regenerate.py --write with dd built.
+regenerate:
+  extends: [.on-mr]
+  stage: test
+  needs: [python-wheel]
+  script:
+    - set -euo pipefail
+    - rm -rf .regenerate && python3 -m venv .regenerate && . .regenerate/bin/activate
+    - pip install -q dist/driftdomain-*.whl
+    - python tools/regenerate.py
+
 # The wheel uploaded to this project's PyPI registry on every merge to main, as driftspec's publish-python. The version
 # bump of every merge request keeps each upload new; an upload of a version already there fails rather than replace
 # it. Consumers: pip install driftdomain --index-url <the group's PyPI index>; driftspec's CI regenerates its generated

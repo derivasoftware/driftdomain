@@ -18,6 +18,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneBuilder.hpp"
+#include "drift/dd/SceneLooks.hpp"
 #include "drift/dd/SceneWords.hpp"
 
 namespace fs = std::filesystem;
@@ -67,18 +68,21 @@ class TestDdScene : public ::testing::Test {
   }
 };
 
-/// dd scene hands dd's layer first among its sources, the tool's, read by driftcore with no problem against the words
-/// dd declares, and with nothing to warn of (REQ-01751-1).
-TEST_F(TestDdScene, HandsDdsLayerFirstReadWithNoProblem) {
+/// dd scene hands the metadomain's looks first among its sources, the tool's, read by driftcore with no problem against
+/// the words dd declares, and with nothing to warn of (REQ-01751-2).
+TEST_F(TestDdScene, HandsTheMetadomainsLooksFirstReadWithNoProblem) {
   const Json ir = Json::parse(run({"read", zoo("zoo.dd")}));
   const auto doc = SceneBuilder(ir, Json::object()).build({});
-  ASSERT_EQ(doc.styles.size(), 1u);
-  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
-  EXPECT_EQ(doc.styles[0].text, drift::dd::SceneWords::style());
+  const std::vector<drift::core::scene::StyleSource> looks = drift::dd::SceneLooks::domain();
+  ASSERT_EQ(doc.styles.size(), looks.size());
+  for (std::size_t i = 0; i < looks.size(); ++i) {
+    EXPECT_EQ(doc.styles[i].layer, drift::core::scene::StyleLayer::Tool);
+    EXPECT_EQ(doc.styles[i].text, looks[i].text);
+  }
   std::set<std::string> declared;
   for (const auto& k : doc.kinds) declared.insert(k.name);
   for (const auto& t : doc.tags) declared.insert(t.name);
-  const drift::core::scene::StyleSheet sheet({doc.styles[0]}, declared);
+  const drift::core::scene::StyleSheet sheet(doc.styles, declared);
   EXPECT_TRUE(sheet.problems().empty());
   EXPECT_EQ(sheet.rules().size(), 3u);
   std::ostringstream out, err;
@@ -86,8 +90,33 @@ TEST_F(TestDdScene, HandsDdsLayerFirstReadWithNoProblem) {
   EXPECT_EQ(err.str(), "");
 }
 
-/// An entity, a trait and an enum carry the letter, chip and accent dd's layer gives their kind; a domain and a module
-/// the core's look of their node kind (REQ-01751-1).
+/// Each source of dd's tool layer is a drawn block of the metadomain: its file under domains/driftdomain, its line the
+/// block's keyword, its rule what dd read keeps of the block (REQ-01751-2).
+TEST_F(TestDdScene, EachSourceOfTheToolsLayerIsADrawnBlockOfTheMetadomain) {
+  const Json meta = Json::parse(run({"read", DD_METADOMAIN}));
+  std::map<std::pair<std::string, int>, std::string> blocks;  // (file, line) -> the entity's word
+  for (const Json& d : meta.at("domains"))
+    for (const Json& e : d.at("entities"))
+      if (e.contains("drawn")) {
+        const std::string name = e.at("name").get<std::string>();
+        blocks[{"domains/driftdomain/" + e.at("drawn").at("location").at("file").get<std::string>(),
+                e.at("drawn").at("location").at("line").get<int>()}] = name.substr(name.rfind('.') + 1);
+      }
+  const auto looks = drift::dd::SceneLooks::domain();
+  ASSERT_EQ(looks.size(), blocks.size());
+  for (const auto& s : looks) {
+    const auto at = blocks.find({s.file, s.line});
+    ASSERT_NE(at, blocks.end()) << s.file << ":" << s.line;
+    EXPECT_EQ(s.text.rfind("kind " + at->second + ":", 0), 0u) << s.text;
+    std::ifstream file(fs::path(DD_METADOMAIN).parent_path().parent_path() / s.file);
+    std::string line;
+    for (int i = 0; i < s.line && std::getline(file, line);) ++i;
+    EXPECT_NE(line.find("drawn {"), std::string::npos) << s.file << ":" << s.line;
+  }
+}
+
+/// An entity, a trait and an enum carry the letter, chip and accent their kind's drawn block gives; a domain and a
+/// module the core's look of their node kind (REQ-01751-2).
 TEST_F(TestDdScene, GivesAnEntityATraitAndAnEnumTheLookOfTheirKind) {
   const Json scene = Json::parse(run({"scene", zoo("zoo.dd")}));
   const Json& sets = scene.at("looks").at("sets");

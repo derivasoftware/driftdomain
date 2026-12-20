@@ -28,7 +28,8 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
                {"entity", Perspective::Static},     {"attribute", Perspective::Static}, {"ref", Perspective::Static},
                {"rule", Perspective::Logic},        {"transition", Perspective::Dynamic}, {"check", Perspective::Logic},
                {"code", Perspective::Logic},        {"relation", Perspective::Static},  {"type", Perspective::Static},
-               {"words", Perspective::View},        {"notation", Perspective::View},    {"palette", Perspective::View}};
+               {"words", Perspective::View},        {"notation", Perspective::View},    {"palette", Perspective::View},
+               {"drawn", Perspective::View}};
   for (const auto& k : kinds)  // an attribute's rules are known by their place
     out.kind(k.name, k.perspective, std::string(k.name) == "attribute" ? Containment::Ordered : Containment::Keyed);
   out.relationKind("inherits", false);
@@ -49,7 +50,8 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
       const char* kind = std::string(group) == "traits" ? "trait" : "entity";
       for (const Json& x : member(dom, group)) {
         const std::string key = unique(d + ":" + x.at("name").get<std::string>());
-        declare(out, key, kind, d, x, {"name", "attributes", "refs", "rules", "transitions"});  // those are its children
+        declare(out, key, kind, d, x, {"name", "attributes", "refs", "rules", "transitions", "drawn"});  // those are its children
+        if (x.contains("drawn")) declare(out, key + "#drawn", "drawn", key, x.at("drawn"), {});  // how it is drawn (DS-1353)
         if (x.contains("parent") && x.at("parent").is_string() && !x.at("parent").get<std::string>().empty())
           out.relation("inherits", key, qualified(d, x.at("parent").get<std::string>()), "");
         for (const Json& a : member(x, "attributes")) {
