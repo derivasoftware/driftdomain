@@ -78,9 +78,9 @@ class Declarations:
             for unit in domain.get(key, []):
                 identity = f"{name}:{unit.get('name', '')}"
                 self.add(identity, self.KIND[key], unit)
-                for row in ("attributes", "refs"):
+                for row, kind in (("attributes", "attr"), ("refs", "ref")):  # a row's identity carries its kind (DS-1347)
                     for member in unit.get(row, []):
-                        self.add(f"{identity}#{member.get('name', '')}", row[:-1], member)
+                        self.add(f"{identity}#{kind}:{member.get('name', '')}", row[:-1], member)
         for k, check in enumerate(domain.get("checks", []), start=1):  # dd scene numbers a domain's rules so
             self.add(f"{name}:{check.get('code', '')}#{k}", "rule", check, check.get("code", ""))
 

@@ -16,11 +16,60 @@ namespace dd {
 
 namespace layout = drift::core::layout;
 using drift::core::scene::Node;
+using drift::core::scene::PlacementProfile;
 using drift::core::scene::SceneDocument;
 
 std::string ScenePlacer::id(const std::string& domain, const std::string& name) { return domain + ":" + name; }
 
-std::string ScenePlacer::row(const std::string& unit, const std::string& member) { return unit + "#" + member; }
+std::string ScenePlacer::row(const std::string& unit, const std::string& kind, const std::string& member) {
+  return unit + "#" + kind + ":" + member;
+}
+
+// the frames below, said as the core's profile: the same measures, so the core places the same boxes (DS-1347)
+PlacementProfile ScenePlacer::profile() {
+  PlacementProfile p;
+  p.unit.head = kHead;
+  p.unit.step = kRow;
+  p.unit.rowH = kRow;
+  p.unit.inset = 0;
+  p.unit.pad = kUnitPadBottom;
+  p.unit.minW = kUnitMinW;
+  p.unit.maxW = kUnitMaxW;
+  p.unit.minH = kUnitMinH;
+  p.iface = p.unit;  // a domain draws no interface
+  p.root = {};
+  p.root.gap = 120;
+  p.root.factor = 1.6;
+  p.package = {};
+  p.package.left = p.package.right = p.package.bottom = 60;
+  p.package.top = 90 + kLabelRoom;
+  p.package.gap = 70;
+  p.package.factor = 2.2;  // wider than tall, as a screen is
+  p.module = {};
+  p.module.left = p.module.right = p.module.bottom = 24;
+  p.module.top = 46;
+  p.module.gap = 22;
+  p.module.factor = 1.5;
+  p.module.atLeast = 260;
+  p.room = {};
+  p.room.top = kLabelRoom;
+  p.room.factor = 1;
+  p.sortByHeight = false;  // dd gives a module's units tallest first, as it reads them
+  p.trees = false;
+  p.treesFirst = false;
+  p.ports = false;
+  p.inheritOrder = false;
+  p.roomForModules = true;
+  return p;
+}
+
+double ScenePlacer::headWidth(const std::string& text) {
+  return static_cast<double>(drift::core::text::characters(text)) * kHeadCharWidth + kHeadRoom;
+}
+
+double ScenePlacer::rowWidth(const std::string& text) {
+  return static_cast<double>(drift::core::text::characters(text)) * kRowCharWidth + kRowRoom;
+}
 
 ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) {
   root_.arrangement = layout::Frame::Arrangement::Shelves;
@@ -49,12 +98,12 @@ void ScenePlacer::layers(const Json& ir) {
     for (const Json& rel : SceneFacts::list(layer, "relations")) {
       const std::string from = SceneFacts::end(rel, "from");
       if (!from.empty() && !SceneFacts::end(rel, "to").empty())
-        related_[from].emplace_back(SceneFacts::text(rel, "name"), SceneFacts::relation(rel, name));
+        related_[from].emplace_back(name, SceneFacts::text(rel, "name"), SceneFacts::relation(rel, name));
     }
     for (const Json& ext : SceneFacts::list(layer, "extensions")) {
       for (Json a : SceneFacts::list(ext, "attributes")) {
         a["source"] = "layer " + name;
-        added_[SceneFacts::text(ext, "entity")].emplace_back(SceneFacts::text(a, "name"), SceneFacts::attribute(a));
+        added_[SceneFacts::text(ext, "entity")].emplace_back(name, SceneFacts::text(a, "name"), SceneFacts::attribute(a));
       }
     }
   }
@@ -67,6 +116,7 @@ layout::Frame ScenePlacer::package(const Json& domain) {
   std::set<std::string> tops;
   for (const auto& [path, units] : units_[name]) tops.insert(path.substr(0, path.find('.')));
   node(name, "package", "", name, "domain");
+  nodes_[name].measures.head = headWidth(name);  // what it asks for when folded to its head
   for (const std::string& top : tops) {
     if (top.empty()) {
       for (const auto& [declared, stereotype] : units_[name][""]) f.kids.push_back(unit(name, *declared, stereotype, name));
@@ -83,6 +133,7 @@ layout::Frame ScenePlacer::module(const std::string& domain, const std::string& 
   f.atLeast = 260;
   f.factor = 1.5;
   node(mid, "module", parent, SceneFacts::own(path), "module");
+  nodes_[mid].measures.head = headWidth(SceneFacts::own(path));
   std::vector<layout::Frame> units;
   for (const auto& [declared, stereotype] : units_[domain][path]) units.push_back(unit(domain, *declared, stereotype, mid));
   std::stable_sort(units.begin(), units.end(), [](const layout::Frame& a, const layout::Frame& b) { return a.h > b.h; });
@@ -112,50 +163,52 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
                                 const std::string& parent) {
   const std::string name = SceneFacts::text(declared, "name");
   const std::string uid = id(domain, name);
-  std::vector<std::pair<std::string, std::string>> rows;  // id, label, stereotype by its order
-  std::vector<std::string> kinds;
+  struct Row {
+    std::string id, name, label, stereotype;
+  };
+  std::vector<Row> rows;  // by its order
   for (const Json& a : SceneFacts::list(declared, "attributes")) {
-    rows.emplace_back(row(uid, SceneFacts::text(a, "name")), SceneFacts::attribute(a));
-    kinds.push_back("attribute");
+    const std::string member = SceneFacts::text(a, "name");
+    rows.push_back({row(uid, "attr", member), member, SceneFacts::attribute(a), "attribute"});
   }
-  const auto layered = [&](const std::map<std::string, std::vector<std::pair<std::string, std::string>>>& from, const char* kind) {
+  using Layered = std::map<std::string, std::vector<std::tuple<std::string, std::string, std::string>>>;
+  const auto layered = [&](const Layered& from, const char* kind, const char* stereo) {
     const auto it = from.find(uid);
     if (it == from.end()) return;
-    for (const auto& [member, label] : it->second) {
-      rows.emplace_back(row(uid, member), label);
-      kinds.push_back(kind);
-    }
+    for (const auto& [layer, member, label] : it->second) rows.push_back({row(uid, std::string(kind) + "@" + layer, member), member, label, stereo});
   };
-  layered(added_, "attribute");
+  layered(added_, "attr", "attribute");
   for (const Json& r : SceneFacts::list(declared, "refs")) {
-    rows.emplace_back(row(uid, SceneFacts::text(r, "name")), SceneFacts::ref(r));
-    kinds.push_back("ref");
+    const std::string member = SceneFacts::text(r, "name");
+    rows.push_back({row(uid, "ref", member), member, SceneFacts::ref(r), "ref"});
   }
-  layered(related_, "ref");
-  for (const auto& [first, line] : SceneFacts::values(declared)) {  // several to a row, so an enum is no column
-    rows.emplace_back(row(uid, first), line);
-    kinds.push_back("value");
-  }
+  layered(related_, "ref", "ref");
+  for (const auto& [first, line] : SceneFacts::values(declared))  // several to a row, so an enum is no column
+    rows.push_back({row(uid, "value", first), line, line, "value"});
   const std::string label = facts_.at(domain).unit(name);
   // as wide as the viewer writes them when the box is read (zoom 1): the head in its font after the kind's badge and
   // before the marker, each row in its own after its bullet; measured on the viewer's mono font, 0.602 of its size
-  const double head = static_cast<double>(drift::core::text::characters(label)) * kHeadCharWidth + kHeadRoom;
+  const double head = headWidth(label);
   const double bases = static_cast<double>(drift::core::text::characters(far(domain, declared))) * kFarScale * kHeadCharWidth;
-  double wide = std::max(head, std::min(head + bases, kFarMaxW));
-  for (const auto& r : rows) wide = std::max(wide, static_cast<double>(drift::core::text::characters(r.second)) * kRowCharWidth + kRowRoom);
+  const double asked = std::max(head, std::min(head + bases, kFarMaxW));
+  double wide = asked;
+  for (const Row& r : rows) wide = std::max(wide, rowWidth(r.label));
   layout::Frame f;
   f.id = uid;
   f.w = std::max(kUnitMinW, std::min(kUnitMaxW, wide));
   f.h = std::max(kUnitMinH, kHead + static_cast<double>(rows.size()) * kRow + kUnitPadBottom);
   node(uid, "unit", parent, label, stereotype);
+  nodes_[uid].measures.head = asked;
   for (std::size_t i = 0; i < rows.size(); ++i) {
     layout::Frame r;
-    r.id = rows[i].first;
+    r.id = rows[i].id;
     r.w = f.w;
     r.h = kRow;
     f.kids.push_back(r);
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
-    node(rows[i].first, "row", uid, rows[i].second, kinds[i]);
+    node(rows[i].id, "row", uid, rows[i].label, rows[i].stereotype);
+    nodes_[rows[i].id].measures.text = rowWidth(rows[i].label);
+    nodes_[rows[i].id].measures.name = rowWidth(rows[i].name);
   }
   return f;
 }
@@ -195,7 +248,8 @@ void ScenePlacer::node(const std::string& id, const std::string& kind, const std
   nodes_[id] = n;
 }
 
-// nodes in drawing order, parents first, which is the order the packing engine numbers the frames in (the root 0)
+// nodes in drawing order, parents first, which is the order the packing engine numbers the frames in (the root 0), and
+// so each node's children in dd's reading order: a module's units tallest first, then its nested modules
 SceneDocument ScenePlacer::place() const {
   layout::Graph graph;
   graph.root = &root_;
@@ -222,6 +276,7 @@ SceneDocument ScenePlacer::place() const {
   }
   doc.world = {x0, y0, x1 - x0, y1 - y0};
   doc.leanWorld = doc.world;
+  doc.placement = profile();
   return doc;
 }
 

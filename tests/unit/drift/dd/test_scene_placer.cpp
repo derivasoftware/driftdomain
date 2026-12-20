@@ -2,8 +2,10 @@
 #include <gtest/gtest.h>
 
 #include <map>
+#include <set>
 #include <string>
 
+#include "drift/core/scene/Placer.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/ScenePlacer.hpp"
 
@@ -24,14 +26,14 @@ TEST(TestScenePlacer, NestsAModuleInTheModuleItsNameIsUnderAndAUnitsRowsInTheUni
   EXPECT_EQ(by.at("zoo:beasts").parent, "zoo");
   EXPECT_EQ(by.at("zoo:beasts.birds").parent, "zoo:beasts");
   EXPECT_EQ(by.at("zoo:beasts.birds.bird").parent, "zoo:beasts.birds");
-  EXPECT_EQ(by.at("zoo:beasts.birds.bird#wings").kind, "row");
-  EXPECT_EQ(by.at("zoo:beasts.diet#meat").label, "meat, plants");
-  EXPECT_EQ(by.at("zoo:beasts.diet#meat").stereotype, "value");
+  EXPECT_EQ(by.at("zoo:beasts.birds.bird#attr:wings").kind, "row");
+  EXPECT_EQ(by.at("zoo:beasts.diet#value:meat").label, "meat, plants");
+  EXPECT_EQ(by.at("zoo:beasts.diet#value:meat").stereotype, "value");
   EXPECT_EQ(by.at("zoo:beasts.diet").stereotype, "enum");
   EXPECT_GE(by.at("zoo:beasts.cat").full.h, 50);  // no rows, still tall enough for the viewer to write its name
   EXPECT_DOUBLE_EQ(doc.world.w, by.at("zoo").full.w);
   EXPECT_EQ(ScenePlacer::id("zoo", "beasts.cat"), "zoo:beasts.cat");
-  EXPECT_EQ(ScenePlacer::row("zoo:beasts.cat", "name"), "zoo:beasts.cat#name");
+  EXPECT_EQ(ScenePlacer::row("zoo:beasts.cat", "attr", "name"), "zoo:beasts.cat#attr:name");
 }
 
 // the viewer writes a module's name above it when its head is too short on screen: there is room for it, on no box
@@ -82,4 +84,54 @@ TEST(TestScenePlacer, MakesAHeadWideEnoughForTheBasesTheViewerWritesAfterIt) {
   EXPECT_DOUBLE_EQ(by.at("zoo:m.sub").full.w, 200);  // a base in its own module is a line, not words
   EXPECT_NEAR(by.at("zoo:m.unit").full.w, (4 + (3 + 23) * 0.85) * 7.23 + 40, 0.01);
   EXPECT_DOUBLE_EQ(by.at("zoo:m.many").full.w, 260);  // past which the viewer cuts them, so the whole domain stays named
+}
+
+// DS-1333's friction 4: a unit's attribute and ref of one name are two rows, so each row's identity carries its kind
+TEST(TestScenePlacer, GivesEachRowAnIdentityWithItsKindSoNoTwoRowsShareOne) {
+  const Json ir = Json::parse(R"({"domains": [{"name": "zoo", "entities": [
+    {"name": "m.animal", "parent": "static", "attributes": [{"name": "owns", "type": "int"}],
+     "refs": [{"name": "owns", "target": "m.animal", "min": 0, "max": null}]}], "traits": [], "enums": []}],
+    "layers": [{"name": "farm", "relations": [{"name": "owns", "from": {"entity": "zoo:m.animal"},
+                                               "to": {"entity": "zoo:m.animal"}, "base": "refs"}],
+                "extensions": []}]})");
+  const SceneDocument doc = ScenePlacer(ir, Json::object()).place();
+  std::set<std::string> ids;
+  for (const Node& n : doc.nodes) EXPECT_TRUE(ids.insert(n.id).second) << n.id;
+  EXPECT_TRUE(ids.count("zoo:m.animal#attr:owns"));
+  EXPECT_TRUE(ids.count("zoo:m.animal#ref:owns"));
+  EXPECT_TRUE(ids.count("zoo:m.animal#ref@farm:owns"));
+}
+
+// DS-1347: each node carries what it asks of its box and the document dd's profile, so the core places every box
+// where dd's own frames put it
+TEST(TestScenePlacer, GivesTheCoreTheMeasuresAndTheProfileItPlacesTheSameBoxesFrom) {
+  const Json ir = Json::parse(R"({"domains": [{"name": "zoo",
+    "entities": [{"name": "loose", "parent": "static", "attributes": [{"name": "a", "type": "int"}], "refs": []},
+                 {"name": "beasts.birds.bird", "parent": "beasts.animal", "attributes": [{"name": "wings", "type": "int"}], "refs": []},
+                 {"name": "beasts.animal", "parent": "static", "attributes": [{"name": "a-rather-long-attribute-name", "type": "text"}],
+                  "refs": [{"name": "mother", "target": "beasts.animal", "min": 0, "max": 1}]},
+                 {"name": "beasts.cat", "parent": "beasts.animal", "attributes": [], "refs": []},
+                 {"name": "plants.tree", "parent": "static", "attributes": [], "refs": []}],
+    "traits": [], "enums": [{"name": "beasts.diet", "values": ["meat", "plants"]}]}]})");
+  const SceneDocument doc = ScenePlacer(ir, Json::object()).place();
+  ASSERT_TRUE(doc.placement.has_value());
+  std::map<std::string, Node> by;
+  for (const Node& n : doc.nodes) by[n.id] = n;
+  EXPECT_GT(by.at("zoo:beasts.animal").measures.head, 0);
+  EXPECT_NEAR(by.at("zoo:beasts.animal#attr:a-rather-long-attribute-name").measures.text,
+              std::string("a-rather-long-attribute-name: text").size() * 5.17 + 20, 0.01);
+  EXPECT_NEAR(by.at("zoo:beasts.animal#attr:a-rather-long-attribute-name").measures.name,
+              std::string("a-rather-long-attribute-name").size() * 5.17 + 20, 0.01);
+  const auto placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+  for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
+    const auto& tool = doc.nodes[i].full;
+    const auto& core = placed.boxes[i];
+    EXPECT_TRUE(placed.shown[i]) << doc.nodes[i].id;
+    EXPECT_NEAR(core.x, tool.x, 1e-6) << doc.nodes[i].id;
+    EXPECT_NEAR(core.y, tool.y, 1e-6) << doc.nodes[i].id;
+    EXPECT_NEAR(core.w, tool.w, 1e-6) << doc.nodes[i].id;
+    EXPECT_NEAR(core.h, tool.h, 1e-6) << doc.nodes[i].id;
+  }
+  EXPECT_NEAR(placed.world.w, doc.world.w, 1e-6);
+  EXPECT_NEAR(placed.world.h, doc.world.h, 1e-6);
 }

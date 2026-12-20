@@ -11,12 +11,15 @@
 #include <vector>
 
 #include "drift/core/format/Format.hpp"
+#include "drift/core/scene/Placer.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
+#include "drift/dd/SceneBuilder.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
 using drift::dd::Json;
+using drift::dd::SceneBuilder;
 
 class TestDdScene : public ::testing::Test {
  protected:
@@ -163,7 +166,7 @@ TEST_F(TestDdScene, DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInT
                                                           {"cinema:control", "verifies", "driftspec:artefacts.requirement"},
                                                           {"cinema:tool", "observes", "driftspec:structure.class"}};
   for (const auto& e : expected) {
-    const std::string row = e[0] + "#" + e[1];
+    const std::string row = e[0] + "#ref@process-design:" + e[1];
     ASSERT_TRUE(drawn.count(row)) << row;
     const Json& n = drawn.at(row);
     EXPECT_EQ(n.at("kind"), "row");
@@ -183,7 +186,7 @@ TEST_F(TestDdScene, DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInT
 TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedWithItsLayer) {
   const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
   const std::map<std::string, Json> drawn = nodes(scene);
-  const std::string row = "driftspec:artefacts.requirement#owner-process";
+  const std::string row = "driftspec:artefacts.requirement#attr@process-ownership:owner-process";
   ASSERT_TRUE(drawn.count(row));
   EXPECT_EQ(drawn.at(row).at("stereotype"), "attribute");
   EXPECT_EQ(drawn.at(row).at("label"), "owner-process: name?  «layer process-ownership»");
@@ -199,7 +202,7 @@ TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedW
   EXPECT_TRUE(std::none_of(at + 1, kinds.end(), [](const std::string& k) { return k == "attribute"; }));
   // a kind derived from the requirement takes the attribute, but only the requirement draws it
   std::size_t rows = 0;
-  for (const auto& [id, n] : drawn) rows += id.size() > 14 && id.compare(id.size() - 14, 14, "#owner-process") == 0;
+  for (const auto& [id, n] : drawn) rows += id.size() > 14 && id.compare(id.size() - 14, 14, ":owner-process") == 0;
   EXPECT_EQ(rows, 1u);
 }
 
@@ -208,4 +211,35 @@ TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
   const Json scene = Json::parse(run({"scene", driftspec(), bridge("bridge")}));
   for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer process-design»"), std::string::npos) << n.at("id");
   EXPECT_EQ(scene.at("links").size(), alone.at("links").size());
+}
+
+// DS-1347, DS-1333's acceptance: dd gives each node its measures and the scene its profile, and the core placing from
+// them puts every node of domain-driftspec (281) and of the bridge's three domains and two layers in the box dd's own
+// frames give it; no two nodes share an identity, the rows a layer brings included
+TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
+  const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
+                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+  for (const auto& read : cases) {
+    std::vector<std::string> args = {"read"};
+    args.insert(args.end(), read.begin(), read.end());
+    const Json ir = Json::parse(run(args));
+    const Json none = Json::object();
+    const drift::core::scene::SceneDocument doc = SceneBuilder(ir, none).build({});
+    ASSERT_TRUE(doc.placement.has_value());
+    if (read.size() == 1) EXPECT_EQ(doc.nodes.size(), 281u);
+    std::set<std::string> ids;
+    for (const auto& n : doc.nodes) EXPECT_TRUE(ids.insert(n.id).second) << n.id;
+    const auto placed = drift::core::scene::Placer(doc, *doc.placement).place({});
+    for (std::size_t i = 0; i < doc.nodes.size(); ++i) {
+      const auto& tool = doc.nodes[i].full;
+      const auto& core = placed.boxes[i];
+      EXPECT_TRUE(placed.shown[i]) << doc.nodes[i].id;
+      EXPECT_NEAR(core.x, tool.x, 1e-6) << doc.nodes[i].id;
+      EXPECT_NEAR(core.y, tool.y, 1e-6) << doc.nodes[i].id;
+      EXPECT_NEAR(core.w, tool.w, 1e-6) << doc.nodes[i].id;
+      EXPECT_NEAR(core.h, tool.h, 1e-6) << doc.nodes[i].id;
+    }
+    EXPECT_NEAR(placed.world.w, doc.world.w, 1e-6);
+    EXPECT_NEAR(placed.world.h, doc.world.h, 1e-6);
+  }
 }

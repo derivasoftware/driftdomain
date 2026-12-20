@@ -100,11 +100,11 @@ class TestDeclarations:
         found = live.Declarations(DOCUMENT, "/w").entities
         animal = found["zoo:beasts.animal"]
         assert (animal.kind, animal.name, animal.location) == ("entity", "animal", live.Place("/w/zoo.dd", 11, 15))
-        assert found["zoo:beasts.animal#diet"].location == live.Place("/w/zoo.dd", 13, 13)
-        assert found["zoo:beasts.animal#mother"].kind == "ref"
-        assert found["zoo:beasts.named"].kind == "trait" and found["zoo:beasts.named#name"].kind == "attribute"
+        assert found["zoo:beasts.animal#attr:diet"].location == live.Place("/w/zoo.dd", 13, 13)
+        assert found["zoo:beasts.animal#ref:mother"].kind == "ref"
+        assert found["zoo:beasts.named"].kind == "trait" and found["zoo:beasts.named#attr:name"].kind == "attribute"
         assert found["zoo:beasts.diet"].location == live.Place("/w/zoo.dd", 5, 5)
-        assert found["zoo:beasts.birds.bird#wings"].location == live.Place("/w/birds/bird.dd", 3, 3)
+        assert found["zoo:beasts.birds.bird#attr:wings"].location == live.Place("/w/birds/bird.dd", 3, 3)
         assert (found["zoo:W-ONE#1"].kind, found["zoo:W-TWO#2"].location.line) == ("rule", 26)
 
     def test_a_declaration_the_document_gives_no_place_has_none_and_still_counts(self):
@@ -114,7 +114,7 @@ class TestDeclarations:
 
     def test_lists_the_declarations_written_in_one_file(self):
         model = live.DomainModel(live.Declarations(DOCUMENT, "/w"))
-        assert {e.id for e in model.in_file("/w/birds/bird.dd")} == {"zoo:beasts.birds.bird", "zoo:beasts.birds.bird#wings"}
+        assert {e.id for e in model.in_file("/w/birds/bird.dd")} == {"zoo:beasts.birds.bird", "zoo:beasts.birds.bird#attr:wings"}
         assert "zoo:beasts.cat" in {e.id for e in model.in_file("/w/zoo.dd")}
 
 
@@ -162,7 +162,7 @@ class TestWorkspace:
         cat = loaded.find("zoo:beasts.cat").location
         assert (cat.file, cat.line) == (str(folder / "dom" / "zoo.dd"), 17)
         assert dd.asked[-1][:2] == ["read", loaded.domain_dir]
-        assert loaded.find("zoo:beasts.animal#unwritten").id == "zoo:beasts.animal"
+        assert loaded.find("zoo:beasts.animal#attr:unwritten").id == "zoo:beasts.animal"
         assert loaded.find("zoo:nothing") is None
 
     def test_draws_no_diagram_apart_and_colours_findings_by_dds_severities(self):

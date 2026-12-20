@@ -225,7 +225,7 @@
       ""
     ],
     [
-      "zoo:beasts.animal#diet",
+      "zoo:beasts.animal#attr:diet",
       "row",
       2,
       "diet: diet",
@@ -247,7 +247,7 @@
       ""
     ],
     [
-      "zoo:beasts.animal#mother",
+      "zoo:beasts.animal#ref:mother",
       "row",
       2,
       "mother -> animal [0..1] : refs",
@@ -313,7 +313,7 @@
       ""
     ],
     [
-      "zoo:beasts.named#name",
+      "zoo:beasts.named#attr:name",
       "row",
       6,
       "name: text",
@@ -357,7 +357,7 @@
       ""
     ],
     [
-      "zoo:beasts.diet#meat",
+      "zoo:beasts.diet#value:meat",
       "row",
       8,
       "meat, plants",
@@ -423,7 +423,7 @@
       ""
     ],
     [
-      "zoo:beasts.birds.bird#wings",
+      "zoo:beasts.birds.bird#attr:wings",
       "row",
       11,
       "wings: int = 2",
@@ -489,7 +489,7 @@
       ""
     ],
     [
-      "zoo:grounds.enclosure#keeper",
+      "zoo:grounds.enclosure#ref:keeper",
       "row",
       14,
       "keeper -> animal [1] : refs",
@@ -511,7 +511,7 @@
       ""
     ],
     [
-      "zoo:grounds.enclosure#holds",
+      "zoo:grounds.enclosure#ref:holds",
       "row",
       14,
       "holds -> animal [0..*] : contains",
@@ -533,7 +533,7 @@
       ""
     ],
     [
-      "zoo:grounds.enclosure#feeds",
+      "zoo:grounds.enclosure#ref:feeds",
       "row",
       14,
       "feeds -> animal [0..*] : refs  «derived»",
