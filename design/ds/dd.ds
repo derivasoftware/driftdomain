@@ -1102,7 +1102,7 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       + KindReader(names: Names)
-      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 }   // and its drawn block (DS-1353)
       + trait(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + enumeration(tree: SyntaxTree, node: TSNode) -> Json
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
@@ -1119,6 +1119,16 @@ package driftdomain@drift {
       - rule(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string, index: int) -> Json
       - rulesOf(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string) -> Json
       - static each(node: TSNode, type: const char*, read: Read) -> Json
+    }
+
+    class DrawnReader {                      // an entity's drawn block: how its instances are drawn in its tool (DS-1353)
+      @requirement REQ-01752-1
+      + static block(tree: SyntaxTree, entity: TSNode, name: std::string) -> Json fails ReadError   // null when it writes none
+      + static keys() -> std::set<std::string>                     // the properties a domain gives its kinds
+      + static tokens() -> std::set<std::string>                   // the viewer's palette's tokens, through driftcore
+      + static ruleValue(value: Json) -> std::string               // a field as driftcore's rule language writes it
+      - static field(tree: SyntaxTree, field: TSNode, key: std::string) -> Json fails ReadError
+      - static check(tree: SyntaxTree, field: TSNode, entity: std::string, key: std::string, value: Json) -> void fails ReadError   // as driftcore reads a rule of a tool's layer
     }
 
     class CheckReader {                      // a domain's checks and predicates
@@ -2706,7 +2716,7 @@ package driftdomain@drift {
       + static of(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, delta: drift::core::delta::ModelDelta, pairs: drift::core::delta::Correspondence) -> std::vector<DomainChange>
       + static name(verdict: Verdict) -> char
       - static change(key: std::string, kind: std::string, how: std::string, fields: std::vector<std::string>) -> DomainChange
-      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> Verdict
+      - static verdict(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> Verdict { @requirement REQ-01752-1 }   // a drawn block's change is cosmetic
       - static kept(before: drift::core::facts::FactBase, after: drift::core::facts::FactBase, pairs: drift::core::delta::Correspondence, change: DomainChange) -> bool   // Extract Superclass and its kin (DS-1067)
       - static closure(facts: drift::core::facts::FactBase, key: std::string) -> std::set<std::string>   // through parent and traits, up
       - static members(facts: drift::core::facts::FactBase, key: std::string) -> std::map<std::string, bool>   // by name: required
@@ -3073,11 +3083,13 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
-      + static style() -> std::string {      // dd's layer of rules: the look of each kind dd writes (DS-1337)
-        @requirement REQ-01751-2
-      }
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
+    }
+
+    class SceneLooks {                       // dd's layer of rules: the metadomain's drawn blocks, generated and checked in (DS-1353)
+      @requirement REQ-01751-2
+      + static domain() -> std::vector<drift::core::scene::StyleSource>   // src/dd/SceneLooks.cpp, by the look generator
     }
 
     class CheckText {                        // a check of the IR read back as its clauses (DS-1076)
@@ -3169,7 +3181,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 }   // a layer's relations linked too; dd's words declared; the style blocks as the design's layer
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 @requirement REQ-01751-2 }   // a layer's relations linked too; dd's words declared; the metadomain's looks first; the style blocks as the design's layer
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 

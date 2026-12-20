@@ -4,6 +4,11 @@ domain driftdomain {
     entity trait : static "members shared by every entity that names it: enums, attributes, refs, transitions and rules" {
       attribute name: name "the trait's name"
       ref items -> enum | attribute | ref | transitions | logic.rule [0..*] : contains ordered "what the trait gives"
+      drawn {
+        letter: T
+        chip: TRT
+        accent: hue-2
+      }
     }
 
     entity entity : static "a kind of the domain: one base, its traits, attributes and refs" {
@@ -12,7 +17,12 @@ domain driftdomain {
       attribute abstract: bool = false "no instance is of it, only of a kind derived from it (DS-974)"
       attribute top: bool = false "it may stand outside any package"
       attribute meaning: meaning? "what the kind is, one string or several joined"
-      ref items -> uses-trait | name-rule | revision-rule | attribute | ref [0..*] : contains ordered "its members"
+      ref items -> uses-trait | name-rule | revision-rule | attribute | ref | presentation.drawn [0..*] : contains ordered "its members"
+      drawn {
+        letter: E
+        chip: ENT
+        accent: hue-1
+      }
     }
 
     entity uses-trait : static "an entity takes a trait's members" {
@@ -31,6 +41,11 @@ domain driftdomain {
       attribute name: name "the enum's name"
       attribute family: name? "the field type family its values are read as"
       attribute values: names "its values, in order"
+      drawn {
+        letter: E
+        chip: ENM
+        accent: hue-4
+      }
     }
 
     entity type-alias : static "a field type family of the domain, read as its base" {

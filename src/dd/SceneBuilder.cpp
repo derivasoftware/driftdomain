@@ -2,6 +2,7 @@
 
 #include "drift/dd/RuleViews.hpp"
 #include "drift/dd/SceneFacts.hpp"
+#include "drift/dd/SceneLooks.hpp"
 #include "drift/dd/ScenePlacer.hpp"
 #include "drift/dd/SceneWords.hpp"
 
@@ -39,10 +40,10 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
   RuleViews rules(ir_);
   rules.breach(found, instances_);
   doc.rules = rules.rules();
-  // dd's layer first, the look of each kind dd writes (DS-1337); then the domains' style blocks, the design's layer, in
-  // the order the files are read and each file's by line: driftcore reads them, resolves them and places the scene by
-  // what they say (DS-1336)
-  doc.styles.push_back({drift::core::scene::StyleLayer::Tool, "", 1, SceneWords::style()});
+  // dd's layer first, the metadomain's drawn blocks, generated and checked in (DS-1353); then the domains' style blocks,
+  // the design's layer, in the order the files are read and each file's by line: driftcore reads them, resolves them
+  // and places the scene by what they say (DS-1336)
+  doc.styles = SceneLooks::domain();
   for (const Json& block : SceneFacts::list(ir_, "styles"))
     doc.styles.push_back(
         {drift::core::scene::StyleLayer::Design, SceneFacts::text(block, "file"), block.value("line", 1), SceneFacts::text(block, "text")});

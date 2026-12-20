@@ -291,20 +291,20 @@
       ],
       [
         "tool",
-        "",
-        1,
-        "kind entity"
-      ],
-      [
-        "tool",
-        "",
-        2,
+        "domains/driftdomain/kinds.dd",
+        7,
         "kind trait"
       ],
       [
         "tool",
-        "",
-        3,
+        "domains/driftdomain/kinds.dd",
+        21,
+        "kind entity"
+      ],
+      [
+        "tool",
+        "domains/driftdomain/kinds.dd",
+        44,
         "kind enum"
       ]
     ],
@@ -342,19 +342,19 @@
         [
           "accent",
           "hue-1",
-          17,
+          18,
           -1
         ],
         [
           "chip",
           "ENT",
-          17,
+          18,
           -1
         ],
         [
           "letter",
           "E",
-          17,
+          18,
           -1
         ]
       ],
@@ -362,19 +362,19 @@
         [
           "accent",
           "hue-2",
-          18,
+          17,
           -1
         ],
         [
           "chip",
           "TRT",
-          18,
+          17,
           -1
         ],
         [
           "letter",
           "T",
-          18,
+          17,
           -1
         ]
       ],
@@ -682,9 +682,21 @@
       ],
       [
         "tool",
-        "",
-        1,
-        "kind entity: letter E, chip ENT, accent hue-1\nkind trait: letter T, chip TRT, accent hue-2\nkind enum: letter E, chip ENM, accent hue-4\n"
+        "domains/driftdomain/kinds.dd",
+        7,
+        "kind trait: letter T, chip TRT, accent hue-2\n"
+      ],
+      [
+        "tool",
+        "domains/driftdomain/kinds.dd",
+        21,
+        "kind entity: letter E, chip ENT, accent hue-1\n"
+      ],
+      [
+        "tool",
+        "domains/driftdomain/kinds.dd",
+        44,
+        "kind enum: letter E, chip ENM, accent hue-4\n"
       ]
     ],
     "unmatched": []

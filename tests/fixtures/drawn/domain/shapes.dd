@@ -1,0 +1,29 @@
+// A small domain whose kinds say how their instances are drawn in its tool (DS-1353): a block on a base, on an
+// abstract base, on a descendant that overrides a field, a literal, a flag and a dash.
+domain shapes {
+  entity shape : static "anything drawn" {
+    attribute name: text
+    drawn {
+      accent: hue-1
+      chip: SHP
+    }
+  }
+
+  entity polygon : shape abstract "a shape with corners" {
+    attribute corners: int
+    drawn {
+      letter: P
+      dash: [5, 4]
+    }
+  }
+
+  entity square : polygon "four equal sides" {
+    drawn {
+      letter: S
+      accent: "#c0392b"
+      italic: true
+    }
+  }
+
+  entity circle : shape "no corners" { }
+}

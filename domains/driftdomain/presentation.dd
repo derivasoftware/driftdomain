@@ -31,6 +31,10 @@ domain driftdomain {
       attribute colour: name "its token"
     }
 
+    entity drawn : static "how an entity's instances are drawn in its tool, by default: fields keyed by driftcore's rule properties (DS-1353)" {
+      ref fields -> instances.field [0..*] : contains ordered "its fields, one per property"
+    }
+
     entity style : static "the presentation layer's rules of the domains' scene, at the top of a file, read whole by driftcore (DS-1336)" {
       ref body -> style-body [1] : contains "its rules, between its braces"
     }

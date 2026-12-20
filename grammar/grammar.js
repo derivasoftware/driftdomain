@@ -78,7 +78,10 @@ module.exports = grammar({
       optional(field('abstract', 'abstract')), optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
     // a meaning: one string, or several written one after the other (joined), as a long C++ string is
     doc: $ => repeat1($.string),
-    _entity_item: $ => choice($.uses_trait, $.name_rule, $.revision_rule, $.attribute, $.ref),
+    _entity_item: $ => choice($.uses_trait, $.name_rule, $.revision_rule, $.attribute, $.ref, $.drawn),
+    // DS-1353: how the entity's instances are drawn in its tool, by default: fields as an instance writes them, keyed by
+    // the properties of driftcore's rule language (letter: R, chip: REQ, accent: hue-7, accent: "#c0392b")
+    drawn: $ => seq('drawn', '{', repeat($.field), '}'),
     uses_trait: $ => seq('trait', field('trait', $._type_name)),
     name_rule: $ => seq('name', 'matches', field('pattern', $.string)),
     // DS-961: the suffix of an instance's name that is its revision (REQ-00012-2: "-\d+$"); the rest is its base

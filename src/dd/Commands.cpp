@@ -230,7 +230,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     // what the style blocks' rules leave to say, a line each with its file and line; the scene is written all the same
     // (DS-1336)
     // only the domain's blocks have something to say: dd's own layer reads with no problem and matches no warning
-    // (REQ-01751-1), so a scene with no block is not resolved a second time for nothing (DS-1337)
+    // (REQ-01751-2), so a scene with no block is not resolved a second time for nothing (DS-1337)
     if (std::any_of(scene.styles.begin(), scene.styles.end(),
                     [](const drift::core::scene::StyleSource& s) { return s.layer != drift::core::scene::StyleLayer::Tool; }))
       for (const auto& w : drift::core::viewer::SceneDescription(scene, identities).warnings())

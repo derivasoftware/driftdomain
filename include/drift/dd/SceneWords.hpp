@@ -19,9 +19,6 @@ namespace dd {
 class SceneWords {
  public:
   static std::vector<drift::core::scene::SceneKind> kinds();
-  /// dd's layer of rules (DS-1337): the letter, chip and accent of each kind dd declares; a domain, a module and the
-  /// rows take the core's look of their role.
-  static const std::string& style();
   /// The tags, every source the IR document's attributes say among them.
   static std::vector<drift::core::scene::SceneTag> tags(const Json& ir);
   /// A document that holds only the words, for driftcore's Vocabulary.

@@ -2096,6 +2096,28 @@ package driftdomain@driftdomain {
         + files() -> dict[str, str]
       }
     }
+    module lookgenerator {
+      class LookGenerator {                    // a domain's drawn blocks as a tool's layer of rules in C++ (DS-1353)
+        @requirement REQ-01753-1
+        + ir: dict
+        + namespace: str
+        + include: str
+        + source: str
+        + version: str | None
+        + revision: str | None
+        + refs formatter: Formatter
+        + header() -> str
+        + sources() -> list[tuple[str, int, str]]       // each block's file, line and rule, ancestors first
+        + text() -> str
+        + write(out: Path) -> Path
+        + static word(name: str) -> str
+        + static value(v: object) -> str
+        + static escaped(text: str) -> str
+        + static descendants(name: str, children: dict[str, list[str]]) -> list[str]
+        + static depth(e: dict, entities: dict) -> int
+        + static main(argv: list[str] | None) -> int
+      }
+    }
     module dsgenerator {
       class DsGenerator {
         @requirement REQ-00905-1

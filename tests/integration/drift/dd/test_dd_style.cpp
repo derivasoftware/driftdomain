@@ -15,6 +15,7 @@
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneBuilder.hpp"
+#include "drift/dd/SceneLooks.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -94,11 +95,12 @@ TEST_F(TestDdStyle, TheSceneHandsThemToTheCoreAsTheDesignsLayerAndIsPlacedByThem
   const Json ir =
       Reader::documentOf({{"zoo.dd", zoo()}, {"style.dd", "style {\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n}\n"}});
   const auto doc = SceneBuilder(ir, Json::object()).build({});
-  ASSERT_EQ(doc.styles.size(), 2u);  // dd's layer first (DS-1337), then the block
-  EXPECT_EQ(doc.styles[0].layer, drift::core::scene::StyleLayer::Tool);
-  EXPECT_EQ(doc.styles[1].layer, drift::core::scene::StyleLayer::Design);
-  EXPECT_EQ(doc.styles[1].file, "style.dd");
-  EXPECT_EQ(doc.styles[1].line, 1);
+  const std::size_t tool = drift::dd::SceneLooks::domain().size();  // dd's layer first, the metadomain's (DS-1353)
+  ASSERT_EQ(doc.styles.size(), tool + 1);                             // then the block
+  for (std::size_t i = 0; i < tool; ++i) EXPECT_EQ(doc.styles[i].layer, drift::core::scene::StyleLayer::Tool);
+  EXPECT_EQ(doc.styles[tool].layer, drift::core::scene::StyleLayer::Design);
+  EXPECT_EQ(doc.styles[tool].file, "style.dd");
+  EXPECT_EQ(doc.styles[tool].line, 1);
   std::string out, err;
   const fs::path dir = folder("style {\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n}\n");
   ASSERT_EQ(scene(dir, out, err), 0) << err;
