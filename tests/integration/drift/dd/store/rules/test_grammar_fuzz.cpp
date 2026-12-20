@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 
+#include <unistd.h>
+
 #include "drift/dd/store/rules/Parser.hpp"
 #include "drift/dd/store/rules/SyntaxError.hpp"
 
@@ -141,7 +143,7 @@ class TestGrammarFuzz : public ::testing::Test {
 
   /// What ds reads of a design that writes the clause: nothing (E-SYNTAX), or the field it exports for it.
   std::optional<std::string> dsReads(const std::string& ds, const Clause& c) const {
-    const fs::path dir = fs::temp_directory_path() / "dd-rule-fuzz";
+    const fs::path dir = folder();
     fs::remove_all(dir);
     fs::create_directories(dir);
     std::ofstream(dir / "p.ds") << "package p {\n  module m {\n"
@@ -157,6 +159,12 @@ class TestGrammarFuzz : public ::testing::Test {
         return e["fields"].value(c.keyword, std::string());
     return std::string();
   }
+
+  /// The folder the design is written in, this process's own: two runs on one host (cpp-test and cpp-core-main,
+  /// DS-1352) wrote each other's design into one shared folder and ds read the other's clause (DS-1336).
+  static fs::path folder() { return fs::temp_directory_path() / ("dd-rule-fuzz-" + std::to_string(::getpid())); }
+
+  void TearDown() override { fs::remove_all(folder()); }
 
   static std::string run(const std::string& command) {
     std::string out;
