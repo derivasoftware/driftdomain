@@ -2463,7 +2463,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01740-1 {
-      status: draft
+      status: approved
       @refines REQ-01731-1
       title: dd scene shall declare dd's words to driftcore with their roles, give each row its parts and tags and each kind its perspective as a tag, so driftcore composes every row's label as dd writes it and categories keeps one meaning
       text:
@@ -2484,7 +2484,7 @@ package driftdomain@drift {
     }
 
     verification VER-01740-1 {
-      status: draft
+      status: approved
       @requirement REQ-01740-1
       title: Tests confirm every row of dd's scene carries its parts and its label is the one driftcore composes from them, a trait is a contract and an enum a value, a kind's perspective is a tag of its unit, a source, a derived ref and a layer's rows are tags written as before, and categories is empty
       text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand, every label as before, as the merge request says.
