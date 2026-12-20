@@ -48,10 +48,11 @@ TEST_F(TestDdFactsDomain, HoldsEveryDeclarationOfTheDriftspecDomainAsOneEntity) 
     expected["code"] += dom.value("codes", Json::array()).size();
     expected["relation"] += dom.value("relations", Json::array()).size();
     expected["type"] += dom.value("types", Json::array()).size();
-    for (const char* part : {"words", "notation", "palette"}) expected[part] += dom.value(part, Json::object()).size();
+    expected["words"] += dom.value("words", Json::object()).size();
     for (const char* group : {"traits", "entities"})
       for (const Json& x : dom.value(group, Json::array())) {
         expected[std::string(group) == "traits" ? "trait" : "entity"] += 1;
+        if (x.contains("drawn")) expected["drawn"] += 1;  // an entity's drawn block (DS-1353)
         expected["attribute"] += x.value("attributes", Json::array()).size();
         expected["ref"] += x.value("refs", Json::array()).size();
         expected["transition"] += x.value("transitions", Json::array()).size();

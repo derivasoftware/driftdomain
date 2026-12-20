@@ -27,13 +27,5 @@ domain driftspec {
       never empty(r.verified-by)
       message "{r} is approved and nothing verifies it"
     }
-
-    notation {
-      requirement: card  badge "REQ"
-    }
-
-    palette {
-      requirement: c-req
-    }
   }
 }

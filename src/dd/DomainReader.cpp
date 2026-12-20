@@ -13,7 +13,7 @@ DomainReader::DomainReader(const Names& names)
              {"trait", &DomainReader::trait},           {"check", &DomainReader::check},       {"relation", &DomainReader::relationItem},
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},
              {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},       {"code", &DomainReader::code},
-             {"words", &DomainReader::words},           {"notation", &DomainReader::notation}, {"palette", &DomainReader::palette}} {}
+             {"words", &DomainReader::words}} {}
 
 Json DomainReader::domain(const SyntaxTree& tree, TSNode node) {
   const std::string name = tree.text(SyntaxTree::field(node, "name"));
@@ -21,7 +21,7 @@ Json DomainReader::domain(const SyntaxTree& tree, TSNode node) {
   out["name"] = name;
   out["uses"] = Json::array();
   for (const char* key : {"enums", "traits", "entities", "checks"}) out[key] = Json::array();
-  for (const char* key : {"words", "notation", "palette"}) out[key] = Json::object();
+  out["words"] = Json::object();
   for (const char* key : {"relations", "types", "codes", "severities"}) out[key] = Json::array();
   items(tree, node, out, Scope(name, {}));
   for (const char* key : {"relations", "types", "codes", "severities"})  // PROVISIONAL: only written when declared
@@ -128,27 +128,6 @@ void DomainReader::code(const SyntaxTree& tree, TSNode node, Json& out, const Sc
 void DomainReader::words(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
   for (const TSNode e : SyntaxTree::named(node, {"word_entry"}))
     out["words"][key(tree, e, scope)] = tree.string(SyntaxTree::field(e, "text"));
-}
-
-// a ref's entry draws a line (its shape and flags joined by '-'); an entity's, a shape, keyed by its name through the modules
-void DomainReader::notation(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
-  const std::set<std::string>& refs = names_.refsOf(out["name"].get<std::string>());
-  for (const TSNode e : SyntaxTree::named(node, {"notation_entry"})) {
-    const std::string written = tree.key(SyntaxTree::field(e, "key"));
-    const bool isRef = refs.count(written) > 0;
-    std::string line = tree.text(SyntaxTree::field(e, "shape"));
-    for (const TSNode flag : SyntaxTree::named(e, {"flag"})) line += "-" + tree.text(flag);
-    Json entry = Json::object();
-    entry[isRef ? "line" : "shape"] = isRef ? line : tree.text(SyntaxTree::field(e, "shape"));
-    for (const TSNode badge : SyntaxTree::named(e, {"badge"})) entry["badge"] = tree.string(SyntaxTree::field(badge, "text"));
-    for (const TSNode tip : SyntaxTree::named(e, {"tip"})) entry["tip"] = tree.text(SyntaxTree::field(tip, "style"));
-    out["notation"][isRef ? written : names_.resolve(written, "entity", scope)] = entry;
-  }
-}
-
-void DomainReader::palette(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
-  for (const TSNode e : SyntaxTree::named(node, {"palette_entry"}))
-    out["palette"][key(tree, e, scope)] = tree.text(SyntaxTree::field(e, "colour"));
 }
 
 Json DomainReader::relation(const SyntaxTree& tree, TSNode node, const Scope& scope, bool ownBase) const {

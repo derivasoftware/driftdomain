@@ -295,9 +295,7 @@
           "message": "{p} has only known tags"
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

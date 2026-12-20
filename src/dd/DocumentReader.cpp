@@ -53,8 +53,7 @@ void DocumentReader::merge(Json& whole, const Json& part) {
     if (!whole.contains(key)) whole[key] = Json::array();
     for (const Json& item : part[key]) whole[key].push_back(item);
   }
-  for (const char* key : {"words", "notation", "palette"})
-    for (const auto& entry : part[key].items()) whole[key][entry.key()] = entry.value();
+  for (const auto& entry : part["words"].items()) whole["words"][entry.key()] = entry.value();
   std::set<std::string> uses = whole["uses"].get<std::set<std::string>>();
   for (const Json& u : part["uses"]) uses.insert(u.get<std::string>());
   whole["uses"] = Json(std::vector<std::string>(uses.begin(), uses.end()));

@@ -27,14 +27,15 @@ Json document() {
        "attributes": [{"name": "note", "type": "text", "optional": true, "default": null, "rules": ["note != \"\""]},
                       {"name": "owns", "type": "name"}],
        "refs": [{"name": "owns", "target": ["m.box", "m.part"], "min": 0, "max": null, "base": "contains"}],
-       "transitions": ["draft -> done"], "rules": ["size >= 0"]},
+       "transitions": ["draft -> done"], "rules": ["size >= 0"],
+       "drawn": {"letter": "B", "location": {"file": "a.dd", "line": 9}}},
       {"name": "m.part", "parent": "m.box", "refs": [{"name": "far", "target": "e:thing", "base": "about"}]},
       {"name": "m.far", "parent": "e:base"}],
     "checks": [{"code": "W-X", "severity": "warning", "message": "first"}, {"code": "W-X", "severity": "warning", "message": "second"}],
     "codes": [{"code": "W-X", "severity": "warning", "meaning": "it", "fix": "do", "note": "of it"}],
     "relations": [{"name": "refers", "base": "about", "from": {"entity": "*"}}],
     "types": [{"name": "name", "base": "text"}],
-    "words": {"box": "Box"}, "notation": {"box": "[]"}, "palette": {"box": "#fff"}}]})");
+    "words": {"box": "Box"}}]})");
 }
 
 std::vector<std::string> targets(const FactBase& facts, std::string_view relation, std::string_view from) {
@@ -66,8 +67,8 @@ TEST(TestDomainFacts, KeysEachDeclarationAsTheProofOfConceptDid) {
   EXPECT_EQ(kindOf(facts, "d:relation:refers"), "relation");
   EXPECT_EQ(kindOf(facts, "d:type:name"), "type");
   EXPECT_EQ(kindOf(facts, "d:words:box"), "words");
-  EXPECT_EQ(kindOf(facts, "d:notation:box"), "notation");
-  EXPECT_EQ(kindOf(facts, "d:palette:box"), "palette");
+  EXPECT_EQ(kindOf(facts, "d:m.box#drawn"), "drawn");  // the view parts: words and an entity's drawn block (DS-1353)
+  EXPECT_EQ(kindOf(facts, "d:notation:box"), "<none>");
   EXPECT_EQ(facts.parentKey(facts.entityOf("d:m.box.note#rule0")), "d:m.box.note");
   EXPECT_EQ(facts.parentKey(facts.entityOf("d:m.box")), "d");
 }
@@ -111,7 +112,7 @@ TEST(TestDomainFacts, GivesEachKindOfDeclarationItsPerspectiveAndTheFrame) {
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("rule")), Perspective::Logic);
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("check")), Perspective::Logic);
   EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("transition")), Perspective::Dynamic);
-  EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("palette")), Perspective::View);
+  EXPECT_EQ(facts.perspectiveOf(facts.kindNamed("drawn")), Perspective::View);  // an entity's drawn block (DS-1353)
   EXPECT_EQ(facts.childrenOf(facts.kindNamed("attribute")), drift::core::facts::Containment::Ordered);  // rules by place
   EXPECT_EQ(facts.childrenOf(facts.kindNamed("entity")), drift::core::facts::Containment::Keyed);
   EXPECT_EQ(facts.frame().tool, "driftdomain");

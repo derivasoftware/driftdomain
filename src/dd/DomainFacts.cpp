@@ -28,7 +28,7 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
                {"entity", Perspective::Static},     {"attribute", Perspective::Static}, {"ref", Perspective::Static},
                {"rule", Perspective::Logic},        {"transition", Perspective::Dynamic}, {"check", Perspective::Logic},
                {"code", Perspective::Logic},        {"relation", Perspective::Static},  {"type", Perspective::Static},
-               {"words", Perspective::View},        {"notation", Perspective::View},    {"palette", Perspective::View},
+               {"words", Perspective::View},        
                {"drawn", Perspective::View}};
   for (const auto& k : kinds)  // an attribute's rules are known by their place
     out.kind(k.name, k.perspective, std::string(k.name) == "attribute" ? Containment::Ordered : Containment::Keyed);
@@ -76,7 +76,7 @@ FactBase DomainFacts::of(const Json& document, const std::string& revision) {
     for (const Json& co : member(dom, "codes")) declare(out, unique(d + ":code:" + co.at("code").get<std::string>()), "code", d, co, {"code"});
     for (const Json& r : member(dom, "relations")) declare(out, unique(d + ":relation:" + r.at("name").get<std::string>()), "relation", d, r, {"name"});
     for (const Json& t : member(dom, "types")) declare(out, unique(d + ":type:" + t.at("name").get<std::string>()), "type", d, t, {"name"});
-    for (const char* part : {"words", "notation", "palette"})
+    for (const char* part : {"words"})
       if (dom.contains(part) && dom.at(part).is_object())
         for (const auto& [k, v] : dom.at(part).items()) declare(out, unique(d + ":" + part + ":" + k), part, d, Json{{"value", v}}, {});
   }

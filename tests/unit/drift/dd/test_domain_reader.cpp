@@ -8,14 +8,14 @@ using drift::dd::DomainReader;
 using drift::dd::Json;
 using drift::dd::Names;
 
-/// A domain uses the domains its qualified names name; a ref's notation entry is a line, an entity's a shape; the
-/// provisional lists are written only when declared; an order is kept for the document.
+/// A domain uses the domains its qualified names name; the provisional lists are written only when declared; an order is
+/// kept for the document; it has words, and neither notation nor palette (DS-1353).
 TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
   ParsedDd parsed;
   const std::vector<drift::dd::SyntaxTree> trees =
       parsed.trees({{"a.dd",
-                     "domain d {\n  module m {\n    entity e {\n      ref to -> other:x [1]\n    }\n  }\n  entity f {\n  }\n  notation {\n "
-                     "   f: card badge \"E\"\n    to: arrow dashed\n  }\n"
+                     "domain d {\n  module m {\n    entity e {\n      ref to -> other:x [1]\n    }\n  }\n  entity f {\n  }\n  words {\n "
+                     "   f: \"eff\"\n  }\n"
                      "  order { m.e }\n  code W-X : warning \"means\"\n}\n"}});
   const Names names(trees);
   DomainReader reader(names);
@@ -23,7 +23,8 @@ TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
   EXPECT_EQ(domain["uses"].dump(), R"(["other"])");
   EXPECT_EQ(domain["entities"][0]["name"], "m.e");
   EXPECT_EQ(domain["entities"][0]["module"].dump(), R"(["m"])");
-  EXPECT_EQ(domain["notation"].dump(), R"({"f":{"shape":"card","badge":"E"},"to":{"line":"arrow-dashed"}})");
+  EXPECT_EQ(domain["words"].dump(), R"({"f":"eff"})");
+  EXPECT_FALSE(domain.contains("notation") || domain.contains("palette"));
   EXPECT_FALSE(domain.contains("relations"));
   EXPECT_EQ(domain["codes"].dump(), R"([{"code":"W-X","severity":"warning","meaning":"means"}])");
   ASSERT_EQ(reader.orders().at("d").size(), 1u);

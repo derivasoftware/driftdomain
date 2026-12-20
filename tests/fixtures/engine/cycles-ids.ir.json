@@ -84,9 +84,7 @@
           "message": "a cycle: {path}"
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

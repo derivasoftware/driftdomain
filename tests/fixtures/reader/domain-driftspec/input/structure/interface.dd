@@ -7,13 +7,5 @@ domain driftspec {
       attribute encoding: text? "how it is serialised"
       ref operations -> structure.members.operation [0..*] : contains  inverse holder
     }
-
-    notation {
-      interface: card  badge "I"
-    }
-
-    palette {
-      interface: k-interface
-    }
   }
 }

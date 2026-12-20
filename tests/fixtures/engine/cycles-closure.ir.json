@@ -172,9 +172,7 @@
           "message": "{u} is realised by no interface operation, nor is any use case that specialises it"
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

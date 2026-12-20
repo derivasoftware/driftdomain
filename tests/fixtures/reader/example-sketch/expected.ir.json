@@ -1666,8 +1666,6 @@
         }
       ],
       "words": {},
-      "notation": {},
-      "palette": {},
       "severities": [
         {
           "name": "error",

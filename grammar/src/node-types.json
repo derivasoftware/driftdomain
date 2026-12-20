@@ -631,22 +631,6 @@
     }
   },
   {
-    "type": "badge",
-    "named": true,
-    "fields": {
-      "text": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "binding",
     "named": true,
     "fields": {
@@ -1747,15 +1731,7 @@
           "named": true
         },
         {
-          "type": "notation",
-          "named": true
-        },
-        {
           "type": "order",
-          "named": true
-        },
-        {
-          "type": "palette",
           "named": true
         },
         {
@@ -2347,21 +2323,6 @@
     }
   },
   {
-    "type": "flag",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "name",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "group_binding",
     "named": true,
     "fields": {
@@ -2908,15 +2869,7 @@
           "named": true
         },
         {
-          "type": "notation",
-          "named": true
-        },
-        {
           "type": "order",
-          "named": true
-        },
-        {
-          "type": "palette",
           "named": true
         },
         {
@@ -3074,65 +3027,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "notation",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "notation_entry",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "notation_entry",
-    "named": true,
-    "fields": {
-      "key": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "key",
-            "named": true
-          }
-        ]
-      },
-      "shape": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "badge",
-          "named": true
-        },
-        {
-          "type": "flag",
-          "named": true
-        },
-        {
-          "type": "tip",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -3310,47 +3204,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "palette",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "palette_entry",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "palette_entry",
-    "named": true,
-    "fields": {
-      "colour": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      },
-      "key": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "key",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -4164,22 +4017,6 @@
     }
   },
   {
-    "type": "tip",
-    "named": true,
-    "fields": {
-      "style": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "trait",
     "named": true,
     "fields": {
@@ -4604,10 +4441,6 @@
     "named": false
   },
   {
-    "type": "badge",
-    "named": false
-  },
-  {
     "type": "binds",
     "named": false
   },
@@ -4761,10 +4594,6 @@
     "named": false
   },
   {
-    "type": "notation",
-    "named": false
-  },
-  {
     "type": "note",
     "named": false
   },
@@ -4790,10 +4619,6 @@
   },
   {
     "type": "ordered",
-    "named": false
-  },
-  {
-    "type": "palette",
     "named": false
   },
   {
@@ -4866,10 +4691,6 @@
   },
   {
     "type": "then",
-    "named": false
-  },
-  {
-    "type": "tip",
     "named": false
   },
   {

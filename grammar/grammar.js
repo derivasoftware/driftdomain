@@ -1,5 +1,5 @@
 // The .dd grammar (dd PoC, SYNTAX): a domain written as data (enums, traits, entities with attributes and refs,
-// checks, words, notation, palette), layers that join domains, and instances in the generic block syntax.
+// checks, words; an entity's drawn block, DS-1353), layers that join domains, and instances in the generic block syntax.
 // Source of truth: example.ideas.dd (v2). Line breaks are whitespace: every construct starts with its keyword, and
 // a `key:` (a name with its colon, no space between) starts an entry, so nothing depends on where a line ends.
 
@@ -41,7 +41,7 @@ module.exports = grammar({
     // an id of another spec, its domain always first (DS-957, the Owner): driftspec:alpha:REQ-00001-1; a bare
     // alpha:REQ-00001-1 is a name of the domain alpha, whatever is loaded
     spec_name: _ => token(seq(NAME, ':', NAME, ':', NAME, optional(PATH_TAIL))),
-    // a name and its colon, written together: the start of an entry (words, notation, palette, an instance field)
+    // a name and its colon, written together: the start of an entry (words, an instance field, a drawn block's)
     key: _ => token(seq(NAME, ':')),
 
     string: _ => token(seq('"', repeat(choice(/[^"\\\n]/, /\\./)), '"')),
@@ -54,7 +54,7 @@ module.exports = grammar({
 
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
-    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words, $.notation, $.palette,
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words,
       $.relation, $.type_alias, $.code, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
@@ -161,16 +161,6 @@ module.exports = grammar({
     words: $ => seq('words', '{', repeat($.word_entry), '}'),
     // entries one per line or on one line, a comma between them optional (example.dd writes them so)
     word_entry: $ => seq(field('key', $.key), field('text', $.string), optional(',')),
-
-    notation: $ => seq('notation', '{', repeat($.notation_entry), '}'),
-    notation_entry: $ => seq(field('key', $.key), field('shape', $.name), repeat($._notation_term), optional(',')),
-    _notation_term: $ => choice($.badge, $.tip, $.flag),
-    badge: $ => seq('badge', field('text', $.string)),
-    tip: $ => seq('tip', field('style', $.name)),
-    flag: $ => $.name,
-
-    palette: $ => seq('palette', '{', repeat($.palette_entry), '}'),
-    palette_entry: $ => seq(field('key', $.key), field('colour', $.name), optional(',')),
 
     // ---- layer: relations between domains loaded together ------------------------------------------------------------
     layer: $ => seq('layer', field('name', $.name), 'uses', $.name, repeat(seq(',', $.name)), '{', repeat(choice($.relation, $.extension)), '}'),

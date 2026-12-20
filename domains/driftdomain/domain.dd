@@ -31,8 +31,7 @@ domain driftdomain {
     logic.rule, logic.check, logic.binding, logic.element-binding, logic.cycle-binding, logic.group-binding,
     logic.value-entry, logic.predicate, logic.rename,
     catalogue.code, catalogue.severity-row, catalogue.order,
-    presentation.words, presentation.word-entry, presentation.notation, presentation.notation-entry,
-    presentation.palette, presentation.palette-entry,
+    presentation.words, presentation.word-entry,
     instances.instance, instances.field, instances.link
   }
 }

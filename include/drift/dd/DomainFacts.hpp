@@ -17,7 +17,7 @@ namespace dd {
 /// delta reads a domain's history: the domain `d`; its enums, traits and entities `d:name`; an entity's or trait's
 /// attributes and refs `d:name.member`, an attribute's rules `d:name.member#rule<i>`, its transitions `d:name~<t>` and
 /// its rules `d:name#rule:<body>`; checks `d:check:<code>`, codes `d:code:<code>`, relations `d:relation:<name>`, types
-/// `d:type:<name>`, and words, notation and palette `d:<part>:<key>`. Each sits in what declares it, an attribute's
+/// `d:type:<name>`, words `d:<part>:<key>` and an entity's drawn block `d:name#drawn`. Each sits in what declares it, an attribute's
 /// rules in their order (its children are ordered, the rest keyed); an entity inherits
 /// its parent and a ref reaches its target, each kind of a union target, all relations, a kind named with its domain
 /// as written. A field is what the document

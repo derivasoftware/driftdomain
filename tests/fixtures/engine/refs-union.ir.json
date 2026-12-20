@@ -260,9 +260,7 @@
           }
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     },
     {
       "name": "stock",
@@ -285,9 +283,7 @@
         }
       ],
       "checks": [],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

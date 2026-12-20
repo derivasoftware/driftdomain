@@ -1046,7 +1046,6 @@ package driftdomain@drift {
       - many enumValues_: std::set<std::string>
       - many enumNames_: std::set<std::string>
       - many paths_: std::set<std::string>   // attribute and ref names, and name
-      - refs_: std::map<std::string, std::set<std::string>>
       - declared_: std::map<std::string, std::map<std::string, std::string>>   // domain -> name through its modules -> kind
       + Names(trees: std::vector<SyntaxTree>)
       + resolve(text: std::string, kind: std::string, scope: Scope) -> std::string   // from the module outwards
@@ -1054,7 +1053,6 @@ package driftdomain@drift {
       + enumValues() -> std::set<std::string>
       + enumNames() -> std::set<std::string>
       + paths() -> std::set<std::string>
-      + refsOf(domain: std::string) -> std::set<std::string>
       - lookup(text: std::string, kind: std::string, scope: Scope) -> const std::string*   // the declared name, or none
       - gather(tree: SyntaxTree, node: TSNode) -> void
       - declare(tree: SyntaxTree, node: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
@@ -1171,9 +1169,7 @@ package driftdomain@drift {
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
-      - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - notation(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - palette(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01758-1 }   // the domain's last keyed part: notation and palette left (DS-1353)
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
       - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
       - static append(out: Json, key: const char*, item: Json) -> void

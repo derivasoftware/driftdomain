@@ -191,9 +191,7 @@
           "message": "{t} is ordered by {o}"
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     },
     {
       "name": "stock",
@@ -211,9 +209,7 @@
         }
       ],
       "checks": [],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

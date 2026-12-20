@@ -265,17 +265,13 @@ domain d {
       (string))))
 
 ========================================================================
-Words, notation and palette, one per line or comma-separated
+Words, one per line or comma-separated
 ========================================================================
 
 domain d {
   words { requirement: "requirement", verification: "verification" }
-  notation {
-    requirement: card  badge "REQ"
-    verifies: arrow  dashed  tip closed
-  }
-  palette {
-    requirement: violet
+  words {
+    usecase: "use case"
   }
 }
 
@@ -291,23 +287,10 @@ domain d {
       (word_entry
         (key)
         (string)))
-    (notation
-      (notation_entry
+    (words
+      (word_entry
         (key)
-        (name)
-        (badge
-          (string)))
-      (notation_entry
-        (key)
-        (name)
-        (flag
-          (name))
-        (tip
-          (name))))
-    (palette
-      (palette_entry
-        (key)
-        (name)))))
+        (string)))))
 
 ========================================================================
 A collection's default: empty, and with members
