@@ -77,10 +77,24 @@ cpp-test:
     - !reference [.prueba, script]
     - !reference [.ds, script]
 
+# cpp-test takes driftcore at the pin CMakeLists.txt declares, on main and on a change with no branch of the same name in
+# driftcore, and on that branch when there is one (cmake/fleet.cmake, DS-1352): a merge into driftcore's main no longer
+# changes dd under a pipeline that changed nothing of dd. cpp-core-main builds and tests dd against driftcore's main, as
+# a warning that never blocks: what it breaks, the next pin will break.
+cpp-core-main:
+  extends: [cpp-test]
+  allow_failure: true
+  variables:
+    FLEET_TRUNK: "1"
+    BUILD_DIR: build-core-main
+  # nothing travels from it: its tests stay out of the merge request's report
+  artifacts: null
+
 # The build anyone makes outside the fleet's CI (DS-1018): fleet_package() takes driftcore at the pin CMakeLists.txt
 # declares, on deriva's GitLab, instead of the same change's branch, so a change that needs more of driftcore than its
 # pin fails in its own merge request. FLEET_PINNED takes it at the pin from the group
 # cpp-test clones from, with the job token (cmake/fleet.cmake). It builds the library, the CLI and the tests, and runs none: cpp-test runs them.
+# A change with no branch in driftcore is built at the pin by cpp-test already, tests and all: there it steps aside.
 cpp-pinned:
   extends: [.on-mr]
   stage: test
@@ -90,6 +104,10 @@ cpp-pinned:
   script:
     - |
       set -euo pipefail
+      if [ -z "${FLEET_CHANGE:-}" ] || [ -z "$(git ls-remote --heads "$FLEET_GIT/driftcore.git" "$FLEET_CHANGE" 2>/dev/null)" ]; then
+        echo "fleet: driftcore has no branch '${FLEET_CHANGE:-}': cpp-test builds and tests at the pin, so this job steps aside"
+        exit 0
+      fi
       cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release > "$BUILD_DIR.configure.log" 2>&1 || { tail -40 "$BUILD_DIR.configure.log"; exit 1; }
       grep -E "fleet:" "$BUILD_DIR.configure.log"
       grep -q "fleet: driftcore from .* (pinned)" "$BUILD_DIR.configure.log"
