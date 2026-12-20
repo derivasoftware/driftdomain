@@ -1198,7 +1198,7 @@ package driftdomain@drift {
       - owns names_: Names
       - owns domains_: DomainReader
       + DocumentReader(trees: std::vector<SyntaxTree>)
-      + document() -> Json fails ReadError
+      + document() -> Json fails ReadError { @requirement REQ-01749-1 }   // and its style blocks, whole where their brace is
       - static merge(whole: Json, part: Json) -> void
       - static refuse(refused: std::vector<std::string>) -> void fails ReadError { @requirement REQ-00918-1 }
       - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
@@ -2496,6 +2496,44 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachUnitItsRoleAndAKindItsPerspectiveAsATag
     }
 
+    requirement REQ-01749-1 {
+      status: approved
+      @refines REQ-01414-1
+      title: A domain shall write how its own scene looks in style blocks, in driftcore's rule language as ds writes it, and dd scene shall hand them to driftcore whole, with their file and line, as the design's layer
+      text:
+        DS-1336. A .dd file may hold style blocks at its top, beside its domains, traits, layers and instances: style,
+        then the rules between braces, in driftcore's rule language (driftcore REQ-01741-1), the syntax ds's blocks
+        use. They say how the scene of the .dd itself looks (its domains, modules, kinds and rows), nothing else. dd
+        reads none of the rules: the domain document keeps each block whole, its text from just after its opening
+        brace, with its file and the line of that brace, the files in the order read, and only when one is written.
+        dd scene hands every block to driftcore as the design's layer (driftcore REQ-01743-1), which places the scene
+        by them. A rule driftcore cannot read is left out with a warning where it is written, warning: FILE:LINE:
+        what driftcore says, in dd read and in dd scene, which write what they write and end as they would without
+        it: no finding and no code of dd's. dd scene also warns of each rule that matches nothing. A domain with no
+        block is read and drawn as before.
+      rationale:
+        DS-1336, the Owner's decision of 2026-12-20: a domain says how its .dd is drawn with the same rules a design
+        writes (DS-1337), read in one place, driftcore, so dd's grammar only takes the block whole. A rule that
+        cannot be read is no finding: dd check's findings belong to instances, and the look of a .dd is none of its
+        domain's meaning. How a domain's instances look in a tool (how ds draws a requirement, say) is not this: it
+        has its own syntax and task.
+      tags: dd, scene, viewer, grammar
+    }
+
+    verification VER-01749-1 {
+      status: approved
+      @requirement REQ-01749-1
+      title: Tests confirm a style block parses at the top of a .dd file as one piece of text, is kept in the domain document with its file and line, reaches the scene as the design's layer and places it, a rule that cannot be read is left out with a warning where it is written in dd read and dd scene, and dd scene warns of a rule that matches nothing
+      text: DS-1336. tests/fixtures/scene/zoo.dd with a style file beside it; ~/poc/ds-1336/shots/dd-before.png and dd-after.png, the same pixels with no block, as the merge request says.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.AStyleBlockParsesAtTheTopOfAFileAsOnePieceOfText
+        tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.EachBlockIsKeptInTheDocumentWithItsFileAndLine
+        tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.TheSceneHandsThemToTheCoreAsTheDesignsLayerAndIsPlacedByThem
+        tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.DdSceneWarnsOfARuleLeftOutAndOneThatMatchesNothing
+        tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.ARuleThatCannotBeReadIsLeftOutWithAWarningWhereItIsWritten
+    }
+
     requirement REQ-01490-1 {
       status: draft
       @refines REQ-01677-1
@@ -3047,7 +3085,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 }   // a layer's relations linked too; dd's words declared
+      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 }   // a layer's relations linked too; dd's words declared; the style blocks as the design's layer
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 
@@ -3056,11 +3094,11 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 }   // a rule that cannot be read: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
-      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 }
+      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

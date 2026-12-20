@@ -66,6 +66,23 @@ dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
 `python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
 
+## How a domain's scene looks: `style` (DS-1336)
+
+A `.dd` file may hold `style` blocks at its top, beside its domains, traits, layers and instances: the presentation
+layer's rules of the domain's own scene, in driftcore's rule language, the one ds's blocks use. dd reads none of the
+rules: `dd read`'s document keeps each block whole under `"styles"`, with its file and the line of its brace, and
+`dd scene` hands them to driftcore as the design's layer, which places the scene by them. A rule driftcore cannot
+read is left out with `warning: FILE:LINE: …` on the error stream of `dd read` and `dd scene`, which end as they
+would without it; `dd scene` also warns of a rule that matches nothing.
+
+```
+style {
+  tag derived: italic                       // the derived refs in italics
+  id driftspec:views: layout collapsed      // a module folded to its header
+  link role contract: color #4f8f7a, dash 5 4
+}
+```
+
 ## dd's own language in .dd (DS-1331)
 
 `domains/driftdomain` is the metadomain: the `.dd` language described in `.dd`, one file per module (files, kinds,

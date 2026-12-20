@@ -31,6 +31,14 @@ domain driftdomain {
       attribute colour: name "its token"
     }
 
+    entity style : static "the presentation layer's rules of the domains' scene, at the top of a file, read whole by driftcore (DS-1336)" {
+      ref body -> style-body [1] : contains "its rules, between its braces"
+    }
+
+    entity style-body : static "the rules of a style block as written, one piece of text driftcore reads (DS-1336)" {
+      attribute text: text "the rules, from just after the opening brace to just before the closing one"
+    }
+
     notation {
       entity: card  badge "E"
       trait: card  badge "T"

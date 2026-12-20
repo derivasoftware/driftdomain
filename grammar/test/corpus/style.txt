@@ -1,0 +1,19 @@
+========================================================================
+a style block at the top of a file, its body one piece of text (DS-1336)
+========================================================================
+
+style {
+  tag syntax: dim          // the syntax's attributes, out of the way
+  id "driftspec:views": layout collapsed
+  link role contract: color #4f8f7a,
+    dash 5 4
+}
+style {}
+
+---
+
+(source_file
+  (style
+    (style_body))
+  (style
+    (style_body)))

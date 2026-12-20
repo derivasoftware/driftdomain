@@ -17,7 +17,12 @@ module.exports = grammar({
   conflicts: $ => [[$.rule, $._primary], [$._primary, $.first], [$._primary, $.count]],
 
   rules: {
-    source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance)),
+    source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance, $.style)),
+
+    // the presentation layer's rules of a domain's scene (DS-1336): read whole by driftcore, which is the one that reads
+    // the rule language; the grammar takes the block as one piece of text up to its closing brace
+    style: $ => seq('style', field('body', $.style_body)),
+    style_body: _ => token(seq('{', /[^}]*/, '}')),
 
     comment: _ => token(seq('//', /[^\n]*/)),
 

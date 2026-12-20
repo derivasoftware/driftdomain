@@ -27,6 +27,7 @@
 #include "drift/dd/SceneOptions.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
 #include "drift/core/format/Format.hpp"
+#include "drift/core/scene/StyleSheet.hpp"
 #include "drift/core/viewer/SceneDescription.hpp"
 #include "drift/core/viewer/ViewerPage.hpp"
 
@@ -57,7 +58,19 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
 
 int Commands::read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
   try {
-    out << Reader::written(Reader::document(Reader::files(named)));
+    const Json document = Reader::document(Reader::files(named));
+    out << Reader::written(document);
+    // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
+    // written all the same (DS-1336): the look of a .dd is no finding of its domain
+    if (document.contains("styles")) {
+      std::vector<drift::core::scene::StyleSource> sources;
+      for (const Json& block : document.at("styles"))
+        sources.push_back({drift::core::scene::StyleLayer::Design, block.at("file").get<std::string>(), block.at("line").get<int>(),
+                           block.at("text").get<std::string>()});
+      const drift::core::scene::StyleSheet sheet(sources);  // named: its problems live as long as it does
+      for (const auto& problem : sheet.problems())
+        err << "warning: " << problem.file << ":" << problem.line << ": " << problem.message << "\n";
+    }
   } catch (const ReadError& error) {
     err << error.what() << "\n";
     return 1;
@@ -214,6 +227,11 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     }
     const drift::core::scene::SceneDocument scene = SceneBuilder(ir, document).build(found);
     const SceneIdentities identities;
+    // what the style blocks' rules leave to say, a line each with its file and line; the scene is written all the same
+    // (DS-1336)
+    if (!scene.styles.empty())
+      for (const auto& w : drift::core::viewer::SceneDescription(scene, identities).warnings())
+        err << "warning: " << (w.file.empty() ? "" : w.file + ":" + std::to_string(w.line) + ": ") << w.message << "\n";
     auto sink = drift::core::emit::SinkFactory::json(!asked.page());
     if (asked.page()) {
       out << drift::core::viewer::ViewerPage(identities).write(scene, asked.options(ir, scene), *sink);
