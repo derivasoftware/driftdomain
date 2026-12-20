@@ -2535,7 +2535,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01751-2 {
-      status: draft
+      status: approved
       @refines REQ-01740-1
       title: dd scene shall hand its metadomain's looks first among its style sources, generated from domains/driftdomain and checked in, so an entity and a trait are drawn as the metadomain says and an enum as it was
       text:
@@ -2558,7 +2558,7 @@ package driftdomain@drift {
     }
 
     verification VER-01751-2 {
-      status: draft
+      status: approved
       @requirement REQ-01751-2
       title: Tests confirm dd scene hands the metadomain's looks first among its sources, each a drawn block of the metadomain at its file and line, read by driftcore with no problem, and each node of an entity, a trait and an enum carries the letter, chip and accent its kind's block gives
       text: DS-1353. tests/fixtures/scene/zoo.dd; the zoo's golden scene with the looks' new origin and every box as before.
@@ -2570,7 +2570,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01752-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: An entity of a domain shall declare how its instances are drawn in its tool in a drawn block of fields, and dd read shall refuse a domain whose drawn block is malformed, where it is written
       text:
@@ -2599,7 +2599,7 @@ package driftdomain@drift {
     }
 
     verification VER-01752-1 {
-      status: draft
+      status: approved
       @requirement REQ-01752-1
       title: Tests confirm a drawn block of fields parses in an entity and is kept in the domain document with its file and line, a colour is a token of the palette or a #rrggbb literal, a field driftcore cannot read, a key outside the list or written twice, an unknown token, a bad literal and a second block each refuse the domain at their line, and a change of a block is cosmetic
       text: DS-1353. tests/fixtures/drawn: a small domain with blocks, and one broken file per refusal.

@@ -1127,7 +1127,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01753-1 {
-      status: draft
+      status: approved
       @refines REQ-01752-1
       title: The look generator shall write a domain's drawn blocks as a tool's layer of rules in C++, one source per block with its file and line, its selector the entity and its concrete descendants, ancestors first
       text:
@@ -1152,7 +1152,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01753-1 {
-      status: draft
+      status: approved
       @requirement REQ-01753-1
       title: Unit tests confirm each drawn block becomes one source with its file and line, its selector the entity and its concrete descendants, ancestors first, fields written as the core reads them, the header with and without a version, and the file written for the fixture domain the one checked in
       text: DS-1353. tests/fixtures/lookgenerator: a domain with a block on a base, on an abstract base, on a descendant that overrides a field, a literal, a flag and a dash; its IR and the file written from it.
@@ -1167,7 +1167,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01754-1 {
-      status: draft
+      status: approved
       @refines REQ-01753-1
       title: tools/regenerate.py shall make the files driftdomain generates from its own metadomain again, compare them byte for byte and, with --write, write them in place, and the regenerate job shall fail when a byte differs
       text:
@@ -1185,7 +1185,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01754-1 {
-      status: draft
+      status: approved
       @requirement REQ-01754-1
       title: Integration tests run tools/regenerate.py with the installed wheel and confirm the checked-in files are up to date, a byte that differs fails naming the file, and --write makes them again
       method: test

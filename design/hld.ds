@@ -117,7 +117,7 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01679-1 {
-    status: draft
+    status: approved
     title: A domain shall declare five parts, its kinds, its relations, its checks, its words and how its instances are drawn in its tool
     text:
       Kinds: a name, one parent, traits and fields. Relations: a name, one parent relation, kind pairs by descent,
