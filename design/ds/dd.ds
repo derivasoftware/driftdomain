@@ -2486,7 +2486,7 @@ package driftdomain@drift {
     }
 
     verification VER-01740-1 {
-      status: approved
+      status: draft
       @requirement REQ-01740-1
       title: Tests confirm every row of dd's scene carries its parts and its label is the one driftcore composes from them, a trait is a contract and an enum a value, a kind's perspective is a tag of its unit, a source, a derived ref and a layer's rows are tags written as before, and categories is empty
       text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand, every label as before, as the merge request says.
@@ -2494,9 +2494,6 @@ package driftdomain@drift {
       tests:
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.ComposesEveryRowsLabelFromItsPartsAsDdWroteIt
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachUnitItsRoleAndAKindItsPerspectiveAsATag
-        tests/unit/drift/dd/test_scene_facts.cpp::TestSceneFacts.WritesAnAttributeAndARefAsTheirRowsAndARefsMultiplicityAsALinkDoes
-        tests/unit/drift/dd/test_scene_facts.cpp::TestSceneFacts.MarksADerivedRefOnItsRowAsAnAttributesSourceIsMarked
-        tests/unit/drift/dd/test_scene_facts.cpp::TestSceneFacts.GivesALayersRelationAndSourceTheTagLayerWithItsName
     }
 
     requirement REQ-01490-1 {
