@@ -172,6 +172,12 @@
     ]
   ],
   "looks": {
+    "artefacts": {
+      "constraint": 17,
+      "requirement": 18,
+      "usecase": 19,
+      "verification": 20
+    },
     "kinds": {
       "*": 10,
       "breaks": 11,
@@ -227,67 +233,127 @@
         "core",
         "core.style",
         14,
-        "link"
+        "node package"
       ],
       [
         "core",
         "core.style",
         15,
-        "link depends"
+        "node module"
       ],
       [
         "core",
         "core.style",
         16,
-        "link breaks"
+        "node unit"
       ],
       [
         "core",
         "core.style",
         17,
-        "link consumes"
+        "node unit visibility -"
       ],
       [
         "core",
         "core.style",
         18,
-        "link inherits"
-      ],
-      [
-        "core",
-        "core.style",
-        19,
-        "link realises"
-      ],
-      [
-        "core",
-        "core.style",
-        20,
-        "link owns"
-      ],
-      [
-        "core",
-        "core.style",
-        21,
-        "link shares"
+        "node interface"
       ],
       [
         "core",
         "core.style",
         22,
-        "link refs"
+        "link"
       ],
       [
         "core",
         "core.style",
         23,
-        "link uses"
+        "link depends"
       ],
       [
         "core",
         "core.style",
         24,
+        "link breaks"
+      ],
+      [
+        "core",
+        "core.style",
+        25,
+        "link consumes"
+      ],
+      [
+        "core",
+        "core.style",
+        26,
+        "link inherits"
+      ],
+      [
+        "core",
+        "core.style",
+        27,
+        "link realises"
+      ],
+      [
+        "core",
+        "core.style",
+        28,
+        "link owns"
+      ],
+      [
+        "core",
+        "core.style",
+        29,
+        "link shares"
+      ],
+      [
+        "core",
+        "core.style",
+        30,
+        "link refs"
+      ],
+      [
+        "core",
+        "core.style",
+        31,
+        "link uses"
+      ],
+      [
+        "core",
+        "core.style",
+        32,
         "link calls"
+      ],
+      [
+        "core",
+        "core.style",
+        34,
+        "link inherits|realises"
+      ],
+      [
+        "core",
+        "core.style",
+        37,
+        "artefact requirement"
+      ],
+      [
+        "core",
+        "core.style",
+        38,
+        "artefact constraint"
+      ],
+      [
+        "core",
+        "core.style",
+        39,
+        "artefact usecase"
+      ],
+      [
+        "core",
+        "core.style",
+        40,
+        "artefact verification"
       ],
       [
         "tool",
@@ -318,9 +384,33 @@
           -1
         ],
         [
+          "draw",
+          "frame",
+          6,
+          -1
+        ],
+        [
+          "fill",
+          "pkg",
+          6,
+          -1
+        ],
+        [
           "letter",
           "P",
           4,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          6,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          6,
           -1
         ]
       ],
@@ -332,9 +422,33 @@
           -1
         ],
         [
+          "draw",
+          "frame",
+          7,
+          -1
+        ],
+        [
+          "fill",
+          "mod",
+          7,
+          -1
+        ],
+        [
           "letter",
           "M",
           5,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          7,
+          -1
+        ],
+        [
+          "stroke",
+          "line",
+          7,
           -1
         ]
       ],
@@ -342,19 +456,43 @@
         [
           "accent",
           "hue-1",
-          18,
+          28,
           -1
         ],
         [
           "chip",
           "ENT",
-          18,
+          28,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
           -1
         ],
         [
           "letter",
           "E",
-          18,
+          28,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
           -1
         ]
       ],
@@ -362,19 +500,43 @@
         [
           "accent",
           "hue-2",
-          17,
+          27,
           -1
         ],
         [
           "chip",
           "TRT",
-          17,
+          27,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
           -1
         ],
         [
           "letter",
           "T",
-          17,
+          27,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
           -1
         ]
       ],
@@ -382,45 +544,133 @@
         [
           "accent",
           "hue-4",
-          19,
+          29,
           -1
         ],
         [
           "chip",
           "ENM",
-          19,
+          29,
+          -1
+        ],
+        [
+          "draw",
+          "box",
+          8,
+          -1
+        ],
+        [
+          "fill",
+          "panel",
+          8,
           -1
         ],
         [
           "letter",
           "E",
+          29,
+          -1
+        ],
+        [
+          "shape",
+          "round",
+          8,
+          -1
+        ],
+        [
+          "stroke",
+          "rule",
+          8,
+          -1
+        ]
+      ],
+      [
+        [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
+          "color",
+          "rule",
+          16,
+          -1
+        ],
+        [
+          "dash",
+          "6 4",
+          16,
+          -1
+        ],
+        [
+          "draw",
+          "arrow",
+          16,
+          -1
+        ],
+        [
+          "head",
+          "triangle",
+          16,
+          -1
+        ]
+      ],
+      [
+        [
+          "color",
+          "rule",
+          19,
+          -1
+        ],
+        [
+          "dash",
+          "none",
+          19,
+          -1
+        ],
+        [
+          "draw",
+          "touch",
+          19,
+          -1
+        ],
+        [
+          "head",
+          "open",
           19,
           -1
         ]
       ],
       [
         [
+          "badge",
+          "◁",
+          22,
+          -1
+        ],
+        [
           "color",
           "rule",
-          11,
+          15,
           -1
         ],
         [
           "dash",
-          "6 4",
-          11,
+          "none",
+          15,
           -1
         ],
         [
           "draw",
           "arrow",
-          11,
+          15,
           -1
         ],
         [
           "head",
           "triangle",
-          11,
+          15,
           -1
         ]
       ],
@@ -428,83 +678,31 @@
         [
           "color",
           "rule",
-          14,
+          17,
           -1
         ],
         [
           "dash",
           "none",
-          14,
+          17,
           -1
         ],
         [
           "draw",
           "touch",
-          14,
-          -1
-        ],
-        [
-          "head",
-          "open",
-          14,
-          -1
-        ]
-      ],
-      [
-        [
-          "color",
-          "rule",
-          10,
-          -1
-        ],
-        [
-          "dash",
-          "none",
-          10,
-          -1
-        ],
-        [
-          "draw",
-          "arrow",
-          10,
-          -1
-        ],
-        [
-          "head",
-          "triangle",
-          10,
-          -1
-        ]
-      ],
-      [
-        [
-          "color",
-          "rule",
-          12,
-          -1
-        ],
-        [
-          "dash",
-          "none",
-          12,
-          -1
-        ],
-        [
-          "draw",
-          "touch",
-          12,
+          17,
           -1
         ],
         [
           "head",
           "none",
-          12,
+          17,
           -1
         ],
         [
           "tail",
           "diamond",
-          12,
+          17,
           -1
         ]
       ],
@@ -512,13 +710,13 @@
         [
           "color",
           "muted",
-          6,
+          11,
           -1
         ],
         [
           "head",
           "arrow",
-          6,
+          11,
           -1
         ]
       ],
@@ -526,19 +724,19 @@
         [
           "color",
           "bad",
-          8,
+          13,
           -1
         ],
         [
           "dash",
           "6 4",
-          8,
+          13,
           -1
         ],
         [
           "head",
           "arrow",
-          8,
+          13,
           -1
         ]
       ],
@@ -546,25 +744,25 @@
         [
           "color",
           "accent",
-          16,
+          21,
           -1
         ],
         [
           "dash",
           "none",
-          16,
+          21,
           -1
         ],
         [
           "draw",
           "touch",
-          16,
+          21,
           -1
         ],
         [
           "head",
           "arrow",
-          16,
+          21,
           -1
         ]
       ],
@@ -572,25 +770,25 @@
         [
           "color",
           "accent",
-          9,
+          14,
           -1
         ],
         [
           "dash",
           "5 4",
-          9,
+          14,
           -1
         ],
         [
           "draw",
           "touch",
-          9,
+          14,
           -1
         ],
         [
           "head",
           "open",
-          9,
+          14,
           -1
         ]
       ],
@@ -598,19 +796,19 @@
         [
           "color",
           "rule",
-          7,
+          12,
           -1
         ],
         [
           "dash",
           "none",
-          7,
+          12,
           -1
         ],
         [
           "head",
           "open",
-          7,
+          12,
           -1
         ]
       ],
@@ -618,31 +816,31 @@
         [
           "color",
           "rule",
-          13,
+          18,
           -1
         ],
         [
           "dash",
           "none",
-          13,
+          18,
           -1
         ],
         [
           "draw",
           "touch",
-          13,
+          18,
           -1
         ],
         [
           "head",
           "none",
-          13,
+          18,
           -1
         ],
         [
           "tail",
           "hollow",
-          13,
+          18,
           -1
         ]
       ],
@@ -650,25 +848,105 @@
         [
           "color",
           "muted",
-          15,
+          20,
           -1
         ],
         [
           "dash",
           "5 4",
-          15,
+          20,
           -1
         ],
         [
           "draw",
           "touch",
-          15,
+          20,
           -1
         ],
         [
           "head",
           "open",
-          15,
+          20,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "warn",
+          24,
+          -1
+        ],
+        [
+          "chip",
+          "CST",
+          24,
+          -1
+        ],
+        [
+          "letter",
+          "K",
+          24,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "req",
+          23,
+          -1
+        ],
+        [
+          "chip",
+          "REQ",
+          23,
+          -1
+        ],
+        [
+          "letter",
+          "R",
+          23,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "hue-2",
+          25,
+          -1
+        ],
+        [
+          "chip",
+          "UC",
+          25,
+          -1
+        ],
+        [
+          "letter",
+          "U",
+          25,
+          -1
+        ]
+      ],
+      [
+        [
+          "accent",
+          "r-uses",
+          26,
+          -1
+        ],
+        [
+          "chip",
+          "VER",
+          26,
+          -1
+        ],
+        [
+          "letter",
+          "V",
+          26,
           -1
         ]
       ]
@@ -678,7 +956,7 @@
         "core",
         "core.style",
         1,
-        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n"
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n\n// each artefact class of the traces panel (DS-1355): its letter, its chip and its colour, until a tool's domain says its own\nartefact requirement: accent req, letter R, chip REQ\nartefact constraint: accent warn, letter K, chip CST\nartefact usecase: accent hue-2, letter U, chip UC\nartefact verification: accent r-uses, letter V, chip VER\n"
       ],
       [
         "tool",
