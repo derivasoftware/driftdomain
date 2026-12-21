@@ -64,7 +64,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN 12a0230bdeebbee883b36f03ac013686635e2c72)  # v0.3.13: the viewer's vocabularies are layers of rules, the core's by role and a tool's by kind (DS-1337)
+              PIN 17ee48503425d62db6d7441af0df10e044dbac53)  # v0.3.18: the epic DS-1332 whole, the one painter, the agent's channel, a colour no token holds a broken rule, the trace panel by its kinds' looks and the viewer packed when the core compiles (DS-1356)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
