@@ -37,7 +37,7 @@ void Duplicates::scope(const SyntaxTree& tree, TSNode node, const std::string& d
       const TSNode name = t == "enum" ? SyntaxTree::named(item, {"name"})[0] : SyntaxTree::field(item, "name");
       const std::string full = here.canonical(tree.text(name));
       declare(domain + "\x1f" + t + "\x1f" + full, t + " " + full + " in domain " + domain, tree, name);
-    } else if (t == "words" || t == "notation" || t == "palette") {
+    } else if (t == "words") {
       entries(tree, item, domain, modules);
     }
   }

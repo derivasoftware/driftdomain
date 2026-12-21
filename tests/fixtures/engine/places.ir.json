@@ -194,9 +194,7 @@
           "message": "{b} is a dataclass"
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

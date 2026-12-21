@@ -85,7 +85,7 @@ DomainChange DomainMeaning::change(const std::string& key, const std::string& ki
 
 Verdict DomainMeaning::verdict(const FactBase& before, const FactBase& after,
                                const drift::core::delta::Correspondence& pairs, const DomainChange& c) {
-  static const std::set<std::string> told = {"words", "notation", "palette", "drawn"};
+  static const std::set<std::string> told = {"words", "drawn"};
   static const std::set<std::string> reported = {"check", "rule", "transition", "code"};
   static const std::set<std::string> declared = {"entity", "trait", "attribute", "ref", "enum", "type"};
   if (told.count(c.kind)) return Verdict::Cosmetic;

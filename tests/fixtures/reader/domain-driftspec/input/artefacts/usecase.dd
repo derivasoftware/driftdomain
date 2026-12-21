@@ -28,13 +28,5 @@ domain driftspec {
     words {
       usecase: "use case"
     }
-
-    notation {
-      usecase: capsule  badge "UC"
-    }
-
-    palette {
-      usecase: c-state
-    }
   }
 }

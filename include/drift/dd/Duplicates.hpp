@@ -11,7 +11,7 @@ namespace drift {
 namespace dd {
 
 /// A name declared twice in a set of files, in one file or across them, reported at both places: a trait or a layer
-/// at the top, an entity, enum or trait of a domain by its name through the modules, a words, notation or palette entry.
+/// at the top, an entity, enum or trait of a domain by its name through the modules, a words entry.
 class Duplicates {
  public:
   /// ReadError naming every place, the second declaration first, when `trees` declare a name twice.

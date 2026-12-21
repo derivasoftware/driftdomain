@@ -1046,7 +1046,6 @@ package driftdomain@drift {
       - many enumValues_: std::set<std::string>
       - many enumNames_: std::set<std::string>
       - many paths_: std::set<std::string>   // attribute and ref names, and name
-      - refs_: std::map<std::string, std::set<std::string>>
       - declared_: std::map<std::string, std::map<std::string, std::string>>   // domain -> name through its modules -> kind
       + Names(trees: std::vector<SyntaxTree>)
       + resolve(text: std::string, kind: std::string, scope: Scope) -> std::string   // from the module outwards
@@ -1054,7 +1053,6 @@ package driftdomain@drift {
       + enumValues() -> std::set<std::string>
       + enumNames() -> std::set<std::string>
       + paths() -> std::set<std::string>
-      + refsOf(domain: std::string) -> std::set<std::string>
       - lookup(text: std::string, kind: std::string, scope: Scope) -> const std::string*   // the declared name, or none
       - gather(tree: SyntaxTree, node: TSNode) -> void
       - declare(tree: SyntaxTree, node: TSNode, domain: std::string, modules: std::vector<std::string>) -> void
@@ -1171,9 +1169,7 @@ package driftdomain@drift {
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
-      - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - notation(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - palette(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01758-1 }   // the domain's last keyed part: notation and palette left (DS-1353)
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
       - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
       - static append(out: Json, key: const char*, item: Json) -> void
@@ -2187,13 +2183,13 @@ package driftdomain@drift {
         dd-ir/0 document, keyed as the proof of concept keyed it (driftdelta-poc's driftdomain_tool.py): the domain d;
         its enums, traits and entities d:name; their attributes and refs d:name.member, an attribute's rules
         d:name.member#rule<i>, an entity's transitions d:name~<t> and rules d:name#rule:<body>; checks d:check:<code>,
-        codes d:code:<code>, relations d:relation:<name>, types d:type:<name>, words, notation and palette
-        d:<part>:<key>. Each sits in what declares it; an entity inherits its parent, and a ref reaches each kind it
+        codes d:code:<code>, relations d:relation:<name>, types d:type:<name>, words d:<part>:<key>, an entity's
+        drawn block d:name#drawn (DS-1353). Each sits in what declares it; an entity inherits its parent, and a ref reaches each kind it
         names, a union's included, as relations. A field is what the document writes of a declaration but its name and
         its children; meaning, a check's message and a code's fix are prose, the rest semantic; a value written null is
         none. A key declared again (an attribute and a ref of one name, two checks of one code) is told apart by its
-        place, key#2, so no declaration is lost. Perspectives: rules, checks and codes logic, transitions dynamic, words,
-        notation and palette view, the rest static. Nothing is checked: the facts of any version the grammar parses.
+        place, key#2, so no declaration is lost. Perspectives: rules, checks and codes logic, transitions dynamic, words
+        and drawn blocks view, the rest static. Nothing is checked: the facts of any version the grammar parses.
         `dd facts --domain` writes them, from files or from stdin.
       tags: dd, facts, delta
     }
@@ -2280,7 +2276,7 @@ package driftdomain@drift {
         part of its key, and saying a kind derives from the kinds up its inherits chain in the version after) pairs a key
         removed with a key added, renamed or under another owner, and merges the members of several kinds moved up to
         one they all derive from, each member read as its own move (DS-1064, REQ-01496-1); checks when a check, a rule, a transition or a code is added or changed; cosmetic
-        when only prose changes (a meaning, a check's message, a fix) or the words, the notation or the palette; neutral
+        when only prose changes (a meaning, a check's message, a fix) or the words or a drawn block (DS-1353); neutral
         otherwise (an optional attribute or an entity added, a check removed, a ref's ordered or derived mark, an attribute or a ref
         moved to a kind its owner now derives from, which every instance of the owner still has, and an entity or a
         trait whose parent, traits or kind changed while it stays everything it was, through its parent and traits all
@@ -2623,6 +2619,33 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.ASecondBlockInAnEntityRefusesTheDomain
         tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.AChangeOfADrawnBlockIsCosmetic
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+    }
+
+    requirement REQ-01758-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A domain shall say how its instances are drawn in drawn blocks alone, and dd read shall refuse a notation or a palette block as a construct the language does not have
+      text:
+        DS-1353, step 3. The notation and palette blocks leave the language: the grammar, the reader, the metadomain,
+        the domain document, dd facts and dd meaning have them no more, and a .dd file that writes one is refused as
+        any construct dd cannot parse is, FILE:LINE: what is wrong, in every command that reads the domain. How a
+        kind's instances are drawn is said once, in its entity's drawn block (REQ-01752-1). driftdomain's tests read
+        driftspec's domain at the commit driftspec.pin names, which writes drawn blocks and neither notation nor
+        palette.
+      rationale:
+        DS-1353, the Owner's decision 3 of 2026-12-20: drawn replaces notation and palette, which no tool read. They
+        stayed while driftspec's domain, which driftdomain's tests read at the pin, still wrote them; driftspec moved
+        to drawn in DS-1353's step 2, so the pin moves and they go.
+      tags: dd, grammar
+      verification VER-01758-1 {
+        status: approved
+        title: Tests confirm a notation or a palette block refuses the domain at its line, the metadomain and the grammar have neither, and driftspec's domain at the pin is read with its drawn blocks
+        method: test
+        tests:
+          tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.ANotationOrAPaletteBlockRefusesTheDomainAtItsLine
+          tests/integration/drift/dd/test_dd_drawn.cpp::TestDdDrawn.DriftspecsDomainAtThePinDrawsItsKindsInDrawnBlocks
+          tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+      }
     }
 
     requirement REQ-01490-1 {

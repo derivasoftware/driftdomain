@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -120,4 +121,44 @@ TEST_F(TestDdDrawn, AChangeOfADrawnBlockIsCosmetic) {
   EXPECT_EQ(m.at("verdicts"), Json::parse(R"({"breaking": 0, "checks": 0, "neutral": 0, "cosmetic": 1})")) << m.at("changes").dump();
   ASSERT_EQ(m.at("changes").size(), 1u);
   EXPECT_EQ(m.at("changes")[0].at("kind"), "drawn");
+}
+
+/// notation and palette are no constructs of the language any more (REQ-01758-1): a domain that writes either is
+/// refused as a file dd cannot parse is, FILE:LINE:COLUMN, at the block's keyword, in every command that reads it.
+TEST_F(TestDdDrawn, ANotationOrAPaletteBlockRefusesTheDomainAtItsLine) {
+  const std::string entity = "domain d {\n  entity requirement : static {\n  }\n";
+  for (const std::string block : {"notation {\n    requirement: card  badge \"REQ\"\n  }\n", "palette {\n    requirement: violet\n  }\n"}) {
+    try {
+      Reader::documentOf({{"in.dd", entity + "  " + block + "}\n"}});
+      ADD_FAILURE() << "read: " << block;
+    } catch (const std::exception& e) {
+      EXPECT_EQ(std::string(e.what()).rfind("in.dd:4:3: ", 0), 0u) << e.what();
+    }
+  }
+  const fs::path dir = fs::path(::testing::TempDir()) / "notation";
+  fs::create_directories(dir);
+  {
+    std::ofstream f(dir / "d.dd");
+    f << entity << "  notation {\n    requirement: card\n  }\n}\n";
+  }
+  for (const char* command : {"read", "facts", "scene"}) {
+    std::ostringstream o, e;
+    EXPECT_NE(Commands::run({command, (dir / "d.dd").string()}, o, e), 0) << command;
+    EXPECT_NE(e.str().find("d.dd:4:3: "), std::string::npos) << command << ": " << e.str();
+  }
+}
+
+/// driftspec's domain at the commit driftspec.pin names draws its kinds in drawn blocks, and the document dd read gives
+/// of it holds neither notation nor palette (REQ-01758-1).
+TEST_F(TestDdDrawn, DriftspecsDomainAtThePinDrawsItsKindsInDrawnBlocks) {
+  std::string out, err;
+  ASSERT_EQ(read({std::string(DD_DOMAINS) + "/driftspec"}, out, err), 0) << err;
+  const Json doc = Json::parse(out);
+  for (const Json& d : doc.at("domains")) {
+    EXPECT_FALSE(d.contains("notation")) << d.at("name");
+    EXPECT_FALSE(d.contains("palette")) << d.at("name");
+  }
+  EXPECT_EQ(entity(doc, "artefacts.requirement").at("drawn").at("letter"), "R");
+  EXPECT_EQ(entity(doc, "artefacts.requirement").at("drawn").at("accent"), "hue-7");
+  EXPECT_EQ(entity(doc, "structure.class").at("drawn").at("chip"), "CLS");
 }

@@ -26,8 +26,6 @@ TEST(TestNames, ResolvesANameFromItsModuleOutwards) {
   EXPECT_EQ(names.enumValues(), (std::set<std::string>{"public", "private"}));
   EXPECT_EQ(names.enumNames(), (std::set<std::string>{"visibility"}));
   EXPECT_TRUE(names.paths().count("base") && names.paths().count("name"));
-  EXPECT_EQ(names.refsOf("d"), (std::set<std::string>{"base"}));
-  EXPECT_TRUE(names.refsOf("none").empty());
 }
 
 /// A name written by its full path resolves to itself, and is still declared; one nothing declares, or declares as

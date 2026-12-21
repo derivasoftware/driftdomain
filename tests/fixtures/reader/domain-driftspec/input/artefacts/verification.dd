@@ -17,13 +17,5 @@ domain driftspec {
       never empty(v.tests) and not written(v.test)
       message "{v} verifies by test but names no tests"
     }
-
-    notation {
-      verification: capsule  badge "VER"
-    }
-
-    palette {
-      verification: c-seq
-    }
   }
 }

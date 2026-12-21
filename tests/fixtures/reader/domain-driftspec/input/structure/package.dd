@@ -14,9 +14,5 @@ domain driftspec {
       attribute language: name? "what its code is written in: cpp, c, python, typescript or lua; held by what it holds unless that says otherwise"
       ref packages -> package [0..*] : contains  inverse holder
     }
-
-    palette {
-      package: vis-package
-    }
   }
 }

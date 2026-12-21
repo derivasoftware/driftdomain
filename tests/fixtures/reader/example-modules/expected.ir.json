@@ -235,9 +235,7 @@
           }
         }
       ],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     },
     {
       "name": "parcels",
@@ -276,9 +274,7 @@
         }
       ],
       "checks": [],
-      "words": {},
-      "notation": {},
-      "palette": {}
+      "words": {}
     }
   ],
   "layers": []

@@ -8,12 +8,6 @@ Names::Names(const std::vector<SyntaxTree>& trees) {
   for (const SyntaxTree& tree : trees) {
     for (const TSNode node : SyntaxTree::named(tree.root(), {"domain"})) {
       const std::string domain = tree.text(SyntaxTree::field(node, "name"));
-      std::set<std::string>& refs = refs_[domain];
-      SyntaxTree::walk(node, [&](TSNode kind) {  // a trait's refs are its entities' refs
-        const std::string t = SyntaxTree::type(kind);
-        if (t != "entity" && t != "trait") return;
-        for (const TSNode r : SyntaxTree::named(kind, {"ref"})) refs.insert(tree.text(SyntaxTree::field(r, "name")));
-      });
       declare(tree, node, domain, {});
     }
   }
@@ -61,12 +55,6 @@ const std::string* Names::lookup(const std::string& text, const std::string& kin
     if (hit != found->second.end() && hit->second == kind) return &hit->first;
   }
   return nullptr;
-}
-
-const std::set<std::string>& Names::refsOf(const std::string& domain) const {
-  static const std::set<std::string> kNone;
-  const auto found = refs_.find(domain);
-  return found == refs_.end() ? kNone : found->second;
 }
 
 }  // namespace dd

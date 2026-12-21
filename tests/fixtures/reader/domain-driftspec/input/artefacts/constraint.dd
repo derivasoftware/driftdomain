@@ -5,13 +5,5 @@ domain driftspec {
       attribute bok: names = [] "the guides that ground it"
       attribute extension: bool = false
     }
-
-    notation {
-      constraint: hexagon  badge "CST"
-    }
-
-    palette {
-      constraint: c-cst
-    }
   }
 }

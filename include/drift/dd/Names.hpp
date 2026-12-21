@@ -13,7 +13,7 @@ namespace drift {
 namespace dd {
 
 /// What every file of a set declares, read once before any is read into the IR: each domain's entities, traits and
-/// enums by their name through the modules, its refs, every enum value and name, and every attribute and ref name.
+/// enums by their name through the modules, every enum value and name, and every attribute and ref name.
 class Names {
  public:
   explicit Names(const std::vector<SyntaxTree>& trees);
@@ -30,8 +30,6 @@ class Names {
   const std::set<std::string>& enumNames() const { return enumNames_; }
   /// Every attribute and ref name, and `name`: a bare word an expression reads as a path, not an enum value.
   const std::set<std::string>& paths() const { return paths_; }
-  /// The ref names of a domain's entities and traits, over every file it is opened in.
-  const std::set<std::string>& refsOf(const std::string& domain) const;
 
  private:
   /// The declared name `text` stands for as `kind`, or null when nothing declares it so.
@@ -42,7 +40,6 @@ class Names {
   std::set<std::string> enumValues_;
   std::set<std::string> enumNames_;
   std::set<std::string> paths_{"name"};
-  std::map<std::string, std::set<std::string>> refs_;
   std::map<std::string, std::map<std::string, std::string>> declared_;  // domain -> name through its modules -> kind
 };
 

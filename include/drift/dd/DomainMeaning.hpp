@@ -20,7 +20,7 @@ namespace dd {
 /// optional, no default; a held one too, refusing an instance nothing above writes it for) or a ref added with a minimum; any semantic field of those changed (a type, an
 /// optional mark, a default, a parent, abstract, a name pattern, a target, a bound, an enum's values), but the ordered
 /// mark alone; a declaration moved under another name or owner. Checks: a check, a rule, a transition or a code added or changed. Cosmetic: only prose changed (a
-/// meaning, a message, a fix), or the words, the notation or the palette. Neutral: the rest (an optional attribute, an
+/// meaning, a message, a fix), or the words or a drawn block. Neutral: the rest (an optional attribute, an
 /// entity or a relation added; a check, a rule or a code removed; the ordered mark; an attribute or a ref moved to a
 /// kind its owner now derives from, which every instance of the owner still has).
 class DomainMeaning {

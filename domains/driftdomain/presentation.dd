@@ -1,4 +1,4 @@
-// The words a domain hands the core's parse, and how its kinds and relations are drawn.
+// The words a domain hands the core's parse, and how its kinds' instances are drawn (drawn, DS-1353).
 domain driftdomain {
   module presentation {
     entity words : static "the domain's words: keywords, field and annotation names, syntax-error words" {
@@ -8,27 +8,6 @@ domain driftdomain {
     entity word-entry : static "a word and its text" {
       attribute key: name "the word"
       attribute text: text "its text"
-    }
-
-    entity notation : static "how the domain's kinds and relations are drawn" {
-      ref entries -> notation-entry [0..*] : contains ordered "its entries"
-    }
-
-    entity notation-entry : static "how one kind or relation is drawn: its shape, badge, tip and flags" {
-      attribute key: name "the kind or relation"
-      attribute shape: name "its shape, or its line"
-      attribute badge: text? "the text on it"
-      attribute tip: name? "a line's tip"
-      attribute flags: names = [] "the rest, such as dashed"
-    }
-
-    entity palette : static "the domain's colour tokens" {
-      ref entries -> palette-entry [0..*] : contains ordered "its entries"
-    }
-
-    entity palette-entry : static "the colour token of one kind" {
-      attribute key: name "the kind"
-      attribute colour: name "its token"
     }
 
     entity drawn : static "how an entity's instances are drawn in its tool, by default: fields keyed by driftcore's rule properties (DS-1353)" {
@@ -41,14 +20,6 @@ domain driftdomain {
 
     entity style-body : static "the rules of a style block as written, one piece of text driftcore reads (DS-1336)" {
       attribute text: text "the rules, from just after the opening brace to just before the closing one"
-    }
-
-    notation {
-      entity: card  badge "E"
-      trait: card  badge "T"
-      enum: card  badge "EN"
-      check: hexagon  badge "CHK"
-      relation: capsule  badge "R"
     }
   }
 }

@@ -47,12 +47,10 @@ class DomainReader {
   void order(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void code(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void words(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
-  void notation(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
-  void palette(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   /// A relation of a layer or (PROVISIONAL) of a domain; an end with no cardinality leaves `many` out. With no base
   /// written, a layer's relation is `about` and a domain's is its own.
   Json relation(const SyntaxTree& tree, TSNode node, const Scope& scope, bool ownBase) const;
-  /// A words or palette key: an entity's name through the modules, or as written.
+  /// A words key: an entity's name through the modules, or as written.
   std::string key(const SyntaxTree& tree, TSNode entry, const Scope& scope) const;
   /// A list the domain writes only when it holds something (PROVISIONAL), created on its first item.
   static void append(Json& out, const char* key, Json item);

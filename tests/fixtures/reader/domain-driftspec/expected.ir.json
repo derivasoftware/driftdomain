@@ -4336,57 +4336,6 @@
         "views.diagram": "diagram",
         "views.step": "walkthrough step"
       },
-      "notation": {
-        "artefacts.constraint": {
-          "shape": "hexagon",
-          "badge": "CST"
-        },
-        "artefacts.requirement": {
-          "shape": "card",
-          "badge": "REQ"
-        },
-        "artefacts.usecase": {
-          "shape": "capsule",
-          "badge": "UC"
-        },
-        "artefacts.verification": {
-          "shape": "capsule",
-          "badge": "VER"
-        },
-        "structure.class": {
-          "shape": "card",
-          "badge": "C"
-        },
-        "inherits": {
-          "line": "arrow",
-          "tip": "closed"
-        },
-        "realises": {
-          "line": "arrow-dashed",
-          "tip": "closed"
-        },
-        "structure.interface": {
-          "shape": "card",
-          "badge": "I"
-        },
-        "owns": {
-          "line": "arrow",
-          "tip": "diamond"
-        },
-        "refs": {
-          "line": "arrow-dashed",
-          "tip": "open"
-        }
-      },
-      "palette": {
-        "artefacts.constraint": "c-cst",
-        "artefacts.requirement": "c-req",
-        "artefacts.usecase": "c-state",
-        "artefacts.verification": "c-seq",
-        "structure.class": "k-class",
-        "structure.interface": "k-interface",
-        "structure.package": "vis-package"
-      },
       "codes": [
         {
           "code": "E-SYNTAX",
