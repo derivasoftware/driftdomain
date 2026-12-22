@@ -299,7 +299,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01783-1 {
-      status: draft
+      status: approved
       @refines REQ-01776-1
       title: dd-live shall list in its rules tab each rule a trait, an attribute or a ref declares beside the domain's checks, with its logic as the .dd writes it, by the identity dd scene gives it
       text:
@@ -314,7 +314,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01783-1 {
-      status: draft
+      status: approved
       @requirement REQ-01783-1
       title: An integration test confirms a session over a domain with rules of a trait and of members lists the rules its scene carries, by the same identities and names, each with its clauses and the trait or kind it is of
       text: DS-1375. tests/fixtures/scene/kennel.dd followed by drift_core.live's own session.
