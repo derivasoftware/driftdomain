@@ -21,6 +21,9 @@ Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["traits"] =
       each(node, "uses_trait", [&](TSNode t) { return names_.resolve(tree.text(SyntaxTree::field(t, "trait")), "trait", scope); });
   if (!scope.modules().empty()) out["module"] = scope.modules();               // the modules it sits in, outermost first
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "concept"))) out["concept"] = true;  // a main concept of the domain (DS-1376)
+  for (const TSNode line : SyntaxTree::named(node, {"tagged"}))  // the semantic groups it is in, as written (DS-1376)
+    for (const TSNode tag : SyntaxTree::fields(line, "tag")) out["tags"].push_back(tree.text(tag));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "abstract"))) out["abstract"] = true;  // no instance is of it (DS-974)
   if (!SyntaxTree::absent(SyntaxTree::field(node, "top"))) out["top"] = true;  // PROVISIONAL: it may stand outside any container
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));

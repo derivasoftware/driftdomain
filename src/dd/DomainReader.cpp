@@ -13,7 +13,7 @@ DomainReader::DomainReader(const Names& names)
              {"trait", &DomainReader::trait},           {"check", &DomainReader::check},       {"relation", &DomainReader::relationItem},
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},
              {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},       {"code", &DomainReader::code},
-             {"words", &DomainReader::words}} {}
+             {"words", &DomainReader::words},           {"tag", &DomainReader::tag}} {}
 
 Json DomainReader::domain(const SyntaxTree& tree, TSNode node) {
   const std::string name = tree.text(SyntaxTree::field(node, "name"));
@@ -123,6 +123,13 @@ void DomainReader::code(const SyntaxTree& tree, TSNode node, Json& out, const Sc
   if (!SyntaxTree::absent(SyntaxTree::field(node, "fix"))) c["fix"] = tree.meaning(SyntaxTree::field(node, "fix"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "note"))) c["note"] = tree.meaning(SyntaxTree::field(node, "note"));  // DS-1183
   out["codes"].push_back(c);
+}
+
+void DomainReader::tag(const SyntaxTree& tree, TSNode node, Json& out, const Scope&) {
+  append(out, "tags",
+         Json::object({{"name", tree.text(SyntaxTree::field(node, "name"))},
+                       {"meaning", tree.meaning(SyntaxTree::field(node, "meaning"))},
+                       {"location", tree.location(node)}}));
 }
 
 void DomainReader::words(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {

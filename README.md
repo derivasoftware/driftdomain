@@ -124,6 +124,33 @@ cmake --build build --target dd && python tools/regenerate.py --write && python 
 
 The `regenerate` job runs `tools/regenerate.py` with the wheel the pipeline built, and fails when a byte differs.
 
+## A domain's concepts and its groups: `concept` and `tag` (DS-1376)
+
+A domain is a dictionary of concepts, and who writes it says which entities are its concepts and which are utilities:
+the word `concept` in the entity's header marks one. A `tag` is a semantic group, declared once with what it groups;
+`tags` says the groups an entity is in, concept or not. Groups overlap, where a module is a namespace. Neither the mark
+nor the groups are inherited.
+
+```
+domain shop {
+  tag sales "what a customer sees"
+  tag stock "what the warehouse counts"
+
+  entity item : static concept "a thing on sale" {
+    tags sales, stock
+    attribute price: int { rule price > 0 }
+  }
+}
+```
+
+`dd read` gives the mark as `"concept": true` and the groups as `"tags"`, in the entity and, with their meaning, in the
+domain; `dd scene` gives both as tags of the entity's node, so a style picks them (`tag sales: accent hue-3`). A group
+no `tag` declares, one written twice, and one named as a word dd writes in its scene (`syntax`, `derived`, `layer`,
+`perspective`, `concept`) refuse the domain where they are written.
+
+`dd read` and `dd scene` warn, on the error stream and ending as they would without it, of a concept with no meaning
+written, of one that inherits from another concept, and of one no check and no rule reaches, its own or inherited.
+
 ## dd's own language in .dd (DS-1331)
 
 `domains/driftdomain` is the metadomain: the `.dd` language described in `.dd`, one file per module (files, kinds,

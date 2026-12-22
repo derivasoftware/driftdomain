@@ -1100,7 +1100,7 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       + KindReader(names: Names)
-      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 }   // and its drawn block (DS-1353)
+      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 @requirement REQ-01780-1 }   // and its drawn block (DS-1353), its concept mark and its groups (DS-1376)
       + trait(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + enumeration(tree: SyntaxTree, node: TSNode) -> Json
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
@@ -1169,6 +1169,7 @@ package driftdomain@drift {
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
+      - tag(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01780-1 }   // a semantic group, the domain's whatever module it is in
       - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01758-1 }   // the domain's last keyed part: notation and palette left (DS-1353)
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
       - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
@@ -1196,6 +1197,33 @@ package driftdomain@drift {
       - derives(domain: std::string, entity: std::string, from: std::string, depth: int) -> bool
       - read(domain: std::string) -> bool
       - find(domain: std::string, key: const char*, name: std::string) -> Json
+    }
+
+    class TagUses {                          // the groups a domain declares and the ones its entities name (DS-1376)
+      @requirement REQ-01780-1
+      - tags_: std::map<std::string, std::set<std::string>>   // domain -> its groups
+      - many errors_: std::vector<std::string>
+      + static refused(trees: std::vector<SyntaxTree>) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - declared(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+      - used(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+      - entity(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+    }
+
+    class ConceptWarnings {                  // what a domain leaves unsaid of its concepts: advice, no finding (DS-1376)
+      @requirement REQ-01781-1
+      - entities_: std::map<std::string, const Json*>   // by domain:name
+      - traits_: std::map<std::string, const Json*>     // by domain:name, one at the top of a file by its name
+      - checked_: std::set<std::string>          // the entities and traits a check or a layer's rule reaches
+      - many warnings_: std::vector<std::string>
+      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by the document's order
+      - ConceptWarnings(document: Json)
+      - entity(domain: std::string, written: Json) -> void
+      - chain(qualified: std::string) -> std::vector<std::string>   // the entity and its ancestors, the nearest first
+      - reached(chain: std::vector<std::string>) -> bool
+      - ranged(domain: std::string, expression: Json) -> void   // the kinds its any and all range over
+      - check(domain: std::string, written: Json) -> void
+      - static ruled(declared: Json) -> bool
+      - static qualified(domain: std::string, name: std::string) -> std::string
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
@@ -3177,6 +3205,7 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
+      + static reserved() -> std::set<std::string> { @requirement REQ-01780-1 }   // the tags dd itself writes: no group takes their names
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
@@ -3227,7 +3256,7 @@ package driftdomain@drift {
       - layers(ir: Json) -> void { @requirement REQ-01694-1 }
       - package(domain: Json) -> drift::core::layout::Frame
       - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
-      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 }   // its rows' parts and tags, its perspective
+      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 @requirement REQ-01780-1 }   // its rows' parts and tags, its perspective, its mark and its groups
       - far(domain: std::string, declared: Json) -> std::string
       - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
       - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
@@ -3284,11 +3313,11 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 }   // a rule that cannot be read: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01781-1 }   // a rule that cannot be read, what a concept lacks: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
-      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 }
+      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

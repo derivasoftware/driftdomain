@@ -1,0 +1,45 @@
+==========================================================================
+a concept, a group declared with its meaning and the groups an entity is in (DS-1376)
+==========================================================================
+
+domain d {
+  tag design "what a designer writes"
+  entity usecase : dynamic concept abstract top "a contract" {
+    tags artefacts, design
+    attribute concept: text
+    ref tags -> tag [0..1]
+  }
+  entity concept : tag {
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (tag
+      (name)
+      (doc
+        (string)))
+    (entity
+      (name)
+      (name)
+      (doc
+        (string))
+      (tagged
+        (name)
+        (name))
+      (attribute
+        (name)
+        (type
+          (name)))
+      (ref
+        (name)
+        (name)
+        (multiplicity
+          (number)
+          (number))))
+    (entity
+      (name)
+      (name))))

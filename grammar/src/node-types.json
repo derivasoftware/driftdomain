@@ -1751,6 +1751,10 @@
           "named": true
         },
         {
+          "type": "tag",
+          "named": true
+        },
+        {
           "type": "trait",
           "named": true
         },
@@ -1902,6 +1906,16 @@
           }
         ]
       },
+      "concept": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "concept",
+            "named": false
+          }
+        ]
+      },
       "meaning": {
         "multiple": false,
         "required": false,
@@ -1955,6 +1969,10 @@
         },
         {
           "type": "revision_rule",
+          "named": true
+        },
+        {
+          "type": "tagged",
           "named": true
         },
         {
@@ -2886,6 +2904,10 @@
         },
         {
           "type": "severity_row",
+          "named": true
+        },
+        {
+          "type": "tag",
           "named": true
         },
         {
@@ -4017,6 +4039,48 @@
     }
   },
   {
+    "type": "tag",
+    "named": true,
+    "fields": {
+      "meaning": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "doc",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "tagged",
+    "named": true,
+    "fields": {
+      "tag": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "trait",
     "named": true,
     "fields": {
@@ -4462,6 +4526,10 @@
     "extra": true
   },
   {
+    "type": "concept",
+    "named": false
+  },
+  {
     "type": "count",
     "named": false
   },
@@ -4687,6 +4755,14 @@
   },
   {
     "type": "syntax",
+    "named": false
+  },
+  {
+    "type": "tag",
+    "named": false
+  },
+  {
+    "type": "tags",
     "named": false
   },
   {

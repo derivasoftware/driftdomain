@@ -1,0 +1,14 @@
+domain warned {
+  entity party : static concept "who takes part" {
+    attribute name: text { rule matches(name, ".+") }
+  }
+  entity customer : party concept "a party that buys" {
+  }
+  entity mute : static concept {
+    attribute loud: bool { rule written(loud) }
+  }
+  entity alone : static concept "a thing nothing checks" {
+  }
+  entity support : static {
+  }
+}

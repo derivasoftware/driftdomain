@@ -55,7 +55,7 @@ module.exports = grammar({
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
     _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words,
-      $.relation, $.type_alias, $.code, $.order, $.severity_row, $.rename, $.predicate),
+      $.relation, $.type_alias, $.tag, $.code, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
     // PROVISIONAL: a named predicate over typed parameters, callable in checks, may call itself (recursion)
@@ -69,20 +69,28 @@ module.exports = grammar({
     // a module groups a domain's items; it nests, and a module reopened (in the same or another file) is one
     module: $ => seq('module', field('name', $.name), '{', repeat($._domain_item), '}'),
 
+    // a semantic group of the domain's entities, declared once with its meaning (DS-1376): groups overlap, where a module is
+    // a namespace; an entity says which it is in with `tags`
+    tag: $ => seq('tag', field('name', $.name), field('meaning', $.doc)),
+
     // PROVISIONAL: `enum status : status { ... }` gives the enum a field type family (a domain `type`)
     enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq($.name, repeat(seq(',', $.name)), optional(','))), '}'),
 
+    // `concept`: a main concept of the domain, a word of the company's dictionary; an entity without it is a utility. Nothing
+    // inherits it (DS-1376)
     // PROVISIONAL (SYNTAX-PENDING.md): `abstract` (no instance is of it, only of a kind derived from it, DS-974), `top`
     // (it may stand outside any package) and a meaning string after the header
     entity: $ => seq('entity', field('name', $.name), optional(seq(':', field('base', $._type_name))),
-      optional(field('abstract', 'abstract')), optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
+      optional(field('concept', 'concept')), optional(field('abstract', 'abstract')), optional(field('top', 'top')), optional(field('meaning', $.doc)), '{', repeat($._entity_item), '}'),
     // a meaning: one string, or several written one after the other (joined), as a long C++ string is
     doc: $ => repeat1($.string),
-    _entity_item: $ => choice($.uses_trait, $.name_rule, $.revision_rule, $.attribute, $.ref, $.drawn),
+    _entity_item: $ => choice($.uses_trait, $.tagged, $.name_rule, $.revision_rule, $.attribute, $.ref, $.drawn),
     // DS-1353: how the entity's instances are drawn in its tool, by default: fields as an instance writes them, keyed by
     // the properties of driftcore's rule language (letter: R, chip: REQ, accent: hue-7, accent: "#c0392b")
     drawn: $ => seq('drawn', '{', repeat($.field), '}'),
     uses_trait: $ => seq('trait', field('trait', $._type_name)),
+    // tags design, artefacts: the semantic groups the entity is in, each a `tag` of its domain (DS-1376)
+    tagged: $ => seq('tags', field('tag', $.name), repeat(seq(',', field('tag', $.name)))),
     name_rule: $ => seq('name', 'matches', field('pattern', $.string)),
     // DS-961: the suffix of an instance's name that is its revision (REQ-00012-2: "-\d+$"); the rest is its base
     revision_rule: $ => seq('revision', field('pattern', $.string)),

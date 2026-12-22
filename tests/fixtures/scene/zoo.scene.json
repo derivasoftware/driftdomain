@@ -364,13 +364,13 @@
       [
         "tool",
         "domains/driftdomain/kinds.dd",
-        21,
+        22,
         "kind entity"
       ],
       [
         "tool",
         "domains/driftdomain/kinds.dd",
-        44,
+        54,
         "kind enum"
       ]
     ],
@@ -967,13 +967,13 @@
       [
         "tool",
         "domains/driftdomain/kinds.dd",
-        21,
+        22,
         "kind entity: letter E, chip ENT, accent hue-1\n"
       ],
       [
         "tool",
         "domains/driftdomain/kinds.dd",
-        44,
+        54,
         "kind enum: letter E, chip ENM, accent hue-4\n"
       ]
     ],
