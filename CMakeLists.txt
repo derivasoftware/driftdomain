@@ -117,6 +117,7 @@ if(DRIFTDOMAIN_WHEEL)
   install(FILES cmake/driftdomain-config.cmake cmake/driftdomain_generate.cmake cmake/driftdomain_read.cmake cmake/driftdomain_wheel.cmake
           DESTINATION driftdomain/cmake COMPONENT wheel)
   install(FILES THIRD_PARTY_NOTICES.md DESTINATION driftdomain COMPONENT wheel)
+  install(DIRECTORY runtime/typescript DESTINATION driftdomain/runtime COMPONENT wheel)  # what a TypeScript face shares (DS-1367)
   install(DIRECTORY "${driftcore_SOURCE_DIR}/python/drift_core" DESTINATION . COMPONENT wheel PATTERN __pycache__ EXCLUDE)
 endif()
 

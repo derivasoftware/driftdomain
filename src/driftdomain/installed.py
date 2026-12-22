@@ -33,6 +33,10 @@ class Installed:
         """The folder find_package(driftdomain) takes as driftdomain_DIR: driftdomain_generate and driftdomain_wheel (DS-1365)."""
         return self.root / "cmake"
 
+    def runtime_typescript(self) -> Path:
+        """The folder of the module every TypeScript face shares, dd_face.js, and its types (DS-1367)."""
+        return self.root / "runtime" / "typescript"
+
     def style_file(self) -> Path:
         """driftdomain's clang-format style."""
         return self.root / ("clang-format" if self.wheel() else ".clang-format")

@@ -1,4 +1,5 @@
-# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>] [C_API <prefix>] [PYTHON <module>])
+# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>] [C_API <prefix>] [TYPESCRIPT]
+#                      [PYTHON <module>])
 #
 # A domain's C++, generated at build time and built: the static library <target> (a struct per entity, an enum class
 # per enum, the store with a relation table per ref, the free checks, every rule and check of the domain) and the
@@ -10,6 +11,10 @@
 #
 # With C_API, also the domain's C layer (DS-1363): the shared library <target>_c, whose header is <prefix>.h and whose
 # only symbols are the functions it declares, each opening with <prefix>_.
+#
+# With TYPESCRIPT too, the C layer's TypeScript face (DS-1367): the target <target>_typescript gives the folder
+# <target>_generated/typescript, whole: <prefix>.js, its types, the module every face shares, and <prefix>.wasm, the C layer
+# built by Emscripten's em++ (DRIFTDOMAIN_EMXX, found on the PATH or in $EMSDK), whatever compiler builds the rest.
 #
 # With PYTHON, also the domain's Python module over that layer (DS-1364), whose prefix is the module's name when C_API
 # gives none: the target <target>_python, <module>.abi3.so and its types <module>.pyi in the folder <target>_python of the
@@ -30,9 +35,10 @@ set(DRIFTDOMAIN_NOTICES "${DRIFTDOMAIN_ROOT}/THIRD_PARTY_NOTICES.md" CACHE INTER
 set(DRIFTDOMAIN_DD "${shipped_dd}" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(DRIFTDOMAIN_CLANG_FORMAT clang-format)
+find_program(DRIFTDOMAIN_EMXX em++ HINTS "$ENV{EMSDK}/upstream/emscripten")
 
 function(driftdomain_generate target)
-  cmake_parse_arguments(GEN "" "IR;REVISION;C_API;PYTHON" "DD" ${ARGN})
+  cmake_parse_arguments(GEN "TYPESCRIPT" "IR;REVISION;C_API;PYTHON" "DD" ${ARGN})
   set(gen "${CMAKE_CURRENT_BINARY_DIR}/${target}_generated")
   set(source "")
   foreach(path ${GEN_DD} ${GEN_IR})
@@ -51,6 +57,14 @@ function(driftdomain_generate target)
   if(GEN_C_API)
     list(APPEND options --c-api "${GEN_C_API}")
     set(c_files "${gen}/dd_c.cpp" "${gen}/${GEN_C_API}.h")
+  endif()
+  if(GEN_TYPESCRIPT)
+    if(NOT GEN_C_API)
+      message(FATAL_ERROR "driftdomain_generate(${target}): TYPESCRIPT is over the C layer: give C_API <prefix>")
+    elseif(NOT DRIFTDOMAIN_EMXX)
+      message(FATAL_ERROR "driftdomain_generate(${target}): TYPESCRIPT needs Emscripten's em++: source emsdk_env.sh, or set DRIFTDOMAIN_EMXX")
+    endif()
+    list(APPEND options --typescript)
   endif()
   if(GEN_PYTHON)
     list(APPEND options --python "${GEN_PYTHON}")
@@ -88,7 +102,7 @@ function(driftdomain_generate target)
     message(FATAL_ERROR "driftdomain_generate(${target}): give DD <files> or IR <file>")
   endif()
 
-  file(GLOB generator_files "${DRIFTDOMAIN_PACKAGES}/driftdomain/ir/*.py")
+  file(GLOB generator_files "${DRIFTDOMAIN_PACKAGES}/driftdomain/ir/*.py" "${DRIFTDOMAIN_ROOT}/runtime/typescript/*")
   set(stamp "${gen}/generated.stamp")
   # the stamp is the output: the generator leaves a file whose text is the same untouched, so nothing it did not
   # change is compiled again, and the command still runs once per change of its inputs
@@ -123,6 +137,41 @@ function(driftdomain_generate target)
       target_link_options(${target}_c PRIVATE "LINKER:--version-script=${gen}/exports.map")
       set_target_properties(${target}_c PROPERTIES LINK_DEPENDS "${gen}/exports.map")
     endif()
+  endif()
+
+  if(GEN_TYPESCRIPT)
+    # for size, with link-time optimisation, as driftcore's placer; the header's functions are what the module exports,
+    # and the exceptions the layer keeps inside are WebAssembly's own, so it needs no JavaScript but its face's
+    string(TOUPPER "${GEN_C_API}" upper)
+    set(json "$<$<TARGET_EXISTS:nlohmann_json::nlohmann_json>:$<TARGET_PROPERTY:nlohmann_json::nlohmann_json,INTERFACE_INCLUDE_DIRECTORIES>>")
+    set(flags -Oz -flto -fwasm-exceptions)
+    set(objects "")
+    foreach(name dd_store dd_c)
+      set(object "${gen}/wasm/${name}.o")
+      list(APPEND objects "${object}")
+      add_custom_command(
+        OUTPUT "${object}"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${gen}/wasm"
+        COMMAND "${DRIFTDOMAIN_EMXX}" -std=c++20 ${flags} -DNDEBUG "-D${upper}_API=__attribute__((used,visibility(\"default\")))"
+                "-ffile-prefix-map=${gen}/=" "-ffile-prefix-map=${DRIFTDOMAIN_ROOT}/=" "-I${gen}" "-I${gen}/include"
+                "-I${DRIFTDOMAIN_ROOT}/runtime/include" "$<$<BOOL:${json}>:-I$<JOIN:${json},;-I>>" -MD -MF "${object}.d" -MT "${object}"
+                -c "${gen}/${name}.cpp" -o "${object}"
+        DEPENDS "${stamp}"
+        DEPFILE "${object}.d"
+        COMMENT "driftdomain: building ${target}'s ${name} as WebAssembly"
+        COMMAND_EXPAND_LISTS VERBATIM)
+    endforeach()
+    set(wasm "${gen}/typescript/${GEN_C_API}.wasm")
+    add_custom_command(
+      OUTPUT "${wasm}"
+      # as much stack as a native program has by default
+      COMMAND "${DRIFTDOMAIN_EMXX}" ${flags} ${objects} -sSTANDALONE_WASM=1 --no-entry -sALLOW_MEMORY_GROWTH=1
+              -sSTACK_SIZE=8388608 -sEXPORTED_FUNCTIONS=_malloc,_free -o "${wasm}"
+      DEPENDS ${objects}
+      COMMENT "driftdomain: linking ${GEN_C_API}.wasm"
+      VERBATIM)
+    add_custom_target(${target}_typescript ALL DEPENDS "${wasm}")
+    add_dependencies(${target}_typescript ${target}_generate)
   endif()
 
   if(GEN_PYTHON)
