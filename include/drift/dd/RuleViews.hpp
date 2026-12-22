@@ -7,14 +7,16 @@
 
 #include "drift/core/scene/RuleView.hpp"
 #include "drift/dd/Json.hpp"
+#include "drift/dd/Lineage.hpp"
 #include "drift/dd/Reported.hpp"
 
 namespace drift {
 namespace dd {
 
 /// A domain's checks as the scene's logic layer (DS-1076): each check a rule, written in its module, its clauses as
-/// lines, covering the kinds it binds; and what a run of dd check found, each finding a breach of the check of its
-/// code, on the kind of the instance it is about.
+/// lines, covering the kinds it binds; after a domain's checks, each rule its entities, traits and their members declare
+/// (DS-1375). Each says the kinds it applies to, those that inherit it with the base or trait they have it from. What a
+/// run of dd check found is a breach of the rule of its code, on the kind of the instance it is about.
 class RuleViews {
  public:
   /// The checks of every domain of an IR document.
@@ -24,10 +26,23 @@ class RuleViews {
   const std::vector<drift::core::scene::RuleView>& rules() const;
 
  private:
-  /// The rule a finding of `code` about an instance on node `node` breaks: the first of its code that covers the
+  /// A rule and the code its findings carry, which for a check is its name.
+  void add(const drift::core::scene::RuleView& rule, const std::string& code);
+  void checks(const Json& domain, const Lineage& lineage);
+  /// The rules an entity or a trait declares, its attributes' and its refs' before its own, numbered so.
+  void members(const Json& domain, const Json& declared, const Lineage& lineage);
+  /// The kinds a rule written for `bound` applies to: each of them, and every kind with one above it, from the nearest.
+  static std::vector<drift::core::scene::RuleReach> reach(const std::vector<std::string>& bound, const Lineage& lineage);
+  /// How an editor marks a severity of the domain: as the domain declares it, else error and warning as themselves and
+  /// any other as information.
+  static std::string level(const Json& domain, const std::string& severity);
+  /// Where a rule is written, as the document says (DS-1328).
+  static void place(const Json& written, drift::core::scene::RuleView& out_rule);
+  /// The rule a finding of `code` about an instance on node `node` breaks: the first of its code that applies to the
   /// node, else the first of its code; null when no rule has the code.
   drift::core::scene::RuleView* of(const std::string& code, const std::string& node);
   std::vector<drift::core::scene::RuleView> rules_;
+  std::vector<std::string> codes_;  ///< each rule's code, at its place in rules_
 };
 
 }  // namespace dd

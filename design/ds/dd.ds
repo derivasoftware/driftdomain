@@ -114,6 +114,30 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.LeavesTheDocumentAsItWasWhenNotAsked
     }
 
+    requirement REQ-01782-1 {
+      status: approved
+      @refines REQ-01777-1
+      title: dd read --clauses shall give the clauses of each rule a trait, an attribute or a ref declares, as its .dd writes them
+      text:
+        With --clauses each rule carries `clauses` as a check does (REQ-01777-1): rule with its name and severity as
+        written, when and then, or holds for the one condition a rule writes with no word before it, and message, those
+        it writes. A comment beside a clause is of none. Without the option the document is the one it was.
+      rationale:
+        DS-1375 (the Owner, 2026-12-22): each kind's card lists the rules that apply to it, a member's among them, and the
+        one pressed shows its logic as a check's does. The parser tells the clauses apart, no tool scans the .dd.
+      tags: dd, reader, rules, viewer
+    }
+
+    verification VER-01782-1 {
+      status: approved
+      @requirement REQ-01782-1
+      title: An integration test confirms a trait's own rule, its attribute's and a ref's unnamed one are given clause by clause as written, and the document less the clauses is the one read without the option
+      text: DS-1375. tests/fixtures/scene/kennel.dd. tests/unit/drift/dd/test_check_clauses.cpp covers a condition of several lines and the comments.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.GivesEachClauseOfATraitsAndOfAMembersRule
+    }
+
     requirement REQ-01693-1 {
       status: approved
       @refines REQ-01695-1
@@ -1180,6 +1204,7 @@ package driftdomain@drift {
     class CheckClauses {                     // a check's clauses as its file writes them (DS-1374)
       @requirement REQ-01777-1
       + static of(tree: SyntaxTree, node: TSNode) -> Json          // [[word, text], ...]
+      + static ofRule(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01782-1 }   // a trait's or a member's rule's
       - static begins(token: std::string) -> bool
       - static between(check: std::string, column: std::size_t, from: std::size_t, start: std::size_t, end: std::size_t) -> std::string
     }
@@ -2433,6 +2458,37 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.SaysTheSameOfTheDriftspecDomainOnStdinAsOnDisk
     }
 
+    requirement REQ-01779-1 {
+      status: approved
+      @refines REQ-01414-1
+      title: dd scene shall give each check and each rule a trait, an attribute or a ref declares with the kinds it applies to, those that inherit it with the base or trait each has it from
+      text:
+        A check applies to each kind its bindings range over (an instance's, a group's or a cycle's) and to every kind
+        that has one of them above it, as base or as trait, at any distance; a rule a trait, or an attribute or a ref of
+        a kind, declares applies to that trait or kind and to every kind that has it above. A kind that inherits a rule
+        names the nearest one it has it from; a kind it is written for names none. Each says its severity as an editor
+        marks it: as the domain declares it, else error and warning as themselves and any other as information. A
+        member's rule is named after its member. A finding is a breach of the rule of its code that applies to the kind
+        of its instance.
+      rationale:
+        DS-1375 (the Owner, 2026-12-22): in the viewer's logic perspective each kind's card lists the rules that apply to
+        it, those it inherits marked with where they come from, instead of its attributes. driftcore draws them from what
+        the tool says (its REQ-01778-1); what a kind inherits is dd's to say.
+      tags: dd, scene, viewer, rules
+    }
+
+    verification VER-01779-1 {
+      status: approved
+      @requirement REQ-01779-1
+      title: Integration tests confirm a domain's checks and its traits' and members' rules reach the kinds that inherit them through a base and a trait, each with its origin, level and whether a trait or a member declares it, and a finding of an inherited rule breaks it on its instance's kind
+      text: DS-1375. tests/fixtures/scene/kennel.dd with an instance; the zoo's golden scene carries its check's kinds.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.SaysTheKindsEachRuleAppliesToAndWhereEachHasItFrom
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PutsAFindingOfAnInheritedRuleOnTheKindOfItsInstance
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsTheZooAsItsGoldenScene
+    }
+
     requirement REQ-01414-1 {
       status: draft
       @refines REQ-01675-1
@@ -3305,9 +3361,27 @@ package driftdomain@drift {
       - static rowWidth(text: std::string) -> double { @requirement REQ-01731-2 }
     }
 
-    class RuleViews {                        // a domain's checks as the scene's logic layer, with what breaks them (DS-1076)
+    class Lineage {                          // what each kind has its rules from (DS-1375)
+      @requirement REQ-01779-1
+      + Lineage(ir: Json)
+      + of(unit: std::string) -> std::vector<std::string>        // itself, its traits, then its base's, each once
+      + units() -> std::vector<std::string>
+      - units_: std::vector<std::string>
+      - traits_: std::map<std::string, std::vector<std::string>>
+      - base_: std::map<std::string, std::string>
+    }
+
+    class RuleViews {                        // a domain's checks and its kinds' rules as the scene's logic layer, with what breaks them (DS-1076, DS-1375)
       @requirement REQ-01414-1
+      @requirement REQ-01779-1
       - many rules_: std::vector<drift::core::scene::RuleView>
+      - codes_: std::vector<std::string>                         // each rule's findings' code
+      - add(rule: drift::core::scene::RuleView, code: std::string) -> void
+      - checks(domain: Json, lineage: Lineage) -> void
+      - members(domain: Json, declared: Json, lineage: Lineage) -> void
+      - static reach(bound: std::vector<std::string>, lineage: Lineage) -> std::vector<drift::core::scene::RuleReach>
+      - static level(domain: Json, severity: std::string) -> std::string
+      - static place(written: Json, out_rule: drift::core::scene::RuleView) -> void
       + RuleViews(ir: Json)
       + breach(found: std::vector<Reported>, instances: Json) -> void
       + rules() -> std::vector<drift::core::scene::RuleView>
