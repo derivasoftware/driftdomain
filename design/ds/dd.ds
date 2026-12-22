@@ -2817,7 +2817,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01784-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the language its rules are written in
       text:
@@ -2848,7 +2848,7 @@ package driftdomain@drift {
     }
 
     verification VER-01784-1 {
-      status: draft
+      status: approved
       @requirement REQ-01784-1
       title: Tests confirm a domain written with diagnostics finds in its data what the same domain written with codes and checks finds, its cases in several files, over a trait, with each function and with a code of no case, in dd's evaluation and in the generated store alike, and that a code declared twice or a case of an undeclared one refuses the domain at its place
       text: DS-1379. tests/fixtures/diagnostics: one domain written both ways.
@@ -2861,7 +2861,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01788-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall name a relation derived from others with a definition, as DriftSpec does, and its rules and diagnostics shall apply it as a literal
       text:
@@ -2880,7 +2880,7 @@ package driftdomain@drift {
     }
 
     verification VER-01788-1 {
-      status: draft
+      status: approved
       @requirement REQ-01788-1
       title: Tests confirm a definition with several cases, one that applies itself and one a negated literal applies, in a rule and in a diagnostic, in dd's evaluation and in the generated store alike, and each error of a definition at its place
       method: test
