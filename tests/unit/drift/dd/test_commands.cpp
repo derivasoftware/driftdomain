@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -28,6 +29,27 @@ TEST(TestCommands, ReadsADdFileThatDoesNotExistAsAReadError) {
   std::ostringstream err;
   EXPECT_EQ(Commands::run({"read", "/nonexistent/x.dd"}, out, err), 1);
   EXPECT_EQ(err.str(), "/nonexistent/x.dd: cannot be read\n");
+}
+
+/// dd read --clauses (DS-1374): each check with its clauses as written, last among its keys; without it, the document
+/// dd read always wrote; and the flag alone names nothing to read.
+TEST(TestCommands, ReadsEachChecksClausesOnlyWhenAsked) {
+  const std::string zoo = std::string(DD_FIXTURES) + "/../scene/zoo.dd";
+  const auto read = [](const std::vector<std::string>& args, int expected) {
+    std::ostringstream out;
+    std::ostringstream err;
+    EXPECT_EQ(Commands::run(args, out, err), expected) << err.str();
+    return expected == 0 ? out.str() : err.str();
+  };
+  const std::string plain = read({"read", zoo}, 0);
+  drift::dd::Json asked = drift::dd::Json::parse(read({"read", "--clauses", zoo}, 0));
+  for (drift::dd::Json& check : asked["domains"][0]["checks"]) {
+    EXPECT_EQ(check["clauses"][0][0], "check");
+    EXPECT_EQ(std::prev(check.end()).key(), "clauses");
+    check.erase("clauses");
+  }
+  EXPECT_EQ(asked.dump(2, ' ', false) + "\n", plain);
+  EXPECT_EQ(read({"read", "--clauses"}, 1), "dd: read names no .dd file or folder\n");
 }
 
 /// dd facts (DS-1044): a run's facts from .dd files and an instance document, or from a file set on stdin.

@@ -26,6 +26,9 @@ class SyntaxTree {
   /// the path itself until the reader names it.
   const std::string& source() const { return source_.empty() ? file_->path : source_; }
   void source(std::string name) { source_ = std::move(name); }
+  /// Whether the document carries each check's clauses as written (DS-1374); not until the reader asks for them.
+  bool clauses() const { return clauses_; }
+  void clauses(bool wanted) { clauses_ = wanted; }
   /// Where a declaration is written, as the document carries it: {"file": source(), "line", "end_line"}, 1-based,
   /// the last line the one its node ends on (DS-1328).
   Json location(TSNode node) const;
@@ -62,6 +65,7 @@ class SyntaxTree {
   const drift::core::parse::ParsedFile* file_;
   TSNode root_;
   std::string source_;
+  bool clauses_ = false;
 };
 
 }  // namespace dd

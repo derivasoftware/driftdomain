@@ -41,7 +41,10 @@ DOCUMENT = {"ir": "dd-ir/0", "domains": [{
          "refs": [], "location": at("birds/bird.dd", 2, 4)},
         {"name": "beasts.cat", "attributes": [], "refs": [], "location": at("zoo.dd", 17, 17)},
         {"name": "grounds.old", "attributes": [], "refs": []}],
-    "checks": [{"code": "W-ONE", "location": at("zoo.dd", 20, 24)}, {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
+    "checks": [
+        {"code": "W-ONE", "for": [{"var": "a", "entity": "beasts.animal"}], "location": at("zoo.dd", 20, 24),
+         "clauses": [["check", "W-ONE : warning"], ["for", "animal a"], ["never", "empty(a.diet)"], ["message", '"{a}; hungry"']]},
+        {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
 
 FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject": "zoo:REQ-00001-1",
                        "message": "REQ-00001-1.status is not a status", "location": {"file": "inst/one.dd", "line": 3}}],
@@ -107,6 +110,18 @@ class TestDeclarations:
         assert found["zoo:beasts.birds.bird#attr:wings"].location == live.Place(os.path.normpath("/w/birds/bird.dd"), 3, 3)
         assert (found["zoo:W-ONE#1"].kind, found["zoo:W-TWO#2"].location.line) == ("rule", 26)
 
+    def test_a_rule_carries_its_checks_clauses_as_written_and_the_kind_it_is_for(self):
+        found = live.Declarations(DOCUMENT, "/w").entities
+        one, two = found["zoo:W-ONE#1"], found["zoo:W-TWO#2"]
+        assert one.clauses == [("check", "W-ONE : warning"), ("for", "animal a"), ("never", "empty(a.diet)"), ("message", '"{a}; hungry"')]
+        assert one.scope == "zoo:beasts.animal"
+        assert (two.clauses, two.scope) == ([], "")  # a check with no for is of no kind
+
+    def test_a_check_over_groups_or_cycles_is_for_the_kind_they_are_of(self):
+        kind_of = live.Declarations.kind_of
+        assert kind_of({"for": [{"var": "g", "groups": {"entity": "beasts.cat", "member": "c"}}]}) == "beasts.cat"
+        assert kind_of({"for": [{"var": "k", "cycles": {"entity": "beasts.animal", "ref": "mother"}}]}) == "beasts.animal"
+
     def test_a_declaration_the_document_gives_no_place_has_none_and_still_counts(self):
         places = live.Declarations(DOCUMENT, "/w")
         assert "zoo:grounds.old" not in places.entities and "zoo:beasts" not in places.entities
@@ -161,7 +176,7 @@ class TestWorkspace:
         loaded = live.Workspace(live.read(str(folder)))
         cat = loaded.find("zoo:beasts.cat").location
         assert (cat.file, cat.line) == (str(folder / "dom" / "zoo.dd"), 17)
-        assert dd.asked[-1][:2] == ["read", loaded.domain_dir]
+        assert dd.asked[-1] == ["read", "--clauses", loaded.domain_dir]
         assert loaded.find("zoo:beasts.animal#attr:unwritten").id == "zoo:beasts.animal"
         assert loaded.find("zoo:nothing") is None
 

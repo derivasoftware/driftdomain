@@ -45,7 +45,7 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
   if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
   if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
-  err << "usage: dd read FILE.dd|DIR [FILE.dd|DIR ...]\n"
+  err << "usage: dd read [--clauses] FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
@@ -58,7 +58,12 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
 
 int Commands::read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
   try {
-    const Json document = Reader::document(Reader::files(named));
+    std::vector<std::string> files = named;
+    const auto flag = std::remove(files.begin(), files.end(), "--clauses");  // each check's clauses as written (DS-1374)
+    const bool clauses = flag != files.end();
+    files.erase(flag, files.end());
+    if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
+    const Json document = Reader::document(Reader::files(files), clauses);
     out << Reader::written(document);
     // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
     // written all the same (DS-1336): the look of a .dd is no finding of its domain

@@ -1,0 +1,61 @@
+#include "drift/dd/CheckClauses.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <set>
+
+namespace drift {
+namespace dd {
+
+Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
+  Json out = Json::array();
+  const std::string check = tree.text(node);
+  const std::uint32_t begin = ts_node_start_byte(node);
+  const std::uint32_t count = ts_node_child_count(node);
+  for (std::uint32_t i = 0; i < count; ++i) {
+    const TSNode first = ts_node_child(node, i);
+    if (ts_node_is_named(first) || !begins(SyntaxTree::type(first))) continue;
+    std::string word = SyntaxTree::type(first);
+    TSNode last = first;
+    TSNode keyword = first;
+    // up to the next clause, or the brace that opens the check's body or closes it; a comment after it is no part of it
+    for (std::uint32_t k = i + 1; k < count; ++k) {
+      const TSNode child = ts_node_child(node, k);
+      const std::string type = SyntaxTree::type(child);
+      if (!ts_node_is_named(child) && (begins(type) || (type == "{" && word == "check") || k + 1 == count)) break;
+      if (type == "at" && !ts_node_is_named(child)) {
+        word += " at";
+        keyword = child;
+      }
+      if (type != "comment") last = child;
+    }
+    out.push_back(Json::array({word, between(check, ts_node_start_point(node).column, ts_node_start_byte(first) - begin,
+                                                   ts_node_end_byte(keyword) - begin, ts_node_end_byte(last) - begin)}));
+  }
+  return out;
+}
+
+bool CheckClauses::begins(const std::string& token) {
+  static const std::set<std::string> kWords = {"check",  "for",   "where", "never",   "always", "values",
+                                               "report", "place", "binds", "message", "fix"};
+  return kWords.count(token) > 0;
+}
+
+std::string CheckClauses::between(const std::string& check, std::size_t column, std::size_t from, std::size_t start, std::size_t end) {
+  const std::size_t before = from == 0 ? std::string::npos : check.rfind('\n', from - 1);
+  // the indentation of the line the clause begins on; the check's own line is indented by the column it begins at
+  const std::size_t indent = before == std::string::npos ? column : check.find_first_not_of(" \t", before + 1) - before - 1;
+  std::string out;
+  for (std::size_t at = check.find_first_not_of(" \t\r\n", start); at < end;) {
+    const std::size_t stop = std::min(check.find('\n', at), end);
+    std::string line = check.substr(at, stop - at);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    out += (out.empty() ? "" : "\n") + line;
+    at = stop + 1;
+    for (std::size_t cut = 0; cut < indent && at < end && (check[at] == ' ' || check[at] == '\t'); ++cut) ++at;
+  }
+  return out;
+}
+
+}  // namespace dd
+}  // namespace drift
