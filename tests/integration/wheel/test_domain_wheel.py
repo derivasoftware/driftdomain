@@ -98,7 +98,8 @@ class TestDomainWheel:
         assert decided and all(decided.values())
         text = (folder / "shop.dd").read_text(encoding="utf-8")
         (folder / "shop.dd").write_text(text.replace("open, paid", "open, paid, lost"), encoding="utf-8")
-        assert json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(site)))[0][0] == "wheel-other"
+        findings, decided = json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(site)))
+        assert findings == ["wheel-other"] and not any(decided.values())
 
     def test_the_wheel_carries_its_types_and_notices_and_needs_no_cpp_library(self, wheel, alone, tmp_path):
         with zipfile.ZipFile(wheel) as held:

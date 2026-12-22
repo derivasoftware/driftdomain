@@ -192,13 +192,15 @@ class TestWorkspace:
         dd.answers["read"] = json.dumps({"ir": "dd-ir/0", "domains": [{"name": "json"}]})
         assert [f.code for f in live.Workspace(live.read(str(folder))).report().findings] == ["wheel-missing"]
 
-    def test_says_the_domains_module_is_of_another_version_and_what_that_one_finds(self, folder, dd, tmp_path_factory, monkeypatch):
-        monkeypatch.setenv("PYTHONPATH", module(tmp_path_factory.mktemp("site"), "zoo", "of another", FOUND))
-        findings = live.Workspace(live.read(str(folder))).report().findings
-        assert [f.code for f in findings] == ["wheel-other", "W-FIELD-VALUE"]
-        monkeypatch.setenv("PYTHONPATH", module(tmp_path_factory.mktemp("site"), "zoo", "of another", refuses="no such kind"))
-        (said,) = live.Workspace(live.read(str(folder))).report().findings
-        assert said.code == "wheel-other" and "no such kind" in said.message
+    def test_says_the_domains_module_is_of_another_version_and_leaves_the_diagnostics_not_run(
+            self, folder, dd, tmp_path_factory, monkeypatch):
+        site = module(tmp_path_factory.mktemp("site"), "zoo", "of another", FOUND, refuses="never asked")
+        monkeypatch.setenv("PYTHONPATH", site)
+        loaded = live.Workspace(live.read(str(folder)))
+        (said,) = loaded.report().findings
+        assert (said.code, said.severity) == ("wheel-other", "warning") and "build the domain's wheel again" in said.message
+        loaded.page("zoo", [])
+        assert "--findings" not in dd.asked[-1]
 
     def test_instances_the_domains_own_module_refuses_are_the_sessions_error(self, folder, dd, tmp_path_factory, monkeypatch):
         site = module(tmp_path_factory.mktemp("site"), "zoo", DomainFingerprint.of(DOCUMENT), refuses="no such kind")

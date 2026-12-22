@@ -223,6 +223,9 @@ class DomainModule:
            "    sys.exit(3)\n"
            "if not hasattr(module, 'Store'): sys.exit(3)\n"
            "said = {'domain': getattr(module, '__domain__', '')}\n"
+           "if said['domain'] != sys.argv[2]:\n"
+           "    json.dump(said, sys.stdout)\n"
+           "    sys.exit(0)\n"
            "try:\n"
            "    store = module.Store()\n"
            "    store.load(sys.stdin.read())\n"
@@ -235,10 +238,10 @@ class DomainModule:
     def __init__(self, name: str):
         self.name: str = name
 
-    def check(self, instances: str, folder: str) -> dict | None:
-        """What it finds in a document of instances: the domain it was generated from, and what it found or why it refused
-        them; None when no such module is installed, or the one so called is no domain's, as driftdomain itself. Run from `folder`, an empty one, so nothing there is imported."""
-        done = subprocess.run([sys.executable, "-c", self.RUN, self.name], input=instances, capture_output=True, text=True, cwd=folder)
+    def check(self, instances: str, domain: str, folder: str) -> dict | None:
+        """What it finds in a document of instances: the domain it was generated from and, when that is `domain`, a
+        fingerprint, what it found or why it refused them; None when no such module is installed, or the one so called is no domain's, as driftdomain itself. Run from `folder`, an empty one, so nothing there is imported."""
+        done = subprocess.run([sys.executable, "-c", self.RUN, self.name, domain], input=instances, capture_output=True, text=True, cwd=folder)
         if done.returncode == 3:
             return None
         if done.returncode:
@@ -313,19 +316,18 @@ class Workspace:
             document = self.command().run(["read", "--instances", self.instances_dir, *self.domain()])
             empty = os.path.join(self.held.name, "run")
             os.makedirs(empty, exist_ok=True)
-            said = DomainModule(name).check(document, empty)
+            said = DomainModule(name).check(document, declarations.fingerprint, empty)
             if said is None:
                 self._found = None, [self.about_module("wheel-missing", f"no domain's module {name} is installed: the diagnostics were not run on "
                                                      "the instances; install the domain's wheel, or name its module with --module")]
-            elif said["domain"] == declarations.fingerprint:
-                if "refused" in said:
-                    raise RuntimeError(f"{name}: {said['refused']}")
-                self._found = said["found"], []
+            elif said["domain"] != declarations.fingerprint:
+                self._found = None, [self.about_module("wheel-other", f"the module {name} was generated from another version of the domain than "
+                                                       "this folder's: the diagnostics were not run on the instances; build the domain's wheel "
+                                                       "again and install it")]
+            elif "refused" in said:
+                raise RuntimeError(f"{name}: {said['refused']}")
             else:
-                also = f", which refuses the instances: {said['refused']}" if "refused" in said else ""
-                self._found = said.get("found"), [self.about_module(
-                    "wheel-other", f"the module {name} was generated from another version of the domain than this folder's{also}; "
-                    "what the diagnostics say is that version's: build its wheel again and install it")]
+                self._found = said["found"], []
         return self._found
 
     def about_module(self, code: str, message: str) -> Finding:

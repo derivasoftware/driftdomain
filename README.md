@@ -78,8 +78,8 @@ The rules of the design are listed beside the diagnostics, each with what breaks
 A diagnostic speaks of the data, so it says nothing until the domain's wheel runs it: install that wheel beside
 driftdomain (`driftdomain_wheel`, DS-1365), and `dd-live` runs its module over the folder's instances on every save. It
 looks for the module called as the domain; `--module NAME` names another. With none installed the diagnostics are shown
-as not run, with the warning `wheel-missing`; one generated from another version of the domain is run, with the warning
-`wheel-other`. `dd read --instances` writes the document of instances a generated store loads, and `dd scene --instances
+as not run, with the warning `wheel-missing`; so they are when the one installed was generated from another version of the
+domain, with the warning `wheel-other`: build it again. `dd read --instances` writes the document of instances a generated store loads, and `dd scene --instances
 PATH --findings PATH` draws what its `findings_json` writes.
 
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,

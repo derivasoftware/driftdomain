@@ -190,8 +190,6 @@ class TestLive:
         assert seen() == ("", [("wheel-missing", "warning")], {False})
         site = tmp_path / "site"
         monkeypatch.setenv("PYTHONPATH", wheel(site, "kennel", folder / "kennel.dd", other="of another"))
-        assert seen() == ("", [("wheel-other", "warning")], {True})
-        wheel(site, "kennel", folder / "kennel.dd", other="of another", refuses="no such kind")
         assert seen() == ("", [("wheel-other", "warning")], {False})
         wheel(site, "kennel", folder / "kennel.dd")
         assert seen() == ("", [], {True})

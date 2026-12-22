@@ -313,20 +313,21 @@ package driftdomain@driftdomain {
         When the folder holds instance files, dd-live runs the domain's Python module, called as the domain or as
         --module says, in a process of its own over the document dd read --instances writes (REQ-01791-1). What it finds
         are the session's findings and coverage and, handed to dd scene --findings, the breaches of its diagnostics. With
-        no such module installed, or one that is no domain's, the diagnostics are shown as not run, with the warning wheel-missing. One whose
-        __domain__ (REQ-01792-1) is not the folder's domain has what it finds shown with the warning wheel-other, which
-        says too why it refuses the instances when it does. One of this very domain that refuses the instances, and one
-        that fails, are the session's error. A folder with no instances runs none and warns of nothing.
+        no such module installed, or one that is no domain's, the diagnostics are shown as not run, with the warning
+        wheel-missing. One whose __domain__ (REQ-01792-1) is not the folder's domain is not run either: the diagnostics
+        are shown as not run, with the warning wheel-other, which says to build the wheel again. One of this very domain
+        that refuses the instances, and one that fails, are the session's error. A folder with no instances runs none and
+        warns of nothing.
       rationale:
         DS-1379 (the Owner, 2026-12-22): the diagnostics are what the generated face finds in the data, and the viewer
-        shows those of the wheel its reader has, with a warning when it is missing or of another version.
+        shows those of the wheel its reader has. When it is missing or of another version the viewer says so and shows none.
       tags: dd, live, viewer, wheel, rules
     }
 
     verification VER-01793-1 {
       status: draft
       @requirement REQ-01793-1
-      title: Integration tests confirm dd-live shows what the shop's installed wheel finds, the same dd check finds, and warns once the domain is another, and over modules made by hand warns of the one missing and of the one of another version, that finds or refuses, and tells the refusal of the domain's own as its error
+      title: Integration tests confirm dd-live shows what the shop's installed wheel finds, the same dd check finds, and once the domain is another warns and shows none, and over modules made by hand warns of the one missing and of the one of another version with the diagnostics not run in either, and tells the refusal of the domain's own as its error
       text: DS-1379. The domain-wheel CI job installs the shop's wheel as pip does; the session's test writes modules of a few lines. tests/unit/python/test_live.py covers a module that fails and one that is no domain's.
       method: test
       tests:
@@ -494,7 +495,7 @@ package driftdomain@driftdomain {
     class DomainModule {                     // a domain's own Python module, as its wheel installs it, run in a process of its own
       @requirement REQ-01793-1
       + name: str
-      + check(instances: str, folder: str) -> dict | None   // none: no such module is installed
+      + check(instances: str, domain: str, folder: str) -> dict | None   // none: no such module is installed; one of another domain is not run
     }
 
     class Workspace {                        // one version of the folder, loaded once
