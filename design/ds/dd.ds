@@ -2816,6 +2816,125 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.EveryWayACheckOrARuleReachesAConceptSilencesItsWarning
     }
 
+    requirement REQ-01784-1 {
+      status: draft
+      @refines REQ-01679-1
+      title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the clauses a check has
+      text:
+        DS-1379. diagnostic CODE : SEVERITY "meaning" fix "how to fix it" note "..." declares a code, its texts optional;
+        a body in braces after it is a case of it, with a check's clauses in a check's order: for, where, never or
+        always, values, report at, place at, binds and message. A diagnostic with no body is one the domain's tool
+        reports by its own means. diagnostic CODE { ... }, with neither severity nor texts, is one more case of a code
+        declared in any file or module of the domain, and takes its severity. In the domain document the declaration is
+        an entry of codes and each case one of checks, in the order written, as code and check write them, so that what
+        reads the document finds the same in a domain written either way. The domain is refused, FILE:LINE:COLUMN: what
+        is wrong, for a code declared twice, by diagnostic or by code, and for a case of a code no diagnostic declares.
+        check and code are read as before until driftspec's domain writes diagnostics.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: one construct says what is reported, where today code says what a
+        finding means and check when it is found, tied by a name written twice with a severity written twice. A code
+        may have many cases, in the modules of the kinds they are about, as W-FIELD-UNKNOWN has in driftspec, and a
+        domain may declare codes it does not compute, as most of driftspec's are.
+      tags: dd, grammar
+    }
+
+    verification VER-01784-1 {
+      status: draft
+      @requirement REQ-01784-1
+      title: Tests confirm a domain written with diagnostics gives the document, and its data the findings, of the same domain written with codes and checks, its cases in several files and a code with no case included, and that a code declared twice or a case of an undeclared one refuses the domain at its place
+      text: DS-1379. tests/fixtures/diagnostics: one domain written both ways.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainWrittenWithDiagnosticsReadsAsWithCodesAndChecks
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlace
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+    }
+
+    requirement REQ-01785-1 {
+      status: draft
+      @refines REQ-01679-1
+      title: A rule shall say what its concept is, with no severity of its own, in an entity, a trait, an attribute or a ref, or in the domain with the clauses of a diagnostic's case, and data that break one shall fail the check
+      text:
+        DS-1379. rule EXPRESSION and rule NAME { ... } stand in an entity too, about the entity itself, as in a trait. In
+        a domain or a module, rule NAME { for ... } takes the clauses of a diagnostic's case (REQ-01784-1). A rule that
+        does not hold is reported under a code made of its owner and its name, and always fails the check, whatever the
+        severities the domain declares. rule NAME : SEVERITY { ... } is read as before until driftspec's domain writes
+        diagnostics; one of a severity that does not fail is a diagnostic to write as such.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: a rule defines the concept, so data that break it are not data of
+        the domain, where a diagnostic is about data that are. The same logic serves both, so that a statement moves
+        from one to the other with its words. An entity could hold no rule of its own but through a trait.
+      tags: dd, grammar
+    }
+
+    verification VER-01785-1 {
+      status: draft
+      @requirement REQ-01785-1
+      title: Tests confirm a rule in an entity, a trait, an attribute, a ref and the domain is reported when broken and fails the check, in dd's engine and in the generated store alike, and in a domain whose severities fail nothing
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ABrokenRuleFailsWhereverItIsWritten
+        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.FindsWhatTheEngineFinds
+    }
+
+    requirement REQ-01786-1 {
+      status: draft
+      @refines REQ-01679-1
+      title: dd check, given a domain and no data, shall say at its file and line each name the domain's rules and diagnostics read that no kind they may stand for has, and each warning of its concepts, and fail for the first alone
+      text:
+        DS-1379. dd check DOMAIN.json|FILE.dd|DIR reads the domain, a refusal of dd read among what it says, and types
+        every rule, diagnostic, check and predicate. A name read through a variable is an attribute, a ref or an inverse
+        of the variable's kind, of an ancestor, of a trait of them or of a kind that descends from it; one that is none
+        is an error, FILE:LINE: what is wrong, at the rule or the case that reads it. Every one is told, in the order
+        written, not the first alone. The warnings are those of REQ-01781-1. It exits 1 when there is an error, 2 when
+        the domain cannot be read, else 0. Given data after the domain it checks them as before, until the viewer reads
+        what the domain's own face finds.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: dd checks the domain, and the domain's generated face its data. A
+        misspelt name was read as an absent value, so that the check never reported, and only the generator refused it,
+        with no file nor line. A kind that descends counts: driftspec's checks over a base kind read what some of its
+        kinds have.
+      tags: dd, check
+    }
+
+    verification VER-01786-1 {
+      status: draft
+      @requirement REQ-01786-1
+      title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftspec's domain at the pin
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.EveryUnknownNameIsToldAtItsPlaceAndFails
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.ANameADescendantHasIsTaken
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.TheWarningsOfTheConceptsDoNotFail
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.DriftspecsDomainHasNothingWrong
+    }
+
+    requirement REQ-01787-1 {
+      status: draft
+      @refines REQ-01679-1
+      title: A domain shall declare the severities its diagnostics have, those that fail and those kept apart, and be refused where it writes one it does not declare
+      text:
+        DS-1379. severity NAME [fails] [kept-apart] editor WORD declares one, as today. A domain that declares none has
+        three: error, which fails, warning, and info, kept apart. One that declares any has those alone. A severity
+        written in a diagnostic, a code, a check, a rule or a rename that the domain does not have refuses the domain,
+        FILE:LINE:COLUMN: what is wrong. The domain document writes severities only when the domain declares them, as
+        before.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: each domain has its own severities, so they are not three for all.
+        A misspelt one was one more severity, which failed nothing.
+      tags: dd, grammar
+    }
+
+    verification VER-01787-1 {
+      status: draft
+      @requirement REQ-01787-1
+      title: Tests confirm a severity a domain does not declare refuses it at its place in every construct that writes one, and that a domain that declares none has error, warning and info, which fail and are kept apart as said
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainThatDeclaresNoSeverityHasThree
+    }
+
     requirement REQ-01758-1 {
       status: approved
       @refines REQ-01679-1
