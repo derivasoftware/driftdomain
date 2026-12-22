@@ -2857,7 +2857,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01785-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A rule of a domain shall speak of the domain's own design, written as a rule of DriftSpec is, and dd check shall evaluate it with no data and say each part of the domain that breaks it, at its file and line, failing unless the rule is a warning
       text:
@@ -2885,7 +2885,7 @@ package driftdomain@drift {
     }
 
     verification VER-01785-1 {
-      status: draft
+      status: approved
       @requirement REQ-01785-1
       title: Tests confirm dd check with no data says each ref that links a requirement to anything tagged test, its own, inherited or one of a union, at its file and line, and fails, passes when the rule is a warning, says nothing of a domain that keeps its rules, tells a rule that names what does not exist, gives the warnings of the concepts as rules of the metadomain, and that the generated code is the same with the rules and without
       method: test
@@ -2900,7 +2900,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01786-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: dd check, given a domain and no data, shall say at its file and line each name the domain's rules and diagnostics read that does not exist, and fail, and each warning of its concepts, without failing
       text:
@@ -2932,7 +2932,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01787-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall declare the severities its diagnostics have, those that fail and those kept apart, and be refused where it writes one it does not declare
       text:
