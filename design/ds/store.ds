@@ -353,6 +353,44 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ChecksRunWhenAskedAndTheirFindingsStayUntilTheNext
       }
 
+      requirement REQ-01773-1 {
+        status: draft
+        @refines REQ-01684-1
+        title: A domain's C layer shall give and take any value of an entity whole, as typed values with no JSON between, and shall copy a store and write it as an image another store is restored from
+        text:
+          DS-1373. <prefix>_value is a value and its type: none, a bool, an int, a float, a text, a list or a map with
+          its members, each a value too. <prefix>_get gives a field's, its texts the store's own; <prefix>_set writes one,
+          <prefix>_create_with makes an entity with its fields, whole or not at all, and <prefix>_load_value adds a dd-ir/0
+          document given as a value, as <prefix>_load adds its text. Each refuses what its JSON one refuses.
+          <prefix>_writes gives the address of a count that moves with every call that may change what a read gives, so a
+          face keeps what it read while the count stands.
+          <prefix>_copy gives another store with the same entities at the same numbers, which shares nothing with the first.
+          <prefix>_save writes a store as an image and <prefix>_restore reads one into an empty store: the same entities at
+          the same numbers, deleted ones deleted, and a check finds the same.
+          What the layer had stays as it was: its functions, its constants and its structs.
+        rationale:
+          The Owner's decision of 2026-12-22 after the study DS-1372: through a face, reading was 19 times slower than Pydantic
+          and creating twice, because a list crossed as JSON text and a document had no other way in. One value type serves
+          every face and every type of field. The image keeps the numbers, so what named an entity names it in the copy.
+        tags: architecture, dd, generator, c-api, performance
+      }
+
+      verification VER-01773-1 {
+        status: draft
+        @requirement REQ-01773-1
+        title: Integration tests confirm that every value of the shop and of the engine's goldens crosses the C layer whole and typed, and that a store copied, restored from its image or loaded from values finds what the first finds
+        text:
+          DS-1373. A C99 program reads and writes the shop's fields of every type as values, makes entities with theirs, and
+          copies, saves and restores the store. Through the layer of each domain of the goldens, a document given as values, a
+          copy and a restored store are each held to the engine's findings over the document.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramReadsAndWritesValuesWhole
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramCopiesSavesAndRestoresAStore
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ADocumentGivenAsValuesFindsWhatItsTextFinds
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ACopyAndARestoredStoreFindWhatTheFirstFinds
+      }
+
       class KindRow {                      // a kind as a generated store lists it, at its id's place
         @requirement REQ-01761-1
         + qname: std::string

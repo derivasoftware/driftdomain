@@ -54,6 +54,39 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft
       }
 
+      requirement REQ-01774-1 {
+        status: draft
+        @refines REQ-01684-1
+        title: A domain's Python module shall give a value it has read again without copying it until something is written, take a document as Python's own dicts and lists, and let a store and its entities be copied and pickled
+        text:
+          DS-1373. What a member that is a value reads is kept with the object that read it, and given again until the next
+          write to its store, whoever writes; an entity a ref or an inverse names is never kept. Lists, sets and maps cross
+          with no JSON. An entity is made with its fields in one call of the C layer.
+          Store.load also takes a dd-ir/0 document as a dict, with the outcome of loading its JSON.
+          copy.copy and copy.deepcopy of a store give another with the same entities, and pickle carries one to another
+          process. An entity copied alone is one more reference to it; deep-copied or pickled it takes its store with it, once
+          for all the entities copied together.
+        rationale:
+          The study DS-1372: parcels reads 3 to 19 million fields in a run, loads in parallel processes and keeps a copy of its
+          model. Each needs a read that costs what Pydantic's does, and objects that cross processes.
+        tags: architecture, dd, python, performance
+      }
+
+      verification VER-01774-1 {
+        status: draft
+        @requirement REQ-01774-1
+        title: Integration tests confirm that a Python program reads the same object until a write and the new value after it, loads the shop from dicts, and copies and pickles its store and entities, leaving nothing behind
+        text:
+          DS-1373. Each scenario runs with the shop's module in a process of its own, and all of them round after round, also
+          under AddressSanitizer and UndefinedBehaviorSanitizer. A pickle is read by another process, whose findings are
+          compared with the first's.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AValueReadIsGivenAgainUntilSomethingIsWritten
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.ADocumentIsLoadedFromDicts
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AStoreAndItsEntitiesAreCopiedAndPickled
+      }
+
       class Raised {                      // thrown when a Python call left its exception set
         @requirement REQ-01762-1
       }
