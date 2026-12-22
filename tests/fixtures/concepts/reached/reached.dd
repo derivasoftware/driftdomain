@@ -1,0 +1,48 @@
+// A concept per way a check or a rule reaches it (DS-1376): dd warns of none.
+trait outer {
+  attribute a: text
+  rule written(a)
+}
+domain reached {
+  trait inner {
+    attribute a: text
+    rule written(a)
+  }
+  entity ruled-by-attribute : static concept "x" {
+    attribute a: text { rule written(a) }
+  }
+  entity ruled-by-ref : static concept "x" {
+    ref r -> ruled-by-ref [0..*] : names { rule no-cycle(r) }
+  }
+  entity by-inner-trait : static concept "x" {
+    trait inner
+  }
+  entity by-outer-trait : static concept "x" {
+    trait outer
+  }
+  entity base : static abstract {
+    attribute a: text { rule written(a) }
+  }
+  entity by-ancestor : base concept "x" {
+  }
+  entity bound : static concept "x" {
+  }
+  entity cycled : static concept "x" {
+    ref r -> cycled [0..1] : names
+  }
+  entity grouped : static concept "x" {
+  }
+  entity ranged : static concept "x" {
+  }
+  entity extended : static concept "x" {
+  }
+  check W-BOUND : warning { for bound b where b.name matches "x" message "m" }
+  check W-CYCLED : warning { for cycle c in r of cycled message "m" }
+  check W-GROUPED : warning { for group g of grouped x by x.name message "m" }
+  check W-RANGED : warning { always any(ranged r) message "m" }
+}
+layer over uses reached {
+  extend reached:extended {
+    attribute a: text { rule written(a) }
+  }
+}

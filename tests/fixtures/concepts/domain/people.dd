@@ -1,0 +1,14 @@
+domain library {
+  entity shelf : static concept abstract top "where books stand" {
+    tags design
+    ref holds -> goods.book [0..*] : contains
+  }
+  entity label : static "what a shelf says" {
+    tags design
+  }
+  check W-SHELF-EMPTY : warning {
+    for shelf s
+    where empty(s.holds)
+    message "{s} holds nothing"
+  }
+}

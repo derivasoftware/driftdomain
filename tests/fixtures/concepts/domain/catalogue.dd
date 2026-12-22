@@ -1,0 +1,16 @@
+// Concepts and semantic groups (DS-1376): the groups declared here, used in both files.
+domain library {
+  tag design "what a designer writes"
+  module goods {
+    tag lent "what a reader takes home"
+    entity thing : static abstract {
+      attribute code: text { rule matches(code, "^[A-Z]+$") }
+    }
+    entity book : thing concept "a work the library lends" {
+      tags lent, design
+      attribute title: text
+    }
+    entity atlas : book "a book of maps" {
+    }
+  }
+}

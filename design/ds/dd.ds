@@ -1157,7 +1157,7 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       + KindReader(names: Names)
-      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 }   // and its drawn block (DS-1353)
+      + entity(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01752-1 @requirement REQ-01780-1 }   // and its drawn block (DS-1353), its concept mark and its groups (DS-1376)
       + trait(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + enumeration(tree: SyntaxTree, node: TSNode) -> Json
       + target(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json        // an entity, else a trait; a union a list; * any kind
@@ -1234,6 +1234,7 @@ package driftdomain@drift {
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
+      - tag(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01780-1 }   // a semantic group, the domain's whatever module it is in
       - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01758-1 }   // the domain's last keyed part: notation and palette left (DS-1353)
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
       - key(tree: SyntaxTree, entry: TSNode, scope: Scope) -> std::string
@@ -1261,6 +1262,33 @@ package driftdomain@drift {
       - derives(domain: std::string, entity: std::string, from: std::string, depth: int) -> bool
       - read(domain: std::string) -> bool
       - find(domain: std::string, key: const char*, name: std::string) -> Json
+    }
+
+    class TagUses {                          // the groups a domain declares and the ones its entities name (DS-1376)
+      @requirement REQ-01780-1
+      - tags_: std::map<std::string, std::set<std::string>>   // domain -> its groups
+      - many errors_: std::vector<std::string>
+      + static refused(trees: std::vector<SyntaxTree>) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - declared(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+      - used(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+      - entity(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
+    }
+
+    class ConceptWarnings {                  // what a domain leaves unsaid of its concepts: advice, no finding (DS-1376)
+      @requirement REQ-01781-1
+      - entities_: std::map<std::string, const Json*>   // by domain:name
+      - traits_: std::map<std::string, const Json*>     // by domain:name, one at the top of a file by its name
+      - checked_: std::set<std::string>          // the entities and traits a check or a layer's rule reaches
+      - many warnings_: std::vector<std::string>
+      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by the document's order
+      - ConceptWarnings(document: Json)
+      - entity(domain: std::string, written: Json) -> void
+      - chain(qualified: std::string) -> std::vector<std::string>   // the entity and its ancestors, the nearest first
+      - reached(chain: std::vector<std::string>) -> bool
+      - ranged(domain: std::string, expression: Json) -> void   // the kinds its any and all range over
+      - check(domain: std::string, written: Json) -> void
+      - static ruled(declared: Json) -> bool
+      - static qualified(domain: std::string, name: std::string) -> std::string
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
@@ -2717,6 +2745,77 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
     }
 
+    requirement REQ-01780-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A domain shall mark which of its entities are its concepts and declare the semantic groups its entities are in, and dd read and dd scene shall give both, a group no tag declares refused where it is written
+      text:
+        DS-1376. The word concept in an entity's header, after its base and before abstract and top, marks it a main
+        concept of the domain; an entity without it is a utility. A domain declares a group once, tag NAME "what it
+        groups", in any of its files and modules, its name the domain's; an entity says the groups it is in, one or
+        several, with tags NAME, NAME among its members. Any entity may be in a group, a concept or not. Neither the
+        mark nor the groups are inherited. In the domain document a marked entity has concept: true, an entity in
+        groups its tags in the order written, and the domain its tags, each with its name, its meaning and its
+        location; a domain that writes none has none of the three keys, its document as before. dd scene gives an
+        entity's node the tag concept and a tag per group, declared to driftcore and not shown, so that a style picks
+        them (tag design: accent hue-3). The domain is refused, FILE:LINE:COLUMN: what is wrong, for a group an entity
+        names and its domain does not declare, one an entity names twice, a tag declared twice, and a tag named as a
+        word dd writes in its scene: syntax, derived, layer, perspective, concept. A change of the mark or of the
+        groups is cosmetic (dd meaning).
+      rationale:
+        DS-1376, the Owner's decisions of 2026-12-22: a domain is the company's dictionary of concepts, and who writes
+        it says what is a concept and what a utility. The mark is a word of the header, as abstract and top are, not a
+        second way to declare an entity nor a list apart that falls behind. Groups overlap, where modules are
+        namespaces. A group is declared so that it is explained once and a misspelt name is refused, not taken as a new
+        group.
+      tags: dd, grammar, scene
+    }
+
+    verification VER-01780-1 {
+      status: approved
+      @requirement REQ-01780-1
+      title: Tests confirm the mark and the groups are read into the domain document and given as tags of the scene a style picks, neither inherited, a domain without them as before, an undeclared, repeated, twice declared or reserved group refused at its place, and a change of them cosmetic
+      text: DS-1376. tests/fixtures/concepts: a domain in two files, its groups declared in one and used in both.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.ReadGivesTheMarkAndTheGroupsAndNoOneInheritsThem
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.ADomainThatWritesNoneHasNoneOfTheirKeys
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.TheSceneGivesThemAsTagsAStylePicks
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.AGroupWrittenWrongRefusesTheDomainAtItsPlace
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.AChangeOfTheMarkOrTheGroupsIsCosmetic
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+    }
+
+    requirement REQ-01781-1 {
+      status: approved
+      @refines REQ-01780-1
+      title: dd read and dd scene shall warn of a concept with no meaning written, of one that inherits from another concept and of one no check and no rule reaches, and end as they would without the warning
+      text:
+        DS-1376. Each is a line on the error stream, warning: FILE:LINE: concept NAME ..., at the entity, by the
+        document's order of entities. A concept inherits from another when any ancestor of it is marked. A check or a
+        rule reaches a concept when it is its own, an ancestor's or a trait's of any of them: a rule written in it, in
+        an attribute or in a ref, one an attribute a layer adds brings, or a check whose for binds the kind, alone, in
+        cycles or in groups; a check with no for reaches the kinds its any and all range over. An entity not marked is
+        never told of. The output and the exit are those of the same domain without the warning.
+      rationale:
+        DS-1376, the Owner's decisions of 2026-12-22: what matters is that each concept exists and is understood whole.
+        They are advice to who writes the domain, as a style block's warnings are (REQ-01749-1), not findings of its
+        instances. Inherited checks count: told of its own alone, driftspec's package, module, enum and function would
+        be warned of, which their ancestors' checks hold.
+      tags: dd, scene
+    }
+
+    verification VER-01781-1 {
+      status: approved
+      @requirement REQ-01781-1
+      title: Tests confirm each of the three warnings at the concept's line in dd read and dd scene with the output and the exit unchanged, every way a check or a rule reaches a concept silencing its warning, and no warning of an entity not marked
+      text: DS-1376. tests/fixtures/concepts/warned: a domain with each lack; reached: a concept per way it is reached; and driftspec's domain at the pin, which marks none.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.ReadAndSceneWarnOfWhatAConceptLacksAndEndAsBefore
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.EveryWayACheckOrARuleReachesAConceptSilencesItsWarning
+    }
+
     requirement REQ-01758-1 {
       status: approved
       @refines REQ-01679-1
@@ -3202,6 +3301,7 @@ package driftdomain@drift {
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
+      + static reserved() -> std::set<std::string> { @requirement REQ-01780-1 }   // the tags dd itself writes: no group takes their names
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
@@ -3252,7 +3352,7 @@ package driftdomain@drift {
       - layers(ir: Json) -> void { @requirement REQ-01694-1 }
       - package(domain: Json) -> drift::core::layout::Frame
       - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
-      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 }   // its rows' parts and tags, its perspective
+      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 @requirement REQ-01780-1 }   // its rows' parts and tags, its perspective, its mark and its groups
       - far(domain: std::string, declared: Json) -> std::string
       - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
       - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
@@ -3327,11 +3427,11 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 }   // a rule that cannot be read: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-1 }   // a rule that cannot be read, what a concept lacks: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
-      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 }
+      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-1 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json

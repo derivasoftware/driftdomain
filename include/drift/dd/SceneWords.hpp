@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_SCENEWORDS_HPP
 #define DRIFTDOMAIN_DD_SCENEWORDS_HPP
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -15,10 +16,13 @@ namespace dd {
 /// The words dd writes in its scene, declared to driftcore (DS-1335): a domain and a module containers, an entity a
 /// type, a trait a contract, an enum a value, and its rows members with dd's notation (name: type? = default,
 /// name -> target [bounds] : base, an enum's values as written); the tags written in a row's label, «syntax»,
-/// «derived», «layer NAME» and any other source an attribute says, and perspective, a kind's, for the styles alone.
+/// «derived», «layer NAME» and any other source an attribute says, and perspective, a kind's, concept, an entity's mark,
+/// and the domains' semantic groups (DS-1376), for the styles alone.
 class SceneWords {
  public:
   static std::vector<drift::core::scene::SceneKind> kinds();
+  /// The tags dd itself writes, whose names no group of a domain takes (DS-1376).
+  static const std::set<std::string>& reserved();
   /// The tags, every source the IR document's attributes say among them.
   static std::vector<drift::core::scene::SceneTag> tags(const Json& ir);
   /// A document that holds only the words, for driftcore's Vocabulary.

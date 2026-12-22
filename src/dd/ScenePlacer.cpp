@@ -209,6 +209,8 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
   nodes_[uid].measures.head = asked;
   const std::string perspective = facts_.at(domain).perspective(name);  // a kind's perspective, a tag of its unit (DS-1335)
   if (!perspective.empty()) nodes_[uid].tags.push_back({"perspective", perspective});
+  if (declared.value("concept", false)) nodes_[uid].tags.push_back({"concept", ""});  // the mark and the groups, as tags (DS-1376)
+  for (const Json& tag : SceneFacts::list(declared, "tags")) nodes_[uid].tags.push_back({tag.get<std::string>(), ""});
   for (std::size_t i = 0; i < rows.size(); ++i) {
     layout::Frame r;
     r.id = rows[i].id;
