@@ -53,15 +53,16 @@ DesignFacts::DesignFacts(const Json& document) {
       held_[from].push_back(id);
       targets(id, "", r.at("to").value("entity", Json()));
     }
-    for (const Json& e : SceneFacts::list(layer, "extensions"))  // the attributes a layer adds, with their rules
+    for (const Json& e : SceneFacts::list(layer, "extensions"))  // the attributes a layer adds
       if (entities_.count(SceneFacts::text(e, "entity"))) members(SceneFacts::text(e, "entity"), "", e);
   }
   for (const auto& entity : entities_) {
     const std::vector<std::string> up = line(entity.first);
+    under(entity.first, up);
     for (std::size_t i = 1; i < up.size(); ++i) base_.relation("base", entity.first, up[i], "");
     const std::string d = entity.first.substr(0, entity.first.find(':'));
     for (const Json& t : SceneFacts::list(*entity.second, "tags")) base_.relation("tagged", entity.first, d + ":tag:" + t.get<std::string>(), "");
-    items(entity.first);
+    items(entity.first, up);
     for (const auto& ref : anyKind_) base_.relation("target", ref.first, entity.first, "");  // any kind: this one too
   }
   for (const Json& domain : SceneFacts::list(document, "domains")) diagnostics(SceneFacts::text(domain, "name"), domain);
@@ -127,13 +128,13 @@ void DesignFacts::targets(const std::string& ref, const std::string& domain, con
   }
 }
 
-void DesignFacts::items(const std::string& entity) {
+void DesignFacts::items(const std::string& entity, const std::vector<std::string>& up) {
   std::set<std::string> had;
   const auto give = [&](const std::string& holder) {
     for (const std::string& member : held_[holder])
       if (had.insert(member).second) base_.relation("items", entity, member, "");
   };
-  for (const std::string& at : line(entity)) {
+  for (const std::string& at : up) {
     give(at);
     for (const Json& t : SceneFacts::list(*entities_.at(at), "traits")) {
       const std::string own = qualified(at.substr(0, at.find(':')), t.get<std::string>());
@@ -165,13 +166,19 @@ void DesignFacts::ranged(const std::string& code, const std::string& domain, con
 }
 
 void DesignFacts::about(const std::string& code, const std::string& bound) {
-  for (const auto& entity : entities_) {
-    const std::vector<std::string> up = line(entity.first);
-    bool reached = std::find(up.begin(), up.end(), bound) != up.end();
-    for (std::size_t i = 0; i < up.size() && !reached; ++i)  // a trait bound: what uses it
-      for (const Json& t : SceneFacts::list(*entities_.at(up[i]), "traits"))
-        reached = reached || qualified(up[i].substr(0, up[i].find(':')), t.get<std::string>()) == bound;
-    if (reached) base_.relation("about", code, entity.first, "");
+  const auto reached = below_.find(bound);
+  if (reached == below_.end()) return;
+  for (const std::string& entity : reached->second) base_.relation("about", code, entity, "");
+}
+
+void DesignFacts::under(const std::string& entity, const std::vector<std::string>& up) {
+  const auto reach = [&](const std::string& bound) {
+    std::vector<std::string>& below = below_[bound];
+    if (below.empty() || below.back() != entity) below.push_back(entity);
+  };
+  for (const std::string& at : up) {
+    reach(at);
+    for (const Json& t : SceneFacts::list(*entities_.at(at), "traits")) reach(qualified(at.substr(0, at.find(':')), t.get<std::string>()));
   }
 }
 

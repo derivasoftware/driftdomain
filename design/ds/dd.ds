@@ -1316,6 +1316,8 @@ package driftdomain@drift {
     class DiagnosticLogic {                  // a diagnostic's literals as the expressions a check has (DS-1379)
       @requirement REQ-01784-1
       - names_: Names
+      - many trees_: std::vector<SyntaxTree>
+      - indexed_: bool
       - definitions_: std::map<std::string, DefinedRelation>                                        // by domain and name
       - relations_: std::map<std::string, std::set<std::pair<std::string, std::string>>>    // a ref's or an inverse's name: from and to
       - parents_: std::map<std::string, std::string>
@@ -1326,6 +1328,7 @@ package driftdomain@drift {
       + DiagnosticLogic(trees: std::vector<SyntaxTree>, names: Names)
       + read(tree: SyntaxTree, node: TSNode, scope: Scope, out: Json, out_bound: std::vector<std::string>) -> void fails ReadError
       + predicates(domain: std::string) -> Json fails ReadError { @requirement REQ-01788-1 }
+      - index() -> void                          // at the first diagnostic: a domain of none pays nothing
       - static literals(clause: TSNode) -> std::vector<TSNode>
       - steps(at: LogicReading, literals: std::vector<TSNode>, kinds: Kinds) -> std::vector<LogicStep>   // each variable bound before it is read
       - step(at: LogicReading, literal: TSNode, kinds: Kinds, out: LogicStep) -> bool
@@ -1353,6 +1356,7 @@ package driftdomain@drift {
       @requirement REQ-01787-1
       - many errors_: std::vector<std::string>
       + static refused(trees: std::vector<SyntaxTree>) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - static items(holder: TSNode, visit: std::function<void(TSNode)>) -> void   // those of its modules among them
       - declared(tree: SyntaxTree, domain: TSNode, into: DeclaredCodes) -> void
       - used(tree: SyntaxTree, domain: TSNode, name: std::string, has: DeclaredCodes) -> void { @requirement REQ-01784-1 }   // a case of a code none declares
       - severity(tree: SyntaxTree, written: TSNode, domain: std::string, has: DeclaredCodes) -> void
@@ -1388,6 +1392,7 @@ package driftdomain@drift {
       - entities_: std::map<std::string, const Json*>
       - traits_: std::map<std::string, const Json*>
       - held_: std::map<std::string, std::vector<std::string>>       // an entity or a trait, to its members
+      - below_: std::map<std::string, std::vector<std::string>>      // an entity or a trait, to the entities that have it above
       - anyKind_: std::map<std::string, std::vector<std::string>>    // the refs that name any kind
       - many names_: std::set<std::string>
       + DesignFacts(document: Json)
@@ -1407,7 +1412,8 @@ package driftdomain@drift {
       - value(id: std::string, field: std::string, text: std::string) -> void
       - moduleOf(domain: std::string, name: std::string) -> std::string
       - members(id: std::string, domain: std::string, written: Json) -> void
-      - items(entity: std::string) -> void
+      - items(entity: std::string, up: std::vector<std::string>) -> void
+      - under(entity: std::string, up: std::vector<std::string>) -> void   // notes it under each of its line and of their traits
       - targets(ref: std::string, domain: std::string, target: Json) -> void
       - diagnostics(domain: std::string, written: Json) -> void
       - about(code: std::string, entity: std::string) -> void

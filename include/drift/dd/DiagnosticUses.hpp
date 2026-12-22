@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_DIAGNOSTICUSES_HPP
 
 #include <map>
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
@@ -26,6 +27,8 @@ class DiagnosticUses {
   static std::vector<std::string> refused(const std::vector<SyntaxTree>& trees);
 
  private:
+  /// Every item of a domain or a module, those of its modules among them.
+  static void items(TSNode holder, const std::function<void(TSNode)>& visit);
   void declared(const SyntaxTree& tree, TSNode domain, DeclaredCodes& into);
   void used(const SyntaxTree& tree, TSNode domain, const std::string& name, const DeclaredCodes& has);
   void severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const DeclaredCodes& has);

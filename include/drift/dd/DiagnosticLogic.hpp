@@ -43,6 +43,7 @@ struct LogicReading {
 /// predicate over the kinds it is applied to, its cases joined by or.
 class DiagnosticLogic {
  public:
+  /// Of `trees`, which outlive it.
   DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Names& names);
 
   /// The where, holds and never of a diagnostic's case into `out`, a check's: its `for` grows with the variables its
@@ -57,6 +58,8 @@ class DiagnosticLogic {
   /// The variables in sight, each with its kind; "" when it is not known.
   using Kinds = std::map<std::string, std::string>;
 
+  /// The definitions, refs and parents of the trees, gathered at the first diagnostic: a domain of none pays nothing.
+  void index();
   static std::vector<TSNode> literals(TSNode clause);
   /// The literals in an order that has each variable bound before it is read, `kinds` grown with what they bind.
   std::vector<LogicStep> steps(const LogicReading& at, std::vector<TSNode> literals, Kinds& kinds);
@@ -79,7 +82,9 @@ class DiagnosticLogic {
   std::string target(const std::string& kind, const std::string& relation) const;
   [[noreturn]] static void refuse(const LogicReading& at, TSNode node, const std::string& what);
 
+  const std::vector<SyntaxTree>& trees_;
   const Names& names_;
+  bool indexed_ = false;
   std::map<std::string, DefinedRelation> definitions_;                                          ///< by domain and name
   std::map<std::string, std::set<std::pair<std::string, std::string>>> relations_;      ///< by name: from and to
   std::map<std::string, std::string> parents_;

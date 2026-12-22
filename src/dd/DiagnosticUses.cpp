@@ -19,8 +19,16 @@ std::vector<std::string> DiagnosticUses::refused(const std::vector<SyntaxTree>& 
   return uses.errors_;
 }
 
+// a module holds what a domain does; no entity, trait or enum writes a code or a severity
+void DiagnosticUses::items(TSNode holder, const std::function<void(TSNode)>& visit) {
+  for (const TSNode item : SyntaxTree::named(holder)) {
+    visit(item);
+    if (SyntaxTree::type(item) == "module") items(item, visit);
+  }
+}
+
 void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, DeclaredCodes& into) {
-  SyntaxTree::walk(domain, [&](TSNode node) {
+  items(domain, [&](TSNode node) {
     const std::string type = SyntaxTree::type(node);
     if (type == "severity_row") {
       into.severities.insert(tree.text(SyntaxTree::field(node, "name")));
@@ -32,7 +40,7 @@ void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, DeclaredCod
 
 void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::string& name, const DeclaredCodes& has) {
   static const std::set<std::string> kWriters = {"diagnostic", "code", "check", "rename"};
-  SyntaxTree::walk(domain, [&](TSNode node) {
+  items(domain, [&](TSNode node) {
     const std::string type = SyntaxTree::type(node);
     if (!kWriters.count(type)) return;
     const TSNode written = SyntaxTree::field(node, "severity");

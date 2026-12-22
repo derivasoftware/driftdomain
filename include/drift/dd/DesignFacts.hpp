@@ -62,7 +62,9 @@ class DesignFacts {
   std::string moduleOf(const std::string& domain, const std::string& name);
   void members(const std::string& id, const std::string& domain, const Json& written);
   /// Its members and those of its traits, its ancestors and the layers.
-  void items(const std::string& entity);
+  void items(const std::string& entity, const std::vector<std::string>& up);
+  /// Notes an entity under each of its line `up` and of their traits: what a diagnostic over one of them is about.
+  void under(const std::string& entity, const std::vector<std::string>& up);
   void targets(const std::string& ref, const std::string& domain, const Json& target);
   void diagnostics(const std::string& domain, const Json& written);
   /// Diagnostic `code` is about a kind and all that descends from it.
@@ -77,6 +79,7 @@ class DesignFacts {
   std::map<std::string, const Json*> traits_;
   std::map<std::string, std::vector<std::string>> held_;      ///< an entity or a trait, to its own members and its layers'
   std::map<std::string, std::vector<std::string>> anyKind_;   ///< refs that name any kind, by identity
+  std::map<std::string, std::vector<std::string>> below_;     ///< an entity or a trait, to the entities that have it above
   std::set<std::string> names_;
 };
 

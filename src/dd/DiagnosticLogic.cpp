@@ -9,7 +9,11 @@
 namespace drift {
 namespace dd {
 
-DiagnosticLogic::DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Names& names) : names_(names) {
+DiagnosticLogic::DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Names& names) : trees_(trees), names_(names) {}
+
+void DiagnosticLogic::index() {
+  if (indexed_) return;
+  indexed_ = true;
   const std::function<void(const SyntaxTree&, TSNode, const Scope&)> declared = [&](const SyntaxTree& tree, TSNode node, const Scope& scope) {
     for (const TSNode item : SyntaxTree::named(node)) {
       const std::string type = SyntaxTree::type(item);
@@ -31,12 +35,13 @@ DiagnosticLogic::DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Nam
       }
     }
   };
-  for (const SyntaxTree& tree : trees)
+  for (const SyntaxTree& tree : trees_)
     for (const TSNode domain : SyntaxTree::named(tree.root(), {"domain"}))
       declared(tree, domain, Scope(tree.text(SyntaxTree::field(domain, "name")), {}));
 }
 
 void DiagnosticLogic::read(const SyntaxTree& tree, TSNode node, const Scope& scope, Json& out, std::vector<std::string>& out_bound) {
+  index();
   const LogicReading at{tree, scope, ""};
   Kinds kinds;
   for (const Json& b : out["for"]) {
