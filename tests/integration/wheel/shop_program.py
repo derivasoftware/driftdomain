@@ -36,4 +36,4 @@ if __name__ == "__main__":
     loaded = shop.Store()
     loaded.load(document)
     found = {name: [[f.code, f.severity, f.entity and f.entity.name, f.message] for f in s.check()] for name, s in (("made", store), ("loaded", loaded))}
-    json.dump({"module": shop.__file__, "refused": refused, "found": found, "document": loaded.findings_json()}, sys.stdout)
+    json.dump({"module": shop.__file__, "refused": refused, "found": found, "document": loaded.findings_json()}, sys.stdout)  # ASCII, so any console takes it

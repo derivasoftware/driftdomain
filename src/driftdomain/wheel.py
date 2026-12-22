@@ -13,7 +13,7 @@ from pathlib import Path
 
 class DomainWheel:
     """<name>-<version>-cp310-abi3-<platform>.whl. The module is a package of its own, which is what lets it carry its
-    types (PEP 561): <module>/__init__.abi3.so, <module>/__init__.pyi and py.typed. The same files give the same bytes."""
+    types (PEP 561): <module>/__init__.abi3.so (__init__.pyd on Windows), <module>/__init__.pyi and py.typed. The same files give the same bytes."""
 
     TAG = "cp310-abi3"  # CPython's stable API as of 3.10, which driftdomain_generate compiles the module on
     NAME = re.compile(r"[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?")
@@ -44,7 +44,8 @@ class DomainWheel:
         info = f"{self.stem()}.dist-info"
         metadata = [f"Metadata-Version: 2.1\nName: {self.name}\nVersion: {self.version}\nSummary: {self.summary}\nRequires-Python: >=3.10\n"]
         metadata += [f"License-File: {n.name}\n" for n in notices]
-        out = {f"{self.module}/__init__.abi3.so": library.read_bytes(), f"{self.module}/__init__.pyi": types.read_bytes(),
+        library_name = "__init__.pyd" if library.suffix == ".pyd" else "__init__.abi3.so"
+        out = {f"{self.module}/{library_name}": library.read_bytes(), f"{self.module}/__init__.pyi": types.read_bytes(),
                f"{self.module}/py.typed": b"", f"{info}/METADATA": "".join(metadata).encode(),
                f"{info}/WHEEL": f"Wheel-Version: 1.0\nGenerator: driftdomain\nRoot-Is-Purelib: false\nTag: {self.TAG}-{self.platform}\n".encode()}
         for n in notices:
@@ -71,7 +72,7 @@ class DomainWheel:
             for name, data in files.items():
                 entry = zipfile.ZipInfo(name)  # dated 1980 whenever it is made
                 entry.compress_type = zipfile.ZIP_DEFLATED
-                entry.external_attr = (0o100755 if name.endswith(".so") else 0o100644) << 16
+                entry.external_attr = (0o100755 if name.endswith((".so", ".pyd")) else 0o100644) << 16
                 wheel.writestr(entry, data)
         return part.replace(path)
 

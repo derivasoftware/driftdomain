@@ -214,12 +214,12 @@ class DsExport:
         ap.add_argument("--mapping", type=Path, required=True,
                         help="its written_name: Kind -> attribute; driftspec's mappings/driftspec.json (DS-1190)")
         args = ap.parse_args(argv)
-        written = json.loads(args.written.read_text()) if args.written else {}
-        x = DsExport(json.loads(args.export.read_text()), f"{args.stem}.ds", written, args.revision,
-                     DsExport.named_of(json.loads(args.mapping.read_text())))
-        (args.out / f"{args.stem}.instances.json").write_text(DsExport.compact(x.instances(args.stem)))
+        written = json.loads(args.written.read_text(encoding="utf-8")) if args.written else {}
+        x = DsExport(json.loads(args.export.read_text(encoding="utf-8")), f"{args.stem}.ds", written, args.revision,
+                     DsExport.named_of(json.loads(args.mapping.read_text(encoding="utf-8"))))
+        (args.out / f"{args.stem}.instances.json").write_text(DsExport.compact(x.instances(args.stem)), encoding="utf-8", newline="\n")
         for suffix, doc in (("names", x.names()), ("ds", x.record())):
-            (args.out / f"{args.stem}.{suffix}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+            (args.out / f"{args.stem}.{suffix}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         return 0
 
     @staticmethod

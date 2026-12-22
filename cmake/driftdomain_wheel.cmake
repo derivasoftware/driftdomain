@@ -3,7 +3,7 @@
 # The wheel of a domain driftdomain_generate(<target> ... PYTHON <module>) builds (DS-1365): the target <target>_wheel
 # writes wheels/<name>-<version>-cp310-abi3-<platform>.whl in the build, one file for every CPython from 3.10 on.
 # pip installs it with nothing else: the store, its C layer and the C++ library are in the module. The platform is the
-# machine's own (linux_x86_64, no manylinux): it runs where the C library is as new as where it was built. NAME is the
+# machine's own (win_amd64, or linux_x86_64 and no manylinux): it runs where the C library is as new as where it was built. NAME is the
 # module's when not given; NOTICES, the domain's licence files, go beside those of what dd compiles into it.
 include_guard(GLOBAL)
 
@@ -22,6 +22,8 @@ function(driftdomain_wheel target)
   if(UNIX AND NOT APPLE)
     # the C++ library inside, as the machine that installs the wheel may have an older one or none; no debug symbols
     target_link_options(${target}_python PRIVATE -static-libstdc++ -static-libgcc LINKER:-s)
+  elseif(MSVC)  # the C++ library inside there too: Python brings C's and not C++'s
+    set_target_properties(${target} ${target}_c ${target}_python PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   endif()
   set(notices "")
   foreach(notice "${DRIFTDOMAIN_NOTICES}" ${WHEEL_NOTICES})

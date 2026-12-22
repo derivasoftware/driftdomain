@@ -67,7 +67,7 @@ class DsGenerator:
         for rel, text in self.files().items():
             p = out / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text, encoding="utf-8")
+            p.write_text(text, encoding="utf-8", newline="\n")
             written.append(p)
         return written
 
@@ -94,7 +94,7 @@ class DsGenerator:
         args = ap.parse_args(argv)
         if args.codes and not args.name:
             ap.error("--codes needs --class, the checker class its checks are members of")
-        domain = DsDomain(json.loads(args.ir.read_text()), json.loads(args.mapping.read_text()))
+        domain = DsDomain(json.loads(args.ir.read_text(encoding="utf-8")), json.loads(args.mapping.read_text(encoding="utf-8")))
         codes = [c.strip() for c in args.codes.split(",") if c.strip()]
         g = DsGenerator(domain, args.only, args.name or "", codes, args.source or str(args.ir), args.revision,
                         Formatter(args.clang_format, args.style_file))

@@ -1,0 +1,140 @@
+# driftdomain where its users build it (DS-1370): Linux (GCC) and Windows (MSVC). GitLab's pipeline is the gate of every
+# change and has no Windows; this one builds dd and its tests, dd's wheel and, with that wheel alone, the wheel of a
+# domain, the shop. Pushing a tag v<version> puts the wheels in the GitHub release of that tag.
+name: build
+
+on:
+  push:  # every branch and tag
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # driftcore and driftspec's domain from their GitHub repositories, at the commits this one pins (cmake/fleet.cmake)
+  FLEET_GIT: https://github.com/derivasoftware
+  FLEET_PINNED: '1'
+
+jobs:
+  version:
+    name: the tag names the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          version=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
+          echo "version.json: $version; $GITHUB_REF_TYPE $GITHUB_REF_NAME"
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" = "v$version" ]
+
+  engine:
+    name: dd and its tests · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1.13.0  # MSVC for Ninja
+        if: runner.os == 'Windows'
+      - name: configure
+        shell: bash
+        run: |
+          gen=""; [ "$RUNNER_OS" = Windows ] && gen="-G Ninja"
+          cmake -S . -B build $gen -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable.replace(chr(92), "/"))')"
+      - name: build
+        # to the end, so one run names every file that does not compile
+        shell: bash
+        run: |
+          keep=""; [ "$RUNNER_OS" = Windows ] && keep="-- -k 0"
+          cmake --build build --parallel 4 $keep
+      - name: test
+        if: ${{ !cancelled() }}
+        run: ctest --test-dir build --output-on-failure --parallel 4
+      - name: the generators' tests
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONUTF8: '1'  # the tests read their fixtures in the system's encoding
+        run: |
+          python -m pip install -q pytest
+          python -m pytest -q -rs tests/unit/python
+
+  wheels:
+    name: wheels · ${{ matrix.os }}
+    needs: [version]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: '3.12'
+      - name: dd's wheel
+        run: |
+          python -m pip install -q build
+          python -m build --wheel
+      - name: installed with nothing else
+        run: |
+          python -m venv installed
+          if [ "$RUNNER_OS" = Windows ]; then bin=installed/Scripts; else bin=installed/bin; fi
+          "$bin/python" -m pip install -q pytest dist/driftdomain-*.whl
+          "$bin/driftdomain" check tests/fixtures/capi/shop/shop.dd tests/fixtures/capi/shop/shop.instances.json > findings.json || [ $? = 1 ]
+          grep -q E-ORDER-NO-CUSTOMER findings.json
+      # the shop's wheel as its author builds it, with the compiler CMake picks (Visual Studio on Windows), and as its user
+      # meets it: alone in a new venv; a test that skips fails the job
+      - name: the shop's wheel, built, installed alone and used
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then bin=installed/Scripts; else bin=installed/bin; fi
+          "$bin/python" -m pytest -q -rs tests/integration/wheel --basetemp="$RUNNER_TEMP/away" | tee tests.log
+          if grep -q skipped tests.log; then exit 1; fi
+          mkdir -p out && cp dist/driftdomain-*.whl out/ && find "$RUNNER_TEMP/away" -path '*/wheels/dd_shop-*.whl' -exec cp {} out/ \;
+          ls -l out && [ "$(ls out | wc -l)" = 2 ]
+      # and from the oldest Python it promises
+      - uses: actions/setup-python@v6.0.0
+        with:
+          python-version: '3.10'
+      - name: the shop's wheel on Python 3.10
+        run: |
+          python -m venv oldest
+          if [ "$RUNNER_OS" = Windows ]; then bin=oldest/Scripts; else bin=oldest/bin; fi
+          "$bin/python" -m pip install -q --no-index out/dd_shop-*.whl
+          "$bin/python" -I tests/integration/wheel/shop_program.py tests/fixtures/capi/shop/shop.instances.json > oldest.json
+          grep -q E-ORDER-NO-CUSTOMER oldest.json
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: wheels-${{ matrix.os }}
+          path: out/*.whl
+
+  release:
+    name: attach to the release
+    needs: [version, engine, wheels]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7.0.0
+        with:
+          path: assets
+          merge-multiple: true
+      - name: upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l assets
+          [ "$(ls assets/*-win_amd64.whl | wc -l)" = 2 ] && [ "$(ls assets/*-linux_x86_64.whl | wc -l)" = 2 ]
+          echo "driftdomain ${TAG#v}. On Windows, start with [docs/windows.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/windows.md)." > notes.md
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "driftdomain ${TAG#v}" --notes-file notes.md
+          gh release upload "$TAG" assets/*.whl --clobber

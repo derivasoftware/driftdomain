@@ -12,6 +12,10 @@ dd turns a domain written in `.dd` into code a host tool compiles in and runs in
 The generated code compiles against `drift::dd::store`, header only, in `runtime/include/drift`. The wheel ships the
 `dd` command, the domains, the mappings, that runtime and the generators. The sections below follow those steps.
 
+The [releases](https://github.com/derivasoftware/driftdomain/releases) hold driftdomain's wheel for Windows and for Linux;
+[docs/windows.md](docs/windows.md) goes from there to a wheel of your own domain, used from Python. The DS-nnnn beside a
+change are deriva's own work items.
+
 October's spike (last section) is another Python face:
 it reads a domain from `ds export`, not from `.dd`, has no tests and is not part of the design.
 
@@ -43,11 +47,13 @@ against them:
   same.
 
 ```bash
-cmake -S . -B build && cmake --build build && (cd build && ctest)
+cmake -S . -B build -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
+cmake --build build && ctest --test-dir build
 ```
 
-driftcore comes through `cmake/fleet.cmake` at its public pin; `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>` builds
-against a local copy.
+The two definitions take driftcore, and the driftspec domain the tests read, from GitHub at the commits this repository
+pins (`cmake/fleet.cmake`); without them, deriva's own GitLab is asked. `-DFETCHCONTENT_SOURCE_DIR_DRIFTCORE=<checkout>`
+builds against a local copy. `.github/workflows/build.yml` builds and tests on Linux and on Windows (MSVC).
 
 ## A domain seen live (DS-1327)
 
@@ -241,7 +247,7 @@ Its tests are a CMake project of their own, `tests/integration/typescript`, whos
 
 ### Its Python module (DS-1364)
 
-With `PYTHON <module>` the domain also gets a Python module over that layer: `<module>.abi3.so` and its types,
+With `PYTHON <module>` the domain also gets a Python module over that layer: `<module>.abi3.so` (`<module>.pyd` on Windows) and its types,
 `<module>.pyi`, in the build's folder `my_domain_python`. The file holds the store too, needs no other library, and one
 build serves every CPython from 3.10 on.
 
@@ -294,7 +300,7 @@ driftdomain_wheel(my VERSION 0.1.0)                       # also NAME, SUMMARY a
 ```
 
 ```sh
-pip install driftdomain
+pip install driftdomain-*-linux_x86_64.whl              # from the releases; on Windows, docs/windows.md
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(which python)" \
   -Ddriftdomain_DIR="$(python -c 'from driftdomain.installed import Installed; print(Installed().cmake())')"
 cmake --build build --target my_wheel                     # build/wheels/my-0.1.0-cp310-abi3-linux_x86_64.whl
@@ -303,6 +309,7 @@ cmake --build build --target my_wheel                     # build/wheels/my-0.1.
 - **One wheel serves every CPython from 3.10 on.** It carries its types, and the C++ library inside: it needs nothing
   else installed.
 - **It runs where the C library is as new as where it was built**, as dd's own wheel: `linux_x86_64`, not manylinux.
+  On Windows it is `win_amd64`, for any 64-bit Windows Python 3.10 runs on.
 - The notices of what dd compiles into it go in it; the domain's own licence is given with `NOTICES`.
 
 `tests/fixtures/capi/shop` is such a project, and the `domain-wheel` job builds its wheel, installs it alone in a new venv
@@ -370,4 +377,9 @@ Measured on parcels (50k requirements, against Pydantic): model_validate 15.7x f
 model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth over
 1M create/read/copy/dump rounds.
 
-First consumer: ~/code/parcels-cpp. Spike, 2026-10-26: local only.
+Spike, 2026-10-26: local only.
+
+## Licence
+
+Apache License 2.0 ([`LICENSE`](LICENSE)), copyright 2026 ARGOSQA SLU (deriva). The third-party code compiled into what
+driftdomain ships, and its licences, are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

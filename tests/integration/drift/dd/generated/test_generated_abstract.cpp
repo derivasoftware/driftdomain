@@ -2,10 +2,7 @@
 // build time) loads an instance of a kind derived from it and finds what the engine finds, and refuses an instance of
 // the abstract kind with the engine's message; its dd_check exits 2 on it, as dd check does.
 #include <gtest/gtest.h>
-#include <sys/wait.h>
 
-#include <array>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -13,6 +10,7 @@
 #include <string>
 
 #include "dd_store.hpp"
+#include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
 
@@ -43,15 +41,8 @@ TEST_F(TestGeneratedAbstract, RefusesAnInstanceOfAnAbstractKindAndLoadsOneOfAKin
 
 TEST_F(TestGeneratedAbstract, ItsCommandExitsTwoOnAnInstanceOfAnAbstractKindSayingWhy) {
   const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "abstract";
-  const std::string command = std::string(DD_GENERATED_CHECK) + " " + (dir / "abstract.instances.json").string() + " 2>&1";
-  std::string out;
-  FILE* pipe = popen(command.c_str(), "r");
-  ASSERT_NE(pipe, nullptr) << "cannot run " << command;
-  std::array<char, 4096> buffer{};
-  std::size_t n = 0;
-  while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) out.append(buffer.data(), n);
-  const int status = pclose(pipe);
-  EXPECT_EQ(WEXITSTATUS(status), 2);
+  const auto [out, status] = Shell::run("\"" DD_GENERATED_CHECK "\" \"" + (dir / "abstract.instances.json").string() + "\" 2>&1");
+  EXPECT_EQ(status, 2);
   EXPECT_EQ(out, "dd_check: instance loose is of shapes:box, which is abstract: an instance is of a kind derived from it\n");
 }
 

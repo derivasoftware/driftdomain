@@ -12,12 +12,14 @@
 
 #include <nlohmann/json.hpp>
 
+#include "support/Shell.hpp"
+
 class TestDsCostTimeouts : public ::testing::Test {
  public:
   /// ctest's listing of the build's tests.
   static nlohmann::json listed() {
     const std::string command = std::string("\"") + DS_CTEST + "\" --show-only=json-v1 --test-dir \"" + DS_BUILD + "\"";
-    std::unique_ptr<FILE, int (*)(FILE*)> pipe(popen(command.c_str(), "r"), pclose);
+    std::unique_ptr<FILE, int (*)(FILE*)> pipe(Shell::open(command), Shell::close);
     std::string out;
     std::array<char, 4096> chunk{};
     while (pipe && fgets(chunk.data(), static_cast<int>(chunk.size()), pipe.get())) out += chunk.data();
