@@ -115,7 +115,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01782-1 {
-      status: draft
+      status: approved
       @refines REQ-01777-1
       title: dd read --clauses shall give the clauses of each rule a trait, an attribute or a ref declares, as its .dd writes them
       text:
@@ -129,7 +129,7 @@ package driftdomain@drift {
     }
 
     verification VER-01782-1 {
-      status: draft
+      status: approved
       @requirement REQ-01782-1
       title: An integration test confirms a trait's own rule, its attribute's and a ref's unnamed one are given clause by clause as written, and the document less the clauses is the one read without the option
       text: DS-1375. tests/fixtures/scene/kennel.dd. tests/unit/drift/dd/test_check_clauses.cpp covers a condition of several lines and the comments.
@@ -2459,7 +2459,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01779-1 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: dd scene shall give each check and each rule a trait, an attribute or a ref declares with the kinds it applies to, those that inherit it with the base or trait each has it from
       text:
@@ -2478,7 +2478,7 @@ package driftdomain@drift {
     }
 
     verification VER-01779-1 {
-      status: draft
+      status: approved
       @requirement REQ-01779-1
       title: Integration tests confirm a domain's checks and its traits' and members' rules reach the kinds that inherit them through a base and a trait, each with its origin, level and whether a trait or a member declares it, and a finding of an inherited rule breaks it on its instance's kind
       text: DS-1375. tests/fixtures/scene/kennel.dd with an instance; the zoo's golden scene carries its check's kinds.
