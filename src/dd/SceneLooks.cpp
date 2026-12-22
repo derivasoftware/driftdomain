@@ -9,8 +9,8 @@ std::vector<drift::core::scene::StyleSource> SceneLooks::domain() {
   using drift::core::scene::StyleLayer;
   return {
       {StyleLayer::Tool, "domains/driftdomain/kinds.dd", 7, "kind trait: letter T, chip TRT, accent hue-2\n"},
-      {StyleLayer::Tool, "domains/driftdomain/kinds.dd", 21, "kind entity: letter E, chip ENT, accent hue-1\n"},
-      {StyleLayer::Tool, "domains/driftdomain/kinds.dd", 44, "kind enum: letter E, chip ENM, accent hue-4\n"},
+      {StyleLayer::Tool, "domains/driftdomain/kinds.dd", 22, "kind entity: letter E, chip ENT, accent hue-1\n"},
+      {StyleLayer::Tool, "domains/driftdomain/kinds.dd", 54, "kind enum: letter E, chip ENM, accent hue-4\n"},
   };
 }
 

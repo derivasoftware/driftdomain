@@ -10,6 +10,7 @@
 #include <sstream>
 #include <utility>
 
+#include "drift/dd/ConceptWarnings.hpp"
 #include "drift/dd/DomainFacts.hpp"
 #include "drift/dd/DomainHints.hpp"
 #include "drift/dd/DomainMeaning.hpp"
@@ -65,6 +66,7 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
     const Json document = Reader::document(Reader::files(files), clauses);
     out << Reader::written(document);
+    for (const std::string& w : ConceptWarnings::of(document)) err << "warning: " << w << "\n";  // DS-1376
     // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
     // written all the same (DS-1336): the look of a .dd is no finding of its domain
     if (document.contains("styles")) {
@@ -223,6 +225,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     Engine engine;
     const Json ir = domain(asked.domains());
     engine.loadIr(ir);
+    for (const std::string& w : ConceptWarnings::of(ir)) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {

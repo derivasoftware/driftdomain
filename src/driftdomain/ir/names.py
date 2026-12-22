@@ -15,6 +15,11 @@ class Names:
         "operator", "or", "private", "protected", "public", "register", "return", "short", "signed", "sizeof",
         "static", "struct", "switch", "template", "this", "throw", "true", "try", "typedef", "typename", "union",
         "unsigned", "using", "virtual", "void", "volatile", "while", "xor", "NULL", "assert", "errno",
+        # C++11 and later, and the alternative spellings (DS-1376: concept)
+        "and_eq", "bitand", "bitor", "char16_t", "char32_t", "char8_t", "co_await", "co_return", "co_yield", "compl",
+        "concept", "const_cast", "consteval", "constexpr", "constinit", "decltype", "dynamic_cast", "noexcept", "not_eq",
+        "nullptr", "or_eq", "reinterpret_cast", "requires", "static_assert", "static_cast", "thread_local", "typeid",
+        "wchar_t", "xor_eq",
     })
 
     @staticmethod

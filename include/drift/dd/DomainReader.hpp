@@ -46,6 +46,8 @@ class DomainReader {
   void severity(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void order(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void code(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
+  /// A semantic group of the domain's entities, its name the domain's whatever module it is written in (DS-1376).
+  void tag(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void words(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   /// A relation of a layer or (PROVISIONAL) of a domain; an end with no cardinality leaves `many` out. With no base
   /// written, a layer's relation is `about` and a domain's is its own.

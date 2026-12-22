@@ -14,10 +14,11 @@ domain driftdomain {
     entity entity : static "a kind of the domain: one base, its traits, attributes and refs" {
       attribute name: name "the kind's name, qualified by its domain and modules"
       ref base -> entity [0..1] : names "its one parent, a kind of the domain or a base of the core; static when none"
+      attribute concept: bool = false "a main concept of the domain; an entity without it is a utility, and nothing inherits it (DS-1376)"
       attribute abstract: bool = false "no instance is of it, only of a kind derived from it (DS-974)"
       attribute top: bool = false "it may stand outside any package"
       attribute meaning: meaning? "what the kind is, one string or several joined"
-      ref items -> uses-trait | name-rule | revision-rule | attribute | ref | presentation.drawn [0..*] : contains ordered "its members"
+      ref items -> uses-trait | tagged | name-rule | revision-rule | attribute | ref | presentation.drawn [0..*] : contains ordered "its members"
       drawn {
         letter: E
         chip: ENT
@@ -27,6 +28,15 @@ domain driftdomain {
 
     entity uses-trait : static "an entity takes a trait's members" {
       ref trait -> trait [1] : names "the trait taken"
+    }
+
+    entity tag : static "a semantic group of the domain's entities, declared once; groups overlap, where a module is a namespace (DS-1376)" {
+      attribute name: name "the group's name, the domain's whatever module it is written in"
+      attribute meaning: meaning "what it groups"
+    }
+
+    entity tagged : static "the groups an entity is in, its tags line (DS-1376)" {
+      ref tag -> tag [1..*] : names "the groups, each a tag of the entity's domain"
     }
 
     entity name-rule : static "the pattern every instance's name matches" {

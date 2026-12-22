@@ -6,6 +6,7 @@
 #include "drift/dd/ExtensionClashes.hpp"
 #include "drift/dd/Model.hpp"
 #include "drift/dd/ReadError.hpp"
+#include "drift/dd/TagUses.hpp"
 
 namespace drift {
 namespace dd {
@@ -42,13 +43,14 @@ Json DocumentReader::document() {
   // entity or names none (DS-1004), all at once
   std::vector<std::string> refused = domains_.refused();
   for (std::string& clash : ExtensionClashes::found(trees_, out)) refused.push_back(std::move(clash));
+  for (std::string& tag : TagUses::refused(trees_)) refused.push_back(std::move(tag));  // DS-1376
   refuse(refused);
   applyOrders(out, domains_.orders());
   return out;
 }
 
 void DocumentReader::merge(Json& whole, const Json& part) {
-  for (const char* key : {"enums", "traits", "entities", "checks", "relations", "types", "codes", "severities", "renames", "predicates"}) {
+  for (const char* key : {"enums", "traits", "entities", "checks", "relations", "types", "codes", "severities", "renames", "predicates", "tags"}) {
     if (!part.contains(key) || part[key].empty()) continue;
     if (!whole.contains(key)) whole[key] = Json::array();
     for (const Json& item : part[key]) whole[key].push_back(item);
