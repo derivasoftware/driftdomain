@@ -4,7 +4,10 @@ not hold ends it with its traceback."""
 import copy
 import ctypes
 import gc
+import json
 import operator
+import pickle
+import subprocess
 import sys
 
 import shop
@@ -186,7 +189,7 @@ def refuses_and_says_why():
     refused(ValueError, lambda: shop.Store().delete(ana), "another store")
     refused(TypeError, lambda: shop.Store(1))
     refused(TypeError, lambda: shop.Refs())
-    refused(TypeError, lambda: copy.copy(ana))
+    refused(TypeError, lambda: copy.copy(shop.Order(shop.Store(), "o").items))
 
     class Known(shop.Customer):  # a program's own class over a kind's
         def greets(self):
@@ -206,11 +209,121 @@ def loads_a_document_whole_or_not_at_all():
                      head + '{"kind": "shop:item", "name": "IT-7"}, {"kind": "shop:customer", "name": "ana"}]}'):
         refused(ValueError, lambda: s.load(document))
     refused(TypeError, lambda: s.load(head + '{"kind": "shop:item", "name": "IT-7"}, {"kind": "shop:party", "name": "p"}]}'))
-    refused(TypeError, lambda: s.load({"ir": "dd-ir/0", "instances": []}))
+    refused(TypeError, lambda: s.load(["dd-ir/0"]))
     assert s.entities() == [ana]
     s.load((head + '{"kind": "shop:order", "name": "first", "refs": {"placed-by": ["ana"]}}, {"kind": "other:thing", "name": "t"}]}').encode())
     assert s.find(shop.Order, "first").placed_by == ana
     assert type(s.entities()[-1]) is shop.Entity and s.entities()[-1].name == "t"  # of a kind the domain does not declare
+
+
+def gives_a_value_again_until_a_write():
+    s = shop.Store()
+    ana = shop.Customer(s, "ana", email="ana@ávila", aliases=["a"])
+    item, order = shop.Item(s, "IT-1", stock={"madrid": 3}, tags={"new"}), shop.Order(s, "first", lines=[{"n": "1"}])
+    held = [(ana, "name"), (ana, "email"), (ana, "aliases"), (item, "stock"), (item, "tags"), (order, "lines"), (order, "status")]
+    read = [getattr(e, m) for e, m in held]
+    assert all(getattr(e, m) is was for (e, m), was in zip(held, read))
+    assert ana.since is None and ana.since is None  # no value is kept too
+
+    # whoever writes, each object reads what there is now; what was read before stays as it was
+    other = s.find(shop.Customer, "ana")
+    assert other is not ana and other.aliases == ("a",)
+    ana.aliases = ["b"]
+    assert other.aliases == ana.aliases == ("b",) and read[2] == ("a",)
+    other.since = "2026-12-22"
+    assert ana.since == "2026-12-22"
+    del other.since
+    assert ana.since is None
+    s.load({"ir": "dd-ir/0", "instances": [{"kind": "shop:item", "name": "IT-2"}]})
+    assert [getattr(e, m) for e, m in held] == read[:2] + [("b",)] + read[3:]
+    s.delete(other)
+    refused(ReferenceError, lambda: ana.email)
+    refused(ReferenceError, lambda: ana.name)
+
+    # an entity is never kept: a store goes with its last object, though its entities name each other
+    s = shop.Store()
+    second = shop.Order(s, "second", about=[])
+    second.about = [second]
+    assert second.about[0] == second and second.about[0] is not second
+
+
+def loads_a_document_from_dicts():
+    document = {"ir": "dd-ir/0", "instances": [
+        {"kind": "shop:customer", "name": "ana", "attributes": {"vip": True, "aliases": ("a", "b")}},
+        {"kind": "shop:item", "name": "IT-1", "attributes": {"price": 3, "stock": {"madrid": 3}}},
+        {"kind": "shop:order", "name": "first", "attributes": {"lines": [{"item": "IT-1"}]}, "refs": {"placed-by": ["ana"], "items": ["IT-1"]}}]}
+    s, read = shop.Store(), shop.Store()
+    s.load(document)
+    read.load(json.dumps(document))
+    ana, item, order = s.entities()
+    assert order.placed_by == ana and order.items == [item] and item.price == 3.0 and item.stock == {"madrid": 3} and ana.aliases == ("a", "b")
+    assert s.check() == read.check() == [] and [e.name for e in read.entities()] == ["ana", "IT-1", "first"]
+
+    # refused as its JSON is, and nothing of it is there
+    good = {"kind": "shop:item", "name": "IT-7"}
+    for error, bad in ((ValueError, {}), (ValueError, {"ir": "dd-ir/0"}), (ValueError, {"ir": "dd-ir/0", "instances": [good, {"name": "x"}]}),
+                       (ValueError, {"ir": "dd-ir/0", "instances": [good, {"kind": "shop:customer", "name": "ana"}]}),
+                       (TypeError, {"ir": "dd-ir/0", "instances": [good, {"kind": "shop:item", "name": object()}]}),
+                       (TypeError, {"ir": "dd-ir/0", "instances": [good], 3: 3}),
+                       (UnicodeEncodeError, {"ir": "dd-ir/0", "instances": [good, {"kind": "shop:item", "name": "\udc80"}]})):
+        refused(error, lambda: s.load(bad))
+        assert len(s.entities()) == 3
+    knot = {}
+    knot["knot"] = knot
+    refused(RecursionError, lambda: s.load(knot))
+
+
+class Regular(shop.Customer):
+    """A program's own class, whose objects keep something of their own."""
+
+
+def copies_and_pickles():
+    s = shop.Store()
+    ana, gone = Regular(s, "ana", vip=True, email="ana@ávila"), shop.Item(s, "IT-0")
+    ana.visits = 3
+    order = shop.Order(s, "first", placed_by=ana, items=[shop.Item(s, "IT-1", stock={"madrid": 3})])
+    order.items.add("IT-9")  # names nothing yet
+    s.delete(gone)
+
+    # one entity copied alone is one more reference; a store copied is another, and so it is with what is deep-copied
+    assert copy.copy(ana) == ana and copy.copy(ana).visits == 3
+    twice = copy.deepcopy({"one": ana, "two": [ana, order]})
+    assert twice["one"] is twice["two"][0] and type(twice["one"]) is Regular and twice["one"].visits == 3
+    assert twice["two"][1].placed_by == twice["one"] != ana
+    for other in (copy.copy(s), copy.deepcopy(s), pickle.loads(pickle.dumps(s))):
+        assert [repr(e) for e in other.entities()] == [repr(e) for e in s.entities()]
+        s.check(), other.check()
+        assert other.findings_json() == s.findings_json() != ""
+        other.find(shop.Customer, "ana").email = "other"
+        nine = shop.Item(other, "IT-9")
+        assert nine in other.find(shop.Order, "first").items and len(order.items) == 1 and ana.email == "ana@ávila"
+
+    for protocol in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        a, o = pickle.loads(pickle.dumps((ana, order), protocol))
+        assert o.placed_by == a != ana and a.visits == 3 and a.email == "ana@ávila" and o.items[0].stock == {"madrid": 3}
+    refused(TypeError, lambda: pickle.dumps(order.items))
+    refused(ReferenceError, lambda: pickle.dumps(gone))
+    refused(ValueError, lambda: shop.Store().__setstate__(b"{}"))
+    refused(ValueError, lambda: s.__setstate__(s.__reduce__()[2]))
+    refused(TypeError, lambda: shop.Store().__setstate__("{}"))
+
+
+def findings_of_a_pickle():
+    """What a process that reads a pickled store on stdin finds, on stdout."""
+    s, first = pickle.load(sys.stdin.buffer)
+    assert first == s.entities()[0]
+    s.check()
+    sys.stdout.buffer.write(s.findings_json().encode())
+
+
+def crosses_processes(document):
+    """The shop's instances pickled here and checked by another process find what they find here."""
+    s = shop.Store()
+    with open(document, "rb") as f:
+        s.load(f.read())
+    there = subprocess.run([sys.executable, __file__, "findings_of_a_pickle"], input=pickle.dumps((s, s.entities()[0])), stdout=subprocess.PIPE, check=True)
+    s.check()
+    assert there.stdout == s.findings_json().encode() and b"E-ORDER-NO-CUSTOMER" in there.stdout
 
 
 def checks_when_asked():
@@ -301,6 +414,9 @@ def a_round():
     reads_and_writes_every_type()
     refuses_and_says_why()
     loads_a_document_whole_or_not_at_all()
+    gives_a_value_again_until_a_write()
+    loads_a_document_from_dicts()
+    copies_and_pickles()
     checks_when_asked()
     an_entity_keeps_its_store()
 

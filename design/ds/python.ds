@@ -54,6 +54,39 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft
       }
 
+      requirement REQ-01774-1 {
+        status: approved
+        @refines REQ-01684-1
+        title: A domain's Python module shall give a value it has read again without copying it until something is written, take a document as Python's own dicts and lists, and let a store and its entities be copied and pickled
+        text:
+          DS-1373. What a member that is a value reads is kept with the object that read it, and given again until the next
+          write to its store, whoever writes; an entity a ref or an inverse names is never kept. Lists, sets and maps cross
+          with no JSON. An entity is made with its fields in one call of the C layer.
+          Store.load also takes a dd-ir/0 document as a dict, with the outcome of loading its JSON.
+          copy.copy and copy.deepcopy of a store give another with the same entities, and pickle carries one to another
+          process. An entity copied alone is one more reference to it; deep-copied or pickled it takes its store with it, once
+          for all the entities copied together.
+        rationale:
+          The study DS-1372: parcels reads 3 to 19 million fields in a run, loads in parallel processes and keeps a copy of its
+          model. Each needs a read that costs what Pydantic's does, and objects that cross processes.
+        tags: architecture, dd, python, performance
+      }
+
+      verification VER-01774-1 {
+        status: approved
+        @requirement REQ-01774-1
+        title: Integration tests confirm that a Python program reads the same object until a write and the new value after it, loads the shop from dicts, and copies and pickles its store and entities, leaving nothing behind
+        text:
+          DS-1373. Each scenario runs with the shop's module in a process of its own, and all of them round after round, also
+          under AddressSanitizer and UndefinedBehaviorSanitizer. A pickle is read by another process, whose findings are
+          compared with the first's.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AValueReadIsGivenAgainUntilSomethingIsWritten
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.ADocumentIsLoadedFromDicts
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AStoreAndItsEntitiesAreCopiedAndPickled
+      }
+
       class Raised {                      // thrown when a Python call left its exception set
         @requirement REQ-01762-1
       }
@@ -86,6 +119,7 @@ package driftdomain@drift {
         + number: int
         + defaulted: bool
         + words: int                        // the enum its texts are of, by its place
+        + slot: int { @requirement REQ-01774-1 }   // where an entity keeps what it read of it; -1 for what is never kept
       }
       class KindSpec {                    // a kind's class, at its number less one
         @requirement REQ-01762-1
@@ -93,6 +127,7 @@ package driftdomain@drift {
         + base: int
         + doc: const char*
         + members: std::vector<MemberSpec>
+        + slots: int { @requirement REQ-01774-1 }   // how many places its objects keep what they read in
       }
       class EnumSpec {                    // an enum: each value's Python name and its text
         @requirement REQ-01762-1
@@ -103,12 +138,16 @@ package driftdomain@drift {
         @requirement REQ-01762-1
         + head: PyObject
         + store: Store*
+        + writes: const std::uint64_t* { @requirement REQ-01774-1 }   // where the store counts what may change a read
       }
-      class EntityObject {                // an entity as Python holds it: its store and its number, nothing of its value
+      class EntityObject {                // an entity as Python holds it: its store, its number, and what it read while nothing is written
         @requirement REQ-01762-1
         + head: PyObject
         + store: PyObject*
         + entity: std::uint32_t
+        + slots: int { @requirement REQ-01774-1 }
+        + seen: std::uint64_t { @requirement REQ-01774-1 }   // the count of writes when what it keeps was read
+        + kept: PyObject** { @requirement REQ-01774-1 }   // by slot
       }
       class RefsObject {                  // a ref that names many as Python holds it
         @requirement REQ-01762-1
@@ -116,16 +155,35 @@ package driftdomain@drift {
         + entity: PyObject*
         + ref: const MemberSpec*
       }
-      class Values {                       // collections between Python and the C layer's JSON, read as what cannot be changed
+      class Kept {                         // what an entity's object keeps of what it read, good while nothing is written
+        @requirement REQ-01774-1
+        + kName: int                        // the slot of the entity's name
+        + static again(self: const EntityObject&, writes: std::uint64_t, slot: int) -> PyObject*
+        + static keep(self: EntityObject&, writes: std::uint64_t, slot: int, value: Owned) -> Owned
+        + static free(self: EntityObject&) -> void
+        - static forget(self: EntityObject&) -> void
+      }
+      class Values {                       // values between Python and the C layer's own, read as what cannot be changed
         @requirement REQ-01762-1
         + static text(text: std::string_view) -> Owned
         + static bytes(text: PyObject*) -> std::string_view
-        + static read(json: std::string_view, form: MemberSpec::Form, words: PyObject*) -> Owned
-        + static written(value: PyObject*, form: MemberSpec::Form) -> std::string
+        + static read(value: const Value&, form: MemberSpec::Form, words: PyObject*) -> Owned { @requirement REQ-01774-1 }
+        - static one(value: const Value&) -> Owned
+        - static worded(value: const Value&, words: PyObject*) -> Owned
+        - static sequence(value: const Value&, words: PyObject*) -> Owned
+      }
+      class Given {                        // Python's values as the C layer takes them, good while it lives
+        @requirement REQ-01774-1
+        + of(value: PyObject*, form: MemberSpec::Form) -> Value
+        + document(value: PyObject*) -> Value
         - kDeepest: int                     // a value that holds itself ends there
-        - static function(name: const char*) -> Owned
-        - static frozen(value: PyObject*) -> Owned
-        - static thawed(value: PyObject*, depth: int) -> Owned
+        - of(value: PyObject*, depth: int) -> Value
+        - static text(value: PyObject*, out: Value&) -> void
+        - static whole(value: PyObject*, depth: int, out: Value&) -> void
+        - list(value: PyObject*, size: Py_ssize_t, at: At, depth: int, out: Value&) -> void
+        - map(value: PyObject*, depth: int, out: Value&) -> void
+        - room_: store::Room
+        - held_: std::vector<Owned>         // what was made on the way
       }
       class Face {                         // what a module's classes share, over the domain's Layer; a refusal as its exception
         @requirement REQ-01762-1
@@ -135,13 +193,17 @@ package driftdomain@drift {
         + finding: PyTypeObject*
         + kinds: std::vector<PyTypeObject*>
         + words: std::vector<PyObject*>
+        + members: std::vector<std::map<std::string, const MemberSpec*, std::less<>>> { @requirement REQ-01774-1 }   // a kind's by name
+        + named: PyObject* { @requirement REQ-01774-1 }   // the module's function a pickle calls
         + static storeOf(self: PyObject*) -> Store*
         + static entityOf(self: PyObject*) -> EntityObject*
         + static layerOf(entity: PyObject*) -> Store*
+        + static writesOf(entity: PyObject*) -> std::uint64_t { @requirement REQ-01774-1 }
         + static isEntity(object: PyObject*) -> bool
         + static held(s: Store*, status: std::int32_t) -> void
         + static present(s: Store*, status: std::int32_t) -> bool
         + static wrapped(storeObject: PyObject*, number: std::uint32_t) -> Owned
+        + static of(type: PyTypeObject*, kind: int, storeObject: PyObject*, number: std::uint32_t) -> Owned { @requirement REQ-01774-1 }
         + static kindOf(type: PyObject*) -> int
         + static all(give: Give) -> std::vector<std::uint32_t>
         + static tuple(storeObject: PyObject*, entities: const std::vector<std::uint32_t>&) -> Owned
@@ -158,9 +220,11 @@ package driftdomain@drift {
         + static clear(entity: PyObject*, ref: int) -> void
         + static one(entity: PyObject*, ref: int, target: PyObject*) -> void
         + static many(entity: PyObject*, ref: int, targets_: PyObject*) -> void
+        + static first(entity: PyObject*, ref: int, targets_: PyObject*) -> void { @requirement REQ-01774-1 }   // of an entity just made
         + static type() -> PyTypeObject*
         - static of(self: PyObject*) -> RefsObject*
         - static now(self: PyObject*) -> Owned
+        - static assigned(targets_: PyObject*) -> Owned
         - static changed(work: Work) -> PyObject*
         - static either(entity: PyObject*, ref: int, target: PyObject*, byEntity: ByEntity, byName: ByName) -> void
         - static dealloc(self: PyObject*) -> void
@@ -174,7 +238,11 @@ package driftdomain@drift {
         @requirement REQ-01762-1
         + static type() -> PyTypeObject*
         + static type(kind: const KindSpec&, properties: std::vector<PyGetSetDef>&) -> PyTypeObject*
+        + static named(module: PyObject*, arguments: PyObject*) -> PyObject* { @requirement REQ-01774-1 }   // the entity of a store with a number
         - static create(type: PyTypeObject*, arguments: PyObject*, members: PyObject*) -> PyObject*
+        - static member(kind: int, key: PyObject*) -> const MemberSpec& { @requirement REQ-01774-1 }
+        - static none(kind: int, key: PyObject*) -> void
+        - static reduce(self: PyObject*, unused: PyObject*) -> PyObject* { @requirement REQ-01774-1 }
         - static dealloc(self: PyObject*) -> void
         - static nameOf(self: PyObject*) -> Owned
         - static name(self: PyObject*, closure: void*) -> PyObject*
@@ -184,6 +252,7 @@ package driftdomain@drift {
         - static hash(self: PyObject*) -> Py_hash_t
         - static get(self: PyObject*, closure: void*) -> PyObject*
         - static set(self: PyObject*, value: PyObject*, closure: void*) -> int
+        - static kept(self: PyObject*, slot: int, give: Give) -> PyObject* { @requirement REQ-01774-1 }
         - static read(self: PyObject*, m: const MemberSpec&) -> Owned
         - static related(self: PyObject*, m: const MemberSpec&, value: PyObject*) -> void
         - static written(self: PyObject*, m: const MemberSpec&, value: PyObject*) -> void
@@ -193,6 +262,10 @@ package driftdomain@drift {
         + static type() -> PyTypeObject*
         + static finding() -> PyTypeObject*
         - static create(type: PyTypeObject*, arguments: PyObject*, names: PyObject*) -> PyObject*
+        - static holding(type: PyTypeObject*, made: Store*) -> Owned { @requirement REQ-01774-1 }
+        - static copy(self: PyObject*, memo: PyObject*) -> PyObject* { @requirement REQ-01774-1 }
+        - static reduce(self: PyObject*, none: PyObject*) -> PyObject* { @requirement REQ-01774-1 }
+        - static restore(self: PyObject*, image: PyObject*) -> PyObject* { @requirement REQ-01774-1 }
         - static dealloc(self: PyObject*) -> void
         - static load(self: PyObject*, document: PyObject*) -> PyObject*
         - static find(self: PyObject*, arguments: PyObject*) -> PyObject*

@@ -4,11 +4,14 @@
 #include <Python.h>
 
 #include <cstdint>
-#include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "drift/dd/python/Entry.hpp"
 #include "drift/dd/python/Face.hpp"
+#include "drift/dd/python/Given.hpp"
+#include "drift/dd/python/Kept.hpp"
 #include "drift/dd/python/RefsType.hpp"
 #include "drift/dd/python/Values.hpp"
 
@@ -26,10 +29,12 @@ class EntityType {
  public:
   static PyTypeObject* type() {
     static PyGetSetDef own[] = {{"name", name, nullptr, "Its name in its domain.", nullptr}, {nullptr, nullptr, nullptr, nullptr, nullptr}};
+    static PyMethodDef methods[] = {{"__reduce__", reduce, METH_NOARGS, "What pickle and copy make it again of."}, {nullptr, nullptr, 0, nullptr}};
     PyType_Slot slots[] = {{Py_tp_doc, const_cast<char*>("An entity of a store. It is a reference: what it reads and writes is the store's.")},
                            {Py_tp_new, reinterpret_cast<void*>(create)},
                            {Py_tp_dealloc, reinterpret_cast<void*>(dealloc)},
                            {Py_tp_getset, own},
+                           {Py_tp_methods, methods},
                            {Py_tp_str, reinterpret_cast<void*>(str)},
                            {Py_tp_repr, reinterpret_cast<void*>(repr)},
                            {Py_tp_richcompare, reinterpret_cast<void*>(compare)},
@@ -38,6 +43,21 @@ class EntityType {
     PyType_Spec spec = {Layer::kEntity, sizeof(EntityObject), 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, slots};
     PyObject* made = Owned::of(PyType_FromSpec(&spec)).release();
     return reinterpret_cast<PyTypeObject*>(made);
+  }
+
+  /// The module's function a pickle calls: _entity(class, store, number), the entity of the store with that number.
+  static PyObject* named(PyObject* module, PyObject* arguments) {
+    static_cast<void>(module);
+    return Entry::object([&] {
+      PyObject *type = nullptr, *in = nullptr;
+      unsigned number = 0;
+      if (!PyArg_ParseTuple(arguments, "OOI:_entity", &type, &in, &number)) throw Raised();
+      if (!PyObject_TypeCheck(in, F::store)) Entry::raise(PyExc_TypeError, "an entity is of a Store");
+      int kind = 0;
+      F::held(F::storeOf(in), Layer::kindOf(F::storeOf(in), number, &kind));
+      if (F::kindOf(type) != kind) Entry::raise(PyExc_TypeError, "the entity is of another kind");
+      return F::of(reinterpret_cast<PyTypeObject*>(type), kind, in, number);
+    });
   }
 
   /// A kind's class, over its base's; `kind` and its properties last as long as the module.
@@ -62,28 +82,78 @@ class EntityType {
       if (!PyUnicode_Check(named)) Entry::raise(PyExc_TypeError, "an entity's name is a text");
       const int kind = F::kindOf(reinterpret_cast<PyObject*>(type));
       if (kind == 0) Entry::raise(PyExc_TypeError, "Entity is no kind: an entity is made of a kind's class");
-      Owned self = Owned::of(PyType_GenericAlloc(type, 0));
-      F::entityOf(self.get())->store = Owned::sharing(in).release();
+      Owned self = F::of(type, kind, in, 0);
+      // a program's own class may have members of its own, or its own way to write one: each is assigned
+      const bool own = type != F::kinds[static_cast<std::size_t>(kind - 1)];
+      Given given;
+      std::vector<std::int32_t> fields;
+      std::vector<store::Datum> values;
+      std::vector<std::pair<const MemberSpec*, PyObject*>> refs;
+      PyObject *key = nullptr, *value = nullptr;
+      for (Py_ssize_t at = 0; members && !own && PyDict_Next(members, &at, &key, &value);) {
+        const MemberSpec& m = member(kind, key);
+        if (m.form == Form::One || m.form == Form::Many) {
+          if (value != Py_None || m.form == Form::Many) refs.emplace_back(&m, value);
+        } else if (value != Py_None || m.defaulted) {
+          fields.push_back(m.number);
+          values.push_back(given.of(value, m.form));
+        }
+      }
       const std::string_view name = Values::bytes(named);
       auto* s = F::storeOf(in);
       std::uint32_t number = 0;
-      F::held(s, Layer::create(s, kind, name.data(), name.size(), &number));
+      F::held(s, Layer::createWith(s, kind, name.data(), name.size(), fields.data(),
+                                     reinterpret_cast<const typename Layer::Value*>(values.data()), fields.size(), &number));
       F::entityOf(self.get())->entity = number;
-      PyObject *key = nullptr, *value = nullptr;
-      for (Py_ssize_t at = 0; members && PyDict_Next(members, &at, &key, &value);)
-        if (PyObject_SetAttr(self.get(), key, value) < 0) {
-          PyObject *what = nullptr, *why = nullptr, *where = nullptr;
-          PyErr_Fetch(&what, &why, &where);
-          Layer::destroy(s, number);  // none of it is made
-          PyErr_Restore(what, why, where);
-          if (PyErr_ExceptionMatches(PyExc_AttributeError)) PyErr_Format(PyExc_TypeError, "%s has no member %U to give a value", Layer::kinds()[static_cast<std::size_t>(kind - 1)].name, key);
-          throw Raised();
+      try {
+        for (const auto& [m, targets] : refs) {
+          if (m->form == Form::One) RefsType<Layer>::add(self.get(), m->number, targets);
+          else RefsType<Layer>::first(self.get(), m->number, targets);
         }
+        for (Py_ssize_t at = 0; members && own && PyDict_Next(members, &at, &key, &value);)
+          if (PyObject_SetAttr(self.get(), key, value) < 0) {
+            if (PyErr_ExceptionMatches(PyExc_AttributeError)) none(kind, key);
+            throw Raised();
+          }
+      } catch (const Raised&) {
+        PyObject *what = nullptr, *why = nullptr, *where = nullptr;
+        PyErr_Fetch(&what, &why, &where);
+        Layer::destroy(s, number);  // none of it is made
+        PyErr_Restore(what, why, where);
+        throw;
+      }
       return self;
+    });
+  }
+  // the member a new entity is given a value for
+  static const MemberSpec& member(int kind, PyObject* key) {
+    const auto& all = F::members[static_cast<std::size_t>(kind - 1)];
+    const auto found = all.find(Values::bytes(key));
+    if (found == all.end() || found->second->form == Form::Inverse) none(kind, key);
+    return *found->second;
+  }
+  [[noreturn]] static void none(int kind, PyObject* key) {
+    PyErr_Format(PyExc_TypeError, "%s has no member %U to give a value", Layer::kinds()[static_cast<std::size_t>(kind - 1)].name, key);
+    throw Raised();
+  }
+
+  // what pickle and copy make it again of: its class, its store and its number, and what a program's own class keeps on it
+  static PyObject* reduce(PyObject* self, PyObject* unused) {
+    static_cast<void>(unused);
+    return Entry::object([&] {
+      PyObject* type = reinterpret_cast<PyObject*>(Py_TYPE(self));
+      int kind = 0;
+      F::held(F::layerOf(self), Layer::kindOf(F::layerOf(self), F::entityOf(self)->entity, &kind));
+      const Owned of = Owned::of(Py_BuildValue("(OOI)", type, F::entityOf(self)->store, static_cast<unsigned>(F::entityOf(self)->entity)));
+      const PyTypeObject* plain = kind ? F::kinds[static_cast<std::size_t>(kind - 1)] : F::entity;
+      const Owned kept(Py_TYPE(self) == plain ? nullptr : PyObject_GetAttrString(self, "__dict__"));
+      PyErr_Clear();  // a class with __slots__ has none
+      return Owned::of(kept.get() ? PyTuple_Pack(3, F::named, of.get(), kept.get()) : PyTuple_Pack(2, F::named, of.get()));
     });
   }
 
   static void dealloc(PyObject* self) {
+    Kept::free(*F::entityOf(self));
     Py_XDECREF(F::entityOf(self)->store);
     F::freed(self);
   }
@@ -95,11 +165,9 @@ class EntityType {
   }
   static PyObject* name(PyObject* self, void* closure) {
     static_cast<void>(closure);
-    return Entry::object([&] { return nameOf(self); });
+    return kept(self, Kept::kName, [&] { return nameOf(self); });
   }
-  static PyObject* str(PyObject* self) {
-    return Entry::object([&] { return nameOf(self); });
-  }
+  static PyObject* str(PyObject* self) { return name(self, nullptr); }
   static PyObject* repr(PyObject* self) {
     return Entry::object([&] {
       const Owned type = Owned::of(PyObject_GetAttrString(reinterpret_cast<PyObject*>(Py_TYPE(self)), "__name__"));
@@ -123,7 +191,15 @@ class EntityType {
 
   // ---- the members -----------------------------------------------------------------------------------------------
   static PyObject* get(PyObject* self, void* closure) {
-    return Entry::object([&] { return read(self, *static_cast<const MemberSpec*>(closure)); });
+    const MemberSpec& m = *static_cast<const MemberSpec*>(closure);
+    return kept(self, m.slot, [&] { return read(self, m); });
+  }
+  // what the object keeps of a member, else what `give` reads of it, kept from then on
+  template <class Give>
+  static PyObject* kept(PyObject* self, int slot, Give give) {
+    const std::uint64_t writes = F::writesOf(self);
+    if (PyObject* again = Kept::again(*F::entityOf(self), writes, slot)) return again;
+    return Entry::object([&] { return Kept::keep(*F::entityOf(self), writes, slot, give()); });
   }
   static int set(PyObject* self, PyObject* value, void* closure) {
     return Entry::status([&] {
@@ -136,30 +212,7 @@ class EntityType {
   static Owned read(PyObject* self, const MemberSpec& m) {
     auto* s = F::layerOf(self);
     const std::uint32_t e = F::entityOf(self)->entity;
-    PyObject* words = m.words < 0 ? nullptr : F::words[static_cast<std::size_t>(m.words)];
     switch (m.form) {
-      case Form::Text: {
-        typename Layer::Text text{};
-        if (!F::present(s, Layer::getText(s, e, m.number, &text))) return Owned::sharing(Py_None);
-        Owned value = Values::text({text.data, text.size});
-        PyObject* word = words ? PyDict_GetItemWithError(words, value.get()) : nullptr;
-        return word ? Owned::sharing(word) : std::move(value);
-      }
-      case Form::Int: {
-        std::int64_t value = 0;
-        if (!F::present(s, Layer::getInt(s, e, m.number, &value))) return Owned::sharing(Py_None);
-        return Owned::of(PyLong_FromLongLong(value));
-      }
-      case Form::Float: {
-        double value = 0;
-        if (!F::present(s, Layer::getFloat(s, e, m.number, &value))) return Owned::sharing(Py_None);
-        return Owned::of(PyFloat_FromDouble(value));
-      }
-      case Form::Bool: {
-        std::int32_t value = 0;
-        if (!F::present(s, Layer::getBool(s, e, m.number, &value))) return Owned::sharing(Py_None);
-        return Owned::of(PyBool_FromLong(value));
-      }
       case Form::One: {
         const std::vector<std::uint32_t> targets = RefsType<Layer>::targets(self, m.number);
         return targets.empty() ? Owned::sharing(Py_None) : F::wrapped(F::entityOf(self)->store, targets.front());
@@ -172,9 +225,9 @@ class EntityType {
           return count;
         }));
       default: {
-        typename Layer::Text json{};
-        if (!F::present(s, Layer::getJson(s, e, m.number, &json))) return Owned::sharing(Py_None);
-        return Values::read({json.data, json.size}, m.form, words);
+        typename Layer::Value value{};
+        if (!F::present(s, Layer::get(s, e, m.number, &value))) return Owned::sharing(Py_None);
+        return Values::read(value, m.form, m.words < 0 ? nullptr : F::words[static_cast<std::size_t>(m.words)]);
       }
     }
   }
@@ -190,19 +243,9 @@ class EntityType {
     const std::uint32_t e = F::entityOf(self)->entity;
     if (!value || (value == Py_None && !m.defaulted)) return F::held(s, Layer::unset(s, e, m.number));
     // the value given as what it is: the store says whether the field takes it
-    if (PyBool_Check(value)) return F::held(s, Layer::setBool(s, e, m.number, value == Py_True));
-    if (PyLong_Check(value)) {
-      const long long number = PyLong_AsLongLong(value);
-      if (number == -1 && PyErr_Occurred()) throw Raised();
-      return F::held(s, Layer::setInt(s, e, m.number, number));
-    }
-    if (PyFloat_Check(value)) return F::held(s, Layer::setFloat(s, e, m.number, PyFloat_AsDouble(value)));
-    if (PyUnicode_Check(value)) {
-      const std::string_view text = Values::bytes(value);
-      return F::held(s, Layer::setText(s, e, m.number, text.data(), text.size()));
-    }
-    const std::string json = Values::written(value, m.form);
-    F::held(s, Layer::setJson(s, e, m.number, json.data(), json.size()));
+    Given given;
+    const store::Datum taken = given.of(value, m.form);
+    F::held(s, Layer::set(s, e, m.number, reinterpret_cast<const typename Layer::Value*>(&taken)));
   }
 };
 

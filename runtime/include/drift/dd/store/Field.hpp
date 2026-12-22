@@ -13,7 +13,10 @@
 #include <variant>
 #include <vector>
 
+#include "drift/dd/store/Data.hpp"
+#include "drift/dd/store/Datum.hpp"
 #include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Room.hpp"
 
 namespace drift {
 namespace dd {
@@ -39,6 +42,8 @@ class FieldType {
   virtual std::string_view key(const void* member, std::size_t at) const = 0;
   virtual Scalar item(const void* member, std::size_t at) const = 0;
   virtual Ojson itemJson(const void* member, std::size_t at) const = 0;
+  /// The value whole, its texts the member's own, the members of a collection in `room` (DS-1373).
+  virtual void give(const void* member, Datum& out, Room& room) const = 0;
   /// The member given a value as load reads it; false, and nothing changed, when it is not of the type.
   virtual bool write(void* member, const Ojson& value) const = 0;
   virtual void copy(void* member, const void* from) const = 0;
@@ -83,6 +88,24 @@ class FieldOf : public FieldType {
     else if constexpr (kList) return Ojson(*place(member, at));
     else return static_cast<void>(member), static_cast<void>(at), Ojson();
   }
+  void give(const void* member, Datum& out, Room& room) const override {
+    if constexpr (std::is_enum_v<Value>) {
+      out.is(std::string_view(words_[static_cast<std::size_t>(of(member))]));
+    } else if constexpr (kMap) {
+      Datum* items = room.take(2 * of(member).size());
+      out.holds(Datum::Map, items, of(member).size());
+      for (const auto& [key, value] : of(member)) {
+        (items++)->is(std::string_view(key));
+        datum(value, *items++, room);
+      }
+    } else if constexpr (kList) {
+      Datum* items = room.take(of(member).size());
+      out.holds(Datum::List, items, of(member).size());
+      for (const auto& value : of(member)) datum(value, *items++, room);
+    } else {
+      datum(of(member), out, room);
+    }
+  }
   bool write(void* member, const Ojson& value) const override {
     Value read{};
     if (!Parse(value, read)) return false;
@@ -111,6 +134,14 @@ class FieldOf : public FieldType {
   }
   static auto place(const void* member, std::size_t at) {
     return std::next(of(member).begin(), static_cast<std::ptrdiff_t>(at));
+  }
+  template <class T>
+  static void datum(const T& value, Datum& out, Room& room) {
+    if constexpr (std::is_same_v<T, std::string>) out.is(std::string_view(value));
+    else if constexpr (std::is_same_v<T, Ojson>) Data::of(value, out, room);
+    else if constexpr (std::is_floating_point_v<T>) out.is(static_cast<double>(value));
+    else if constexpr (std::is_same_v<T, std::int64_t>) out.is(value);
+    else out.is(static_cast<bool>(value));  // a bool, or the bit of a vector of them
   }
   template <class T>
   static Scalar scalar(const T& v) {

@@ -41,6 +41,10 @@ class Edits:
   void forget();
   void note_attribute(int id, const std::string& name, const drift::dd::store::Ojson* value);
   void note_ref(int id, const std::string& name, bool written);
+  /// An instance that stands for a deleted one, so those after it keep their ids (DS-1373).
+  void gap();
+  /// What the store keeps of an instance as its document wrote it, put in `out`.
+  void as_written(int id, drift::dd::store::Ojson& out) const;
 """
 
     def __init__(self, loaders: Loaders, language: bool):
@@ -62,7 +66,7 @@ class Edits:
         """The members' bodies and their declarations."""
         bodies = [self.names("key_name", "key", list(self.model.keys)),
                   self.names("inverse_name", "inverse", list(self.inverses(self.model))), self.kinds(), self.field(),
-                  self.held_keys(), self.relation(), self.target(), self.sources(), self.empty(), self.forget(), self.notes()]
+                  self.held_keys(), self.relation(), self.target(), self.sources(), self.empty(), self.forget(), self.notes(), self.imaged()]
         return "\n\n".join(bodies) + "\n", self.DECLS
 
     @staticmethod
@@ -188,4 +192,21 @@ void Store::note_ref(int id, const std::string& name, bool written) {
   const auto held = std::find(kept.begin(), kept.end(), name);
   if (written && held == kept.end()) kept.push_back(name);
   if (!written && held != kept.end()) kept.erase(held);
+}"""
+
+    def imaged(self) -> str:
+        """What an image of the store asks of it beyond its fields (DS-1373): a deleted instance's place, and what is kept
+        for the rule language, which an instance's typed value does not say."""
+        gap = "void Store::gap() {\n  instances.emplace_back();\n  instances.back().erased = true;\n"
+        if not self.language:
+            return gap + "}\n\nvoid Store::as_written(int, drift::dd::store::Ojson&) const {}"
+        return gap + """  rule_written.push_back(drift::dd::store::Ojson::object());
+  rule_refs.emplace_back();
+}
+
+void Store::as_written(int id, drift::dd::store::Ojson& out) const {
+  const auto at = static_cast<std::size_t>(id);
+  out["attributes"] = rule_written[at];
+  for (const std::string& ref : rule_refs[at]) out["refs"][ref] = drift::dd::store::Ojson::array();
+  if (const auto clauses = rule_clauses.find(at); clauses != rule_clauses.end()) out["clauses"] = clauses->second;
 }"""

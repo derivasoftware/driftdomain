@@ -39,6 +39,7 @@ class ByHand : public StoreBase {
   }
   static std::string_view key_name(int key) { return key == 0 ? "n" : key == 1 ? "to" : ""; }
   static std::string_view inverse_name(int inverse) { return inverse == 0 ? "from" : ""; }
+  static int key(const std::string& name) { return name == "n" ? 0 : name == "to" ? 1 : -1; }
   static const std::vector<int>& held_keys() {
     static const std::vector<int> none;
     return none;
@@ -66,8 +67,15 @@ class ByHand : public StoreBase {
     made.name = j.at("name").get<std::string>();
     made.index = rows.size();
     rows.emplace_back();
-    if (j.contains("refs"))
-      for (const Ojson& t : j.at("refs").at("to")) made.written["to"].push_back(t.get<std::string>());
+    if (j.contains("attributes") && j["attributes"].contains("n")) {
+      made.keys.insert(0);
+      made.present.insert(0);
+      rows.back().n = j["attributes"]["n"].get<std::int64_t>();
+    }
+    if (j.contains("refs") && j["refs"].contains("to")) {
+      made.keys.insert(1);
+      for (const Ojson& t : j["refs"]["to"]) made.written["to"].push_back(t.get<std::string>());
+    }
     instances.push_back(made);
     byName[made.qname()].push_back(static_cast<int>(instances.size()) - 1);
     return static_cast<int>(instances.size()) - 1;
@@ -98,6 +106,11 @@ class ByHand : public StoreBase {
   }
   void note_attribute(int, const std::string&, const Ojson*) {}
   void note_ref(int, const std::string&, bool) {}
+  void gap() {
+    instances.emplace_back();
+    instances.back().erased = true;
+  }
+  void as_written(int, Ojson&) const {}
 
   std::vector<Row> rows;
   Relation to;
@@ -179,4 +192,90 @@ TEST(TestLive, NoExceptionLeavesACall) {
   EXPECT_STREQ(s.error(), "broken");
   EXPECT_EQ(status([](Store&) { throw 3; }), Status::Internal);
   EXPECT_EQ(static_cast<Status>(Store::run(nullptr, [](Store&) {})), Status::Argument);
+}
+
+TEST(TestLive, AnEntityMadeWithItsFieldsIsWholeOrNotThere) {
+  Store s;
+  Datum value{};
+  value.is(std::int64_t{4});
+  const std::int32_t field = kN;
+  const auto one = s.create(kA, "one", &field, &value, 1);
+  EXPECT_EQ(s.get<std::int64_t>(one, kN), 4);
+  value.is(std::string_view("five"));
+  EXPECT_EQ(refused([&] { s.create(kA, "two", &field, &value, 1); }), Status::Type);
+  EXPECT_EQ(s.find(kA, "two"), 0u);
+  EXPECT_EQ(s.next(0, one), 0u);
+}
+
+TEST(TestLive, AValueIsGivenWholeAndOneThatIsNotThereIsAnAnswer) {
+  Store s;
+  const auto one = s.create(kA, "one");
+  Datum out{};
+  EXPECT_EQ(s.give(one, kN, out), Status::Absent);
+  EXPECT_STREQ(s.error(), "one.n has no value");
+  s.set(one, kN, 4);
+  EXPECT_EQ(s.give(one, kN, out), Status::Ok);
+  EXPECT_EQ(out.type, Datum::Int);
+  EXPECT_EQ(out.as.whole, 4);
+}
+
+TEST(TestLive, EveryCallThatMayChangeAReadIsCountedAndNoReadIs) {
+  Store s;
+  const std::uint64_t& writes = s.writes();
+  std::uint64_t before = writes;
+  const auto counted = [&](auto work) {
+    work();
+    const bool more = writes > before;
+    before = writes;
+    return more;
+  };
+  Store::Entity one = 0, two = 0;
+  EXPECT_TRUE(counted([&] { one = s.create(kA, "one"); }));
+  EXPECT_TRUE(counted([&] { s.add(R"({"ir": "dd-ir/0", "instances": [{"kind": "t:a", "name": "two"}]})"); }));
+  two = s.find(kA, "two");
+  EXPECT_TRUE(counted([&] { s.set(one, kN, 4); }));
+  EXPECT_TRUE(counted([&] { s.unset(one, kN); }));
+  EXPECT_TRUE(counted([&] { s.relate(one, kTo, two); }));
+  EXPECT_TRUE(counted([&] { s.unrelate(one, kTo, two); }));
+  EXPECT_TRUE(counted([&] { s.erase(two); }));
+  Datum out{};
+  Store::Entity named = 0;
+  EXPECT_FALSE(counted([&] { s.give(one, kN, out), s.nameOf(one), s.targets(one, kTo, &named, 1), s.check(), s.save(); }));
+}
+
+TEST(TestImage, AStoreRestoredFromAnImageHoldsTheSameAtTheSameNumbers) {
+  Store s;
+  const auto one = s.create(kA, "one"), gone = s.create(kA, "gone"), two = s.create(kA, "two");
+  s.set(two, kN, 4);
+  s.relate(one, kTo, two);
+  s.relate(one, kTo, std::string_view("later"));
+  s.erase(gone);
+  const std::string image(s.save());
+  Store again;
+  again.restore(image);
+  EXPECT_EQ(again.save(), image);
+  EXPECT_EQ(refused([&] { again.nameOf(gone); }), Status::Gone);
+  EXPECT_EQ(again.get<std::int64_t>(two, kN), 4);
+  Store::Entity out[2] = {0, 0};
+  EXPECT_EQ(again.targets(one, kTo, out, 2), 1u);
+  EXPECT_EQ(out[0], two);
+  const auto later = again.create(kA, "later");
+  EXPECT_EQ(again.targets(one, kTo, out, 2), 2u);
+  EXPECT_EQ(out[1], later);
+  EXPECT_EQ(refused([&] { again.restore(image); }), Status::Exists);
+}
+
+TEST(TestImage, WhatIsNoImageLeavesTheStoreEmptyAndACopySharesNothing) {
+  Store s;
+  for (const char* text : {"", "{}", R"({"dd-image": 0})", R"({"dd-image": 1, "instances": [{"kind": "t:a", "name": "one"}], "unknown": [[7, []]]})"}) {
+    EXPECT_EQ(refused([&] { s.restore(text); }), Status::Document) << text;
+    EXPECT_EQ(s.next(0, 0), 0u) << text;
+  }
+  const auto one = s.create(kA, "one");
+  s.set(one, kN, 4);
+  Store copy(s);
+  copy.set(one, kN, 5);
+  s.erase(one);
+  EXPECT_EQ(copy.get<std::int64_t>(one, kN), 5);
+  EXPECT_EQ(refused([&] { s.nameOf(one); }), Status::Gone);
 }

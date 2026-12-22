@@ -1,4 +1,5 @@
 import ast
+import re
 
 import pytest
 
@@ -32,6 +33,9 @@ class TestPyFace:
     def test_a_member_is_listed_with_the_number_the_c_layer_gives_it(self, model):
         source, numbers = face(model).source(), CLayer(model, "t").constants()
         assert f'{{"note", Form::Text, {numbers["FIELD"]["T_FIELD_NOTE"]}, ' in source
+        # each attribute has its slot, its base's before its own, and a kind as many as they are and its name's
+        slots = [int(slot) for slot in re.findall(r"\{\"\w+\", Form::\w+, \d+, \w+, -?\d+, (\d+)\}", source)]
+        assert len(slots) > 2 and slots[: max(slots)] == list(range(1, max(slots) + 1)) and f"}}}}, {max(slots) + 1}}}," in source
         assert f'{{"uses", Form::Many, {numbers["REF"]["T_REF_USES"]}}}' in source
         assert f'{{"used_by", Form::Inverse, {numbers["INVERSE"]["T_INVERSE_USED_BY"]}}}' in source
         assert '{"t.Item", -1, "t:item", ' in source and '{"t.Special", 0, "t:special", ' in source

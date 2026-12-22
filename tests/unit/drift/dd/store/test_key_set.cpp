@@ -38,3 +38,10 @@ TEST(TestKeySet, AKeyErasedIsHeldNoMoreAndTheOthersStay) {
   EXPECT_EQ(keys.count(300), 0u);
   EXPECT_EQ(keys.count(4), 1u);
 }
+
+TEST(TestKeySet, GivesEachKeyItHoldsTheLowestFirst) {
+  const KeySet keys{300, 63, 0, 64, 255};
+  std::vector<int> given;
+  keys.each([&](int key) { given.push_back(key); });
+  EXPECT_EQ(given, (std::vector<int>{0, 63, 64, 255, 300}));
+}

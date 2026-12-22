@@ -16,10 +16,17 @@ class CLayer:
     CALLS = (
         ("Documents", (
             ("load", "const char* json, size_t size", "s.add(s.input(json, size));",
-             "Adds every instance of a dd-ir/0 document, the JSON dd check reads; all of them, or none when it is refused."),)),
+             "Adds every instance of a dd-ir/0 document, the JSON dd check reads; all of them, or none when it is refused."),
+            ("load_value", "const {p}_value* document", "s.addDocument(drift::dd::store::Data::json(datum(s.need(document))));",
+             "The same of a document given as a value: a map, as its JSON is an object."),)),
         ("Entities", (
             ("create", "{p}_kind kind, const char* name, size_t size, {p}_entity* entity",
              "s.need(entity) = 0;  // before the entity is made\n    *entity = s.create(kind, s.input(name, size));", "A new entity of the kind, its fields at their defaults."),
+            ("create_with", "{p}_kind kind, const char* name, size_t size, const {p}_field* fields, const {p}_value* values, size_t count,\n"
+             "    {p}_entity* entity",
+             "s.need(entity) = 0;\n    if (count) s.need(fields), s.need(values);\n"
+             "    *entity = s.create(kind, s.input(name, size), fields, reinterpret_cast<const drift::dd::store::Datum*>(values), count);",
+             "A new entity with `count` of its fields, each given its value as {p}_set gives it: made whole or not at all."),
             ("delete", "{p}_entity entity", "s.erase(entity);",
              "Deletes the entity. A ref that named it keeps the name, which now names nothing: check says so."),
             ("find", "{p}_kind kind, const char* name, size_t size, {p}_entity* entity",
@@ -32,7 +39,14 @@ class CLayer:
              "Its kind; 0 for a loaded instance of a kind the domain does not declare."),
             ("name_of", "{p}_entity entity, {p}_text* name", "text(s.need(name), s.nameOf(entity));", "Its name, without its domain."),
         )),
-        ("Fields. A get or a set of a type that is not the field's is {P}_E_TYPE; a get of a field with no value {P}_E_ABSENT", (
+        ("Any field's value, whole. A get of a field with no value is {P}_E_ABSENT", (
+            ("get", "{p}_entity entity, {p}_field field, {p}_value* value", "return s.give(entity, field, datum(s.need(value)));",
+             "Its texts are the store's; the members of a list, a set or a map last until the next {p}_get or the next write."),
+            ("set", "{p}_entity entity, {p}_field field, const {p}_value* value",
+             "s.set(entity, field, drift::dd::store::Data::json(datum(s.need(value))));",
+             "{P}_E_TYPE when the field takes no such value; a float takes an int too, a set a list."),
+        )),
+        ("Fields, one type a call. A get or a set of a type that is not the field's is {P}_E_TYPE; a get of a field with no value {P}_E_ABSENT", (
             ("get_text", "{p}_entity entity, {p}_field field, {p}_text* value",
              "text(s.need(value), s.template get<std::string_view>(entity, field));", "A text, a date, a duration, or an enum's value."),
             ("get_int", "{p}_entity entity, {p}_field field, int64_t* value", "s.need(value) = s.template get<std::int64_t>(entity, field);", ""),
@@ -89,6 +103,24 @@ class CLayer:
             ("findings_json", "{p}_text* json", "text(s.need(json), s.findingsJson());",
              "The findings as the document dd check writes over the same data, byte for byte."),
         )),
+        ("The store as an image, to carry to another process", (
+            ("save", "{p}_text* image", "text(s.need(image), s.save());",
+             "The store as one text, for {p}_restore alone to read; it lasts until the next call that gives JSON or an image."),
+            ("restore", "const char* image, size_t size", "s.restore(s.input(image, size));",
+             "Into a store that holds nothing, the entities of the one the image was saved of, at the same numbers."),
+        )),
+    )
+
+    # a value's types, as drift::dd::store::Datum numbers them
+    TYPES = (
+        ("NONE", "None", "no value: what no field takes, and JSON's null in a record"),
+        ("BOOL", "Bool", "as.truth, 0 or 1"),
+        ("INT", "Int", "as.whole"),
+        ("NATURAL", "Natural", "as.natural: an int past what as.whole holds, in a record"),
+        ("FLOAT", "Float", "as.real: a float or a quantity"),
+        ("TEXT", "Text", "as.text, size bytes: a text, a date, a duration or an enum's value"),
+        ("LIST", "List", "as.items, size of them: a list or a set"),
+        ("MAP", "Map", "as.items, twice size of them: each key, a text, then its value"),
     )
 
     STATUSES = (
@@ -166,6 +198,7 @@ class CLayer:
         """The C header."""
         statuses = ",\n".join(f"  {{P}}_{name} = {i}" + f" /* {says} */" for i, (name, _, says) in enumerate(self.STATUSES))
         statuses = re.sub(r" (/\*[^\n]*\*/),\n", r", \1\n", statuses)
+        types = "".join(f"  {{P}}_VALUE_{name} = {i}{',' if i + 1 < len(self.TYPES) else ''} /* {says} */\n" for i, (name, _, says) in enumerate(self.TYPES))
         text = f"""/* the C layer of {', '.join(self.model.domains)}, over its generated store
  *
  * A store holds the data; everything here reads and writes it there. An entity is a number, valid until it is deleted and
@@ -217,6 +250,22 @@ typedef struct {{p}}_text {{
   size_t size;
 }} {{p}}_text;
 
+/** A value and its type, which says what of `as` to read. */
+enum {{
+{types}}};
+typedef struct {{p}}_value {{
+  int32_t type; /* one of {{P}}_VALUE_* */
+  size_t size;  /* a text's bytes, a list's members, a map's keys; 0 of any other */
+  union {{
+    int32_t truth;
+    int64_t whole;
+    uint64_t natural;
+    double real;
+    const char* text;
+    const struct {{p}}_value* items;
+  }} as;
+}} {{p}}_value;
+
 /** What a check found. Its texts last until the next {{p}}_check. */
 typedef struct {{p}}_finding {{
   {{p}}_text code;
@@ -236,6 +285,11 @@ typedef struct {{p}}_finding {{
 {{P}}_API void {{p}}_close({{p}}_store* store);
 /** Why the last call that failed on the store did; the store's, until the next that fails. */
 {{P}}_API const char* {{p}}_error(const {{p}}_store* store);
+/** Another store with the same entities at the same numbers, which shares nothing with it; NULL when there is no memory. */
+{{P}}_API {{p}}_store* {{p}}_copy(const {{p}}_store* store);
+/** Where the store counts the calls that may change what a read gives: while the count is what it was, so is what was read.
+    It is there as long as the store. */
+{{P}}_API const uint64_t* {{p}}_writes(const {{p}}_store* store);
 
 {self.declarations()}
 
@@ -251,6 +305,7 @@ typedef struct {{p}}_finding {{
         """The functions behind the header."""
         held = "\n".join(f"static_assert({{P}}_{name} == static_cast<int>(drift::dd::store::Status::{status}));"
                          for name, status, _ in self.STATUSES)
+        types = "\n".join(f"static_assert({{P}}_VALUE_{name} == static_cast<int>(drift::dd::store::Datum::{of}));" for name, of, _ in self.TYPES)
         bodies = "\n\n".join(
             f"{{p}}_status {{p}}_{name}({{p}}_store* store, {arguments}) {{\n"
             f"  return {{p}}_store::run(store, [&](auto& s) {{\n    {work}\n  }});\n}}"
@@ -258,6 +313,7 @@ typedef struct {{p}}_finding {{
         text = f"""// the C layer of {', '.join(self.model.domains)}: each function over drift::dd::store::Live
 #include "{{p}}.h"
 
+#include <cstddef>
 #include <new>
 #include <string_view>
 
@@ -267,6 +323,13 @@ typedef struct {{p}}_finding {{
 struct {{p}}_store : drift::dd::store::Live<dd_generated::Store> {{}};
 
 {held}
+{types}
+// a Datum is read and written where the caller has a value
+static_assert(sizeof({{p}}_value) == sizeof(drift::dd::store::Datum) && offsetof({{p}}_value, size) == offsetof(drift::dd::store::Datum, size) &&
+              offsetof({{p}}_value, as) == offsetof(drift::dd::store::Datum, as));
+
+static drift::dd::store::Datum& datum({{p}}_value& value) {{ return reinterpret_cast<drift::dd::store::Datum&>(value); }}
+static const drift::dd::store::Datum& datum(const {{p}}_value& value) {{ return reinterpret_cast<const drift::dd::store::Datum&>(value); }}
 
 static void text({{p}}_text& out, std::string_view value) {{ out = {{value.data() ? value.data() : "", value.size()}}; }}
 
@@ -294,6 +357,16 @@ static void found(const drift::dd::store::StoreBase& s, const drift::dd::store::
 void {{p}}_close({{p}}_store* store) {{ delete store; }}
 
 const char* {{p}}_error(const {{p}}_store* store) {{ return store ? store->error() : "no store"; }}
+
+{{p}}_store* {{p}}_copy(const {{p}}_store* store) {{
+  try {{
+    return store ? new {{p}}_store(*store) : nullptr;
+  }} catch (...) {{
+    return nullptr;
+  }}
+}}
+
+const uint64_t* {{p}}_writes(const {{p}}_store* store) {{ return store ? &store->writes() : nullptr; }}
 
 {bodies}
 """
