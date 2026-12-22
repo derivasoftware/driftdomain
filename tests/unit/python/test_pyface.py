@@ -47,6 +47,13 @@ class TestPyFace:
         assert ast.unparse(classes["Special"].bases[0]) == "Item"
         assert {"note", "uses", "used_by"} <= {n.name for n in classes["Item"].body}
 
+    def test_the_types_hold_for_a_kind_called_enum_and_an_attribute_called_name(self, small):
+        given(small, ("name", "text"))["domains"][0]["entities"][1]["name"] = "enum"
+        types = face(small).types()
+        compile(types, "t.pyi", "exec")  # no parameter twice
+        imported = {a.asname for n in ast.parse(types).body if isinstance(n, ast.ImportFrom) for a in n.names}
+        assert "class Enum(Item):" in types and "class Status(str, _Enum):" in types and all(i.startswith("_") for i in imported)
+
     def test_a_name_python_does_not_take_is_spelled_with_underscores(self):
         spelled = {n: PyFace.spelled(n) for n in ("placed-by", "a.b", "class", "2d", "mro", "__init__", "name")}
         assert spelled == {"placed-by": "placed_by", "a.b": "a_b", "class": "class_", "2d": "_2d", "mro": "mro_", "__init__": "__init___", "name": "name"}
@@ -67,8 +74,8 @@ class TestPyFace:
         by = {a.name: a for a in kind.own_attributes}
         assert {n: (made.form(by[n]), made.value(by[n], False), made.value(by[n], True)) for n in ("on", "mass", "parts", "marks", "held")} == {
             "on": ("Text", "str", "str"), "mass": ("Float", "float", "float"),
-            "parts": ("List", "tuple[Mapping[str, int], ...]", "list[Mapping[str, int]] | tuple[Mapping[str, int], ...]"),
-            "marks": ("Set", "frozenset[str]", "Iterable[str]"), "held": ("Map", "Mapping[str, float]", "Mapping[str, float]")}
+            "parts": ("List", "tuple[_Mapping[str, int], ...]", "list[_Mapping[str, int]] | tuple[_Mapping[str, int], ...]"),
+            "marks": ("Set", "frozenset[str]", "_Iterable[str]"), "held": ("Map", "_Mapping[str, float]", "_Mapping[str, float]")}
 
     @pytest.mark.parametrize("module", ["", "my-shop", "9lives", "class"])
     def test_a_name_no_module_can_be_imported_by_is_refused(self, model, module):

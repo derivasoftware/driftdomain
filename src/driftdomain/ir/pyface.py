@@ -190,7 +190,7 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
     def collected(form: str, held: str, written: bool) -> str:
         """A list's or a set's annotation: read as what cannot be changed, written from any of its like."""
         if form == "Set":
-            return f"Iterable[{held}]" if written else f"frozenset[{held}]"
+            return f"_Iterable[{held}]" if written else f"frozenset[{held}]"
         return f"list[{held}] | tuple[{held}, ...]" if written else f"tuple[{held}, ...]"
 
     def nested(self, text: str) -> str:
@@ -200,7 +200,7 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
             if text.startswith(shape):
                 return f"tuple[{self.nested(text[len(shape):-1])}, ...]"
         if text.startswith("map<"):
-            return "Mapping[" + ", ".join(self.nested(t) for t in PyTypes.split(text[4:-1])) + "]"
+            return "_Mapping[" + ", ".join(self.nested(t) for t in PyTypes.split(text[4:-1])) + "]"
         return PyTypes.PRIMITIVES.get(text, "float" if text.startswith("quantity<") else "str")
 
     def target(self, qualified: str) -> str:
@@ -215,7 +215,7 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
             return self.value(m, False) + none, self.value(m, True) + none
         if isinstance(m, Ref):
             target = self.target(m.target)
-            return (f"{target} | None", f"{target} | str | None") if m.max == 1 else (f"Refs[{target}]", f"Iterable[{target}]")
+            return (f"{target} | None", f"{target} | str | None") if m.max == 1 else (f"Refs[{target}]", f"_Iterable[{target}]")
         owners = dict.fromkeys(self.classes[r.owner] for r in Edits.inverses(self.model)[m] if r.owner in self.classes)
         return f"tuple[{' | '.join(owners) or 'Entity'}, ...]", None
 
@@ -223,43 +223,45 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
         """The module's stub."""
         out = [self.STUB]
         for name, e in self.enums.items():
-            out.append(f"class {name}(str, Enum):\n" + "\n".join(f"    {self.spelled(v)} = {json.dumps(v, ensure_ascii=False)}" for v in e.values))
+            out.append(f"class {name}(str, _Enum):\n" + "\n".join(f"    {self.spelled(v)} = {json.dumps(v, ensure_ascii=False)}" for v in e.values))
         for k in self.model.order:
             lines = [f"class {self.classes[k.qname]}({self.classes.get(k.parent, 'Entity')}):"]
             every = [(n, m) for base in self.model.chain(k) for n, m in self.members(base)]
             if not k.abstract:
                 given = [f"{n}: {w} = ..." for n, m in dict(every).items() if (w := self.annotated(n, m)[1])]
-                lines.append(f"    def __new__(cls, store: Store, name: str, /{', *, ' if given else ''}{', '.join(given)}) -> Self: ...")
+                lines.append(f"    def __new__(cls, _store: Store, _name: str, /{', *, ' if given else ''}{', '.join(given)}) -> _Self: ...")
             for n, m in self.members(k):
                 read, write = self.annotated(n, m)
-                lines.append(f"    @property\n    def {n}(self) -> {read}: ...")
+                apart = "  # type: ignore[override]" if n == "name" else ""  # the domain's own, over Entity's
+                lines.append(f"    @property{apart}\n    def {n}(self) -> {read}: ...")
                 if write:
                     lines.append(f"    @{n}.setter\n    def {n}(self, value: {write}) -> None: ...")
                     lines.append(f"    @{n}.deleter\n    def {n}(self) -> None: ...")
             out.append("\n".join(lines) if len(lines) > 1 else lines[0] + " ...")
         return "\n\n".join(out) + "\n"
 
-    STUB = '''from collections.abc import Iterable, Iterator, Mapping
-from enum import Enum
-from typing import Generic, NamedTuple, TypeVar
+    # what it imports is named apart: a domain may have a kind called Enum, as dd's own does
+    STUB = '''from collections.abc import Iterable as _Iterable, Iterator as _Iterator, Mapping as _Mapping
+from enum import Enum as _Enum
+from typing import Generic as _Generic, NamedTuple as _NamedTuple, TypeVar as _TypeVar, overload as _overload
 
-from typing_extensions import Self
+from typing_extensions import Self as _Self
 
-E = TypeVar("E", bound="Entity")
+_E = _TypeVar("_E", bound="Entity")
 
 class Entity:
     @property
     def name(self) -> str: ...
 
-class Refs(Generic[E]):
-    def add(self, target: E | str, /) -> None: ...
-    def remove(self, target: E | str, /) -> None: ...
+class Refs(_Generic[_E]):
+    def add(self, target: _E | str, /) -> None: ...
+    def remove(self, target: _E | str, /) -> None: ...
     def clear(self) -> None: ...
     def __len__(self) -> int: ...
-    def __getitem__(self, at: int, /) -> E: ...
-    def __iter__(self) -> Iterator[E]: ...
+    def __getitem__(self, at: int, /) -> _E: ...
+    def __iter__(self) -> _Iterator[_E]: ...
 
-class Finding(NamedTuple):
+class Finding(_NamedTuple):
     code: str
     severity: str
     message: str
@@ -271,10 +273,13 @@ class Finding(NamedTuple):
     apart: bool
 
 class Store:
-    def __new__(cls) -> Self: ...
+    def __new__(cls) -> _Self: ...
     def load(self, document: str | bytes, /) -> None: ...
-    def find(self, kind: type[E], name: str, /) -> E | None: ...
-    def entities(self, kind: type[E] = ..., /) -> list[E]: ...
+    def find(self, kind: type[_E], name: str, /) -> _E | None: ...
+    @_overload
+    def entities(self) -> list[Entity]: ...
+    @_overload
+    def entities(self, kind: type[_E], /) -> list[_E]: ...
     def delete(self, entity: Entity, /) -> None: ...
     def check(self) -> list[Finding]: ...
     def findings_json(self) -> str: ...'''
