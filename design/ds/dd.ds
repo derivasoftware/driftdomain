@@ -2761,7 +2761,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01790-1 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: dd scene shall give each rule of the design with the state dd check gives it, on the kinds it speaks of, told apart from the diagnostics of the data
       text:
@@ -2778,7 +2778,7 @@ package driftdomain@drift {
     }
 
     verification VER-01790-1 {
-      status: draft
+      status: approved
       @requirement REQ-01790-1
       title: Integration tests confirm the metadomain's three rules on concepts are in the scene of a domain that breaks each once, on its concepts and broken at the one that breaks it, a rule a domain writes with its clauses and what breaks it, and the diagnostics not decided with instances and nothing found
       text: DS-1379. tests/fixtures/concepts/warned; tests/fixtures/scene/kennel.dd with its instances; a domain of two kinds with a rule of its own.
@@ -2789,7 +2789,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01791-1 {
-      status: draft
+      status: approved
       @refines REQ-01675-1
       title: dd read shall write the instances beside a domain as the document its generated face loads, and dd scene take the document of findings that face writes
       text:
@@ -2804,7 +2804,7 @@ package driftdomain@drift {
     }
 
     verification VER-01791-1 {
-      status: draft
+      status: approved
       @requirement REQ-01791-1
       title: Integration tests confirm dd read --instances writes the kennel's instances as their document, and dd scene draws what it is given as found and refuses it without instances
       text: DS-1379. tests/fixtures/scene/kennel.dd and its instances.

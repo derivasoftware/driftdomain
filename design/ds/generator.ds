@@ -7,7 +7,7 @@ package driftdomain@driftdomain {
   language: python
 
   requirement REQ-01792-1 {
-    status: draft
+    status: approved
     @refines REQ-01762-1
     title: The Python module generated from a domain shall say which domain it was generated from, as the fingerprint of what the domain says
     text:
@@ -21,7 +21,7 @@ package driftdomain@driftdomain {
   }
 
   verification VER-01792-1 {
-    status: draft
+    status: approved
     @requirement REQ-01792-1
     title: An integration test confirms the shop's module says the fingerprint of the document dd read writes of the shop, and not that of the shop with one more value in an enum
     text: DS-1379. The module the build generates from tests/fixtures/capi/shop. tests/unit/python/test_fingerprint.py covers a domain moved, restyled and changed.
@@ -258,7 +258,7 @@ package driftdomain@driftdomain {
   module live {                              // driftdomain.live: dd-live, the tool driftcore's live session follows
 
     requirement REQ-01691-2 {
-      status: draft
+      status: approved
       @refines REQ-01677-1
       title: dd-live shall serve a folder of .dd files in driftcore's live viewer, dd scene's page reloaded on every save, what the domain's own wheel finds in the instances written beside the domain, and each node of the scene taken to the lines of its declaration
       text:
@@ -292,7 +292,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01691-2 {
-      status: draft
+      status: approved
       @requirement REQ-01691-2
       title: Integration tests confirm dd-live serves the driftspec domain's fixture as the core's viewer, reloads it on a save and tells a .dd that does not parse without stopping, takes an entity to its lines, and shows what the domain's module finds in instances written beside a domain
       text: DS-1327, DS-1379. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server; tests/fixtures/instances' domain with its broken instances and a module that finds broken.findings.json. tests/unit/python/test_live.py covers the classes with dd as a double, over tests/fixtures/scene/zoo.dd.
@@ -336,7 +336,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01794-1 {
-      status: draft
+      status: approved
       @refines REQ-01691-2
       title: dd-live shall list in its rules tab the rules of the domain's design beside its diagnostics, each with its clauses, the kinds it speaks of and what breaks it
       text:
@@ -350,7 +350,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01794-1 {
-      status: draft
+      status: approved
       @requirement REQ-01794-1
       title: An integration test confirms a session lists the metadomain's three rules on concepts, each broken at its concept and its line, beside diagnostics that were not run
       text: DS-1379. tests/fixtures/concepts/warned followed by drift_core.live's own session. tests/unit/python/test_live.py covers a rule the domain writes and the kinds it speaks of.
