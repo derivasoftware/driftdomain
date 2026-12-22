@@ -63,8 +63,84 @@ std::string DesignRules::unprefixed(std::string text) {
 }
 
 std::vector<ToldRule> DesignRules::metadomain(const Json& document) {
-  static const Json kRules = Reader::documentOf({{"rules.dd", kMetadomainRules}});
-  return over(document, kRules);
+  return over(document, metadomainRules());
+}
+
+const Json& DesignRules::metadomainRules() {
+  static const Json kRules = Reader::documentOf({{"rules.dd", kMetadomainRules}}, true);
+  return kRules;
+}
+
+std::vector<DecidedRule> DesignRules::decided(const Json& document) {
+  std::vector<DecidedRule> out;
+  decided(document, document, out);
+  decided(document, metadomainRules(), out);
+  return out;
+}
+
+void DesignRules::decided(const Json& document, const Json& from, std::vector<DecidedRule>& out) {
+  static const std::string kSpeaks = "~speaks";  // beside each rule, one that all it speaks of breaks: its for and its where alone
+  std::map<std::string, std::size_t> at;
+  std::vector<WrittenRule> written;
+  for (const Json& domain : SceneFacts::list(from, "domains"))
+    for (const Json& rule : SceneFacts::list(domain, "rules")) {
+      std::set<std::string> variables;
+      for (const Json& r : SceneFacts::list(rule, "for")) variables.insert(SceneFacts::text(r, "var"));
+      written.push_back({SceneFacts::text(domain, "name"), &rule, "rule " + SceneFacts::text(rule, "name"), std::move(variables)});
+    }
+  if (written.empty()) return;
+
+  DesignFacts design(document);
+  std::vector<ToldRule> told;
+  std::map<std::string, rules::Formula> formulas;
+  std::map<std::string, std::pair<std::size_t, WrittenRule>> byId;
+  for (const WrittenRule& rule : written) {
+    const std::string id = design.rule(rule.domain, *rule.written);
+    at[id] = out.size();
+    out.push_back({rule.domain, *rule.written, true, {}, {}});
+    formulas[id] = formula(rule, design, told);
+    byId.emplace(id, std::make_pair(byId.size(), rule));
+    applied(from, rule.domain, rules::Formula(formulas[id]), design, formulas, byId, told);
+    Json beside = *rule.written;
+    beside["name"] = SceneFacts::text(beside, "name") + kSpeaks;
+    rules::Formula speaks = formulas[id];
+    rules::Literal same;
+    same.form = rules::LiteralForm::Equal;
+    same.terms = {{speaks.ranges.front().variable, rules::TermKind::Variable}, {speaks.ranges.front().variable, rules::TermKind::Variable}};
+    same.location = speaks.ranges.front().location;
+    speaks.never = true;
+    speaks.claims = {{same}};
+    formulas[design.rule(rule.domain, beside)] = std::move(speaks);
+  }
+  rules::Facts facts(design.facts(), DesignFacts::words());
+  facts.callbacks({[](const std::string&) { return true; }});
+  const DesignLanguage language;
+  const DesignNames names(design);
+  const DesignPlaces places(design);
+  DesignOutput output;
+  const auto rows = catalogue();
+  const rules::Checks<finding::CodeId> checks(rows, codes());
+  rules::Evaluator<rules::Facts, finding::CodeId> evaluator(language, names, places, facts, formulas, checks, output, "@call", true);
+  for (const finding::Finding& f : evaluator.run()) {
+    const std::size_t code = std::stoul(f.code);
+    const auto rule = at.find(f.subject);
+    if (rule != at.end() && rows.severityOf(f.severity).fails && code != static_cast<std::size_t>(rules::RuleCode::Broken)) out[rule->second].decided = false;
+  }
+  for (const auto& [id, breach] : output.breaches) {
+    const std::string& subject = breach.bindings.front().second;
+    const std::string box = design.box(subject);
+    const auto rule = at.find(id);
+    if (rule == at.end()) {
+      std::vector<std::string>& speaks = out[at.at(id.substr(0, id.size() - kSpeaks.size()))].speaks;
+      if (!box.empty() && std::find(speaks.begin(), speaks.end(), box) == speaks.end()) speaks.push_back(box);
+      continue;
+    }
+    DesignBreach one{subject, box, {}, design.location(subject)};
+    const std::string domain = subject.substr(0, subject.find(':'));
+    for (const auto* pairs : {&breach.bindings, &breach.witness})
+      for (const auto& [variable, value] : *pairs) one.bindings.emplace_back(variable, design.said(value, domain));
+    out[rule->second].breaches.push_back(std::move(one));
+  }
 }
 
 std::vector<ToldRule> DesignRules::own(const Json& document) { return over(document, document); }

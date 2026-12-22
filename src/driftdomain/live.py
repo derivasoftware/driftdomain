@@ -57,6 +57,8 @@ class Entity:
     fields: dict = field(default_factory=dict)
     scope: str = ""
     clauses: list[tuple[str, str]] = field(default_factory=list)
+    decided: bool = True  # false: a diagnostic with no instances to run over, a rule dd cannot decide (DS-1379)
+    applies: list[str] = field(default_factory=list)  # the units it speaks of
 
 
 class Declarations:
@@ -117,15 +119,59 @@ class Declarations:
         return [e for e in self.entities.values() if os.path.realpath(e.location.file) == want]
 
 
-class DomainModel:
-    """A version's model as the session reads it: its declarations, and no relation or breach of its own (dd draws
-    them in the scene)."""
+@dataclass(frozen=True)
+class Breach:
+    """What breaks a rule or what a diagnostic found, as the session lists it: what it binds, and where that is written."""
 
-    def __init__(self, declarations: Declarations):
+    bindings: list[tuple[str, str]]
+    witness: list[tuple[str, str]]
+    location: Place
+
+
+class SceneRules:
+    """The rules and the diagnostics of dd scene's scene (DS-1379), so the session's list says what the map says: a rule
+    of the design with the state dd check gives it, a diagnostic of the data with what it found or that it was not run.
+    Each is written over its declaration's entity, or is one of its own: a rule of the metadomain has no file here."""
+
+    def __init__(self, scene: dict, declarations: Declarations, root: str):
+        self.nodes: list[str] = [n[0] for n in scene.get("nodes", [])]
+        self.root: str = root
+        self.breaches: dict[str, list[Breach]] = {}
+        names = scene.get("fields", {})
+        for row in scene.get("rules", []):
+            rule = dict(zip(names["rule"], row))
+            self.rule(rule, [dict(zip(names["breach"], b)) for b in rule["breaches"]], declarations)
+
+    def rule(self, rule: dict, breaches: list[dict], declarations: Declarations) -> None:
+        identity = rule["id"]
+        if identity not in declarations.entities:
+            own = rule["file"] and not rule["file"].startswith("driftdomain:")
+            file = os.path.normpath(os.path.join(declarations.folder, rule["file"])) if own else rule["file"]
+            declarations.entities[identity] = Entity(identity, rule["kind"], rule["name"], Place(file, rule["line"], rule["line"]))
+        entity = declarations.entities[identity]
+        entity.kind = rule["kind"]
+        entity.fields = {"title": rule["title"]} if rule["kind"] == "rule" else entity.fields
+        entity.clauses = entity.clauses or [(word, text) for word, text in rule["lines"]]
+        entity.scope = entity.scope or self.node(rule["scope"])
+        entity.decided = rule.get("decided", True)
+        entity.applies = [self.node(on[0]) for on in rule.get("applies", [])]
+        folder = self.root if rule["kind"] == "diagnostic" else declarations.folder  # an instance's file, or the domain's
+        self.breaches[identity] = [Breach([tuple(p) for p in b["bindings"]], [tuple(p) for p in b["witness"]],
+                                          Place(os.path.normpath(os.path.join(folder, b["file"])), b["line"], b["line"])) for b in breaches]
+
+    def node(self, index: int) -> str:
+        return self.nodes[index] if index >= 0 else ""
+
+
+class DomainModel:
+    """A version's model as the session reads it: its declarations, what breaks each rule, and no relation of its own (dd
+    draws them in the scene)."""
+
+    def __init__(self, declarations: Declarations, breaches: dict[str, list[Breach]] | None = None):
         self.declarations = declarations
         self.entities: dict[str, Entity] = declarations.entities
         self.relations: list = []
-        self.breaches: dict = {}
+        self.breaches: dict[str, list[Breach]] = breaches or {}
 
     def in_file(self, path: str) -> list[Entity]:
         return self.declarations.in_file(path)
@@ -216,7 +262,9 @@ class Workspace:
         return self._declarations
 
     def model(self) -> DomainModel:
-        return DomainModel(self.declarations())
+        declarations = self.declarations()
+        scene = json.loads(self.command().run(["scene", "-f", "json", *self.instances(), *self.domain()]))
+        return DomainModel(declarations, SceneRules(scene, declarations, self.root).breaches)
 
     def page(self, title: str, focus: list[str], line: bool = False) -> str:
         """dd scene's page, over the instances when the folder holds any, opened on what focus names."""

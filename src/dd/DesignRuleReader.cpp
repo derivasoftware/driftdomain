@@ -1,5 +1,7 @@
 #include "drift/dd/DesignRuleReader.hpp"
 
+#include "drift/dd/CheckClauses.hpp"
+
 #include <utility>
 
 #include "drift/dd/ReadError.hpp"
@@ -29,6 +31,7 @@ Json DesignRuleReader::rule(const SyntaxTree& tree, TSNode node, const Scope& sc
   if (claims != 1) throw ReadError(tree.place(node) + ": rule " + name + " says " + (claims ? "more than one claim" : "no claim") + ": write one holds or one never");
   if (out["for"].empty()) throw ReadError(tree.place(node) + ": rule " + name + " says nothing it speaks about: write for KIND VARIABLE");
   out["location"] = tree.location(node);
+  if (tree.clauses()) out["clauses"] = CheckClauses::of(tree, node);  // as written, when asked, as a check's are (DS-1379)
   return out;
 }
 

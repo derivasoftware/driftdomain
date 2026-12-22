@@ -46,6 +46,8 @@ class DesignFacts {
   std::string said(const std::string& id, const std::string& domain) const;
   /// What it is, as a message says it: its kind, or concept when the entity is one.
   std::string kindSaid(const std::string& id) const;
+  /// The entity, the trait or the enum it is or belongs to; "" for what no box holds: a module, a tag, a diagnostic.
+  std::string box(const std::string& id) const;
   drift::core::finding::Location location(const std::string& id) const;
   /// Its place among all that is declared, in the document's order.
   std::size_t order(const std::string& id) const;

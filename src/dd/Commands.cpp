@@ -246,7 +246,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   }
   try {
     Engine engine;
-    const Json ir = domain(asked.domains());
+    const Json ir = domain(asked.domains(), true);  // the rules' clauses as written, for their cards (DS-1379)
     engine.loadIr(ir);
     for (const auto& w : DesignRules::metadomain(ir)) err << "warning: " << w.text << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
@@ -283,10 +283,10 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   return 0;
 }
 
-Json Commands::domain(const std::vector<std::string>& named) {
+Json Commands::domain(const std::vector<std::string>& named, bool clauses) {
   const std::string& first = named.front();
   const bool document = named.size() == 1 && first.size() > 5 && first.compare(first.size() - 5, 5, ".json") == 0;
-  return document ? json(first) : Reader::document(Reader::files(named));
+  return document ? json(first) : Reader::document(Reader::files(named), clauses);
 }
 
 // the instance document: written as JSON, or in .dd files, a file or a folder of them, read as the PoC reads them; a

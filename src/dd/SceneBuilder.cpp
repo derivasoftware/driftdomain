@@ -37,7 +37,7 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
       const std::string to = SceneFacts::end(rel, "to");
       if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
     }
-  RuleViews rules(ir_);
+  RuleViews rules(ir_, !SceneFacts::list(instances_, "instances").empty());
   rules.breach(found, instances_);
   doc.rules = rules.rules();
   // dd's layer first, the metadomain's drawn blocks, generated and checked in (DS-1353); then the domains' style blocks,

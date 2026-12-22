@@ -42,7 +42,7 @@ class Commands {
   /// what --focus names; given instances, each kind's counted and what dd check finds on them as breaches of its checks.
   static int scene(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
   /// A domain document: a .json parsed, else the .dd files and folders read.
-  static Json domain(const std::vector<std::string>& named);
+  static Json domain(const std::vector<std::string>& named, bool clauses = false);
   static Json instances(const Engine& engine, const std::string& path);
   static Json json(const std::string& path);
 };

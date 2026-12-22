@@ -39,7 +39,7 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
 }
 
 std::vector<TSNode> CheckClauses::tokens(TSNode node) {
-  static const std::set<std::string> kNested = {"rule_where", "rule_holds", "rule_never"};
+  static const std::set<std::string> kNested = {"rule_for", "rule_where", "rule_holds", "rule_never"};
   std::vector<TSNode> out;
   for (std::uint32_t i = 0; i < ts_node_child_count(node); ++i) {
     const TSNode child = ts_node_child(node, i);
