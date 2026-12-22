@@ -1,6 +1,6 @@
 """dd-live: a domain seen live while it is written (DS-1327).
 
-    dd-live serve <folder> [--port 4747] [--open]   the viewer in the browser, following the folder's .dd files
+    dd-live serve <folder> [--port 4747] [--open] [--module NAME]   the viewer in the browser, following the folder's .dd files
     dd-live focus <identity>                         take the reader to an identity
     dd-live note <identity> <text> [--tone t]        a bubble on an identity (empty text removes it)
     dd-live highlight <identity>... [--tone t] [--add]
@@ -11,8 +11,9 @@
 
 <folder> holds a domain's .dd files, and may hold instances written in .dd beside them: a file that opens a domain
 block is the domain's, any other .dd file an instance file. The session reloads on every save: the page is dd scene's,
-over the instances when there are any, the findings are dd check's of those instances, and where each node of
-the scene is written is what dd read's document says (DS-1328).
+over the instances when there are any, with the state dd check gives each rule of the domain, and where each node of
+the scene is written is what dd read's document says (DS-1328). What the domain's diagnostics find in the instances is
+what its own wheel finds (DS-1379): the module installed beside driftdomain, called as the domain or as --module says.
 
 The session is driftcore's (drift_core.live, DS-1071): this module is the tool it follows (engine.tool), the shape
 drift_core.live.engine documents, and dd-live is its command line, as driftspec-live is ds's.
@@ -28,6 +29,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 
+from driftdomain.fingerprint import DomainFingerprint
 from driftdomain.installed import Installed
 
 PORT = 4747
@@ -73,6 +75,8 @@ class Declarations:
     def __init__(self, document: dict, folder: str):
         self.folder: str = folder
         self.entities: dict[str, Entity] = {}
+        self.fingerprint: str = DomainFingerprint.of(document)
+        self.domain_name: str = next((d.get("name", "") for d in document.get("domains", [])), "")
         self.written: dict[str, int] = {}  # each kind of declaration, counted as the document holds it
         for domain in document.get("domains", []):
             self.domain(domain)
@@ -207,6 +211,40 @@ class Dd:
         raise RuntimeError(done.stderr.strip() or f"dd {args[0]} exited {done.returncode}")
 
 
+class DomainModule:
+    """A domain's own Python module, as its wheel installs it (DS-1364, DS-1365): run in a process of its own, so a wheel
+    installed anew is the one the next version asks, and one that fails takes no session with it."""
+
+    RUN = ("import importlib, json, sys\n"
+           "try:\n"
+           "    module = importlib.import_module(sys.argv[1])\n"
+           "except ModuleNotFoundError as why:\n"
+           "    if why.name != sys.argv[1]: raise\n"
+           "    sys.exit(3)\n"
+           "said = {'domain': getattr(module, '__domain__', '')}\n"
+           "try:\n"
+           "    store = module.Store()\n"
+           "    store.load(sys.stdin.read())\n"
+           "    store.check()\n"
+           "    said['found'] = json.loads(store.findings_json())\n"
+           "except (TypeError, ValueError) as why:\n"
+           "    said['refused'] = str(why)\n"
+           "json.dump(said, sys.stdout)\n")
+
+    def __init__(self, name: str):
+        self.name: str = name
+
+    def check(self, instances: str, folder: str) -> dict | None:
+        """What it finds in a document of instances: the domain it was generated from, and what it found or why it refused
+        them; None when no such module is installed. Run from `folder`, an empty one, so nothing there is imported."""
+        done = subprocess.run([sys.executable, "-c", self.RUN, self.name], input=instances, capture_output=True, text=True, cwd=folder)
+        if done.returncode == 3:
+            return None
+        if done.returncode:
+            raise RuntimeError(f"the module {self.name} failed: " + (done.stderr.strip().split("\n")[-1] or f"exit {done.returncode}"))
+        return json.loads(done.stdout)
+
+
 def opens_domain(text: str) -> bool:
     """Whether a .dd file is a domain's: its first word, after blank lines and // comments, opens a domain block."""
     for raw in text.split("\n"):
@@ -221,6 +259,7 @@ class Workspace:
     its own, as dd reads them, and every answer of dd read from there. Paths in what it answers are the folder's."""
 
     dd: Dd | None = None  # the dd command every version runs; set by the tests to a double
+    module: str = ""  # the domain's Python module when it is not called as the domain (--module)
 
     def __init__(self, files: dict[str, str]):
         self.files: dict[str, str] = {os.path.realpath(p): t for p, t in files.items()}
@@ -241,6 +280,7 @@ class Workspace:
             with open(target, "w", encoding="utf-8") as out:
                 out.write(text)
         self._report: Report | None = None
+        self._found: tuple[dict, list[Finding]] | None = None
         self._declarations: Declarations | None = None
 
     def command(self) -> Dd:
@@ -252,7 +292,44 @@ class Workspace:
         return [self.domain_dir]
 
     def instances(self) -> list[str]:
-        return ["--instances", self.instances_dir] if self.has_instances else []
+        """What dd scene is told of the instances: where they are, and what the domain's module found when it was run."""
+        if not self.has_instances:
+            return []
+        found, _ = self.found()
+        if not found:
+            return ["--instances", self.instances_dir]
+        path = os.path.join(self.held.name, "findings.json")
+        with open(path, "w", encoding="utf-8") as out:
+            json.dump(found, out)
+        return ["--instances", self.instances_dir, "--findings", path]
+
+    def found(self) -> tuple[dict, list[Finding]]:
+        """What the domain's module finds in the instances, run once, {} when it was not run; and what there is to say of
+        the module itself: it is not installed, or it was generated from another version of the domain."""
+        if self._found is None:
+            declarations = self.declarations()
+            name = self.module or re.sub(r"\W", "_", declarations.domain_name)
+            document = self.command().run(["read", "--instances", self.instances_dir, *self.domain()])
+            empty = os.path.join(self.held.name, "run")
+            os.makedirs(empty, exist_ok=True)
+            said = DomainModule(name).check(document, empty)
+            if said is None:
+                self._found = {}, [self.about_module("W-WHEEL-MISSING", f"no module {name} is installed: the diagnostics were not run on "
+                                                     "the instances; install the domain's wheel, or name its module with --module")]
+            elif said["domain"] == declarations.fingerprint:
+                if "refused" in said:
+                    raise RuntimeError(f"{name}: {said['refused']}")
+                self._found = said["found"], []
+            else:
+                also = f", which refuses the instances: {said['refused']}" if "refused" in said else ""
+                self._found = said.get("found", {}), [self.about_module(
+                    "W-WHEEL-OTHER", f"the module {name} was generated from another version of the domain than this folder's{also}; "
+                    "what the diagnostics say is that version's: build its wheel again and install it")]
+        return self._found
+
+    def about_module(self, code: str, message: str) -> Finding:
+        first = min(p for p, t in self.files.items() if opens_domain(t))
+        return Finding(code, "warning", message, "", Place(first, 1, 1))
 
     def declarations(self) -> Declarations:
         """The places dd read's document gives the domain's declarations, read once."""
@@ -272,20 +349,19 @@ class Workspace:
         return self.command().run(["scene", "-f", "html", *self.instances(), *framing, *self.domain()])
 
     def report(self) -> Report:
-        """dd check's findings of the instances, those of a kept-apart severity as coverage; none without instances."""
+        """What the domain's module finds in the instances, those of a kept-apart severity as coverage, after what there is to
+        say of the module; none without instances."""
         if self._report is None:
-            found: dict = {"findings": [], "coverage": []}
-            if self.has_instances:
-                found = json.loads(self.command().run(["check", *self.domain(), self.instances_dir], fails_ok=True))
+            found, about = self.found() if self.has_instances else ({}, [])
             written = self.declarations().written
-            self._report = Report([self.finding(f) for f in found.get("findings", [])],
+            self._report = Report(about + [self.finding(f) for f in found.get("findings", [])],
                                   [self.finding(f) for f in found.get("coverage", [])],
                                   {"entities": sum(written.get(k, 0) for k in ("entity", "trait", "enum")),
                                    "relations": written.get("ref", 0)})
         return self._report
 
     def finding(self, written: dict) -> Finding:
-        """A finding of dd check with its place in the folder: dd names an instance's file inside the instances it read,
+        """A finding of the domain's module with its place in the folder: dd names an instance's file inside the instances it read,
         and a finding with no subject (a check with no for) at the check, in the domain's files (DS-1328)."""
         at = written.get("location") or {}
         base = self.root if written.get("subject") else self.domain_root
@@ -353,6 +429,7 @@ class Command:
         args = list(argv)
         self.port: int = int(self.option(args, "--port", PORT))
         self.tone: str = self.option(args, "--tone", "accent")
+        self.module: str = self.option(args, "--module", "")
         self.add: bool = "--add" in args
         self.args: list[str] = [a for a in args if a != "--add"]
         self.name: str = self.args[0] if self.args else "serve"
@@ -375,6 +452,7 @@ def main(argv: list[str] | None = None) -> None:
     if command.name == "--version":
         print(f"dd-live {Installed().version()}")
         return
+    Workspace.module = command.module
     engine()
     from drift_core.live.live_contract import LIVE
     from drift_core.live.live_http import serve

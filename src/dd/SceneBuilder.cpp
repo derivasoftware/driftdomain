@@ -14,7 +14,7 @@ using drift::core::scene::SceneDocument;
 
 SceneBuilder::SceneBuilder(const Json& ir, const Json& instances) : ir_(ir), instances_(instances) {}
 
-SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
+SceneDocument SceneBuilder::build(const std::vector<Reported>& found, bool run) const {
   SceneDocument doc;
   // the words dd writes, declared to driftcore, which writes each node's role and tags and composes each row's label;
   // a kind's perspective is a tag of its unit, no category keyed by its identity (DS-1335)
@@ -37,7 +37,7 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found) const {
       const std::string to = SceneFacts::end(rel, "to");
       if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
     }
-  RuleViews rules(ir_, !SceneFacts::list(instances_, "instances").empty());
+  RuleViews rules(ir_, run || !found.empty());
   rules.breach(found, instances_);
   doc.rules = rules.rules();
   // dd's layer first, the metadomain's drawn blocks, generated and checked in (DS-1353); then the domains' style blocks,

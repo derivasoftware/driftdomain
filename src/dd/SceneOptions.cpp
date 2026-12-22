@@ -9,7 +9,7 @@ namespace drift {
 namespace dd {
 
 SceneOptions::SceneOptions(const std::vector<std::string>& named) {
-  static const std::vector<std::string> kValued = {"--instances", "-f", "--focus"};
+  static const std::vector<std::string> kValued = {"--instances", "--findings", "-f", "--focus"};
   for (std::size_t i = 0; i < named.size(); ++i) {
     const bool valued = std::find(kValued.begin(), kValued.end(), named[i]) != kValued.end();
     if (valued && i + 1 == named.size()) dangling_ = named[i];  // an option with no value is no domain's path
@@ -27,11 +27,13 @@ void SceneOptions::read(const std::string& option, const std::string& value) {
   if (option == "--focus") focus_.push_back(value);
   if (option == "-f") format_ = value;
   if (option == "--instances") instances_ = value;
+  if (option == "--findings") findings_ = value;
 }
 
 std::string SceneOptions::refusal() const {
   if (!dangling_.empty()) return dangling_ + " takes a value";
   if (domains_.empty() || (format_ != "json" && format_ != "html")) return "scene takes a domain, and -f json or html";
+  if (!findings_.empty() && instances_.empty()) return "--findings are of the instances: give --instances";
   if (!focus_.empty() && format_ != "html") return "--focus frames a page: give -f html";
   return std::string();
 }
@@ -41,6 +43,8 @@ const std::string& SceneOptions::refused() const { return refused_; }
 const std::vector<std::string>& SceneOptions::domains() const { return domains_; }
 
 const std::string& SceneOptions::instances() const { return instances_; }
+
+const std::string& SceneOptions::findings() const { return findings_; }
 
 bool SceneOptions::page() const { return format_ == "html"; }
 

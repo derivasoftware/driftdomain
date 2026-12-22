@@ -20,8 +20,9 @@ class SceneBuilder {
  public:
   /// The domains of an IR document and an instance document, which may be empty.
   SceneBuilder(const Json& ir, const Json& instances);
-  /// The scene, with `found` (a run of dd check over the instances) as breaches of the rules.
-  drift::core::scene::SceneDocument build(const std::vector<Reported>& found) const;
+  /// The scene, with `found` in the instances as breaches of its diagnostics; `run`: whether they were run, as none
+  /// found says nothing alone (DS-1379).
+  drift::core::scene::SceneDocument build(const std::vector<Reported>& found, bool run = false) const;
 
  private:
   /// A declaration's links: its base and its traits on its unit, its refs from their rows.
