@@ -74,6 +74,7 @@ package driftdomain@driftdomain {
       + wheel() -> bool
       + dd() -> Path
       + runtime_include() -> Path { @requirement REQ-00955-1 }
+      + runtime_typescript() -> Path    // dd_face.js, which every TypeScript face shares
       + style_file() -> Path
       + version() -> str
       + revision() -> str | None
@@ -1377,6 +1378,7 @@ package driftdomain@driftdomain {
         + header() -> str
         + files() -> dict[str, str]
         + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
+        + typescript: bool { @requirement REQ-01764-1 }   // whether that layer's TypeScript face is written too
         + write(out: Path) -> list[Path]
         + static relative(source: str) -> str  // its paths relative to the root, or by their file
         + static main(argv: list[str] | None) -> int
@@ -1927,6 +1929,42 @@ package driftdomain@driftdomain {
         tests/integration/typescript/goldens.test.ts::the parcels domain finds what the engine finds over each of its documents
         tests/integration/typescript/types.test.ts::the types of every domain are read by the compiler
         tests/integration/typescript/types.test.ts::what the domain does not declare is refused at its line
+    }
+    module tsface {
+      class TsFace {                           // a domain's TypeScript face: <prefix>.js, <prefix>.d.ts and dd_face's two
+        @requirement REQ-01764-1
+        + refs model: Model
+        + prefix: str
+        + inverses: list[str]                  // each at its number in the C layer less one
+        + names: dict[str, str]                // each kind's and enum's exported name
+        + files() -> dict[str, str]
+        + store() -> str
+        + static member(name: str) -> str
+        - _names() -> dict[str, str]
+        - static _enum_key(e: Enumeration) -> str
+        - _enum(e: Enumeration) -> str
+        + union(target: str) -> str
+        + inherited(k: Kind) -> list[Kind]
+        + own_inverses(k: Kind) -> dict[str, list[Ref]]
+        + own_members(k: Kind) -> dict[str, tuple[str, Attribute | Ref | list[Ref]]]
+        + members(k: Kind) -> dict[str, tuple[str, Attribute | Ref | list[Ref]]]
+        + access(name: str, what: Attribute | Ref | list[Ref]) -> str
+        + module() -> str
+        + property(member: str, what: Attribute | Ref | list[Ref]) -> tuple[list[str], str | None]
+        + kind_types(k: Kind) -> str
+        + types() -> str
+      }
+    }
+    module tstypes {
+      class TsTypes {                          // an attribute's type as the face gives it or takes it, and how it crosses
+        @requirement REQ-01764-1
+        + enum: Callable[[Enumeration], str]
+        + gives: bool
+        + attribute(a: Attribute) -> str
+        + element(text: str, enums: dict[str, Enumeration]) -> str
+        + static crossing(a: Attribute) -> str
+        + static parts(text: str, enums: dict[str, Enumeration]) -> tuple[str, str]
+      }
     }
     module dsdomain {
       class DsDomain {

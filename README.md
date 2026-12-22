@@ -197,6 +197,48 @@ my_close(s);
 `tests/fixtures/capi/shop` is a shop written as a domain, and `tests/integration/drift/dd/generated/shop_scenarios.c`
 uses its layer from C.
 
+### Its TypeScript face (DS-1367)
+
+With `TYPESCRIPT` after the prefix, the domain also gets a face for TypeScript and JavaScript, in a browser and in Node:
+its C layer built as WebAssembly, a module with a class per kind, and their types. It needs Emscripten (CI's is emsdk
+7.0.0; source its `emsdk_env.sh`, or set `DRIFTDOMAIN_EMXX`).
+
+```cmake
+driftdomain_generate(my_domain DD domains/my C_API my TYPESCRIPT)   # the target my_domain_typescript
+```
+
+`my_domain_generated/typescript` is then whole, to be served or imported as it is, with no build step: `my.js`,
+`my.d.ts`, `my.wasm`, and `dd_face.js` with its types, which every face shares.
+
+```ts
+import { Customer, Order, ShopStore } from "./shop.js";
+
+const store = await ShopStore.open(fetch("shop.wasm"));        // in Node: ShopStore.open(await readFile("shop.wasm"))
+store.load(json);                                              // a dd-ir/0 document: all of it, or none
+const ana = store.find(Customer, "ana") ?? new Customer(store, "ana", { vip: true });
+const order = new Order(store, "first", { placedBy: ana });
+order.total = 12;                                              // a value of another type throws a Refusal
+order.items.add("IT-1");                                       // an entity, or a name that may name nothing yet
+for (const o of ana.orders) console.log(o.name, o.status);
+for (const f of store.check()) console.log(f.code, f.message, f.entity === order);   // what dd check finds
+store.delete(order);
+```
+
+- **An entity is a reference to its value in the store**, the same object each time it is given. Once deleted, using it
+  throws.
+- **Names are the `.dd`'s in camel case**: `placed-by` is `placedBy`. One every entity has (`name`, `kind`, `store`)
+  takes a `_`: an attribute `kind` is `kind_`. A ref named as an attribute of its kind takes `Ref`.
+- **Any property may be `undefined`**: a store may be half made, and only `check` says what lacks. Assigning `undefined`
+  takes a value back to its default or to none.
+- **A list, a set or a map is given as a copy**: to change it, assign a new one. A ref to many is changed in place
+  (`add`, `delete`, `clear`), or assigned whole from entities.
+- **A refused call throws a `Refusal`**, from `dd_face.js`, with the C layer's status and its message, and changed nothing.
+- An int past what a number holds exactly (2^53) is refused when it is written and when it is read.
+- **There is nothing to close**: a store is one instance of the module, freed with its object. To open many, compile the
+  module once: `WebAssembly.compile`, then `open(module)`.
+
+Its tests are a CMake project of their own, `tests/integration/typescript`, whose `CMakeLists.txt` says how to run them.
+
 ## The driftspec domain, as ds's own C++ (DS-968)
 
 DriftSpec's domain is driftspec's own (DS-1190): `domains/driftspec` in `.dd` (from the PoC, `spike/dd-poc-domains`
