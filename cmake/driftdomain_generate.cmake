@@ -129,6 +129,11 @@ function(driftdomain_generate target)
     set(msvc /utf-8 /permissive- /Zc:__cplusplus /bigobj)
   endif()
   target_compile_options(${target} PRIVATE ${msvc})
+  if(MSVC)
+    # MSVC's new lambda processor refuses a lambda in the condition of a loop whose range is one ("C2011: class
+    # type redefinition"), which a check over members or listed words is; its former one takes them
+    target_compile_options(${target} PRIVATE /Zc:lambda-)
+  endif()
 
   if(GEN_C_API)
     set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -205,7 +210,9 @@ function(driftdomain_generate target)
     endif()
     set_target_properties(${target}_python PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_VISIBILITY_PRESET hidden
                                                       VISIBILITY_INLINES_HIDDEN ON PREFIX "" OUTPUT_NAME "${GEN_PYTHON}" SUFFIX "${suffix}"
-                                                      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}_python")
+                                                      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}_python"
+                                                      # MSVC's linker writes a <module>.lib nobody links, which is not to be the domain's own
+                                                      ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}_python_link")
     if(APPLE)
       target_link_options(${target}_python PRIVATE "LINKER:-undefined,dynamic_lookup")
     elseif(UNIX)

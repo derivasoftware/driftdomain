@@ -4,11 +4,11 @@ findings. dd is a double here; the
 integration test over the installed wheel runs the real one under the real session."""
 import json
 import os
-import stat
 import sys
 from pathlib import Path
 
 import pytest
+from programs import program
 
 from driftdomain import live
 
@@ -99,12 +99,12 @@ class TestDeclarations:
     def test_names_every_unit_row_and_check_as_dd_scene_names_its_node_at_the_place_the_document_gives(self):
         found = live.Declarations(DOCUMENT, "/w").entities
         animal = found["zoo:beasts.animal"]
-        assert (animal.kind, animal.name, animal.location) == ("entity", "animal", live.Place("/w/zoo.dd", 11, 15))
-        assert found["zoo:beasts.animal#attr:diet"].location == live.Place("/w/zoo.dd", 13, 13)
+        assert (animal.kind, animal.name, animal.location) == ("entity", "animal", live.Place(os.path.normpath("/w/zoo.dd"), 11, 15))
+        assert found["zoo:beasts.animal#attr:diet"].location == live.Place(os.path.normpath("/w/zoo.dd"), 13, 13)
         assert found["zoo:beasts.animal#ref:mother"].kind == "ref"
         assert found["zoo:beasts.named"].kind == "trait" and found["zoo:beasts.named#attr:name"].kind == "attribute"
-        assert found["zoo:beasts.diet"].location == live.Place("/w/zoo.dd", 5, 5)
-        assert found["zoo:beasts.birds.bird#attr:wings"].location == live.Place("/w/birds/bird.dd", 3, 3)
+        assert found["zoo:beasts.diet"].location == live.Place(os.path.normpath("/w/zoo.dd"), 5, 5)
+        assert found["zoo:beasts.birds.bird#attr:wings"].location == live.Place(os.path.normpath("/w/birds/bird.dd"), 3, 3)
         assert (found["zoo:W-ONE#1"].kind, found["zoo:W-TWO#2"].location.line) == ("rule", 26)
 
     def test_a_declaration_the_document_gives_no_place_has_none_and_still_counts(self):
@@ -114,8 +114,8 @@ class TestDeclarations:
 
     def test_lists_the_declarations_written_in_one_file(self):
         model = live.DomainModel(live.Declarations(DOCUMENT, "/w"))
-        assert {e.id for e in model.in_file("/w/birds/bird.dd")} == {"zoo:beasts.birds.bird", "zoo:beasts.birds.bird#attr:wings"}
-        assert "zoo:beasts.cat" in {e.id for e in model.in_file("/w/zoo.dd")}
+        assert {e.id for e in model.in_file(os.path.normpath("/w/birds/bird.dd"))} == {"zoo:beasts.birds.bird", "zoo:beasts.birds.bird#attr:wings"}
+        assert "zoo:beasts.cat" in {e.id for e in model.in_file(os.path.normpath("/w/zoo.dd"))}
 
 
 class TestWorkspace:
@@ -173,12 +173,8 @@ class TestWorkspace:
 
 class TestCommand:
     def test_the_dd_command_answers_its_output_and_raises_a_refusal_with_what_dd_said(self, tmp_path):
-        fake = tmp_path / "dd"
-        fake.write_text(f"#!{sys.executable}\nimport sys\nprint('out:' + sys.argv[1])\n"
-                        "sys.stderr.write('refused ' + sys.argv[1])\nsys.exit({'scene': 0, 'check': 1}.get(sys.argv[1], 2))\n",
-                        encoding="utf-8")
-        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
-        dd = live.Dd(str(fake))
+        dd = live.Dd(program(tmp_path / "dd", "import sys\nprint('out:' + sys.argv[1])\nsys.stderr.write('refused ' + sys.argv[1])\n"
+                             "sys.exit({'scene': 0, 'check': 1}.get(sys.argv[1], 2))\n"))
         assert dd.run(["scene"]).strip() == "out:scene"
         assert dd.run(["check"], fails_ok=True).strip() == "out:check"
         with pytest.raises(RuntimeError, match="refused check"):

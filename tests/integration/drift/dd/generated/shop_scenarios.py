@@ -247,7 +247,7 @@ def findings_of(document):
     with open(document, "rb") as f:
         s.load(f.read())
     s.check()
-    sys.stdout.write(s.findings_json())
+    sys.stdout.buffer.write(s.findings_json().encode())  # its bytes: Windows writes a text's lines its own way
 
 
 def held_bytes():

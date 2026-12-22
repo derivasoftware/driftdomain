@@ -68,7 +68,7 @@ TEST_F(TestInstanceReader, TakesItsKindsDomainOffANameAndRefusesAnotherDomain) {
     drift::dd::InstanceReader::document(root_.string(), "d");
     ADD_FAILURE() << "a name of another domain is read";
   } catch (const drift::dd::LoadError& e) {
-    EXPECT_EQ(std::string(e.what()), (root_ / "x.dd").string() + ":1:1: alpha:IT-1 is written in the domain alpha, and its kind d:item "
+    EXPECT_EQ(std::string(e.what()), (root_ / "x.dd").generic_string() + ":1:1: alpha:IT-1 is written in the domain alpha, and its kind d:item "
                                       "is of d: write another spec's id with its domain first, d:alpha:IT-1");
   }
 }
