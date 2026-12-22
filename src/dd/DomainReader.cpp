@@ -7,10 +7,10 @@
 namespace drift {
 namespace dd {
 
-DomainReader::DomainReader(const Names& names)
+DomainReader::DomainReader(const Names& names, DiagnosticLogic& logic)
     : names_(names),
       kinds_(names),
-      checks_(names, kinds_),
+      checks_(names, kinds_, logic),
       items_{{"module", &DomainReader::module},         {"entity", &DomainReader::entity},     {"enum", &DomainReader::enumeration},
              {"trait", &DomainReader::trait},           {"check", &DomainReader::check},       {"relation", &DomainReader::relationItem},
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},

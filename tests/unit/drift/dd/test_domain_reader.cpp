@@ -18,7 +18,8 @@ TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
                      "   f: \"eff\"\n  }\n"
                      "  order { m.e }\n  code W-X : warning \"means\"\n}\n"}});
   const Names names(trees);
-  DomainReader reader(names);
+  drift::dd::DiagnosticLogic logic(trees, names);
+  DomainReader reader(names, logic);
   const Json domain = reader.domain(trees[0], ParsedDd::first(trees[0].root(), "domain"));
   EXPECT_EQ(domain["uses"].dump(), R"(["other"])");
   EXPECT_EQ(domain["entities"][0]["name"], "m.e");
@@ -37,7 +38,8 @@ TEST(TestDomainReader, ReadsACodesNoteAfterItsFix) {
   const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
       {{"a.dd", "domain d {\n  code W-X : warning \"means\" fix \"do\" note \"of the code (DS-1)\"\n  code E-Y : error \"is\"\n}\n"}});
   const Names names(trees);
-  DomainReader reader(names);
+  drift::dd::DiagnosticLogic logic(trees, names);
+  DomainReader reader(names, logic);
   const Json domain = reader.domain(trees[0], ParsedDd::first(trees[0].root(), "domain"));
   EXPECT_EQ(domain["codes"].dump(),
             R"j([{"code":"W-X","severity":"warning","meaning":"means","fix":"do","note":"of the code (DS-1)"},{"code":"E-Y","severity":"error","meaning":"is"}])j");
@@ -49,7 +51,8 @@ TEST(TestDomainReader, ReadsALayer) {
   const std::vector<drift::dd::SyntaxTree> trees =
       parsed.trees({{"a.dd", "layer l uses a, b {\n  relation r {\n    from a:x many\n    to b:y\n  }\n}\n"}});
   const Names names(trees);
-  const DomainReader reader(names);
+  drift::dd::DiagnosticLogic logic(trees, names);
+  const DomainReader reader(names, logic);
   EXPECT_EQ(
       reader.layer(trees[0], ParsedDd::first(trees[0].root(), "layer")).dump(),
       R"({"name":"l","uses":["a","b"],"relations":[{"name":"r","base":"about","from":{"entity":"a:x","many":true},"to":{"entity":"b:y"}}]})");

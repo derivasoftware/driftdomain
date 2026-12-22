@@ -1,0 +1,6 @@
+// one more case of a code declared in another file, which takes its severity
+domain q {
+  module late {
+    diagnostic W-GIFT { for order x where x.n > 2 message "{x} is big" }
+  }
+}

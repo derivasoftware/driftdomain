@@ -139,8 +139,11 @@ module.exports = grammar({
     // braces; with neither severity nor texts, one more case of a code declared elsewhere in the domain
     diagnostic: $ => seq('diagnostic', field('code', $.name), choice(
       seq(':', field('severity', $.name), optional(field('meaning', $.doc)), optional(seq('fix', field('fix', $.doc))),
-        optional(seq('note', field('note', $.doc))), optional($._case)),
-      $._case)),
+        optional(seq('note', field('note', $.doc))), optional($._finding_case)),
+      $._finding_case)),
+    // the logic of a diagnostic's case: a rule's, over the domain's instances, then how its finding is told
+    _finding_case: $ => seq('{', optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
+      repeat(choice($.rule_where, $.rule_holds, $.rule_never, $._told)), '}'),
     // a rule of the domain's own design (DS-1379), written as DriftSpec writes a rule: what it speaks about (for), which of
     // them (where) and what holds of each or must never happen, literals joined by commas over the metadomain's kinds and
     // relations. A name of the domain stands for what it names, any other bare name is a variable
@@ -160,15 +163,15 @@ module.exports = grammar({
     rule_holds: $ => seq('holds', $._literals),
     rule_never: $ => seq('never', $._literals),
     _literals: $ => seq($.rule_literal, repeat(seq(',', $.rule_literal))),
-    rule_literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call_atom)),
+    rule_literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call)),
     relation_atom: $ => seq(field('left', $._type_name), field('relation', $.name), field('right', $._type_name)),
     kind_atom: $ => seq(field('left', $._type_name), 'is', field('kind', $.name)),
-    in_atom: $ => seq(field('left', $._type_name), 'in', field('right', $._type_name)),
-    call_atom: $ => seq(field('definition', $.name), '(', field('argument', $._type_name), repeat(seq(',', field('argument', $._type_name))), ')'),
+    in_atom: $ => seq(field('left', $._term), 'in', field('right', $._term)),
     compare_atom: $ => seq(field('left', $._term), field('operator', choice('=', '!=', '<', '<=', '>', '>=', 'matches')), field('right', $._term)),
-    _term: $ => choice($.property_term, $._type_name, $.boolean, $.number, $.string),
+    // a value, a name or what a function makes of them (count, written, unknown...), which only a diagnostic may call (DS-1379)
+    _term: $ => choice($.property_term, $._type_name, $.boolean, $.number, $.string, $.list, $.call, $.count, $.first),
     property_term: $ => seq(field('property', choice('name', 'id', 'kind')), '(', field('of', $.name), ')'),
-    // the logic of a check or a diagnostic's case
+    // the logic of a check
     _case: $ => seq('{',
       // no `for`: one evaluation over the workspace, a finding with no subject
       optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
@@ -179,6 +182,10 @@ module.exports = grammar({
         seq('where', field('where', $._expression)),
         // no never/always: every binding that passes `where` is a finding
         seq(field('quantifier', choice('never', 'always')), field('condition', $._expression)),
+        $._told,
+        seq('fix', field('fix', $.string)))), '}'),
+    // how a finding is told: its values, its subject, its place, what it binds and what it says
+    _told: $ => choice(
         // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
         seq('values', '{', repeat($.value_entry), '}'),
         // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
@@ -188,8 +195,7 @@ module.exports = grammar({
         seq('place', 'at', field('place', $._primary)),
         // `binds E, ...`: the entities the finding binds besides its subject, each a variable the check binds (DS-1126)
         seq('binds', field('binds', $.name), repeat(seq(',', field('binds', $.name)))),
-        seq('message', field('message', $.string)),
-        seq('fix', field('fix', $.string)))), '}'),
+        seq('message', field('message', $.string))),
     _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),
     // PROVISIONAL: `group g of class c by c.name`: each group of instances with the same key, in instance order
     group_binding: $ => seq('group', field('variable', $.name), 'of', field('kind', $._type_name), field('member', $.name),

@@ -114,7 +114,7 @@ domain shop {
             (name)
             (name)))
         (rule_literal
-          (call_atom
+          (call
             (name)
             (name)
             (name)))))))
@@ -150,11 +150,11 @@ domain shop {
       (binding
         (name)
         (name))
-      (comparison
-        (member
-          (name)
-          (name))
-        (number))
+      (rule_where
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (number))))
       (string))
     (diagnostic
       (name)
@@ -166,9 +166,11 @@ domain shop {
       (binding
         (name)
         (name))
-      (call
-        (name)
-        (member
-          (name)
-          (name)))
+      (rule_never
+        (rule_literal
+          (call
+            (name)
+            (member
+              (name)
+              (name)))))
       (string))))

@@ -252,6 +252,13 @@ target_link_libraries(test_generated_outside PRIVATE generated_outside GTest::gt
 set_target_properties(test_generated_outside PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_outside PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
 add_test(NAME test_generated_outside COMMAND test_generated_outside)
+# diagnostics and definitions (DS-1379): the store generated from a domain written with them finds what the engine does
+driftdomain_generate(generated_diagnostics DD "${CMAKE_SOURCE_DIR}/tests/fixtures/diagnostics/new")
+add_executable(test_generated_diagnostics tests/integration/drift/dd/generated/test_generated_diagnostics.cpp)
+target_link_libraries(test_generated_diagnostics PRIVATE generated_diagnostics driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_diagnostics PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_diagnostics PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
+add_test(NAME test_generated_diagnostics COMMAND test_generated_diagnostics)
 # forms: predicate calls (recursive), the in operator, report at a ref, doubled braces in a message (DS-964)
 driftdomain_generate(generated_forms IR "${engine_fixtures}/forms.ir.json" C_API domain)
 # type-families: a domain's named types at any depth, an enum inside a collection, a map's default (DS-964)

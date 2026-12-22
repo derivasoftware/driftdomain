@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/dd/DiagnosticLogic.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/KindReader.hpp"
 #include "drift/dd/Names.hpp"
@@ -17,7 +18,7 @@ namespace dd {
 /// kind by a key, the cycles of a ref, the members of a collection), where it holds, what it asserts and what it says.
 class CheckReader {
  public:
-  CheckReader(const Names& names, const KindReader& kinds) : names_(names), kinds_(kinds) {}
+  CheckReader(const Names& names, const KindReader& kinds, DiagnosticLogic& logic) : names_(names), kinds_(kinds), logic_(logic) {}
 
   Json check(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   /// A diagnostic's case (DS-1379), as a check of its code; its severity is empty when the diagnostic writes none here,
@@ -45,6 +46,7 @@ class CheckReader {
 
   const Names& names_;
   const KindReader& kinds_;
+  DiagnosticLogic& logic_;  ///< what the literals of a diagnostic say (DS-1379)
 };
 
 }  // namespace dd

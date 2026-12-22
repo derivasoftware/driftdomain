@@ -79,10 +79,12 @@ Json DesignRuleReader::literal(const SyntaxTree& tree, TSNode node) {
   if (type == "relation_atom") out["relation"] = tree.text(SyntaxTree::field(atom, "relation"));
   if (type == "kind_atom") out["is"] = tree.text(SyntaxTree::field(atom, "kind"));
   if (type == "in_atom") out["in"] = true;
-  if (type == "call_atom") {
-    out["call"] = tree.text(SyntaxTree::field(atom, "definition"));
+  if (type == "call") {
+    const TSNode applied = SyntaxTree::field(atom, "function");
+    out["call"] = tree.text(applied);
     out["terms"] = Json::array();
-    for (const TSNode a : SyntaxTree::fields(atom, "argument")) out["terms"].push_back(term(tree, a));
+    for (const TSNode a : SyntaxTree::kids(atom))
+      if (!ts_node_eq(a, applied)) out["terms"].push_back(term(tree, a));
     out["line"] = ts_node_start_point(node).row + 1;
     return out;
   }
@@ -99,6 +101,8 @@ Json DesignRuleReader::term(const SyntaxTree& tree, TSNode node) {
     return Json::object({{"of", tree.text(SyntaxTree::field(node, "of"))}, {"property", tree.text(SyntaxTree::field(node, "property"))}});
   if (type == "boolean") return Json::object({{"value", "\"" + tree.text(node) + "\""}});  // the word a field holds
   if (type == "number" || type == "string") return Json::object({{"value", tree.text(node)}});
+  if (type != "name" && type != "dotted_name" && type != "qualified_name")
+    throw ReadError(tree.place(node) + ": a rule reads names and values: " + tree.text(node) + " is for diagnostics");
   return Json::object({{"name", tree.text(node)}});
 }
 

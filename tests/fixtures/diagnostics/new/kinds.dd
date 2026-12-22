@@ -1,0 +1,20 @@
+// A small domain whose logic is written with diagnostics and definitions (DS-1379); ../old writes the same with codes,
+// checks and predicates, and the two find the same in ../instances.dd.
+domain q {
+  enum state { open, paid }
+  trait dated { attribute year: int? }
+  entity client : static { attribute vip: bool? }
+  entity order : static {
+    trait dated
+    ref by -> client [0..1] : names
+    ref after -> order [0..*] : names inverse before
+    attribute n: int
+    attribute s: state?
+  }
+  entity gift : order { }
+  module places {
+    trait seen { attribute spot: text? }
+    entity shop : static { trait seen }
+    entity stall : static { trait seen }
+  }
+}

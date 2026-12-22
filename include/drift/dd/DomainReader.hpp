@@ -21,7 +21,7 @@ namespace dd {
 /// domain, for the document to apply over every file.
 class DomainReader {
  public:
-  explicit DomainReader(const Names& names);
+  DomainReader(const Names& names, DiagnosticLogic& logic);
   /// What the checks read so far refused, each at its place (DS-1001).
   const std::vector<std::string>& refused() const { return kinds_.refused(); }
 

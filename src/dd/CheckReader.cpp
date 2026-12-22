@@ -40,6 +40,7 @@ Json CheckReader::logic(const SyntaxTree& tree, TSNode node, const Scope& scope,
   }
   out["for"] = bindings;
   clauses(tree, node);
+  if (SyntaxTree::type(node) == "diagnostic") logic_.read(tree, node, scope, out, bound);
   tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
   out["location"] = tree.location(node);  // where it is written (DS-1328)
   if (tree.clauses()) out["clauses"] = CheckClauses::of(tree, node);  // as written, when asked (DS-1374)
@@ -49,22 +50,23 @@ Json CheckReader::logic(const SyntaxTree& tree, TSNode node, const Scope& scope,
 // the grammar reads a check's clauses after for as a repeat, any order and any number: here they are held to one order,
 // each once, so the texts read are those the grammar's seq of optionals read (DS-1054)
 void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
-  static const char* const kNames[] = {"where", "never/always", "values", "report at", "place at", "binds", "message", "fix"};
+  const bool check = SyntaxTree::type(node) == "check";
+  const std::string claim = check ? "never/always" : "holds/never";
+  const std::string names[] = {"where", claim, "values", "report at", "place at", "binds", "message", "fix"};
   int last = -1;
   bool inside = false;  // past the brace: a diagnostic's own fix is written before it (DS-1379)
-  for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
-    const TSNode child = ts_node_child(node, i);
+  for (const TSNode child : CheckClauses::tokens(node)) {
     inside = inside || std::string(ts_node_type(child)) == "{";
     if (!inside) continue;
     const int at = ts_node_is_named(child) ? -1 : rank(ts_node_type(child));
     if (at < 0) continue;
     const std::string where = tree.place(child) + ": " + said(tree, node);
-    if (at == kFix && SyntaxTree::type(node) != "check")
+    if (at == kFix && !check)
       throw ReadError(where + " writes fix in a case: how to fix it is said once, before the brace");
-    if (at == last) throw ReadError(where + " writes " + kNames[at] + " twice: a check writes each clause once");
+    if (at == last) throw ReadError(where + " writes " + names[at] + " twice: a " + SyntaxTree::type(node) + " writes each clause once");
     if (at < last)
-      throw ReadError(where + " writes " + kNames[at] + " after " + kNames[last] +
-                      ": a check's clauses go where, never/always, values, report at, place at, binds, message, fix");
+      throw ReadError(where + " writes " + names[at] + " after " + names[last] + ": a " + SyntaxTree::type(node) + "'s clauses go where, " + claim +
+                      ", values, report at, place at, binds, message" + (check ? ", fix" : ""));
     last = at;
   }
 }
@@ -74,7 +76,7 @@ std::string CheckReader::said(const SyntaxTree& tree, TSNode node) {
 }
 
 int CheckReader::rank(const std::string& keyword) {
-  static const std::map<std::string, int> kRank = {{"where", 0}, {"never", 1}, {"always", 1},  {"values", 2}, {"report", 3},
+  static const std::map<std::string, int> kRank = {{"where", 0}, {"never", 1}, {"always", 1}, {"holds", 1},  {"values", 2}, {"report", 3},
                                                    {"place", 4}, {"binds", 5}, {"message", 6}, {"fix", kFix}};
   const auto found = kRank.find(keyword);
   return found == kRank.end() ? -1 : found->second;
@@ -116,7 +118,9 @@ Json CheckReader::binding(const SyntaxTree& tree, TSNode node, const Scope& scop
 }
 
 std::string CheckReader::kindOf(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
-  return names_.resolve(tree.text(SyntaxTree::field(node, "kind")), "entity", scope);
+  const std::string written = tree.text(SyntaxTree::field(node, "kind"));
+  const std::string entity = names_.resolve(written, "entity", scope);  // else a trait, for each entity that uses it (DS-1379)
+  return entity != written ? entity : names_.resolve(written, "trait", scope);
 }
 
 // the key reads the variables bound before it and the member

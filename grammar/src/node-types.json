@@ -760,40 +760,6 @@
     }
   },
   {
-    "type": "call_atom",
-    "named": true,
-    "fields": {
-      "argument": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "dotted_name",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "qualified_name",
-            "named": true
-          }
-        ]
-      },
-      "definition": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "chain",
     "named": true,
     "fields": {},
@@ -1249,7 +1215,23 @@
             "named": true
           },
           {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "dotted_name",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "list",
             "named": true
           },
           {
@@ -1317,7 +1299,23 @@
             "named": true
           },
           {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "dotted_name",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "list",
             "named": true
           },
           {
@@ -1897,90 +1895,12 @@
           }
         ]
       },
-      "condition": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "all",
-            "named": true
-          },
-          {
-            "type": "and",
-            "named": true
-          },
-          {
-            "type": "any",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call",
-            "named": true
-          },
-          {
-            "type": "comparison",
-            "named": true
-          },
-          {
-            "type": "count",
-            "named": true
-          },
-          {
-            "type": "first",
-            "named": true
-          },
-          {
-            "type": "implies",
-            "named": true
-          },
-          {
-            "type": "list",
-            "named": true
-          },
-          {
-            "type": "member",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "not",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "or",
-            "named": true
-          },
-          {
-            "type": "parenthesized",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      },
       "fix": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
             "type": "doc",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
@@ -2069,20 +1989,6 @@
           }
         ]
       },
-      "quantifier": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "always",
-            "named": false
-          },
-          {
-            "type": "never",
-            "named": false
-          }
-        ]
-      },
       "severity": {
         "multiple": false,
         "required": false,
@@ -2094,80 +2000,6 @@
         ]
       },
       "subject": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "all",
-            "named": true
-          },
-          {
-            "type": "and",
-            "named": true
-          },
-          {
-            "type": "any",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call",
-            "named": true
-          },
-          {
-            "type": "comparison",
-            "named": true
-          },
-          {
-            "type": "count",
-            "named": true
-          },
-          {
-            "type": "first",
-            "named": true
-          },
-          {
-            "type": "implies",
-            "named": true
-          },
-          {
-            "type": "list",
-            "named": true
-          },
-          {
-            "type": "member",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "not",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "or",
-            "named": true
-          },
-          {
-            "type": "parenthesized",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      },
-      "where": {
         "multiple": true,
         "required": false,
         "types": [
@@ -2260,6 +2092,18 @@
         },
         {
           "type": "group_binding",
+          "named": true
+        },
+        {
+          "type": "rule_holds",
+          "named": true
+        },
+        {
+          "type": "rule_never",
+          "named": true
+        },
+        {
+          "type": "rule_where",
           "named": true
         },
         {
@@ -3272,7 +3116,27 @@
         "required": true,
         "types": [
           {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "dotted_name",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "list",
             "named": true
           },
           {
@@ -3280,7 +3144,19 @@
             "named": true
           },
           {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "property_term",
+            "named": true
+          },
+          {
             "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "string",
             "named": true
           }
         ]
@@ -3290,7 +3166,27 @@
         "required": true,
         "types": [
           {
+            "type": "boolean",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "count",
+            "named": true
+          },
+          {
             "type": "dotted_name",
+            "named": true
+          },
+          {
+            "type": "first",
+            "named": true
+          },
+          {
+            "type": "list",
             "named": true
           },
           {
@@ -3298,7 +3194,19 @@
             "named": true
           },
           {
+            "type": "number",
+            "named": true
+          },
+          {
+            "type": "property_term",
+            "named": true
+          },
+          {
             "type": "qualified_name",
+            "named": true
+          },
+          {
+            "type": "string",
             "named": true
           }
         ]
@@ -4869,7 +4777,7 @@
       "required": true,
       "types": [
         {
-          "type": "call_atom",
+          "type": "call",
           "named": true
         },
         {

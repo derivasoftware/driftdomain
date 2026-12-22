@@ -24,7 +24,8 @@ TEST(TestCheckReader, ReadsACheckAndItsBindings) {
                      "  predicate p(c a) :\n    empty(a.inherits)\n}\n"}});
   const Names names(trees);
   const KindReader kinds(names);
-  const CheckReader checks(names, kinds);
+  drift::dd::DiagnosticLogic logic(trees, names);
+  const CheckReader checks(names, kinds, logic);
   const std::vector<TSNode> found = drift::dd::SyntaxTree::named(ParsedDd::first(trees[0].root(), "domain"), {"check"});
   const Json group = checks.check(trees[0], found[0], Scope("d", {}));
   EXPECT_EQ(
@@ -50,7 +51,8 @@ TEST(TestCheckReader, ABareEnumValueInACheckIsTheEnumsThoughAnAttributeIsCalledS
                      "    never empty(x.name)\n  }\n}\n"}});
   const Names names(trees);
   const KindReader kinds(names);
-  const CheckReader checks(names, kinds);
+  drift::dd::DiagnosticLogic logic(trees, names);
+  const CheckReader checks(names, kinds, logic);
   const Json check = checks.check(trees[0], ParsedDd::first(ParsedDd::first(trees[0].root(), "domain"), "check"), Scope("d", {}));
   EXPECT_EQ(check["where"].dump(), R"({"op":"==","l":{"path":["x","method"]},"r":{"enum":"test"}})");
   const TSNode where = drift::dd::SyntaxTree::field(ParsedDd::first(trees[0].root(), "check"), "where");
@@ -85,7 +87,8 @@ class TestCheckClauses : public ::testing::Test {
     const KindReader kinds(names);
     const TSNode check = drift::dd::SyntaxTree::named(ParsedDd::first(trees[0].root(), "domain"), {"check"})[0];
     try {
-      CheckReader(names, kinds).check(trees[0], check, Scope("d", {}));
+      drift::dd::DiagnosticLogic logic(trees, names);
+      CheckReader(names, kinds, logic).check(trees[0], check, Scope("d", {}));
     } catch (const ReadError& e) {
       return e.what();
     }

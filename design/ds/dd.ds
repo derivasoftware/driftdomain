@@ -1190,7 +1190,8 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       - kinds_: KindReader
-      + CheckReader(names: Names, kinds: KindReader)
+      - logic_: DiagnosticLogic
+      + CheckReader(names: Names, kinds: KindReader, logic: DiagnosticLogic)
       + check(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + predicate(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - binding(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json   // null for a child that is none
@@ -1205,6 +1206,7 @@ package driftdomain@drift {
       @requirement REQ-01777-1
       + static of(tree: SyntaxTree, node: TSNode) -> Json          // [[word, text], ...]
       + static ofRule(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01782-1 }   // a trait's or a member's rule's
+      + static tokens(node: TSNode) -> std::vector<TSNode>       // its children, those of a where, holds or never in its place
       - static begins(token: std::string) -> bool
       - static between(check: std::string, column: std::size_t, from: std::size_t, start: std::size_t, end: std::size_t) -> std::string
     }
@@ -1216,7 +1218,7 @@ package driftdomain@drift {
       - owns checks_: CheckReader
       - items_: std::map<std::string, Item>  // a domain item's reader, by its node's type
       - orders_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>
-      + DomainReader(names: Names)
+      + DomainReader(names: Names, logic: DiagnosticLogic)
       + refused() -> std::vector<std::string> { @requirement REQ-00918-1 }
       + domain(tree: SyntaxTree, node: TSNode) -> Json
       + layer(tree: SyntaxTree, node: TSNode) -> Json
@@ -1227,6 +1229,9 @@ package driftdomain@drift {
       - enumeration(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - trait(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - check(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - diagnostic(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01784-1 }   // a code, a case of it, or both
+      - domainRule(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01785-1 }
+      - definition(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01788-1 }
       - relationItem(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - typeAlias(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - rename(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
@@ -1274,31 +1279,125 @@ package driftdomain@drift {
       - entity(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
     }
 
-    class ConceptWarnings {                  // what a domain leaves unsaid of its concepts: advice, no finding (DS-1376)
-      @requirement REQ-01781-1
-      - entities_: std::map<std::string, const Json*>   // by domain:name
-      - traits_: std::map<std::string, const Json*>     // by domain:name, one at the top of a file by its name
-      - checked_: std::set<std::string>          // the entities and traits a check or a layer's rule reaches
-      - many warnings_: std::vector<std::string>
-      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by the document's order
-      - ConceptWarnings(document: Json)
-      - entity(domain: std::string, written: Json) -> void
-      - chain(qualified: std::string) -> std::vector<std::string>   // the entity and its ancestors, the nearest first
-      - reached(chain: std::vector<std::string>) -> bool
-      - ranged(domain: std::string, expression: Json) -> void   // the kinds its any and all range over
-      - check(domain: std::string, written: Json) -> void
-      - static ruled(declared: Json) -> bool
+    class DesignRuleReader {                 // a rule of the domain's design, or a definition, into the document (DS-1379)
+      @requirement REQ-01785-1
+      + static rule(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json fails ReadError
+      + static definition(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json fails ReadError { @requirement REQ-01788-1 }
+      - static text(tree: SyntaxTree, node: TSNode, whole: std::string, out: Json) -> void
+      - static ranges(tree: SyntaxTree, clause: TSNode) -> Json
+      - static literals(tree: SyntaxTree, clause: TSNode) -> Json
+      - static literal(tree: SyntaxTree, node: TSNode) -> Json
+      - static term(tree: SyntaxTree, node: TSNode) -> Json
+    }
+
+    class DiagnosticLogic {                  // a diagnostic's literals as the expressions a check has (DS-1379)
+      @requirement REQ-01784-1
+      - names_: Names
+      - definitions_: std::map<std::string, Defined>                                        // by domain and name
+      - relations_: std::map<std::string, std::set<std::pair<std::string, std::string>>>    // a ref's or an inverse's name: from and to
+      - parents_: std::map<std::string, std::string>
+      - named_: std::map<std::string, std::map<std::string, std::string>>                   // by definition, the kinds to its predicate
+      - predicates_: std::map<std::string, Json>                                            // by domain
+      - applies_: std::map<std::string, std::vector<std::pair<std::string, bool>>>          // a definition, those it applies, negated or not
+      - places_: std::map<std::string, std::string>
+      + DiagnosticLogic(trees: std::vector<SyntaxTree>, names: Names)
+      + read(tree: SyntaxTree, node: TSNode, scope: Scope, out: Json, out_bound: std::vector<std::string>) -> void fails ReadError
+      + predicates(domain: std::string) -> Json fails ReadError { @requirement REQ-01788-1 }
+      - static literals(clause: TSNode) -> std::vector<TSNode>
+      - steps(at: Reading, literals: std::vector<TSNode>, kinds: Kinds) -> std::vector<Step>   // each variable bound before it is read
+      - step(at: Reading, literal: TSNode, kinds: Kinds, out: Step) -> bool
+      - relation(at: Reading, atom: TSNode, kinds: Kinds, out: Step) -> bool
+      - is(at: Reading, atom: TSNode, kinds: Kinds, out: Step) -> bool
+      - among(at: Reading, atom: TSNode, kinds: Kinds, out: Step) -> bool
+      - compare(at: Reading, atom: TSNode, kinds: Kinds, out: Step) -> bool
+      - call(at: Reading, atom: TSNode, kinds: Kinds, negated: bool, out: Step) -> bool
+      - applied(at: Reading, atom: TSNode, name: std::string, kinds: std::vector<std::string>, negated: bool) -> std::string { @requirement REQ-01788-1 }   // a definition's predicate over those kinds
+      - static some(steps: std::vector<Step>, first: std::size_t) -> Json
+      - static joined(op: const char*, left: Json, right: Json) -> Json
+      - operand(at: Reading, node: TSNode, kinds: Kinds, out: Json) -> bool
+      - static path(dotted: std::string) -> Json
+      - target(kind: std::string, relation: std::string) -> std::string
+      - static refuse(at: Reading, node: TSNode, what: std::string) -> void fails ReadError
+    }
+
+    class DiagnosticUses {                   // the severities a domain has and the codes it declares, and where it writes another (DS-1379)
+      @requirement REQ-01787-1
+      - many errors_: std::vector<std::string>
+      + static refused(trees: std::vector<SyntaxTree>) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - declared(tree: SyntaxTree, domain: TSNode, into: Declared) -> void
+      - used(tree: SyntaxTree, domain: TSNode, name: std::string, has: Declared) -> void { @requirement REQ-01784-1 }   // a case of a code none declares
+      - severity(tree: SyntaxTree, written: TSNode, domain: std::string, has: Declared) -> void
+    }
+
+    class DomainCheck {                      // what is wrong in a domain's own logic, with no data (DS-1379)
+      @requirement REQ-01786-1
+      - model_: Model
+      - many errors_: std::vector<Error>
+      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by file and line
+      - DomainCheck(model: Model)
+      - typed(declared: Typed, located: bool, location: Location) -> void
+    }
+
+    class DesignFacts {                      // a document's design as the facts its rules are decided over (DS-1379)
+      @requirement REQ-01785-1
+      - base_: FactBase
+      - placed_: std::map<std::string, Placed>
+      - entities_: std::map<std::string, const Json*>
+      - traits_: std::map<std::string, const Json*>
+      - held_: std::map<std::string, std::vector<std::string>>       // an entity or a trait, to its members
+      - anyKind_: std::map<std::string, std::vector<std::string>>    // the refs that name any kind
+      - valueRules_: std::map<std::string, std::set<std::string>>
+      - many names_: std::set<std::string>
+      + DesignFacts(document: Json)
+      + rule(domain: std::string, written: Json) -> std::string
+      + definition(domain: std::string, written: Json) -> std::string { @requirement REQ-01788-1 }
+      + facts() -> FactBase
+      + static words() -> FactWords
+      + named(name: std::string, domain: std::string, modules: std::vector<std::string>, tag: bool) -> std::string
+      + holds(id: std::string) -> bool
+      + said(id: std::string, domain: std::string) -> std::string
+      + kindSaid(id: std::string) -> std::string
+      + location(id: std::string) -> Location
+      + order(id: std::string) -> std::size_t
+      + names() -> std::set<std::string>
+      - formula(kind: const char*, domain: std::string, written: Json) -> std::string
+      - put(id: std::string, kind: std::string, parent: std::string, name: std::string, written: Json) -> bool
+      - value(id: std::string, field: std::string, text: std::string) -> void
+      - moduleOf(domain: std::string, name: std::string) -> std::string
+      - members(id: std::string, domain: std::string, written: Json) -> void
+      - items(entity: std::string) -> void
+      - targets(ref: std::string, domain: std::string, target: Json) -> void
+      - diagnostics(domain: std::string, written: Json) -> void
+      - about(code: std::string, entity: std::string) -> void
+      - ranged(code: std::string, domain: std::string, expression: Json) -> void
+      - valueRules(id: std::string, written: Json) -> void
+      - line(entity: std::string) -> std::vector<std::string>
       - static qualified(domain: std::string, name: std::string) -> std::string
+    }
+
+    class DesignRules {                      // the rules of a document decided over its design by driftcore's evaluator (DS-1379)
+      @requirement REQ-01785-1
+      + static metadomain(document: Json) -> std::vector<Told> { @requirement REQ-01781-1 }   // the metadomain's, which every domain is held to
+      + static own(document: Json) -> std::vector<Told>
+      - static over(document: Json, from: Json) -> std::vector<Told>
+      - static applied(from: Json, domain: std::string, formula: Formula, design: DesignFacts, formulas: std::map<std::string, Formula>, byId: std::map<std::string, std::pair<std::size_t, Rule>>, out_told: std::vector<Told>) -> void { @requirement REQ-01788-1 }
+      - static formula(rule: Rule, facts: DesignFacts, out_told: std::vector<Told>) -> Formula
+      - static literals(written: Json, rule: Rule, facts: DesignFacts, out_told: std::vector<Told>) -> std::vector<Literal>
+      - static term(written: Json, tag: bool, rule: Rule, facts: DesignFacts, line: int, out_told: std::vector<Told>) -> Term
+      - static place(at: Location) -> std::string
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
       @requirement REQ-00901-2
       - many trees_: std::vector<SyntaxTree>
       - owns names_: Names
+      - owns logic_: DiagnosticLogic
       - owns domains_: DomainReader
       + DocumentReader(trees: std::vector<SyntaxTree>)
       + document() -> Json fails ReadError { @requirement REQ-01749-1 }   // and its style blocks, whole where their brace is
       - static merge(whole: Json, part: Json) -> void
+      - static severities(domain: Json) -> void { @requirement REQ-01787-1 }   // a case with none takes its code's
+      - static overTraits(document: Json, domain: Json) -> void { @requirement REQ-01784-1 }   // a case over a trait, one for each entity that uses it
       - static refuse(refused: std::vector<std::string>) -> void fails ReadError { @requirement REQ-00918-1 }
       - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
       - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json

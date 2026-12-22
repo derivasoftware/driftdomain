@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <vector>
 
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SyntaxTree.hpp"
@@ -20,6 +21,9 @@ class CheckClauses {
   /// Each clause of the rule `node` of an entity, a trait or a member of one (DS-1375): rule with its name and severity,
   /// then when and then, or holds for the one condition it writes with no word before it, and message.
   static Json ofRule(const SyntaxTree& tree, TSNode node);
+
+  /// A check's or a diagnostic's children, those of a where, a holds or a never clause in the clause's place.
+  static std::vector<TSNode> tokens(TSNode node);
 
  private:
   /// Whether a token of a check begins a clause.

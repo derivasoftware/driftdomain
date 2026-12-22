@@ -1,0 +1,37 @@
+domain q {
+  definition follows(a, b) {
+    title: Order a comes after b, at any distance
+    if a after b
+    if a after m, follows(m, b)
+  }
+  definition settled(a) {
+    title: Order a asks for nothing more
+    if a.n = 1
+    if a.n = 3, a.s = paid
+  }
+
+  diagnostic W-BY : warning "an order of a client" fix "none" note "each answer of where is a finding" {
+    for order x
+    where x by y
+    message "{x} {y}"
+  }
+  diagnostic W-VIP : error "an order of a client who is vip" { for order x never x by y, y is vip message "{x}" }
+  diagnostic W-NOBODY : warning "an order of nobody" { for order x holds x by y message "{x}" }
+  diagnostic W-FOLLOWS : warning "an order after a big one" { for order x never follows(x, y), y is order, y.n > 2 message "{x} {y}" }
+  diagnostic W-GIFT : warning "an order that is a gift" { for order x where x is gift message "{x}" }
+  diagnostic W-SETTLED : warning "an order settled" { for order x holds not settled(x) message "{x}" }
+  diagnostic W-COUNT : warning "a dated order after a big one" {
+    for order x
+    where written(x.year), count(x.after) >= 1, count(p in x.after where p.n > 1) = 1
+    values { many: count(x.after) }
+    message "{x} {many}"
+  }
+  diagnostic W-YEAR : warning "a year long gone" { for dated x never x.year < 2000 message "{x}" }
+  diagnostic W-NAMED : warning "a name in a list" { for order x never x.name in ["a", "b"] message "{x}" }
+  diagnostic W-SPELT : warning "a name spelt so" { for order x never name(x) matches "^c", kind(x) = "gift" message "{x}" }
+  diagnostic W-EACH : warning "each big order after one" { for order x, y in x.after where y.n > 2 message "{x} {y}" }
+  diagnostic W-LOOP : warning "orders after one another" { for cycle c in after of order values { names: join(c, " > ") } message "{names}" }
+  diagnostic W-SAME : warning "orders of one number" { for group g of order o by o.n never count(g) > 1 values { names: join(g, ", ") } message "{names}" }
+  diagnostic W-SEEN : warning "a thing seen" { for places.seen x holds x.spot = "here" message "{x} is at {x.spot}" }
+  diagnostic W-TOOL : info "one the tool reports"
+}
