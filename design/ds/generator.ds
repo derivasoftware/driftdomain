@@ -8,6 +8,36 @@ package driftdomain@driftdomain {
 
   module wheel {                             // driftdomain.wheel
 
+    requirement REQ-01771-1 {
+      status: approved
+      @refines REQ-01684-1
+      title: dd, its generators, a domain's C layer and Python module and its wheel shall build with MSVC on 64-bit Windows and find there what they find on Linux
+      text:
+        DS-1370. driftdomain_generate and driftdomain_wheel give on Windows a DLL, <module>.pyd and
+        <name>-<version>-cp310-abi3-win_amd64.whl, one for every CPython from 3.10 on. dd and the module have the C++
+        library inside: the machine that installs a wheel needs no compiler and no Visual C++ runtime but Python's own.
+        What dd and a domain's command write is the same bytes as on Linux, and they take paths in UTF-8. A field may be
+        called stdin, stdout or stderr, which Windows' C library makes macros.
+        Nothing generated on Linux changes. The TypeScript face, the counts of instructions and AddressSanitizer stay
+        Linux's.
+      rationale:
+        The Owner's tools run on Windows, and dd is tried there, outside deriva (2026-12-22).
+      tags: dd, generator, packaging, windows
+    }
+
+    verification VER-01771-1 {
+      status: approved
+      @requirement REQ-01771-1
+      title: The tests of the Python face and of a domain's wheel run on Windows as on Linux, and the Windows guide's own example is built and says what the guide says
+      text:
+        DS-1370. GitHub's flow runs these on windows-latest with MSVC, where a skipped one fails it; GitLab's jobs run them
+        on Linux. The guide's domain, project and program are taken from docs/windows.md itself.
+        tests/unit/python/test_wheel_file.py holds the wheel's names for Windows on any system.
+      method: test
+      tests:
+        tests/integration/wheel/test_domain_wheel.py::TestDomainWheel::test_the_guides_domain_is_built_and_its_program_says_what_the_guide_says
+    }
+
     requirement REQ-01765-1 {
       status: approved
       @refines REQ-01684-1
@@ -45,6 +75,7 @@ package driftdomain@driftdomain {
 
     class DomainWheel {                        // a domain's wheel, written with the standard library
       @requirement REQ-01765-1
+      @requirement REQ-01771-1
       + name: str
       + version: str
       + module: str
@@ -60,6 +91,32 @@ package driftdomain@driftdomain {
   }
 
   module installed {                         // driftdomain.installed
+
+    requirement REQ-01772-1 {
+      status: approved
+      @refines REQ-01677-1
+      title: driftdomain's wheel shall install on 64-bit Windows and run there with nothing else, and each version tagged on GitHub shall be released there for Windows and for Linux
+      text:
+        DS-1370. The wheel for Windows, driftdomain-<version>-py3-none-win_amd64.whl, ships dd.exe, which the driftdomain
+        command runs and waits for, with its exit code. .github/workflows/build.yml builds and tests dd, its wheel and,
+        with that wheel alone, the shop's, on windows-latest with MSVC and on ubuntu-latest, at every push. At a tag
+        v<version>, once every job passes, it puts the four wheels in that tag's GitHub release; a tag that is not
+        version.json's version publishes nothing. It takes driftcore and driftspec's domain from GitHub, at the commits
+        this repository pins. docs/windows.md goes from the release to a wheel of the reader's own domain.
+      rationale:
+        dd is tried on a machine outside deriva, which reaches neither its GitLab nor its registry (the Owner, 2026-12-22).
+      tags: dd, packaging, windows
+    }
+
+    verification VER-01772-1 {
+      status: approved
+      @requirement REQ-01772-1
+      title: The flow is seen to pass on both systems and its release to hold the four wheels, and the Owner installs them on a clean Windows machine following the guide
+      text:
+        DS-1370. Read on GitHub: the run of the tag, each job passed and no test of the Python face or of the wheel skipped,
+        and the release's files. The guide is followed from its first step on a Windows machine with nothing of deriva's.
+      method: inspection
+    }
 
     requirement REQ-01766-1 {
       status: approved
@@ -153,7 +210,7 @@ package driftdomain@driftdomain {
       + package: Path
       + root: Path
       + wheel() -> bool
-      + dd() -> Path
+      + dd() -> Path { @requirement REQ-01772-1 }
       + runtime_include() -> Path { @requirement REQ-00955-1 }
       + cmake() -> Path { @requirement REQ-01766-1 }
       + runtime_typescript() -> Path    // dd_face.js, which every TypeScript face shares

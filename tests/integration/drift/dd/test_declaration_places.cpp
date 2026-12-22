@@ -2,7 +2,6 @@
 // file, under the folder the domain's files share, and its first and last lines; dd check places a check with no for
 // at the check, and dd scene gives each rule the check's file and line.
 #include <gtest/gtest.h>
-#include <unistd.h>
 
 #include <filesystem>
 #include <fstream>
@@ -14,6 +13,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -46,7 +46,7 @@ class TestDeclarationPlaces : public testing::Test {
 
   /// A folder of its own, under the system's temporary folder, holding the files given.
   static fs::path folder(const std::string& name, const std::vector<std::pair<std::string, std::string>>& files) {
-    const fs::path root = fs::temp_directory_path() / ("dd-places-" + name + "-" + std::to_string(getpid()));
+    const fs::path root = fs::temp_directory_path() / ("dd-places-" + name + "-" + std::to_string(Shell::process()));
     fs::remove_all(root);
     for (const auto& [path, text] : files) {
       fs::create_directories((root / path).parent_path());

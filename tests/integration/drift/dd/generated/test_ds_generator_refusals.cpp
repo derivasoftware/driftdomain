@@ -5,11 +5,11 @@
 // build.
 #include <gtest/gtest.h>
 
-#include <array>
-#include <cstdio>
 #include <filesystem>
 #include <string>
-#include <sys/wait.h>
+#include <utility>
+
+#include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
 
@@ -17,17 +17,9 @@ class TestDsGeneratorRefusals : public ::testing::Test {
  public:
   /// What the generator says, and its exit code, asked for `code` alone.
   static std::pair<std::string, int> generate(const std::string& code) {
-    const std::string refused = DS_REFUSED;
-    const std::string command = "cd '" DS_ROOT "' && PYTHONPATH=src '" DS_PYTHON "' -m driftdomain.ir.dsgenerator '" +
-                                refused + "/refused.ir.json' --mapping '" + refused +
-                                "/refused.mapping.json' --only artefacts --class C --codes " + code + " --out '" DS_OUT
-                                "' 2>&1";
-    std::string said;
-    FILE* pipe = popen(command.c_str(), "r");
-    std::array<char, 512> buffer{};
-    while (pipe && fgets(buffer.data(), buffer.size(), pipe)) said += buffer.data();
-    const int status = pipe ? pclose(pipe) : -1;
-    return {said, WIFEXITED(status) ? WEXITSTATUS(status) : -1};
+    Shell::set("PYTHONPATH", "src");
+    return Shell::run("cd \"" DS_ROOT "\" && \"" DS_PYTHON "\" -m driftdomain.ir.dsgenerator \"" DS_REFUSED "/refused.ir.json\" --mapping \"" DS_REFUSED
+                      "/refused.mapping.json\" --only artefacts --class C --codes " + code + " --out \"" DS_OUT "\" 2>&1");
   }
 };
 

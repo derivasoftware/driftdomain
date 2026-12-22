@@ -17,7 +17,7 @@
 # built by Emscripten's em++ (DRIFTDOMAIN_EMXX, found on the PATH or in $EMSDK), whatever compiler builds the rest.
 #
 # With PYTHON, also the domain's Python module over that layer (DS-1364), whose prefix is the module's name when C_API
-# gives none: the target <target>_python, <module>.abi3.so and its types <module>.pyi in the folder <target>_python of the
+# gives none: the target <target>_python, <module>.abi3.so (<module>.pyd on Windows) and its types <module>.pyi in the folder <target>_python of the
 # build. It needs CPython's headers and no other library, and one build serves every CPython from 3.10 on.
 get_filename_component(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(DRIFTDOMAIN_ROOT "${DRIFTDOMAIN_ROOT}" CACHE INTERNAL "")
@@ -25,7 +25,7 @@ if(EXISTS "${DRIFTDOMAIN_ROOT}/BUILD_INFO")  # installed from the wheel (DS-1365
   get_filename_component(packages "${DRIFTDOMAIN_ROOT}/.." ABSOLUTE)
   set(DRIFTDOMAIN_PACKAGES "${packages}" CACHE INTERNAL "")
   set(DRIFTDOMAIN_STYLE "${DRIFTDOMAIN_ROOT}/clang-format" CACHE INTERNAL "")
-  set(shipped_dd "${DRIFTDOMAIN_ROOT}/bin/dd")
+  set(shipped_dd "${DRIFTDOMAIN_ROOT}/bin/dd${CMAKE_EXECUTABLE_SUFFIX}")
 else()
   set(DRIFTDOMAIN_PACKAGES "${DRIFTDOMAIN_ROOT}/src" CACHE INTERNAL "")
   set(DRIFTDOMAIN_STYLE "${DRIFTDOMAIN_ROOT}/.clang-format" CACHE INTERNAL "")
@@ -123,6 +123,12 @@ function(driftdomain_generate target)
   target_link_libraries(${target} PUBLIC nlohmann_json::nlohmann_json)
   # the generated structs default their == (C++20), whatever the standard of the project around them
   set_target_properties(${target} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+  # MSVC reads a source as UTF-8 and takes a large domain's object only when told
+  set(msvc "")
+  if(MSVC)
+    set(msvc /utf-8 /permissive- /Zc:__cplusplus /bigobj)
+  endif()
+  target_compile_options(${target} PRIVATE ${msvc})
 
   if(GEN_C_API)
     set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -130,6 +136,11 @@ function(driftdomain_generate target)
     add_dependencies(${target}_c ${target}_generate)
     target_include_directories(${target}_c INTERFACE "${gen}")
     target_link_libraries(${target}_c PRIVATE ${target})
+    target_compile_options(${target}_c PRIVATE ${msvc})
+    if(WIN32)  # a DLL gives what its source says it gives; who calls it needs no word in the header
+      string(TOUPPER "${GEN_C_API}" upper)
+      target_compile_definitions(${target}_c PRIVATE "${upper}_API=__declspec(dllexport)")
+    endif()
     set_target_properties(${target}_c PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_VISIBILITY_PRESET hidden
                                                  VISIBILITY_INLINES_HIDDEN ON)
     if(UNIX AND NOT APPLE)  # the store inside it, and the standard library's templates it was built with, are no one else's
@@ -185,8 +196,15 @@ function(driftdomain_generate target)
     target_include_directories(${target}_python SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
     target_compile_definitions(${target}_python PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
     target_link_libraries(${target}_python PRIVATE ${target})
+    target_compile_options(${target}_python PRIVATE ${msvc})
+    set(suffix ".abi3.so")
+    if(WIN32)  # a module there names the library Python's functions are in: python3.lib, the stable API's of every CPython 3
+      set(suffix ".pyd")
+      target_link_directories(${target}_python PRIVATE ${Python3_LIBRARY_DIRS})
+      target_link_libraries(${target}_python PRIVATE python3)
+    endif()
     set_target_properties(${target}_python PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_VISIBILITY_PRESET hidden
-                                                      VISIBILITY_INLINES_HIDDEN ON PREFIX "" OUTPUT_NAME "${GEN_PYTHON}" SUFFIX ".abi3.so"
+                                                      VISIBILITY_INLINES_HIDDEN ON PREFIX "" OUTPUT_NAME "${GEN_PYTHON}" SUFFIX "${suffix}"
                                                       LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}_python")
     if(APPLE)
       target_link_options(${target}_python PRIVATE "LINKER:-undefined,dynamic_lookup")
@@ -196,10 +214,14 @@ function(driftdomain_generate target)
       set_target_properties(${target}_python PROPERTIES LINK_DEPENDS "${gen}/python.map")
     endif()
     add_custom_command(TARGET ${target}_python POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy "${gen}/${GEN_PYTHON}.pyi"
-                                                                  "${CMAKE_CURRENT_BINARY_DIR}/${target}_python/${GEN_PYTHON}.pyi")
+                                                                  "$<TARGET_FILE_DIR:${target}_python>/${GEN_PYTHON}.pyi")
   endif()
 
   add_executable(${target}_check "${gen}/dd_check.cpp")
   target_link_libraries(${target}_check PRIVATE ${target})
   set_target_properties(${target}_check PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+  target_compile_options(${target}_check PRIVATE ${msvc})
+  if(WIN32)
+    target_sources(${target}_check PRIVATE "${DRIFTDOMAIN_ROOT}/runtime/windows/output.cpp" "${DRIFTDOMAIN_ROOT}/runtime/windows/utf8.manifest")
+  endif()
 endfunction()

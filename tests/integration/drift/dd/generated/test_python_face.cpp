@@ -2,10 +2,7 @@
 // does with its C layer, and held to dd check over the same instances, as the metadomain's module is over its own. The
 // module built under AddressSanitizer runs every scenario over and over: no bad access, and the process holds what it held.
 #include <gtest/gtest.h>
-#include <sys/wait.h>
 
-#include <array>
-#include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -13,22 +10,18 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/Shell.hpp"
 
 class TestPythonFace : public ::testing::Test {
  protected:
-  /// What a command writes, and its exit status.
-  static std::pair<std::string, int> run(const std::string& command) {
-    std::string out;
-    FILE* pipe = popen(command.c_str(), "r");
-    std::array<char, 4096> buffer{};
-    std::size_t n = 0;
-    while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) out.append(buffer.data(), n);
-    const int status = pclose(pipe);
-    return {out, WIFEXITED(status) ? WEXITSTATUS(status) : -1};
+  /// The command that starts Python with the module of that folder.
+  static std::string python(const std::string& modules) {
+    Shell::set("PYTHONDONTWRITEBYTECODE", "1");
+    Shell::set("PYTHONPATH", modules);
+    return "\"" DD_PYTHON "\" ";
   }
-  static std::string python(const std::string& modules) { return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"" + modules + "\" \"" DD_PYTHON "\" "; }
   static void holds(const std::string& scenario, const std::string& modules = DD_SHOP_PYTHON, const std::string& before = "") {
-    const auto [out, status] = run(before + python(modules) + "\"" DD_SHOP_SCENARIOS "\" " + scenario + " 2>&1");
+    const auto [out, status] = Shell::run(before + python(modules) + "\"" DD_SHOP_SCENARIOS "\" " + scenario + " 2>&1");
     EXPECT_EQ(status, 0) << out;
   }
   static std::string ddCheck(const std::string& domain, const std::string& instances) {
@@ -48,7 +41,7 @@ TEST_F(TestPythonFace, AFindingIsAnObjectWithTheLiveEntityItIsAbout) { holds("ch
 TEST_F(TestPythonFace, AnEntityKeepsItsStoreAlive) { holds("an_entity_keeps_its_store"); }
 
 TEST_F(TestPythonFace, TheShopsInstancesFindWhatDdCheckFinds) {
-  const auto [out, status] = run(python(DD_SHOP_PYTHON) + "\"" DD_SHOP_SCENARIOS "\" findings_of \"" DD_SHOP "/shop.instances.json\"");
+  const auto [out, status] = Shell::run(python(DD_SHOP_PYTHON) + "\"" DD_SHOP_SCENARIOS "\" findings_of \"" DD_SHOP "/shop.instances.json\"");
   EXPECT_EQ(status, 0);
   EXPECT_EQ(out, ddCheck(DD_SHOP "/shop.dd", DD_SHOP "/shop.instances.json"));
   EXPECT_NE(out.find("E-ORDER-NO-CUSTOMER"), std::string::npos);
@@ -57,7 +50,7 @@ TEST_F(TestPythonFace, TheShopsInstancesFindWhatDdCheckFinds) {
 TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
   const std::string broken = DD_META_INSTANCES "/broken.dd", document = ::testing::TempDir() + "/python_face.broken.json";
   std::ofstream(document, std::ios::binary) << drift::dd::InstanceReader::document(broken, "driftdomain").dump();
-  const auto [out, status] = run(python(DD_META_PYTHON) + "-c \"import metadomain as m; s = m.Store(); s.load(open('" + document +
+  const auto [out, status] = Shell::run(python(DD_META_PYTHON) + "-c \"import metadomain as m; s = m.Store(); s.load(open('" + document +
                                  "', 'rb').read()); s.check(); print(s.findings_json(), end='')\"");
   EXPECT_EQ(status, 0);
   EXPECT_EQ(out, ddCheck(DD_METADOMAIN, broken));

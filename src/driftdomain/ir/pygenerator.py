@@ -424,7 +424,7 @@ class Index:
             if stale.name not in files:
                 stale.unlink()  # a module of a domain module no longer there
         for name, text in files.items():
-            (out / name).write_text(text, encoding="utf-8")
+            (out / name).write_text(text, encoding="utf-8", newline="\n")
 
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
@@ -454,7 +454,7 @@ class Index:
             return 2
         if args.design:
             design = PyIRDesign(generator.model, args.package, args.module, args.requirement, generator.header())
-            args.design.write_text(design.text(), encoding="utf-8")
+            args.design.write_text(design.text(), encoding="utf-8", newline="\n")
         return 0
 
 

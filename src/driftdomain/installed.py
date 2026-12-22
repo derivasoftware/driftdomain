@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,7 +24,8 @@ class Installed:
 
     def dd(self) -> Path:
         """The dd command the wheel ships; a checkout builds its own (build/dd)."""
-        return self.package / "bin" / "dd" if self.wheel() else self.root / "build" / "dd"
+        name = "dd.exe" if sys.platform == "win32" else "dd"
+        return self.package / "bin" / name if self.wheel() else self.root / "build" / name
 
     def runtime_include(self) -> Path:
         """The include folder a generated store compiles with: drift/dd/store and, in the wheel, nlohmann/json.hpp."""
@@ -60,5 +62,7 @@ class Installed:
         """The `driftdomain` script the wheel installs: the shipped dd command, with the arguments given."""
         dd = Installed().dd()
         args = sys.argv[1:] if argv is None else argv
+        if sys.platform == "win32":  # execv there ends this process at once, and the shell goes on before dd has written
+            return subprocess.run([str(dd), *args]).returncode
         os.execv(dd, [str(dd), *args])
         return 0  # not reached: execv replaces the process
