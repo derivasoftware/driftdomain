@@ -76,3 +76,29 @@ TEST(TestField, OneOfNoTypeIsNone) {
   std::string member = "a";
   EXPECT_TRUE(static_cast<bool>(drift::dd::store::Field{&type, &member}));
 }
+
+TEST(TestFieldOf, AValueIsGivenWholeWithItsTextsWhereTheMemberHasThem) {
+  using drift::dd::store::Datum;
+  drift::dd::store::Room room;
+  Datum out{};
+  const FieldOf<std::optional<Light>, Light, light> lights("light", {"red", "green"});
+  const std::optional<Light> green = Light::green;
+  lights.give(&green, out, room);
+  EXPECT_EQ(std::string_view(out.as.text, out.size), "green");
+  using Texts = std::vector<std::string>;
+  const FieldOf<Texts, Texts, plain<Texts>> texts("list<text>", {});
+  const Texts two{"a", std::string("b\0c", 3)};
+  texts.give(&two, out, room);
+  ASSERT_EQ(out.type, Datum::List);
+  ASSERT_EQ(out.size, 2u);
+  EXPECT_EQ(out.as.items[1].as.text, two[1].data());
+  EXPECT_EQ(out.as.items[1].size, 3u);
+  using Map = std::map<std::string, double>;
+  const FieldOf<Map, Map, plain<Map>> maps("map<text, float>", {});
+  const Map prices{{"b", 2.5}, {"a", 1}};
+  maps.give(&prices, out, room);
+  ASSERT_EQ(out.type, Datum::Map);
+  ASSERT_EQ(out.size, 2u);
+  EXPECT_EQ(std::string_view(out.as.items[2].as.text), "b");
+  EXPECT_EQ(out.as.items[3].as.real, 2.5);
+}

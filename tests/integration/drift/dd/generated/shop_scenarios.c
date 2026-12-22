@@ -326,3 +326,197 @@ const char* shop_checks_when_asked(void) {
   shop_close(s);
   return NULL;
 }
+
+static shop_value text_value(const char* text) {
+  shop_value v = {SHOP_VALUE_TEXT, 0, {0}};
+  v.size = strlen(text);
+  v.as.text = text;
+  return v;
+}
+
+static shop_value int_value(int64_t whole) {
+  shop_value v = {SHOP_VALUE_INT, 0, {0}};
+  v.as.whole = whole;
+  return v;
+}
+
+/* a list of `size` items, or a map of `size` keys, each with its value after it */
+static shop_value many_values(int32_t type, const shop_value* items, size_t size) {
+  shop_value v = {SHOP_VALUE_NONE, 0, {0}};
+  v.type = type;
+  v.size = size;
+  v.as.items = items;
+  return v;
+}
+
+static int is_text(const shop_value* v, const char* expected) {
+  return v->type == SHOP_VALUE_TEXT && v->size == strlen(expected) && memcmp(v->as.text, expected, v->size) == 0;
+}
+
+const char* shop_reads_and_writes_values_whole(void) {
+  shop_store* s = shop_open();
+  shop_entity ana, item, order, made = 99;
+  shop_value v = {SHOP_VALUE_NONE, 0, {0}}, w = v, two[2], pairs[4], record[2], instance[4], document[4];
+  shop_field fields[3];
+  shop_text text;
+  const uint64_t* writes = shop_writes(s);
+  uint64_t before;
+  HOLDS((ana = make(s, SHOP_KIND_CUSTOMER, "ana")) != 0);
+  HOLDS((item = make(s, SHOP_KIND_ITEM, "IT-1")) != 0);
+  HOLDS((order = make(s, SHOP_KIND_ORDER, "first")) != 0);
+
+  /* each type of field, one value whole */
+  v.type = SHOP_VALUE_BOOL;
+  v.as.truth = 5; /* any but 0 is true */
+  OK(shop_set(s, ana, SHOP_FIELD_VIP, &v));
+  OK(shop_get(s, ana, SHOP_FIELD_VIP, &w));
+  HOLDS(w.type == SHOP_VALUE_BOOL && w.as.truth == 1);
+  v = text_value("2026-12-22");
+  OK(shop_set(s, ana, SHOP_FIELD_SINCE, &v));
+  OK(shop_get(s, ana, SHOP_FIELD_SINCE, &w));
+  HOLDS(is_text(&w, "2026-12-22"));
+  OK(shop_get(s, order, SHOP_FIELD_STATUS, &w));
+  HOLDS(is_text(&w, "open"));
+  v = int_value(12);
+  OK(shop_set(s, order, SHOP_FIELD_TOTAL, &v));
+  OK(shop_get(s, order, SHOP_FIELD_TOTAL, &w));
+  HOLDS(w.type == SHOP_VALUE_INT && w.as.whole == 12);
+  OK(shop_set(s, item, SHOP_FIELD_PRICE, &v)); /* a float takes an int */
+  OK(shop_get(s, item, SHOP_FIELD_PRICE, &w));
+  HOLDS(w.type == SHOP_VALUE_FLOAT && w.as.real == 12.0);
+
+  /* a list as written, a set and a map sorted, a record in a list */
+  two[0] = text_value("sale");
+  two[1] = text_value("new");
+  v = many_values(SHOP_VALUE_LIST, two, 2);
+  OK(shop_set(s, ana, SHOP_FIELD_ALIASES, &v));
+  OK(shop_get(s, ana, SHOP_FIELD_ALIASES, &w));
+  HOLDS(w.type == SHOP_VALUE_LIST && w.size == 2 && is_text(&w.as.items[0], "sale") && is_text(&w.as.items[1], "new"));
+  OK(shop_set(s, item, SHOP_FIELD_TAGS, &v));
+  OK(shop_get(s, item, SHOP_FIELD_TAGS, &w));
+  HOLDS(w.type == SHOP_VALUE_LIST && w.size == 2 && is_text(&w.as.items[0], "new"));
+  pairs[0] = text_value("madrid");
+  pairs[1] = int_value(3);
+  pairs[2] = text_value("avila");
+  pairs[3] = int_value(1);
+  v = many_values(SHOP_VALUE_MAP, pairs, 2);
+  OK(shop_set(s, item, SHOP_FIELD_STOCK, &v));
+  OK(shop_get(s, item, SHOP_FIELD_STOCK, &w));
+  HOLDS(w.type == SHOP_VALUE_MAP && w.size == 2 && is_text(&w.as.items[2], "madrid") && w.as.items[3].as.whole == 3);
+  record[0] = text_value("item");
+  record[1] = text_value("IT-1");
+  two[0] = many_values(SHOP_VALUE_MAP, record, 1);
+  v = many_values(SHOP_VALUE_LIST, two, 1);
+  OK(shop_set(s, order, SHOP_FIELD_LINES, &v));
+  OK(shop_get(s, order, SHOP_FIELD_LINES, &w));
+  HOLDS(w.size == 1 && w.as.items[0].type == SHOP_VALUE_MAP && is_text(&w.as.items[0].as.items[1], "IT-1"));
+
+  /* reads leave the count of writes; no value is an answer; a value of another type is refused and what was there stays */
+  before = *writes;
+  REFUSED(SHOP_E_ABSENT, shop_get(s, ana, SHOP_FIELD_EMAIL, &w));
+  REFUSED(SHOP_E_MEMBER, shop_get(s, ana, SHOP_FIELD_TOTAL, &w));
+  OK(shop_name_of(s, ana, &text));
+  HOLDS(*writes == before);
+  v = text_value("yesterday");
+  REFUSED(SHOP_E_TYPE, shop_set(s, ana, SHOP_FIELD_SINCE, &v));
+  v = text_value("\xff");
+  REFUSED(SHOP_E_ARGUMENT, shop_set(s, ana, SHOP_FIELD_EMAIL, &v));
+  v.type = SHOP_VALUE_NONE;
+  REFUSED(SHOP_E_TYPE, shop_set(s, order, SHOP_FIELD_STATUS, &v));
+  v.type = SHOP_VALUE_FLOAT;
+  v.as.real = NAN;
+  REFUSED(SHOP_E_TYPE, shop_set(s, item, SHOP_FIELD_PRICE, &v));
+  v.type = 99;
+  REFUSED(SHOP_E_ARGUMENT, shop_set(s, item, SHOP_FIELD_PRICE, &v));
+  v = many_values(SHOP_VALUE_LIST, NULL, 1);
+  REFUSED(SHOP_E_ARGUMENT, shop_set(s, ana, SHOP_FIELD_ALIASES, &v));
+  REFUSED(SHOP_E_ARGUMENT, shop_set(s, ana, SHOP_FIELD_ALIASES, NULL));
+  OK(shop_get(s, ana, SHOP_FIELD_SINCE, &w));
+  HOLDS(is_text(&w, "2026-12-22"));
+  OK(shop_unset(s, order, SHOP_FIELD_TOTAL));
+  HOLDS(*writes != before);
+
+  /* an entity with its fields, whole or not at all */
+  fields[0] = SHOP_FIELD_STATUS;
+  two[0] = text_value("paid");
+  fields[1] = SHOP_FIELD_TOTAL;
+  two[1] = int_value(7);
+  OK(shop_create_with(s, SHOP_KIND_ORDER, "second", 6, fields, two, 2, &made));
+  OK(shop_get(s, made, SHOP_FIELD_STATUS, &w));
+  HOLDS(is_text(&w, "paid"));
+  two[1] = text_value("seven");
+  REFUSED(SHOP_E_TYPE, shop_create_with(s, SHOP_KIND_ORDER, "third", 5, fields, two, 2, &made));
+  HOLDS(made == 0);
+  REFUSED(SHOP_E_ARGUMENT, shop_create_with(s, SHOP_KIND_ORDER, "third", 5, NULL, two, 2, &made));
+  OK(shop_find(s, SHOP_KIND_ORDER, "third", 5, &made));
+  HOLDS(made == 0);
+  OK(shop_create_with(s, SHOP_KIND_ORDER, "third", 5, NULL, NULL, 0, &made));
+
+  /* a document given as a value */
+  instance[0] = text_value("kind");
+  instance[1] = text_value("shop:item");
+  instance[2] = text_value("name");
+  instance[3] = text_value("IT-2");
+  two[0] = many_values(SHOP_VALUE_MAP, instance, 2);
+  document[0] = text_value("ir");
+  document[1] = text_value("dd-ir/0");
+  document[2] = text_value("instances");
+  document[3] = many_values(SHOP_VALUE_LIST, two, 1);
+  v = many_values(SHOP_VALUE_MAP, document, 2);
+  OK(shop_load_value(s, &v));
+  OK(shop_find(s, SHOP_KIND_ITEM, "IT-2", 4, &made));
+  HOLDS(made != 0);
+  REFUSED(SHOP_E_EXISTS, shop_load_value(s, &v));
+  v.size = 1;
+  REFUSED(SHOP_E_DOCUMENT, shop_load_value(s, &v));
+  shop_close(s);
+  return NULL;
+}
+
+const char* shop_copies_saves_and_restores_a_store(void) {
+  shop_store *s = shop_open(), *others[2];
+  shop_entity ana, gone, order, found = 0;
+  shop_text text, image;
+  size_t count = 0, others_count = 0;
+  int i;
+  HOLDS((ana = make(s, SHOP_KIND_CUSTOMER, "ana")) != 0);
+  HOLDS((gone = make(s, SHOP_KIND_ITEM, "IT-1")) != 0);
+  HOLDS((order = make(s, SHOP_KIND_ORDER, "first")) != 0);
+  OK(set_text(s, ana, SHOP_FIELD_EMAIL, "ana@\xc3\xa1vila"));
+  OK(shop_add(s, order, SHOP_REF_PLACED_BY, ana));
+  OK(shop_add_name(s, order, SHOP_REF_ITEMS, "IT-9", 4)); /* names nothing yet */
+  OK(shop_delete(s, gone));
+  OK(shop_check(s, &count));
+
+  others[0] = shop_copy(s);
+  OK(shop_save(s, &image));
+  others[1] = shop_open();
+  HOLDS(others[0] != NULL && others[1] != NULL);
+  HOLDS(shop_restore(others[1], image.data, image.size) == SHOP_OK);
+  REFUSED(SHOP_E_EXISTS, shop_restore(s, image.data, image.size));
+  for (i = 0; i < 2; ++i) {
+    shop_store* o = others[i]; /* the same entities at the same numbers, and what a check finds */
+    HOLDS(shop_name_of(o, gone, &text) == SHOP_E_GONE);
+    HOLDS(shop_get_text(o, ana, SHOP_FIELD_EMAIL, &text) == SHOP_OK && is(text, "ana@\xc3\xa1vila"));
+    HOLDS(shop_targets(o, order, SHOP_REF_PLACED_BY, &found, 1, &count) == SHOP_OK && count == 1 && found == ana);
+    HOLDS(shop_check(s, &count) == SHOP_OK && shop_check(o, &others_count) == SHOP_OK && count == others_count && count > 0);
+    /* and nothing shared: what one writes the other does not read, and it outlives it */
+    HOLDS(set_text(o, ana, SHOP_FIELD_EMAIL, "other") == SHOP_OK);
+    OK(shop_get_text(s, ana, SHOP_FIELD_EMAIL, &text));
+    HOLDS(is(text, "ana@\xc3\xa1vila"));
+    HOLDS((found = make(o, SHOP_KIND_ITEM, "IT-9")) != 0 && found != order);
+    HOLDS(shop_targets(s, order, SHOP_REF_ITEMS, NULL, 0, &count) == SHOP_OK && count == 0);
+  }
+  shop_close(others[1]);
+  others[1] = shop_open();
+  HOLDS(shop_restore(others[1], "{}", 2) == SHOP_E_DOCUMENT && shop_error(others[1])[0] != '\0');
+  HOLDS(shop_next(others[1], 0, 0, &found) == SHOP_OK && found == 0); /* nothing of it */
+  HOLDS(shop_copy(NULL) == NULL && shop_writes(NULL) == NULL);
+  shop_close(s);
+  HOLDS((s = others[0]) != NULL); /* the copy stands without the first */
+  OK(shop_get_text(s, ana, SHOP_FIELD_EMAIL, &text));
+  HOLDS(is(text, "other"));
+  shop_close(others[1]);
+  shop_close(s);
+  return NULL;
+}

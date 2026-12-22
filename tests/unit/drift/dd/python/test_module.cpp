@@ -57,8 +57,49 @@ TEST(TestStoreType, FindsListsAndChecksAndGoesWithItsLastEntity) {
   EXPECT_EQ(Hand::said("(f.code, f.message, f.entity, f.file, f.line, f.fails, f.apart, g.file, g.line)", "s = Store(); a = Thing(s, 'a'); b = Thing(s, 'b'); f, g = s.check()"),
             "('W-A', 'a', <Thing a>, 'a.dd', 7, False, True, None, None)");
   EXPECT_EQ(Hand::said("(s.load('x'), s.find(Thing, 'z'), s.findings_json())", "s = Store()"), "(None, None, '{}')");
+  EXPECT_EQ(Hand::said("s.load({'ir': 1})", "s = Store()"), "None");
+  EXPECT_EQ(Hand::said("s.load({})", "s = Store()"), "ValueError");
+  EXPECT_EQ(Hand::said("s.load(1)", "s = Store()"), "TypeError");
   EXPECT_EQ(Hand::said("s.load('')", "s = Store()"), "ValueError");
   const int alive = Hand::Store::alive;
   EXPECT_EQ(Hand::said("t.name", "t = Thing(Store(), 'a')"), "'a'");
   EXPECT_EQ(Hand::Store::alive, alive);
+}
+
+TEST(TestKept, AValueReadIsTheSameObjectUntilSomethingIsWritten) {
+  const std::string before = "s = Store(); t = Thing(s, 'a', note='x y'); n = t.note; m = t.name\n";
+  EXPECT_EQ(Hand::said("(t.note is n, t.name is m)", before), "(True, True)");
+  EXPECT_EQ(Hand::said("(t.note, t.name)", before + "t.note = 'z'"), "('z', 'a')");
+  EXPECT_EQ(Hand::said("t.note", before + "del t.note\nt.note"), "None");
+  EXPECT_EQ(Hand::said("t.note", before + "s.delete(t)"), "ReferenceError");
+}
+
+TEST(TestKept, WhatIsKeptIsReadOnceAndNothingIsOfASlotThatIsNone) {
+  using drift::dd::python::EntityObject;
+  using drift::dd::python::Kept;
+  using drift::dd::python::Owned;
+  Hand::module();
+  EntityObject e{};
+  e.slots = 2;
+  EXPECT_EQ(Kept::again(e, 1, 1), nullptr);
+  Kept::keep(e, 1, 1, Owned(PyLong_FromLong(5000)));
+  EXPECT_NE(Owned(Kept::again(e, 1, 1)).get(), nullptr);
+  EXPECT_EQ(Kept::again(e, 2, 1), nullptr);  // written since
+  Kept::keep(e, 2, 0, Owned(PyLong_FromLong(5001)));
+  EXPECT_EQ(Kept::again(e, 2, 1), nullptr);  // forgotten with the rest
+  Kept::keep(e, 2, -1, Owned(PyLong_FromLong(5002)));
+  EXPECT_EQ(Kept::again(e, 2, -1), nullptr);
+  Kept::free(e);
+  EXPECT_EQ(e.kept, nullptr);
+}
+
+TEST(TestStoreType, IsCopiedAndPickledWithItsEntities) {
+  const std::string before = "import copy; s = Store(); a = Thing(s, 'a', note='x'); b = copy.deepcopy([a, a])\n";
+  EXPECT_EQ(Hand::said("(b[0].note, b[0] is b[1], b[0] == a, copy.copy(a) == a, len(copy.copy(s).entities()))", before), "('x', True, False, True, 1)");
+  EXPECT_EQ(Hand::said("(b[0].note, a.note)", before + "b[0].note = 'y'"), "('y', 'x')");
+  EXPECT_EQ(Hand::said("[t.name for t in r[0](*r[1]).entities()] or r[2]", "s = Store(); Thing(s, 'a'); r = s.__reduce__()"), "b'a\\n'");
+  EXPECT_EQ(Hand::said("s.entities()", "s = Store(); s.__setstate__(b'a\\nb\\n')"), "[<Thing a>, <Thing b>]");
+  EXPECT_EQ(Hand::said("s.__setstate__('a')", "s = Store()"), "TypeError");
+  EXPECT_EQ(Hand::said("f(Thing, s, 9)", "s = Store(); a = Thing(s, 'a'); f = a.__reduce__()[0]"), "ReferenceError");
+  EXPECT_EQ(Hand::said("f(Entity, s, 1)", "s = Store(); a = Thing(s, 'a'); f = a.__reduce__()[0]"), "TypeError");
 }

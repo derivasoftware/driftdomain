@@ -124,7 +124,7 @@ describe("the shop from TypeScript", () => {
     const ana = new Customer(store, "ana"), item = new Item(store, "IT-1"), order = new Order(store, "first");
     ana.since = "2026-12-22";
     expect(ana.since).toBe("2026-12-22");
-    for (const email of ["ana@ávila", "a\0b", "", "😀".repeat(5000), "\ufeffa"]) {
+    for (const email of ["ana@ávila", "a\0b", "", "é", "x".repeat(24), "x".repeat(25), "😀".repeat(5000), "\ufeffa"]) {
       ana.email = email;
       expect(ana.email).toBe(email);
     }
@@ -132,8 +132,14 @@ describe("the shop from TypeScript", () => {
     expect(item.price).toBe(2.5);
     item.price = 3;
     expect(item.price).toBe(3);
+    item.price = 1e300;
+    expect(item.price).toBe(1e300);
     order.total = Number.MIN_SAFE_INTEGER;
     expect(order.total).toBe(Number.MIN_SAFE_INTEGER);
+
+    // half a character is refused, not written as another
+    expect(() => (ana.email = "a\ud800")).toThrow(Refusal);
+    expect(ana.email).toBe("\ufeffa");
 
     // a list as written, a set and a map sorted, each a copy
     ana.aliases = ["b", "a"];

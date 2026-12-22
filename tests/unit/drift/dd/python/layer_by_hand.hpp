@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "drift/dd/python/Module.hpp"
+#include "drift/dd/store/Datum.hpp"
 
 struct Hand {
   struct Thing {
@@ -24,8 +25,10 @@ struct Hand {
   struct Store {
     std::vector<Thing> things;
     std::string error = "as it was told to";
+    std::uint64_t writes = 0, reads = 0;
     static inline int alive = 0;
     Store() { ++alive; }
+    Store(const Store& other) : things(other.things) { ++alive; }
     ~Store() { --alive; }
   };
   struct Text {
@@ -38,6 +41,7 @@ struct Hand {
     std::uint32_t entity;
     std::int32_t located, fails, apart;
   };
+  using Value = drift::dd::store::Datum;
   using Form = drift::dd::python::MemberSpec::Form;
   using Id = std::uint32_t;
   static constexpr int kGone = 2, kType = 4, kAbsent = 5;
@@ -48,13 +52,38 @@ struct Hand {
   static Store* open() { return new Store; }
   static void close(Store* s) { delete s; }
   static const char* error(const Store* s) { return s->error.c_str(); }
+  static Store* copy(const Store* s) { return new Store(*s); }
+  static const std::uint64_t* writes(const Store* s) { return &s->writes; }
   static int load(Store*, const char*, std::size_t size) { return size ? 0 : 9; }
+  // a document given as a value: a map with a key
+  static int loadValue(Store*, const Value* document) { return document->type == Value::Map && document->size ? 0 : 9; }
+  // an image is the names of the things, a line each
+  static int save(Store* s, Text* out) {
+    s->error.clear();
+    for (const Thing& t : s->things) s->error += t.name + "\n";
+    return *out = of(s->error), 0;
+  }
+  static int restore(Store* s, const char* image, std::size_t size) {
+    if (!s->things.empty()) return 6;
+    std::string name;
+    for (const char c : std::string(image, size)) {
+      if (c == '\n') s->things.push_back({name, {}, {}}), name.clear();
+      else name += c;
+    }
+    return 0;
+  }
   static int create(Store* s, int, const char* name, std::size_t size, Id* out) {
     s->things.push_back({std::string(name, size), {}, {}});
     *out = static_cast<Id>(s->things.size());
     return 0;
   }
-  static int destroy(Store* s, Id e) { return at(s, e) ? (at(s, e)->gone = true, 0) : kGone; }
+  static int createWith(Store* s, int kind, const char* name, std::size_t size, const std::int32_t* fields, const Value* values, std::size_t count, Id* out) {
+    create(s, kind, name, size, out);
+    for (std::size_t i = 0; i < count; ++i)
+      if (const int refused = set(s, *out, fields[i], &values[i])) return s->things.pop_back(), refused;
+    return 0;
+  }
+  static int destroy(Store* s, Id e) { return ++s->writes, at(s, e) ? (at(s, e)->gone = true, 0) : kGone; }
   static int find(Store* s, int, const char* name, std::size_t size, Id* out) {
     *out = 0;
     for (Id e = 1; e <= s->things.size(); ++e)
@@ -68,23 +97,18 @@ struct Hand {
   }
   static int kindOf(Store* s, Id e, int* kind) { return at(s, e) ? (*kind = 1, 0) : kGone; }
   static int nameOf(Store* s, Id e, Text* out) { return at(s, e) ? (*out = of(at(s, e)->name), 0) : kGone; }
-  static int getText(Store* s, Id e, int, Text* out) {
+  static int get(Store* s, Id e, int, Value* out) {
     if (!at(s, e)) return kGone;
-    return at(s, e)->note ? (*out = of(*at(s, e)->note), 0) : kAbsent;
+    ++s->reads;
+    return at(s, e)->note ? (out->is(std::string_view(*at(s, e)->note)), 0) : kAbsent;
   }
-  static int getInt(Store*, Id, int, std::int64_t*) { return kType; }
-  static int getFloat(Store*, Id, int, double*) { return kType; }
-  static int getBool(Store*, Id, int, std::int32_t*) { return kType; }
-  static int getJson(Store*, Id, int, Text*) { return kType; }
-  static int setText(Store* s, Id e, int, const char* text, std::size_t size) {
+  static int set(Store* s, Id e, int, const Value* value) {
     if (!at(s, e)) return kGone;
-    return at(s, e)->note = std::string(text, size), 0;
+    if (value->type != Value::Text) return kType;
+    ++s->writes;
+    return at(s, e)->note = std::string(value->as.text, value->size), 0;
   }
-  static int setInt(Store*, Id, int, std::int64_t) { return kType; }
-  static int setFloat(Store*, Id, int, double) { return kType; }
-  static int setBool(Store*, Id, int, std::int32_t) { return kType; }
-  static int setJson(Store*, Id, int, const char*, std::size_t) { return kType; }
-  static int unset(Store* s, Id e, int) { return at(s, e) ? (at(s, e)->note.reset(), 0) : kGone; }
+  static int unset(Store* s, Id e, int) { return ++s->writes, at(s, e) ? (at(s, e)->note.reset(), 0) : kGone; }
   // a target called odd is of a kind no ref takes
   static int add(Store* s, Id e, int ref, Id target) {
     if (at(s, target)->name == "odd") return kType;
@@ -131,7 +155,7 @@ struct Hand {
   static constexpr const char* kFinding = "hand.Finding";
   static const std::vector<drift::dd::python::KindSpec>& kinds() {
     static const std::vector<drift::dd::python::KindSpec> all{
-        {"hand.Thing", -1, "t:thing", {{"note", Form::Text, 1, false, 0}, {"next", Form::One, 2}, {"others", Form::Many, 3}, {"before", Form::Inverse, 1}}}};
+        {"hand.Thing", -1, "t:thing", {{"note", Form::Text, 1, false, 0, 1}, {"next", Form::One, 2}, {"others", Form::Many, 3}, {"before", Form::Inverse, 1}}, 2}};
     return all;
   }
   static const std::vector<drift::dd::python::EnumSpec>& enums() {

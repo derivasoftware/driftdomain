@@ -26,17 +26,23 @@ class Module {
   static PyObject* init() noexcept {
     return Entry::object([] {
       if (F::store) Entry::raise(PyExc_ImportError, "the module is loaded once in a process");
-      static PyModuleDef definition = {PyModuleDef_HEAD_INIT, Layer::kName, Layer::kDoc, -1, nullptr, nullptr, nullptr, nullptr, nullptr};
+      static PyMethodDef functions[] = {{"_entity", EntityType<Layer>::named, METH_VARARGS, "The entity of a store with that number, as an object of the class: what a pickle calls."},
+                                        {nullptr, nullptr, 0, nullptr}};
+      static PyModuleDef definition = {PyModuleDef_HEAD_INIT, Layer::kName, Layer::kDoc, -1, functions, nullptr, nullptr, nullptr, nullptr};
       Owned module = Owned::of(PyModule_Create(&definition));
       const std::vector<KindSpec>& kinds = Layer::kinds();
       static std::vector<std::vector<PyGetSetDef>> properties(kinds.size());
+      F::named = Owned::of(PyObject_GetAttrString(module.get(), "_entity")).release();
       F::kinds.reserve(kinds.size());
+      F::members.reserve(kinds.size());
       add(module.get(), Layer::kEntity, F::entity = EntityType<Layer>::type());
       add(module.get(), Layer::kFinding, F::finding = StoreType<Layer>::finding());
       add(module.get(), Layer::kRefs, F::refs = RefsType<Layer>::type());
       for (std::size_t i = 0; i < kinds.size(); ++i) {
         F::kinds.push_back(EntityType<Layer>::type(kinds[i], properties[i]));
         add(module.get(), kinds[i].name, F::kinds.back());
+        F::members.push_back(kinds[i].base < 0 ? typename decltype(F::members)::value_type() : F::members[static_cast<std::size_t>(kinds[i].base)]);
+        for (const MemberSpec& m : kinds[i].members) F::members.back()[m.name] = &m;
       }
       for (const EnumSpec& e : Layer::enums()) enumerate(module.get(), e);
       add(module.get(), Layer::kStore, F::store = StoreType<Layer>::type());

@@ -38,6 +38,12 @@ TEST_F(TestPythonFace, AProgramNavigatesRefsBothWays) { holds("navigates_refs_bo
 TEST_F(TestPythonFace, AProgramReadsAndWritesEveryType) { holds("reads_and_writes_every_type"); }
 TEST_F(TestPythonFace, ARefusalIsAPythonExceptionAndChangesNothing) { holds("refuses_and_says_why"); }
 TEST_F(TestPythonFace, ADocumentIsLoadedWholeOrNotAtAll) { holds("loads_a_document_whole_or_not_at_all"); }
+TEST_F(TestPythonFace, AValueReadIsGivenAgainUntilSomethingIsWritten) { holds("gives_a_value_again_until_a_write"); }
+TEST_F(TestPythonFace, ADocumentIsLoadedFromDicts) { holds("loads_a_document_from_dicts"); }
+TEST_F(TestPythonFace, AStoreAndItsEntitiesAreCopiedAndPickled) {
+  holds("copies_and_pickles");
+  holds("crosses_processes \"" DD_SHOP "/shop.instances.json\"");
+}
 TEST_F(TestPythonFace, AFindingIsAnObjectWithTheLiveEntityItIsAbout) { holds("checks_when_asked"); }
 TEST_F(TestPythonFace, AnEntityKeepsItsStoreAlive) { holds("an_entity_keeps_its_store"); }
 

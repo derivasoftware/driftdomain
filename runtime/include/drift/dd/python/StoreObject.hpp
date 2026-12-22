@@ -3,6 +3,8 @@
 
 #include <Python.h>
 
+#include <cstdint>
+
 namespace drift {
 namespace dd {
 namespace python {
@@ -12,6 +14,7 @@ template <class Store>
 struct StoreObject {
   PyObject head;
   Store* store;
+  const std::uint64_t* writes;  ///< where the store counts what may change a read
 };
 
 }  // namespace python

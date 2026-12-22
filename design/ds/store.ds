@@ -131,6 +131,7 @@ package driftdomain@drift {
         + insert(key: int) -> void         // a negative key, a name no kind declares: none held
         + erase(key: int) -> void { @requirement REQ-01761-1 }
         + count(key: int) -> std::size_t   // 1 when it holds the key, as std::set::count
+        + each(work: Work) -> void { @requirement REQ-01773-1 }   // each key it holds, the lowest first
         - static bit(at: std::size_t) -> std::uint64_t
         - kInPlace: std::size_t            // the words held in place: 256 keys before it allocates
         - inPlace_: std::array<std::uint64_t, kInPlace>
@@ -411,6 +412,7 @@ package driftdomain@drift {
         + key(member: const void*, at: std::size_t) -> std::string_view
         + item(member: const void*, at: std::size_t) -> Scalar
         + itemJson(member: const void*, at: std::size_t) -> Ojson
+        + give(member: const void*, out: Datum, room: Room) -> void { @requirement REQ-01773-1 }   // the value whole
         + write(member: void*, value: Ojson) -> bool
         + copy(member: void*, from: const void*) -> void
       }
@@ -429,12 +431,14 @@ package driftdomain@drift {
         + key(member: const void*, at: std::size_t) -> std::string_view
         + item(member: const void*, at: std::size_t) -> Scalar
         + itemJson(member: const void*, at: std::size_t) -> Ojson
+        + give(member: const void*, out: Datum, room: Room) -> void { @requirement REQ-01773-1 }
         + write(member: void*, value: Ojson) -> bool
         + copy(member: void*, from: const void*) -> void
         - static keyed(of: T::mapped_type*) -> std::true_type
         - static filled(of: T::value_type*) -> std::true_type
         - static of(member: const void*) -> Value
         - static place(member: const void*, at: std::size_t)
+        - static datum(value: T, out: Datum, room: Room) -> void { @requirement REQ-01773-1 }
         - static scalar(v: T) -> Scalar
       }
 
@@ -468,17 +472,70 @@ package driftdomain@drift {
         - static located(l: Ojson) -> bool
       }
 
+      class Datum {                        // a value as the C layer gives it and takes it, laid out as <prefix>_value
+        @requirement REQ-01773-1
+        + type: std::int32_t
+        + size: std::size_t                // a text's bytes, a list's members, a map's keys
+        + as: Held
+        + none() -> void
+        + is(value: T) -> void
+        + holds(of: Type, items: const Datum*, count: std::size_t) -> void
+        - made(of: Type, count: std::size_t) -> Held
+      }
+
+      class Room {                         // where a value's members are written: places that do not move while more are taken
+        @requirement REQ-01773-1
+        + Room()
+        + Room(other: const Room&)         // a copy starts empty
+        + take(count: std::size_t) -> Datum*
+        + clear() -> void
+        - kFirst: std::size_t
+        - many blocks_: std::vector<std::pair<std::unique_ptr<Datum[]>, std::size_t>>
+        - used_: std::size_t
+      }
+
+      class Utf8 {                         // whether bytes are UTF-8, as the JSON library judges a text it writes
+        @requirement REQ-01773-1
+        + static valid(text: std::string_view) -> bool
+        - static ascii(text: std::string_view, at: std::size_t) -> bool
+        - static character(text: std::string_view, at: std::size_t) -> std::size_t
+      }
+
+      class Data {                         // a value of the C layer as the JSON a store reads, and a record as a value
+        @requirement REQ-01773-1
+        + static json(value: Datum, depth: int) -> Ojson fails Refusal
+        + static of(json: Ojson, out: Datum, room: Room) -> void
+        - kDeepest: int                    // a value that holds itself ends there
+        - static natural(value: std::uint64_t, out: Datum) -> void
+        - static member(value: Datum, at: std::size_t) -> Datum fails Refusal
+        - static text(value: Datum) -> std::string fails Refusal
+      }
+
+      class Image {                        // a generated store written as one text, and read back into an empty one
+        @requirement REQ-01773-1
+        + static written(s: Store) -> std::string
+        + static read(s: Store, text: std::string_view) -> void
+        - kVersion: int
+        - static of(s: Store, row: Ojson) -> Instance
+        - static instance(s: Store, id: int) -> Ojson
+        - static place(file: std::string, line: std::int64_t) -> Ojson
+        - static attribute(s: Store, id: int, key: int, out: Ojson) -> void
+      }
+
       class Live : Store {                 // a generated store made, changed and checked again: what its C layer calls
         @requirement REQ-01761-1
         + create(kind: int, name: std::string_view) -> Entity
+        + create(kind: int, name: std::string_view, fields: const std::int32_t*, values: const Datum*, count: std::size_t) -> Entity { @requirement REQ-01773-1 }
         + erase(e: Entity) -> void
         + find(kind: int, name: std::string_view) -> Entity
         + next(kind: int, after: Entity) -> Entity
         + kindOf(e: Entity) -> int
         + nameOf(e: Entity) -> std::string_view
         + add(json: std::string_view) -> void
+        + addDocument(document: Ojson) -> void { @requirement REQ-01773-1 }
         + read(e: Entity, field: int) -> Field
         + get(e: Entity, field: int) -> T
+        + give(e: Entity, field: int, out: Datum) -> Status { @requirement REQ-01773-1 }   // no value is an answer, not a refusal
         + item(e: Entity, field: int, at: std::size_t) -> T
         + size(e: Entity, field: int) -> std::size_t
         + itemKey(e: Entity, field: int, at: std::size_t) -> std::string_view
@@ -499,6 +556,9 @@ package driftdomain@drift {
         + check() -> std::size_t
         + finding(at: std::size_t) -> StoreFinding
         + findingsJson() -> std::string_view
+        + save() -> std::string_view { @requirement REQ-01773-1 }
+        + restore(image: std::string_view) -> void { @requirement REQ-01773-1 }
+        + writes() -> std::uint64_t { @requirement REQ-01773-1 }   // how many calls that may change a read
         + static run(live: Live*, work: Work) -> std::int32_t { @requirement REQ-01761-1 }
         + error() -> const char* { @requirement REQ-01761-1 }
         + static need(pointer: T*) -> T { @requirement REQ-01761-1 }
@@ -511,11 +571,13 @@ package driftdomain@drift {
         - static descends(kind: int, ancestor: int) -> bool
         - heldAs(kind: int, qualified: std::string) -> int
         - written(id: int, member: int) -> std::string
+        - valueless(e: Entity, field: int) -> std::string { @requirement REQ-01773-1 }
+        - settledField(e: Entity, field: int) -> Field { @requirement REQ-01773-1 }   // a held value come down to it
         - fieldOf(id: int, field: int) -> Field
         - refOf(id: int, ref: int) -> Relation
         - found(member: T, id: int, what: const char*, number: int) -> T
         - within(e: Entity, field: int, at: std::size_t) -> Field
-        - static as(value: Scalar, who: std::string, type: FieldType) -> T
+        - as(value: Scalar, e: Entity, field: int, type: FieldType) -> T
         - static utf8(text: std::string_view) -> std::string
         - static named(name: std::string_view) -> std::string
         - static give(ids: std::vector<int>, out: Entity*, room: std::size_t) -> std::size_t
@@ -533,6 +595,8 @@ package driftdomain@drift {
         - said(status: Status, message: const char*) -> std::int32_t { @requirement REQ-01761-1 }
         - stale_: bool
         - unheld_: bool
+        - writes_: std::uint64_t { @requirement REQ-01773-1 }
+        - room_: Room { @requirement REQ-01773-1 }   // the members of the last value given whole
         - error_: std::string
         - json_: std::string
         - document_: std::string
