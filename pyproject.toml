@@ -17,8 +17,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-# the tests' own: the Python generator's module imports pydantic 2, which a tool shipping that module carries (DS-1170)
-dev = ["pytest", "pydantic>=2"]
+dev = ["pytest"]
 
 [project.scripts]
 # named driftdomain, not dd: a dd script would shadow coreutils' dd in every venv it is installed in
