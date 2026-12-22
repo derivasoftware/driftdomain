@@ -5,7 +5,7 @@ namespace dd {
 
 std::vector<std::string> DiagnosticUses::refused(const std::vector<SyntaxTree>& trees) {
   DiagnosticUses uses;
-  std::map<std::string, Declared> domains;
+  std::map<std::string, DeclaredCodes> domains;
   for (const SyntaxTree& tree : trees)
     for (const TSNode node : SyntaxTree::named(tree.root(), {"domain"}))
       uses.declared(tree, node, domains[tree.text(SyntaxTree::field(node, "name"))]);
@@ -19,7 +19,7 @@ std::vector<std::string> DiagnosticUses::refused(const std::vector<SyntaxTree>& 
   return uses.errors_;
 }
 
-void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, Declared& into) {
+void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, DeclaredCodes& into) {
   SyntaxTree::walk(domain, [&](TSNode node) {
     const std::string type = SyntaxTree::type(node);
     if (type == "severity_row") {
@@ -30,7 +30,7 @@ void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, Declared& i
   });
 }
 
-void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::string& name, const Declared& has) {
+void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::string& name, const DeclaredCodes& has) {
   static const std::set<std::string> kWriters = {"diagnostic", "code", "check", "rename"};
   SyntaxTree::walk(domain, [&](TSNode node) {
     const std::string type = SyntaxTree::type(node);
@@ -45,7 +45,7 @@ void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::stri
   });
 }
 
-void DiagnosticUses::severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const Declared& has) {
+void DiagnosticUses::severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const DeclaredCodes& has) {
   if (has.severities.count(tree.text(written))) return;
   std::string known;
   for (const std::string& s : has.severities) known += (known.empty() ? "" : ", ") + s;

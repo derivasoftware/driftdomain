@@ -618,16 +618,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "rule_block",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2164,10 +2154,6 @@
           "named": true
         },
         {
-          "type": "domain_rule",
-          "named": true
-        },
-        {
           "type": "entity",
           "named": true
         },
@@ -2196,6 +2182,10 @@
           "named": true
         },
         {
+          "type": "rule",
+          "named": true
+        },
+        {
           "type": "severity_row",
           "named": true
         },
@@ -2213,52 +2203,6 @@
         },
         {
           "type": "words",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "domain_rule",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "rule_for",
-          "named": true
-        },
-        {
-          "type": "rule_holds",
-          "named": true
-        },
-        {
-          "type": "rule_never",
-          "named": true
-        },
-        {
-          "type": "rule_severity",
-          "named": true
-        },
-        {
-          "type": "rule_text",
-          "named": true
-        },
-        {
-          "type": "rule_where",
           "named": true
         }
       ]
@@ -3518,10 +3462,6 @@
           "named": true
         },
         {
-          "type": "domain_rule",
-          "named": true
-        },
-        {
           "type": "entity",
           "named": true
         },
@@ -3547,6 +3487,10 @@
         },
         {
           "type": "rename",
+          "named": true
+        },
+        {
+          "type": "rule",
           "named": true
         },
         {
@@ -4232,16 +4176,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "rule_block",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -4458,270 +4392,43 @@
     "type": "rule",
     "named": true,
     "fields": {
-      "expression": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "all",
-            "named": true
-          },
-          {
-            "type": "and",
-            "named": true
-          },
-          {
-            "type": "any",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call",
-            "named": true
-          },
-          {
-            "type": "comparison",
-            "named": true
-          },
-          {
-            "type": "count",
-            "named": true
-          },
-          {
-            "type": "first",
-            "named": true
-          },
-          {
-            "type": "implies",
-            "named": true
-          },
-          {
-            "type": "list",
-            "named": true
-          },
-          {
-            "type": "member",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "not",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "or",
-            "named": true
-          },
-          {
-            "type": "parenthesized",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      },
-      "message": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      },
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "name",
-            "named": true
-          }
-        ]
-      },
-      "severity": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "name",
-            "named": true
-          }
-        ]
-      },
-      "then": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "all",
-            "named": true
-          },
-          {
-            "type": "and",
-            "named": true
-          },
-          {
-            "type": "any",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call",
-            "named": true
-          },
-          {
-            "type": "comparison",
-            "named": true
-          },
-          {
-            "type": "count",
-            "named": true
-          },
-          {
-            "type": "first",
-            "named": true
-          },
-          {
-            "type": "implies",
-            "named": true
-          },
-          {
-            "type": "list",
-            "named": true
-          },
-          {
-            "type": "member",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "not",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "or",
-            "named": true
-          },
-          {
-            "type": "parenthesized",
-            "named": true
-          },
-          {
-            "type": "string",
-            "named": true
-          }
-        ]
-      },
-      "when": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "all",
-            "named": true
-          },
-          {
-            "type": "and",
-            "named": true
-          },
-          {
-            "type": "any",
-            "named": true
-          },
-          {
-            "type": "boolean",
-            "named": true
-          },
-          {
-            "type": "call",
-            "named": true
-          },
-          {
-            "type": "comparison",
-            "named": true
-          },
-          {
-            "type": "count",
-            "named": true
-          },
-          {
-            "type": "first",
-            "named": true
-          },
-          {
-            "type": "implies",
-            "named": true
-          },
-          {
-            "type": "list",
-            "named": true
-          },
-          {
-            "type": "member",
-            "named": true
-          },
-          {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "not",
-            "named": true
-          },
-          {
-            "type": "number",
-            "named": true
-          },
-          {
-            "type": "or",
-            "named": true
-          },
-          {
-            "type": "parenthesized",
-            "named": true
-          },
-          {
-            "type": "string",
             "named": true
           }
         ]
       }
-    }
-  },
-  {
-    "type": "rule_block",
-    "named": true,
-    "fields": {},
+    },
     "children": {
       "multiple": true,
       "required": false,
       "types": [
         {
-          "type": "rule",
+          "type": "rule_for",
+          "named": true
+        },
+        {
+          "type": "rule_holds",
+          "named": true
+        },
+        {
+          "type": "rule_never",
+          "named": true
+        },
+        {
+          "type": "rule_severity",
+          "named": true
+        },
+        {
+          "type": "rule_text",
+          "named": true
+        },
+        {
+          "type": "rule_where",
           "named": true
         }
       ]
@@ -5034,10 +4741,6 @@
         },
         {
           "type": "ref",
-          "named": true
-        },
-        {
-          "type": "rule",
           "named": true
         },
         {
@@ -5731,10 +5434,6 @@
     "named": false
   },
   {
-    "type": "then",
-    "named": false
-  },
-  {
     "type": "to",
     "named": false
   },
@@ -5768,10 +5467,6 @@
   },
   {
     "type": "warning",
-    "named": false
-  },
-  {
-    "type": "when",
     "named": false
   },
   {

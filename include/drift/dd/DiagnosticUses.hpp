@@ -11,6 +11,12 @@
 namespace drift {
 namespace dd {
 
+/// The severities a domain has and the codes it declares.
+struct DeclaredCodes {
+  std::set<std::string> severities;
+  std::set<std::string> codes;
+};
+
 /// DS-1379: the severities a domain has and the codes its diagnostics declare, over all its files, and where it writes
 /// one it does not have. Refused, each where it is written: a severity the domain does not declare (error, warning and
 /// info when it declares none), and a case of a code no diagnostic nor code declares.
@@ -20,14 +26,9 @@ class DiagnosticUses {
   static std::vector<std::string> refused(const std::vector<SyntaxTree>& trees);
 
  private:
-  struct Declared {
-    std::set<std::string> severities;
-    std::set<std::string> codes;
-  };
-
-  void declared(const SyntaxTree& tree, TSNode domain, Declared& into);
-  void used(const SyntaxTree& tree, TSNode domain, const std::string& name, const Declared& has);
-  void severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const Declared& has);
+  void declared(const SyntaxTree& tree, TSNode domain, DeclaredCodes& into);
+  void used(const SyntaxTree& tree, TSNode domain, const std::string& name, const DeclaredCodes& has);
+  void severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const DeclaredCodes& has);
 
   std::vector<std::string> errors_;
 };

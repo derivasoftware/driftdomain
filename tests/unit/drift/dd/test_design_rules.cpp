@@ -35,41 +35,36 @@ const std::string kRef = "ref r -> c [0..*] : names";
 
 }  // namespace
 
-TEST(TestDesignRules, EveryWayACheckOrARuleReachesAConceptSilencesIt) {
+TEST(TestDesignRules, EveryWayADiagnosticReachesAConceptSilencesIt) {
   ASSERT_EQ(of(kRef), kSilent);
-  // a rule of its own
-  EXPECT_EQ(of("attribute a: text { rule written(a) }"), Warnings{});
-  EXPECT_EQ(of(kRef + " { rule no-cycle(r) }"), Warnings{});
-  // a trait's, of the domain and of the top of a file, its own and an ancestor's
-  const std::string trait = "trait t {\n  attribute a: text\n  rule written(a)\n}\n";
-  EXPECT_EQ(of("trait t", trait), Warnings{});
-  EXPECT_EQ(of("trait t", "", "static", trait), Warnings{});
-  EXPECT_EQ(of("", "entity p : static {\n  trait t\n}\n" + trait, "p"), Warnings{});
-  // an ancestor's rule, and an ancestor's check
-  EXPECT_EQ(of("", "entity p : static {\n  attribute a: text { rule written(a) }\n}", "p"), Warnings{});
+  // a diagnostic over a trait of it, of the domain and of the top of a file, its own and an ancestor's
+  const std::string trait = "trait t {\n  attribute a: text\n}\n";
+  const std::string written = "diagnostic W-T : warning { for t x holds written(x.a) message \"m\" }\n";
+  EXPECT_EQ(of("trait t", trait + written), Warnings{});
+  EXPECT_EQ(of("trait t", written, "static", trait), Warnings{});
+  EXPECT_EQ(of("", "entity p : static {\n  trait t\n}\n" + trait + written, "p"), Warnings{});
+  // an ancestor's
   EXPECT_EQ(of("", "entity p : static {\n}\ncheck W-A : warning { for p x message \"m\" }", "p"), Warnings{});
   // a check's for: the kind, a cycle, a group; with no for, what it ranges over
   EXPECT_EQ(of(kRef, "check W-A : warning { for c x where empty(x.r) message \"m\" }"), Warnings{});
   EXPECT_EQ(of(kRef, "check W-A : warning { for cycle x in r of c message \"m\" }"), Warnings{});
   EXPECT_EQ(of(kRef, "check W-A : warning { for group g of c x by x.name message \"m\" }"), Warnings{});
   EXPECT_EQ(of(kRef, "check W-A : warning { always any(c x) message \"m\" }"), Warnings{});
-  // a rule an attribute a layer adds brings
-  EXPECT_EQ(of(kRef, "", "static", "layer l uses d {\n  extend d:c {\n    attribute z: text { rule written(z) }\n  }\n}\n"), Warnings{});
 }
 
 TEST(TestDesignRules, ACheckThatOnlyReadsAConceptDoesNotReachIt) {
   const std::string other = "entity o : static {\n}\n";
   EXPECT_EQ(of(kRef, other + "check W-A : warning { for o x where any(c y) message \"m\" }"), kSilent);
-  EXPECT_EQ(of(kRef, "entity o : c {\n  attribute a: text { rule written(a) }\n}\n"), kSilent);  // a descendant's rule is not its own
+  EXPECT_EQ(of(kRef, "entity o : c {\n}\ndiagnostic W-O : warning { for o x message \"m\" }\n"), kSilent);  // a descendant's is not its own
 }
 
 TEST(TestDesignRules, AnyMarkedAncestorIsToldOfAndAnUnmarkedOneIsNot) {
-  const std::string rule = "attribute a: text { rule written(a) }";
-  EXPECT_EQ(of(rule, "entity p : static {\n}", "p"), Warnings{});
-  EXPECT_EQ(of(rule, "entity p : g {\n}\nentity g : static concept \"a g\" {\n  attribute b: text { rule written(b) }\n}", "p"),
+  const std::string about = "diagnostic W-C : warning { for c x message \"m\" }\n";
+  EXPECT_EQ(of("", about + "entity p : static {\n}", "p"), Warnings{});
+  EXPECT_EQ(of("", about + "diagnostic W-G : warning { for g x message \"m\" }\nentity p : g {\n}\nentity g : static concept \"a g\" {\n}", "p"),
             Warnings{"in.dd:2: concept c breaks rule concept-stands-by-itself: A concept inherits from no other concept (b = g)"});
   // a concept of another domain is named with it
-  EXPECT_EQ(of(rule, "", "e:g", "domain e {\n  entity g : static concept \"a g\" {\n    attribute b: text { rule written(b) }\n  }\n}\n"),
+  EXPECT_EQ(of("", about, "e:g", "domain e {\n  entity g : static concept \"a g\" { }\n  diagnostic W-G : warning { for g x message \"m\" }\n}\n"),
             Warnings{"in.dd:2: concept c breaks rule concept-stands-by-itself: A concept inherits from no other concept (b = e:g)"});
   // parents in a loop, which the engine refuses, still end here
   const Json loop = Json::parse(R"({"domains":[{"name":"d","entities":[{"name":"a","parent":"b","concept":true,"meaning":"m"},{"name":"b","parent":"a"}]}]})");

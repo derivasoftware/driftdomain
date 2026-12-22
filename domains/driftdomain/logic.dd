@@ -1,16 +1,7 @@
-// The logic a domain declares: rules on members, checks over instances, predicates and renamed core checks. Their
-// expressions are the rule language's text.
+// The logic a domain declares: rules of its design, diagnostics and checks of its instances, definitions, predicates and
+// renamed core checks. Their expressions are text.
 domain driftdomain {
   module logic {
-    entity rule : logic "a condition on a member: unnamed (an expression and a severity) or named, with a message" {
-      attribute name: name? "its name, its code when named"
-      attribute severity: name? "the severity of its finding, error when none"
-      attribute expression: expression? "the condition, when it is one expression"
-      attribute when: expression? "with then: read as when implies then"
-      attribute then: expression? "what must hold when when holds"
-      attribute message: text? "what its finding says"
-    }
-
     entity check : logic "a code of the domain: the bindings it ranges over, its condition and its finding" {
       attribute code: name "its code, the finding's"
       attribute severity: name "its severity, one the domain declares"
@@ -43,7 +34,7 @@ domain driftdomain {
       attribute message: text? "what its finding says, {variables} filled"
     }
 
-    entity domain-rule : logic "a rule of the domain's own design, as DriftSpec writes a rule (DS-1379): evaluated over the metadomain's kinds by dd check, with no instance" {
+    entity rule : logic "a rule of the domain's own design, as DriftSpec writes a rule (DS-1379): evaluated over the metadomain's kinds by dd check, with no instance" {
       attribute name: name "the rule's name"
       attribute title: text? "what it states"
       attribute severity: name? "error, when none is written, which fails; or warning"

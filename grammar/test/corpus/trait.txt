@@ -1,20 +1,14 @@
 ========================================================================
-A trait with an enum, attributes, transitions and rules
+A trait with an enum, attributes and transitions
 ========================================================================
 
 trait lifecycle {
   enum status { OPEN, PAID, SENT }
   attribute status: status = OPEN
-  attribute revision: int = 1 {
-    rule revision >= 1
-  }
+  attribute revision: int = 1
   transitions status {
     OPEN -> PAID -> SENT
     PAID -> OPEN
-  }
-  rule frozen-when-approved : error {
-    when status == SENT and changed(content) then changed(revision)
-    message "{name} changed while approved"
   }
 }
 
@@ -37,12 +31,7 @@ trait lifecycle {
       (name)
       (type
         (name))
-      (number)
-      (rule_block
-        (rule
-          (comparison
-            (name)
-            (number)))))
+      (number))
     (transitions
       (name)
       (chain
@@ -51,94 +40,73 @@ trait lifecycle {
         (name))
       (chain
         (name)
-        (name)))
-    (rule
-      (name)
-      (name)
-      (and
-        (comparison
-          (name)
-          (name))
-        (call
-          (name)
-          (name)))
-      (call
-        (name)
-        (name))
-      (string))))
-
-========================================================================
-A named rule whose body is an expression
-========================================================================
-
-trait t {
-  attribute revision: int {
-    rule revision-positive : error { revision >= 1 }
-  }
-}
-
----
-
-(source_file
-  (trait
-    (name)
-    (attribute
-      (name)
-      (type
-        (name))
-      (rule_block
-        (rule
-          (name)
-          (name)
-          (comparison
-            (name)
-            (number)))))))
+        (name)))))
 
 ========================================================================
 Expressions: implies, not, or, parentheses, literals
 ========================================================================
 
-trait t {
-  rule a : warning { method == test implies not empty(tests) }
-  rule b : note { (x or y) and z != "q" }
-  rule c : error { flag == true or count(items) > 2.5 }
+domain d {
+  predicate a(t x) : x.method == test implies not empty(x.tests)
+  predicate b(t x) : (x.x or x.y) and x.z != "q"
+  predicate c(t x) : x.flag == true or count(x.items) > 2.5
 }
 
 ---
 
 (source_file
-  (trait
+  (domain
     (name)
-    (rule
+    (predicate
       (name)
-      (name)
+      (binding
+        (name)
+        (name))
       (implies
         (comparison
-          (name)
+          (member
+            (name)
+            (name))
           (name))
         (not
           (call
             (name)
-            (name)))))
-    (rule
+            (member
+              (name)
+              (name))))))
+    (predicate
       (name)
-      (name)
+      (binding
+        (name)
+        (name))
       (and
         (parenthesized
           (or
-            (name)
-            (name)))
+            (member
+              (name)
+              (name))
+            (member
+              (name)
+              (name))))
         (comparison
-          (name)
+          (member
+            (name)
+            (name))
           (string))))
-    (rule
+    (predicate
       (name)
-      (name)
+      (binding
+        (name)
+        (name))
       (or
         (comparison
-          (name)
+          (member
+            (name)
+            (name))
           (boolean))
         (comparison
           (count
-            (name))
+            (member
+              (name)
+              (name)))
           (number))))))

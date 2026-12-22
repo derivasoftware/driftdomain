@@ -62,9 +62,31 @@ class Model:
             for e in d["entities"]:
                 self._kind(d["name"], e)
             for c in d.get("checks", []):
-                self.checks.append((d["name"], c))
+                self.checks += [(d["name"], each) for each in self._over_traits(d, c)]
             for p in d.get("predicates", []):
                 self.predicates[p["name"]] = (d["name"], p)
+
+    def _over_traits(self, d: dict, check: dict) -> list[dict]:
+        """A check over a trait as one over each entity of the domain that uses it and descends from none that does, as
+        the engine loads it (CheckLoader::overTraits, DS-1379); any other check, itself."""
+        entities = {e["name"]: e for e in d["entities"]}
+        at = next((i for i, b in enumerate(check.get("for", []))
+                   if b.get("entity") not in entities and b.get("entity") in self.traits), None)
+        if at is None:
+            return [check]
+        trait = check["for"][at]["entity"]
+
+        def above(entity: dict) -> list[dict]:
+            line: list[dict] = []
+            while (entity := entities.get(entity["parent"])) and entity not in line:
+                line.append(entity)
+            return line
+        out: list[dict] = []
+        for e in d["entities"]:
+            if trait in e.get("traits", []) and not any(trait in up.get("traits", []) for up in above(e)):
+                bindings = [{**b, "entity": e["name"]} if i == at else b for i, b in enumerate(check["for"])]
+                out += self._over_traits(d, {**check, "for": bindings})
+        return out
 
     def _apart(self) -> None:
         """An enum with the C++ name of a kind of its domain (enum method and entity method) takes another."""

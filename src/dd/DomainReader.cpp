@@ -16,7 +16,7 @@ DomainReader::DomainReader(const Names& names, DiagnosticLogic& logic)
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},
              {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},       {"code", &DomainReader::code},
              {"words", &DomainReader::words},           {"tag", &DomainReader::tag},
-             {"diagnostic", &DomainReader::diagnostic}, {"domain_rule", &DomainReader::domainRule},
+             {"diagnostic", &DomainReader::diagnostic}, {"rule", &DomainReader::domainRule},
              {"definition", &DomainReader::definition}} {}
 
 Json DomainReader::domain(const SyntaxTree& tree, TSNode node) {

@@ -45,9 +45,6 @@ class KindReader {
   std::pair<Json, bool> type(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json ref(const SyntaxTree& tree, TSNode node, const Scope& scope) const;
   Json transitions(const SyntaxTree& tree, TSNode node) const;
-  Json rule(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner, int index) const;
-  /// The rules in a `{ ... }` block after an attribute or a ref, numbered from 1 after their owner.
-  Json rulesOf(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner) const;
   /// The nodes of `type` under `node`, each read by `read`, in a JSON list.
   template <typename Read>
   static Json each(TSNode node, const char* type, Read read);

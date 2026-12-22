@@ -68,7 +68,7 @@ DesignFacts::DesignFacts(const Json& document) {
 }
 
 bool DesignFacts::put(const std::string& id, const std::string& kind, const std::string& parent, const std::string& name, const Json& written) {
-  Placed at{kind, name, {}, placed_.size()};
+  PlacedDesign at{kind, name, {}, placed_.size()};
   if (written.contains("location")) {  // a document written by hand may say no place
     at.location.file = SceneFacts::text(written.at("location"), "file");
     at.location.line = written.at("location").value("line", 1);
@@ -101,17 +101,14 @@ std::string DesignFacts::moduleOf(const std::string& domain, const std::string& 
 }
 
 void DesignFacts::members(const std::string& id, const std::string& domain, const Json& written) {
-  valueRules(id, written);
   for (const Json& a : SceneFacts::list(written, "attributes")) {
     const std::string name = SceneFacts::text(a, "name");
-    valueRules(id, a);
     if (!put(id + "." + name, "attribute", id, name, a)) continue;
     if (a.contains("type")) value(id + "." + name, "type", SceneFacts::typeName(a.at("type")));
     held_[id].push_back(id + "." + name);
   }
   for (const Json& r : SceneFacts::list(written, "refs")) {
     const std::string name = SceneFacts::text(r, "name");
-    valueRules(id, r);
     if (!put(id + "." + name, "ref", id, name, r)) continue;
     value(id + "." + name, "multiplicity", SceneFacts::multiplicity(r));
     value(id + "." + name, "base", SceneFacts::text(r, "base"));
@@ -135,8 +132,6 @@ void DesignFacts::items(const std::string& entity) {
   const auto give = [&](const std::string& holder) {
     for (const std::string& member : held_[holder])
       if (had.insert(member).second) base_.relation("items", entity, member, "");
-    for (const std::string& code : valueRules_[holder])
-      if (had.insert(code).second) base_.relation("about", code, entity, "");
   };
   for (const std::string& at : line(entity)) {
     give(at);
@@ -144,14 +139,6 @@ void DesignFacts::items(const std::string& entity) {
       const std::string own = qualified(at.substr(0, at.find(':')), t.get<std::string>());
       give(traits_.count(own) ? own : t.get<std::string>());
     }
-  }
-}
-
-void DesignFacts::valueRules(const std::string& id, const Json& written) {
-  for (const Json& rule : SceneFacts::list(written, "rules")) {
-    const std::string code = id + "#" + std::to_string(valueRules_[id].size());
-    const std::string name = SceneFacts::text(rule, "name");
-    if (put(code, "diagnostic", id, name.empty() ? "of " + id : name, rule)) valueRules_[id].insert(code);
   }
 }
 

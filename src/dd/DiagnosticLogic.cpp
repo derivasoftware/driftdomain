@@ -15,7 +15,7 @@ DiagnosticLogic::DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Nam
       const std::string type = SyntaxTree::type(item);
       const std::string name = SyntaxTree::absent(SyntaxTree::field(item, "name")) ? "" : tree.text(SyntaxTree::field(item, "name"));
       if (type == "module") declared(tree, item, scope.within(name));
-      if (type == "definition") definitions_.emplace(scope.domain() + ":" + name, Defined{&tree, item, scope});
+      if (type == "definition") definitions_.emplace(scope.domain() + ":" + name, DefinedRelation{&tree, item, scope});
       if (type != "entity" && type != "trait") continue;
       const std::string owner = scope.canonical(name);
       if (type == "entity" && !SyntaxTree::absent(SyntaxTree::field(item, "base")))
@@ -37,7 +37,7 @@ DiagnosticLogic::DiagnosticLogic(const std::vector<SyntaxTree>& trees, const Nam
 }
 
 void DiagnosticLogic::read(const SyntaxTree& tree, TSNode node, const Scope& scope, Json& out, std::vector<std::string>& out_bound) {
-  const Reading at{tree, scope, ""};
+  const LogicReading at{tree, scope, ""};
   Kinds kinds;
   for (const Json& b : out["for"]) {
     std::string kind = b.value("entity", std::string());
@@ -70,8 +70,8 @@ void DiagnosticLogic::read(const SyntaxTree& tree, TSNode node, const Scope& sco
   }
 
   Json condition;
-  const auto keep = [&](const std::vector<Step>& read) {
-    for (const Step& s : read) {
+  const auto keep = [&](const std::vector<LogicStep>& read) {
+    for (const LogicStep& s : read) {
       if (s.variable.empty()) {
         condition = condition.is_null() ? s.written : joined("and", condition, s.written);
       } else {
@@ -81,8 +81,8 @@ void DiagnosticLogic::read(const SyntaxTree& tree, TSNode node, const Scope& sco
     }
   };
   keep(steps(at, where, kinds));
-  const std::vector<Step> claimed = steps(at, claim, kinds);
-  const bool told = mode == "never" && std::any_of(claimed.begin(), claimed.end(), [&](const Step& s) { return said.count(s.variable) > 0; });
+  const std::vector<LogicStep> claimed = steps(at, claim, kinds);
+  const bool told = mode == "never" && std::any_of(claimed.begin(), claimed.end(), [&](const LogicStep& s) { return said.count(s.variable) > 0; });
   if (told) keep(claimed);  // a finding of each answer
   if (!condition.is_null()) out["where"] = condition;
   if (!claimed.empty() && !told) out["assert"] = Json::object({{"mode", mode == "never" ? "never" : "always"}, {"expr", some(claimed, 0)}});
@@ -90,15 +90,15 @@ void DiagnosticLogic::read(const SyntaxTree& tree, TSNode node, const Scope& sco
 
 std::vector<TSNode> DiagnosticLogic::literals(TSNode clause) { return SyntaxTree::named(clause, {"rule_literal"}); }
 
-std::vector<DiagnosticLogic::Step> DiagnosticLogic::steps(const Reading& at, std::vector<TSNode> left, Kinds& kinds) {
-  std::vector<Step> out;
+std::vector<LogicStep> DiagnosticLogic::steps(const LogicReading& at, std::vector<TSNode> left, Kinds& kinds) {
+  std::vector<LogicStep> out;
   while (!left.empty()) {
     // the first that can be read; one that brings no variable before one that does, so an any holds as little as it can
     std::size_t next = left.size();
-    Step found;
+    LogicStep found;
     for (std::size_t i = 0; i < left.size(); ++i) {
       Kinds grown = kinds;
-      Step one;
+      LogicStep one;
       if (!step(at, left[i], grown, one) || (next < left.size() && !one.variable.empty())) continue;
       next = i;
       found = one;
@@ -122,7 +122,7 @@ std::vector<DiagnosticLogic::Step> DiagnosticLogic::steps(const Reading& at, std
   return out;
 }
 
-bool DiagnosticLogic::step(const Reading& at, TSNode literal, Kinds& kinds, Step& out) {
+bool DiagnosticLogic::step(const LogicReading& at, TSNode literal, Kinds& kinds, LogicStep& out) {
   const TSNode atom = SyntaxTree::named(literal).front();
   const std::string type = SyntaxTree::type(atom);
   const bool negated = !SyntaxTree::absent(SyntaxTree::field(literal, "negated"));
@@ -137,7 +137,7 @@ bool DiagnosticLogic::step(const Reading& at, TSNode literal, Kinds& kinds, Step
 }
 
 // a uses b: b among a.uses, or each b of it
-bool DiagnosticLogic::relation(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const {
+bool DiagnosticLogic::relation(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const {
   const std::string from = at.tree.text(SyntaxTree::field(atom, "left"));
   const std::string to = at.tree.text(SyntaxTree::field(atom, "right"));
   const std::string name = at.tree.text(SyntaxTree::field(atom, "relation"));
@@ -155,7 +155,7 @@ bool DiagnosticLogic::relation(const Reading& at, TSNode atom, Kinds& kinds, Ste
 }
 
 // x is order: of the kind or one that descends from it, or each instance of it; x is paid: the attribute is true
-bool DiagnosticLogic::is(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const {
+bool DiagnosticLogic::is(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const {
   const std::string variable = at.tree.text(SyntaxTree::field(atom, "left"));
   const std::string written = at.tree.text(SyntaxTree::field(atom, "kind"));
   if (!names_.declares(written, "entity", at.scope)) {
@@ -177,7 +177,7 @@ bool DiagnosticLogic::is(const Reading& at, TSNode atom, Kinds& kinds, Step& out
 }
 
 // k in unknown(x): one of a list, or each of it
-bool DiagnosticLogic::among(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const {
+bool DiagnosticLogic::among(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const {
   const TSNode left = SyntaxTree::field(atom, "left");
   const std::string variable = at.tree.text(left);
   Json collection;
@@ -196,7 +196,7 @@ bool DiagnosticLogic::among(const Reading& at, TSNode atom, Kinds& kinds, Step& 
   return true;
 }
 
-bool DiagnosticLogic::compare(const Reading& at, TSNode atom, const Kinds& kinds, Step& out) const {
+bool DiagnosticLogic::compare(const LogicReading& at, TSNode atom, const Kinds& kinds, LogicStep& out) const {
   Json left;
   Json right;
   if (!operand(at, SyntaxTree::field(atom, "left"), kinds, left) || !operand(at, SyntaxTree::field(atom, "right"), kinds, right)) return false;
@@ -210,7 +210,7 @@ bool DiagnosticLogic::compare(const Reading& at, TSNode atom, const Kinds& kinds
   return true;
 }
 
-bool DiagnosticLogic::call(const Reading& at, TSNode atom, const Kinds& kinds, bool negated, Step& out) {
+bool DiagnosticLogic::call(const LogicReading& at, TSNode atom, const Kinds& kinds, bool negated, LogicStep& out) {
   const std::string name = at.tree.text(SyntaxTree::field(atom, "function"));
   if (!definitions_.count(at.scope.domain() + ":" + name)) {
     out = {};
@@ -230,9 +230,9 @@ bool DiagnosticLogic::call(const Reading& at, TSNode atom, const Kinds& kinds, b
   return true;
 }
 
-std::string DiagnosticLogic::applied(const Reading& at, TSNode atom, const std::string& name, const std::vector<std::string>& kinds, bool negated) {
+std::string DiagnosticLogic::applied(const LogicReading& at, TSNode atom, const std::string& name, const std::vector<std::string>& kinds, bool negated) {
   const std::string id = at.scope.domain() + ":" + name;
-  const Defined& defined = definitions_.at(id);
+  const DefinedRelation& defined = definitions_.at(id);
   if (!at.definition.empty()) applies_[at.definition].emplace_back(id, negated);
   places_.emplace(id, defined.tree->place(defined.node));
   const std::vector<TSNode> parameters = SyntaxTree::fields(defined.node, "parameter");
@@ -252,7 +252,7 @@ std::string DiagnosticLogic::applied(const Reading& at, TSNode atom, const std::
     bound[defined.tree->text(parameters[i])] = kinds[i];
     written["params"].push_back(Json::object({{"var", defined.tree->text(parameters[i])}, {"entity", kinds[i]}}));
   }
-  const Reading inside{*defined.tree, defined.scope, id};
+  const LogicReading inside{*defined.tree, defined.scope, id};
   for (const TSNode one : SyntaxTree::named(defined.node, {"definition_case"})) {
     Kinds mine = bound;
     Json answer = some(steps(inside, literals(one), mine), 0);
@@ -285,7 +285,7 @@ Json DiagnosticLogic::predicates(const std::string& domain) const {
   return found == predicates_.end() ? Json::array() : found->second;
 }
 
-Json DiagnosticLogic::some(const std::vector<Step>& steps, std::size_t first) {
+Json DiagnosticLogic::some(const std::vector<LogicStep>& steps, std::size_t first) {
   Json out;
   for (std::size_t i = first; i < steps.size(); ++i) {
     Json one = steps[i].written;
@@ -302,7 +302,7 @@ Json DiagnosticLogic::some(const std::vector<Step>& steps, std::size_t first) {
 
 Json DiagnosticLogic::joined(const char* op, Json left, Json right) { return Json::object({{"op", op}, {"l", std::move(left)}, {"r", std::move(right)}}); }
 
-bool DiagnosticLogic::operand(const Reading& at, TSNode node, const Kinds& kinds, Json& out) const {
+bool DiagnosticLogic::operand(const LogicReading& at, TSNode node, const Kinds& kinds, Json& out) const {
   const std::string type = SyntaxTree::type(node);
   const std::string text = at.tree.text(node);
   if (type == "property_term") {
@@ -373,7 +373,7 @@ std::string DiagnosticLogic::target(const std::string& kind, const std::string& 
   return any.size() == 1 ? *any.begin() : "";
 }
 
-void DiagnosticLogic::refuse(const Reading& at, TSNode node, const std::string& what) {
+void DiagnosticLogic::refuse(const LogicReading& at, TSNode node, const std::string& what) {
   std::string who = "this diagnostic";
   if (!at.definition.empty()) who = "definition " + at.definition.substr(at.definition.find(':') + 1);
   for (TSNode n = node; !SyntaxTree::absent(n) && at.definition.empty(); n = ts_node_parent(n))

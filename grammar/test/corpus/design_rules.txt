@@ -17,7 +17,7 @@ domain shop {
 (source_file
   (domain
     (name)
-    (domain_rule
+    (rule
       (name)
       (rule_text
         (key)

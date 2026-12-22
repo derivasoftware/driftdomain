@@ -24,6 +24,9 @@ class CheckLoader {
   void severity(const Json& written, int domain);
   void predicate(const Json& written, int domain);
   void check(const Json& written, int domain);
+  /// A check over a trait as one over each entity of the domain that uses it and descends from none that does, in their
+  /// order (DS-1379); any other check, itself.
+  std::vector<Json> overTraits(const Json& written, const Json& domain, int id) const;
   void binding(const Json& written, int domain, const std::string& where, CheckDecl& check) const;
   /// A group or cycle binding's kind resolved; the binding as the check keeps it.
   Json overKind(const Json& written, const char* key, int domain, const std::string& where) const;

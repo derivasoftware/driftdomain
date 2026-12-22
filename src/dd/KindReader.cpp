@@ -35,7 +35,7 @@ Json KindReader::entity(const SyntaxTree& tree, TSNode node, const Scope& scope)
   out["attributes"] = each(node, "attribute", [&](TSNode n) { return attribute(tree, n, scope); });
   out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   const std::string name = out["name"];
-  out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, name, 1); });
+  out["rules"] = Json::array();  // dd-ir/0 has them; a .dd writes diagnostics (DS-1379)
   const Json drawn = DrawnReader::block(tree, node, name);  // how its instances are drawn in its tool (DS-1353)
   if (!drawn.is_null()) out["drawn"] = drawn;
   out["location"] = tree.location(node);  // where it is written (DS-1328)
@@ -50,7 +50,7 @@ Json KindReader::trait(const SyntaxTree& tree, TSNode node, const Scope& scope) 
   // a trait's refs: declared once, on the trait; every entity using it has them (an inverse gathers all)
   if (!SyntaxTree::named(node, {"ref"}).empty()) out["refs"] = each(node, "ref", [&](TSNode n) { return ref(tree, n, scope); });
   out["transitions"] = each(node, "transitions", [&](TSNode n) { return transitions(tree, n); });
-  out["rules"] = each(node, "rule", [&](TSNode n) { return rule(tree, n, scope, "", 1); });
+  out["rules"] = Json::array();  // dd-ir/0 has them; a .dd writes diagnostics (DS-1379)
   out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
@@ -114,7 +114,7 @@ Json KindReader::attribute(const SyntaxTree& tree, TSNode node, const Scope& sco
   if (modifiers.count("held")) out["held"] = true;  // PROVISIONAL (DS-962): absent: not held
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "default"))) out["default"] = defaultOf(tree, SyntaxTree::field(node, "default"));
-  out["rules"] = rulesOf(tree, node, scope, name);
+  out["rules"] = Json::array();
   out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
@@ -160,7 +160,7 @@ Json KindReader::ref(const SyntaxTree& tree, TSNode node, const Scope& scope) co
   if (!SyntaxTree::absent(SyntaxTree::field(node, "derived"))) out["derived"] = true;  // DS-1084
   if (!SyntaxTree::absent(SyntaxTree::field(node, "inverse"))) out["inverse"] = tree.text(SyntaxTree::field(node, "inverse"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) out["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
-  out["rules"] = rulesOf(tree, node, scope, out["name"].get<std::string>());
+  out["rules"] = Json::array();
   out["location"] = tree.location(node);  // where it is written (DS-1328)
   return out;
 }
@@ -176,38 +176,6 @@ Json KindReader::target(const SyntaxTree& tree, TSNode node, const Scope& scope)
   const std::string written = tree.text(node);
   const std::string entity = names_.resolve(written, "entity", scope);
   return entity != written ? entity : names_.resolve(written, "trait", scope);
-}
-
-Json KindReader::rulesOf(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner) const {
-  Json out = Json::array();
-  const std::vector<TSNode> block = SyntaxTree::named(node, {"rule_block"});
-  if (block.empty()) return out;
-  int index = 0;
-  for (const TSNode r : SyntaxTree::named(block[0], {"rule"})) out.push_back(rule(tree, r, scope, owner, ++index));
-  return out;
-}
-
-Json KindReader::rule(const SyntaxTree& tree, TSNode node, const Scope& scope, const std::string& owner, int index) const {
-  const Expressions exprs = expressions(tree, scope);
-  const TSNode when = SyntaxTree::field(node, "when");
-  const Json expr = SyntaxTree::absent(when)
-                        ? exprs.of(SyntaxTree::field(node, "expression"))
-                        : Json::object({{"op", "implies"}, {"l", exprs.of(when)}, {"r", exprs.of(SyntaxTree::field(node, "then"))}});
-  const TSNode name = SyntaxTree::field(node, "name");
-  const TSNode severity = SyntaxTree::field(node, "severity");
-  Json out = Json::object();
-  if (!SyntaxTree::absent(name))
-    out["name"] = tree.text(name);
-  else if (expr.contains("call"))
-    out["name"] = expr["call"];  // an unnamed rule that is a call is named after it: no-cycle(refines)
-  else
-    out["name"] = (owner.empty() ? std::string("rule") : owner) + "-" + std::to_string(index);
-  out["severity"] = SyntaxTree::absent(severity) ? std::string("error") : tree.text(severity);
-  out["expr"] = expr;
-  if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
-  out["location"] = tree.location(node);  // where it is written (DS-1328)
-  if (tree.clauses()) out["clauses"] = CheckClauses::ofRule(tree, node);  // as its file writes them (DS-1375)
-  return out;
 }
 
 }  // namespace dd

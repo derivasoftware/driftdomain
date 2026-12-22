@@ -4,7 +4,7 @@ domain library {
   module goods {
     tag lent "what a reader takes home"
     entity thing : static abstract {
-      attribute code: text { rule matches(code, "^[A-Z]+$") }
+      attribute code: text
     }
     entity book : thing concept "a work the library lends" {
       tags lent, design
@@ -12,5 +12,6 @@ domain library {
     }
     entity atlas : book "a book of maps" {
     }
+    diagnostic E-CODE : error { for thing t holds t.code matches "^[A-Z]+$" message "{t} has no code" }
   }
 }

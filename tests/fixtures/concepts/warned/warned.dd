@@ -1,14 +1,16 @@
 domain warned {
   entity party : static concept "who takes part" {
-    attribute name: text { rule matches(name, ".+") }
+    attribute name: text
   }
   entity customer : party concept "a party that buys" {
   }
   entity mute : static concept {
-    attribute loud: bool { rule written(loud) }
+    attribute loud: bool
   }
   entity alone : static concept "a thing nothing checks" {
   }
   entity support : static {
   }
+  diagnostic E-PARTY : error { for party p holds p.name matches ".+" message "{p} has no name" }
+  diagnostic E-MUTE : error { for mute m holds written(m.loud) message "{m} does not say" }
 }

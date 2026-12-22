@@ -66,16 +66,14 @@ TEST(TestDdDiagnostics, ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlac
   EXPECT_NE(check(open + "  code W-A : error \"b\"\n}\n", exit).find("in.dd:4:8: duplicate code W-A in domain d"), std::string::npos);
   EXPECT_NE(check(open + "  diagnostic W-B { for o x message \"{x}\" }\n}\n", exit).find("in.dd:4:14: diagnostic W-B is declared nowhere in domain d"), std::string::npos);
   EXPECT_EQ(exit, 2);
-  // the clauses, each once and in their order
-  EXPECT_NE(refused("never x.n > 1 where x.n > 2").find("W-X writes where after"), std::string::npos);
-}
-
-TEST(TestDdDiagnostics, WhatNothingBindsOrTheDomainDoesNotHaveIsToldAtItsPlace) {
+  // what nothing binds, and what the domain does not have
   EXPECT_NE(refused("never y.n > 1").find("in.dd:5:48: diagnostic W-X reads a variable nothing binds"), std::string::npos) << refused("never y.n > 1");
   EXPECT_NE(refused("never not x l y").find("reads a variable nothing binds"), std::string::npos);  // a not binds nothing
   EXPECT_NE(refused("never x likes y").find("names the relation likes, which is no ref nor inverse of the domain"), std::string::npos);
   EXPECT_NE(refused("never x is thing").find("says is thing, which is no entity nor attribute of the domain"), std::string::npos);
   EXPECT_NE(refused("never x.m > 1").find("in.dd:5: check W-X: q:o has no attribute, ref or inverse m"), std::string::npos) << refused("never x.m > 1");
+  // the clauses, each once and in their order
+  EXPECT_NE(refused("never x.n > 1 where x.n > 2").find("W-X writes where after"), std::string::npos);
 }
 
 TEST(TestDdDiagnostics, ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace) {

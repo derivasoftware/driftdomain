@@ -38,9 +38,6 @@ const std::set<std::string> kValues = {"doc", "list", "map", "type", "multiplici
 /// The clauses of a rule of the design and of a definition, text in the metadomain as an expression is (DS-1379).
 const std::set<std::string> kClauses = {"rule_text",  "line_text",  "rule_severity", "rule_for",       "rule_where",
                                         "rule_holds", "rule_never", "rule_literal",  "definition_case"};
-/// Seen through: what a rule block holds is held by the attribute or the ref it follows.
-const std::set<std::string> kSeenThrough = {"rule_block"};
-
 std::string text(const fs::path& path) {
   std::ifstream in(path, std::ios::binary);
   std::ostringstream out;
@@ -64,7 +61,7 @@ bool structural(const std::string& type) {
 }
 
 /// A grammar construct as node-types.json gives it: its fields (name to the node types each holds) and the node
-/// types it holds with no field, those of a construct seen through taken as its own.
+/// types it holds with no field.
 struct Construct {
   std::map<std::string, std::vector<std::string>> fields;
   std::vector<std::string> children;
@@ -93,11 +90,7 @@ class TestMetadomain : public testing::Test {
         for (const auto& [field, holder] : node["fields"].items()) construct.fields[field] = typesOf(holder);
       if (node.contains("children"))
         for (const std::string& child : typesOf(node["children"])) {
-          if (kSeenThrough.count(child)) {
-            for (const std::string& inner : typesOf(named.at(child)["children"])) construct.children.push_back(inner);
-          } else {
-            construct.children.push_back(child);
-          }
+          construct.children.push_back(child);
         }
       for (const auto& [field, types] : construct.fields)
         for (const std::string& held : types)

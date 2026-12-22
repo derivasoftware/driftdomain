@@ -16,6 +16,27 @@
 namespace drift {
 namespace dd {
 
+/// A definition of a domain, where it is written.
+struct DefinedRelation {
+  const SyntaxTree* tree;
+  TSNode node;
+  Scope scope;
+};
+
+/// What a literal is, once its variables are known: a binding of one more, or a condition.
+struct LogicStep {
+  std::string variable;  ///< "" for a condition
+  std::string kind;
+  Json written;          ///< the binding {"var", "in" | "entity"}, or the condition
+};
+
+/// Where a literal is read: its file, its modules and the definition it is in.
+struct LogicReading {
+  const SyntaxTree& tree;
+  const Scope& scope;
+  std::string definition;  ///< the one being read; "" in a diagnostic
+};
+
 /// DS-1379: the literals of a diagnostic's case, DriftSpec's over a domain's instances, as the expressions a check
 /// has, so that dd's engine and every generated face read the one translation: a literal that brings a variable is a
 /// binding of the check or an any(...), one that brings none a condition, the rest joined by and; a definition is a
@@ -35,47 +56,31 @@ class DiagnosticLogic {
  private:
   /// The variables in sight, each with its kind; "" when it is not known.
   using Kinds = std::map<std::string, std::string>;
-  struct Defined {
-    const SyntaxTree* tree;
-    TSNode node;
-    Scope scope;
-  };
-  /// What a literal is, once its variables are known: a binding of one more, or a condition.
-  struct Step {
-    std::string variable;  ///< "" for a condition
-    std::string kind;
-    Json written;          ///< the binding {"var", "in" | "entity"}, or the condition
-  };
-  struct Reading {
-    const SyntaxTree& tree;
-    const Scope& scope;
-    std::string definition;  ///< the one being read; "" in a diagnostic
-  };
 
   static std::vector<TSNode> literals(TSNode clause);
   /// The literals in an order that has each variable bound before it is read, `kinds` grown with what they bind.
-  std::vector<Step> steps(const Reading& at, std::vector<TSNode> literals, Kinds& kinds);
+  std::vector<LogicStep> steps(const LogicReading& at, std::vector<TSNode> literals, Kinds& kinds);
   /// One literal, or false when it reads a variable not bound yet.
-  bool step(const Reading& at, TSNode literal, Kinds& kinds, Step& out);
-  bool relation(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const;
-  bool is(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const;
-  bool among(const Reading& at, TSNode atom, Kinds& kinds, Step& out) const;
-  bool compare(const Reading& at, TSNode atom, const Kinds& kinds, Step& out) const;
-  bool call(const Reading& at, TSNode atom, const Kinds& kinds, bool negated, Step& out);
+  bool step(const LogicReading& at, TSNode literal, Kinds& kinds, LogicStep& out);
+  bool relation(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const;
+  bool is(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const;
+  bool among(const LogicReading& at, TSNode atom, Kinds& kinds, LogicStep& out) const;
+  bool compare(const LogicReading& at, TSNode atom, const Kinds& kinds, LogicStep& out) const;
+  bool call(const LogicReading& at, TSNode atom, const Kinds& kinds, bool negated, LogicStep& out);
   /// The predicate of a definition over those kinds, read the first time it is applied to them.
-  std::string applied(const Reading& at, TSNode atom, const std::string& name, const std::vector<std::string>& kinds, bool negated);
+  std::string applied(const LogicReading& at, TSNode atom, const std::string& name, const std::vector<std::string>& kinds, bool negated);
   /// Some answer of the steps from `first`: their conditions, each binding an any over the rest.
-  static Json some(const std::vector<Step>& steps, std::size_t first);
+  static Json some(const std::vector<LogicStep>& steps, std::size_t first);
   static Json joined(const char* op, Json left, Json right);
   /// A term or a function's call as an expression; false when it reads a variable not bound.
-  bool operand(const Reading& at, TSNode node, const Kinds& kinds, Json& out) const;
+  bool operand(const LogicReading& at, TSNode node, const Kinds& kinds, Json& out) const;
   static Json path(const std::string& dotted);
   /// The kind a ref or an inverse of a kind leads to, "" when several or not known.
   std::string target(const std::string& kind, const std::string& relation) const;
-  [[noreturn]] static void refuse(const Reading& at, TSNode node, const std::string& what);
+  [[noreturn]] static void refuse(const LogicReading& at, TSNode node, const std::string& what);
 
   const Names& names_;
-  std::map<std::string, Defined> definitions_;                                          ///< by domain and name
+  std::map<std::string, DefinedRelation> definitions_;                                          ///< by domain and name
   std::map<std::string, std::set<std::pair<std::string, std::string>>> relations_;      ///< by name: from and to
   std::map<std::string, std::string> parents_;
   std::map<std::string, std::map<std::string, std::string>> named_;                     ///< by definition, kinds to its predicate

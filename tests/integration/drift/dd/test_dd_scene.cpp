@@ -373,9 +373,9 @@ TEST_F(TestDdScene, GivesEachUnitItsRoleAndAKindItsPerspectiveAsATag) {
   EXPECT_TRUE(by.at("driftspec:artefacts.traceable")->tags.empty());
 }
 
-/// Each check and each rule a trait or a member declares says the kinds it applies to: the one it is written for,
-/// and every kind with it above, a base's and a trait's alike, with the kind it is inherited from (REQ-01779-1).
-TEST_F(TestDdScene, SaysTheKindsEachRuleAppliesToAndWhereEachHasItFrom) {
+/// Each diagnostic says the kinds it applies to: the one it is written for, an entity or a trait,
+/// and every kind with it above, a base's and a trait's alike, with the kind it is inherited from (REQ-01779-2).
+TEST_F(TestDdScene, SaysTheKindsEachDiagnosticAppliesToAndWhereEachHasItFrom) {
   const Json scene = Json::parse(run({"scene", zoo("kennel.dd")}));
   const Json& all = scene.at("nodes");
   const auto id = [&](const Json& at) { return at.get<int>() < 0 ? std::string() : all.at(at.get<std::size_t>()).at(0).get<std::string>(); };
@@ -390,24 +390,24 @@ TEST_F(TestDdScene, SaysTheKindsEachRuleAppliesToAndWhereEachHasItFrom) {
   const std::string dated = "kennel:dogs.dated", dog = "kennel:dogs.dog", hound = "kennel:dogs.hound";
   EXPECT_EQ(reach["W-NO-MOTHER"], (Reach{{dog, ""}, {hound, dog}}));
   EXPECT_EQ(reach["R-HOUND"], (Reach{{dog, ""}, {hound, ""}}));
-  EXPECT_EQ(reach["year.year-known"], (Reach{{dated, ""}, {dog, dated}, {hound, dated}}));
-  EXPECT_EQ(reach["mother.no-cycle"], (Reach{{dog, ""}, {hound, dog}}));
-  EXPECT_EQ(reach["born-already"], (Reach{{dated, ""}, {dog, dated}, {hound, dated}}));
+  EXPECT_EQ(reach["W-YEAR-KNOWN"], (Reach{{dated, ""}, {dog, dated}, {hound, dated}}));
+  EXPECT_EQ(reach["E-NO-CYCLE"], (Reach{{dog, ""}, {hound, dog}}));
+  EXPECT_EQ(reach["E-BORN-ALREADY"], (Reach{{dated, ""}, {dog, dated}, {hound, dated}}));
   EXPECT_EQ(told["W-NO-MOTHER"], std::make_pair(std::string("warning"), false));
   EXPECT_EQ(told["R-HOUND"], std::make_pair(std::string("information"), false));
-  EXPECT_EQ(told["mother.no-cycle"], std::make_pair(std::string("error"), true));
-  EXPECT_EQ(told["year.year-known"], std::make_pair(std::string("warning"), true));
+  EXPECT_EQ(told["E-NO-CYCLE"], std::make_pair(std::string("error"), false));
+  EXPECT_EQ(told["W-YEAR-KNOWN"], std::make_pair(std::string("warning"), false));
 }
 
-/// A finding of a rule a trait declares breaks that rule, on the kind of the instance it is about, which inherits it
-/// (REQ-01779-1).
-TEST_F(TestDdScene, PutsAFindingOfAnInheritedRuleOnTheKindOfItsInstance) {
+/// A finding of a diagnostic over a trait breaks it, on the kind of the instance it is about, which inherits it
+/// (REQ-01779-2).
+TEST_F(TestDdScene, PutsAFindingOfAnInheritedDiagnosticOnTheKindOfItsInstance) {
   const Json scene = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
   std::map<std::string, std::vector<std::string>> broken;
   for (const Json& r : records(scene, "rules", "rule"))
     for (const Json& b : r.at("breaches"))
       broken[r.at("name").get<std::string>()].push_back(scene.at("nodes").at(b.at(0).get<std::size_t>()).at(0).get<std::string>());
-  EXPECT_EQ(broken["born-already"], (std::vector<std::string>{"kennel:dogs.hound"}));
+  EXPECT_EQ(broken["E-BORN-ALREADY"], (std::vector<std::string>{"kennel:dogs.hound"}));
   EXPECT_EQ(broken["W-NO-MOTHER"], (std::vector<std::string>{"kennel:dogs.hound"}));
-  EXPECT_EQ(broken.count("year.year-known"), 0u);
+  EXPECT_EQ(broken.count("W-YEAR-KNOWN"), 0u);
 }

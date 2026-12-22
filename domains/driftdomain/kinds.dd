@@ -1,9 +1,9 @@
 // The kinds a domain declares: traits, entities, enums and field type families, and their members.
 domain driftdomain {
   module kinds {
-    entity trait : static "members shared by every entity that names it: enums, attributes, refs, transitions and rules" {
+    entity trait : static "members shared by every entity that names it: enums, attributes, refs and transitions" {
       attribute name: name "the trait's name"
-      ref items -> enum | attribute | ref | transitions | logic.rule [0..*] : contains ordered "what the trait gives"
+      ref items -> enum | attribute | ref | transitions [0..*] : contains ordered "what the trait gives"
       drawn {
         letter: T
         chip: TRT
@@ -63,14 +63,13 @@ domain driftdomain {
       attribute base: text "the type it is read as: a name, its parameters, ? when optional"
     }
 
-    entity attribute : static "a fact a kind holds: a typed value, its default, who sets it and its rules" {
+    entity attribute : static "a fact a kind holds: a typed value, its default and who sets it" {
       attribute name: name "the attribute's name"
       attribute type: text "its type: a name, its parameters, ? when optional"
       attribute default: text? "the value an instance that writes none holds"
       attribute modifier: set<modifier> = [] "derived or syntax (who sets it), identity, held (DS-962)"
       attribute clause: name? "with syntax: the rule language's clause its text is read as (DS-960)"
       attribute meaning: meaning? "what it holds"
-      ref rules -> logic.rule [0..*] : contains ordered "the rules on its value"
     }
 
     entity ref : static "a relation a kind carries to another, its multiplicity, base and inverse" {
@@ -83,7 +82,6 @@ domain driftdomain {
       attribute derived: bool = false "derived from others, not written (DS-1084)"
       attribute inverse: name? "the name the target reads it back by"
       attribute meaning: meaning? "what it says"
-      ref rules -> logic.rule [0..*] : contains ordered "the rules on its targets"
     }
 
     entity transitions : static "the allowed transitions of an enum-valued attribute, as chains of states" {

@@ -14,6 +14,14 @@
 namespace drift {
 namespace dd {
 
+/// One thing a design declares: its kind, its name, where it is written and its place among all of them.
+struct PlacedDesign {
+  std::string kind;
+  std::string name;
+  drift::core::finding::Location location;
+  std::size_t order = 0;
+};
+
 /// DS-1379: the design of a dd-ir/0 document as the facts its rules are evaluated over, in the metadomain's kinds:
 /// modules, entities, traits, enums, their attributes and refs, tags and diagnostics, each inside what it is written
 /// in; and base, items, target, tagged and about, with what is inherited followed (REQ-01785-1). A base holds what every
@@ -46,12 +54,6 @@ class DesignFacts {
 
  private:
   std::string formula(const char* kind, const std::string& domain, const Json& written);
-  struct Placed {
-    std::string kind;
-    std::string name;
-    drift::core::finding::Location location;
-    std::size_t order = 0;
-  };
 
   /// Declares one thing, once: its kind, what it is written in, its name, its flags and its place.
   bool put(const std::string& id, const std::string& kind, const std::string& parent, const std::string& name, const Json& written);
@@ -66,18 +68,15 @@ class DesignFacts {
   /// Diagnostic `code` is about a kind and all that descends from it.
   void about(const std::string& code, const std::string& entity);
   void ranged(const std::string& code, const std::string& domain, const Json& expression);
-  /// A rule about values written in a member, which is a diagnostic of what has it.
-  void valueRules(const std::string& id, const Json& written);
   std::vector<std::string> line(const std::string& entity) const;
   static std::string qualified(const std::string& domain, const std::string& name);
 
   drift::core::facts::FactBase base_;
-  std::map<std::string, Placed> placed_;
+  std::map<std::string, PlacedDesign> placed_;
   std::map<std::string, const Json*> entities_;               ///< by identity, as written
   std::map<std::string, const Json*> traits_;
   std::map<std::string, std::vector<std::string>> held_;      ///< an entity or a trait, to its own members and its layers'
   std::map<std::string, std::vector<std::string>> anyKind_;   ///< refs that name any kind, by identity
-  std::map<std::string, std::set<std::string>> valueRules_;   ///< an entity or a trait, to the rules written in it
   std::set<std::string> names_;
 };
 

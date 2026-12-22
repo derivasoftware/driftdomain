@@ -30,8 +30,6 @@ class DocumentReader {
   static void merge(Json& whole, const Json& part);
   /// Each case of a diagnostic that writes no severity given the one its code is declared with, in any file (DS-1379).
   static void severities(Json& domain);
-  /// Each case over a trait as one over each entity that uses it and descends from none that does (DS-1379).
-  static void overTraits(const Json& document, Json& domain);
   /// ReadError saying every refusal, one a line; nothing when there is none.
   static void refuse(const std::vector<std::string>& refused);
   /// Every domain's entities in its order: those listed first, in that order, the rest as read.

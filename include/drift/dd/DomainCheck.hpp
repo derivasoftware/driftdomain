@@ -12,6 +12,12 @@
 namespace drift {
 namespace dd {
 
+/// What is wrong in a domain, at its place.
+struct DomainError {
+  drift::core::finding::Location location;
+  std::string said;
+};
+
 /// DS-1379: what is wrong in a domain's own logic, with no data: every rule, diagnostic, check and predicate typed, each
 /// name one reads that no kind it may stand for has, and what the typer refuses, all of them and not the first alone.
 class DomainCheck {
@@ -21,11 +27,6 @@ class DomainCheck {
   static std::vector<std::string> of(const Json& document);
 
  private:
-  struct Error {
-    drift::core::finding::Location location;
-    std::string said;
-  };
-
   explicit DomainCheck(const Model& model) : model_(model) {}
 
   /// What typing one of them says, at the place it is written; `located`: the document says where.
@@ -33,7 +34,7 @@ class DomainCheck {
   void typed(const Typed& declared, bool located, const drift::core::finding::Location& location);
 
   const Model& model_;
-  std::vector<Error> errors_;
+  std::vector<DomainError> errors_;
 };
 
 }  // namespace dd

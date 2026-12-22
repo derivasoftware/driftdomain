@@ -1,5 +1,9 @@
 #include "drift/dd/CheckLoader.hpp"
 
+#include <algorithm>
+#include <map>
+#include <set>
+
 #include "drift/dd/JsonFields.hpp"
 #include "drift/dd/LoadError.hpp"
 
@@ -12,7 +16,40 @@ void CheckLoader::load(const Json& domain, int id) {
     model_.domain(id).renames[JsonFields::text(r, "core", "rename")] = {JsonFields::text(r, "code", "rename"), JsonFields::text(r, "severity", "rename")};
   for (const Json& s : JsonFields::optionalArray(domain, "severities", where)) severity(s, id);
   for (const Json& p : JsonFields::optionalArray(domain, "predicates", where)) predicate(p, id);
-  for (const Json& c : JsonFields::optionalArray(domain, "checks", where)) check(c, id);
+  for (const Json& c : JsonFields::optionalArray(domain, "checks", where))
+    for (const Json& each : overTraits(c, domain, id)) check(each, id);
+}
+
+std::vector<Json> CheckLoader::overTraits(const Json& written, const Json& domain, int id) const {
+  if (!written.is_object() || !written.contains("for") || !written.at("for").is_array()) return {written};
+  const Json& bindings = written.at("for");
+  std::size_t at = 0;
+  std::string trait;
+  for (; at < bindings.size() && trait.empty(); ++at) {
+    const std::string kind = bindings[at].is_object() && bindings[at].contains("entity") && bindings[at].at("entity").is_string()
+                                 ? bindings[at].at("entity").get<std::string>()
+                                 : std::string();
+    if (!kind.empty() && model_.findKind(kind, id) < 0 && model_.findTrait(kind, id) >= 0) trait = kind;
+  }
+  if (trait.empty()) return {written};
+  std::map<std::string, const Json*> entities;
+  for (const Json& e : domain.at("entities")) entities[e.at("name").get<std::string>()] = &e;
+  const auto uses = [&](const Json& entity) {
+    const Json traits = entity.value("traits", Json::array());
+    return std::find(traits.begin(), traits.end(), trait) != traits.end();
+  };
+  std::vector<Json> out;
+  for (const Json& e : domain.at("entities")) {
+    bool first = uses(e);
+    std::set<std::string> seen;
+    for (std::string up = e.value("parent", std::string()); first && entities.count(up) && seen.insert(up).second; up = entities.at(up)->value("parent", std::string()))
+      first = !uses(*entities.at(up));
+    if (!first) continue;
+    Json one = written;
+    one["for"][at - 1]["entity"] = e.at("name");
+    for (Json& each : overTraits(one, domain, id)) out.push_back(std::move(each));
+  }
+  return out;
 }
 
 // a severity the domain declares, as its row (DS-963): `severity coverage kept-apart editor information`

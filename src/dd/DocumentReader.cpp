@@ -1,6 +1,5 @@
 #include "drift/dd/DocumentReader.hpp"
 
-#include <algorithm>
 #include <set>
 #include <utility>
 
@@ -51,7 +50,6 @@ Json DocumentReader::document() {
   refuse(refused);
   for (Json& domain : out["domains"]) {
     severities(domain);
-    overTraits(out, domain);
     for (Json& predicate : logic_.predicates(domain["name"].get<std::string>())) domain["predicates"].push_back(std::move(predicate));
   }
   applyOrders(out, domains_.orders());
@@ -76,46 +74,6 @@ void DocumentReader::severities(Json& domain) {
     for (const Json& c : domain["codes"]) declared.emplace(c["code"].get<std::string>(), c["severity"]);
   for (Json& check : domain["checks"])
     if (check["severity"] == "") check["severity"] = declared.at(check["code"].get<std::string>());
-}
-
-void DocumentReader::overTraits(const Json& document, Json& domain) {
-  std::map<std::string, const Json*> entities;
-  std::set<std::string> traits;
-  for (const Json& e : domain["entities"]) entities[e["name"].get<std::string>()] = &e;
-  for (const Json* list : {&std::as_const(domain)["traits"], &document["traits"]})
-    for (const Json& t : *list) traits.insert(t["name"].get<std::string>());
-  const auto uses = [&](const std::string& entity, const std::string& trait) {
-    const Json& own = (*entities.at(entity))["traits"];
-    return std::find(own.begin(), own.end(), trait) != own.end();
-  };
-  std::vector<Json> todo(domain["checks"].begin(), domain["checks"].end());
-  Json out = Json::array();
-  while (!todo.empty()) {
-    Json check = std::move(todo.front());
-    todo.erase(todo.begin());
-    const auto over = std::find_if(check["for"].begin(), check["for"].end(), [&](const Json& b) {
-      return b.contains("entity") && !entities.count(b["entity"].get<std::string>()) && traits.count(b["entity"].get<std::string>());
-    });
-    if (over == check["for"].end()) {
-      out.push_back(std::move(check));
-      continue;
-    }
-    const std::string trait = (*over)["entity"].get<std::string>();
-    std::vector<Json> each;
-    for (const Json& e : domain["entities"]) {
-      const std::string name = e["name"].get<std::string>();
-      if (!uses(name, trait)) continue;
-      std::set<std::string> seen{name};
-      bool inherited = false;
-      for (std::string up = e.value("parent", std::string()); entities.count(up) && seen.insert(up).second; up = entities.at(up)->value("parent", std::string()))
-        inherited = inherited || uses(up, trait);
-      if (inherited) continue;
-      (*over)["entity"] = name;
-      each.push_back(check);
-    }
-    todo.insert(todo.begin(), each.begin(), each.end());
-  }
-  domain["checks"] = std::move(out);
 }
 
 void DocumentReader::refuse(const std::vector<std::string>& refused) {

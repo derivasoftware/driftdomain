@@ -43,7 +43,7 @@ void Duplicates::scope(const SyntaxTree& tree, TSNode node, const std::string& d
     } else if (t == "code" || (t == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(item, "severity")))) {
       const TSNode code = SyntaxTree::field(item, "code");  // a code is the domain's, by either construct (DS-1379)
       declare(domain + "\x1f" "code" "\x1f" + tree.text(code), "code " + tree.text(code) + " in domain " + domain, tree, code);
-    } else if (t == "domain_rule" || t == "definition") {
+    } else if (t == "rule" || t == "definition") {
       const TSNode name = SyntaxTree::field(item, "name");  // a rule is the domain's too (DS-1379)
       declare(domain + "\x1f" + t + "\x1f" + tree.text(name), (t == "definition" ? "definition " : "rule ") + tree.text(name) + " in domain " + domain, tree, name);
     } else if (t == "words") {

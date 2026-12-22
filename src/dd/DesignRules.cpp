@@ -10,6 +10,7 @@
 #include "drift/core/rules/Evaluator.hpp"
 #include "drift/core/rules/Facts.hpp"
 #include "drift/core/text/Text.hpp"
+#include "drift/dd/DesignLanguage.hpp"
 #include "drift/dd/MetadomainRules.hpp"
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneFacts.hpp"
@@ -22,76 +23,12 @@ namespace finding = drift::core::finding;
 
 namespace {
 
-const std::set<std::string> kKinds = {"entity", "trait", "enum", "attribute", "ref", "module", "tag", "diagnostic"};
 const std::set<std::string> kFlags = {"concept", "abstract", "top", "ordered", "derived"};
 
-/// The metadomain as the core's evaluator reads a tool's language.
-class Language : public rules::IDomain {
- public:
-  bool isKind(const std::string& name) const override { return kKinds.count(name) > 0; }
-  bool isConstantKind(const std::string&) const override { return false; }  // DesignRules has read every name already
-  bool isNamespaceKind(const std::string&) const override { return false; }
-  bool isRelation(const std::string& name) const override { return ends().count(name) > 0; }
-  bool joins(const std::string& relation, const std::string& kind, bool from) const override {
-    const auto end = ends().find(relation);
-    if (end == ends().end()) return true;
-    const std::set<std::string>& may = from ? end->second.first : end->second.second;
-    return may.count(kind) > 0;
-  }
-  const std::vector<std::string>& fields() const override { return fields_; }
-  bool declares(const std::string& field) const override { return std::find(fields_.begin(), fields_.end(), field) != fields_.end(); }
-  bool isList(const std::string&) const override { return false; }
-  const std::vector<std::string>* values(const std::string&) const override { return nullptr; }
-  const std::string& severityField() const override { return severity_; }
-  const std::string& warningValue() const override { return warning_; }
-  bool intoUnread(const std::string&) const override { return false; }
+}  // namespace
 
- private:
-  using Ends = std::map<std::string, std::pair<std::set<std::string>, std::set<std::string>>>;
-  static const Ends& ends() {
-    static const Ends kEnds = {{"base", {{"entity"}, {"entity"}}},
-                               {"items", {{"entity"}, {"attribute", "ref"}}},
-                               {"target", {{"ref"}, {"entity"}}},
-                               {"tagged", {{"entity"}, {"tag"}}},
-                               {"about", {{"diagnostic"}, {"entity"}}}};
-    return kEnds;
-  }
-  std::vector<std::string> fields_{"base", "fix", "inverse", "meaning", "multiplicity", "note", "severity", "type"};
-  std::string severity_ = "severity";
-  std::string warning_ = "warning";
-};
 
-/// Every name was read before: an identity is its own.
-class Names : public rules::INames {
- public:
-  explicit Names(const DesignFacts& facts) : facts_(facts) {}
-  std::string resolve(const std::string& name, const std::string&) const override { return facts_.holds(name) ? name : ""; }
-
- private:
-  const DesignFacts& facts_;
-};
-
-class Places : public rules::IPlaces {
- public:
-  explicit Places(const DesignFacts& facts) : facts_(facts) {}
-  finding::Location of(const std::string& id) const override { return facts_.location(id); }
-
- private:
-  const DesignFacts& facts_;
-};
-
-/// Keeps the breaches; a rule states no table and is restated by none.
-class Output : public rules::IOutput {
- public:
-  void breach(const std::string& rule, rules::Breach breach) override { breaches.emplace_back(rule, std::move(breach)); }
-  void tabulate(const std::string&, rules::Tabulated) override {}
-  void speak(const std::string&, const std::string&) override {}
-  void restate(const std::string&, const rules::Formula&) override {}
-  std::vector<std::pair<std::string, rules::Breach>> breaches;
-};
-
-/// The core's nine places, in the order of RuleCode: told by a row each, the broken ones read from the breaches.
-finding::Catalogue<finding::CodeId> catalogue() {
+finding::Catalogue<finding::CodeId> DesignRules::catalogue() {
   std::vector<finding::CodeRow<finding::CodeId>> rows;
   for (std::size_t i = 0; i < rules::kRuleCodes; ++i) {
     const bool warns = i >= static_cast<std::size_t>(rules::RuleCode::BrokenWarning);
@@ -100,12 +37,12 @@ finding::Catalogue<finding::CodeId> catalogue() {
   return {std::move(rows), finding::SeverityTable({{"error", true, false, "error"}, {"warning", false, false, "warning"}})};
 }
 
-std::array<finding::CodeId, rules::kRuleCodes> codes() {
+std::array<finding::CodeId, rules::kRuleCodes> DesignRules::codes() {
   using C = finding::CodeId;
   return {C(0), C(1), C(2), C(3), C(4), C(5), C(6), C(7), C(8)};
 }
 
-bool nearlyThe(const std::string& a, const std::string& b) {  // one letter added, dropped or changed
+bool DesignRules::nearlyThe(const std::string& a, const std::string& b) {  // one letter added, dropped or changed
   if (a.size() < 4 || a.size() > b.size() + 1 || b.size() > a.size() + 1) return false;
   std::size_t from = 0;
   while (from < a.size() && from < b.size() && a[from] == b[from]) ++from;
@@ -116,7 +53,7 @@ bool nearlyThe(const std::string& a, const std::string& b) {  // one letter adde
 }
 
 /// A definition as its reader writes it: its identity without the domain and the word.
-std::string unprefixed(std::string text) {
+std::string DesignRules::unprefixed(std::string text) {
   static const std::string kWord = ":definition:";
   for (std::size_t at = text.find(kWord); at != std::string::npos; at = text.find(kWord)) {
     const std::size_t begin = text.find_last_of(" '(", at);
@@ -125,18 +62,16 @@ std::string unprefixed(std::string text) {
   return text;
 }
 
-}  // namespace
-
-std::vector<DesignRules::Told> DesignRules::metadomain(const Json& document) {
+std::vector<ToldRule> DesignRules::metadomain(const Json& document) {
   static const Json kRules = Reader::documentOf({{"rules.dd", kMetadomainRules}});
   return over(document, kRules);
 }
 
-std::vector<DesignRules::Told> DesignRules::own(const Json& document) { return over(document, document); }
+std::vector<ToldRule> DesignRules::own(const Json& document) { return over(document, document); }
 
-std::vector<DesignRules::Told> DesignRules::over(const Json& document, const Json& from) {
-  std::vector<Told> out;
-  std::vector<Rule> written;
+std::vector<ToldRule> DesignRules::over(const Json& document, const Json& from) {
+  std::vector<ToldRule> out;
+  std::vector<WrittenRule> written;
   for (const Json& domain : SceneFacts::list(from, "domains"))
     for (const Json& rule : SceneFacts::list(domain, "rules")) {
       std::set<std::string> variables;
@@ -147,8 +82,8 @@ std::vector<DesignRules::Told> DesignRules::over(const Json& document, const Jso
 
   DesignFacts design(document);
   std::map<std::string, rules::Formula> formulas;
-  std::map<std::string, std::pair<std::size_t, Rule>> byId;
-  for (const Rule& rule : written) {
+  std::map<std::string, std::pair<std::size_t, WrittenRule>> byId;
+  for (const WrittenRule& rule : written) {
     const std::string id = design.rule(rule.domain, *rule.written);
     formulas[id] = formula(rule, design, out);
     byId.emplace(id, std::make_pair(byId.size(), rule));
@@ -156,17 +91,17 @@ std::vector<DesignRules::Told> DesignRules::over(const Json& document, const Jso
   }
   rules::Facts facts(design.facts(), DesignFacts::words());
   facts.callbacks({[](const std::string&) { return true; }});
-  const Language language;
-  const Names names(design);
-  const Places places(design);
-  Output output;
+  const DesignLanguage language;
+  const DesignNames names(design);
+  const DesignPlaces places(design);
+  DesignOutput output;
   const auto rows = catalogue();
   const rules::Checks<finding::CodeId> checks(rows, codes());
   rules::Evaluator<rules::Facts, finding::CodeId> evaluator(language, names, places, facts, formulas, checks, output, "@call", true);
   for (const finding::Finding& f : evaluator.run()) {
     const std::size_t code = std::stoul(f.code);
     if (code == static_cast<std::size_t>(rules::RuleCode::Broken) || code == static_cast<std::size_t>(rules::RuleCode::BrokenWarning)) continue;
-    const Rule& rule = byId.at(f.subject).second;
+    const WrittenRule& rule = byId.at(f.subject).second;
     const std::string what = f.message.compare(0, f.subject.size(), f.subject) == 0 ? f.message.substr(f.subject.size()) : " " + f.message;
     out.push_back({rows.severityOf(f.severity).fails, place(f.location) + rule.said + unprefixed(what)});
   }
@@ -174,7 +109,7 @@ std::vector<DesignRules::Told> DesignRules::over(const Json& document, const Jso
   struct Broken {
     std::size_t subject;
     std::size_t rule;
-    Told told;
+    ToldRule told;
   };
   std::vector<Broken> broken;
   for (const auto& [id, breach] : output.breaches) {
@@ -199,8 +134,8 @@ std::vector<DesignRules::Told> DesignRules::over(const Json& document, const Jso
 }
 
 void DesignRules::applied(const Json& from, const std::string& domain, const rules::Formula& formula, DesignFacts& design,
-                          std::map<std::string, rules::Formula>& formulas, std::map<std::string, std::pair<std::size_t, Rule>>& byId,
-                          std::vector<Told>& out_told) {
+                          std::map<std::string, rules::Formula>& formulas, std::map<std::string, std::pair<std::size_t, WrittenRule>>& byId,
+                          std::vector<ToldRule>& out_told) {
   std::vector<const std::vector<rules::Literal>*> bodies{&formula.where};
   for (const auto* parts : {&formula.claims, &formula.cases})
     for (const auto& body : *parts) bodies.push_back(&body);
@@ -212,7 +147,7 @@ void DesignRules::applied(const Json& from, const std::string& domain, const rul
           const std::string name = SceneFacts::text(written, "name");
           if (SceneFacts::text(d, "name") != domain || l.name != domain + ":definition:" + name) continue;
           const auto parameters = written.at("parameters").get<std::vector<std::string>>();
-          const Rule one{domain, &written, "definition " + name, {parameters.begin(), parameters.end()}};
+          const WrittenRule one{domain, &written, "definition " + name, {parameters.begin(), parameters.end()}};
           design.definition(domain, written);
           rules::Formula stated;
           stated.of = rules::FormulaOf::Definition;
@@ -225,7 +160,7 @@ void DesignRules::applied(const Json& from, const std::string& domain, const rul
     }
 }
 
-rules::Formula DesignRules::formula(const Rule& rule, const DesignFacts& facts, std::vector<Told>& out_told) {
+rules::Formula DesignRules::formula(const WrittenRule& rule, const DesignFacts& facts, std::vector<ToldRule>& out_told) {
   const Json& written = *rule.written;
   rules::Formula out;
   finding::Location at;
@@ -244,7 +179,7 @@ rules::Formula DesignRules::formula(const Rule& rule, const DesignFacts& facts, 
   return out;
 }
 
-std::vector<rules::Literal> DesignRules::literals(const Json& written, const Rule& rule, const DesignFacts& facts, std::vector<Told>& out_told) {
+std::vector<rules::Literal> DesignRules::literals(const Json& written, const WrittenRule& rule, const DesignFacts& facts, std::vector<ToldRule>& out_told) {
   using Form = rules::LiteralForm;
   static const std::map<std::string, Form> kOperators = {{"=", Form::Equal},      {"!=", Form::NotEqual}, {"<", Form::Less},
                                                          {"<=", Form::LessEqual}, {">", Form::Greater},   {">=", Form::GreaterEqual},
@@ -276,7 +211,7 @@ std::vector<rules::Literal> DesignRules::literals(const Json& written, const Rul
   return out;
 }
 
-rules::Term DesignRules::term(const Json& written, bool tag, const Rule& rule, const DesignFacts& facts, int line, std::vector<Told>& out_told) {
+rules::Term DesignRules::term(const Json& written, bool tag, const WrittenRule& rule, const DesignFacts& facts, int line, std::vector<ToldRule>& out_told) {
   using Kind = rules::TermKind;
   if (written.contains("value")) return {SceneFacts::text(written, "value"), Kind::Value};
   if (written.contains("property")) return {SceneFacts::text(written, "of"), Kind::Variable, "", SceneFacts::text(written, "property")};

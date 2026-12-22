@@ -16,11 +16,11 @@ std::vector<std::string> DomainCheck::of(const Json& document) {
   for (const RuleDecl& rule : model.rules()) check.typed(rule, rule.located, rule.location);
   for (const CheckDecl& one : model.checks()) check.typed(one, one.located, one.location);
   for (const auto& predicate : model.predicates()) check.typed(predicate.second, false, {});
-  std::stable_sort(check.errors_.begin(), check.errors_.end(), [](const Error& a, const Error& b) {
+  std::stable_sort(check.errors_.begin(), check.errors_.end(), [](const DomainError& a, const DomainError& b) {
     return std::tie(a.location.file, a.location.line) < std::tie(b.location.file, b.location.line);
   });
   std::vector<std::string> out;
-  for (const Error& e : check.errors_) {
+  for (const DomainError& e : check.errors_) {
     const std::string at = e.location.file.empty() ? "" : e.location.file + ":" + std::to_string(e.location.line) + ": ";
     if (std::find(out.begin(), out.end(), at + e.said) == out.end()) out.push_back(at + e.said);  // a name read twice, once
   }

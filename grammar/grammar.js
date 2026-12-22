@@ -13,8 +13,7 @@ module.exports = grammar({
   extras: $ => [/\s/, $.comment],
   word: $ => $.name,
 
-  // `rule name : severity` is a named rule when a body follows, else an expression that is a name: decided at `{`
-  conflicts: $ => [[$.rule, $._primary], [$._primary, $.first], [$._primary, $.count]],
+  conflicts: $ => [[$._primary, $.first], [$._primary, $.count]],
 
   rules: {
     source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance, $.style)),
@@ -50,11 +49,11 @@ module.exports = grammar({
 
     // ---- trait ---------------------------------------------------------------------------------------------------
     trait: $ => seq('trait', field('name', $.name), '{', repeat($._trait_item), '}'),
-    _trait_item: $ => choice($.enum, $.attribute, $.ref, $.transitions, $.rule),
+    _trait_item: $ => choice($.enum, $.attribute, $.ref, $.transitions),
 
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
-    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.diagnostic, $.domain_rule, $.definition, $.words,
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.diagnostic, $.rule, $.definition, $.words,
       $.relation, $.type_alias, $.tag, $.code, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
@@ -102,8 +101,7 @@ module.exports = grammar({
       optional(seq('=', field('default', choice($._literal, $.list, $.map)))),
       repeat(choice(field('modifier', choice('derived', 'identity', 'held')),
         seq(field('modifier', 'syntax'), optional(seq('(', field('clause', $.name), ')'))))),
-      optional(field('meaning', $.doc)),
-      optional($.rule_block)),
+      optional(field('meaning', $.doc))),
     type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
       optional(field('optional', '?'))),
 
@@ -114,21 +112,11 @@ module.exports = grammar({
       optional(seq(':', field('base', $.name), optional(field('ordered', 'ordered')))),
       optional(field('derived', 'derived')),
       optional(seq('inverse', field('inverse', $.name))),
-      optional(field('meaning', $.doc)), optional($.rule_block)),
+      optional(field('meaning', $.doc))),
     _target: $ => choice($._type_name, $.union, $.any_kind),
     union: $ => seq($._type_name, repeat1(seq('|', $._type_name))),
     any_kind: _ => '*',
     multiplicity: $ => seq('[', field('min', $.number), optional(seq('..', field('max', choice($.number, '*')))), ']'),
-
-    rule_block: $ => seq('{', repeat($.rule), '}'),
-
-    // rule <expression> [: severity]: an unnamed rule. rule <name> : <severity> { <body> [message "…"] }: a named
-    // one, whose body is an expression or `when … then …` (read as when implies then)
-    rule: $ => choice(
-      seq('rule', field('expression', $._expression), optional(seq(':', field('severity', $.name)))),
-      seq('rule', field('name', $.name), ':', field('severity', $.name), '{',
-        choice(seq('when', field('when', $._expression), 'then', field('then', $._expression)), field('expression', $._expression)),
-        optional(seq('message', field('message', $.string))), '}')),
 
     // the allowed transitions of an enum-valued attribute: chains of states, each ->-joined
     transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
@@ -147,7 +135,7 @@ module.exports = grammar({
     // a rule of the domain's own design (DS-1379), written as DriftSpec writes a rule: what it speaks about (for), which of
     // them (where) and what holds of each or must never happen, literals joined by commas over the metadomain's kinds and
     // relations. A name of the domain stands for what it names, any other bare name is a variable
-    domain_rule: $ => seq('rule', field('name', $.name), '{',
+    rule: $ => seq('rule', field('name', $.name), '{',
       repeat(choice($.rule_text, $.rule_severity, $.rule_for, $.rule_where, $.rule_holds, $.rule_never)), '}'),
     // a relation derived from others, by its parameters: each `if` line is one way it holds, as DriftSpec's (DS-1379)
     definition: $ => seq('definition', field('name', $.name), '(', field('parameter', $.name), repeat(seq(',', field('parameter', $.name))), ')',

@@ -28,24 +28,6 @@ class TestWrittenClauses : public testing::Test {
     return out.str();
   }
 
-  /// Every rule the units of a document and their members declare.
-  static std::vector<Json*> rules(Json& document) {
-    std::vector<Json*> out;
-    const auto each = [&out](Json& holder) {
-      if (holder.contains("rules"))
-        for (Json& rule : holder["rules"]) out.push_back(&rule);
-    };
-    for (Json& domain : document["domains"])
-      for (const char* units : {"traits", "entities"})
-        for (Json& unit : domain[units]) {
-          for (const char* members : {"attributes", "refs"})
-            if (unit.contains(members))
-              for (Json& member : unit[members]) each(member);
-          each(unit);
-        }
-    return out;
-  }
-
   /// The clauses of the one check of a domain holding `check`, read from a file of its own.
   static Json clausesOf(const std::string& check) {
     const fs::path file = fs::temp_directory_path() / ("dd-clauses-" + std::to_string(Shell::process()) + ".dd");
@@ -56,19 +38,15 @@ class TestWrittenClauses : public testing::Test {
   }
 };
 
-TEST_F(TestWrittenClauses, GivesEachClauseOfATraitsAndOfAMembersRule) {
+TEST_F(TestWrittenClauses, GivesEachClauseOfADiagnosticAndTheTextsOfItsCode) {
+  const Json got = clausesOf(
+      "  diagnostic W-A : warning \"an a\" fix \"none\" note \"so\" {\n    for c x\n    where x all y,\n      y.n > 1\n    // a note\n"
+      "    holds x.n = 1, not x.n = 2\n    message \"{x}\"\n  }\n");
+  EXPECT_EQ(got, Json::parse(R"j([["diagnostic", "W-A : warning \"an a\""], ["fix", "\"none\""], ["note", "\"so\""], ["for", "c x"],
+    ["where", "x all y,\n  y.n > 1"], ["holds", "x.n = 1, not x.n = 2"], ["message", "\"{x}\""]])j"));
+  // the document less the clauses is the one read without the option
   const std::string file = (fs::path(DD_ENGINE_FIXTURES).parent_path() / "scene" / "kennel.dd").generic_string();
   Json asked = Json::parse(read({"--clauses", file}));
-  std::map<std::string, Json> clauses;
-  for (Json* rule : rules(asked)) clauses[rule->at("name").get<std::string>()] = rule->at("clauses");
-  const std::map<std::string, Json> want = {
-      {"year-known", Json::parse(R"j([["rule", "year-known : warning"], ["holds", "year > 1900"],
-        ["message", "\"{name} is of year {year}\""]])j")},
-      {"no-cycle", Json::parse(R"j([["rule", "no-cycle(mother) : error"]])j")},
-      {"born-already", Json::parse(R"j([["rule", "born-already : error"], ["when", "year > 2020"], ["then", "year < 2024"],
-        ["message", "\"{name} is not born yet\""]])j")}};
-  EXPECT_EQ(clauses, want);
-  for (Json* rule : rules(asked)) rule->erase("clauses");
   for (Json& check : asked["domains"][0]["checks"]) check.erase("clauses");
   EXPECT_EQ(asked.dump(2, ' ', false) + "\n", read({file}));
 }
@@ -97,6 +75,5 @@ TEST_F(TestWrittenClauses, LeavesTheDocumentAsItWasWhenNotAsked) {
     EXPECT_EQ(check["clauses"][0][0], "check");
     check.erase("clauses");
   }
-  for (Json* rule : rules(asked)) rule->erase("clauses");
   EXPECT_EQ(asked.dump(2, ' ', false) + "\n", read({domain}));
 }
