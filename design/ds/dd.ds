@@ -84,6 +84,36 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_declaration_places.cpp::TestDeclarationPlaces.GivesEachRuleOfTheSceneTheFileAndLineOfItsCheck
     }
 
+    requirement REQ-01777-1 {
+      status: draft
+      @refines REQ-00901-2
+      title: dd read shall give each check's clauses as its .dd writes them when asked with --clauses, and the document it always wrote when not
+      text:
+        With --clauses each check carries `clauses`, last among its keys: a list of [word, text] in the order written,
+        check with its code and severity, then for, where, never or always, values, report at, place at, binds,
+        message and fix, those the check writes. The text is the source's, a string with its quotes and escapes. A
+        clause of several lines keeps them without the indentation of the line it begins on and without a carriage
+        return; a comment inside a clause is of it, one between two clauses of neither. Without the option the
+        document is byte for byte the one dd read wrote before. The option alone, with nothing to read, is refused.
+      rationale:
+        DS-1374 (the Owner, 2026-12-22): the rule shown as it is written. dd scene writes a check's lines again from
+        the IR, which keeps no source text; the reader knows each clause when it parses, and dd, not a tool scanning
+        the .dd, says what is written where (REQ-01692-1). An option, so no recorded document changes.
+      tags: dd, reader, checks, viewer
+    }
+
+    verification VER-01777-1 {
+      status: draft
+      @requirement REQ-01777-1
+      title: Integration tests confirm each clause a check can write is given by its word with its source text, on one line or several with its comments, and the document without the option is the one with it less the clauses
+      text: DS-1374. Checks written for the tests, read from files; tests/fixtures/reader/domain-driftspec/input.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.GivesEachClauseOfACheckItsWordAndItsSourceText
+        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.KeepsTheLinesOfALongClauseAndLeavesOutACommentBetweenTwo
+        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.LeavesTheDocumentAsItWasWhenNotAsked
+    }
+
     requirement REQ-01693-1 {
       status: approved
       @refines REQ-01695-1
@@ -993,8 +1023,8 @@ package driftdomain@drift {
     class Reader {                           // the read's one entry: files to document
       @requirement REQ-00901-2
       + static files(named: std::vector<std::string>) -> std::vector<std::string>   // a folder stands for its .dd files, sorted
-      + static document(paths: std::vector<std::string>) -> Json fails ReadError
-      + static documentOf(texts: std::vector<std::pair<std::string, std::string>>) -> Json fails ReadError { @requirement REQ-01461-1 }   // from memory
+      + static document(paths: std::vector<std::string>, clauses: bool) -> Json fails ReadError   // clauses: each check's as written (DS-1374)
+      + static documentOf(texts: std::vector<std::pair<std::string, std::string>>, clauses: bool) -> Json fails ReadError { @requirement REQ-01461-1 }   // from memory
       + static sources(texts: std::vector<std::pair<std::string, std::string>>) -> std::vector<std::string> { @requirement REQ-01692-1 }   // each file under the deepest shared folder
       + static written(document: Json) -> std::string                                 // indented by two, a newline at the end
     }
@@ -1004,10 +1034,13 @@ package driftdomain@drift {
       - file_: drift::core::parse::ParsedFile   // outlives it
       - root_: TSNode
       - source_: std::string { @requirement REQ-01692-1 }
+      - clauses_: bool { @requirement REQ-01777-1 }
       + SyntaxTree(file: drift::core::parse::ParsedFile)
       + path() -> std::string
       + source() -> std::string { @requirement REQ-01692-1 }   // the file as the domain names it
       + source(name: std::string) -> void { @requirement REQ-01692-1 }
+      + clauses() -> bool { @requirement REQ-01777-1 }   // whether the document carries them
+      + clauses(wanted: bool) -> void { @requirement REQ-01777-1 }
       + location(node: TSNode) -> Json { @requirement REQ-01692-1 }   // {file, line, end_line}, 1-based
       + root() -> TSNode
       + text(node: TSNode) -> std::string
@@ -1142,6 +1175,13 @@ package driftdomain@drift {
       - tail(tree: SyntaxTree, node: TSNode, exprs: Expressions, out: Json) -> void
       - static clauses(tree: SyntaxTree, node: TSNode) -> void fails ReadError   // its clauses after for in their order, each once (DS-1054)
       - static rank(keyword: std::string) -> int
+    }
+
+    class CheckClauses {                     // a check's clauses as its file writes them (DS-1374)
+      @requirement REQ-01777-1
+      + static of(tree: SyntaxTree, node: TSNode) -> Json          // [[word, text], ...]
+      - static begins(token: std::string) -> bool
+      - static between(check: std::string, column: std::size_t, from: std::size_t, start: std::size_t, end: std::size_t) -> std::string
     }
 
     class DomainReader {                     // one domain block, or one layer
@@ -3213,7 +3253,7 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 }   // a rule that cannot be read: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 }   // a rule that cannot be read: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }

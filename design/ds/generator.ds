@@ -272,6 +272,32 @@ package driftdomain@driftdomain {
         tests/integration/python/test_live_session.py::TestLive::test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live
     }
 
+    requirement REQ-01776-1 {
+      status: draft
+      @refines REQ-01691-1
+      title: dd-live shall show each check of the domain in its rules tab with its logic as the .dd writes it, its severity and the kind it is for, in the card ds's rules have
+      text:
+        Each check is a rule of the session (REQ-01691-1) that carries the clauses dd read --clauses gives it
+        (REQ-01777-1), each its word and its source text, in the order written, the first its code and severity. The
+        rule's scope is the kind its first binding is for (an instance's, a group's or a cycle's), none for a check
+        with no for or whose first binding ranges over a collection.
+      rationale:
+        DS-1374 (the Owner, 2026-12-22): the bottom panel listed the domain's checks, its errors and warnings, but not
+        their logic, as ds's does its rules'. The card is driftcore's, which shows the clauses a tool gives (its
+        REQ-01775-1), so dd's rules look as ds's.
+      tags: dd, live, viewer, rules
+    }
+
+    verification VER-01776-1 {
+      status: draft
+      @requirement REQ-01776-1
+      title: An integration test confirms a served session gives each rule of the driftspec domain its clauses, every line of them found in its file, and the kind it is for
+      text: DS-1374. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server. tests/unit/python/test_live.py covers groups, cycles and a check with no for.
+      method: test
+      tests:
+        tests/integration/python/test_live_session.py::TestLive::test_gives_each_rule_its_logic_as_its_dd_file_writes_it
+    }
+
     class Place {                            // where a declaration is written: its file and its first and last lines
       @requirement REQ-01691-1
       + file: str
@@ -288,6 +314,7 @@ package driftdomain@driftdomain {
       + expected: bool
       + fields: dict
       + scope: str
+      + clauses: list[tuple[str, str]] { @requirement REQ-01776-1 }   // a rule's, as the .dd writes them
     }
 
     class Declarations {                     // the places dd read's document gives a domain's declarations
@@ -297,6 +324,7 @@ package driftdomain@driftdomain {
       + written: dict[str, int]
       + domain(domain: dict) -> None
       + add(identity: str, kind: str, written: dict, name: str) -> None
+      + static kind_of(check: dict) -> str { @requirement REQ-01776-1 }   // the kind a check is for
       + in_file(path: str) -> list[Entity]
     }
 
