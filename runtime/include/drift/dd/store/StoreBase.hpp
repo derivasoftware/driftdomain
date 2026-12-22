@@ -226,7 +226,7 @@ class StoreBase {
 
   bool keptApart(const std::string& severity) const {
     const auto declared = severities.find(severity);
-    return declared != severities.end() && declared->second.second;
+    return declared != severities.end() ? declared->second.second : severity == "info";  // as Codes::severityRow
   }
 
   static std::string number(double v) {

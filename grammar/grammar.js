@@ -54,7 +54,7 @@ module.exports = grammar({
 
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
-    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words,
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.diagnostic, $.domain_rule, $.definition, $.words,
       $.relation, $.type_alias, $.tag, $.code, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
@@ -134,7 +134,42 @@ module.exports = grammar({
     transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
     chain: $ => seq($.name, repeat1(seq('->', $.name))),
 
-    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), '{',
+    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), $._case),
+    // a finding the domain's data may have (DS-1379): its code, severity, meaning, fix and note, once, and a case of it in
+    // braces; with neither severity nor texts, one more case of a code declared elsewhere in the domain
+    diagnostic: $ => seq('diagnostic', field('code', $.name), choice(
+      seq(':', field('severity', $.name), optional(field('meaning', $.doc)), optional(seq('fix', field('fix', $.doc))),
+        optional(seq('note', field('note', $.doc))), optional($._case)),
+      $._case)),
+    // a rule of the domain's own design (DS-1379), written as DriftSpec writes a rule: what it speaks about (for), which of
+    // them (where) and what holds of each or must never happen, literals joined by commas over the metadomain's kinds and
+    // relations. A name of the domain stands for what it names, any other bare name is a variable
+    domain_rule: $ => seq('rule', field('name', $.name), '{',
+      repeat(choice($.rule_text, $.rule_severity, $.rule_for, $.rule_where, $.rule_holds, $.rule_never)), '}'),
+    // a relation derived from others, by its parameters: each `if` line is one way it holds, as DriftSpec's (DS-1379)
+    definition: $ => seq('definition', field('name', $.name), '(', field('parameter', $.name), repeat(seq(',', field('parameter', $.name))), ')',
+      '{', repeat(choice($.rule_text, $.definition_case)), '}'),
+    definition_case: $ => seq('if', $._literals),
+    rule_text: $ => seq(field('key', alias(token(prec(1, choice('title:', 'rationale:', 'note:'))), $.key)), field('text', $.line_text)),
+    line_text: _ => token(prec(-1, /[^\s][^\n]*/)),
+    rule_severity: $ => seq(token(prec(1, 'severity:')), field('severity', choice('error', 'warning'))),
+    rule_for: $ => seq('for', $.range, repeat(seq(',', $.range))),
+    range: $ => seq(field('kind', $.name), repeat(seq('|', field('kind', $.name))), field('variable', $.name),
+      optional(seq('in', field('scope', $._type_name)))),
+    rule_where: $ => seq('where', $._literals),
+    rule_holds: $ => seq('holds', $._literals),
+    rule_never: $ => seq('never', $._literals),
+    _literals: $ => seq($.rule_literal, repeat(seq(',', $.rule_literal))),
+    rule_literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call_atom)),
+    relation_atom: $ => seq(field('left', $._type_name), field('relation', $.name), field('right', $._type_name)),
+    kind_atom: $ => seq(field('left', $._type_name), 'is', field('kind', $.name)),
+    in_atom: $ => seq(field('left', $._type_name), 'in', field('right', $._type_name)),
+    call_atom: $ => seq(field('definition', $.name), '(', field('argument', $._type_name), repeat(seq(',', field('argument', $._type_name))), ')'),
+    compare_atom: $ => seq(field('left', $._term), field('operator', choice('=', '!=', '<', '<=', '>', '>=', 'matches')), field('right', $._term)),
+    _term: $ => choice($.property_term, $._type_name, $.boolean, $.number, $.string),
+    property_term: $ => seq(field('property', choice('name', 'id', 'kind')), '(', field('of', $.name), ')'),
+    // the logic of a check or a diagnostic's case
+    _case: $ => seq('{',
       // no `for`: one evaluation over the workspace, a finding with no subject
       optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
       // the clauses after for, as one repeat of alternatives: CheckReader holds them to this order, each once (where,

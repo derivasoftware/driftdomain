@@ -1,0 +1,6 @@
+// the severities the domain's codes are written with (DS-1379): one it has not is refused
+domain driftspec {
+  severity coverage kept-apart editor information
+  severity error fails editor error
+  severity warning editor warning
+}

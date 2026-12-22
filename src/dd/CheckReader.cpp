@@ -9,7 +9,27 @@
 namespace drift {
 namespace dd {
 
+namespace {
+constexpr int kFix = 7;  // the place of fix among a check's clauses
+}  // namespace
+
 Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  Json out = Json::object();
+  out["code"] = tree.text(SyntaxTree::field(node, "code"));
+  out["severity"] = tree.text(SyntaxTree::field(node, "severity"));
+  return logic(tree, node, scope, std::move(out));
+}
+
+Json CheckReader::diagnosticCase(const SyntaxTree& tree, TSNode node, const Scope& scope) const {
+  if (tree.text(node).back() != '}') return Json();  // no braces, no case
+  const TSNode severity = SyntaxTree::field(node, "severity");
+  Json out = Json::object();
+  out["code"] = tree.text(SyntaxTree::field(node, "code"));
+  out["severity"] = SyntaxTree::absent(severity) ? std::string() : tree.text(severity);
+  return logic(tree, node, scope, std::move(out));
+}
+
+Json CheckReader::logic(const SyntaxTree& tree, TSNode node, const Scope& scope, Json out) const {
   Json bindings = Json::array();
   std::vector<std::string> bound;
   for (const TSNode child : SyntaxTree::named(node)) {
@@ -18,9 +38,6 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
     bound.push_back(one["var"]);
     bindings.push_back(std::move(one));
   }
-  Json out = Json::object();
-  out["code"] = tree.text(SyntaxTree::field(node, "code"));
-  out["severity"] = tree.text(SyntaxTree::field(node, "severity"));
   out["for"] = bindings;
   clauses(tree, node);
   tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
@@ -34,11 +51,16 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
 void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
   static const char* const kNames[] = {"where", "never/always", "values", "report at", "place at", "binds", "message", "fix"};
   int last = -1;
+  bool inside = false;  // past the brace: a diagnostic's own fix is written before it (DS-1379)
   for (uint32_t i = 0; i < ts_node_child_count(node); ++i) {
     const TSNode child = ts_node_child(node, i);
+    inside = inside || std::string(ts_node_type(child)) == "{";
+    if (!inside) continue;
     const int at = ts_node_is_named(child) ? -1 : rank(ts_node_type(child));
     if (at < 0) continue;
-    const std::string where = tree.place(child) + ": check " + tree.text(SyntaxTree::field(node, "code"));
+    const std::string where = tree.place(child) + ": " + said(tree, node);
+    if (at == kFix && SyntaxTree::type(node) != "check")
+      throw ReadError(where + " writes fix in a case: how to fix it is said once, before the brace");
     if (at == last) throw ReadError(where + " writes " + kNames[at] + " twice: a check writes each clause once");
     if (at < last)
       throw ReadError(where + " writes " + kNames[at] + " after " + kNames[last] +
@@ -47,9 +69,13 @@ void CheckReader::clauses(const SyntaxTree& tree, TSNode node) {
   }
 }
 
+std::string CheckReader::said(const SyntaxTree& tree, TSNode node) {
+  return SyntaxTree::type(node) + (" " + tree.text(SyntaxTree::field(node, "code")));
+}
+
 int CheckReader::rank(const std::string& keyword) {
   static const std::map<std::string, int> kRank = {{"where", 0}, {"never", 1}, {"always", 1},  {"values", 2}, {"report", 3},
-                                                   {"place", 4}, {"binds", 5}, {"message", 6}, {"fix", 7}};
+                                                   {"place", 4}, {"binds", 5}, {"message", 6}, {"fix", kFix}};
   const auto found = kRank.find(keyword);
   return found == kRank.end() ? -1 : found->second;
 }
@@ -128,7 +154,7 @@ void CheckReader::tail(const SyntaxTree& tree, TSNode node, const Expressions& e
     out["values"] = values;
   }
   if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
-  if (!SyntaxTree::absent(SyntaxTree::field(node, "fix"))) out["fix"] = tree.string(SyntaxTree::field(node, "fix"));
+  if (SyntaxTree::type(node) == "check" && !SyntaxTree::absent(SyntaxTree::field(node, "fix"))) out["fix"] = tree.string(SyntaxTree::field(node, "fix"));
 }
 
 }  // namespace dd

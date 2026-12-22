@@ -1,0 +1,56 @@
+#include "drift/dd/DiagnosticUses.hpp"
+
+namespace drift {
+namespace dd {
+
+std::vector<std::string> DiagnosticUses::refused(const std::vector<SyntaxTree>& trees) {
+  DiagnosticUses uses;
+  std::map<std::string, Declared> domains;
+  for (const SyntaxTree& tree : trees)
+    for (const TSNode node : SyntaxTree::named(tree.root(), {"domain"}))
+      uses.declared(tree, node, domains[tree.text(SyntaxTree::field(node, "name"))]);
+  for (auto& [name, has] : domains)
+    if (has.severities.empty()) has.severities = {"error", "info", "warning"};
+  for (const SyntaxTree& tree : trees)
+    for (const TSNode node : SyntaxTree::named(tree.root(), {"domain"})) {
+      const std::string name = tree.text(SyntaxTree::field(node, "name"));
+      uses.used(tree, node, name, domains[name]);
+    }
+  return uses.errors_;
+}
+
+void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, Declared& into) {
+  SyntaxTree::walk(domain, [&](TSNode node) {
+    const std::string type = SyntaxTree::type(node);
+    if (type == "severity_row") {
+      into.severities.insert(tree.text(SyntaxTree::field(node, "name")));
+    } else if (type == "code" || (type == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(node, "severity")))) {
+      into.codes.insert(tree.text(SyntaxTree::field(node, "code")));
+    }
+  });
+}
+
+void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::string& name, const Declared& has) {
+  static const std::set<std::string> kWriters = {"diagnostic", "code", "check", "rename"};
+  SyntaxTree::walk(domain, [&](TSNode node) {
+    const std::string type = SyntaxTree::type(node);
+    if (!kWriters.count(type)) return;
+    const TSNode written = SyntaxTree::field(node, "severity");
+    if (!SyntaxTree::absent(written)) return severity(tree, written, name, has);
+    if (type != "diagnostic") return;
+    const TSNode code = SyntaxTree::field(node, "code");
+    if (!has.codes.count(tree.text(code)))
+      errors_.push_back(tree.place(code) + ": diagnostic " + tree.text(code) + " is declared nowhere in domain " + name +
+                        "; declare it once with its severity: diagnostic " + tree.text(code) + " : warning \"what it means\"");
+  });
+}
+
+void DiagnosticUses::severity(const SyntaxTree& tree, TSNode written, const std::string& domain, const Declared& has) {
+  if (has.severities.count(tree.text(written))) return;
+  std::string known;
+  for (const std::string& s : has.severities) known += (known.empty() ? "" : ", ") + s;
+  errors_.push_back(tree.place(written) + ": domain " + domain + " has no severity " + tree.text(written) + "; it has " + known);
+}
+
+}  // namespace dd
+}  // namespace drift

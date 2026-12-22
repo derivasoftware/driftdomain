@@ -26,6 +26,44 @@ domain driftdomain {
       attribute fix: text? "how to clear it"
     }
 
+    entity diagnostic : logic "a finding the domain's data may have (DS-1379): its code, once with its severity and texts, and a case that reports it; with neither, one more case of a code" {
+      attribute code: name "its code, the finding's"
+      attribute severity: name? "its severity, one the domain has; none, a case of a code declared elsewhere"
+      attribute meaning: meaning? "what a finding of it means"
+      attribute fix: meaning? "how to clear it"
+      attribute note: meaning? "a note on the code itself"
+      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what the case ranges over"
+      attribute where: expression? "the bindings it keeps"
+      attribute quantifier: quantifier? "never or always; none, every binding kept is a finding"
+      attribute condition: expression? "what never or always holds"
+      ref values -> value-entry [0..*] : contains ordered "names its message reads"
+      attribute subject: expression? "report at: the finding's subject"
+      attribute place: expression? "place at: where the finding is written, apart from its subject"
+      attribute binds: names = [] "the entities the finding binds besides its subject"
+      attribute message: text? "what its finding says, {variables} filled"
+    }
+
+    entity domain-rule : logic "a rule of the domain's own design, as DriftSpec writes a rule (DS-1379): evaluated over the metadomain's kinds by dd check, with no instance" {
+      attribute name: name "the rule's name"
+      attribute title: text? "what it states"
+      attribute severity: name? "error, when none is written, which fails; or warning"
+      attribute for: expression "what it speaks about: KIND VARIABLE [in BOX], ..."
+      attribute where: expression? "which of them: literals over the design"
+      attribute holds: expression? "what holds of each"
+      attribute never: expression? "what must never happen, instead of holds"
+      attribute rationale: text? "why it is so"
+      attribute note: text? "a remark kept with it"
+    }
+
+    entity definition : logic "a relation derived from others, as DriftSpec writes one (DS-1379), which rules and diagnostics apply" {
+      attribute name: name "the relation's name"
+      attribute parameter: names "what it takes, in order"
+      attribute title: text? "what it names"
+      attribute if: expression "the cases in which it holds, literals a line each"
+      attribute rationale: text? "why it is so"
+      attribute note: text? "a remark kept with it"
+    }
+
     entity binding : logic "a variable over every instance of a kind" {
       ref kind -> kinds.entity [1] : names "the kind"
       attribute variable: name "the variable"

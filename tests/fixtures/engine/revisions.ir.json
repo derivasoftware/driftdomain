@@ -128,7 +128,27 @@
           }
         }
       ],
-      "words": {}
+      "words": {},
+      "severities": [
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "note",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "information"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        }
+      ]
     }
   ],
   "layers": []

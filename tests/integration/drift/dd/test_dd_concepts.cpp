@@ -138,9 +138,9 @@ TEST_F(TestDdConcepts, AChangeOfTheMarkOrTheGroupsIsCosmetic) {
 
 TEST_F(TestDdConcepts, ReadAndSceneWarnOfWhatAConceptLacksAndEndAsBefore) {
   const std::string expected =
-      "warning: warned.dd:5: concept customer inherits from the concept party: a concept stands by itself\n"
-      "warning: warned.dd:7: concept mute has no meaning written: say what it is after its header\n"
-      "warning: warned.dd:10: concept alone has no check and no rule, its own or inherited\n";
+      "warning: warned.dd:5: concept customer breaks rule concept-stands-by-itself: A concept inherits from no other concept (b = party)\n"
+      "warning: warned.dd:7: concept mute breaks rule concept-has-a-meaning: A concept says what it is, after its header\n"
+      "warning: warned.dd:10: concept alone breaks rule concept-is-diagnosed: Some diagnostic is about each concept, its own or inherited\n";
   std::string out, err;
   EXPECT_EQ(run({"read", fixture("warned")}, out, err), 0);
   EXPECT_EQ(err, expected);

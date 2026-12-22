@@ -499,6 +499,26 @@
             }
           }
         }
+      ],
+      "severities": [
+        {
+          "name": "coverage",
+          "fails": false,
+          "kept_apart": true,
+          "editor": "information"
+        },
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        }
       ]
     }
   ],

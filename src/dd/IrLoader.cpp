@@ -14,6 +14,11 @@ namespace drift {
 namespace dd {
 
 void IrLoader::load(const Json& ir) {
+  declare(ir);
+  ExpressionTyper(model_).checkModel();
+}
+
+void IrLoader::declare(const Json& ir) {
   if (!ir.is_object() || ir.value("ir", "") != "dd-ir/0") throw LoadError("not a dd-ir/0 document");
   const Json& domains = JsonFields::array(ir, "domains", "document");
   for (const Json& t : JsonFields::optionalArray(ir, "traits", "document")) DeclReader(model_).trait(t, -1);
@@ -26,7 +31,6 @@ void IrLoader::load(const Json& ir) {
   for (const Json& l : JsonFields::optionalArray(ir, "layers", "document")) layer(l);
   CheckLoader checks(model_);
   for (const Json& d : domains) checks.load(d, model_.domainId(d.at("name").get<std::string>()));
-  ExpressionTyper(model_).checkModel();
 }
 
 // a held attribute is held down a containment tree: some ref whose base is contains must hold its kind, as one of its

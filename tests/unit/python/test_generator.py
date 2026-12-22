@@ -1,8 +1,10 @@
+import copy
 import json
 import os
 
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.generator import Generator
+from driftdomain.ir.model import Model
 
 __covers__ = (Generator,)
 
@@ -48,3 +50,12 @@ class TestGenerator:
         assert Generator.main([str(ir), "--out", str(tmp_path / "out"), "--revision", "r1"]) == 0
         assert "2 entities, 1 enums, 1 checks" in capsys.readouterr().out
         assert "at r1." in (tmp_path / "out" / "dd_store.hpp").read_text()
+
+
+def test_a_domain_generates_the_same_with_its_rules_and_without(small):
+    """A rule of the domain's design is dd check's (DS-1379, REQ-01785-1): the generated code has none."""
+    ruled = copy.deepcopy(small)
+    ruled["domains"][0]["rules"] = [{"name": "a", "modules": [], "severity": "error", "for": [{"kinds": ["ref"], "var": "r"}],
+                                     "where": [], "never": [{"is": "derived", "terms": [{"name": "r"}], "line": 1}]}]
+    ruled["domains"][0]["definitions"] = [{"name": "d", "modules": [], "parameters": ["a"], "if": [[]]}]
+    assert Generator(Model(ruled), "t").files() == Generator(Model(small), "t").files()

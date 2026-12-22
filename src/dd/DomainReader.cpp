@@ -2,6 +2,8 @@
 
 #include <set>
 
+#include "drift/dd/DesignRuleReader.hpp"
+
 namespace drift {
 namespace dd {
 
@@ -13,7 +15,9 @@ DomainReader::DomainReader(const Names& names)
              {"trait", &DomainReader::trait},           {"check", &DomainReader::check},       {"relation", &DomainReader::relationItem},
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},
              {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},       {"code", &DomainReader::code},
-             {"words", &DomainReader::words},           {"tag", &DomainReader::tag}} {}
+             {"words", &DomainReader::words},           {"tag", &DomainReader::tag},
+             {"diagnostic", &DomainReader::diagnostic}, {"domain_rule", &DomainReader::domainRule},
+             {"definition", &DomainReader::definition}} {}
 
 Json DomainReader::domain(const SyntaxTree& tree, TSNode node) {
   const std::string name = tree.text(SyntaxTree::field(node, "name"));
@@ -80,6 +84,20 @@ void DomainReader::trait(const SyntaxTree& tree, TSNode node, Json& out, const S
 
 void DomainReader::check(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
   out["checks"].push_back(checks_.check(tree, node, scope));
+}
+
+void DomainReader::diagnostic(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "severity"))) code(tree, node, out, scope);
+  Json one = checks_.diagnosticCase(tree, node, scope);
+  if (!one.is_null()) out["checks"].push_back(std::move(one));
+}
+
+void DomainReader::domainRule(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
+  out["rules"].push_back(DesignRuleReader::rule(tree, node, scope));
+}
+
+void DomainReader::definition(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
+  out["definitions"].push_back(DesignRuleReader::definition(tree, node, scope));
 }
 
 void DomainReader::relationItem(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {

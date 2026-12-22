@@ -19,6 +19,8 @@ class IrLoader {
 
   /// LoadError when the document breaks the contract.
   void load(const Json& ir);
+  /// The same, no expression typed: for who types them one by one (DS-1379).
+  void declare(const Json& ir);
 
  private:
   void domain(const Json& written);

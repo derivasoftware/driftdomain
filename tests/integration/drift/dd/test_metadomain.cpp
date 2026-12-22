@@ -35,6 +35,9 @@ const std::set<std::string> kTokens = {"name",           "qualified_name", "dott
 /// The values a construct writes, text in the metadomain: a meaning, a literal list or map, a type, a multiplicity, a
 /// union of kinds, a chain of states and a notation entry's terms.
 const std::set<std::string> kValues = {"doc", "list", "map", "type", "multiplicity", "union", "chain", "flag", "badge", "tip"};
+/// The clauses of a rule of the design and of a definition, text in the metadomain as an expression is (DS-1379).
+const std::set<std::string> kClauses = {"rule_text",  "line_text",  "rule_severity", "rule_for",       "rule_where",
+                                        "rule_holds", "rule_never", "rule_literal",  "definition_case"};
 /// Seen through: what a rule block holds is held by the attribute or the ref it follows.
 const std::set<std::string> kSeenThrough = {"rule_block"};
 
@@ -57,7 +60,7 @@ std::string bare(const std::string& name) {
 }
 
 bool structural(const std::string& type) {
-  return !kExpressions.count(type) && !kTokens.count(type) && !kValues.count(type);
+  return !kExpressions.count(type) && !kTokens.count(type) && !kValues.count(type) && !kClauses.count(type);
 }
 
 /// A grammar construct as node-types.json gives it: its fields (name to the node types each holds) and the node

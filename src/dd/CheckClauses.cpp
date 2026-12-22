@@ -12,6 +12,8 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
   const std::string check = tree.text(node);
   const std::uint32_t begin = ts_node_start_byte(node);
   const std::uint32_t count = ts_node_child_count(node);
+  std::uint32_t brace = 0;  // the one that opens its body
+  while (brace < count && SyntaxTree::type(ts_node_child(node, brace)) != std::string("{")) ++brace;
   for (std::uint32_t i = 0; i < count; ++i) {
     const TSNode first = ts_node_child(node, i);
     if (ts_node_is_named(first) || !begins(SyntaxTree::type(first))) continue;
@@ -22,7 +24,7 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
     for (std::uint32_t k = i + 1; k < count; ++k) {
       const TSNode child = ts_node_child(node, k);
       const std::string type = SyntaxTree::type(child);
-      if (!ts_node_is_named(child) && (begins(type) || (type == "{" && word == "check") || k + 1 == count)) break;
+      if (!ts_node_is_named(child) && (begins(type) || k == brace || k + 1 == count)) break;
       if (type == "at" && !ts_node_is_named(child)) {
         word += " at";
         keyword = child;
@@ -70,8 +72,8 @@ Json CheckClauses::ofRule(const SyntaxTree& tree, TSNode node) {
 }
 
 bool CheckClauses::begins(const std::string& token) {
-  static const std::set<std::string> kWords = {"check",  "for",   "where", "never",   "always", "values",
-                                               "report", "place", "binds", "message", "fix"};
+  static const std::set<std::string> kWords = {"check",  "diagnostic", "for",   "where", "never",   "always", "values",
+                                               "report", "place",      "binds", "message", "fix",     "note"};
   return kWords.count(token) > 0;
 }
 

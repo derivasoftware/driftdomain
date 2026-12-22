@@ -71,10 +71,10 @@ SeverityId Codes::severity(const std::string& name) {
   return SeverityId{severities_.size() - 1};
 }
 
-// a severity no domain declares, by its name: an error fails the check; an editor shows an error, a warning, or else information
+// a severity no domain declares, by its name: an error fails the check, info is kept apart (DS-1379); an editor shows an error, a warning, or else information
 SeverityRow Codes::severityRow(const std::string& name) {
   const bool shown = name == "error" || name == "warning";
-  return SeverityRow{name, name == "error", false, shown ? name : std::string("information")};
+  return SeverityRow{name, name == "error", name == "info", shown ? name : std::string("information")};
 }
 
 std::string Codes::upper(std::string text) {

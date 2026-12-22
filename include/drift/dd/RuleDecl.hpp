@@ -2,6 +2,7 @@
 #define DRIFTDOMAIN_DD_RULEDECL_HPP
 
 #include <string>
+#include "drift/core/finding/Location.hpp"
 #include "drift/dd/Json.hpp"
 
 namespace drift {
@@ -20,6 +21,8 @@ struct RuleDecl {
   int domain = -1;         ///< the domain whose names it writes bare; -1: the instance's
   int scopeKind = -1;      ///< the entity it is written in: its paths read that entity's attributes
   int scopeTrait = -1;     ///< or the trait
+  bool located = false;    ///< the document says where the rule is written (DS-1328)
+  drift::core::finding::Location location;  ///< its file in the domain and its first line, when located
 };
 
 }  // namespace dd

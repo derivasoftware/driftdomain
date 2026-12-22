@@ -79,6 +79,11 @@ target_include_directories(driftdomain_grammar PRIVATE grammar/src)
 target_link_libraries(driftdomain_grammar PUBLIC driftcore::tree_sitter)
 
 file(GLOB driftdomain_dd_SOURCES CONFIGURE_DEPENDS "src/dd/*.cpp")
+# the rules the metadomain holds every domain to (DS-1379), carried in dd
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/domains/driftdomain/rules.dd" driftdomain_metadomain_rules)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/domains/driftdomain/rules.dd")
+configure_file(src/dd/MetadomainRules.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/MetadomainRules.cpp" @ONLY)
+list(APPEND driftdomain_dd_SOURCES "${CMAKE_CURRENT_BINARY_DIR}/MetadomainRules.cpp")
 add_library(driftdomain_dd STATIC ${driftdomain_dd_SOURCES})
 add_library(driftdomain::dd ALIAS driftdomain_dd)
 target_include_directories(driftdomain_dd PUBLIC include)

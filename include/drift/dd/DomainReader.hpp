@@ -39,6 +39,10 @@ class DomainReader {
   void enumeration(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void trait(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void check(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
+  /// A code of the domain, when its severity is written here, and a case of it, when it has a body (DS-1379).
+  void diagnostic(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
+  void domainRule(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
+  void definition(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void relationItem(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void typeAlias(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void rename(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);

@@ -16,6 +16,7 @@ struct TypingScope {
   int kind = -1;
   const std::vector<AttributeDecl>* attributes = nullptr;
   const std::vector<std::pair<std::string, int>>* vars = nullptr;
+  const std::vector<int>* heirs = nullptr;    ///< a trait's rule: the kinds that have it, whose members it may read (DS-1379)
   const std::vector<int>* through = nullptr;  ///< per variable, the ref it ranges through (CheckDecl::through); -1 or past the end: none
 };
 

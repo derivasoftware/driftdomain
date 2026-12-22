@@ -27,7 +27,7 @@ domain kennel {
 
   entity bowl : static {}
 
-  severity remark kept-apart editor information
+  severity error fails editor error severity warning editor warning severity remark kept-apart editor information
 
   check W-NO-MOTHER : warning {
     for dogs.dog d
