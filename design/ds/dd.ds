@@ -2819,41 +2819,76 @@ package driftdomain@drift {
     requirement REQ-01784-1 {
       status: draft
       @refines REQ-01679-1
-      title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the clauses a check has, or beside the entity, the trait, the attribute or the ref whose values it is about
+      title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the language its rules are written in
       text:
         DS-1379. diagnostic CODE : SEVERITY "meaning" fix "how to fix it" note "..." declares a code, its texts optional;
-        a body in braces after it is a case of it, with a check's clauses in a check's order: for, where, never or
-        always, values, report at, place at, binds and message. A diagnostic with no body is one the domain's tool
-        reports by its own means. diagnostic CODE { ... }, with neither severity nor texts, is one more case of a code
-        declared in any file or module of the domain, and takes its severity. In the domain document the declaration is
-        an entry of codes and each case one of checks, in the order written, as code and check write them, so that what
-        reads the document finds the same in a domain written either way. The domain is refused, FILE:LINE:COLUMN: what
-        is wrong, for a code declared twice, by diagnostic or by code, and for a case of a code no diagnostic declares.
-        A diagnostic about the values of one entity may stand in the entity, in a trait, in an attribute or in a ref: it
-        says what holds of it, reading its members by their names with no for, and is reported of each instance it does
-        not hold of. It says all a rule about values said before. check and code are read as before until driftspec's
+        a body in braces after it is a case of it. A diagnostic with no body is one the domain's tool reports by its own
+        means. diagnostic CODE { ... }, with neither severity nor texts, is one more case of a code declared in any file
+        or module of the domain, and takes its severity. The domain is refused, FILE:LINE:COLUMN: what is wrong, for a
+        code declared twice, by diagnostic or by code, and for a case of a code no diagnostic declares.
+        A case is written as a rule is (REQ-01785-1), for, where and holds or never over literals, and means the same,
+        over the domain's own kinds and their instances: holds is reported of each binding with no answer, never of each
+        binding with one, and a case with no claim of each binding its where lets through. A relation is a ref of the
+        domain, a field an attribute, and for ranges over an entity or a trait, the values of a list, the cycles of a ref
+        or the groups of a key. The functions of today's checks (count, written, unknown, outside, join and the rest)
+        stay, as terms and literals of the one language. Its message, its values, report at, place at and binds, which
+        say how a finding is told, are a diagnostic's alone.
+        The generated code finds, in C, Python and TypeScript, what the evaluator finds. It says all a rule about the
+        values of an instance said before, which is written no more. check and code are read as before until driftspec's
         domain writes diagnostics.
       rationale:
         DS-1379, the Owner's decisions of 2026-12-22: one construct says what is reported, where today code says what a
-        finding means and check when it is found, tied by a name written twice with a severity written twice. A code
-        may have many cases, in the modules of the kinds they are about, as W-FIELD-UNKNOWN has in driftspec, and a
-        domain may declare codes it does not compute, as most of driftspec's are. A condition on one value is written
-        where the value is, as a rule about values was.
+        finding means and check when it is found, tied by a name written twice with a severity written twice. And one
+        language says when, in a rule and in a diagnostic, as programming and metaprogramming share theirs. DriftSpec's
+        logic neither counts nor asks whether a field is written, and 54 checks of its domain do, so the functions widen
+        it. The generated code carries no evaluator, so tests hold the two to the same findings. A code may have many
+        cases, in the modules of the kinds they are about, as W-FIELD-UNKNOWN has in driftspec, and a domain may declare
+        codes it does not compute, as most of driftspec's are.
       tags: dd, grammar
     }
 
     verification VER-01784-1 {
       status: draft
       @requirement REQ-01784-1
-      title: Tests confirm a domain written with diagnostics gives the document, and its data the findings, of the same domain written with codes and checks, its cases in several files and a code with no case included, that one beside an entity, a trait, an attribute or a ref is reported of each instance it does not hold of, in dd's engine and in the generated store alike, and that a code declared twice or a case of an undeclared one refuses the domain at its place
+      title: Tests confirm a domain written with diagnostics finds in its data what the same domain written with codes and checks finds, its cases in several files, over a trait, with each function and with a code of no case, in dd's evaluation and in the generated store alike, and that a code declared twice or a case of an undeclared one refuses the domain at its place
       text: DS-1379. tests/fixtures/diagnostics: one domain written both ways.
       method: test
       tests:
-        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainWrittenWithDiagnosticsReadsAsWithCodesAndChecks
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFinds
         tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlace
-        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.OneBesideAValueIsReportedOfEachInstanceItDoesNotHoldOf
-        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.FindsWhatTheEngineFinds
+        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.FindsWhatTheEvaluatorFinds
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+    }
+
+    requirement REQ-01788-1 {
+      status: draft
+      @refines REQ-01679-1
+      title: A domain shall name a relation derived from others with a definition, as DriftSpec does, and its rules and diagnostics shall apply it as a literal
+      text:
+        DS-1379. definition NAME(A, ...) { title; if LITERALS ... } stands in a domain or a module, with one if line for
+        each case in which it holds, and rationale and note when written. A literal NAME(a, ...) applies it. It may
+        apply others and itself, and negate only what does not rest on it; it is computed to its fixpoint, as DriftSpec's
+        is. One that rules apply reads the domain's design, one that diagnostics apply reads its instances, and one that
+        reads what the other plane has is an error where it is applied. A definition applied with another number of terms,
+        a variable of a case nothing binds, and a definition that negates itself are errors, at their file and line. The
+        generated code computes what the evaluator does.
+      rationale:
+        DS-1379, the Owner's decision of 2026-12-22: literals joined by commas say and; or, and if one thing then
+        another, are said by the cases of a definition, which names what they mean. Five of driftspec's checks write or
+        or if today.
+      tags: dd, grammar
+    }
+
+    verification VER-01788-1 {
+      status: draft
+      @requirement REQ-01788-1
+      title: Tests confirm a definition with several cases, one that applies itself and one a negated literal applies, in a rule and in a diagnostic, in dd's evaluation and in the generated store alike, and each error of a definition at its place
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.ARuleAppliesOneOverTheDesign
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.ADiagnosticAppliesOneOverTheInstances
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.EachErrorIsToldAtItsPlace
+        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.ComputesADefinitionAsTheEvaluatorDoes
     }
 
     requirement REQ-01785-1 {
