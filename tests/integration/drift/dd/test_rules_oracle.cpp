@@ -19,6 +19,7 @@
 #include <nlohmann/json.hpp>
 
 #include "drift/dd/Commands.hpp"
+#include "support/Message.hpp"
 
 namespace fs = std::filesystem;
 using Said = std::tuple<std::string, std::string, std::string, std::string>;  // code, subject, message, file:line
@@ -42,17 +43,7 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
   static std::set<Said> ds(const fs::path& file) {
     std::ifstream in(file);
     std::set<Said> out;
-    for (const auto& f : nlohmann::json::parse(in)) out.insert(Said(f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), message(f), place(f)));
-    return out;
-  }
-
-  /// A finding's message, without why a pattern does not compile where the words are Microsoft's C++ library's own.
-  static std::string message(const nlohmann::json& finding) {
-    std::string out = finding["message"].get<std::string>();
-#ifdef _MSC_VER
-    static const std::string kWhy = "which does not compile: ";
-    if (const auto at = out.find(kWhy); at != std::string::npos) out.resize(at + kWhy.size());
-#endif
+    for (const auto& f : nlohmann::json::parse(in)) out.insert(Said(f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)));
     return out;
   }
 
@@ -62,7 +53,7 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
     std::set<Said> out;
     const nlohmann::json document = nlohmann::json::parse(written);
     for (const auto& f : document["findings"])
-      if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), message(f), place(f)));
+      if (kCodes.count(f["code"].get<std::string>())) out.insert(Said(f["code"].get<std::string>(), f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)));
     return out;
   }
 

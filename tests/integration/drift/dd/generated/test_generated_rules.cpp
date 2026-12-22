@@ -14,6 +14,7 @@
 
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
+#include "support/Message.hpp"
 
 namespace fs = std::filesystem;
 
@@ -48,7 +49,7 @@ class TestGeneratedRules : public ::testing::TestWithParam<std::string> {
     const drift::dd::store::Ojson parsed = drift::dd::store::Ojson::parse(document);  // alive through the loop
     for (const auto& f : parsed["findings"]) {
       const std::string code = f["code"].get<std::string>();
-      if (code.find("-RULE-") != std::string::npos) out.insert({code, f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)});
+      if (code.find("-RULE-") != std::string::npos) out.insert({code, f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)});
     }
     return out;
   }
@@ -66,7 +67,7 @@ TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatDdCheckFindsByteForByte) {
   EXPECT_EQ(generated, engine.str());
   std::set<Said> ds;
   for (const auto& f : drift::dd::store::Ojson::parse(text(dir / "findings.json")))
-    ds.insert({f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), f["message"].get<std::string>(), place(f)});
+    ds.insert({f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)});
   EXPECT_EQ(rules(generated), ds);
 }
 
