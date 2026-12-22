@@ -187,7 +187,7 @@ TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
     return err.str();
   };
   EXPECT_EQ(refused("bare", "  check W-BARE : warning {\n    for req r\n    never n > 1\n    message \"{r}\"\n  }\n"),
-            (dir / "bare" / "d.dd").string() +
+            (dir / "bare" / "d.dd").generic_string() +
                 ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it "
                 "through one (r.n)\n");
   EXPECT_NE(refused("member", "  check W-BARE : warning {\n    for req r\n    never parts.n > 1\n    message \"{r}\"\n  }\n")
@@ -199,10 +199,10 @@ TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
   // every one at once, in the order read, one a line
   EXPECT_EQ(refused("every", "  check W-BARE : warning {\n    for req r\n    never n > 1 or l == high\n    message \"{r}\"\n  }\n"
                              "  check W-INNER : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n"),
-            (dir / "every" / "d.dd").string() + ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no " +
-                "instance of its own, so read it through one (r.n)\n" + (dir / "every" / "d.dd").string() +
+            (dir / "every" / "d.dd").generic_string() + ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no " +
+                "instance of its own, so read it through one (r.n)\n" + (dir / "every" / "d.dd").generic_string() +
                 ":10:20: 'l' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
-                "through one (r.l)\n" + (dir / "every" / "d.dd").string() + ":15:34: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
+                "through one (r.l)\n" + (dir / "every" / "d.dd").generic_string() + ":15:34: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
                 "through one (r.n)\n");
   fs::create_directories(dir / "enum");
   std::ofstream(dir / "enum" / "d.dd") << head

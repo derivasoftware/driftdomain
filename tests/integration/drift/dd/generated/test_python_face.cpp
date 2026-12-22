@@ -50,8 +50,8 @@ TEST_F(TestPythonFace, TheShopsInstancesFindWhatDdCheckFinds) {
 TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
   const std::string broken = DD_META_INSTANCES "/broken.dd", document = ::testing::TempDir() + "/python_face.broken.json";
   std::ofstream(document, std::ios::binary) << drift::dd::InstanceReader::document(broken, "driftdomain").dump();
-  const auto [out, status] = Shell::run(python(DD_META_PYTHON) + "-c \"import metadomain as m; s = m.Store(); s.load(open('" + document +
-                                 "', 'rb').read()); s.check(); print(s.findings_json(), end='')\"");
+  const auto [out, status] = Shell::run(python(DD_META_PYTHON) + "-c \"import sys, metadomain as m; s = m.Store(); s.load(open('" + document +
+                                 "', 'rb').read()); s.check(); sys.stdout.buffer.write(s.findings_json().encode())\"");
   EXPECT_EQ(status, 0);
   EXPECT_EQ(out, ddCheck(DD_METADOMAIN, broken));
 }

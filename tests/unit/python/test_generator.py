@@ -24,7 +24,7 @@ class TestGenerator:
 
     def test_an_absolute_path_is_written_relative_to_the_root_or_by_its_name(self, model, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        header = Generator(model, f"{tmp_path}/domains/t/a.dd /elsewhere/t.ir.json rel/b.dd").header()
+        header = Generator(model, f"{tmp_path}/domains/t/a.dd {tmp_path.anchor}elsewhere/t.ir.json rel/b.dd").header()
         assert "from domains/t/a.dd t.ir.json rel/b.dd." in header and str(tmp_path) not in header
 
     def test_each_file_goes_through_the_formatter(self, model):
