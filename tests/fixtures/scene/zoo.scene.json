@@ -81,7 +81,8 @@
       "covers",
       "level",
       "held",
-      "applies"
+      "applies",
+      "decided"
     ],
     "tour": [
       "behaviour",
@@ -1714,7 +1715,7 @@
   "rules": [
     [
       "zoo:W-EMPTY-ENCLOSURE#1",
-      "rule",
+      "diagnostic",
       "W-EMPTY-ENCLOSURE",
       "{e} holds no animal",
       13,
@@ -1765,7 +1766,8 @@
           14,
           -1
         ]
-      ]
+      ],
+      true
     ]
   ],
   "titles": {},

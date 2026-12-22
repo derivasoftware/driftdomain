@@ -62,8 +62,8 @@ builds against a local copy. `.github/workflows/build.yml` builds and tests on L
 `dd-live serve <folder> [--port 4747] [--open]` serves a folder of `.dd` files in driftcore's live viewer
 (`drift_core.live`, the server `driftspec-live` also runs): the page is `dd scene`'s, it reloads on every save, and a
 `.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
-the domain's; any other `.dd` file in the folder is an instance file, and the page shows `dd check`'s findings of those
-instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
+the domain's; any other `.dd` file in the folder is an instance file, and the page shows at their lines what the domain's
+own wheel finds in them (DS-1379). Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
 document gives it. The rules tab shows each check of the domain with its logic as its `.dd` writes it (DS-1374): its code
 and severity, what it is for, its condition and its message, which `dd read --clauses` adds to each check of the
 document. The logic perspective lists on each kind's card the diagnostics that apply to it in place of its members
@@ -73,6 +73,14 @@ document. The logic perspective lists on each kind's card the diagnostics that a
 ```bash
 dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
 ```
+
+The rules of the design are listed beside the diagnostics, each with what breaks it: `dd check` decides them with no data.
+A diagnostic speaks of the data, so it says nothing until the domain's wheel runs it: install that wheel beside
+driftdomain (`driftdomain_wheel`, DS-1365), and `dd-live` runs its module over the folder's instances on every save. It
+looks for the module called as the domain; `--module NAME` names another. With none installed the diagnostics are shown
+as not run, with the warning `wheel-missing`; one generated from another version of the domain is run, with the warning
+`wheel-other`. `dd read --instances` writes the document of instances a generated store loads, and `dd scene --instances
+PATH --findings PATH` draws what its `findings_json` writes.
 
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
 `python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.

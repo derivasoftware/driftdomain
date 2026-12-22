@@ -27,7 +27,10 @@ void RuleViews::rule(const DecidedRule& decided, const std::string& domain) {
   const bool own = decided.domain == domain;
   RuleView r;
   for (const std::string& box : decided.speaks)
-    if (here(box)) r.applies.push_back({box, ""});
+    if (here(box)) {
+      r.applies.push_back({box, ""});
+      r.covers.push_back(box);
+    }
   if (!own && r.applies.empty()) return;  // another domain's, or the metadomain's with nothing here to speak of
   const std::string name = SceneFacts::text(decided.written, "name");
   r.id = domain + ":rule:" + (own ? "" : decided.domain + ".") + name;

@@ -11,9 +11,10 @@ import pytest
 from programs import program
 
 from driftdomain import live
+from driftdomain.fingerprint import DomainFingerprint
 
 __covers__ = (live.Declarations, live.DomainModel, live.engine, live.main, live.Workspace, live.Dd, live.Command, live.opens_domain, live.files,
-              live.read, live.severities, live.render)
+              live.read, live.severities, live.render, live.DomainModule, live.SceneRules, live.Breach)
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 ZOO = (FIXTURES / "scene" / "zoo.dd").read_text(encoding="utf-8")
@@ -52,6 +53,27 @@ FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject"
                        "location": {"file": "zoo.dd", "line": 20}}]}
 
 
+def module(folder: Path, name: str, domain: str, found: dict | None = None, refuses: str = "") -> str:
+    """A domain's installed module, as a wheel would leave it: a store that finds `found`, or refuses what it is given."""
+    folder.mkdir(exist_ok=True)
+    (folder / f"{name}.py").write_text(
+        f"import json\n__domain__ = {domain!r}\n\n\nclass Store:\n    def load(self, document):\n        json.loads(document)\n"
+        f"        if {refuses!r}:\n            raise ValueError({refuses!r})\n\n    def check(self):\n        return []\n\n"
+        f"    def findings_json(self):\n        return {json.dumps(found or {})!r}\n", encoding="utf-8")
+    return str(folder)
+
+
+# a scene as dd writes it, cut to its rules: one of the design, broken, one of the metadomain, and the diagnostic W-ONE
+SCENE = {"nodes": [["zoo"], ["zoo:beasts.animal"], ["zoo:beasts.cat"]],
+         "fields": {"breach": ["node", "to", "bindings", "witness", "file", "line"],
+                    "rule": ["id", "kind", "name", "title", "scope", "lines", "breaches", "file", "line", "applies", "decided"]},
+         "rules": [["zoo:rule:named", "rule", "named", "Each is named", 0, [["for", "entity e"]],
+                    [[2, -1, [["e", "cat"]], [], "zoo.dd", 17]], "zoo.dd", 30, [[1, -1], [2, -1]], True],
+                   ["zoo:rule:driftdomain.said", "rule", "said", "", 0, [], [], "driftdomain:rules.dd", 4, [[1, -1]], True],
+                   ["zoo:W-ONE#1", "diagnostic", "W-ONE", "", 1, [["for", "translated"]],
+                    [[1, -1, [["subject", "zoo:a"]], [], "inst/one.dd", 3]], "zoo.dd", 20, [[1, -1]], False]]}
+
+
 class Double:
     """dd as the tests set it: what it is asked, and the answer each command gives."""
 
@@ -81,7 +103,7 @@ def folder(tmp_path):
 
 @pytest.fixture
 def dd():
-    double = Double({"scene": "<html>scene</html>", "check": json.dumps(FOUND), "read": json.dumps(DOCUMENT)})
+    double = Double({"scene": "<html>scene</html>", "read": json.dumps(DOCUMENT)})
     live.Workspace.dd = double
     yield double
     live.Workspace.dd = None
@@ -144,15 +166,62 @@ class TestWorkspace:
         assert (domain / "dom" / "zoo.dd").read_text(encoding="utf-8") == ZOO
         assert (instances / "inst" / "one.dd").read_text(encoding="utf-8") == INSTANCE
 
-    def test_reads_dd_checks_findings_and_coverage_with_their_places_in_the_folder(self, folder, dd):
-        report = live.Workspace(live.read(str(folder))).report()
-        assert "check" in [a[0] for a in dd.asked]
+    def test_reads_what_the_domains_module_finds_with_its_places_in_the_folder(self, folder, dd, tmp_path_factory, monkeypatch):
+        monkeypatch.setenv("PYTHONPATH", module(tmp_path_factory.mktemp("site"), "zoo", DomainFingerprint.of(DOCUMENT), FOUND))
+        loaded = live.Workspace(live.read(str(folder)))
+        report = loaded.report()
+        assert "check" not in [a[0] for a in dd.asked]  # dd's own engine finds nothing here: the wheel does (DS-1379)
+        loaded.page("zoo", [])
+        said = dd.asked[-1][dd.asked[-1].index("--findings") + 1]
+        assert json.loads(Path(said).read_text(encoding="utf-8")) == FOUND
         (finding,) = report.findings
         assert (finding.code, finding.severity, finding.subject) == ("W-FIELD-VALUE", "warning", "zoo:REQ-00001-1")
         assert (finding.location.file, finding.location.line) == (os.path.join(str(folder), "inst", "one.dd"), 3)
         (free,) = report.coverage  # a check with no for: at the check, in the domain's files (DS-1328)
         assert (free.code, free.location.file, free.location.line) == ("W-COVER", str(folder / "dom" / "zoo.dd"), 20)
         assert report.counts == {"entities": 6, "relations": 1}
+
+    def test_says_the_domains_module_is_missing_and_leaves_the_diagnostics_not_run(self, folder, dd):
+        loaded = live.Workspace(live.read(str(folder)))
+        (said,) = loaded.report().findings
+        assert (said.code, said.severity) == ("wheel-missing", "warning") and "module zoo is installed" in said.message
+        assert (said.location.file, said.location.line) == (str(folder / "dom" / "zoo.dd"), 1)
+        loaded.page("zoo", [])
+        assert "--instances" in dd.asked[-1] and "--findings" not in dd.asked[-1]
+        # one that is no domain's, as driftdomain is for the domain of its name
+        dd.answers["read"] = json.dumps({"ir": "dd-ir/0", "domains": [{"name": "json"}]})
+        assert [f.code for f in live.Workspace(live.read(str(folder))).report().findings] == ["wheel-missing"]
+
+    def test_says_the_domains_module_is_of_another_version_and_what_that_one_finds(self, folder, dd, tmp_path_factory, monkeypatch):
+        monkeypatch.setenv("PYTHONPATH", module(tmp_path_factory.mktemp("site"), "zoo", "of another", FOUND))
+        findings = live.Workspace(live.read(str(folder))).report().findings
+        assert [f.code for f in findings] == ["wheel-other", "W-FIELD-VALUE"]
+        monkeypatch.setenv("PYTHONPATH", module(tmp_path_factory.mktemp("site"), "zoo", "of another", refuses="no such kind"))
+        (said,) = live.Workspace(live.read(str(folder))).report().findings
+        assert said.code == "wheel-other" and "no such kind" in said.message
+
+    def test_instances_the_domains_own_module_refuses_are_the_sessions_error(self, folder, dd, tmp_path_factory, monkeypatch):
+        site = module(tmp_path_factory.mktemp("site"), "zoo", DomainFingerprint.of(DOCUMENT), refuses="no such kind")
+        monkeypatch.setenv("PYTHONPATH", site)
+        with pytest.raises(RuntimeError, match="zoo: no such kind"):
+            live.Workspace(live.read(str(folder))).report()
+        Path(site, "zoo.py").write_text("raise OSError('broken wheel')\n", encoding="utf-8")
+        with pytest.raises(RuntimeError, match="the module zoo failed: OSError: broken wheel"):
+            live.Workspace(live.read(str(folder))).report()
+
+    def test_the_rules_are_the_scenes_with_the_state_it_gives_them(self, folder, dd):
+        dd.answers["scene"] = json.dumps(SCENE)
+        model = live.Workspace(live.read(str(folder))).model()
+        rule, said, one = (model.entities[r[0]] for r in SCENE["rules"])
+        assert (rule.kind, rule.scope, rule.decided, rule.fields) == ("rule", "zoo", True, {"title": "Each is named"})
+        assert rule.applies == ["zoo:beasts.animal", "zoo:beasts.cat"] and rule.clauses == [("for", "entity e")]
+        assert (rule.location.file, rule.location.line) == (str(folder / "dom" / "zoo.dd"), 30)
+        (breach,) = model.breaches[rule.id]
+        assert (breach.bindings, breach.location.file, breach.location.line) == ([("e", "cat")], str(folder / "dom" / "zoo.dd"), 17)
+        assert said.location.file == "driftdomain:rules.dd"  # the metadomain's: no file of the folder
+        assert (one.kind, one.decided, one.scope) == ("diagnostic", False, "zoo:beasts.animal")
+        assert one.clauses[0] == ("check", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
+        assert model.breaches[one.id][0].location.file == str(folder / "inst" / "one.dd")
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):
         os.remove(folder / "inst" / "one.dd")

@@ -221,6 +221,7 @@ class DomainModule:
            "except ModuleNotFoundError as why:\n"
            "    if why.name != sys.argv[1]: raise\n"
            "    sys.exit(3)\n"
+           "if not hasattr(module, 'Store'): sys.exit(3)\n"
            "said = {'domain': getattr(module, '__domain__', '')}\n"
            "try:\n"
            "    store = module.Store()\n"
@@ -236,7 +237,7 @@ class DomainModule:
 
     def check(self, instances: str, folder: str) -> dict | None:
         """What it finds in a document of instances: the domain it was generated from, and what it found or why it refused
-        them; None when no such module is installed. Run from `folder`, an empty one, so nothing there is imported."""
+        them; None when no such module is installed, or the one so called is no domain's, as driftdomain itself. Run from `folder`, an empty one, so nothing there is imported."""
         done = subprocess.run([sys.executable, "-c", self.RUN, self.name], input=instances, capture_output=True, text=True, cwd=folder)
         if done.returncode == 3:
             return None
@@ -280,7 +281,7 @@ class Workspace:
             with open(target, "w", encoding="utf-8") as out:
                 out.write(text)
         self._report: Report | None = None
-        self._found: tuple[dict, list[Finding]] | None = None
+        self._found: tuple[dict | None, list[Finding]] | None = None
         self._declarations: Declarations | None = None
 
     def command(self) -> Dd:
@@ -296,15 +297,15 @@ class Workspace:
         if not self.has_instances:
             return []
         found, _ = self.found()
-        if not found:
+        if found is None:
             return ["--instances", self.instances_dir]
         path = os.path.join(self.held.name, "findings.json")
         with open(path, "w", encoding="utf-8") as out:
             json.dump(found, out)
         return ["--instances", self.instances_dir, "--findings", path]
 
-    def found(self) -> tuple[dict, list[Finding]]:
-        """What the domain's module finds in the instances, run once, {} when it was not run; and what there is to say of
+    def found(self) -> tuple[dict | None, list[Finding]]:
+        """What the domain's module finds in the instances, run once, None when it was not run; and what there is to say of
         the module itself: it is not installed, or it was generated from another version of the domain."""
         if self._found is None:
             declarations = self.declarations()
@@ -314,7 +315,7 @@ class Workspace:
             os.makedirs(empty, exist_ok=True)
             said = DomainModule(name).check(document, empty)
             if said is None:
-                self._found = {}, [self.about_module("W-WHEEL-MISSING", f"no module {name} is installed: the diagnostics were not run on "
+                self._found = None, [self.about_module("wheel-missing", f"no domain's module {name} is installed: the diagnostics were not run on "
                                                      "the instances; install the domain's wheel, or name its module with --module")]
             elif said["domain"] == declarations.fingerprint:
                 if "refused" in said:
@@ -322,8 +323,8 @@ class Workspace:
                 self._found = said["found"], []
             else:
                 also = f", which refuses the instances: {said['refused']}" if "refused" in said else ""
-                self._found = said.get("found", {}), [self.about_module(
-                    "W-WHEEL-OTHER", f"the module {name} was generated from another version of the domain than this folder's{also}; "
+                self._found = said.get("found"), [self.about_module(
+                    "wheel-other", f"the module {name} was generated from another version of the domain than this folder's{also}; "
                     "what the diagnostics say is that version's: build its wheel again and install it")]
         return self._found
 
@@ -352,7 +353,8 @@ class Workspace:
         """What the domain's module finds in the instances, those of a kept-apart severity as coverage, after what there is to
         say of the module; none without instances."""
         if self._report is None:
-            found, about = self.found() if self.has_instances else ({}, [])
+            ran, about = self.found() if self.has_instances else (None, [])
+            found = ran or {}
             written = self.declarations().written
             self._report = Report(about + [self.finding(f) for f in found.get("findings", [])],
                                   [self.finding(f) for f in found.get("coverage", [])],

@@ -64,7 +64,7 @@ package driftdomain@drift {
       rationale:
         DS-1328 (under DS-1180): the Owner, reviewing DS-1327 on 2026-12-19, ruled that dd keeps where each
         declaration is written instead of a reader scanning the .dd text for it; the reader knows each node's
-        place when it parses. dd-live (REQ-01691-1) reads it to take a node of the scene to its lines. The places
+        place when it parses. dd-live (REQ-01691-2) reads it to take a node of the scene to its lines. The places
         are relative to the folder so the recorded documents hold on any machine.
       tags: dd, reader, location, viewer
     }
@@ -1406,6 +1406,7 @@ package driftdomain@drift {
       + kindSaid(id: std::string) -> std::string
       + location(id: std::string) -> drift::core::finding::Location
       + order(id: std::string) -> std::size_t
+      + box(id: std::string) -> std::string { @requirement REQ-01790-1 }   // the entity, the trait or the enum it is or belongs to
       + names() -> std::set<std::string>
       - formula(kind: const char*, domain: std::string, written: Json) -> std::string
       - put(id: std::string, kind: std::string, parent: std::string, name: std::string, written: Json) -> bool
@@ -1480,8 +1481,28 @@ package driftdomain@drift {
       + restate(rule: std::string, formula: drift::core::rules::Formula) -> void
     }
 
+    class DesignBreach {                     // what breaks a rule: the box it is on, what the rule binds, and where it is written
+      @requirement REQ-01790-1
+      + subject: std::string
+      + box: std::string
+      + many bindings: std::vector<std::pair<std::string, std::string>>
+      + location: drift::core::finding::Location
+    }
+
+    class DecidedRule {                      // a rule after dd check decided it: the boxes it speaks of, and what breaks it
+      @requirement REQ-01790-1
+      + domain: std::string
+      + written: Json
+      + decided: bool
+      + many speaks: std::vector<std::string>
+      + many breaches: std::vector<DesignBreach>
+    }
+
     class DesignRules {                      // the rules of a document decided over its design by driftcore's evaluator (DS-1379)
       @requirement REQ-01785-1
+      + static decided(document: Json) -> std::vector<DecidedRule> { @requirement REQ-01790-1 }   // each domain's, then the metadomain's
+      - static metadomainRules() -> Json { @requirement REQ-01790-1 }
+      - static decided(document: Json, from: Json, out: std::vector<DecidedRule>) -> void { @requirement REQ-01790-1 }
       + static metadomain(document: Json) -> std::vector<ToldRule> { @requirement REQ-01781-2 }   // the metadomain's, which every domain is held to
       + static own(document: Json) -> std::vector<ToldRule>
       - static over(document: Json, from: Json) -> std::vector<ToldRule>
@@ -2710,12 +2731,13 @@ package driftdomain@drift {
       @refines REQ-01675-1
       title: dd scene shall write a domain as the core's scene document, in JSON or as the core viewer's page
       text:
-        DS-1076, the delta roadmap's step 12. `dd scene [--instances PATH] [-f json|html] DOMAIN...` writes the domain as
+        DS-1076, the delta roadmap's step 12. `dd scene [--instances PATH [--findings PATH]] [-f json|html] DOMAIN...` writes the domain as
         driftcore's scene document (drift::core::scene, DS-1071): each kind, trait and enum a box in its module, nested
         as the modules nest, with its attributes, refs and values as rows; a kind's base and its traits, and each ref
-        (owns when it contains), as links with their multiplicity; each check a rule of the logic layer, with its
-        clauses and the kinds it binds. Given instances, each kind's box counts its own instances and each finding of
-        dd check whose code a check of the domain declares is a breach of that check. `--focus NAME`, a node or a name in
+        (owns when it contains), as links with their multiplicity; each check a diagnostic of the logic layer, with its
+        clauses and the kinds it binds. Given instances, each kind's box counts its own instances; given too what the
+        domain's wheel found in them (REQ-01791-1), each finding whose code a check of the domain declares is a breach
+        of that check. `--focus NAME`, a node or a name in
         a domain of the scene, opens the page framed on it; a name that is no box is refused, and so is --focus without
         -f html. A format other than json or html, and an option with no value, are refused.
       rationale:
@@ -2736,6 +2758,61 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.WritesThePageOfTheCoresViewerWithTheSceneInside
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.RefusesAFormatItDoesNotWriteAndAnOptionWithNoValue
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.OpensThePageFramedOnTheModuleFocusNames
+    }
+
+    requirement REQ-01790-1 {
+      status: draft
+      @refines REQ-01414-1
+      title: dd scene shall give each rule of the design with the state dd check gives it, on the kinds it speaks of, told apart from the diagnostics of the data
+      text:
+        Each rule a domain writes, and each of dd's metadomain that speaks of something the domain declares, is a rule
+        of the logic layer: its title, its clauses as written, its level, the entities, traits and enums its for and its
+        where take, and what breaks it, each at its box and line with what the rule binds. One that cannot be decided
+        says it was not. Each check and each diagnostic's case is a diagnostic of the layer, decided only when it is given
+        what was found in the instances: dd scene runs none.
+      rationale:
+        DS-1379 (the Owner, 2026-12-22): a rule speaks of the design of the domain and a diagnostic of its data. The
+        first is decided with no data, so its state is dd's; the second says nothing until the domain's wheel runs it. The
+        reader sees both, and never one that was not run as one that holds (driftcore's REQ-01789-1).
+      tags: dd, scene, viewer, rules
+    }
+
+    verification VER-01790-1 {
+      status: draft
+      @requirement REQ-01790-1
+      title: Integration tests confirm the metadomain's three rules on concepts are in the scene of a domain that breaks each once, on its concepts and broken at the one that breaks it, a rule a domain writes with its clauses and what breaks it, and the diagnostics not decided with instances and nothing found
+      text: DS-1379. tests/fixtures/concepts/warned; tests/fixtures/scene/kennel.dd with its instances; a domain of two kinds with a rule of its own.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNone
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt
+    }
+
+    requirement REQ-01791-1 {
+      status: draft
+      @refines REQ-01675-1
+      title: dd read shall write the instances beside a domain as the document its generated face loads, and dd scene take the document of findings that face writes
+      text:
+        `dd read --instances INSTANCES DOMAIN...` writes the instances, a .dd file, a folder or a document, as the
+        dd-ir/0 document of instances a generated store loads. `dd scene --instances PATH --findings PATH` takes the
+        document its findings_json writes, which is dd check's, and draws its findings; --findings without --instances is
+        refused, exit 2.
+      rationale:
+        DS-1379 (the Owner, 2026-12-22): the diagnostics are run by the domain's wheel, not by dd. These are the two
+        ends of that run, so that who makes it, dd-live, neither reads .dd nor draws.
+      tags: dd, scene, cli, instances
+    }
+
+    verification VER-01791-1 {
+      status: draft
+      @requirement REQ-01791-1
+      title: Integration tests confirm dd read --instances writes the kennel's instances as their document, and dd scene draws what it is given as found and refuses it without instances
+      text: DS-1379. tests/fixtures/scene/kennel.dd and its instances.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.WritesInstancesAsTheDocumentAWheelLoads
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNone
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PutsAFindingOfAnInheritedDiagnosticOnTheKindOfItsInstance
     }
 
     requirement REQ-01694-1 {
@@ -3767,11 +3844,12 @@ package driftdomain@drift {
       @requirement REQ-01414-1
       @requirement REQ-01779-2
       - many rules_: std::vector<drift::core::scene::RuleView>
-      - checks(domain: Json, lineage: Lineage) -> void
+      - checks(domain: Json, lineage: Lineage, run: bool) -> void
+      - rule(decided: DecidedRule, domain: std::string) -> void { @requirement REQ-01790-1 }   // on the boxes of that domain
       - static reach(bound: std::vector<std::string>, lineage: Lineage) -> std::vector<drift::core::scene::RuleReach>
       - static level(domain: Json, severity: std::string) -> std::string
       - static place(written: Json, out_rule: drift::core::scene::RuleView) -> void
-      + RuleViews(ir: Json)
+      + RuleViews(ir: Json, run: bool)
       + breach(found: std::vector<Reported>, instances: Json) -> void
       + rules() -> std::vector<drift::core::scene::RuleView>
       - of(code: std::string, node: std::string) -> drift::core::scene::RuleView
@@ -3787,6 +3865,7 @@ package driftdomain@drift {
       @requirement REQ-01414-1
       - many domains_: std::vector<std::string>
       - instances_: std::string
+      - findings_: std::string
       - format_: std::string
       - many focus_: std::vector<std::string>
       - dangling_: std::string
@@ -3795,6 +3874,7 @@ package driftdomain@drift {
       + refused() -> std::string
       + domains() -> std::vector<std::string>
       + instances() -> std::string
+      + findings() -> std::string { @requirement REQ-01791-1 }
       + page() -> bool
       + options(ir: Json, scene: drift::core::scene::SceneDocument) -> drift::core::format::FormatOptions fails LoadError
       - read(option: std::string, value: std::string) -> void
@@ -3807,7 +3887,7 @@ package driftdomain@drift {
       - ir_: Json
       - instances_: Json
       + SceneBuilder(ir: Json, instances: Json)
-      + build(found: std::vector<Reported>) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 @requirement REQ-01751-2 }   // a layer's relations linked too; dd's words declared; the metadomain's looks first; the style blocks as the design's layer
+      + build(found: std::vector<Reported>, run: bool) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 @requirement REQ-01751-2 }   // a layer's relations linked too; dd's words declared; the metadomain's looks first; the style blocks as the design's layer
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
     }
 
@@ -3816,12 +3896,13 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 }   // a rule that cannot be read, what a concept lacks: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 @requirement REQ-01791-1 }   // a rule that cannot be read, what a concept lacks: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
       - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-2 }
-      - static domain(named: std::vector<std::string>) -> Json
+      - static domain(named: std::vector<std::string>, clauses: bool) -> Json
+      - static reported(document: Json) -> std::vector<Reported> { @requirement REQ-01791-1 }
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json
       - static checkDomain(named: std::string, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01786-1 }

@@ -148,6 +148,7 @@ struct Hand {
   static int findingsJson(Store*, Text* out) { return *out = {"{}", 2}, 0; }
 
   static constexpr const char* kName = "hand";
+  static constexpr const char* kDomain = "by-hand";
   static constexpr const char* kDoc = "Things.";
   static constexpr const char* kStore = "hand.Store";
   static constexpr const char* kEntity = "hand.Entity";
