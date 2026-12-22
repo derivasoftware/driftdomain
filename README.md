@@ -188,6 +188,14 @@ my_close(s);
 
 - **The store owns the data.** The caller frees nothing but the store. A text it gives lasts until the next call that
   writes or checks; a finding's texts, until the next check.
+- **A value may cross whole, whatever its type** (DS-1373): `my_value` says its type and holds it, a list's or a map's
+  members each a value too. `my_get` and `my_set` read and write a field so, `my_create_with` makes an entity with its
+  fields, whole or not at all, and `my_load_value` takes a document as values. A text `my_get` gives is the store's own;
+  the members of a list or a map last until the next `my_get`.
+- **`my_writes` is the address of a count** that moves with every call that may change what a read gives: what a caller
+  read stands while the count does.
+- **`my_copy` gives another store** with the same entities at the same numbers. `my_save` writes the store as a text for
+  `my_restore` alone, which reads it into an empty store, in this process or another.
 - **An entity is a number**, never given to another: once deleted, every call refuses it. A ref that named it keeps the
   name, and `check` says it names nothing.
 - **Every call that can fail returns a status** and then changed nothing; `my_error` says why. No C++ exception leaves
@@ -197,7 +205,7 @@ my_close(s);
 - The constants of kinds, fields, refs and inverses change with the domain: compile against the header generated with the
   library.
 - One thread at a time per store; two stores share nothing.
-- It does not rename an entity or write the store out as a document. A deleted entity's place, some hundreds of bytes,
+- It does not rename an entity or write the store out as a dd-ir/0 document. A deleted entity's place, some hundreds of bytes,
   is freed with the store.
 
 `tests/fixtures/capi/shop` is a shop written as a domain, and `tests/integration/drift/dd/generated/shop_scenarios.c`
@@ -259,7 +267,7 @@ driftdomain_generate(my_domain DD domains/my PYTHON my)   # the target my_domain
 import my
 
 s = my.Store()
-s.load(open("instances.json").read())       # a dd-ir/0 document: all of it, or none
+s.load(open("instances.json").read())       # a dd-ir/0 document, its text or a dict: all of it, or none
 ana = my.Customer(s, "ana", vip=True)       # made whole or not at all
 order = my.Order(s, "first", total=12, placed_by=ana)
 order.items.add(my.Item(s, "IT-1"))
@@ -281,6 +289,11 @@ s.delete(ana)
   `clear`. Both take a name too, which may name nothing yet: only what it names is read.
 - **A list, a set or a map is read as a tuple, a frozenset or a read-only mapping**, and changed by assigning it. A date
   and a duration are texts.
+- **A value read again is the same object** until something is written in the store, so reading costs what an attribute
+  of a Python object does.
+- **A store and its entities are copied and pickled** (DS-1373). `copy.copy` of an entity is one more reference to it;
+  `copy.deepcopy` and `pickle` take its store with it, once for all the entities copied together. What a pickle holds is
+  read by a module of the same domain.
 - **A refusal is an exception** and changes nothing: `TypeError`, `ValueError`, or `ReferenceError` for a deleted entity.
 - Threads may share a store: each call holds the GIL.
 

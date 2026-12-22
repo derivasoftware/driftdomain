@@ -10,6 +10,8 @@ extern "C" {
 const char* shop_makes_changes_and_deletes(void);
 const char* shop_navigates_refs_both_ways(void);
 const char* shop_reads_and_writes_every_type(void);
+const char* shop_reads_and_writes_values_whole(void);
+const char* shop_copies_saves_and_restores_a_store(void);
 const char* shop_refuses_and_says_why(void);
 const char* shop_loads_a_document_whole_or_not_at_all(void);
 const char* shop_checks_when_asked(void);

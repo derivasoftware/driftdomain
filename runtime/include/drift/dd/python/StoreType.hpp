@@ -8,6 +8,7 @@
 
 #include "drift/dd/python/Entry.hpp"
 #include "drift/dd/python/Face.hpp"
+#include "drift/dd/python/Given.hpp"
 #include "drift/dd/python/Values.hpp"
 
 namespace drift {
@@ -18,16 +19,21 @@ namespace python {
 template <class Layer>
 class StoreType {
   using F = Face<Layer>;
+  using Store = typename Layer::Store;
 
  public:
   static PyTypeObject* type() {
     static PyMethodDef methods[] = {
-        {"load", load, METH_O, "Adds every instance of a dd-ir/0 document, a str or bytes: all of them, or none when it is refused."},
+        {"load", load, METH_O, "Adds every instance of a dd-ir/0 document, a str, bytes or a dict: all of them, or none when it is refused."},
         {"find", find, METH_VARARGS, "find(kind, name): the entity of the class, or of one derived from it, with that name; None for none."},
         {"entities", entities, METH_VARARGS, "entities(kind=Entity): those of the class or of one derived from it, in the order made, as a list."},
         {"delete", remove, METH_O, "Deletes the entity: each object that names it is refused from then on."},
         {"check", check, METH_NOARGS, "Runs the domain's checks over what the store holds now: a list of Finding, in dd check's order."},
         {"findings_json", findingsJson, METH_NOARGS, "The last check's findings as the document dd check writes."},
+        {"__copy__", copy, METH_NOARGS, "Another store with the same entities."},
+        {"__deepcopy__", copy, METH_O, "Another store with the same entities."},
+        {"__reduce__", reduce, METH_NOARGS, "A store and the image it is restored from."},
+        {"__setstate__", restore, METH_O, "The entities of the store an image was made of, in this one, which holds none."},
         {nullptr, nullptr, 0, nullptr}};
     PyType_Slot slots[] = {{Py_tp_doc, const_cast<char*>("The entities of the domain, held and checked in C++.")},
                            {Py_tp_new, reinterpret_cast<void*>(create)},
@@ -60,11 +66,39 @@ class StoreType {
   static PyObject* create(PyTypeObject* type, PyObject* arguments, PyObject* names) {
     return Entry::object([&] {
       if (PyTuple_Size(arguments) || (names && PyDict_Size(names))) Entry::raise(PyExc_TypeError, "Store takes no arguments");
-      Owned self = Owned::of(PyType_GenericAlloc(type, 0));
-      auto* made = Layer::open();
-      if (!made) throw std::bad_alloc();
-      reinterpret_cast<StoreObject<typename Layer::Store>*>(self.get())->store = made;
-      return self;
+      return holding(type, Layer::open());
+    });
+  }
+  // the object of a store just made, which it closes
+  static Owned holding(PyTypeObject* type, Store* made) {
+    if (!made) throw std::bad_alloc();
+    Owned self(PyType_GenericAlloc(type, 0));
+    if (!self.get()) {
+      Layer::close(made);
+      throw Raised();
+    }
+    auto* object = reinterpret_cast<StoreObject<typename Layer::Store>*>(self.get());
+    object->store = made;
+    object->writes = Layer::writes(made);
+    return self;
+  }
+  static PyObject* copy(PyObject* self, PyObject* memo) {
+    static_cast<void>(memo);
+    return Entry::object([&] { return holding(Py_TYPE(self), Layer::copy(F::storeOf(self))); });
+  }
+  static PyObject* reduce(PyObject* self, PyObject* none) {
+    static_cast<void>(none);
+    return Entry::object([&] {
+      typename Layer::Text image{};
+      F::held(F::storeOf(self), Layer::save(F::storeOf(self), &image));
+      return Owned::of(Py_BuildValue("(O()y#)", Py_TYPE(self), image.data, static_cast<Py_ssize_t>(image.size)));
+    });
+  }
+  static PyObject* restore(PyObject* self, PyObject* image) {
+    return Entry::object([&] {
+      if (!PyBytes_Check(image)) Entry::raise(PyExc_TypeError, "an image of a store is bytes");
+      F::held(F::storeOf(self), Layer::restore(F::storeOf(self), PyBytes_AsString(image), static_cast<std::size_t>(PyBytes_Size(image))));
+      return Owned::sharing(Py_None);
     });
   }
   static void dealloc(PyObject* self) {
@@ -74,10 +108,16 @@ class StoreType {
 
   static PyObject* load(PyObject* self, PyObject* document) {
     return Entry::object([&] {
+      if (PyDict_Check(document)) {
+        Given given;
+        const store::Datum value = given.document(document);
+        F::held(F::storeOf(self), Layer::loadValue(F::storeOf(self), reinterpret_cast<const typename Layer::Value*>(&value)));
+        return Owned::sharing(Py_None);
+      }
       std::string_view json;
       if (PyBytes_Check(document)) json = {PyBytes_AsString(document), static_cast<std::size_t>(PyBytes_Size(document))};
       else if (PyUnicode_Check(document)) json = Values::bytes(document);
-      else Entry::raise(PyExc_TypeError, "a document is a str or bytes");
+      else Entry::raise(PyExc_TypeError, "a document is a str, bytes or a dict");
       F::held(F::storeOf(self), Layer::load(F::storeOf(self), json.data(), json.size()));
       return Owned::sharing(Py_None);
     });

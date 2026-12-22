@@ -698,7 +698,7 @@ target_include_directories(python_units PRIVATE runtime/include tests/unit/drift
 target_include_directories(python_units SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
 target_compile_definitions(python_units PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
 set_target_properties(gtest PROPERTIES POSITION_INDEPENDENT_CODE ON)  # it goes inside a module
-target_link_libraries(python_units PRIVATE GTest::gtest)
+target_link_libraries(python_units PRIVATE GTest::gtest nlohmann_json::nlohmann_json)
 set(python_suffix ".abi3.so")
 if(WIN32)
   set(python_suffix ".pyd")

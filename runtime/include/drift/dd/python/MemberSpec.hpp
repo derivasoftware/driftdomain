@@ -14,6 +14,7 @@ struct MemberSpec {
   int number;
   bool defaulted = false;  ///< a new entity has a value for it, so None is no value of it
   int words = -1;          ///< the enum its text, or each of its collection's, is a value of, by its place; -1 for none
+  int slot = -1;           ///< where an entity's object keeps what it read of it (Kept); -1 for what is never kept
 };
 
 }  // namespace python

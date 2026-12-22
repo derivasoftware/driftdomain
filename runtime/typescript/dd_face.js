@@ -6,6 +6,11 @@
 const STATUSES = ["ok", "argument", "gone", "member", "type", "absent", "exists", "abstract", "ambiguous", "document", "memory", "internal"];
 const ABSENT = STATUSES.indexOf("absent"), GONE = STATUSES.indexOf("gone");
 
+// a value's types, each at its number in the C layer, and the bytes of one: its type, its size, then what it holds (DS-1373)
+const BOOL = 1, INT = 2, NATURAL = 3, FLOAT = 4, TEXT = 5, LIST = 6, MAP = 7;
+const VALUE = 16;
+const HALF = /[\ud800-\udfff]/u;  // half a character, which UTF-8 has no bytes for
+
 /** A call the store refused, which changed nothing. */
 export class Refusal extends Error {
   constructor(status, message) {
@@ -24,6 +29,7 @@ class Layer {
   static #decoder = new TextDecoder("utf-8", { ignoreBOM: true });
   #memory;
   #view;
+  #bytes;
   #call = {};
   #out;
   #text;
@@ -35,6 +41,7 @@ class Layer {
     const { memory, malloc, free, _initialize } = instance.exports;
     this.#memory = memory;
     this.#view = new DataView(memory.buffer);
+    this.#bytes = new Uint8Array(memory.buffer);
     this.malloc = (size) => malloc(size) || this.#noMemory();
     this.free = free;
     for (const [name, call] of Object.entries(instance.exports)) if (name.startsWith(`${prefix}_`)) this.#call[name.slice(prefix.length + 1)] = call;
@@ -101,6 +108,13 @@ class Layer {
   }
 
   #read(at, size) {
+    if (size <= 24) {  // a short text of plain letters, as most are: read here in less than a decoder's call
+      if (this.#bytes.buffer !== this.#memory.buffer) this.#bytes = new Uint8Array(this.#memory.buffer);
+      const bytes = this.#bytes, end = at + size;
+      let text = "", i = at;
+      for (; i < end && bytes[i] < 128; ++i) text += String.fromCharCode(bytes[i]);
+      if (i === end) return text;
+    }
     return Layer.#decoder.decode(new Uint8Array(this.#memory.buffer, at, size));
   }
   #textAt(at) {
@@ -115,9 +129,39 @@ class Layer {
     this.do(name, ...given, this.#out);
     return this.#textAt(this.#out);
   }
-  /** The text the call leaves, or undefined for a field with no value. */
-  textIfAny(name, ...given) {
-    return this.try(ABSENT, name, ...given, this.#out) === ABSENT ? undefined : this.#textAt(this.#out);
+  /** A field's value as JSON has it, or undefined for one with none. */
+  get(entity, field) {
+    return this.try(ABSENT, "get", entity, field, this.#out) === ABSENT ? undefined : this.#value(this.#out, this.view);
+  }
+  #value(at, view) {
+    const size = view.getUint32(at + 4, true), held = at + 8;
+    switch (view.getInt32(at, true)) {
+      case BOOL: return view.getInt32(held, true) !== 0;
+      case INT: return Number(view.getBigInt64(held, true));
+      case NATURAL: return Number(view.getBigUint64(held, true));
+      case FLOAT: return view.getFloat64(held, true);
+      case TEXT: return this.#read(view.getUint32(held, true), size);
+      case LIST: {
+        const items = [];
+        for (let i = 0, one = view.getUint32(held, true); i < size; ++i, one += VALUE) items.push(this.#value(one, view));
+        return items;
+      }
+      case MAP: {
+        const pairs = [];
+        for (let i = 0, one = view.getUint32(held, true); i < size; ++i, one += 2 * VALUE) pairs.push([this.#value(one, view), this.#value(one + VALUE, view)]);
+        return Object.fromEntries(pairs);
+      }
+      default: return null;
+    }
+  }
+  /** The field given a value: a text, a number or a truth as it is, a collection as JSON. */
+  set(entity, field, value) {
+    if (typeof value === "string" && !HALF.test(value)) this.withText(value, (at, size) => this.do("set_text", entity, field, at, size));
+    else if (typeof value === "boolean") this.do("set_bool", entity, field, value ? 1 : 0);
+    else if (Number.isSafeInteger(value)) this.do("set_int", entity, field, BigInt(value));
+    else if (typeof value === "number") this.do("set_float", entity, field, value);
+    // what JSON has no text for is written as null, which no field takes; half a character, as JSON that is refused
+    else this.withText(JSON.stringify(value) ?? "null", (at, size) => this.do("set_json", entity, field, at, size));
   }
   named(name, kind, text) {
     return this.withText(text, (at, size) => this.number(name, kind, at, size));
@@ -345,7 +389,7 @@ export class Refs {
   }
 }
 
-// ---- how a value crosses: JSON, each type giving what JavaScript has for it and taking it back ----------------------
+// ---- how a value crosses: as JSON has it, each type giving what JavaScript has for it and taking it back -----------
 /** A text, a date, a duration, an enum's value, a float, a quantity or a bool: as JSON has it. */
 export const plain = { give: same, take: same };
 /** An int, exact or refused. */
@@ -373,14 +417,13 @@ export const map = (of) => {
 // ---- a kind's members ------------------------------------------------------------------------------------------------
 export const field = (number, type) => ({
   get() {
-    const json = layerOf(storeOf(this)).textIfAny("get_json", idIn(this), number);
-    return json === undefined ? undefined : type.give(JSON.parse(json));
+    const value = layerOf(storeOf(this)).get(idIn(this), number);
+    return value === undefined ? undefined : type.give(value);
   },
   set(value) {
     const layer = layerOf(storeOf(this)), id = idIn(this);
     if (value === undefined) layer.do("unset", id, number);
-    // what JSON has no text for is written as null, which no field takes
-    else layer.withText(JSON.stringify(type.take(value)) ?? "null", (at, size) => layer.do("set_json", id, number, at, size));
+    else layer.set(id, number, type.take(value));
   },
 });
 export const one = (number) => ({

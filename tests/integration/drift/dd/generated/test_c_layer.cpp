@@ -50,6 +50,8 @@ class TestCLayer : public ::testing::Test {
 TEST_F(TestCLayer, ACProgramMakesChangesAndDeletesEntities) { holds(shop_makes_changes_and_deletes()); }
 TEST_F(TestCLayer, ACProgramNavigatesRefsBothWays) { holds(shop_navigates_refs_both_ways()); }
 TEST_F(TestCLayer, ACProgramReadsAndWritesEveryType) { holds(shop_reads_and_writes_every_type()); }
+TEST_F(TestCLayer, ACProgramReadsAndWritesValuesWhole) { holds(shop_reads_and_writes_values_whole()); }
+TEST_F(TestCLayer, ACProgramCopiesSavesAndRestoresAStore) { holds(shop_copies_saves_and_restores_a_store()); }
 TEST_F(TestCLayer, ARefusalIsAStatusAndAMessageAndChangesNothing) { holds(shop_refuses_and_says_why()); }
 TEST_F(TestCLayer, ADocumentIsLoadedWholeOrNotAtAll) { holds(shop_loads_a_document_whole_or_not_at_all()); }
 TEST_F(TestCLayer, ChecksRunWhenAskedAndTheirFindingsStayUntilTheNext) { holds(shop_checks_when_asked()); }

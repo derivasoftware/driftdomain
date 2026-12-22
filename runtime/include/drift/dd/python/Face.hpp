@@ -5,6 +5,9 @@
 
 #include <cstdint>
 #include <cstring>
+#include <functional>
+#include <map>
+#include <string>
 #include <vector>
 
 #include "drift/dd/python/EntityObject.hpp"
@@ -32,10 +35,13 @@ class Face {
   static inline PyTypeObject* finding = nullptr;
   static inline std::vector<PyTypeObject*> kinds;  ///< by the kind's number less one
   static inline std::vector<PyObject*> words;      ///< an enum's members by their texts, a dict each
+  static inline std::vector<std::map<std::string, const MemberSpec*, std::less<>>> members;  ///< a kind's by name, its base's with them
+  static inline PyObject* named = nullptr;  ///< the module's function that gives an entity by its number: what a pickle calls
 
   static Store* storeOf(PyObject* self) { return reinterpret_cast<StoreObject<Store>*>(self)->store; }
   static EntityObject* entityOf(PyObject* self) { return reinterpret_cast<EntityObject*>(self); }
   static Store* layerOf(PyObject* entity) { return storeOf(entityOf(entity)->store); }
+  static std::uint64_t writesOf(PyObject* entity) { return *reinterpret_cast<StoreObject<Store>*>(entityOf(entity)->store)->writes; }
   static bool isEntity(PyObject* object) { return PyObject_TypeCheck(object, entity); }
 
   /// A call's status: nothing when it is done, else its Python exception, with what the store says.
@@ -57,9 +63,15 @@ class Face {
   static Owned wrapped(PyObject* storeObject, std::uint32_t number) {
     int kind = 0;
     held(storeOf(storeObject), Layer::kindOf(storeOf(storeObject), number, &kind));
-    Owned made = Owned::of(PyType_GenericAlloc(kind ? kinds[static_cast<std::size_t>(kind - 1)] : entity, 0));
-    entityOf(made.get())->store = Owned::sharing(storeObject).release();
-    entityOf(made.get())->entity = number;
+    return of(kind ? kinds[static_cast<std::size_t>(kind - 1)] : entity, kind, storeObject, number);
+  }
+  /// An object of a class of that kind, for an entity of the store; 0 for one that is not made yet.
+  static Owned of(PyTypeObject* type, int kind, PyObject* storeObject, std::uint32_t number) {
+    Owned made = Owned::of(PyType_GenericAlloc(type, 0));
+    EntityObject* self = entityOf(made.get());
+    self->store = Owned::sharing(storeObject).release();
+    self->entity = number;
+    self->slots = kind ? Layer::kinds()[static_cast<std::size_t>(kind - 1)].slots : 0;
     return made;
   }
 

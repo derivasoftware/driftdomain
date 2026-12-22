@@ -15,6 +15,7 @@ struct KindSpec {
   int base;          ///< its parent's place, -1 for Entity
   const char* doc;
   std::vector<MemberSpec> members;  ///< its own, not its base's
+  int slots = 0;                    ///< how many places its objects keep what they read in, its base's with them
 };
 
 }  // namespace python

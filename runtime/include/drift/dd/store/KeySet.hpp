@@ -48,6 +48,18 @@ class KeySet {
     return word < more_.size() && (more_[word] & bit(at)) ? 1 : 0;
   }
 
+  /// Each key it holds given to `work`, the lowest first.
+  template <class Work>
+  void each(Work work) const {
+    for (std::size_t i = 0; i < kInPlace + more_.size(); ++i) {
+      const std::uint64_t held = i < kInPlace ? inPlace_[i] : more_[i - kInPlace];
+      for (std::size_t at = 0; held >> at; ++at) {
+        if (held & bit(at)) work(static_cast<int>(i * 64 + at));
+        if (at == 63) break;
+      }
+    }
+  }
+
  private:
   static constexpr std::size_t kInPlace = 4;
   static std::uint64_t bit(std::size_t at) { return std::uint64_t{1} << (at % 64); }

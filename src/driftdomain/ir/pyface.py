@@ -23,13 +23,13 @@ class PyFace:
 
     CLASSES = ("Store", "Entity", "Refs", "Finding")  # the module's own: a kind or an enum of that name takes a trailing underscore
     # what the runtime calls of the C layer: its name there and in the layer, after the prefix
-    CALLS = (("open", "open"), ("close", "close"), ("error", "error"), ("load", "load"), ("create", "create"), ("destroy", "delete"),
-             ("find", "find"), ("next", "next"), ("kindOf", "kind_of"), ("nameOf", "name_of"), ("getText", "get_text"),
-             ("getInt", "get_int"), ("getFloat", "get_float"), ("getBool", "get_bool"), ("getJson", "get_json"),
-             ("setText", "set_text"), ("setInt", "set_int"), ("setFloat", "set_float"), ("setBool", "set_bool"),
-             ("setJson", "set_json"), ("unset", "unset"), ("add", "add"), ("addName", "add_name"), ("remove", "remove"),
+    CALLS = (("open", "open"), ("close", "close"), ("error", "error"), ("copy", "copy"), ("writes", "writes"), ("load", "load"),
+             ("loadValue", "load_value"), ("createWith", "create_with"), ("destroy", "delete"),
+             ("find", "find"), ("next", "next"), ("kindOf", "kind_of"), ("nameOf", "name_of"), ("get", "get"),
+             ("set", "set"), ("unset", "unset"), ("add", "add"), ("addName", "add_name"), ("remove", "remove"),
              ("removeName", "remove_name"), ("clear", "clear"), ("targets", "targets"), ("sources", "sources"),
-             ("check", "check"), ("findingAt", "finding_at"), ("findingsJson", "findings_json"))
+             ("check", "check"), ("findingAt", "finding_at"), ("findingsJson", "findings_json"),
+             ("save", "save"), ("restore", "restore"))
     FORMS = {"int": "Int", "float": "Float", "bool": "Bool", "text": "Text", "date": "Text", "duration": "Text"}
 
     def __init__(self, layer: CLayer, module: str):
@@ -117,12 +117,17 @@ class PyFace:
             raise ValueError(f"no Python value for {t}")
         return cls.FORMS[t]
 
-    def row(self, name: str, m: object) -> str:
+    def slots(self, k: Kind) -> dict[str, int]:
+        """Where an object of the kind keeps what it read of each attribute, its base's before its own; 0 is its name's."""
+        every = [a.name for c in self.model.chain(k) for a in c.own_attributes]
+        return {name: i for i, name in enumerate(every, 1)}
+
+    def row(self, name: str, m: object, slots: dict[str, int]) -> str:
         """A member as the runtime's table lists it."""
         keys = self.model.keys
         if isinstance(m, Attribute):
             words = next((i for i, e in enumerate(self.enums.values()) if m.closed and e.cpp == m.closed.cpp), -1)
-            return f'{{"{name}", Form::{self.form(m)}, {keys[m.name] + 1}, {str(m.has_default).lower()}, {words}}}'
+            return f'{{"{name}", Form::{self.form(m)}, {keys[m.name] + 1}, {str(m.has_default).lower()}, {words}, {slots[m.name]}}}'
         if isinstance(m, Ref):
             return f'{{"{name}", Form::{"One" if m.max == 1 else "Many"}, {keys[m.name] + 1}}}'
         return f'{{"{name}", Form::Inverse, {list(Edits.inverses(self.model)).index(m) + 1}}}'
@@ -132,7 +137,7 @@ class PyFace:
         place = {k.qname: i for i, k in enumerate(self.model.order)}
         kinds = "\n".join(
             f'      {{"{self.module}.{self.classes[k.qname]}", {place.get(k.parent, -1)}, "{k.qname}", '
-            f'{{{", ".join(self.row(n, m) for n, m in self.members(k))}}}}},' for k in self.model.order)
+            f'{{{", ".join(self.row(n, m, self.slots(k)) for n, m in self.members(k))}}}, {len(self.slots(k)) + 1}}},' for k in self.model.order)
         enums = "\n".join(
             f'      {{"{name}", {{{", ".join("{" + json.dumps(self.spelled(v)) + ", " + json.dumps(v, ensure_ascii=False) + "}" for v in e.values)}}}}},'
             for name, e in self.enums.items())
@@ -145,6 +150,7 @@ class PyFace:
 struct Layer {{
   using Store = {{p}}_store;
   using Text = {{p}}_text;
+  using Value = {{p}}_value;
   using Finding = {{p}}_finding;
   using Form = drift::dd::python::MemberSpec::Form;
 
@@ -243,7 +249,7 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
     # what it imports is named apart: a domain may have a kind called Enum, as dd's own does
     STUB = '''from collections.abc import Iterable as _Iterable, Iterator as _Iterator, Mapping as _Mapping
 from enum import Enum as _Enum
-from typing import Generic as _Generic, NamedTuple as _NamedTuple, TypeVar as _TypeVar, overload as _overload
+from typing import Any as _Any, Generic as _Generic, NamedTuple as _NamedTuple, TypeVar as _TypeVar, overload as _overload
 
 from typing_extensions import Self as _Self
 
@@ -274,7 +280,7 @@ class Finding(_NamedTuple):
 
 class Store:
     def __new__(cls) -> _Self: ...
-    def load(self, document: str | bytes, /) -> None: ...
+    def load(self, document: str | bytes | dict[str, _Any], /) -> None: ...
     def find(self, kind: type[_E], name: str, /) -> _E | None: ...
     @_overload
     def entities(self) -> list[Entity]: ...
@@ -282,4 +288,6 @@ class Store:
     def entities(self, kind: type[_E], /) -> list[_E]: ...
     def delete(self, entity: Entity, /) -> None: ...
     def check(self) -> list[Finding]: ...
-    def findings_json(self) -> str: ...'''
+    def findings_json(self) -> str: ...
+    def __copy__(self) -> _Self: ...
+    def __deepcopy__(self, memo: object, /) -> _Self: ...'''

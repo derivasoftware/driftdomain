@@ -53,12 +53,9 @@ class RefsType {
   }
   /// The ref names those entities, in their order, and no other; when one is refused, what it named.
   static void many(PyObject* entity, int ref, PyObject* targets_) {
-    if (PyUnicode_Check(targets_)) Entry::raise(PyExc_TypeError, "a ref that names many is assigned its entities, not a text");
-    const Owned wanted = Owned::of(PySequence_Tuple(targets_));
+    const Owned wanted = assigned(targets_);
     const std::vector<std::uint32_t> before = targets(entity, ref);
     const Py_ssize_t size = PyTuple_Size(wanted.get());
-    for (Py_ssize_t i = 0; i < size; ++i)
-      if (!F::isEntity(PyTuple_GetItem(wanted.get(), i))) Entry::raise(PyExc_TypeError, "a ref that names many is assigned entities; add takes a name");
     Py_ssize_t added = 0;
     try {
       for (; added < size; ++added) add(entity, ref, PyTuple_GetItem(wanted.get(), added));
@@ -72,6 +69,12 @@ class RefsType {
     }
     clear(entity, ref);
     for (Py_ssize_t i = 0; i < size; ++i) add(entity, ref, PyTuple_GetItem(wanted.get(), i));
+  }
+
+  /// The same of an entity just made, whose ref names nothing.
+  static void first(PyObject* entity, int ref, PyObject* targets_) {
+    const Owned wanted = assigned(targets_);
+    for (Py_ssize_t i = 0; i < PyTuple_Size(wanted.get()); ++i) add(entity, ref, PyTuple_GetItem(wanted.get(), i));
   }
 
   static PyTypeObject* type() {
@@ -100,6 +103,15 @@ class RefsType {
  private:
   static RefsObject* of(PyObject* self) { return reinterpret_cast<RefsObject*>(self); }
   static Owned now(PyObject* self) { return tuple(of(self)->entity, of(self)->ref->number); }
+
+  // what a ref that names many is assigned, as a tuple of entities
+  static Owned assigned(PyObject* targets_) {
+    if (PyUnicode_Check(targets_)) Entry::raise(PyExc_TypeError, "a ref that names many is assigned its entities, not a text");
+    Owned wanted = Owned::of(PySequence_Tuple(targets_));
+    for (Py_ssize_t i = 0; i < PyTuple_Size(wanted.get()); ++i)
+      if (!F::isEntity(PyTuple_GetItem(wanted.get(), i))) Entry::raise(PyExc_TypeError, "a ref that names many is assigned entities; add takes a name");
+    return wanted;
+  }
 
   template <class Work>
   static PyObject* changed(Work work) {

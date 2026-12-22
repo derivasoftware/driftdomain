@@ -1,11 +1,13 @@
 // The C layer of a generated domain, over each instance document of the domain's cases (DS-1363): what it finds is what
 // the engine finds, byte for byte, when it loads the document, when every value and ref of it is written again as it
-// was, when the same instances are made one by one, and when some are deleted; and the refs it navigates while the
+// was, when the same instances are made one by one, and when some are deleted, and
+// so is what a copy finds, a store restored from its image and one given the document as values (DS-1373); and the refs it navigates while the
 // store is edited are those a store loaded with the same data has. Built with test_generated_goldens.cpp, whose cases
 // these are.
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -90,6 +92,58 @@ class TestCLayerGoldens : public ::testing::TestWithParam<std::string> {
     std::vector<domain_entity> out(count);
     EXPECT_EQ(domain_targets(s, e, number(ref), out.data(), out.size(), &count), DOMAIN_OK);
     return out;
+  }
+  static std::string saved(domain_store* s) {
+    domain_text image{};
+    EXPECT_EQ(domain_save(s, &image), DOMAIN_OK) << domain_error(s);
+    return text(image);
+  }
+  /// A JSON as the layer's value, its members in `room` and its texts the JSON's own.
+  static domain_value valueOf(const Json& json, std::deque<std::vector<domain_value>>& room) {
+    domain_value out{};
+    const auto textual = [](const std::string& text) {
+      domain_value v{};
+      v.type = DOMAIN_VALUE_TEXT;
+      v.size = text.size();
+      v.as.text = text.data();
+      return v;
+    };
+    if (json.is_string()) return textual(json.get_ref<const std::string&>());
+    if (json.is_boolean()) out.type = DOMAIN_VALUE_BOOL, out.as.truth = json.get<bool>();
+    else if (json.is_number_unsigned()) out.type = DOMAIN_VALUE_NATURAL, out.as.natural = json.get<std::uint64_t>();
+    else if (json.is_number_integer()) out.type = DOMAIN_VALUE_INT, out.as.whole = json.get<std::int64_t>();
+    else if (json.is_number()) out.type = DOMAIN_VALUE_FLOAT, out.as.real = json.get<double>();
+    else if (json.is_structured()) {
+      std::vector<domain_value> members;
+      if (json.is_array())
+        for (const Json& one : json) members.push_back(valueOf(one, room));
+      else
+        for (const auto& [key, one] : json.get_ref<const Json::object_t&>()) members.push_back(textual(key)), members.push_back(valueOf(one, room));
+      out.type = json.is_array() ? DOMAIN_VALUE_LIST : DOMAIN_VALUE_MAP;
+      out.size = json.size();
+      out.as.items = room.emplace_back(std::move(members)).data();
+    }
+    return out;
+  }
+  static Json jsonOf(const domain_value& v) {
+    switch (v.type) {
+      case DOMAIN_VALUE_BOOL: return v.as.truth != 0;
+      case DOMAIN_VALUE_INT: return v.as.whole;
+      case DOMAIN_VALUE_NATURAL: return v.as.natural;
+      case DOMAIN_VALUE_FLOAT: return v.as.real;
+      case DOMAIN_VALUE_TEXT: return std::string(v.as.text, v.size);
+      case DOMAIN_VALUE_LIST: {
+        Json out = Json::array();
+        for (std::size_t i = 0; i < v.size; ++i) out.push_back(jsonOf(v.as.items[i]));
+        return out;
+      }
+      case DOMAIN_VALUE_MAP: {
+        Json out = Json::object();
+        for (std::size_t i = 0; i < v.size; ++i) out[jsonOf(v.as.items[2 * i]).get<std::string>()] = jsonOf(v.as.items[2 * i + 1]);
+        return out;
+      }
+      default: return nullptr;
+    }
   }
   /// Every ref of every entity both ways, each entity named by its place among those that stand.
   static std::string refs(domain_store* s) {
@@ -224,6 +278,52 @@ TEST_P(TestCLayerGoldens, DeletedInstancesLeaveWhatTheDocumentWithoutThemFinds) 
   const Store whole = loaded(left.dump());
   EXPECT_EQ(refs(s.get()), refs(whole.get()));
   EXPECT_EQ(checked(s.get()), checked(whole.get()));
+}
+
+TEST_P(TestCLayerGoldens, ADocumentGivenAsValuesFindsWhatItsTextFinds) {
+  const Json json = Json::parse(document());
+  std::deque<std::vector<domain_value>> room;
+  const domain_value value = valueOf(json, room);
+  const Store s = open(), read = loaded(document());
+  ASSERT_EQ(domain_load_value(s.get(), &value), DOMAIN_OK) << domain_error(s.get());
+  EXPECT_EQ(refs(s.get()), refs(read.get()));
+  EXPECT_EQ(checked(s.get()), golden());
+  // and every value the store has is given whole as its JSON is
+  for (const domain_entity e : entities(read.get()))
+    for (int field = 1; !Key::key_name(field - 1).empty(); ++field) {
+      domain_text text{};
+      domain_value whole{};
+      const int status = domain_get_json(read.get(), e, field, &text);
+      ASSERT_EQ(domain_get(read.get(), e, field, &whole), status) << Key::key_name(field - 1);
+      if (status == DOMAIN_OK) ASSERT_EQ(jsonOf(whole).dump(), this->text(text)) << Key::key_name(field - 1);
+    }
+}
+
+TEST_P(TestCLayerGoldens, ACopyAndARestoredStoreFindWhatTheFirstFinds) {
+  const Store s = loaded(document());
+  comeAndGo(s.get());  // some of its numbers are of entities that are gone
+  const std::string first = refs(s.get()), image = saved(s.get());
+  const Store copy(domain_copy(s.get()), &domain_close), again = open();
+  ASSERT_NE(copy, nullptr);
+  ASSERT_EQ(domain_restore(again.get(), image.data(), image.size()), DOMAIN_OK) << domain_error(again.get());
+  for (const Store* other : {&copy, &again}) {
+    EXPECT_EQ(entities(other->get()), entities(s.get()));
+    EXPECT_EQ(saved(other->get()), image);
+    EXPECT_EQ(refs(other->get()), first);
+    EXPECT_EQ(checked(other->get()), golden());
+  }
+  EXPECT_EQ(checked(s.get()), golden());
+  // so too of a store that was checked, and of one made and unmade by hand
+  Json kept;
+  const Store built = this->built(Json::parse(document()), kept), late = open(), byHand = open();
+  const auto all = entities(built.get());
+  for (std::size_t i = 1; i < all.size(); i += 3) ASSERT_EQ(domain_delete(built.get(), all[i]), DOMAIN_OK) << domain_error(built.get());
+  const std::string checkedImage = saved(s.get()), builtImage = saved(built.get());
+  ASSERT_EQ(domain_restore(late.get(), checkedImage.data(), checkedImage.size()), DOMAIN_OK) << domain_error(late.get());
+  EXPECT_EQ(checked(late.get()), golden());
+  ASSERT_EQ(domain_restore(byHand.get(), builtImage.data(), builtImage.size()), DOMAIN_OK) << domain_error(byHand.get());
+  EXPECT_EQ(refs(byHand.get()), refs(built.get()));
+  EXPECT_EQ(checked(byHand.get()), checked(built.get()));
 }
 
 INSTANTIATE_TEST_SUITE_P(Cases, TestCLayerGoldens, ::testing::ValuesIn(TestCLayerGoldens::cases()),

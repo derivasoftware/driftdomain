@@ -1832,6 +1832,7 @@ package driftdomain@driftdomain {
         + empty() -> str
         + forget() -> str
         + notes() -> str
+        + imaged() -> str   // what an image asks of the store beyond its fields
       }
     }
 
@@ -2027,7 +2028,8 @@ package driftdomain@driftdomain {
         + inverses(k: Kind) -> set[str]
         + members(k: Kind) -> list[tuple[str, object]]
         + static form(a: Attribute) -> str
-        + row(name: str, m: object) -> str
+        + slots(k: Kind) -> dict[str, int]   // where an object keeps what it read of each attribute
+        + row(name: str, m: object, slots: dict[str, int]) -> str
         + source() -> str
         + value(a: Attribute, written: bool) -> str
         + static collected(form: str, held: str, written: bool) -> str

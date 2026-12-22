@@ -9,17 +9,23 @@
 #include <new>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "drift/dd/store/Data.hpp"
+#include "drift/dd/store/Datum.hpp"
 #include "drift/dd/store/DocumentShape.hpp"
 #include "drift/dd/store/Field.hpp"
+#include "drift/dd/store/Image.hpp"
 #include "drift/dd/store/Instance.hpp"
 #include "drift/dd/store/KindRow.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/Refusal.hpp"
 #include "drift/dd/store/Relation.hpp"
+#include "drift/dd/store/Room.hpp"
 #include "drift/dd/store/StoreFinding.hpp"
+#include "drift/dd/store/Utf8.hpp"
 
 namespace drift {
 namespace dd {
@@ -37,6 +43,7 @@ class Live : public Store {
 
   // ---- entities --------------------------------------------------------------------------------------------------
   Entity create(int kind, std::string_view name) {
+    ++writes_;
     const KindRow& row = kindRow(kind);
     if (row.abstract) throw Refusal(Status::Abstract, row.qname + " is abstract: an instance is of a kind derived from it");
     const std::string bare = named(name);
@@ -54,8 +61,22 @@ class Live : public Store {
     }
   }
 
+  /// An entity with those fields, each as set writes it: made whole or not at all (DS-1373).
+  Entity create(int kind, std::string_view name, const std::int32_t* fields, const Datum* values, std::size_t count) {
+    const std::size_t before = this->instances.size();
+    const Entity made = create(kind, name);
+    try {
+      for (std::size_t i = 0; i < count; ++i) set(made, fields[i], Data::json(values[i]));
+    } catch (...) {
+      cut(before);
+      throw;
+    }
+    return made;
+  }
+
   void erase(Entity e) {
     const int id = idOf(e);
+    ++writes_;
     refresh();
     if (sharesName(id) || this->revisions.carried(this->at(id).kind)) stale_ = true;
     for (Relation* r : this->relations()) {
@@ -103,6 +124,10 @@ class Live : public Store {
     } catch (const nlohmann::json::exception& e) {
       throw Refusal(Status::Document, std::string("not JSON: ") + e.what());
     }
+    addDocument(std::move(document));
+  }
+  void addDocument(Ojson document) {
+    ++writes_;
     DocumentShape::hold(document);
     for (const Ojson& in : document.at("instances")) {
       const std::string kind = in.at("kind").template get<std::string>(), name = in.at("name").template get<std::string>();
@@ -125,21 +150,31 @@ class Live : public Store {
   // ---- fields ----------------------------------------------------------------------------------------------------
   /// The field, with a value; its member is the store's own.
   Field read(Entity e, int field) {
-    const int id = idOf(e);
-    const Field f = fieldOf(id, field);
-    if (f.held && (stale_ || unheld_)) refresh(true);
-    if (!this->at(id).present.count(field - 1)) throw Refusal(Status::Absent, written(id, field) + " has no value");
+    const Field f = settledField(e, field);
+    if (!this->at(idOf(e)).present.count(field - 1)) throw Refusal(Status::Absent, valueless(e, field));
     return f;
   }
   template <class T>
   T get(Entity e, int field) {
     const Field f = read(e, field);
-    return as<T>(f.type->value(f.member), written(idOf(e), field), *f.type);
+    return as<T>(f.type->value(f.member), e, field, *f.type);
+  }
+  /// The value whole, whatever its type: its texts the store's own, its members kept until the next value given so
+  /// (DS-1373). No value is an answer as common as a value, so it is not thrown.
+  Status give(Entity e, int field, Datum& out) {
+    const Field f = settledField(e, field);
+    if (!this->at(idOf(e)).present.count(field - 1)) {
+      error_ = valueless(e, field);
+      return Status::Absent;
+    }
+    room_.clear();
+    f.type->give(f.member, out, room_);
+    return Status::Ok;
   }
   template <class T>
   T item(Entity e, int field, std::size_t at) {
     const Field f = within(e, field, at);
-    return as<T>(f.type->item(f.member, at), written(idOf(e), field), *f.type);
+    return as<T>(f.type->item(f.member, at), e, field, *f.type);
   }
   std::size_t size(Entity e, int field) {
     const Field f = read(e, field);
@@ -179,6 +214,7 @@ class Live : public Store {
     const int id = idOf(e), key = field - 1;
     const Field f = fieldOf(id, field);
     if (!f.type->write(f.member, value)) throw Refusal(Status::Type, written(id, field) + " is not a " + f.type->text());
+    ++writes_;
     Instance& in = instance(id);
     const std::string name(Store::key_name(key));
     if (writes(in, name)) this->both.insert({id, key});
@@ -192,6 +228,7 @@ class Live : public Store {
   void unset(Entity e, int field) {
     const int id = idOf(e), key = field - 1;
     const Field f = fieldOf(id, field);
+    ++writes_;
     Instance& in = instance(id);
     const std::string name(Store::key_name(key));
     this->both.erase({id, key});
@@ -297,14 +334,40 @@ class Live : public Store {
   /// The last check's findings as dd check writes them, kept until the next one is asked for.
   std::string_view findingsJson() { return document_ = this->document(); }
 
+  // ---- another store --------------------------------------------------------------------------------------------
+  /// The store as one text, kept until the next JSON is asked for (Image, DS-1373).
+  std::string_view save() { return json_ = Image<Store>::written(*this); }
+  /// The store an image was written of, in this one, which holds nothing: its entities at their numbers.
+  void restore(std::string_view image) {
+    if (!this->instances.empty()) throw Refusal(Status::Exists, "a store that holds entities is not restored from an image");
+    ++writes_;
+    try {
+      Image<Store>::read(*this, image);
+    } catch (const std::bad_alloc&) {
+      cut(0);
+      throw;
+    } catch (const std::exception& e) {
+      cut(0);
+      throw Refusal(Status::Document, std::string("no image of a store: ") + e.what());
+    }
+    stale_ = true;
+  }
+  /// How many calls that may change what a read gives there have been: what was read stands while it does.
+  const std::uint64_t& writes() const noexcept { return writes_; }
+
   // ---- the boundary ----------------------------------------------------------------------------------------------
-  /// A call's work done, its refusal or any other exception turned into a status and the store's error text.
+  /// A call's work done, with the status it gives when it gives one; its refusal or any other exception turned into a
+  /// status and the store's error text.
   template <class Work>
   static std::int32_t run(Live* live, Work&& work) noexcept {
     if (!live) return static_cast<std::int32_t>(Status::Argument);
     try {
-      std::forward<Work>(work)(*live);
-      return static_cast<std::int32_t>(Status::Ok);
+      if constexpr (std::is_same_v<decltype(work(*live)), Status>) {
+        return static_cast<std::int32_t>(std::forward<Work>(work)(*live));
+      } else {
+        std::forward<Work>(work)(*live);
+        return static_cast<std::int32_t>(Status::Ok);
+      }
     } catch (const Refusal& refused) {
       return live->said(refused.status, refused.what());
     } catch (const std::bad_alloc&) {
@@ -356,6 +419,13 @@ class Live : public Store {
   }
   // the instance's field or ref as a message names it
   std::string written(int id, int member) const { return this->at(id).name + "." + std::string(Store::key_name(member - 1)); }
+  std::string valueless(Entity e, int field) const { return written(idOf(e), field) + " has no value"; }
+  // the field, a held value come down to it
+  Field settledField(Entity e, int field) {
+    const Field f = fieldOf(idOf(e), field);
+    if (f.held && (stale_ || unheld_)) refresh(true);
+    return f;
+  }
   Field fieldOf(int id, int field) { return found(this->field(id, field - 1), id, "field", field); }
   Relation& refOf(int id, int ref) { return *found(this->relation(id, ref - 1), id, "ref", ref); }
   template <class T>
@@ -370,17 +440,12 @@ class Live : public Store {
     return read(e, field);
   }
   template <class T>
-  static T as(const Scalar& value, const std::string& who, const FieldType& type) {
+  T as(const Scalar& value, Entity e, int field, const FieldType& type) const {
     if (const T* held = std::get_if<T>(&value)) return *held;
-    throw Refusal(Status::Type, who + " is a " + type.text() + ", read as another type");
+    throw Refusal(Status::Type, written(idOf(e), field) + " is a " + type.text() + ", read as another type");
   }
   static std::string utf8(std::string_view text) {
-    Ojson kept(text);
-    try {
-      static_cast<void>(kept.dump());
-    } catch (const nlohmann::json::exception&) {
-      throw Refusal(Status::Argument, "a text that is no UTF-8");
-    }
+    if (!Utf8::valid(text)) throw Refusal(Status::Argument, "a text that is no UTF-8");
     return std::string(text);
   }
   static std::string named(std::string_view name) {
@@ -411,6 +476,7 @@ class Live : public Store {
   }
 
   void name(int id, int key, Relation& r, const std::string& text, int to) {
+    ++writes_;
     Instance& in = instance(id);
     const std::string ref(Store::key_name(key));
     if (in.keys.count(key) && !writes(in, ref)) this->both.insert({id, key});
@@ -423,6 +489,7 @@ class Live : public Store {
   }
   template <class Named>
   void unname(int id, int key, Named gone) {
+    ++writes_;
     Instance& in = instance(id);
     const std::string ref(Store::key_name(key));
     const auto held = in.written.find(ref);
@@ -514,6 +581,8 @@ class Live : public Store {
 
   bool stale_ = false;   // a name may name another instance than its relation holds
   bool unheld_ = false;  // a held value may come from another holder
+  std::uint64_t writes_ = 0;
+  Room room_;  // the members of the last value given whole
   std::string error_;
   std::string json_;
   std::string document_;
