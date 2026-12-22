@@ -115,7 +115,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01782-2 {
-      status: draft
+      status: approved
       @refines REQ-01777-1
       title: dd read --clauses shall give the clauses of each case of a diagnostic, as its .dd writes them
       text:
@@ -131,7 +131,7 @@ package driftdomain@drift {
     }
 
     verification VER-01782-2 {
-      status: draft
+      status: approved
       @requirement REQ-01782-2
       title: An integration test confirms a diagnostic's code, severity and texts and each clause of its case are given as written, and the document less the clauses is the one read without the option
       text: DS-1379. tests/fixtures/scene/kennel.dd.
@@ -2669,7 +2669,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01779-2 {
-      status: draft
+      status: approved
       @refines REQ-01414-1
       title: dd scene shall give each check and each diagnostic's case with the kinds it applies to, those that inherit it with the base or trait each has it from
       text:
@@ -2688,7 +2688,7 @@ package driftdomain@drift {
     }
 
     verification VER-01779-2 {
-      status: draft
+      status: approved
       @requirement REQ-01779-2
       title: Integration tests confirm a domain's checks and diagnostics, over a trait among them, reach the kinds that inherit them through a base and a trait, each with its origin and level, and a finding of an inherited one breaks it on its instance's kind
       text: DS-1375, DS-1379. tests/fixtures/scene/kennel.dd with an instance; the zoo's golden scene carries its check's kinds.
@@ -2997,7 +2997,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01781-2 {
-      status: draft
+      status: approved
       @refines REQ-01780-1
       title: dd read, dd scene and dd check shall warn of a concept with no meaning written, of one that inherits from another concept and of one no diagnostic is about, and end as they would without the warning
       text:
@@ -3015,7 +3015,7 @@ package driftdomain@drift {
     }
 
     verification VER-01781-2 {
-      status: draft
+      status: approved
       @requirement REQ-01781-2
       title: Tests confirm each of the three warnings at the concept's line in dd read, dd scene and dd check with the output and the exit unchanged, every way a diagnostic is about a concept silencing its warning, and no warning of an entity not marked
       text: DS-1376. tests/fixtures/concepts/warned: a domain with each lack; reached: a concept per way it is reached; and driftspec's domain at the pin, which keeps the three.
@@ -3130,7 +3130,7 @@ package driftdomain@drift {
     }
 
     verification VER-01785-2 {
-      status: draft
+      status: approved
       @requirement REQ-01785-1
       title: Tests confirm dd check with no data says each ref that links a requirement to anything tagged test, its own, inherited or one of a union, at its file and line, and fails, passes when the rule is a warning, says nothing of a domain that keeps its rules, tells a rule that names what does not exist, gives the warnings of the concepts as rules of the metadomain, and that the generated code is the same with the rules and without
       method: test

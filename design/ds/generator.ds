@@ -299,7 +299,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01783-2 {
-      status: draft
+      status: approved
       @refines REQ-01776-1
       title: dd-live shall list in its rules tab each case of a diagnostic beside the domain's checks, one over a trait among them, with its logic as the .dd writes it, by the identity dd scene gives it
       text:
@@ -313,7 +313,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01783-2 {
-      status: draft
+      status: approved
       @requirement REQ-01783-2
       title: An integration test confirms a session over a domain with a diagnostic over a trait lists what its scene carries, by the same identities and names, each with its clauses and the entity or trait it is for
       text: DS-1375, DS-1379. tests/fixtures/scene/kennel.dd followed by drift_core.live's own session.
