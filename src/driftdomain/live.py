@@ -45,7 +45,9 @@ class Place:
 @dataclass
 class Entity:
     """A declaration of the domain as the session reads it: its identity in dd scene's scene, its kind there (domain,
-    module, entity, trait, enum, attribute, ref, value or rule), its name and where it is written."""
+    module, entity, trait, enum, attribute, ref, value or rule), its name and where it is written; a rule's clauses, each
+    its word and its text as the .dd writes them, which its card in the session shows (DS-1374), and in `scope` the kind
+    it is for."""
 
     id: str
     kind: str
@@ -54,6 +56,7 @@ class Entity:
     expected: bool = False  # the session's rule list reads it: no declaration of a domain is an expected one
     fields: dict = field(default_factory=dict)
     scope: str = ""
+    clauses: list[tuple[str, str]] = field(default_factory=list)
 
 
 class Declarations:
@@ -82,7 +85,19 @@ class Declarations:
                     for member in unit.get(row, []):
                         self.add(f"{identity}#{kind}:{member.get('name', '')}", row[:-1], member)
         for k, check in enumerate(domain.get("checks", []), start=1):  # dd scene numbers a domain's rules so
-            self.add(f"{name}:{check.get('code', '')}#{k}", "rule", check, check.get("code", ""))
+            identity = f"{name}:{check.get('code', '')}#{k}"
+            self.add(identity, "rule", check, check.get("code", ""))
+            if identity in self.entities:
+                rule, kind = self.entities[identity], self.kind_of(check)
+                rule.clauses = [(word, text) for word, text in check.get("clauses", [])]
+                rule.scope = f"{name}:{kind}" if kind else ""
+
+    @staticmethod
+    def kind_of(check: dict) -> str:
+        """The kind a check is for: its first binding's, over its instances, its groups or its cycles; "" when it has
+        no for."""
+        first = next(iter(check.get("for", [])), {})
+        return (first.get("groups") or first.get("cycles") or first).get("entity", "")
 
     def add(self, identity: str, kind: str, written: dict, name: str = "") -> None:
         self.written[kind] = self.written.get(kind, 0) + 1
@@ -192,7 +207,7 @@ class Workspace:
     def declarations(self) -> Declarations:
         """The places dd read's document gives the domain's declarations, read once."""
         if self._declarations is None:
-            document = json.loads(self.command().run(["read", *self.domain()]))
+            document = json.loads(self.command().run(["read", "--clauses", *self.domain()]))
             self._declarations = Declarations(document, self.domain_root)
         return self._declarations
 

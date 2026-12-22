@@ -35,7 +35,8 @@ against them:
   the domain's checks over a dd-ir/0 instance document, the same findings byte for byte, each made by driftcore's
   catalogue of the codes the domain declares (`finding::CodeId`). A domain that prints one code with two severities
   is refused.
-- `dd read FILE.dd|DIR ...`: the document on stdout.
+- `dd read [--clauses] FILE.dd|DIR ...`: the document on stdout; with `--clauses`, each check also carries its clauses
+  as written, `"clauses": [[word, text], ...]` (DS-1374).
 - `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json|FILE.dd|DIR`: the instances as a dd-ir/0 document in JSON, or
   written in .dd files (a file, or a folder of them; a bare kind is the loaded domain's; an instance may be named by its
   path as ds names an entity, `shop@store::Order`, and a ref names a path bare or with its domain; another spec's id is written with its domain first,
@@ -62,7 +63,9 @@ builds against a local copy. `.github/workflows/build.yml` builds and tests on L
 `.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
 the domain's; any other `.dd` file in the folder is an instance file, and the page shows `dd check`'s findings of those
 instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
-document gives it. The other commands
+document gives it. The rules tab shows each check of the domain with its logic as its `.dd` writes it (DS-1374): its code
+and severity, what it is for, its condition and its message, which `dd read --clauses` adds to each check of the
+document. The other commands
 (`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
 
 ```bash
