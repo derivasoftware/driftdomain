@@ -1818,7 +1818,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01760-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked for a prefix, a domain's C layer over its generated store, through which a program in C creates, changes, deletes, navigates, loads and checks the domain's entities
       text:
@@ -1840,7 +1840,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01760-1 {
-      status: draft
+      status: approved
       @requirement REQ-01760-1
       title: Integration tests confirm that a program in C creates, changes, deletes, navigates, loads and checks the shop domain's entities, with the findings of dd check, and that its library gives no other symbol
       text:

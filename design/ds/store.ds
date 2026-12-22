@@ -314,7 +314,7 @@ package driftdomain@drift {
       }
 
       requirement REQ-01761-1 {
-        status: draft
+        status: approved
         @refines REQ-01684-1
         title: A generated store with a C layer shall be made, changed and checked again in place, and each check shall find what dd check finds over the same instances written as a document
         text:
@@ -336,7 +336,7 @@ package driftdomain@drift {
       }
 
       verification VER-01761-1 {
-        status: draft
+        status: approved
         @requirement REQ-01761-1
         title: Integration tests confirm that every domain of the engine's goldens, loaded twice over, written again, made one by one and with instances deleted, finds what the engine finds over the same instances
         text:
