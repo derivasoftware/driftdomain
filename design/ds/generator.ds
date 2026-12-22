@@ -1873,7 +1873,7 @@ package driftdomain@driftdomain {
       }
     }
     requirement REQ-01763-1 {
-      status: approved
+      status: draft
       @refines REQ-01684-1
       title: The generator shall write, when asked for a module's name, a domain's Python module over its C layer, built as one extension file that needs no other library and serves every CPython from 3.10 on
       text:
@@ -1881,8 +1881,8 @@ package driftdomain@driftdomain {
         kinds, members and enums that drift::dd::python makes the module of, and <module>.pyi, its types for editors and
         type checkers; and builds <module>.abi3.so, with the store and its C layer inside, on CPython's stable API.
         A member is named as in the .dd, with an underscore for what Python takes in no name; a Python keyword, a class
-        called as one of the module's own, and an inverse called as a member of its kind take one more underscore at the
-        end. Two names Python would spell alike are refused when generating.
+        called as one of the module's own, and a ref or an inverse called as an attribute of its kind, or an inverse as a
+        ref, take one more underscore at the end. Any other two names Python would spell alike are refused when generating.
       rationale:
         The epic DS-1361's decision 7: CPython's C API and no dependency, by the technique of October's spike, generated
         from the .dd's IR. On the stable API one build serves every Python, so a domain is one wheel per platform
