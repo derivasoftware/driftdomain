@@ -7,7 +7,7 @@ package driftdomain@drift {
     module python {                        // drift::dd::python
 
       requirement REQ-01762-1 {
-        status: draft
+        status: approved
         @refines REQ-01684-1
         title: A domain's Python module shall let a program create, change, delete, navigate, load and check the domain's entities in its C++ store, each object a reference to what the store holds
         text:
@@ -30,7 +30,7 @@ package driftdomain@drift {
       }
 
       verification VER-01762-1 {
-        status: draft
+        status: approved
         @requirement REQ-01762-1
         title: Integration tests confirm that a Python program does with the shop's module what the C one does with its layer, finds what dd check finds, and leaves nothing behind, also under AddressSanitizer
         text:

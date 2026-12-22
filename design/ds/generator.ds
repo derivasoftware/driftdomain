@@ -1873,7 +1873,7 @@ package driftdomain@driftdomain {
       }
     }
     requirement REQ-01763-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked for a module's name, a domain's Python module over its C layer, built as one extension file that needs no other library and serves every CPython from 3.10 on
       text:
@@ -1891,7 +1891,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01763-1 {
-      status: draft
+      status: approved
       @requirement REQ-01763-1
       title: Integration tests confirm that the modules of the shop and of the metadomain, whose kinds and members have names Python and the module keep for themselves, are built and imported, and find what dd check finds
       text:
