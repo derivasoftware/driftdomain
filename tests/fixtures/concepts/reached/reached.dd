@@ -1,18 +1,16 @@
-// A concept per way a check or a rule reaches it (DS-1376): dd warns of none.
+// A concept per way a diagnostic or a check reaches it (DS-1376, DS-1379): dd warns of none.
 trait outer {
   attribute a: text
-  rule written(a)
 }
 domain reached {
   trait inner {
     attribute a: text
-    rule written(a)
   }
-  entity ruled-by-attribute : static concept "x" {
-    attribute a: text { rule written(a) }
+  entity read : static concept "x" {
+    attribute a: text
   }
-  entity ruled-by-ref : static concept "x" {
-    ref r -> ruled-by-ref [0..*] : names { rule no-cycle(r) }
+  entity acyclic : static concept "x" {
+    ref r -> acyclic [0..*] : names
   }
   entity by-inner-trait : static concept "x" {
     trait inner
@@ -21,7 +19,7 @@ domain reached {
     trait outer
   }
   entity base : static abstract {
-    attribute a: text { rule written(a) }
+    attribute a: text
   }
   entity by-ancestor : base concept "x" {
   }
@@ -36,6 +34,12 @@ domain reached {
   }
   entity extended : static concept "x" {
   }
+  diagnostic W-READ : warning { for read x holds written(x.a) message "m" }
+  diagnostic W-ACYCLIC : warning { for acyclic x holds no-cycle(x.r) message "m" }
+  diagnostic W-INNER : warning { for inner x holds written(x.a) message "m" }
+  diagnostic W-OUTER : warning { for outer x holds written(x.a) message "m" }
+  diagnostic W-BASE : warning { for base x holds written(x.a) message "m" }
+  diagnostic W-EXTENDED : warning { for extended x holds written(x.a) message "m" }
   check W-BOUND : warning { for bound b where b.name matches "x" message "m" }
   check W-CYCLED : warning { for cycle c in r of cycled message "m" }
   check W-GROUPED : warning { for group g of grouped x by x.name message "m" }
@@ -43,6 +47,6 @@ domain reached {
 }
 layer over uses reached {
   extend reached:extended {
-    attribute a: text { rule written(a) }
+    attribute a: text
   }
 }

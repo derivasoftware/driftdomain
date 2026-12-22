@@ -1,0 +1,10 @@
+// The metadomain's rules, domains/driftdomain/rules.dd, as this build read them: written by CMake.
+#include "drift/dd/MetadomainRules.hpp"
+
+namespace drift {
+namespace dd {
+
+const char* const kMetadomainRules = R"drift_dd(@driftdomain_metadomain_rules@)drift_dd";
+
+}  // namespace dd
+}  // namespace drift

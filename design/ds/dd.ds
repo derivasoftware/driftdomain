@@ -114,28 +114,30 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.LeavesTheDocumentAsItWasWhenNotAsked
     }
 
-    requirement REQ-01782-1 {
+    requirement REQ-01782-2 {
       status: approved
       @refines REQ-01777-1
-      title: dd read --clauses shall give the clauses of each rule a trait, an attribute or a ref declares, as its .dd writes them
+      title: dd read --clauses shall give the clauses of each case of a diagnostic, as its .dd writes them
       text:
-        With --clauses each rule carries `clauses` as a check does (REQ-01777-1): rule with its name and severity as
-        written, when and then, or holds for the one condition a rule writes with no word before it, and message, those
-        it writes. A comment beside a clause is of none. Without the option the document is the one it was.
+        With --clauses the case of a diagnostic carries `clauses` as a check does (REQ-01777-1): diagnostic with its
+        code, its severity and its meaning as written, fix and note when it writes them, then for, where, holds or
+        never, values, report at, place at, binds and message, those it writes. A comment beside a clause is of none.
+        Without the option the document is the one it was.
       rationale:
-        DS-1375 (the Owner, 2026-12-22): each kind's card lists the rules that apply to it, a member's among them, and the
-        one pressed shows its logic as a check's does. The parser tells the clauses apart, no tool scans the .dd.
+        DS-1379: a rule about values written in a trait, an attribute or a ref is a diagnostic now (REQ-01784-1), so its
+        clauses are a diagnostic's. DS-1375 (the Owner, 2026-12-22): the one pressed on a kind's card shows its logic.
+        The parser tells the clauses apart, no tool scans the .dd.
       tags: dd, reader, rules, viewer
     }
 
-    verification VER-01782-1 {
+    verification VER-01782-2 {
       status: approved
-      @requirement REQ-01782-1
-      title: An integration test confirms a trait's own rule, its attribute's and a ref's unnamed one are given clause by clause as written, and the document less the clauses is the one read without the option
-      text: DS-1375. tests/fixtures/scene/kennel.dd. tests/unit/drift/dd/test_check_clauses.cpp covers a condition of several lines and the comments.
+      @requirement REQ-01782-2
+      title: An integration test confirms a diagnostic's code, severity and texts and each clause of its case are given as written, and the document less the clauses is the one read without the option
+      text: DS-1379. tests/fixtures/scene/kennel.dd.
       method: test
       tests:
-        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.GivesEachClauseOfATraitsAndOfAMembersRule
+        tests/integration/drift/dd/test_written_clauses.cpp::TestWrittenClauses.GivesEachClauseOfADiagnosticAndTheTextsOfItsCode
     }
 
     requirement REQ-01693-1 {
@@ -1171,8 +1173,6 @@ package driftdomain@drift {
       - type(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::pair<Json, bool>
       - ref(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       - transitions(tree: SyntaxTree, node: TSNode) -> Json
-      - rule(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string, index: int) -> Json
-      - rulesOf(tree: SyntaxTree, node: TSNode, scope: Scope, owner: std::string) -> Json
       - static each(node: TSNode, type: const char*, read: Read) -> Json
     }
 
@@ -1190,9 +1190,13 @@ package driftdomain@drift {
       @requirement REQ-00901-2
       - names_: Names
       - kinds_: KindReader
-      + CheckReader(names: Names, kinds: KindReader)
+      - logic_: DiagnosticLogic
+      + CheckReader(names: Names, kinds: KindReader, logic: DiagnosticLogic)
       + check(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + predicate(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
+      + diagnosticCase(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01784-1 }
+      - logic(tree: SyntaxTree, node: TSNode, scope: Scope, out: Json) -> Json
+      - static said(tree: SyntaxTree, node: TSNode) -> std::string
       - binding(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json   // null for a child that is none
       - kindOf(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::string
       - groups(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json
@@ -1203,8 +1207,8 @@ package driftdomain@drift {
 
     class CheckClauses {                     // a check's clauses as its file writes them (DS-1374)
       @requirement REQ-01777-1
-      + static of(tree: SyntaxTree, node: TSNode) -> Json          // [[word, text], ...]
-      + static ofRule(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01782-1 }   // a trait's or a member's rule's
+      + static of(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01782-2 }          // [[word, text], ...]
+      + static tokens(node: TSNode) -> std::vector<TSNode>       // its children, those of a where, holds or never in its place
       - static begins(token: std::string) -> bool
       - static between(check: std::string, column: std::size_t, from: std::size_t, start: std::size_t, end: std::size_t) -> std::string
     }
@@ -1216,7 +1220,7 @@ package driftdomain@drift {
       - owns checks_: CheckReader
       - items_: std::map<std::string, Item>  // a domain item's reader, by its node's type
       - orders_: std::map<std::string, std::vector<std::pair<std::string, std::string>>>
-      + DomainReader(names: Names)
+      + DomainReader(names: Names, logic: DiagnosticLogic)
       + refused() -> std::vector<std::string> { @requirement REQ-00918-1 }
       + domain(tree: SyntaxTree, node: TSNode) -> Json
       + layer(tree: SyntaxTree, node: TSNode) -> Json
@@ -1227,6 +1231,9 @@ package driftdomain@drift {
       - enumeration(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - trait(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - check(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
+      - diagnostic(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01784-1 }   // a code, a case of it, or both
+      - domainRule(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01785-1 }
+      - definition(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01788-1 }
       - relationItem(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - typeAlias(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - rename(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
@@ -1274,31 +1281,231 @@ package driftdomain@drift {
       - entity(tree: SyntaxTree, node: TSNode, domain: std::string) -> void
     }
 
-    class ConceptWarnings {                  // what a domain leaves unsaid of its concepts: advice, no finding (DS-1376)
-      @requirement REQ-01781-1
-      - entities_: std::map<std::string, const Json*>   // by domain:name
-      - traits_: std::map<std::string, const Json*>     // by domain:name, one at the top of a file by its name
-      - checked_: std::set<std::string>          // the entities and traits a check or a layer's rule reaches
-      - many warnings_: std::vector<std::string>
-      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by the document's order
-      - ConceptWarnings(document: Json)
-      - entity(domain: std::string, written: Json) -> void
-      - chain(qualified: std::string) -> std::vector<std::string>   // the entity and its ancestors, the nearest first
-      - reached(chain: std::vector<std::string>) -> bool
-      - ranged(domain: std::string, expression: Json) -> void   // the kinds its any and all range over
-      - check(domain: std::string, written: Json) -> void
-      - static ruled(declared: Json) -> bool
+    class DesignRuleReader {                 // a rule of the domain's design, or a definition, into the document (DS-1379)
+      @requirement REQ-01785-1
+      + static rule(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json fails ReadError
+      + static definition(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json fails ReadError { @requirement REQ-01788-1 }
+      - static text(tree: SyntaxTree, node: TSNode, whole: std::string, out: Json) -> void
+      - static ranges(tree: SyntaxTree, clause: TSNode) -> Json
+      - static literals(tree: SyntaxTree, clause: TSNode) -> Json
+      - static literal(tree: SyntaxTree, node: TSNode) -> Json
+      - static term(tree: SyntaxTree, node: TSNode) -> Json
+    }
+
+    class DefinedRelation {                  // a definition of a domain, where it is written (DS-1379)
+      @requirement REQ-01788-1
+      + tree: SyntaxTree*
+      + node: TSNode
+      + scope: Scope
+    }
+
+    class LogicStep {                        // what a literal is: a binding of one more variable, or a condition (DS-1379)
+      @requirement REQ-01784-1
+      + variable: std::string   // "" for a condition
+      + kind: std::string
+      + written: Json
+    }
+
+    class LogicReading {                     // where a literal is read (DS-1379)
+      @requirement REQ-01784-1
+      + tree: SyntaxTree
+      + scope: Scope
+      + definition: std::string   // the one it is in; "" in a diagnostic
+    }
+
+    class DiagnosticLogic {                  // a diagnostic's literals as the expressions a check has (DS-1379)
+      @requirement REQ-01784-1
+      - names_: Names
+      - many trees_: std::vector<SyntaxTree>
+      - indexed_: bool
+      - definitions_: std::map<std::string, DefinedRelation>                                        // by domain and name
+      - relations_: std::map<std::string, std::set<std::pair<std::string, std::string>>>    // a ref's or an inverse's name: from and to
+      - parents_: std::map<std::string, std::string>
+      - named_: std::map<std::string, std::map<std::string, std::string>>                   // by definition, the kinds to its predicate
+      - predicates_: std::map<std::string, Json>                                            // by domain
+      - applies_: std::map<std::string, std::vector<std::pair<std::string, bool>>>          // a definition, those it applies, negated or not
+      - places_: std::map<std::string, std::string>
+      + DiagnosticLogic(trees: std::vector<SyntaxTree>, names: Names)
+      + read(tree: SyntaxTree, node: TSNode, scope: Scope, out: Json, out_bound: std::vector<std::string>) -> void fails ReadError
+      + predicates(domain: std::string) -> Json fails ReadError { @requirement REQ-01788-1 }
+      - index() -> void                          // at the first diagnostic: a domain of none pays nothing
+      - static literals(clause: TSNode) -> std::vector<TSNode>
+      - steps(at: LogicReading, literals: std::vector<TSNode>, kinds: Kinds) -> std::vector<LogicStep>   // each variable bound before it is read
+      - step(at: LogicReading, literal: TSNode, kinds: Kinds, out: LogicStep) -> bool
+      - relation(at: LogicReading, atom: TSNode, kinds: Kinds, out: LogicStep) -> bool
+      - is(at: LogicReading, atom: TSNode, kinds: Kinds, out: LogicStep) -> bool
+      - among(at: LogicReading, atom: TSNode, kinds: Kinds, out: LogicStep) -> bool
+      - compare(at: LogicReading, atom: TSNode, kinds: Kinds, out: LogicStep) -> bool
+      - call(at: LogicReading, atom: TSNode, kinds: Kinds, negated: bool, out: LogicStep) -> bool
+      - applied(at: LogicReading, atom: TSNode, name: std::string, kinds: std::vector<std::string>, negated: bool) -> std::string { @requirement REQ-01788-1 }   // a definition's predicate over those kinds
+      - static some(steps: std::vector<LogicStep>, first: std::size_t) -> Json
+      - static joined(op: const char*, left: Json, right: Json) -> Json
+      - operand(at: LogicReading, node: TSNode, kinds: Kinds, out: Json) -> bool
+      - static path(dotted: std::string) -> Json
+      - target(kind: std::string, relation: std::string) -> std::string
+      - static refuse(at: LogicReading, node: TSNode, what: std::string) -> void fails ReadError
+    }
+
+    class DeclaredCodes {                    // the severities a domain has and the codes it declares (DS-1379)
+      @requirement REQ-01787-1
+      + many severities: std::set<std::string>
+      + many codes: std::set<std::string>
+    }
+
+    class DiagnosticUses {                   // the severities a domain has and the codes it declares, and where it writes another (DS-1379)
+      @requirement REQ-01787-1
+      - many errors_: std::vector<std::string>
+      + static refused(trees: std::vector<SyntaxTree>) -> std::vector<std::string>   // each at its place; DocumentReader refuses them
+      - static items(holder: TSNode, visit: std::function<void(TSNode)>) -> void   // those of its modules among them
+      - declared(tree: SyntaxTree, domain: TSNode, into: DeclaredCodes) -> void
+      - used(tree: SyntaxTree, domain: TSNode, name: std::string, has: DeclaredCodes) -> void { @requirement REQ-01784-1 }   // a case of a code none declares
+      - severity(tree: SyntaxTree, written: TSNode, domain: std::string, has: DeclaredCodes) -> void
+    }
+
+    class DomainError {                      // what is wrong in a domain, at its place (DS-1379)
+      @requirement REQ-01786-1
+      + location: drift::core::finding::Location
+      + said: std::string
+    }
+
+    class DomainCheck {                      // what is wrong in a domain's own logic, with no data (DS-1379)
+      @requirement REQ-01786-1
+      - model_: Model
+      - many errors_: std::vector<DomainError>
+      + static of(document: Json) -> std::vector<std::string>   // FILE:LINE: ... each, by file and line
+      - DomainCheck(model: Model)
+      - typed(declared: Typed, located: bool, location: drift::core::finding::Location) -> void
+    }
+
+    class PlacedDesign {                     // one thing a design declares, and where (DS-1379)
+      @requirement REQ-01785-1
+      + kind: std::string
+      + name: std::string
+      + location: drift::core::finding::Location
+      + order: std::size_t
+    }
+
+    class DesignFacts {                      // a document's design as the facts its rules are decided over (DS-1379)
+      @requirement REQ-01785-1
+      - base_: drift::core::facts::FactBase
+      - placed_: std::map<std::string, PlacedDesign>
+      - entities_: std::map<std::string, const Json*>
+      - traits_: std::map<std::string, const Json*>
+      - held_: std::map<std::string, std::vector<std::string>>       // an entity or a trait, to its members
+      - below_: std::map<std::string, std::vector<std::string>>      // an entity or a trait, to the entities that have it above
+      - anyKind_: std::map<std::string, std::vector<std::string>>    // the refs that name any kind
+      - many names_: std::set<std::string>
+      + DesignFacts(document: Json)
+      + rule(domain: std::string, written: Json) -> std::string
+      + definition(domain: std::string, written: Json) -> std::string { @requirement REQ-01788-1 }
+      + facts() -> drift::core::facts::FactBase
+      + static words() -> drift::core::rules::FactWords
+      + named(name: std::string, domain: std::string, modules: std::vector<std::string>, tag: bool) -> std::string
+      + holds(id: std::string) -> bool
+      + said(id: std::string, domain: std::string) -> std::string
+      + kindSaid(id: std::string) -> std::string
+      + location(id: std::string) -> drift::core::finding::Location
+      + order(id: std::string) -> std::size_t
+      + names() -> std::set<std::string>
+      - formula(kind: const char*, domain: std::string, written: Json) -> std::string
+      - put(id: std::string, kind: std::string, parent: std::string, name: std::string, written: Json) -> bool
+      - value(id: std::string, field: std::string, text: std::string) -> void
+      - moduleOf(domain: std::string, name: std::string) -> std::string
+      - members(id: std::string, domain: std::string, written: Json) -> void
+      - items(entity: std::string, up: std::vector<std::string>) -> void
+      - under(entity: std::string, up: std::vector<std::string>) -> void   // notes it under each of its line and of their traits
+      - targets(ref: std::string, domain: std::string, target: Json) -> void
+      - diagnostics(domain: std::string, written: Json) -> void
+      - about(code: std::string, entity: std::string) -> void
+      - ranged(code: std::string, domain: std::string, expression: Json) -> void
+      - line(entity: std::string) -> std::vector<std::string>
       - static qualified(domain: std::string, name: std::string) -> std::string
+    }
+
+    class ToldRule {                         // one line of what the rules say, and whether it fails (DS-1379)
+      @requirement REQ-01785-1
+      + fails: bool
+      + text: std::string
+    }
+
+    class WrittenRule {                      // a rule or a definition, with the variables it declares (DS-1379)
+      @requirement REQ-01785-1
+      + domain: std::string
+      + written: const Json*
+      + said: std::string
+      + many variables: std::set<std::string>
+    }
+
+    class DesignLanguage : drift::core::rules::IDomain {   // the metadomain as the core's evaluator reads a tool's language (DS-1379)
+      @requirement REQ-01785-1
+      + static kinds() -> std::set<std::string>
+      + isKind(name: std::string) -> bool
+      + isConstantKind(name: std::string) -> bool
+      + isNamespaceKind(name: std::string) -> bool
+      + isRelation(name: std::string) -> bool
+      + joins(relation: std::string, kind: std::string, from: bool) -> bool
+      + fields() -> std::vector<std::string>
+      + declares(field: std::string) -> bool
+      + isList(field: std::string) -> bool
+      + values(field: std::string) -> const std::vector<std::string>*
+      + severityField() -> std::string
+      + warningValue() -> std::string
+      + intoUnread(name: std::string) -> bool
+      - static ends() -> Ends
+      - many fields_: std::vector<std::string>
+      - severity_: std::string
+      - warning_: std::string
+    }
+
+    class DesignNames : drift::core::rules::INames {       // every name was read before: an identity is its own (DS-1379)
+      @requirement REQ-01785-1
+      - facts_: DesignFacts
+      + DesignNames(facts: DesignFacts)
+      + resolve(name: std::string, scope: std::string) -> std::string
+    }
+
+    class DesignPlaces : drift::core::rules::IPlaces {     // where each thing of a design is written (DS-1379)
+      @requirement REQ-01785-1
+      - facts_: DesignFacts
+      + DesignPlaces(facts: DesignFacts)
+      + of(id: std::string) -> drift::core::finding::Location
+    }
+
+    class DesignOutput : drift::core::rules::IOutput {     // keeps the breaches (DS-1379)
+      @requirement REQ-01785-1
+      + many breaches: std::vector<std::pair<std::string, drift::core::rules::Breach>>
+      + breach(rule: std::string, breach: drift::core::rules::Breach) -> void
+      + tabulate(rule: std::string, tabulated: drift::core::rules::Tabulated) -> void
+      + speak(rule: std::string, said: std::string) -> void
+      + restate(rule: std::string, formula: drift::core::rules::Formula) -> void
+    }
+
+    class DesignRules {                      // the rules of a document decided over its design by driftcore's evaluator (DS-1379)
+      @requirement REQ-01785-1
+      + static metadomain(document: Json) -> std::vector<ToldRule> { @requirement REQ-01781-2 }   // the metadomain's, which every domain is held to
+      + static own(document: Json) -> std::vector<ToldRule>
+      - static over(document: Json, from: Json) -> std::vector<ToldRule>
+      - static applied(from: Json, domain: std::string, formula: drift::core::rules::Formula, design: DesignFacts, formulas: std::map<std::string, drift::core::rules::Formula>, byId: std::map<std::string, std::pair<std::size_t, WrittenRule>>, out_told: std::vector<ToldRule>) -> void { @requirement REQ-01788-1 }
+      - static formula(rule: WrittenRule, facts: DesignFacts, out_told: std::vector<ToldRule>) -> drift::core::rules::Formula
+      - static literals(written: Json, rule: WrittenRule, facts: DesignFacts, out_told: std::vector<ToldRule>) -> std::vector<drift::core::rules::Literal>
+      - static term(written: Json, tag: bool, rule: WrittenRule, facts: DesignFacts, line: int, out_told: std::vector<ToldRule>) -> drift::core::rules::Term
+      - static place(at: drift::core::finding::Location) -> std::string
+      - static catalogue() -> drift::core::finding::Catalogue<drift::core::finding::CodeId>
+      - static codes() -> std::array<drift::core::finding::CodeId, drift::core::rules::kRuleCodes>
+      - static nearlyThe(a: std::string, b: std::string) -> bool   // one letter added, dropped or changed
+      - static unprefixed(text: std::string) -> std::string
     }
 
     class DocumentReader {                   // the set as one document: domains merged, orders applied
       @requirement REQ-00901-2
       - many trees_: std::vector<SyntaxTree>
       - owns names_: Names
+      - owns logic_: DiagnosticLogic
       - owns domains_: DomainReader
       + DocumentReader(trees: std::vector<SyntaxTree>)
       + document() -> Json fails ReadError { @requirement REQ-01749-1 }   // and its style blocks, whole where their brace is
       - static merge(whole: Json, part: Json) -> void
+      - static severities(domain: Json) -> void { @requirement REQ-01787-1 }   // a case with none takes its code's
       - static refuse(refused: std::vector<std::string>) -> void fails ReadError { @requirement REQ-00918-1 }
       - static applyOrders(document: Json, orders: Orders) -> void fails ReadError
       - static ordered(domain: Json, listed: std::vector<std::pair<std::string, std::string>>, errors: std::vector<std::string>) -> Json
@@ -1588,6 +1795,8 @@ package driftdomain@drift {
       + domain: int   // the domain whose names it writes bare; -1: the instance's
       + scopeKind: int   // the entity it is written in: its paths read that entity's attributes
       + scopeTrait: int   // or the trait
+      + located: bool
+      + location: drift::core::finding::Location
     }
 
     class Transitions {                      // The moves an enum-valued attribute may make from one version of an instance to the next.
@@ -1841,6 +2050,7 @@ package driftdomain@drift {
       - severity(written: Json, domain: int) -> void fails LoadError { @requirement REQ-01325-1 }
       - predicate(written: Json, domain: int) -> void
       - check(written: Json, domain: int) -> void
+      - overTraits(written: Json, domain: Json, id: int) -> std::vector<Json> { @requirement REQ-01784-1 }   // one for each entity that uses the trait
       - binding(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
       - overKind(written: Json, key: char*, domain: int, where: std::string) -> Json
       - assertion(written: Json, domain: int, where: std::string, check: CheckDecl) -> void
@@ -1852,6 +2062,7 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + IrLoader(model: Model)
       + load(ir: Json) -> void
+      + declare(ir: Json) -> void   // the same, no expression typed
       - domain(written: Json) -> void
       - entities(written: Json, domain: int, where: std::string) -> void
       - descend() -> void
@@ -1877,16 +2088,21 @@ package driftdomain@drift {
       + many attributes: std::vector<AttributeDecl>
       + many vars: std::vector<std::pair<std::string, int>>
       + many through: std::vector<int>   // per variable, the ref it ranges through (CheckDecl.through); -1 or past the end: none
+      + many heirs: std::vector<int>   // a trait's rule: the kinds that have it (DS-1379)
     }
 
     class ExpressionTyper {                  // The static typing of a loaded model's expressions
       @requirement REQ-00902-1
-      + ExpressionTyper(model: Model)
+      + ExpressionTyper(model: Model, unknown: std::vector<std::string>)
       + checkModel() -> void
       + typeOf(expr: Json, scope: TypingScope, where: std::string) -> StaticType
       + model() -> Model
-      - checkRules() -> void
-      - checkChecks() -> void
+      + check(rule: RuleDecl) -> void fails LoadError
+      + check(check: CheckDecl) -> void fails LoadError
+      + check(predicate: PredicateDecl) -> void fails LoadError
+      - unknown(kind: int, scope: TypingScope, name: std::string, where: std::string) -> void { @requirement REQ-01786-1 }
+      - has(kind: int, name: std::string) -> bool
+      - many unknown_: std::vector<std::string>*   // where each unknown name is said; none: passed over
       - place(check: CheckDecl, scope: TypingScope, where: std::string) -> void fails LoadError { @requirement REQ-01411-1 }   // an entity, or closing(c) of a cycle binding
       - binds(check: CheckDecl, scope: TypingScope, where: std::string) -> void fails LoadError { @requirement REQ-01577-1 }   // each a variable the check binds
       - static literal(expr: Json, where: std::string) -> StaticType
@@ -2458,34 +2674,34 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.SaysTheSameOfTheDriftspecDomainOnStdinAsOnDisk
     }
 
-    requirement REQ-01779-1 {
+    requirement REQ-01779-2 {
       status: approved
       @refines REQ-01414-1
-      title: dd scene shall give each check and each rule a trait, an attribute or a ref declares with the kinds it applies to, those that inherit it with the base or trait each has it from
+      title: dd scene shall give each check and each diagnostic's case with the kinds it applies to, those that inherit it with the base or trait each has it from
       text:
-        A check applies to each kind its bindings range over (an instance's, a group's or a cycle's) and to every kind
-        that has one of them above it, as base or as trait, at any distance; a rule a trait, or an attribute or a ref of
-        a kind, declares applies to that trait or kind and to every kind that has it above. A kind that inherits a rule
-        names the nearest one it has it from; a kind it is written for names none. Each says its severity as an editor
-        marks it: as the domain declares it, else error and warning as themselves and any other as information. A
-        member's rule is named after its member. A finding is a breach of the rule of its code that applies to the kind
-        of its instance.
+        One applies to each entity or trait its bindings range over (an instance's, a group's or a cycle's) and to every
+        kind that has one of them above it, as base or as trait, at any distance. A kind that inherits it names the
+        nearest one it has it from; a kind it is written for names none. One over a trait is given once, on the trait.
+        Each says its severity as an editor marks it: as the domain declares it, else error and warning as themselves
+        and any other as information. A finding is a breach of the one of its code that applies to the kind of its
+        instance.
       rationale:
-        DS-1375 (the Owner, 2026-12-22): in the viewer's logic perspective each kind's card lists the rules that apply to
-        it, those it inherits marked with where they come from, instead of its attributes. driftcore draws them from what
-        the tool says (its REQ-01778-1); what a kind inherits is dd's to say.
+        DS-1375 (the Owner, 2026-12-22): in the viewer's logic perspective each kind's card lists what applies to it,
+        those it inherits marked with where they come from, instead of its attributes. driftcore draws them from what
+        the tool says (its REQ-01778-1); what a kind inherits is dd's to say. DS-1379: no trait nor member declares a
+        rule of its own any more; what one said is a diagnostic over it (REQ-01784-1).
       tags: dd, scene, viewer, rules
     }
 
-    verification VER-01779-1 {
+    verification VER-01779-2 {
       status: approved
-      @requirement REQ-01779-1
-      title: Integration tests confirm a domain's checks and its traits' and members' rules reach the kinds that inherit them through a base and a trait, each with its origin, level and whether a trait or a member declares it, and a finding of an inherited rule breaks it on its instance's kind
-      text: DS-1375. tests/fixtures/scene/kennel.dd with an instance; the zoo's golden scene carries its check's kinds.
+      @requirement REQ-01779-2
+      title: Integration tests confirm a domain's checks and diagnostics, over a trait among them, reach the kinds that inherit them through a base and a trait, each with its origin and level, and a finding of an inherited one breaks it on its instance's kind
+      text: DS-1375, DS-1379. tests/fixtures/scene/kennel.dd with an instance; the zoo's golden scene carries its check's kinds.
       method: test
       tests:
-        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.SaysTheKindsEachRuleAppliesToAndWhereEachHasItFrom
-        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PutsAFindingOfAnInheritedRuleOnTheKindOfItsInstance
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.SaysTheKindsEachDiagnosticAppliesToAndWhereEachHasItFrom
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PutsAFindingOfAnInheritedDiagnosticOnTheKindOfItsInstance
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsTheZooAsItsGoldenScene
     }
 
@@ -2786,34 +3002,210 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
     }
 
-    requirement REQ-01781-1 {
+    requirement REQ-01781-2 {
       status: approved
       @refines REQ-01780-1
-      title: dd read and dd scene shall warn of a concept with no meaning written, of one that inherits from another concept and of one no check and no rule reaches, and end as they would without the warning
+      title: dd read, dd scene and dd check shall warn of a concept with no meaning written, of one that inherits from another concept and of one no diagnostic is about, and end as they would without the warning
       text:
-        DS-1376. Each is a line on the error stream, warning: FILE:LINE: concept NAME ..., at the entity, by the
-        document's order of entities. A concept inherits from another when any ancestor of it is marked. A check or a
-        rule reaches a concept when it is its own, an ancestor's or a trait's of any of them: a rule written in it, in
-        an attribute or in a ref, one an attribute a layer adds brings, or a check whose for binds the kind, alone, in
-        cycles or in groups; a check with no for reaches the kinds its any and all range over. An entity not marked is
+        DS-1376, DS-1379. Each is a line on the error stream, warning: FILE:LINE: concept NAME breaks rule RULE: what the
+        rule states, at the entity. A concept inherits from another when any ancestor of it is marked. A diagnostic, or
+        a check, is about a concept when its for binds the kind, an ancestor of it or a trait of any of them, alone, in
+        cycles or in groups; a check with no for is about the kinds its any and all range over. An entity not marked is
         never told of. The output and the exit are those of the same domain without the warning.
       rationale:
         DS-1376, the Owner's decisions of 2026-12-22: what matters is that each concept exists and is understood whole.
         They are advice to who writes the domain, as a style block's warnings are (REQ-01749-1), not findings of its
-        instances. Inherited checks count: told of its own alone, driftspec's package, module, enum and function would
-        be warned of, which their ancestors' checks hold.
+        instances. Inherited ones count: told of its own alone, driftspec's package, module, enum and function would be
+        warned of, which their ancestors' checks hold. DS-1379: they are rules of the metadomain (REQ-01785-1).
       tags: dd, scene
     }
 
-    verification VER-01781-1 {
+    verification VER-01781-2 {
       status: approved
-      @requirement REQ-01781-1
-      title: Tests confirm each of the three warnings at the concept's line in dd read and dd scene with the output and the exit unchanged, every way a check or a rule reaches a concept silencing its warning, and no warning of an entity not marked
-      text: DS-1376. tests/fixtures/concepts/warned: a domain with each lack; reached: a concept per way it is reached; and driftspec's domain at the pin, which marks none.
+      @requirement REQ-01781-2
+      title: Tests confirm each of the three warnings at the concept's line in dd read, dd scene and dd check with the output and the exit unchanged, every way a diagnostic is about a concept silencing its warning, and no warning of an entity not marked
+      text: DS-1376. tests/fixtures/concepts/warned: a domain with each lack; reached: a concept per way it is reached; and driftspec's domain at the pin, which keeps the three.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.ReadAndSceneWarnOfWhatAConceptLacksAndEndAsBefore
-        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.EveryWayACheckOrARuleReachesAConceptSilencesItsWarning
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.EveryWayADiagnosticReachesAConceptSilencesItsWarning
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.TheWarningsOfTheConceptsDoNotFail
+    }
+
+    requirement REQ-01784-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the language its rules are written in
+      text:
+        DS-1379. diagnostic CODE : SEVERITY "meaning" fix "how to fix it" note "..." declares a code, its texts optional;
+        a body in braces after it is a case of it. A diagnostic with no body is one the domain's tool reports by its own
+        means. diagnostic CODE { ... }, with neither severity nor texts, is one more case of a code declared in any file
+        or module of the domain, and takes its severity. The domain is refused, FILE:LINE:COLUMN: what is wrong, for a
+        code declared twice, by diagnostic or by code, and for a case of a code no diagnostic declares.
+        A case is written as a rule is (REQ-01785-1), for, where and holds or never over literals, and means the same,
+        over the domain's own kinds and their instances: holds is reported of each binding with no answer, never of each
+        binding with one, and a case with no claim of each binding its where lets through. A relation is a ref of the
+        domain, a field an attribute, and for ranges over an entity or a trait, the values of a list, the cycles of a ref
+        or the groups of a key. The functions of today's checks (count, written, unknown, outside, join and the rest)
+        stay, as terms and literals of the one language. Its message, its values, report at, place at and binds, which
+        say how a finding is told, are a diagnostic's alone.
+        The generated code finds, in C, Python and TypeScript, what the evaluator finds. It says all a rule about the
+        values of an instance said before, which is written no more. check and code are read as before until driftspec's
+        domain writes diagnostics.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: one construct says what is reported, where today code says what a
+        finding means and check when it is found, tied by a name written twice with a severity written twice. And one
+        language says when, in a rule and in a diagnostic, as programming and metaprogramming share theirs. DriftSpec's
+        logic neither counts nor asks whether a field is written, and 54 checks of its domain do, so the functions widen
+        it. The generated code carries no evaluator, so tests hold the two to the same findings. A code may have many
+        cases, in the modules of the kinds they are about, as W-FIELD-UNKNOWN has in driftspec, and a domain may declare
+        codes it does not compute, as most of driftspec's are.
+      tags: dd, grammar
+    }
+
+    verification VER-01784-1 {
+      status: approved
+      @requirement REQ-01784-1
+      title: Tests confirm a domain written with diagnostics finds in its data what the same domain written with codes and checks finds, its cases in several files, over a trait, with each function and with a code of no case, in dd's evaluation and in the generated store alike, and that a code declared twice or a case of an undeclared one refuses the domain at its place
+      text: DS-1379. tests/fixtures/diagnostics: one domain written both ways.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFinds
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlace
+        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.FindsWhatTheEvaluatorFinds
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
+    }
+
+    requirement REQ-01788-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A domain shall name a relation derived from others with a definition, as DriftSpec does, and its rules and diagnostics shall apply it as a literal
+      text:
+        DS-1379. definition NAME(A, ...) { title; if LITERALS ... } stands in a domain or a module, with one if line for
+        each case in which it holds, and rationale and note when written. A literal NAME(a, ...) applies it. It may
+        apply others and itself, and negate only what does not rest on it; it is computed to its fixpoint, as DriftSpec's
+        is. One that rules apply reads the domain's design, one that diagnostics apply reads its instances, and one that
+        reads what the other plane has is an error where it is applied. A definition applied with another number of terms,
+        a variable of a case nothing binds, and a definition that negates itself are errors, at their file and line. The
+        generated code computes what the evaluator does.
+      rationale:
+        DS-1379, the Owner's decision of 2026-12-22: literals joined by commas say and; or, and if one thing then
+        another, are said by the cases of a definition, which names what they mean. Five of driftspec's checks write or
+        or if today.
+      tags: dd, grammar
+    }
+
+    verification VER-01788-1 {
+      status: approved
+      @requirement REQ-01788-1
+      title: Tests confirm a definition with several cases, one that applies itself and one a negated literal applies, in a rule and in a diagnostic, in dd's evaluation and in the generated store alike, and each error of a definition at its place
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.ARuleAppliesOneOverTheDesign
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.ADiagnosticAppliesOneOverTheInstances
+        tests/integration/drift/dd/test_dd_definitions.cpp::TestDdDefinitions.EachErrorIsToldAtItsPlace
+        tests/integration/drift/dd/generated/test_generated_diagnostics.cpp::TestGeneratedDiagnostics.ComputesADefinitionAsTheEvaluatorDoes
+    }
+
+    requirement REQ-01785-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A rule of a domain shall speak of the domain's own design, written as a rule of DriftSpec is, and dd check shall evaluate it with no data and say each part of the domain that breaks it, at its file and line, failing unless the rule is a warning
+      text:
+        DS-1379. rule NAME { title; for KIND VARIABLE [in BOX]; where LITERALS; holds LITERALS or never LITERALS } stands
+        in a domain or a module, with severity, rationale and note when written, and means what it means in DriftSpec:
+        holds is broken by each binding of its ranges with no answer, never by each binding with one. driftcore's
+        evaluator decides it. The severity is error, when none is written, which fails the check, or warning, which is
+        told and passes; it is the rule's own, not one of the severities the domain declares for its diagnostics.
+        Its kinds are the metadomain's (entity, trait, enum, attribute, ref, module, tag, diagnostic), and it reads
+        the domain by them: e base b, b an ancestor of e at any depth; e items r, r a member e has, its own, inherited,
+        of a trait or of a layer; r target e, for each entity a ref names; e tagged t, t a tag e writes; d about e,
+        diagnostic d speaks of e or of what e inherits; x in y, x is written inside y; e is concept, e is abstract; and
+        the fields a construct writes. A name of the domain stands for what it names, and any other bare name is a
+        variable. A rule that names what neither the domain nor the metadomain has is an error of the rule. It never
+        reads an instance, and the generated code has no rule: a domain generates the same with its rules and without.
+        The three warnings of REQ-01781-2 are rules of severity warning that the metadomain brings to every domain. A
+        rule about the values of an instance is written no more: it is a diagnostic (REQ-01784-1).
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: they are two planes, the rules on the design of the domain and the
+        diagnostics on the domain instantiated. In his words, it is the same syntax as the diagnostic, but the diagnostic
+        works on the real type and the rule on the metatype; it is as metaprogramming and programming. His example: a
+        requirement is never linked to anything tagged test. No domain but the tests' wrote a rule about values, so the
+        two meanings never stand together.
+      tags: dd, check
+    }
+
+    verification VER-01785-2 {
+      status: approved
+      @requirement REQ-01785-1
+      title: Tests confirm dd check with no data says each ref that links a requirement to anything tagged test, its own, inherited or one of a union, at its file and line, and fails, passes when the rule is a warning, says nothing of a domain that keeps its rules, tells a rule that names what does not exist, gives the warnings of the concepts as rules of the metadomain, and that the generated code is the same with the rules and without
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ARequirementIsNeverLinkedToWhatIsTaggedTest
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.HoldsIsBrokenByEachBindingWithNoAnswer
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ABrokenWarningIsToldAndPasses
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.TheWarningsOfTheConceptsAreRulesOfTheMetadomain
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ADomainThatKeepsItsRulesIsToldNothing
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ARuleThatNamesWhatDoesNotExistIsAnError
+        tests/integration/python/test_rules_generate_nothing.py::test_a_domain_generates_the_same_with_its_rules_and_without
+    }
+
+    requirement REQ-01786-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: dd check, given a domain and no data, shall say at its file and line each name the domain's rules and diagnostics read that does not exist, and fail, and each warning of its concepts, without failing
+      text:
+        DS-1379. dd check DOMAIN.json|FILE.dd|DIR reads the domain, a refusal of dd read among what it says, and types
+        every rule, diagnostic, check and predicate. A name read through a variable is an attribute, a ref or an inverse
+        of the variable's kind, of an ancestor, of a trait of them or of a kind that descends from it; one that is none
+        is an error, FILE:LINE: what is wrong, at the rule or the case that reads it. Every one is told, in the order
+        written, not the first alone. The warnings are those of REQ-01781-2. It exits 1 when there is an error or a rule
+        that is no warning is broken (REQ-01785-1), 2 when the domain cannot be read, else 0. Given data after the
+        domain it checks them as before, until the viewer reads what the domain's own face finds.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: dd checks the domain, and the domain's generated face its data. A
+        misspelt name was read as an absent value, so that the check never reported, and only the generator refused it,
+        with no file nor line. A kind that descends counts: driftspec's checks over a base kind read what some of its
+        kinds have.
+      tags: dd, check
+    }
+
+    verification VER-01786-1 {
+      status: approved
+      @requirement REQ-01786-1
+      title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftspec's domain at the pin
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.EveryUnknownNameIsToldAtItsPlaceAndFails
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.ANameADescendantHasIsTaken
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.TheWarningsOfTheConceptsDoNotFail
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.DriftspecsDomainHasNothingWrong
+    }
+
+    requirement REQ-01787-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: A domain shall declare the severities its diagnostics have, those that fail and those kept apart, and be refused where it writes one it does not declare
+      text:
+        DS-1379. severity NAME [fails] [kept-apart] editor WORD declares one, as today. A domain that declares none has
+        three: error, which fails, warning, and info, kept apart. One that declares any has those alone. A severity
+        written in a diagnostic, a code, a check or a rename that the domain does not have refuses the domain,
+        FILE:LINE:COLUMN: what is wrong. The domain document writes severities only when the domain declares them, as
+        before.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: each domain has its own severities, so they are not three for all.
+        A misspelt one was one more severity, which failed nothing.
+      tags: dd, grammar
+    }
+
+    verification VER-01787-1 {
+      status: approved
+      @requirement REQ-01787-1
+      title: Tests confirm a severity a domain does not declare refuses it at its place in every construct that writes one, and that a domain that declares none has error, warning and info, which fail and are kept apart as said
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainThatDeclaresNoSeverityHasThree
     }
 
     requirement REQ-01758-1 {
@@ -3362,7 +3754,7 @@ package driftdomain@drift {
     }
 
     class Lineage {                          // what each kind has its rules from (DS-1375)
-      @requirement REQ-01779-1
+      @requirement REQ-01779-2
       + Lineage(ir: Json)
       + of(unit: std::string) -> std::vector<std::string>        // itself, its traits, then its base's, each once
       + units() -> std::vector<std::string>
@@ -3373,12 +3765,9 @@ package driftdomain@drift {
 
     class RuleViews {                        // a domain's checks and its kinds' rules as the scene's logic layer, with what breaks them (DS-1076, DS-1375)
       @requirement REQ-01414-1
-      @requirement REQ-01779-1
+      @requirement REQ-01779-2
       - many rules_: std::vector<drift::core::scene::RuleView>
-      - codes_: std::vector<std::string>                         // each rule's findings' code
-      - add(rule: drift::core::scene::RuleView, code: std::string) -> void
       - checks(domain: Json, lineage: Lineage) -> void
-      - members(domain: Json, declared: Json, lineage: Lineage) -> void
       - static reach(bound: std::vector<std::string>, lineage: Lineage) -> std::vector<drift::core::scene::RuleReach>
       - static level(domain: Json, severity: std::string) -> std::string
       - static place(written: Json, out_rule: drift::core::scene::RuleView) -> void
@@ -3427,14 +3816,15 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-1 }   // a rule that cannot be read, what a concept lacks: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 }   // a rule that cannot be read, what a concept lacks: a warning
       - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
-      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-1 }
+      - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-2 }
       - static domain(named: std::vector<std::string>) -> Json
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json
+      - static checkDomain(named: std::string, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01786-1 }
     }
   }
 }

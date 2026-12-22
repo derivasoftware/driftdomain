@@ -1,0 +1,25 @@
+// What every domain is held to (DS-1379): rules of the metadomain, which dd check, dd read and dd scene evaluate over each
+// domain they read, beside the domain's own. Advice to who writes it, so warnings (DS-1376).
+domain driftdomain {
+  rule concept-has-a-meaning {
+    title: A concept says what it is, after its header
+    severity: warning
+    for entity c
+    where c is concept
+    holds c.meaning != ""
+  }
+  rule concept-stands-by-itself {
+    title: A concept inherits from no other concept
+    severity: warning
+    for entity c
+    where c is concept
+    never c base b, b is concept
+  }
+  rule concept-is-diagnosed {
+    title: Some diagnostic is about each concept, its own or inherited
+    severity: warning
+    for entity c
+    where c is concept
+    holds d about c
+  }
+}

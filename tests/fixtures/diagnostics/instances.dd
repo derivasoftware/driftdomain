@@ -1,0 +1,9 @@
+q:client ann { vip: true }
+q:client bob { }
+q:order a { n: 1 s: open @by ann @after b }
+q:order b { n: 2 year: 1990 @after c }
+q:gift c { n: 3 s: paid year: 2001 @by bob @after a }
+q:order d { n: 3 s: open }
+q:places.shop one { spot: "there" }
+q:places.stall two { spot: "far" }
+q:places.stall three { spot: "here" }

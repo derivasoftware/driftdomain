@@ -1,7 +1,9 @@
 #include "drift/dd/DocumentReader.hpp"
 
 #include <set>
+#include <utility>
 
+#include "drift/dd/DiagnosticUses.hpp"
 #include "drift/dd/Duplicates.hpp"
 #include "drift/dd/ExtensionClashes.hpp"
 #include "drift/dd/Model.hpp"
@@ -44,13 +46,18 @@ Json DocumentReader::document() {
   std::vector<std::string> refused = domains_.refused();
   for (std::string& clash : ExtensionClashes::found(trees_, out)) refused.push_back(std::move(clash));
   for (std::string& tag : TagUses::refused(trees_)) refused.push_back(std::move(tag));  // DS-1376
+  for (std::string& use : DiagnosticUses::refused(trees_)) refused.push_back(std::move(use));  // DS-1379
   refuse(refused);
+  for (Json& domain : out["domains"]) {
+    severities(domain);
+    for (Json& predicate : logic_.predicates(domain["name"].get<std::string>())) domain["predicates"].push_back(std::move(predicate));
+  }
   applyOrders(out, domains_.orders());
   return out;
 }
 
 void DocumentReader::merge(Json& whole, const Json& part) {
-  for (const char* key : {"enums", "traits", "entities", "checks", "relations", "types", "codes", "severities", "renames", "predicates", "tags"}) {
+  for (const char* key : {"enums", "traits", "entities", "checks", "relations", "types", "codes", "severities", "renames", "predicates", "tags", "rules", "definitions"}) {
     if (!part.contains(key) || part[key].empty()) continue;
     if (!whole.contains(key)) whole[key] = Json::array();
     for (const Json& item : part[key]) whole[key].push_back(item);
@@ -59,6 +66,14 @@ void DocumentReader::merge(Json& whole, const Json& part) {
   std::set<std::string> uses = whole["uses"].get<std::set<std::string>>();
   for (const Json& u : part["uses"]) uses.insert(u.get<std::string>());
   whole["uses"] = Json(std::vector<std::string>(uses.begin(), uses.end()));
+}
+
+void DocumentReader::severities(Json& domain) {
+  std::map<std::string, Json> declared;
+  if (domain.contains("codes"))
+    for (const Json& c : domain["codes"]) declared.emplace(c["code"].get<std::string>(), c["severity"]);
+  for (Json& check : domain["checks"])
+    if (check["severity"] == "") check["severity"] = declared.at(check["code"].get<std::string>());
 }
 
 void DocumentReader::refuse(const std::vector<std::string>& refused) {

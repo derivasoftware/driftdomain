@@ -84,22 +84,11 @@ class Declarations:
                 for row, kind in (("attributes", "attr"), ("refs", "ref")):  # a row's identity carries its kind (DS-1347)
                     for member in unit.get(row, []):
                         self.add(f"{identity}#{kind}:{member.get('name', '')}", row[:-1], member)
-                self.rules(identity, unit)
         for k, check in enumerate(domain.get("checks", []), start=1):  # dd scene numbers a domain's rules so
             identity = f"{name}:{check.get('code', '')}#{k}"
             self.add(identity, "rule", check, check.get("code", ""))
             kind = self.kind_of(check)
             self.logic(identity, check, f"{name}:{kind}" if kind else "")
-
-    def rules(self, unit: str, declared: dict) -> None:
-        """The rules an entity or a trait declares (DS-1375): its attributes' and its refs', named after their member,
-        then its own, numbered so by dd scene too."""
-        held = [(m.get("name", "") + ".", r) for row in ("attributes", "refs") for m in declared.get(row, []) for r in m.get("rules", [])]
-        for k, (member, rule) in enumerate(held + [("", r) for r in declared.get("rules", [])], start=1):
-            name = rule.get("name", "")
-            identity = f"{unit}#rule:{name}#{k}"
-            self.add(identity, "rule", rule, member + name)
-            self.logic(identity, rule, unit)
 
     def logic(self, identity: str, written: dict, scope: str) -> None:
         """A rule's clauses as its file writes them (DS-1374), and the kind it is for."""

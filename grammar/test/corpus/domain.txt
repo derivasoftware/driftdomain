@@ -102,14 +102,12 @@ domain d {
             (name)))))))
 
 ========================================================================
-A ref with multiplicity, base, inverse and a rule
+A ref with multiplicity, base and inverse
 ========================================================================
 
 domain d {
   entity requirement : static {
-    ref refines -> requirement [0..1] : traces  inverse refined-by {
-      rule no-cycle(refines) : error
-    }
+    ref refines -> requirement [0..1] : traces  inverse refined-by
   }
 }
 
@@ -128,13 +126,7 @@ domain d {
           (number)
           (number))
         (name)
-        (name)
-        (rule_block
-          (rule
-            (call
-              (name)
-              (name))
-            (name)))))))
+        (name)))))
 
 ========================================================================
 A ref to many in another domain

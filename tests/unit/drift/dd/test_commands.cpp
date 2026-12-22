@@ -12,7 +12,7 @@ using drift::dd::Commands;
 TEST(TestCommands, RefusesACallItDoesNotKnowWithItsUsage) {
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(Commands::run({"check", "only-one.json"}, out, err), 2);
+  EXPECT_EQ(Commands::run({"check"}, out, err), 2);
   EXPECT_EQ(err.str().rfind("usage: dd read", 0), 0u);
   EXPECT_EQ(Commands::run({}, out, err), 2);
 }

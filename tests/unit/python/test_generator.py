@@ -3,6 +3,7 @@ import os
 
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.generator import Generator
+from driftdomain.ir.model import Model
 
 __covers__ = (Generator,)
 

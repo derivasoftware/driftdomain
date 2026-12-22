@@ -46,6 +46,7 @@ against them:
   severity fails the check (one the domain declares `fails`, or `error` when it declares none), as `ds check` does;
   2 when it refuses a document, or a .dd file it cannot read or parse; else 0 (DS-963). A generated `dd_check` does the
   same.
+- `dd check FILE.dd|DIR ...`: the domain alone, its rules and the names its logic reads (DS-1379).
 
 ```bash
 cmake -S . -B build -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
@@ -65,9 +66,8 @@ the domain's; any other `.dd` file in the folder is an instance file, and the pa
 instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
 document gives it. The rules tab shows each check of the domain with its logic as its `.dd` writes it (DS-1374): its code
 and severity, what it is for, its condition and its message, which `dd read --clauses` adds to each check of the
-document. The logic perspective lists on each kind's card the rules that apply to it in place of its members (DS-1375):
-the checks over it, a filled mark, and the rules its traits and members declare, a hollow one, in the colour of their
-severity, those of a base or a trait closed by its name. A rule pressed opens its card in the rules tab. The other commands
+document. The logic perspective lists on each kind's card the diagnostics that apply to it in place of its members
+(DS-1375), a filled mark in the colour of their severity, those of a base or a trait closed by its name. A rule pressed opens its card in the rules tab. The other commands
 (`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
 
 ```bash
@@ -143,7 +143,7 @@ domain shop {
 
   entity item : static concept "a thing on sale" {
     tags sales, stock
-    attribute price: int { rule price > 0 }
+    attribute price: int
   }
 }
 ```
@@ -153,8 +153,58 @@ domain; `dd scene` gives both as tags of the entity's node, so a style picks the
 no `tag` declares, one written twice, and one named as a word dd writes in its scene (`syntax`, `derived`, `layer`,
 `perspective`, `concept`) refuse the domain where they are written.
 
-`dd read` and `dd scene` warn, on the error stream and ending as they would without it, of a concept with no meaning
-written, of one that inherits from another concept, and of one no check and no rule reaches, its own or inherited.
+Three rules of the metadomain (`domains/driftdomain/rules.dd`) speak of every domain's concepts: one has a meaning
+written, inherits from no other concept, and some diagnostic is about it. They are warnings: `dd check`, `dd read` and
+`dd scene` tell them on the error stream and end as they would without them.
+
+## A domain's rules, diagnostics and definitions (DS-1379)
+
+The same language of logic, DriftSpec's, speaks on two planes. A `rule` is about the domain's design, what its `.dd`
+declares; a `diagnostic` is about the instances written with that domain, and is what its generated code finds.
+
+```
+domain shop {
+  tag test "what the tests write"
+
+  definition reaches(a, b) {
+    title: Following refs, a comes to b
+    if a items r, r target b
+    if a items r, r target m, reaches(m, b)
+  }
+
+  rule never-to-test {
+    title: A requirement is never linked to a test
+    for ref r in requirement
+    never r target x, x tagged test
+  }
+
+  diagnostic W-UNPAID : warning "an order nobody paid" fix "pay it" {
+    for order o
+    where o.total > 0
+    holds o paid-by p
+    message "{o} is not paid"
+  }
+}
+```
+
+- **`rule NAME`** takes `title:`, `severity:` (`error`, the default, or `warning`), `rationale:`, `note:`, then `for`,
+  `where` and one of `holds` or `never`. Its kinds are the metadomain's (`module`, `entity`, `trait`, `enum`,
+  `attribute`, `ref`, `tag`, `diagnostic`), its relations `base`, `items`, `target`, `tagged` and `about`, what is
+  inherited followed. driftcore's evaluator decides it.
+- **`dd check DOMAIN`**, with no instances, decides the rules and tells every name the domain's logic reads that does not
+  exist, each as `FILE:LINE`. A broken error exits 1; a broken warning is told and passes.
+- **`diagnostic CODE : SEVERITY "what it means"`** declares a code, with `fix` and `note`, and in its body a case:
+  `for`, `where`, `holds` or `never` in the same literals, over the domain's entities or traits, its refs as relations
+  and its attributes as fields; the functions of a check (`count`, `written`, `unknown`...) are terms and literals.
+  With no claim, each binding that passes `where` is a finding. `values`, `report at`, `place at`, `binds` and `message`
+  say how the finding is told. `diagnostic CODE { ... }` adds a case to a code declared elsewhere in the domain, and one
+  with no body is a code the tool reports itself.
+- **`definition NAME(a, b)`** names what several of them share, with a case under each `if`; it may apply itself, never
+  under a `not`. A rule applies it over the design and a diagnostic over the instances.
+- **`severity`** declares the levels of a domain; one that declares none has `error`, which fails, `warning`, and `info`,
+  kept apart. A level the domain does not have refuses it where it is written.
+
+`code` and `check`, which `diagnostic` replaces, are read as before until the domains that write them have moved.
 
 ## dd's own language in .dd (DS-1331)
 

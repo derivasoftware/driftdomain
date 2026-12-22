@@ -101,7 +101,7 @@ class Joins:
         """(key expression of var, key expression of the bound variables) when an equality ties them: in `where`, or
         in a `never` assertion (a binding where it fails gives no finding either way). None otherwise."""
         exprs = self.conjuncts(c.get("where"))
-        if c["assert"]["mode"] == "never":
+        if c.get("assert", {}).get("mode") == "never":  # none: each binding that passes where is a finding
             exprs += self.conjuncts(c["assert"]["expr"])
         for e in (x for x in exprs if x.get("op") == "=="):
             for mine, other in ((e["l"], e["r"]), (e["r"], e["l"])):

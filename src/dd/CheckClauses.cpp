@@ -11,18 +11,21 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
   Json out = Json::array();
   const std::string check = tree.text(node);
   const std::uint32_t begin = ts_node_start_byte(node);
-  const std::uint32_t count = ts_node_child_count(node);
-  for (std::uint32_t i = 0; i < count; ++i) {
-    const TSNode first = ts_node_child(node, i);
+  const std::vector<TSNode> children = tokens(node);
+  const std::size_t count = children.size();
+  std::size_t brace = 0;  // the one that opens its body
+  while (brace < count && SyntaxTree::type(children[brace]) != std::string("{")) ++brace;
+  for (std::size_t i = 0; i < count; ++i) {
+    const TSNode first = children[i];
     if (ts_node_is_named(first) || !begins(SyntaxTree::type(first))) continue;
     std::string word = SyntaxTree::type(first);
     TSNode last = first;
     TSNode keyword = first;
     // up to the next clause, or the brace that opens the check's body or closes it; a comment after it is no part of it
-    for (std::uint32_t k = i + 1; k < count; ++k) {
-      const TSNode child = ts_node_child(node, k);
+    for (std::size_t k = i + 1; k < count; ++k) {
+      const TSNode child = children[k];
       const std::string type = SyntaxTree::type(child);
-      if (!ts_node_is_named(child) && (begins(type) || (type == "{" && word == "check") || k + 1 == count)) break;
+      if (!ts_node_is_named(child) && (begins(type) || k == brace || k + 1 == count)) break;
       if (type == "at" && !ts_node_is_named(child)) {
         word += " at";
         keyword = child;
@@ -35,43 +38,22 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
   return out;
 }
 
-Json CheckClauses::ofRule(const SyntaxTree& tree, TSNode node) {
-  static const std::set<std::string> kWords = {"rule", "when", "then", "message"};
-  Json out = Json::array();
-  const std::string rule = tree.text(node);
-  const std::uint32_t begin = ts_node_start_byte(node);
-  const std::uint32_t count = ts_node_child_count(node);
-  std::string word;
-  TSNode keyword = node;  // the clause's word; the clause's first node where it writes none
-  TSNode last = node;
-  const auto close = [&] {
-    if (word.empty()) return;
-    const std::uint32_t from = ts_node_start_byte(keyword) - begin;
-    const std::uint32_t start = word == "holds" ? from : ts_node_end_byte(keyword) - begin;
-    out.push_back(Json::array({word, between(rule, ts_node_start_point(node).column, from, start, ts_node_end_byte(last) - begin)}));
-    word.clear();
-  };
-  for (std::uint32_t i = 0; i < count; ++i) {
+std::vector<TSNode> CheckClauses::tokens(TSNode node) {
+  static const std::set<std::string> kNested = {"rule_where", "rule_holds", "rule_never"};
+  std::vector<TSNode> out;
+  for (std::uint32_t i = 0; i < ts_node_child_count(node); ++i) {
     const TSNode child = ts_node_child(node, i);
-    const std::string type = SyntaxTree::type(child);
-    const bool named = ts_node_is_named(child);
-    if (type == "comment") continue;
-    if (!named && (kWords.count(type) > 0 || type == "{" || type == "}")) {
-      close();
-      if (kWords.count(type) > 0) word = type, keyword = child;
-    } else if (word.empty()) {  // the condition of a rule's body, which has no word of its own
-      word = "holds";
-      keyword = child;
-    }
-    last = child;
+    if (kNested.count(SyntaxTree::type(child)))
+      for (std::uint32_t k = 0; k < ts_node_child_count(child); ++k) out.push_back(ts_node_child(child, k));
+    else
+      out.push_back(child);
   }
-  close();
   return out;
 }
 
 bool CheckClauses::begins(const std::string& token) {
-  static const std::set<std::string> kWords = {"check",  "for",   "where", "never",   "always", "values",
-                                               "report", "place", "binds", "message", "fix"};
+  static const std::set<std::string> kWords = {"check",  "diagnostic", "for",   "where", "never",   "always", "holds",  "values",
+                                               "report", "place",      "binds", "message", "fix",     "note"};
   return kWords.count(token) > 0;
 }
 

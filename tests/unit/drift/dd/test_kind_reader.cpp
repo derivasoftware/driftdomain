@@ -10,24 +10,19 @@ using drift::dd::KindReader;
 using drift::dd::Names;
 using drift::dd::Scope;
 
-/// The PoC's conventions: no base is static's, a ref with no base is about, an unnamed rule is named after the call it
-/// is or after its owner and place, and a rule with no severity is an error.
+/// The PoC's conventions: no base is static's, a ref with no base is about.
 TEST(TestKindReader, ReadsAnEntityWithThePocsConventions) {
   ParsedDd parsed;
   const std::vector<drift::dd::SyntaxTree> trees =
       parsed.trees({{"a.dd",
-                     "domain d {\n  entity r {\n    attribute n: int = 1 {\n      rule n > 0\n    }\n    ref by -> r [0..*] {\n      rule "
-                     "no-cycle(by)\n    }\n  }\n}\n"}});
+                     "domain d {\n  entity r {\n    attribute n: int = 1\n    ref by -> r [0..*]\n  }\n}\n"}});
   const Names names(trees);
   const KindReader kinds(names);
   const Json entity = kinds.entity(trees[0], ParsedDd::first(trees[0].root(), "entity"), Scope("d", {}));
   EXPECT_EQ(entity["parent"], "static");
-  EXPECT_EQ(entity["attributes"][0]["rules"][0]["name"], "n-1");
-  EXPECT_EQ(entity["attributes"][0]["rules"][0]["severity"], "error");
   EXPECT_EQ(entity["attributes"][0]["default"], 1);
   EXPECT_EQ(entity["refs"][0]["base"], "about");
   EXPECT_EQ(entity["refs"][0]["max"], nullptr);
-  EXPECT_EQ(entity["refs"][0]["rules"][0]["name"], "no-cycle");
 }
 
 /// An enum's family is written apart from its values; a union target is a list; `*` is any kind.

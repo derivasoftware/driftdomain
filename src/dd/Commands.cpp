@@ -10,7 +10,8 @@
 #include <sstream>
 #include <utility>
 
-#include "drift/dd/ConceptWarnings.hpp"
+#include "drift/dd/DesignRules.hpp"
+#include "drift/dd/DomainCheck.hpp"
 #include "drift/dd/DomainFacts.hpp"
 #include "drift/dd/DomainHints.hpp"
 #include "drift/dd/DomainMeaning.hpp"
@@ -42,11 +43,13 @@ int Commands::run(const std::vector<std::string>& args, std::ostream& out, std::
 int Commands::run(const std::vector<std::string>& args, std::istream& in, std::ostream& out, std::ostream& err) {
   const std::vector<std::string> rest(args.size() > 1 ? args.begin() + 1 : args.end(), args.end());
   if (!args.empty() && args[0] == "read" && !rest.empty()) return read(rest, out, err);
+  if (args.size() == 2 && args[0] == "check") return checkDomain(rest.front(), out, err);
   if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
   if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
   if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
   if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
   err << "usage: dd read [--clauses] FILE.dd|DIR [FILE.dd|DIR ...]\n"
+         "       dd check DOMAIN.json|FILE.dd|DIR\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
@@ -66,7 +69,7 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
     const Json document = Reader::document(Reader::files(files), clauses);
     out << Reader::written(document);
-    for (const std::string& w : ConceptWarnings::of(document)) err << "warning: " << w << "\n";  // DS-1376
+    for (const auto& w : DesignRules::metadomain(document)) err << "warning: " << w.text << "\n";  // DS-1376
     // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
     // written all the same (DS-1336): the look of a .dd is no finding of its domain
     if (document.contains("styles")) {
@@ -83,6 +86,26 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     return 1;
   }
   return 0;
+}
+
+int Commands::checkDomain(const std::string& named, std::ostream& out, std::ostream& err) {
+  try {
+    const Json document = domain({named});
+    const std::vector<std::string> errors = DomainCheck::of(document);
+    for (const std::string& e : errors) out << "error: " << e << "\n";
+    bool fails = !errors.empty();
+    for (const auto& told : {DesignRules::own(document), DesignRules::metadomain(document)})
+      for (const auto& t : told) {
+        out << (t.fails ? "error: " : "warning: ") << t.text << "\n";
+        fails = fails || t.fails;
+      }
+    return fails ? 1 : 0;
+  } catch (const ReadError& error) {
+    err << error.what() << "\n";
+  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
+  }
+  return 2;
 }
 
 int Commands::check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
@@ -225,7 +248,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     Engine engine;
     const Json ir = domain(asked.domains());
     engine.loadIr(ir);
-    for (const std::string& w : ConceptWarnings::of(ir)) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
+    for (const auto& w : DesignRules::metadomain(ir)) err << "warning: " << w.text << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {

@@ -3,8 +3,6 @@
 #include <algorithm>
 
 #include "drift/dd/CheckText.hpp"
-#include "drift/dd/Codes.hpp"
-#include "drift/dd/RuleDecl.hpp"
 #include "drift/dd/SceneFacts.hpp"
 #include "drift/dd/ScenePlacer.hpp"
 
@@ -17,16 +15,7 @@ using drift::core::scene::RuleView;
 
 RuleViews::RuleViews(const Json& ir) {
   const Lineage lineage(ir);
-  for (const Json& domain : SceneFacts::list(ir, "domains")) {
-    checks(domain, lineage);
-    for (const char* list : {"entities", "traits"})
-      for (const Json& declared : SceneFacts::list(domain, list)) members(domain, declared, lineage);
-  }
-}
-
-void RuleViews::add(const RuleView& rule, const std::string& code) {
-  rules_.push_back(rule);
-  codes_.push_back(code);
+  for (const Json& domain : SceneFacts::list(ir, "domains")) checks(domain, lineage);
 }
 
 void RuleViews::checks(const Json& domain, const Lineage& lineage) {
@@ -54,43 +43,8 @@ void RuleViews::checks(const Json& domain, const Lineage& lineage) {
     const std::size_t dot = first.rfind('.');
     r.scope = dot == std::string::npos ? name : first.substr(0, dot);
     r.applies = reach(bound, lineage);
-    add(r, r.name);
+    rules_.push_back(r);
   }
-}
-
-void RuleViews::members(const Json& domain, const Json& declared, const Lineage& lineage) {
-  const std::string name = SceneFacts::text(domain, "name");
-  const std::string kind = SceneFacts::text(declared, "name");
-  const std::string unit = ScenePlacer::id(name, kind);
-  int n = 0;
-  const auto each = [&](const Json& holder, const std::string& member) {
-    for (const Json& rule : SceneFacts::list(holder, "rules")) {
-      RuleView r;
-      const std::string own = SceneFacts::text(rule, "name");
-      r.id = ScenePlacer::row(unit, "rule", own) + "#" + std::to_string(++n);
-      r.kind = "rule";
-      r.name = member.empty() ? own : member + "." + own;
-      r.title = SceneFacts::text(rule, "message");
-      if (rule.contains("expr")) r.lines.emplace_back("holds", CheckText::expression(rule.at("expr")));
-      if (rule.contains("message")) r.lines.emplace_back("message", r.title);
-      r.level = level(domain, SceneFacts::text(rule, "severity"));
-      r.held = true;
-      place(rule, r);
-      r.covers = {unit};
-      const std::size_t dot = kind.rfind('.');
-      r.scope = dot == std::string::npos ? name : ScenePlacer::id(name, kind.substr(0, dot));
-      r.applies = reach({unit}, lineage);
-      RuleDecl decl;  // its findings' code, as the engine composes it
-      decl.name = own;
-      decl.code = SceneFacts::text(rule, "code");
-      decl.severity = SceneFacts::text(rule, "severity");
-      decl.owner = kind;
-      add(r, Codes::ofRule(decl));
-    }
-  };
-  for (const char* list : {"attributes", "refs"})
-    for (const Json& member : SceneFacts::list(declared, list)) each(member, SceneFacts::text(member, "name"));
-  each(declared, "");
 }
 
 std::vector<RuleReach> RuleViews::reach(const std::vector<std::string>& bound, const Lineage& lineage) {
@@ -141,7 +95,7 @@ void RuleViews::breach(const std::vector<Reported>& found, const Json& instances
 RuleView* RuleViews::of(const std::string& code, const std::string& node) {
   RuleView* first = nullptr;
   for (std::size_t i = 0; i < rules_.size(); ++i) {
-    if (codes_[i] != code) continue;
+    if (rules_[i].name != code) continue;
     const std::vector<std::string>& bound = rules_[i].covers;  // a kind it binds counts though the document lacks it
     const std::vector<RuleReach>& on = rules_[i].applies;
     if (std::find(bound.begin(), bound.end(), node) != bound.end() ||

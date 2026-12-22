@@ -17,16 +17,22 @@ namespace dd {
 /// arguments, an enum value its enum lacks, an order over a set, an entity or a bool are refused as a LoadError.
 class ExpressionTyper {
  public:
-  explicit ExpressionTyper(const Model& model) : model_(model) {}
+  /// `unknown`: where to say each name an expression reads that no kind it may stand for has, which types as unknown
+  /// (DS-1379); with none, such a name is passed over.
+  explicit ExpressionTyper(const Model& model, std::vector<std::string>* unknown = nullptr) : model_(model), unknown_(unknown) {}
 
   /// Every rule, check and predicate of the model typed.
   void checkModel() const;
+  void check(const RuleDecl& rule) const;
+  void check(const CheckDecl& check) const;
+  void check(const PredicateDecl& predicate) const;
   StaticType typeOf(const Json& expr, const TypingScope& scope, const std::string& where) const;
   const Model& model() const { return model_; }
 
  private:
-  void checkRules() const;
-  void checkChecks() const;
+  /// Says that `name` is read of a kind and neither it, an ancestor nor a kind that descends from it has it.
+  void unknown(int kind, const TypingScope& scope, const std::string& name, const std::string& where) const;
+  bool has(int kind, const std::string& name) const;
   /// place at P: an entity, or closing(c) of one of the check's cycle bindings (DS-1048).
   void place(const CheckDecl& check, const TypingScope& scope, const std::string& where) const;
   /// binds E, ...: each a variable the check binds, typed as an entity (DS-1126).
@@ -44,6 +50,7 @@ class ExpressionTyper {
   void enumValue(const StaticType& side, const Json& other, const std::string& where) const;
 
   const Model& model_;
+  std::vector<std::string>* unknown_;
 };
 
 }  // namespace dd

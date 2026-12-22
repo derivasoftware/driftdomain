@@ -18,7 +18,7 @@ namespace dd {
 /// A domain reopened in several files is one domain, its parts in file order; its `order` lists its entities first.
 class DocumentReader {
  public:
-  explicit DocumentReader(const std::vector<SyntaxTree>& trees) : trees_(trees), names_(trees), domains_(names_) {}
+  explicit DocumentReader(const std::vector<SyntaxTree>& trees) : trees_(trees), names_(trees), logic_(trees, names_), domains_(names_, logic_) {}
 
   /// The document; ReadError when a name is declared twice or an order names what it cannot.
   Json document();
@@ -28,6 +28,8 @@ class DocumentReader {
 
   /// A later part of a domain into the domain read first.
   static void merge(Json& whole, const Json& part);
+  /// Each case of a diagnostic that writes no severity given the one its code is declared with, in any file (DS-1379).
+  static void severities(Json& domain);
   /// ReadError saying every refusal, one a line; nothing when there is none.
   static void refuse(const std::vector<std::string>& refused);
   /// Every domain's entities in its order: those listed first, in that order, the rest as read.
@@ -37,6 +39,7 @@ class DocumentReader {
 
   const std::vector<SyntaxTree>& trees_;
   Names names_;
+  DiagnosticLogic logic_;
   DomainReader domains_;
 };
 

@@ -146,6 +146,12 @@ int DeclReader::rule(const Json& written, const std::string& owner, int domain) 
   }
   decl.owner = owner;
   decl.domain = domain;
+  const Json at = written.value("location", Json());  // where it is written (DS-1328); a document may say nothing
+  if (at.is_object() && at.contains("file") && at.at("file").is_string() && at.contains("line") && at.at("line").is_number_integer()) {
+    decl.located = true;
+    decl.location.file = at.at("file").get<std::string>();
+    decl.location.line = at.at("line").get<int>();
+  }
   return model_.addRule(decl);
 }
 

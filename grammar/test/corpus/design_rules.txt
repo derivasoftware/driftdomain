@@ -1,0 +1,176 @@
+==================
+A rule of the domain's design: its texts, its ranges and its literals
+==================
+
+domain shop {
+  rule never-to-test {
+    title: A requirement is never linked to anything tagged test
+    severity: warning
+    for ref r in docs, entity|trait e
+    where requirement items r, not e is abstract
+    never r target x, x tagged test, e.meaning != "", name(e) matches "^a", r in e
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (rule
+      (name)
+      (rule_text
+        (key)
+        (line_text))
+      (rule_severity)
+      (rule_for
+        (range
+          (name)
+          (name)
+          (name))
+        (range
+          (name)
+          (name)
+          (name)))
+      (rule_where
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (kind_atom
+            (name)
+            (name))))
+      (rule_never
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (string)))
+        (rule_literal
+          (compare_atom
+            (property_term
+              (name))
+            (string)))
+        (rule_literal
+          (in_atom
+            (name)
+            (name)))))))
+
+==================
+A definition with two cases, one that applies itself
+==================
+
+domain shop {
+  definition reaches(a, b) {
+    title: Following refs, a comes to b
+    if a items r, r target b
+    if a items r, r target m, reaches(m, b)
+  }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (definition
+      (name)
+      (name)
+      (name)
+      (rule_text
+        (key)
+        (line_text))
+      (definition_case
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name))))
+      (definition_case
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (call
+            (name)
+            (name)
+            (name)))))))
+
+==================
+A diagnostic with its texts and a case, one with no case, and one more case of a code
+==================
+
+domain shop {
+  diagnostic W-A : warning "what it means" fix "how" note "why" {
+    for order o
+    where o.total > 1
+    message "{o}"
+  }
+  diagnostic W-B : error "the tool's own"
+  diagnostic W-A { for order o never empty(o.lines) message "{o}" }
+}
+
+---
+
+(source_file
+  (domain
+    (name)
+    (diagnostic
+      (name)
+      (name)
+      (doc
+        (string))
+      (doc
+        (string))
+      (doc
+        (string))
+      (binding
+        (name)
+        (name))
+      (rule_where
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (number))))
+      (string))
+    (diagnostic
+      (name)
+      (name)
+      (doc
+        (string)))
+    (diagnostic
+      (name)
+      (binding
+        (name)
+        (name))
+      (rule_never
+        (rule_literal
+          (call
+            (name)
+            (member
+              (name)
+              (name)))))
+      (string))))

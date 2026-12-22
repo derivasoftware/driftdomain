@@ -1,4 +1,4 @@
-// A domain's concepts and its semantic groups (DS-1376, REQ-01780-1, REQ-01781-1): `concept` in an entity's header,
+// A domain's concepts and its semantic groups (DS-1376, REQ-01780-1, REQ-01781-2): `concept` in an entity's header,
 // `tag` in the domain and `tags` in the entity, given by dd read and dd scene; a group written wrong refused at its
 // place; and what a concept lacks told as a warning that changes neither the output nor the exit.
 #include <gtest/gtest.h>
@@ -138,9 +138,9 @@ TEST_F(TestDdConcepts, AChangeOfTheMarkOrTheGroupsIsCosmetic) {
 
 TEST_F(TestDdConcepts, ReadAndSceneWarnOfWhatAConceptLacksAndEndAsBefore) {
   const std::string expected =
-      "warning: warned.dd:5: concept customer inherits from the concept party: a concept stands by itself\n"
-      "warning: warned.dd:7: concept mute has no meaning written: say what it is after its header\n"
-      "warning: warned.dd:10: concept alone has no check and no rule, its own or inherited\n";
+      "warning: warned.dd:5: concept customer breaks rule concept-stands-by-itself: A concept inherits from no other concept (b = party)\n"
+      "warning: warned.dd:7: concept mute breaks rule concept-has-a-meaning: A concept says what it is, after its header\n"
+      "warning: warned.dd:10: concept alone breaks rule concept-is-diagnosed: Some diagnostic is about each concept, its own or inherited\n";
   std::string out, err;
   EXPECT_EQ(run({"read", fixture("warned")}, out, err), 0);
   EXPECT_EQ(err, expected);
@@ -152,10 +152,9 @@ TEST_F(TestDdConcepts, ReadAndSceneWarnOfWhatAConceptLacksAndEndAsBefore) {
   EXPECT_EQ(err, "");
 }
 
-/// tests/fixtures/concepts/reached holds a concept per way a check or a rule reaches it: a rule of an attribute, of a ref,
-/// of a trait of the domain or of a file's top, of an ancestor, of a layer's attribute; a check's for over the kind, its
-/// cycles or its groups, and the kind a check with no for ranges over.
-TEST_F(TestDdConcepts, EveryWayACheckOrARuleReachesAConceptSilencesItsWarning) {
+/// tests/fixtures/concepts/reached holds a concept per way a diagnostic reaches it: its for over the kind, an ancestor or a
+/// trait, of the domain or of a file's top, its cycles or its groups, and the kind a check with no for ranges over.
+TEST_F(TestDdConcepts, EveryWayADiagnosticReachesAConceptSilencesItsWarning) {
   std::string out, err;
   ASSERT_EQ(run({"read", fixture("reached")}, out, err), 0) << err;
   EXPECT_EQ(err, "");

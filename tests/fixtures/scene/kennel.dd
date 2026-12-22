@@ -1,33 +1,33 @@
-// a domain whose kinds inherit their rules (DS-1375): from a base, from a trait, and from the check written over a base
+// a domain whose kinds inherit their diagnostics (DS-1375, DS-1379): from a base and from a trait
 domain kennel {
   module dogs {
     trait dated {
-      attribute year: int {
-        rule year-known : warning {
-          year > 1900
-          message "{name} is of year {year}"
-        }
-      }
-      rule born-already : error {
-        when year > 2020 then year < 2024
-        message "{name} is not born yet"
-      }
+      attribute year: int
+    }
+
+    diagnostic W-YEAR-KNOWN : warning { for dated x holds x.year > 1900 message "{x} is of year {x.year}" }
+
+    diagnostic E-BORN-ALREADY : error {
+      for dated x
+      where x.year > 2020
+      holds x.year < 2024
+      message "{x} is not born yet"
     }
 
     entity dog : static {
       trait dated
       attribute weight: int = 1
-      ref mother -> dog [0..1] : refs  inverse young {
-        rule no-cycle(mother) : error
-      }
+      ref mother -> dog [0..1] : refs  inverse young
     }
 
     entity hound : dog {}
+
+    diagnostic E-NO-CYCLE : error { for dog d holds no-cycle(d.mother) message "{d} is its own ancestor" }
   }
 
   entity bowl : static {}
 
-  severity remark kept-apart editor information
+  severity error fails editor error severity warning editor warning severity remark kept-apart editor information
 
   check W-NO-MOTHER : warning {
     for dogs.dog d

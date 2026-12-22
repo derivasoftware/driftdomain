@@ -117,19 +117,6 @@ class TestDeclarations:
         assert one.scope == "zoo:beasts.animal"
         assert (two.clauses, two.scope) == ([], "")  # a check with no for is of no kind
 
-    def test_a_units_rules_are_listed_after_its_members_each_named_after_the_member_that_holds_it(self):
-        rule = lambda name, line, **more: {"name": name, "location": at("zoo.dd", line, line), **more}
-        unit = {"name": "beasts.cat", "rules": [rule("own", 9)], "location": at("zoo.dd", 1, 9),
-                "attributes": [{"name": "lives", "rules": [rule("nine", 3, clauses=[["rule", "nine : error"], ["holds", "lives == 9"]])]}],
-                "refs": [{"name": "mother", "rules": [rule("no-cycle", 5)]}]}
-        found = live.Declarations({"domains": [{"name": "zoo", "entities": [unit]}]}, "/w").entities
-        rules = [e for e in found.values() if e.kind == "rule"]
-        assert [(r.id, r.name, r.location.line) for r in rules] == [
-            ("zoo:beasts.cat#rule:nine#1", "lives.nine", 3), ("zoo:beasts.cat#rule:no-cycle#2", "mother.no-cycle", 5),
-            ("zoo:beasts.cat#rule:own#3", "own", 9)]
-        assert rules[0].clauses == [("rule", "nine : error"), ("holds", "lives == 9")]
-        assert {r.scope for r in rules} == {"zoo:beasts.cat"}
-
     def test_a_check_over_groups_or_cycles_is_for_the_kind_they_are_of(self):
         kind_of = live.Declarations.kind_of
         assert kind_of({"for": [{"var": "g", "groups": {"entity": "beasts.cat", "member": "c"}}]}) == "beasts.cat"

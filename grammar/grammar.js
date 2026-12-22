@@ -13,8 +13,7 @@ module.exports = grammar({
   extras: $ => [/\s/, $.comment],
   word: $ => $.name,
 
-  // `rule name : severity` is a named rule when a body follows, else an expression that is a name: decided at `{`
-  conflicts: $ => [[$.rule, $._primary], [$._primary, $.first], [$._primary, $.count]],
+  conflicts: $ => [[$._primary, $.first], [$._primary, $.count]],
 
   rules: {
     source_file: $ => repeat(choice($.trait, $.domain, $.layer, $.instance, $.style)),
@@ -50,11 +49,11 @@ module.exports = grammar({
 
     // ---- trait ---------------------------------------------------------------------------------------------------
     trait: $ => seq('trait', field('name', $.name), '{', repeat($._trait_item), '}'),
-    _trait_item: $ => choice($.enum, $.attribute, $.ref, $.transitions, $.rule),
+    _trait_item: $ => choice($.enum, $.attribute, $.ref, $.transitions),
 
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
-    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.words,
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.diagnostic, $.rule, $.definition, $.words,
       $.relation, $.type_alias, $.tag, $.code, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
@@ -102,8 +101,7 @@ module.exports = grammar({
       optional(seq('=', field('default', choice($._literal, $.list, $.map)))),
       repeat(choice(field('modifier', choice('derived', 'identity', 'held')),
         seq(field('modifier', 'syntax'), optional(seq('(', field('clause', $.name), ')'))))),
-      optional(field('meaning', $.doc)),
-      optional($.rule_block)),
+      optional(field('meaning', $.doc))),
     type: $ => seq(field('name', $._type_name), optional(seq('<', $.type, repeat(seq(',', $.type)), '>')),
       optional(field('optional', '?'))),
 
@@ -114,27 +112,55 @@ module.exports = grammar({
       optional(seq(':', field('base', $.name), optional(field('ordered', 'ordered')))),
       optional(field('derived', 'derived')),
       optional(seq('inverse', field('inverse', $.name))),
-      optional(field('meaning', $.doc)), optional($.rule_block)),
+      optional(field('meaning', $.doc))),
     _target: $ => choice($._type_name, $.union, $.any_kind),
     union: $ => seq($._type_name, repeat1(seq('|', $._type_name))),
     any_kind: _ => '*',
     multiplicity: $ => seq('[', field('min', $.number), optional(seq('..', field('max', choice($.number, '*')))), ']'),
 
-    rule_block: $ => seq('{', repeat($.rule), '}'),
-
-    // rule <expression> [: severity]: an unnamed rule. rule <name> : <severity> { <body> [message "…"] }: a named
-    // one, whose body is an expression or `when … then …` (read as when implies then)
-    rule: $ => choice(
-      seq('rule', field('expression', $._expression), optional(seq(':', field('severity', $.name)))),
-      seq('rule', field('name', $.name), ':', field('severity', $.name), '{',
-        choice(seq('when', field('when', $._expression), 'then', field('then', $._expression)), field('expression', $._expression)),
-        optional(seq('message', field('message', $.string))), '}')),
-
     // the allowed transitions of an enum-valued attribute: chains of states, each ->-joined
     transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
     chain: $ => seq($.name, repeat1(seq('->', $.name))),
 
-    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), '{',
+    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), $._case),
+    // a finding the domain's data may have (DS-1379): its code, severity, meaning, fix and note, once, and a case of it in
+    // braces; with neither severity nor texts, one more case of a code declared elsewhere in the domain
+    diagnostic: $ => seq('diagnostic', field('code', $.name), choice(
+      seq(':', field('severity', $.name), optional(field('meaning', $.doc)), optional(seq('fix', field('fix', $.doc))),
+        optional(seq('note', field('note', $.doc))), optional($._finding_case)),
+      $._finding_case)),
+    // the logic of a diagnostic's case: a rule's, over the domain's instances, then how its finding is told
+    _finding_case: $ => seq('{', optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
+      repeat(choice($.rule_where, $.rule_holds, $.rule_never, $._told)), '}'),
+    // a rule of the domain's own design (DS-1379), written as DriftSpec writes a rule: what it speaks about (for), which of
+    // them (where) and what holds of each or must never happen, literals joined by commas over the metadomain's kinds and
+    // relations. A name of the domain stands for what it names, any other bare name is a variable
+    rule: $ => seq('rule', field('name', $.name), '{',
+      repeat(choice($.rule_text, $.rule_severity, $.rule_for, $.rule_where, $.rule_holds, $.rule_never)), '}'),
+    // a relation derived from others, by its parameters: each `if` line is one way it holds, as DriftSpec's (DS-1379)
+    definition: $ => seq('definition', field('name', $.name), '(', field('parameter', $.name), repeat(seq(',', field('parameter', $.name))), ')',
+      '{', repeat(choice($.rule_text, $.definition_case)), '}'),
+    definition_case: $ => seq('if', $._literals),
+    rule_text: $ => seq(field('key', alias(token(prec(1, choice('title:', 'rationale:', 'note:'))), $.key)), field('text', $.line_text)),
+    line_text: _ => token(prec(-1, /[^\s][^\n]*/)),
+    rule_severity: $ => seq(token(prec(1, 'severity:')), field('severity', choice('error', 'warning'))),
+    rule_for: $ => seq('for', $.range, repeat(seq(',', $.range))),
+    range: $ => seq(field('kind', $.name), repeat(seq('|', field('kind', $.name))), field('variable', $.name),
+      optional(seq('in', field('scope', $._type_name)))),
+    rule_where: $ => seq('where', $._literals),
+    rule_holds: $ => seq('holds', $._literals),
+    rule_never: $ => seq('never', $._literals),
+    _literals: $ => seq($.rule_literal, repeat(seq(',', $.rule_literal))),
+    rule_literal: $ => seq(optional(field('negated', 'not')), choice($.relation_atom, $.kind_atom, $.in_atom, $.compare_atom, $.call)),
+    relation_atom: $ => seq(field('left', $._type_name), field('relation', $.name), field('right', $._type_name)),
+    kind_atom: $ => seq(field('left', $._type_name), 'is', field('kind', $.name)),
+    in_atom: $ => seq(field('left', $._term), 'in', field('right', $._term)),
+    compare_atom: $ => seq(field('left', $._term), field('operator', choice('=', '!=', '<', '<=', '>', '>=', 'matches')), field('right', $._term)),
+    // a value, a name or what a function makes of them (count, written, unknown...), which only a diagnostic may call (DS-1379)
+    _term: $ => choice($.property_term, $._type_name, $.boolean, $.number, $.string, $.list, $.call, $.count, $.first),
+    property_term: $ => seq(field('property', choice('name', 'id', 'kind')), '(', field('of', $.name), ')'),
+    // the logic of a check
+    _case: $ => seq('{',
       // no `for`: one evaluation over the workspace, a finding with no subject
       optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
       // the clauses after for, as one repeat of alternatives: CheckReader holds them to this order, each once (where,
@@ -144,6 +170,10 @@ module.exports = grammar({
         seq('where', field('where', $._expression)),
         // no never/always: every binding that passes `where` is a finding
         seq(field('quantifier', choice('never', 'always')), field('condition', $._expression)),
+        $._told,
+        seq('fix', field('fix', $.string)))), '}'),
+    // how a finding is told: its values, its subject, its place, what it binds and what it says
+    _told: $ => choice(
         // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
         seq('values', '{', repeat($.value_entry), '}'),
         // PROVISIONAL: `report at E`: the finding's subject (an entity), or a ref (its owner, at the ref's written place)
@@ -153,8 +183,7 @@ module.exports = grammar({
         seq('place', 'at', field('place', $._primary)),
         // `binds E, ...`: the entities the finding binds besides its subject, each a variable the check binds (DS-1126)
         seq('binds', field('binds', $.name), repeat(seq(',', field('binds', $.name)))),
-        seq('message', field('message', $.string)),
-        seq('fix', field('fix', $.string)))), '}'),
+        seq('message', field('message', $.string))),
     _binding: $ => choice($.binding, $.element_binding, $.cycle_binding, $.group_binding),
     // PROVISIONAL: `group g of class c by c.name`: each group of instances with the same key, in instance order
     group_binding: $ => seq('group', field('variable', $.name), 'of', field('kind', $._type_name), field('member', $.name),

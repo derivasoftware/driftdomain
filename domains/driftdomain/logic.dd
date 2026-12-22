@@ -1,16 +1,7 @@
-// The logic a domain declares: rules on members, checks over instances, predicates and renamed core checks. Their
-// expressions are the rule language's text.
+// The logic a domain declares: rules of its design, diagnostics and checks of its instances, definitions, predicates and
+// renamed core checks. Their expressions are text.
 domain driftdomain {
   module logic {
-    entity rule : logic "a condition on a member: unnamed (an expression and a severity) or named, with a message" {
-      attribute name: name? "its name, its code when named"
-      attribute severity: name? "the severity of its finding, error when none"
-      attribute expression: expression? "the condition, when it is one expression"
-      attribute when: expression? "with then: read as when implies then"
-      attribute then: expression? "what must hold when when holds"
-      attribute message: text? "what its finding says"
-    }
-
     entity check : logic "a code of the domain: the bindings it ranges over, its condition and its finding" {
       attribute code: name "its code, the finding's"
       attribute severity: name "its severity, one the domain declares"
@@ -24,6 +15,44 @@ domain driftdomain {
       attribute binds: names = [] "the entities the finding binds besides its subject (DS-1126)"
       attribute message: text? "what its finding says, {variables} filled"
       attribute fix: text? "how to clear it"
+    }
+
+    entity diagnostic : logic "a finding the domain's data may have (DS-1379): its code, once with its severity and texts, and a case that reports it; with neither, one more case of a code" {
+      attribute code: name "its code, the finding's"
+      attribute severity: name? "its severity, one the domain has; none, a case of a code declared elsewhere"
+      attribute meaning: meaning? "what a finding of it means"
+      attribute fix: meaning? "how to clear it"
+      attribute note: meaning? "a note on the code itself"
+      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what the case ranges over"
+      attribute where: expression? "the bindings it keeps: literals over the instances, as a rule's over the design"
+      attribute holds: expression? "what holds of each: a finding of each binding with no answer"
+      attribute never: expression? "what must never happen, instead of holds: a finding of each binding with one; with neither, of every binding kept"
+      ref values -> value-entry [0..*] : contains ordered "names its message reads"
+      attribute subject: expression? "report at: the finding's subject"
+      attribute place: expression? "place at: where the finding is written, apart from its subject"
+      attribute binds: names = [] "the entities the finding binds besides its subject"
+      attribute message: text? "what its finding says, {variables} filled"
+    }
+
+    entity rule : logic "a rule of the domain's own design, as DriftSpec writes a rule (DS-1379): evaluated over the metadomain's kinds by dd check, with no instance" {
+      attribute name: name "the rule's name"
+      attribute title: text? "what it states"
+      attribute severity: name? "error, when none is written, which fails; or warning"
+      attribute for: expression "what it speaks about: KIND VARIABLE [in BOX], ..."
+      attribute where: expression? "which of them: literals over the design"
+      attribute holds: expression? "what holds of each"
+      attribute never: expression? "what must never happen, instead of holds"
+      attribute rationale: text? "why it is so"
+      attribute note: text? "a remark kept with it"
+    }
+
+    entity definition : logic "a relation derived from others, as DriftSpec writes one (DS-1379), which rules and diagnostics apply" {
+      attribute name: name "the relation's name"
+      attribute parameter: names "what it takes, in order"
+      attribute title: text? "what it names"
+      attribute if: expression "the cases in which it holds, literals a line each"
+      attribute rationale: text? "why it is so"
+      attribute note: text? "a remark kept with it"
     }
 
     entity binding : logic "a variable over every instance of a kind" {

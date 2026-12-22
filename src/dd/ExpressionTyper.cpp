@@ -1,5 +1,7 @@
 #include "drift/dd/ExpressionTyper.hpp"
 
+#include <algorithm>
+
 #include "drift/dd/CallTyper.hpp"
 #include "drift/dd/LoadError.hpp"
 
@@ -7,41 +9,46 @@ namespace drift {
 namespace dd {
 
 void ExpressionTyper::checkModel() const {
-  checkRules();
-  checkChecks();
-  for (const auto& entry : model_.predicates()) {
-    TypingScope scope;
-    scope.vars = &entry.second.params;
-    typeOf(entry.second.expr, scope, "predicate " + entry.first);
-  }
+  for (const RuleDecl& rule : model_.rules()) check(rule);
+  for (const CheckDecl& one : model_.checks()) check(one);
+  for (const auto& entry : model_.predicates()) check(entry.second);
 }
 
-void ExpressionTyper::checkRules() const {
-  for (const RuleDecl& rule : model_.rules()) {
-    TypingScope scope;
-    if (rule.scopeKind >= 0)
-      scope.kind = rule.scopeKind;
-    else
-      scope.attributes = &model_.trait(rule.scopeTrait).attributes;
-    typeOf(rule.expr, scope, "rule " + rule.owner + "." + (rule.name.empty() ? rule.code : rule.name));
-  }
+void ExpressionTyper::check(const PredicateDecl& predicate) const {
+  TypingScope scope;
+  scope.vars = &predicate.params;
+  typeOf(predicate.expr, scope, "predicate " + predicate.name);
 }
 
-void ExpressionTyper::checkChecks() const {
-  for (const CheckDecl& check : model_.checks()) {
-    TypingScope scope;
-    scope.vars = &check.vars;
-    scope.through = &check.through;
-    const std::string where = "check " + check.code;
-    for (const Json& in : check.ins)
-      if (!in.is_null() && !in.contains("cycles") && !in.contains("groups")) typeOf(in, scope, where + " for");  // a cycle or a group: no expression
-    if (check.hasWhere) typeOf(check.where, scope, where + " where");
-    if (check.hasAssert) typeOf(check.expr, scope, where);
-    for (const auto& value : check.values) typeOf(value.second, scope, where + " values " + value.first);
-    if (check.hasSubject) typeOf(check.subject, scope, where + " report at");
-    if (check.hasPlace) place(check, scope, where + " place at");
-    binds(check, scope, where + " binds");
+void ExpressionTyper::check(const RuleDecl& rule) const {
+  TypingScope scope;
+  std::vector<int> heirs;
+  if (rule.scopeKind >= 0) {
+    scope.kind = rule.scopeKind;
+  } else {
+    scope.attributes = &model_.trait(rule.scopeTrait).attributes;
+    for (int k = 0; unknown_ && k < model_.kindCount(); ++k) {
+      const std::vector<int>& rules = model_.kind(k).rules;
+      if (std::find(rules.begin(), rules.end(), rule.id) != rules.end()) heirs.push_back(k);
+    }
+    scope.heirs = &heirs;
   }
+  typeOf(rule.expr, scope, "rule " + rule.owner + "." + (rule.name.empty() ? rule.code : rule.name));
+}
+
+void ExpressionTyper::check(const CheckDecl& check) const {
+  TypingScope scope;
+  scope.vars = &check.vars;
+  scope.through = &check.through;
+  const std::string where = "check " + check.code;
+  for (const Json& in : check.ins)
+    if (!in.is_null() && !in.contains("cycles") && !in.contains("groups")) typeOf(in, scope, where + " for");  // a cycle or a group: no expression
+  if (check.hasWhere) typeOf(check.where, scope, where + " where");
+  if (check.hasAssert) typeOf(check.expr, scope, where);
+  for (const auto& value : check.values) typeOf(value.second, scope, where + " values " + value.first);
+  if (check.hasSubject) typeOf(check.subject, scope, where + " report at");
+  if (check.hasPlace) place(check, scope, where + " place at");
+  binds(check, scope, where + " binds");
 }
 
 // binds E, ...: each a variable the check binds, typed as an entity (DS-1126); one holding no entity binds nothing when run
@@ -107,9 +114,14 @@ StaticType ExpressionTyper::path(const Json& expr, const TypingScope& scope, con
       if (p.size() != 2) return {};
       const int through = scope.through && k < scope.through->size() ? (*scope.through)[k] : -1;
       if (through >= 0) return throughMember(model_.ref(through), p[1].get<std::string>(), where);
-      return member(scope, var.second, nullptr, p[1].get<std::string>(), where);
+      const StaticType of = member(scope, var.second, nullptr, p[1].get<std::string>(), where);
+      if (of.form == StaticType::Form::Unknown) unknown(var.second, TypingScope{}, p[1].get<std::string>(), where);
+      return of;
     }
-  return p.size() == 1 ? member(scope, scope.kind, scope.attributes, first, where) : StaticType{};
+  if (p.size() != 1) return {};
+  const StaticType of = member(scope, scope.kind, scope.attributes, first, where);
+  if (of.form == StaticType::Form::Unknown) unknown(scope.kind, scope, first, where);
+  return of;
 }
 
 StaticType ExpressionTyper::member(const TypingScope&, int kind, const std::vector<AttributeDecl>* attributes, const std::string& name,
@@ -122,6 +134,24 @@ StaticType ExpressionTyper::member(const TypingScope&, int kind, const std::vect
   if (const AttributeDecl* a = model_.attributeOf(kind, name)) return attributeType(*a);
   if (model_.refOf(kind, name) || model_.hasInverse(kind, name)) return {StaticType::Form::Set};
   return {};
+}
+
+bool ExpressionTyper::has(int kind, const std::string& name) const {
+  for (int k = 0; k < model_.kindCount(); ++k)
+    if (model_.isA(k, kind) && (model_.attributeOf(k, name) || model_.refOf(k, name) || model_.hasInverse(k, name))) return true;
+  return false;
+}
+
+void ExpressionTyper::unknown(int kind, const TypingScope& scope, const std::string& name, const std::string& where) const {
+  if (!unknown_ || (kind < 0 && !scope.heirs)) return;  // of a kind not known there is nothing to say
+  if (kind >= 0 && has(kind, name)) return;
+  if (scope.heirs) {
+    for (const int heir : *scope.heirs)
+      if (has(heir, name)) return;
+    if (scope.heirs->empty()) return;  // no kind has the trait: its rule reads nothing yet
+  }
+  const std::string of = kind >= 0 ? model_.kind(kind).qualified + " has" : "no kind with the trait has";
+  unknown_->push_back(where + ": " + of + (kind >= 0 ? " no attribute, ref or inverse " : " an attribute, a ref or an inverse ") + name);
 }
 
 // read through a ref naming several kinds: a member every loaded named kind has, of one type; through any kind, none
