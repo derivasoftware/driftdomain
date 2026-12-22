@@ -2859,29 +2859,41 @@ package driftdomain@drift {
     requirement REQ-01785-1 {
       status: draft
       @refines REQ-01679-1
-      title: A rule of a domain shall speak of the domain's own design, and dd check shall evaluate it with no data and say each place of the domain that breaks it, at its file and line, and fail
+      title: A rule of a domain shall speak of the domain's own design, written as a rule of DriftSpec is, and dd check shall evaluate it with no data and say each part of the domain that breaks it, at its file and line, failing unless the rule is a warning
       text:
-        DS-1379. A rule reads what the domain declares: its entities, its traits, their attributes and refs, what inherits
-        from what, the groups they are in, its concepts and its diagnostics. It never reads an instance. It has a name,
-        a message and no severity: it holds or it does not. dd check says it of each part of the domain that breaks it,
-        FILE:LINE: rule NAME: the message, where that part is written, and exits 1. A rule that names an entity, a group
-        or a member the domain or dd's language does not have is an error of the rule, as REQ-01786-1 says a diagnostic
-        is wrong. The generated code has no rule: a domain that writes some generates what it would without them. A rule
-        about the values of an instance is written no more: it is a diagnostic (REQ-01784-1).
+        DS-1379. rule NAME { title; for KIND VARIABLE [in BOX]; where LITERALS; holds LITERALS or never LITERALS } stands
+        in a domain or a module, with severity, rationale and note when written, and means what it means in DriftSpec:
+        holds is broken by each binding of its ranges with no answer, never by each binding with one. driftcore's
+        evaluator decides it. The severity is error, when none is written, which fails the check, or warning, which is
+        told and passes; it is the rule's own, not one of the severities the domain declares for its diagnostics.
+        Its kinds are the metadomain's (entity, trait, enum, attribute, ref, module, tag, diagnostic), and it reads
+        the domain by them: e base b, b an ancestor of e at any depth; e items r, r a member e has, its own, inherited,
+        of a trait or of a layer; r target e, for each entity a ref names; e tagged t, t a tag e writes; d about e,
+        diagnostic d speaks of e or of what e inherits; x in y, x is written inside y; e is concept, e is abstract; and
+        the fields a construct writes. A name of the domain stands for what it names, and any other bare name is a
+        variable. A rule that names what neither the domain nor the metadomain has is an error of the rule. It never
+        reads an instance, and the generated code has no rule: a domain generates the same with its rules and without.
+        The three warnings of REQ-01781-1 are rules of severity warning that the metadomain brings to every domain. A
+        rule about the values of an instance is written no more: it is a diagnostic (REQ-01784-1).
       rationale:
-        DS-1379, the Owner's decision of 2026-12-22: they are two planes, the rules on the design of the domain and the
-        diagnostics on the domain instantiated. His example: a requirement is never linked to anything in the group
-        test. No domain but the tests' wrote a rule about values, so the two meanings never stand together.
+        DS-1379, the Owner's decisions of 2026-12-22: they are two planes, the rules on the design of the domain and the
+        diagnostics on the domain instantiated. In his words, it is the same syntax as the diagnostic, but the diagnostic
+        works on the real type and the rule on the metatype; it is as metaprogramming and programming. His example: a
+        requirement is never linked to anything tagged test. No domain but the tests' wrote a rule about values, so the
+        two meanings never stand together.
       tags: dd, check
     }
 
     verification VER-01785-1 {
       status: draft
       @requirement REQ-01785-1
-      title: Tests confirm dd check with no data says each part of a domain that breaks a rule at its file and line and fails, says nothing of a domain that keeps it, tells a rule that names what does not exist, and that the generated code is the same with the rules and without
+      title: Tests confirm dd check with no data says each ref that links a requirement to anything tagged test, its own, inherited or one of a union, at its file and line, and fails, passes when the rule is a warning, says nothing of a domain that keeps its rules, tells a rule that names what does not exist, gives the warnings of the concepts as rules of the metadomain, and that the generated code is the same with the rules and without
       method: test
       tests:
-        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.EachPartThatBreaksARuleIsToldAtItsPlaceAndFails
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ARequirementIsNeverLinkedToWhatIsTaggedTest
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.HoldsIsBrokenByEachBindingWithNoAnswer
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ABrokenWarningIsToldAndPasses
+        tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.TheWarningsOfTheConceptsAreRulesOfTheMetadomain
         tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ADomainThatKeepsItsRulesIsToldNothing
         tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ARuleThatNamesWhatDoesNotExistIsAnError
         tests/unit/python/test_generator.py::test_a_domain_generates_the_same_with_its_rules_and_without
@@ -2897,8 +2909,8 @@ package driftdomain@drift {
         of the variable's kind, of an ancestor, of a trait of them or of a kind that descends from it; one that is none
         is an error, FILE:LINE: what is wrong, at the rule or the case that reads it. Every one is told, in the order
         written, not the first alone. The warnings are those of REQ-01781-1. It exits 1 when there is an error or a rule
-        is broken (REQ-01785-1), 2 when the domain cannot be read, else 0. Given data after the domain it checks them as before, until the viewer reads
-        what the domain's own face finds.
+        that is no warning is broken (REQ-01785-1), 2 when the domain cannot be read, else 0. Given data after the
+        domain it checks them as before, until the viewer reads what the domain's own face finds.
       rationale:
         DS-1379, the Owner's decisions of 2026-12-22: dd checks the domain, and the domain's generated face its data. A
         misspelt name was read as an absent value, so that the check never reported, and only the generator refused it,
