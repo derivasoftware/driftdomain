@@ -1,0 +1,58 @@
+// LLD of drift::dd::python (DS-1364): the runtime of a domain's Python module, header only, in runtime/include. It is
+// written on CPython's stable C API and calls the domain's C layer (drift::dd::store's Live behind it); what the
+// generator writes for a domain (driftdomain.ir's PyFace) is the tables these classes are made from.
+
+package driftdomain@drift {
+  module dd {
+    module python {                        // drift::dd::python
+
+      requirement REQ-01762-1 {
+        status: draft
+        @refines REQ-01684-1
+        title: A domain's Python module shall let a program create, change, delete, navigate, load and check the domain's entities in its C++ store, each object a reference to what the store holds
+        text:
+          DS-1364. The module gives a Store, a class per kind with its parent's as its base, a str enum per enum and
+          Finding. An entity is made by its class in a store, with its name and its members (Customer(store, "ana",
+          vip=True)), whole or not at all. Its attributes, refs and inverses are properties named as the .dd names them:
+          reading one reads the store, assigning one writes it, del gives a field its default or no value, and a field
+          with no value reads None. A ref that names one entity is that entity or None; one that names many is a sequence
+          with add, remove and clear; an inverse is a tuple. A collection is read as a tuple, a frozenset or a read-only
+          mapping, and changed by assigning it. A store finds, lists and deletes entities, loads a dd-ir/0 document, and
+          checks when asked: each Finding has its code, severity, message, place and the live entity it is about.
+          What the store refuses is a Python exception (TypeError, ValueError, ReferenceError for a deleted entity) that
+          says why, and changes nothing. An entity keeps its store alive; when the last goes, so does the store, and
+          nothing is left.
+        rationale:
+          The epic DS-1361's decisions: the data live once, in the C++ store; a face is a thin translation of the C
+          layer, in its language's idioms and the .dd's names, imitating no library. A collection read cannot be changed
+          because a change to a copy would be lost in silence.
+        tags: architecture, dd, python
+      }
+
+      verification VER-01762-1 {
+        status: draft
+        @requirement REQ-01762-1
+        title: Integration tests confirm that a Python program does with the shop's module what the C one does with its layer, finds what dd check finds, and leaves nothing behind, also under AddressSanitizer
+        text:
+          DS-1364. The scenarios of the shop in C, in Python, a process each. The shop's instances and the broken domain
+          written as the metadomain's are loaded through each module and their findings compared byte for byte with dd
+          check's. Every scenario, its refusals too, is run round after round: the process's bytes and Python's blocks do
+          not grow, and neither do they with the module built under AddressSanitizer and UndefinedBehaviorSanitizer,
+          which find no fault.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AProgramMakesChangesAndDeletesEntities
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AProgramNavigatesRefsBothWays
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AProgramReadsAndWritesEveryType
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.ARefusalIsAPythonExceptionAndChangesNothing
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.ADocumentIsLoadedWholeOrNotAtAll
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AFindingIsAnObjectWithTheLiveEntityItIsAbout
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.AnEntityKeepsItsStoreAlive
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheShopsInstancesFindWhatDdCheckFinds
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheMetadomainsInstancesFindWhatDdCheckFinds
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.RoundAfterRoundTheProcessHoldsWhatItHeld
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft
+      }
+    }
+  }
+}
