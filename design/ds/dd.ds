@@ -2817,7 +2817,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01784-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall declare each diagnostic of its data once, with its code, its severity, its meaning and its fix, and write the logic of each case that reports it in the clauses a check has
       text:
@@ -2839,7 +2839,7 @@ package driftdomain@drift {
     }
 
     verification VER-01784-1 {
-      status: draft
+      status: approved
       @requirement REQ-01784-1
       title: Tests confirm a domain written with diagnostics gives the document, and its data the findings, of the same domain written with codes and checks, its cases in several files and a code with no case included, and that a code declared twice or a case of an undeclared one refuses the domain at its place
       text: DS-1379. tests/fixtures/diagnostics: one domain written both ways.
@@ -2851,7 +2851,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01785-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A rule shall say what its concept is, with no severity of its own, in an entity, a trait, an attribute or a ref, or in the domain with the clauses of a diagnostic's case, and data that break one shall fail the check
       text:
@@ -2868,7 +2868,7 @@ package driftdomain@drift {
     }
 
     verification VER-01785-1 {
-      status: draft
+      status: approved
       @requirement REQ-01785-1
       title: Tests confirm a rule in an entity, a trait, an attribute, a ref and the domain is reported when broken and fails the check, in dd's engine and in the generated store alike, and in a domain whose severities fail nothing
       method: test
@@ -2878,7 +2878,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01786-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: dd check, given a domain and no data, shall say at its file and line each name the domain's rules and diagnostics read that no kind they may stand for has, and each warning of its concepts, and fail for the first alone
       text:
@@ -2898,7 +2898,7 @@ package driftdomain@drift {
     }
 
     verification VER-01786-1 {
-      status: draft
+      status: approved
       @requirement REQ-01786-1
       title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftspec's domain at the pin
       method: test
@@ -2910,7 +2910,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01787-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall declare the severities its diagnostics have, those that fail and those kept apart, and be refused where it writes one it does not declare
       text:
@@ -2926,7 +2926,7 @@ package driftdomain@drift {
     }
 
     verification VER-01787-1 {
-      status: draft
+      status: approved
       @requirement REQ-01787-1
       title: Tests confirm a severity a domain does not declare refuses it at its place in every construct that writes one, and that a domain that declares none has error, warning and info, which fail and are kept apart as said
       method: test
