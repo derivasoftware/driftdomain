@@ -85,9 +85,11 @@ class Layer {
     this.try(0, name, ...given);
   }
 
-  /** What `work` gives of a text's place and size in the memory. */
+  /** What `work` gives of a text's place and size in the memory. Half a surrogate pair, which UTF-8 cannot write, is
+   *  refused, not replaced. */
   withText(text, work) {
     if (typeof text !== "string") throw new Refusal("argument", `a text was expected, not ${text === null ? "null" : typeof text}`);
+    if (/\p{Surrogate}/u.test(text)) throw new Refusal("argument", "a text that is no UTF-8");
     if (text.length * 3 <= Layer.ROOM) return work(this.#text, Layer.#encoder.encodeInto(text, new Uint8Array(this.#memory.buffer, this.#text, Layer.ROOM)).written);
     const bytes = Layer.#encoder.encode(text), at = this.malloc(bytes.length);
     try {
@@ -96,11 +98,6 @@ class Layer {
     } finally {
       this.free(at);
     }
-  }
-  /** A name as withText gives a text; half a surrogate pair, which UTF-8 cannot write, is refused, not replaced. */
-  withName(name, work) {
-    if (typeof name === "string" && /\p{Surrogate}/u.test(name)) throw new Refusal("argument", "a text that is no UTF-8");
-    return this.withText(name, work);
   }
 
   #read(at, size) {
@@ -123,7 +120,7 @@ class Layer {
     return this.try(ABSENT, name, ...given, this.#out) === ABSENT ? undefined : this.#textAt(this.#out);
   }
   named(name, kind, text) {
-    return this.withName(text, (at, size) => this.number(name, kind, at, size));
+    return this.withText(text, (at, size) => this.number(name, kind, at, size));
   }
   /** Whether the entity is in the store. */
   holds(entity) {
@@ -324,7 +321,7 @@ export class Refs {
 
   #change(name, target) {
     const store = storeOf(this.#entity), layer = layerOf(store), id = idIn(this.#entity);
-    if (typeof target === "string") layer.withName(target, (at, size) => layer.do(`${name}_name`, id, this.#ref, at, size));
+    if (typeof target === "string") layer.withText(target, (at, size) => layer.do(`${name}_name`, id, this.#ref, at, size));
     else layer.do(name, id, this.#ref, idOf(store, target));
   }
   add(target) {

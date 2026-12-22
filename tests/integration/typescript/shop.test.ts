@@ -204,6 +204,7 @@ describe("the shop from TypeScript", () => {
     const item = { kind: "shop:item", name: "IT-7" };
     for (const document of ["{", "", { instances: [] }, { ir: "dd-ir/0" }, { ir: "dd-ir/0", instances: [item, { name: "x" }] }])
       refused("document", () => store.load(document));
+    refused("argument", () => store.load('{"ir": "dd-ir/0", "instances": [{"kind": "shop:item", "name": "\ud800"}]}'));
     refused("exists", () => store.load({ ir: "dd-ir/0", instances: [item, { kind: "shop:customer", name: "ana" }] }));
     refused("abstract", () => store.load({ ir: "dd-ir/0", instances: [item, { kind: "shop:party", name: "p" }] }));
     expect([...store.all()]).toEqual([ana]);
@@ -272,6 +273,8 @@ describe("the shop from TypeScript", () => {
     new Item(store, "IT-1");
     expect(store.check().map((f) => f.code)).toEqual(["E-ATTR-MISSING", "H-ITEM-UNSOLD"]);
     await expect(ShopStore.open(new Response(null, { status: 404, statusText: "Not Found" }))).rejects.toThrow("the module: 404 Not Found");
+
+    expect([...(await ShopStore.open(bytes)).all()]).toEqual([]);  // as a file read in Node gives them
 
     // every name the modules read that is not the language's own: each is a browser's too
     const program = ts.createProgram(["shop.js", "dd_face.js"].map((f) => fileURLToPath(new URL(f, face))), {
