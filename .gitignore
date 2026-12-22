@@ -12,3 +12,10 @@ build/
 # the TypeScript face's test tools and the venv its job takes dd from (DS-1367)
 /node_modules/
 /.typescript/
+
+# The instructions and settings of coding agents live outside the repository, with whoever uses them (DS-1370): kept
+# here, they would name tools a reader outside deriva cannot use.
+CLAUDE.md
+AGENTS.md
+.claude/
+.mcp.json

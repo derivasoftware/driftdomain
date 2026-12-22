@@ -13,7 +13,7 @@ __covers__ = (DomainWheel,)
 def built(tmp_path):
     """A module's two files and a notice, which no wheel reads."""
     for name, text in (("shop.abi3.so", "compiled"), ("shop.pyi", "class Store: ...\n"), ("NOTICES.md", "MIT\n")):
-        (tmp_path / name).write_text(text)
+        (tmp_path / name).write_text(text, newline="\n")
     return tmp_path
 
 
@@ -37,6 +37,13 @@ class TestDomainWheel:
                           for n, d in files.items() if not n.endswith("RECORD")]
         assert "Name: dd-shop\nVersion: 0.1.0\nSummary: A shop\nRequires-Python: >=3.10\n" in files[f"{info}/METADATA"].decode()
         assert "Root-Is-Purelib: false\nTag: cp310-abi3-linux_x86_64\n" in files[f"{info}/WHEEL"].decode()
+
+    def test_a_module_of_windows_is_the_package_python_loads_there(self, built):
+        module = (built / "shop.abi3.so").rename(built / "shop.pyd")
+        path = DomainWheel("shop", "0.1.0", "shop", platform="win-amd64").write(module, built / "shop.pyi", built / "out")
+        assert path.name == "shop-0.1.0-cp310-abi3-win_amd64.whl"
+        with zipfile.ZipFile(path) as wheel:
+            assert wheel.namelist()[0] == "shop/__init__.pyd" and wheel.read("shop/__init__.pyd") == b"compiled"
 
     def test_the_same_files_give_the_same_bytes_and_nothing_half_written_is_left(self, built):
         args = ["--module", "shop", "--version", "0.1.0", "--out", str(built / "out")]

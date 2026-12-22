@@ -9,8 +9,6 @@
 
 #include <nlohmann/json.hpp>
 
-#include <array>
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -19,10 +17,10 @@
 #include <string>
 #include <vector>
 
-#include <unistd.h>
 
 #include "drift/dd/store/rules/Parser.hpp"
 #include "drift/dd/store/rules/SyntaxError.hpp"
+#include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::store::rules::Parser;
@@ -152,7 +150,7 @@ class TestGrammarFuzz : public ::testing::Test {
                                                                             : "    rule r {\n      for class c\n      " + c.keyword + " ")
                                 << c.text() << "\n    }\n  }\n}\n";
     if (run(ds + " check " + dir.string() + " 2>&1").find("E-SYNTAX") != std::string::npos) return std::nullopt;
-    const auto model = nlohmann::json::parse(run(ds + " export " + dir.string() + " 2>/dev/null"), nullptr, false);
+    const auto model = nlohmann::json::parse(run(ds + " export " + dir.string() + " 2>" + Shell::kNowhere), nullptr, false);
     if (model.is_discarded()) return std::nullopt;
     for (const auto& e : model["entities"])
       if (e["kind"] == (c.keyword == "if" ? "definition" : "rule"))
@@ -162,24 +160,16 @@ class TestGrammarFuzz : public ::testing::Test {
 
   /// The folder the design is written in, this process's own: two runs on one host (cpp-test and cpp-core-main,
   /// DS-1352) wrote each other's design into one shared folder and ds read the other's clause (DS-1336).
-  static fs::path folder() { return fs::temp_directory_path() / ("dd-rule-fuzz-" + std::to_string(::getpid())); }
+  static fs::path folder() { return fs::temp_directory_path() / ("dd-rule-fuzz-" + std::to_string(Shell::process())); }
 
   void TearDown() override { fs::remove_all(folder()); }
 
-  static std::string run(const std::string& command) {
-    std::string out;
-    FILE* pipe = popen(command.c_str(), "r");
-    if (!pipe) return out;
-    std::array<char, 4096> buffer{};
-    for (std::size_t n; (n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0;) out.append(buffer.data(), n);
-    pclose(pipe);
-    return out;
-  }
+  static std::string run(const std::string& command) { return Shell::run(command).first; }
 
   static std::string ds() {
     const char* named = std::getenv("DD_RULE_FUZZ_DS");
     const std::string command = named ? named : "ds";
-    return run(command + " --version 2>/dev/null").rfind("ds ", 0) == 0 ? command : "";
+    return run(command + " --version 2>" + Shell::kNowhere).rfind("ds ", 0) == 0 ? command : "";
   }
 
  private:

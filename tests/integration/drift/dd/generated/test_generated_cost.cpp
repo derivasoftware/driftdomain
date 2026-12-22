@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 
 #include "drift/dd/test/Counted.hpp"
+#include "support/Shell.hpp"
 
 #include <array>
 #include <chrono>
@@ -84,12 +85,12 @@ class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*
   static Run run(const std::string& command) {
     Run r;
     const auto block = [&] {
-      FILE* pipe = popen(command.c_str(), "r");
+      FILE* pipe = Shell::open(command);
       if (!pipe) return;
       std::array<char, 4096> buffer{};
       std::size_t n = 0;
       while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) r.out.append(buffer.data(), n);
-      pclose(pipe);
+      Shell::close(pipe);
     };
 #ifdef DD_GENERATED_COST_COUNTER
     const prueba::Count c = prueba::Instructions::count(block);

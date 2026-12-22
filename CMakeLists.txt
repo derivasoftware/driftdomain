@@ -4,6 +4,11 @@ cmake_minimum_required(VERSION 3.21) # driftcore asks for 3.21
 # the `dd` CLI. October's generator (src/driftdomain, runtime/, cmake/driftdomain.cmake) is Python and stays apart.
 project(driftdomain LANGUAGES C CXX)
 
+# On Windows dd has the C++ library inside, as a machine that installs its wheel may have none (DS-1370); the libraries
+# fetched below are built alike, or they would not link
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -11,11 +16,13 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug)
 endif()
 if(MSVC)
-  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/W4> /utf-8 /permissive- /Zc:__cplusplus)
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/W4> /utf-8 /permissive- /Zc:__cplusplus /bigobj)
+  add_link_options($<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:/STACK:8388608>)  # as deep as on Linux, not Windows' 1 MB
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX)
 else()
   add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
                       $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>)
+  add_compile_options(-ffp-contract=off)  # no compiler fuses a product and a sum: the same numbers on every processor (DS-1369)
 endif()
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
@@ -64,7 +71,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN 17ee48503425d62db6d7441af0df10e044dbac53)  # v0.3.18: the epic DS-1332 whole, the one painter, the agent's channel, a colour no token holds a broken rule, the trace panel by its kinds' looks and the viewer packed when the core compiles (DS-1356)
+              PIN 7018726628697d4f5c26a5ffa241694a9b88daae)  # v0.4.1: it builds and passes its tests with MSVC, and no compiler fuses a product and a sum (DS-1369)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -87,6 +94,9 @@ target_compile_definitions(driftdomain_dd PRIVATE DRIFTDOMAIN_VERSION="${driftdo
 
 add_executable(dd tools/dd/main.cpp)
 target_link_libraries(dd PRIVATE driftdomain::dd)
+if(WIN32)
+  target_sources(dd PRIVATE runtime/windows/output.cpp runtime/windows/utf8.manifest)
+endif()
 
 # driftcore's live session (drift_core.live, DS-1071), which dd-live follows (src/driftdomain/live.py, DS-1327): copied
 # into the build for a checkout's dd-live and its tests, and carried in the wheel beside driftdomain, as driftspec's
@@ -110,6 +120,7 @@ if(DRIFTDOMAIN_WHEEL)
   # the generated store's runtime (drift::dd::store, header only) and the JSON library it includes, so a store
   # generated from the installed wheel compiles with no checkout (DS-981)
   install(DIRECTORY runtime/include/drift DESTINATION driftdomain/runtime/include COMPONENT wheel)
+  install(DIRECTORY runtime/windows DESTINATION driftdomain/runtime COMPONENT wheel)  # what a command links there (DS-1370)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
   # the functions that build a domain and its wheel, for find_package(driftdomain) (DS-1365), and the notices a domain's
@@ -129,6 +140,7 @@ if(DRIFTDOMAIN_WHEEL OR NOT DRIFTDOMAIN_TESTS)
   return()
 endif()
 include(driftspec_domain)  # the driftspec domain the tests read, at driftspec.pin
+include_directories(tests/support/shell/include)  # a command run by the system's shell, Linux's or Windows' (DS-1370)
 
 enable_testing()
 # one test binary per test file, unit and integration, as the fleet's cpp-test runs every build/test_* it finds
@@ -687,7 +699,13 @@ target_include_directories(python_units SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
 target_compile_definitions(python_units PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
 set_target_properties(gtest PROPERTIES POSITION_INDEPENDENT_CODE ON)  # it goes inside a module
 target_link_libraries(python_units PRIVATE GTest::gtest)
-set_target_properties(python_units PROPERTIES PREFIX "" SUFFIX ".abi3.so" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python_units")
+set(python_suffix ".abi3.so")
+if(WIN32)
+  set(python_suffix ".pyd")
+  target_link_directories(python_units PRIVATE ${Python3_LIBRARY_DIRS})
+  target_link_libraries(python_units PRIVATE python3)
+endif()
+set_target_properties(python_units PROPERTIES PREFIX "" SUFFIX "${python_suffix}" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python_units")
 add_executable(test_python_units tests/unit/drift/dd/python/launch.cpp)
 add_dependencies(test_python_units python_units)
 target_compile_definitions(test_python_units PRIVATE DD_PYTHON="${Python3_EXECUTABLE}" DD_UNITS="$<TARGET_FILE_DIR:python_units>")

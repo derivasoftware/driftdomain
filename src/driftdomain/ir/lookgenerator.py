@@ -75,7 +75,7 @@ class LookGenerator:
 
     def write(self, out: Path) -> Path:
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(self.text(), encoding="utf-8")
+        out.write_text(self.text(), encoding="utf-8", newline="\n")
         return out
 
     @staticmethod
@@ -132,7 +132,7 @@ class LookGenerator:
         ap.add_argument("--clang-format", dest="clang_format")
         ap.add_argument("--style-file", dest="style_file", type=Path)
         args = ap.parse_args(argv)
-        g = LookGenerator(json.loads(args.ir.read_text()), args.namespace, args.include, args.source, args.version,
+        g = LookGenerator(json.loads(args.ir.read_text(encoding="utf-8")), args.namespace, args.include, args.source, args.version,
                           args.revision, Formatter(args.clang_format, args.style_file))
         print(f"driftdomain lookgenerator: {g.write(args.out)}")
         return 0

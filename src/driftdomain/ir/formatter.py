@@ -20,7 +20,7 @@ class Formatter:
         args = [self.binary, f"--assume-filename={name}"]
         if self.style_file:
             args.append(f"--style=file:{self.style_file}")
-        done = subprocess.run(args, input=text, capture_output=True, text=True, check=False)
+        done = subprocess.run(args, input=text, capture_output=True, encoding="utf-8", check=False)
         if done.returncode != 0:
             raise RuntimeError(f"clang-format refused {name}: {done.stderr.strip()}")
         return done.stdout

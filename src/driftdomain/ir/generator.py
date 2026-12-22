@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
             p = out / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             if not p.exists() or p.read_text(encoding="utf-8") != text:
-                p.write_text(text, encoding="utf-8")
+                p.write_text(text, encoding="utf-8", newline="\n")
             written.append(p)
         return written
 

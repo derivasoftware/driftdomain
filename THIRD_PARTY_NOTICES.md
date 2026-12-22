@@ -1,8 +1,8 @@
 # Third-party notices
 
 driftdomain's wheel carries the dd command, built with the software below; their licences require this notice to go
-with it. GoogleTest builds the tests only and is not in the wheel. driftdomain's own licence is not set here yet (the
-Owner's call).
+with it. GoogleTest builds the tests only and is not in the wheel. The wheel of a domain holds
+driftdomain's own runtime too: copyright 2026 ARGOSQA SLU (deriva), under the Apache License 2.0, as driftcore below.
 
 | Component | Version | Licence | In |
 |---|---|---|---|
@@ -13,8 +13,8 @@ Owner's call).
 
 ## driftcore
 
-driftcore is taken through `cmake/fleet.cmake` from deriva's GitLab (gitlab.semantiqa.dev/deriva/drift/driftcore) at
-the release `CMakeLists.txt` pins. It is deriva's, under the Apache License 2.0:
+driftcore is taken through `cmake/fleet.cmake` from deriva's repositories (github.com/derivasoftware/driftcore) at the
+release `CMakeLists.txt` pins. It is deriva's, under the Apache License 2.0:
 
     Copyright 2026 ARGOSQA SLU (deriva)
 

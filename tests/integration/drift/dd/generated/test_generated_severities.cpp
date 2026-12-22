@@ -3,10 +3,7 @@
 // generated from that domain write the same document, byte for byte, the open findings under coverage, and exit 1
 // exactly when a finding's severity fails, as ds check does.
 #include <gtest/gtest.h>
-#include <sys/wait.h>
 
-#include <array>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -14,6 +11,7 @@
 #include <utility>
 
 #include "drift/dd/Commands.hpp"
+#include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
 
@@ -28,15 +26,7 @@ class TestGeneratedSeverities : public ::testing::Test {
 
   /// The generated command over a case: what it writes, and its exit code.
   static std::pair<std::string, int> generated(const std::string& name) {
-    const std::string command = std::string(DD_GENERATED_CHECK) + " " + (dir() / (name + ".instances.json")).string();
-    std::string out;
-    FILE* pipe = popen(command.c_str(), "r");
-    if (!pipe) return {"", -1};
-    std::array<char, 4096> buffer{};
-    std::size_t n = 0;
-    while ((n = std::fread(buffer.data(), 1, buffer.size(), pipe)) > 0) out.append(buffer.data(), n);
-    const int status = pclose(pipe);
-    return {out, WIFEXITED(status) ? WEXITSTATUS(status) : -1};
+    return Shell::run("\"" DD_GENERATED_CHECK "\" \"" + (dir() / (name + ".instances.json")).string() + "\"");
   }
 
   /// dd check over a case: what it writes, and its exit code.
