@@ -345,6 +345,8 @@ package driftdomain {
     module dd {                             // drift::dd: the .dd language read through driftcore (dd.ds)
       module store {                        // drift::dd::store: the generated code's runtime, header only (store.ds)
       }
+      module python {                       // drift::dd::python: a domain's Python module's runtime, header only (python.ds)
+      }
     }
   }
 

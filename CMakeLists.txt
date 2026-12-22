@@ -624,8 +624,8 @@ add_test(NAME test_ds_cost_timeouts COMMAND test_ds_cost_timeouts)
 
 # The C layer of a domain (DS-1363): the shop's, written in .dd, used from C, and the metadomain's, over the shop written
 # as its instances; both held to dd check over the same data
-driftdomain_generate(generated_shop DD "${CMAKE_SOURCE_DIR}/tests/fixtures/capi/shop/shop.dd" C_API shop)
-driftdomain_generate(generated_metadomain DD "${CMAKE_SOURCE_DIR}/domains/driftdomain" C_API metadomain)
+driftdomain_generate(generated_shop DD "${CMAKE_SOURCE_DIR}/tests/fixtures/capi/shop/shop.dd" PYTHON shop)
+driftdomain_generate(generated_metadomain DD "${CMAKE_SOURCE_DIR}/domains/driftdomain" C_API metadomain PYTHON metadomain)
 add_executable(test_c_layer tests/integration/drift/dd/generated/test_c_layer.cpp tests/integration/drift/dd/generated/shop_scenarios.c)
 target_link_libraries(test_c_layer PRIVATE generated_shop_c generated_metadomain_c driftdomain::dd GTest::gtest_main)
 set_target_properties(test_c_layer PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
@@ -638,6 +638,54 @@ if(UNIX AND NOT APPLE AND CMAKE_NM)
   target_compile_definitions(test_c_layer PRIVATE DD_NM="${CMAKE_NM}" DD_SHOP_LIBRARY="$<TARGET_FILE:generated_shop_c>")
 endif()
 add_test(NAME test_c_layer COMMAND test_c_layer)
+
+# The Python module of a domain (DS-1364): the shop's, used from Python, and again under AddressSanitizer where the
+# compiler has it; and the metadomain's
+add_executable(test_python_face tests/integration/drift/dd/generated/test_python_face.cpp)
+add_dependencies(test_python_face generated_shop_python generated_metadomain_python)
+target_link_libraries(test_python_face PRIVATE driftdomain::dd GTest::gtest_main)
+target_compile_definitions(test_python_face PRIVATE DD_PYTHON="${Python3_EXECUTABLE}" DD_SHOP="${CMAKE_SOURCE_DIR}/tests/fixtures/capi/shop"
+  DD_SHOP_SCENARIOS="${CMAKE_SOURCE_DIR}/tests/integration/drift/dd/generated/shop_scenarios.py"
+  DD_SHOP_PYTHON="$<TARGET_FILE_DIR:generated_shop_python>" DD_META_PYTHON="$<TARGET_FILE_DIR:generated_metadomain_python>"
+  DD_METADOMAIN="${CMAKE_SOURCE_DIR}/domains/driftdomain" DD_META_INSTANCES="${CMAKE_SOURCE_DIR}/tests/fixtures/metadomain")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND UNIX AND NOT APPLE)
+  execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libasan.so OUTPUT_VARIABLE DD_ASAN_RUNTIME OUTPUT_STRIP_TRAILING_WHITESPACE)
+  execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++.so.6 OUTPUT_VARIABLE DD_CXX_RUNTIME OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(IS_ABSOLUTE "${DD_ASAN_RUNTIME}" AND IS_ABSOLUTE "${DD_CXX_RUNTIME}")
+    set(gen "${CMAKE_CURRENT_BINARY_DIR}/generated_shop_generated")
+    find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
+    add_library(shop_python_asan MODULE "${gen}/dd_python.cpp" "${gen}/dd_c.cpp" "${gen}/dd_store.cpp")
+    set_source_files_properties("${gen}/dd_python.cpp" "${gen}/dd_c.cpp" "${gen}/dd_store.cpp" PROPERTIES GENERATED ON)
+    add_dependencies(shop_python_asan generated_shop_generate)
+    target_include_directories(shop_python_asan PRIVATE "${gen}" "${gen}/include" runtime/include)
+    target_include_directories(shop_python_asan SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
+    target_link_libraries(shop_python_asan PRIVATE nlohmann_json::nlohmann_json)
+    target_compile_definitions(shop_python_asan PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
+    target_compile_options(shop_python_asan PRIVATE -g1 -fsanitize=address,undefined -fno-sanitize-recover=all)
+    target_link_options(shop_python_asan PRIVATE -fsanitize=address,undefined)
+    set_target_properties(shop_python_asan PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON PREFIX "" OUTPUT_NAME shop SUFFIX ".abi3.so"
+                                                      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shop_python_asan")
+    add_dependencies(test_python_face shop_python_asan)
+    target_compile_definitions(test_python_face PRIVATE DD_ASAN_RUNTIME="${DD_ASAN_RUNTIME} ${DD_CXX_RUNTIME}" DD_SHOP_ASAN="$<TARGET_FILE_DIR:shop_python_asan>")
+  endif()
+endif()
+add_test(NAME test_python_face COMMAND test_python_face)
+
+# drift::dd::python's unit tests: gtest in a module Python loads, as an extension links no libpython; test_python_units
+# starts the Python that runs them, and gtest's arguments are its own
+find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
+file(GLOB driftdomain_python_TESTS CONFIGURE_DEPENDS "tests/unit/drift/dd/python/test_*.cpp")
+add_library(python_units MODULE tests/unit/drift/dd/python/units.cpp ${driftdomain_python_TESTS})
+target_include_directories(python_units PRIVATE runtime/include tests/unit/drift/dd/python)
+target_include_directories(python_units SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
+target_compile_definitions(python_units PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
+set_target_properties(gtest PROPERTIES POSITION_INDEPENDENT_CODE ON)  # it goes inside a module
+target_link_libraries(python_units PRIVATE GTest::gtest)
+set_target_properties(python_units PROPERTIES PREFIX "" SUFFIX ".abi3.so" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python_units")
+add_executable(test_python_units tests/unit/drift/dd/python/launch.cpp)
+add_dependencies(test_python_units python_units)
+target_compile_definitions(test_python_units PRIVATE DD_PYTHON="${Python3_EXECUTABLE}" DD_UNITS="$<TARGET_FILE_DIR:python_units>")
+add_test(NAME test_python_units COMMAND test_python_units)
 
 # What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)

@@ -197,6 +197,47 @@ my_close(s);
 `tests/fixtures/capi/shop` is a shop written as a domain, and `tests/integration/drift/dd/generated/shop_scenarios.c`
 uses its layer from C.
 
+### Its Python module (DS-1364)
+
+With `PYTHON <module>` the domain also gets a Python module over that layer: `<module>.abi3.so` and its types,
+`<module>.pyi`, in the build's folder `my_domain_python`. The file holds the store too, needs no other library, and one
+build serves every CPython from 3.10 on.
+
+```cmake
+driftdomain_generate(my_domain DD domains/my PYTHON my)   # the target my_domain_python; needs Python.h
+```
+
+```python
+import my
+
+s = my.Store()
+s.load(open("instances.json").read())       # a dd-ir/0 document: all of it, or none
+ana = my.Customer(s, "ana", vip=True)       # made whole or not at all
+order = my.Order(s, "first", total=12, placed_by=ana)
+order.items.add(my.Item(s, "IT-1"))
+order.status = my.Status.paid               # or "paid"
+del order.total                             # its default, or no value: it reads None
+ana.orders                                  # an inverse: (<Order first>,)
+s.find(my.Customer, "ana") == ana           # None when there is none
+for f in s.check():                         # what dd check finds over the same data
+    print(f.code, f.severity, f.entity, f.message)
+s.delete(ana)
+```
+
+- **An object is a reference** to what the store holds: two of one entity are equal, and what one writes the other reads.
+  It keeps its store alive.
+- **Names are the .dd's**, with `_` for what Python takes in no name (`placed-by` is `placed_by`). A Python keyword, a
+  class called `Store`, `Entity`, `Refs` or `Finding`, and a ref or an inverse called as an attribute of its kind end in
+  one more `_`.
+- **A ref that names one entity** is that entity or None; one that names many is a sequence with `add`, `remove` and
+  `clear`. Both take a name too, which may name nothing yet: only what it names is read.
+- **A list, a set or a map is read as a tuple, a frozenset or a read-only mapping**, and changed by assigning it. A date
+  and a duration are texts.
+- **A refusal is an exception** and changes nothing: `TypeError`, `ValueError`, or `ReferenceError` for a deleted entity.
+- Threads may share a store: each call holds the GIL.
+
+`tests/integration/drift/dd/generated/shop_scenarios.py` uses the shop's from Python.
+
 ## The driftspec domain, as ds's own C++ (DS-968)
 
 DriftSpec's domain is driftspec's own (DS-1190): `domains/driftspec` in `.dd` (from the PoC, `spike/dd-poc-domains`

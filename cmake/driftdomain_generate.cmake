@@ -1,4 +1,4 @@
-# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>] [C_API <prefix>])
+# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>] [C_API <prefix>] [PYTHON <module>])
 #
 # A domain's C++, generated at build time and built: the static library <target> (a struct per entity, an enum class
 # per enum, the store with a relation table per ref, the free checks, every rule and check of the domain) and the
@@ -10,13 +10,17 @@
 #
 # With C_API, also the domain's C layer (DS-1363): the shared library <target>_c, whose header is <prefix>.h and whose
 # only symbols are the functions it declares, each opening with <prefix>_.
+#
+# With PYTHON, also the domain's Python module over that layer (DS-1364), whose prefix is the module's name when C_API
+# gives none: the target <target>_python, <module>.abi3.so and its types <module>.pyi in the folder <target>_python of the
+# build. It needs CPython's headers and no other library, and one build serves every CPython from 3.10 on.
 set(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "")
 set(DRIFTDOMAIN_DD "" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(DRIFTDOMAIN_CLANG_FORMAT clang-format)
 
 function(driftdomain_generate target)
-  cmake_parse_arguments(GEN "" "IR;REVISION;C_API" "DD" ${ARGN})
+  cmake_parse_arguments(GEN "" "IR;REVISION;C_API;PYTHON" "DD" ${ARGN})
   set(gen "${CMAKE_CURRENT_BINARY_DIR}/${target}_generated")
   set(source "")
   foreach(path ${GEN_DD} ${GEN_IR})
@@ -28,10 +32,17 @@ function(driftdomain_generate target)
   if(GEN_REVISION)
     list(APPEND options --revision "${GEN_REVISION}")
   endif()
+  if(GEN_PYTHON AND NOT GEN_C_API)
+    set(GEN_C_API "${GEN_PYTHON}")
+  endif()
   set(c_files "")
   if(GEN_C_API)
     list(APPEND options --c-api "${GEN_C_API}")
     set(c_files "${gen}/dd_c.cpp" "${gen}/${GEN_C_API}.h")
+  endif()
+  if(GEN_PYTHON)
+    list(APPEND options --python "${GEN_PYTHON}")
+    list(APPEND c_files "${gen}/dd_python.cpp" "${gen}/${GEN_PYTHON}.pyi")
   endif()
   if(DRIFTDOMAIN_CLANG_FORMAT)
     list(APPEND options --clang-format "${DRIFTDOMAIN_CLANG_FORMAT}")
@@ -100,6 +111,31 @@ function(driftdomain_generate target)
       target_link_options(${target}_c PRIVATE "LINKER:--version-script=${gen}/exports.map")
       set_target_properties(${target}_c PROPERTIES LINK_DEPENDS "${gen}/exports.map")
     endif()
+  endif()
+
+  if(GEN_PYTHON)
+    find_package(Python3 3.10 COMPONENTS Interpreter Development.Module)
+    if(NOT Python3_Development.Module_FOUND)
+      message(FATAL_ERROR "driftdomain_generate(${target} PYTHON ${GEN_PYTHON}): ${Python3_EXECUTABLE} has no headers (Python.h) of CPython 3.10 or later, and a Python module needs them")
+    endif()
+    # the C layer's object is in the module, not beside it: one file to import
+    add_library(${target}_python MODULE "${gen}/dd_python.cpp" $<TARGET_OBJECTS:${target}_c>)
+    add_dependencies(${target}_python ${target}_generate)
+    target_include_directories(${target}_python SYSTEM PRIVATE ${Python3_INCLUDE_DIRS})
+    target_compile_definitions(${target}_python PRIVATE PY_SSIZE_T_CLEAN Py_LIMITED_API=0x030A0000)
+    target_link_libraries(${target}_python PRIVATE ${target})
+    set_target_properties(${target}_python PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_VISIBILITY_PRESET hidden
+                                                      VISIBILITY_INLINES_HIDDEN ON PREFIX "" OUTPUT_NAME "${GEN_PYTHON}" SUFFIX ".abi3.so"
+                                                      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${target}_python")
+    if(APPLE)
+      target_link_options(${target}_python PRIVATE "LINKER:-undefined,dynamic_lookup")
+    elseif(UNIX)
+      file(CONFIGURE OUTPUT "${gen}/python.map" CONTENT "{ global: PyInit_@GEN_PYTHON@; local: *; };\n" @ONLY)
+      target_link_options(${target}_python PRIVATE "LINKER:--version-script=${gen}/python.map")
+      set_target_properties(${target}_python PROPERTIES LINK_DEPENDS "${gen}/python.map")
+    endif()
+    add_custom_command(TARGET ${target}_python POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy "${gen}/${GEN_PYTHON}.pyi"
+                                                                  "${CMAKE_CURRENT_BINARY_DIR}/${target}_python/${GEN_PYTHON}.pyi")
   endif()
 
   add_executable(${target}_check "${gen}/dd_check.cpp")
