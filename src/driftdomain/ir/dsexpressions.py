@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 from driftdomain.ir.dsdomain import DsDomain
+from driftdomain.ir.dsforms import DsForms
 from driftdomain.ir.names import Names
 
 
@@ -89,6 +90,8 @@ class DsExpressions:
     def equality(self, e: dict, op: str) -> str:
         """== or !=: two numbers compared as numbers when either side is one (DS-1063); else two texts, the literal on
         the right (std::string == const char*)."""
+        if (plain := DsForms.plain(e, op)) is not e:
+            return self.expr(plain)
         if self.numeric(e["l"]) or self.numeric(e["r"]):
             return f"({self.number(e['l'])} {op} {self.number(e['r'])})"
         left, right = self.expr(e["l"]), self.expr(e["r"])

@@ -2259,6 +2259,12 @@ package driftdomain@driftdomain {
         + kinds_source() -> str { @requirement REQ-01658-1 }   // appendKinds: every kind, in the mapping's table order
       }
     }
+    module dsforms {
+      class DsForms {                          // a flag against true and a count against zero, as a diagnostic says them, in ds's own forms (DS-1379)
+        @requirement REQ-01434-1
+        + static plain(e: dict, op: str) -> dict
+      }
+    }
     module dsexpressions {
       class DsExpressions {
         @requirement REQ-00905-1
