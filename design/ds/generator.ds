@@ -1873,7 +1873,7 @@ package driftdomain@driftdomain {
       }
     }
     requirement REQ-01763-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked for a module's name, a domain's Python module over its C layer, built as one extension file that needs no other library and serves every CPython from 3.10 on
       text:
