@@ -250,8 +250,37 @@ def findings_of(document):
     sys.stdout.buffer.write(s.findings_json().encode())  # its bytes: Windows writes a text's lines its own way
 
 
+class HeapEntry(ctypes.Structure):
+    """Windows' PROCESS_HEAP_ENTRY: a block of a heap, and what HeapWalk goes on from."""
+    _fields_ = [("data", ctypes.c_void_p), ("size", ctypes.c_uint32), ("overhead", ctypes.c_uint8), ("region", ctypes.c_uint8),
+                ("flags", ctypes.c_uint16), ("rest", ctypes.c_void_p * 3)]
+    BUSY = 4
+
+
+def held_on_windows():
+    """The bytes of the process's heap in use: Python's C library and the module's own both allocate there."""
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetProcessHeap.restype = ctypes.c_void_p
+    kernel.HeapWalk.argtypes = [ctypes.c_void_p, ctypes.POINTER(HeapEntry)]
+    kernel.HeapLock.argtypes = kernel.HeapUnlock.argtypes = [ctypes.c_void_p]
+    heap, entry, held = kernel.GetProcessHeap(), HeapEntry(), 0
+    at = ctypes.pointer(entry)
+    assert kernel.HeapLock(heap)
+    try:
+        while kernel.HeapWalk(heap, at):
+            if entry.flags & HeapEntry.BUSY:
+                held += entry.size
+        ended = ctypes.get_last_error()
+    finally:
+        kernel.HeapUnlock(heap)
+    assert ended == 259, f"HeapWalk stopped before the heap's end: error {ended}"  # ERROR_NO_MORE_ITEMS
+    return held
+
+
 def held_bytes():
     """The bytes the process holds: every allocation's under ASan, else the C library's."""
+    if sys.platform == "win32":
+        return held_on_windows()
     process = ctypes.CDLL(None)
     try:
         count = process.__sanitizer_get_current_allocated_bytes
@@ -282,6 +311,10 @@ def leaks_nothing(rounds):
     least, or 16 bytes, malloc's least. Python's own caches fill for some hundreds of rounds, then come and go: a stretch
     that does not grow comes soon, and with a leak never."""
     rounds = int(rounds)
+    empty = held_bytes()
+    block = ctypes.create_string_buffer(100_000)
+    assert held_bytes() - empty >= len(block), "a block held is not seen, and a leak would not be"
+    del block
     grown, before = [], None
     for _ in range(20):
         for _ in range(rounds):
