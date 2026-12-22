@@ -48,6 +48,7 @@ TEST_F(TestDdFactsDomain, HoldsEveryDeclarationOfTheDriftspecDomainAsOneEntity) 
     expected["code"] += dom.value("codes", Json::array()).size();
     expected["relation"] += dom.value("relations", Json::array()).size();
     expected["type"] += dom.value("types", Json::array()).size();
+    expected["tag"] += dom.value("tags", Json::array()).size();  // the semantic groups it declares (DS-1376)
     expected["words"] += dom.value("words", Json::object()).size();
     for (const char* group : {"traits", "entities"})
       for (const Json& x : dom.value(group, Json::array())) {
