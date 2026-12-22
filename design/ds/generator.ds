@@ -1377,6 +1377,8 @@ package driftdomain@driftdomain {
         + static version() -> str
         + header() -> str
         + files() -> dict[str, str]
+        + python: str | None { @requirement REQ-01763-1 }   // the domain's Python module, when one is asked for
+        + formatted(rel: str, text: str) -> str { @requirement REQ-01763-1 }
         + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
         + typescript: bool { @requirement REQ-01764-1 }   // whether that layer's TypeScript face is written too
         + write(out: Path) -> list[Path]
@@ -1964,6 +1966,61 @@ package driftdomain@driftdomain {
         + element(text: str, enums: dict[str, Enumeration]) -> str
         + static crossing(a: Attribute) -> str
         + static parts(text: str, enums: dict[str, Enumeration]) -> tuple[str, str]
+      }
+    }
+    requirement REQ-01763-1 {
+      status: approved
+      @refines REQ-01684-1
+      title: The generator shall write, when asked for a module's name, a domain's Python module over its C layer, built as one extension file that needs no other library and serves every CPython from 3.10 on
+      text:
+        DS-1364. driftdomain_generate(<target> ... PYTHON <module>) also writes dd_python.cpp, the tables of the domain's
+        kinds, members and enums that drift::dd::python makes the module of, and <module>.pyi, its types for editors and
+        type checkers; and builds <module>.abi3.so, with the store and its C layer inside, on CPython's stable API.
+        A member is named as in the .dd, with an underscore for what Python takes in no name; a Python keyword, a class
+        called as one of the module's own, and a ref or an inverse called as an attribute of its kind, or an inverse as a
+        ref, take one more underscore at the end. Any other two names Python would spell alike are refused when generating.
+      rationale:
+        The epic DS-1361's decision 7: CPython's C API and no dependency, by the technique of October's spike, generated
+        from the .dd's IR. On the stable API one build serves every Python, so a domain is one wheel per platform
+        (DS-1365), and the runtime is written once, not per domain.
+      tags: architecture, dd, generator, python
+    }
+
+    verification VER-01763-1 {
+      status: approved
+      @requirement REQ-01763-1
+      title: Integration tests confirm that the modules of the shop and of the metadomain, whose kinds and members have names Python and the module keep for themselves, are built and imported, and find what dd check finds
+      text:
+        DS-1364. The metadomain declares kinds called entity and ref and attributes called name; its module and the
+        shop's are built by driftdomain_generate and imported by the Python that runs the build.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheShopsInstancesFindWhatDdCheckFinds
+        tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheMetadomainsInstancesFindWhatDdCheckFinds
+    }
+    module pyface {
+      class PyFace {                           // a domain's Python module: its tables and its types, over CLayer
+        @requirement REQ-01763-1
+        + refs layer: CLayer
+        + refs model: Model
+        + module: str
+        + classes: dict[str, str]              // a kind's class, by its qualified name
+        + enums: dict[str, Enumeration]        // by class name
+        + files() -> dict[str, str]
+        + static spelled(name: str) -> str
+        + static apart(name: str) -> str
+        + named_enums() -> dict[str, Enumeration]
+        + inverses(k: Kind) -> set[str]
+        + members(k: Kind) -> list[tuple[str, object]]
+        + static form(a: Attribute) -> str
+        + row(name: str, m: object) -> str
+        + source() -> str
+        + value(a: Attribute, written: bool) -> str
+        + static collected(form: str, held: str, written: bool) -> str
+        + nested(text: str) -> str
+        + target(qualified: str) -> str
+        + annotated(name: str, m: object) -> tuple[str, str | None]
+        + types() -> str
       }
     }
     module dsdomain {

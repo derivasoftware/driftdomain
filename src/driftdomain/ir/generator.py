@@ -9,6 +9,7 @@ from driftdomain.ir.clayer import CLayer
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.headers import Headers
 from driftdomain.ir.model import Model
+from driftdomain.ir.pyface import PyFace
 from driftdomain.ir.store import Store
 from driftdomain.ir.tsface import TsFace
 
@@ -53,12 +54,15 @@ int main(int argc, char** argv) {
 """
 
     def __init__(self, model: Model, source: str, revision: str | None = None, formatter: Formatter | None = None,
-                 c_api: str | None = None, typescript: bool = False):
+                 c_api: str | None = None, python: str | None = None, typescript: bool = False):
         self.model: Model = model
         self.source: str = self.relative(source)  # the domain as the build names it: its .dd files or its IR
         self.revision: str | None = revision  # the revision of the repository that holds the domain, when given
         self.formatter: Formatter = formatter or Formatter(None, None)
         self.c_api: str | None = c_api  # the prefix of the domain's C layer, when one is asked for (DS-1363)
+        if python and not c_api:
+            raise ValueError("a Python module is made over the domain's C layer: give its prefix too")
+        self.python: str | None = python  # the domain's Python module, when one is asked for (DS-1364)
         self.typescript: bool = typescript  # whether the C layer's TypeScript face is written too (DS-1367)
 
     @classmethod
@@ -77,13 +81,22 @@ int main(int argc, char** argv) {
         files = {f"include/{p}": text for p, text in Headers(self.model).files().items()}
         files.update(Store(self.model, live=bool(self.c_api)).files())
         if self.c_api:
-            files.update(CLayer(self.model, self.c_api).files())
+            layer = CLayer(self.model, self.c_api)
+            files.update(layer.files())
+            if self.python:
+                files.update(PyFace(layer, self.python).files())
         if self.typescript:
             if not self.c_api:
                 raise ValueError("a TypeScript face is over the C layer: give its prefix too")
             files.update({f"typescript/{name}": text for name, text in TsFace(self.model, self.c_api).files().items()})
         files["dd_check.cpp"] = self.MAIN
-        return {rel: self.formatter.format(self.header() + text, rel) for rel, text in files.items()}
+        return {rel: self.formatted(rel, text) for rel, text in files.items()}
+
+    def formatted(self, rel: str, text: str) -> str:
+        """A file headed, and formatted when it is C++; a Python stub's header is its comment."""
+        if rel.endswith(".pyi"):
+            return "#" + self.header().removeprefix("//") + text
+        return self.formatter.format(self.header() + text, rel)
 
     def write(self, out: Path) -> list[Path]:
         """Every file written under `out`, one left untouched when its text is the same (so a build sees no change)."""
@@ -111,7 +124,8 @@ int main(int argc, char** argv) {
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
         """python -m driftdomain.ir <ir.json> --out <dir> [--source S] [--revision R] [--clang-format B]
-        [--style-file F] [--c-api PREFIX [--typescript]]: 0 when written; an IR it cannot generate raises."""
+        [--style-file F] [--c-api PREFIX [--typescript]] [--python MODULE]: 0 when written; an IR it cannot generate
+        raises."""
         ap = argparse.ArgumentParser(prog="python -m driftdomain.ir")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--out", type=Path, required=True)
@@ -121,11 +135,13 @@ int main(int argc, char** argv) {
         ap.add_argument("--style-file", dest="style_file", type=Path, help="its style (default: driftdomain's)")
         ap.add_argument("--c-api", dest="c_api", help="also the domain's C layer, <PREFIX>.h, its names opening with PREFIX")
         ap.add_argument("--typescript", action="store_true", help="also the C layer's TypeScript face, in <out>/typescript")
+        ap.add_argument("--python", help="also the domain's Python module over that layer, MODULE, and its types")
         args = ap.parse_args(argv)
         model = Model.read(args.ir)
         style = args.style_file or Installed().style_file()
         formatter = Formatter(args.clang_format, style if style.exists() else None)
-        files = Generator(model, args.source or str(args.ir), args.revision, formatter, args.c_api, args.typescript).write(args.out)
+        files = Generator(model, args.source or str(args.ir), args.revision, formatter, args.c_api, python=args.python,
+                          typescript=args.typescript).write(args.out)
         print(f"driftdomain ir: {len(model.kinds)} entities, {len(model.enums)} enums, {len(model.checks)} checks, "
               f"{len(files)} files -> {args.out}")
         return 0
