@@ -142,8 +142,11 @@ RuleView* RuleViews::of(const std::string& code, const std::string& node) {
   RuleView* first = nullptr;
   for (std::size_t i = 0; i < rules_.size(); ++i) {
     if (codes_[i] != code) continue;
+    const std::vector<std::string>& bound = rules_[i].covers;  // a kind it binds counts though the document lacks it
     const std::vector<RuleReach>& on = rules_[i].applies;
-    if (std::any_of(on.begin(), on.end(), [&](const RuleReach& a) { return a.node == node; })) return &rules_[i];
+    if (std::find(bound.begin(), bound.end(), node) != bound.end() ||
+        std::any_of(on.begin(), on.end(), [&](const RuleReach& a) { return a.node == node; }))
+      return &rules_[i];
     if (!first) first = &rules_[i];
   }
   return first;
