@@ -8,3 +8,4 @@ build/
 /.publish/
 /.ds/
 /.regenerate/
+/.domain-wheel/

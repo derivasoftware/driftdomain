@@ -166,6 +166,25 @@ python-wheel:
       junit: wheel.junit.xml
     expire_in: 1 week
 
+# A domain's wheel, as its author and its user meet it (DS-1365): the shop, a project with driftdomain installed from the
+# wheel this pipeline built and no checkout, builds its own wheel; that one alone is installed in another new venv, where
+# a program in Python feeds the shop and finds what dd check finds.
+domain-wheel:
+  extends: [.on-mr]
+  stage: test
+  needs: [python-wheel]
+  script:
+    - set -euo pipefail
+    - rm -rf .domain-wheel && python3 -m venv .domain-wheel && . .domain-wheel/bin/activate
+    - pip install -q pytest dist/driftdomain-*.whl
+    - python -m pytest -q -rs -p no:cacheprovider tests/integration/wheel --junitxml=domain-wheel.junit.xml
+  artifacts:
+    when: always
+    paths: [domain-wheel.junit.xml]
+    reports:
+      junit: domain-wheel.junit.xml
+    expire_in: 1 week
+
 # The files driftdomain generates from its own metadomain (DS-1353, REQ-01754-1): dd's layer of rules, src/dd/SceneLooks.cpp,
 # made again by the wheel this pipeline built (its dd and its generators) and compared byte for byte with the copy
 # checked in, as driftspec's regenerate job holds ds's generated files. A file that differs fails it: run

@@ -29,6 +29,10 @@ class Installed:
         """The include folder a generated store compiles with: drift/dd/store and, in the wheel, nlohmann/json.hpp."""
         return self.root / "runtime" / "include"
 
+    def cmake(self) -> Path:
+        """The folder find_package(driftdomain) takes as driftdomain_DIR: driftdomain_generate and driftdomain_wheel (DS-1365)."""
+        return self.root / "cmake"
+
     def style_file(self) -> Path:
         """driftdomain's clang-format style."""
         return self.root / ("clang-format" if self.wheel() else ".clang-format")

@@ -14,8 +14,20 @@
 # With PYTHON, also the domain's Python module over that layer (DS-1364), whose prefix is the module's name when C_API
 # gives none: the target <target>_python, <module>.abi3.so and its types <module>.pyi in the folder <target>_python of the
 # build. It needs CPython's headers and no other library, and one build serves every CPython from 3.10 on.
-set(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "")
-set(DRIFTDOMAIN_DD "" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
+get_filename_component(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+set(DRIFTDOMAIN_ROOT "${DRIFTDOMAIN_ROOT}" CACHE INTERNAL "")
+if(EXISTS "${DRIFTDOMAIN_ROOT}/BUILD_INFO")  # installed from the wheel (DS-1365): the root is the package, dd in it
+  get_filename_component(packages "${DRIFTDOMAIN_ROOT}/.." ABSOLUTE)
+  set(DRIFTDOMAIN_PACKAGES "${packages}" CACHE INTERNAL "")
+  set(DRIFTDOMAIN_STYLE "${DRIFTDOMAIN_ROOT}/clang-format" CACHE INTERNAL "")
+  set(shipped_dd "${DRIFTDOMAIN_ROOT}/bin/dd")
+else()
+  set(DRIFTDOMAIN_PACKAGES "${DRIFTDOMAIN_ROOT}/src" CACHE INTERNAL "")
+  set(DRIFTDOMAIN_STYLE "${DRIFTDOMAIN_ROOT}/.clang-format" CACHE INTERNAL "")
+  set(shipped_dd "")
+endif()
+set(DRIFTDOMAIN_NOTICES "${DRIFTDOMAIN_ROOT}/THIRD_PARTY_NOTICES.md" CACHE INTERNAL "")
+set(DRIFTDOMAIN_DD "${shipped_dd}" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(DRIFTDOMAIN_CLANG_FORMAT clang-format)
 
@@ -76,17 +88,17 @@ function(driftdomain_generate target)
     message(FATAL_ERROR "driftdomain_generate(${target}): give DD <files> or IR <file>")
   endif()
 
-  file(GLOB generator_files "${DRIFTDOMAIN_ROOT}/src/driftdomain/ir/*.py")
+  file(GLOB generator_files "${DRIFTDOMAIN_PACKAGES}/driftdomain/ir/*.py")
   set(stamp "${gen}/generated.stamp")
   # the stamp is the output: the generator leaves a file whose text is the same untouched, so nothing it did not
   # change is compiled again, and the command still runs once per change of its inputs
   add_custom_command(
     OUTPUT "${stamp}"
     BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp" ${c_files}
-    COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${DRIFTDOMAIN_ROOT}/src" "${Python3_EXECUTABLE}" -m driftdomain.ir
+    COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${DRIFTDOMAIN_PACKAGES}" "${Python3_EXECUTABLE}" -m driftdomain.ir
             "${ir}" --out "${gen}" ${options}
     COMMAND ${CMAKE_COMMAND} -E touch "${stamp}"
-    DEPENDS "${ir}" ${generator_files} "${DRIFTDOMAIN_ROOT}/.clang-format"
+    DEPENDS "${ir}" ${generator_files} "${DRIFTDOMAIN_STYLE}"
     COMMENT "driftdomain: generating ${target}"
     VERBATIM)
   add_custom_target(${target}_generate DEPENDS "${stamp}")

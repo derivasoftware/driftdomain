@@ -112,6 +112,11 @@ if(DRIFTDOMAIN_WHEEL)
   install(DIRECTORY runtime/include/drift DESTINATION driftdomain/runtime/include COMPONENT wheel)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
+  # the functions that build a domain and its wheel, for find_package(driftdomain) (DS-1365), and the notices a domain's
+  # wheel carries, as it compiles the JSON library in
+  install(FILES cmake/driftdomain-config.cmake cmake/driftdomain_generate.cmake cmake/driftdomain_read.cmake cmake/driftdomain_wheel.cmake
+          DESTINATION driftdomain/cmake COMPONENT wheel)
+  install(FILES THIRD_PARTY_NOTICES.md DESTINATION driftdomain COMPONENT wheel)
   install(DIRECTORY "${driftcore_SOURCE_DIR}/python/drift_core" DESTINATION . COMPONENT wheel PATTERN __pycache__ EXCLUDE)
 endif()
 
