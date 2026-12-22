@@ -1141,132 +1141,6 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_ds_generator_refusals.cpp::TestDsGeneratorRefusals.RefusesACheckDsModelCannotSay
     }
 
-    requirement REQ-01685-1 {
-      status: draft
-      @refines REQ-01684-1
-      @refines REQ-01678-1
-      title: The Python generator shall write, from a domain's dd-ir/0, one Pydantic model per kind, its base the kind's parent, its fields the kind's attributes as the domain types them, its refs as the ids they name, its enums as text-valued enums, with a header naming the generator, its version, the domain and its revision
-      text:
-        python -m driftdomain.ir.pygenerator <ir.json> --out <folder> [--source S] [--revision R] writes one package
-        that imports pydantic 2 and nothing of driftdomain: _runtime.py (the root, the Index and REFS), _enums.py, a
-        module per domain module (structure.members.method is in structure_members) and an __init__.py that gives
-        every name and KINDS; a generated module a domain module no longer has is removed. A folder holding a .py
-        without this generator's header, two domain modules spelt as one Python module (or as _runtime or _enums),
-        and modules taking bases from one another are refused. Each kind is a frozen class in the IR's order, bases
-        first, under DomainEntity (id, name) or its parent's class; its docstring is the kind's meaning, its dd_kind
-        its qualified name (REQ-01680-1); an abstract kind refuses construction. Text, date and duration are str, a
-        quantity float; a list is a tuple, a set a frozenset, a map a dict, an enum inside any of them its enum class;
-        an optional attribute with no default may be None, a default is kept. A name Python cannot spell is a field
-        with the .dd name as its alias. A ref is a field of ids: one, or a tuple of them. A ref named as an attribute
-        of its kind is the property <name>_ref, its ids field named as any ref's, with no alias. Two kinds or enums
-        spelt alike in Python, or two members of one kind, are refused: exit 2, the reason on stderr, nothing
-        written.
-      rationale:
-        DS-1170 (S1, DS-1194), the Owner's ask of 2026-12-15: a tool's domain as Python objects, generated from its
-        .dd, for the release of 2026-12-19. His rulings: pydantic an extra of the tool that ships the module, refs as
-        ids with navigation properties, no domain validators. Measured with pydantic 2.14.4 over ds's own design
-        (5,703 entities): model_validate 5.5 ms. The checked-in module and its regeneration gate are driftspec's (S2).
-        It refines REQ-01678-1 (dd generates each tool's domain, approved) and REQ-01684-1 (a typed face, a
-        METADOMAIN-2 recommendation the Owner has not confirmed); it stays OPEN until he answers on REQ-01684-1
-        (code-f3's ruling, 2026-12-15).
-      tags: generator, python, drift-family
-    }
-
-    verification VER-01685-1 {
-      status: draft
-      @requirement REQ-01685-1
-      title: Integration tests confirm the shop module byte for byte and typed as its domain says, and the driftspec module's classes under their parents' classes
-      text: DS-1170. The shop fixture domain (tests/fixtures/pygenerator) holds an abstract base, enums, a set of enums, a family, a quantity, a map, a keyword-named attribute and a ref named as an attribute of its kind; its module is regenerated as the test's docstring says, and compared with its header at the version it names, so a version bump leaves it as it is. The driftspec case reads domains/driftspec with dd and skips naming why without one.
-      method: test
-      tests:
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_builds_a_kinds_validator_on_its_first_use_not_at_import
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_an_entity_sets_its_private_state_once_whatever_its_depth_and_a_subclass_keeps_its_own_post_init
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
-    }
-
-    requirement REQ-01686-1 {
-      status: draft
-      @refines REQ-01684-1
-      @refines REQ-01678-1
-      title: The Python generator shall give each generated kind read-only properties that follow its refs and their inverses to the typed instances a host resolves
-      text:
-        A ref's property gives the entity its id names, or None, or the tuple of them; an inverse's property, on the
-        kind the ref names and the kinds descending from it, gives the entities whose ref names this one. The host
-        binds a model's entities with the module's Index; an entity in none says so (LookupError). An id a ref names
-        that the model has none of is open, as METADOMAIN-2 calls a dangling reference: the property gives None for
-        a ref of one and leaves it out of a ref of many, and the Index lists it among its open ids. Entities are
-        equal by kind and fields, whatever their Index.
-      rationale:
-        DS-1170, the Owner's ruling of 2026-12-15 (refs as ids plus navigation properties). It refines REQ-01678-1
-        and REQ-01684-1 and stays OPEN until the Owner answers on REQ-01684-1, as REQ-01685-1 says.
-      tags: generator, python, drift-family
-    }
-
-    verification VER-01686-1 {
-      status: draft
-      @requirement REQ-01686-1
-      title: Integration tests follow refs both ways through an Index, over the shop and driftspec's requirement and verification
-      method: test
-      tests:
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_types_its_fields_and_follows_its_refs
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_driftspec_entities_follow_their_refs_and_a_user_subclass_validates
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_an_index_builds_its_inverse_refs_on_their_first_use
-    }
-
-    requirement REQ-01687-1 {
-      status: draft
-      @refines REQ-01684-1
-      title: The generated Python module shall give the table of its classes by qualified kind name, the table equal to the domain's kinds
-      text: KINDS maps each kind's qualified name to its class, in the IR's order; REFS each kind's refs, its own and inherited, to the fields holding their ids.
-      rationale: DS-1170. REQ-01684-1's test of a typed face, its table equal to the loaded one, for the Python face.
-      tags: generator, python, drift-family
-    }
-
-    verification VER-01687-1 {
-      status: draft
-      @requirement REQ-01687-1
-      title: An integration test confirms KINDS of the module generated from driftspec's domain is the domain's kinds as dd reads them
-      method: test
-      tests:
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_driftspec_module_has_a_class_per_kind_based_on_its_parent
-    }
-
-    requirement REQ-01690-1 {
-      status: draft
-      @refines REQ-01685-1
-      title: The Python generator shall write, beside the package, the package's design in DriftSpec, written from the domain's IR apart from the code, each class with its bases, fields and properties and each enum with its members
-      text:
-        With --design <file.ds> --package <P> [--module kinds] [--requirement R ...] it writes a module of the package
-        P holding a module per Python module of the package, but its __init__.py, from the IR by the package's rules:
-        each enum with its members; each kind's class under its parent's class (the root's under BaseModel), with its
-        class variables, its own attributes as the domain types them, the ids of its own refs, the property following
-        each and the inverses naming it; the runtime's DomainEntity and Index with the members their code has. Each
-        part names the requirements given. Its first line is the package's header, as a comment: the host checks it
-        in and regenerates it with the package. The design read back from the written code (PyDesign) equals it, line
-        for line: the generator's tests hold the two outputs to one another. The two share only the generator's
-        naming (PyNames: class and field names) and typing (PyTypes: annotations), which the goldens hold.
-      rationale:
-        DS-1170: a host's diagnose holds code it has no design of as an error (ds's W-CODE-NO-DESIGN); the package is
-        generated, so its design is too. Written from the IR, not read from the code (DS-1215, w2:pC's point on
-        !127): the host's E-DRIFT then compares two outputs of one IR, so a bug in what members a class has, their
-        bases, ref ids, properties or inverses shows as a drift. A bug in the shared naming or typing shows in both
-        alike: the goldens are its guard; giving the design its own naming and typing is DS-1218 (after the
-        release, code-f3).
-      tags: generator, python, drift-family
-    }
-
-    verification VER-01690-1 {
-      status: draft
-      @requirement REQ-01690-1
-      title: Integration tests find the shop package's design the one checked in, and for shop and driftspec the design written from the IR the one read back from the written code, line for line
-      method: test
-      tests:
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_shop_module_is_the_one_checked_in
-        tests/integration/python/test_pygenerator_domain.py::TestPyGeneratorDomain::test_the_design_from_the_ir_is_the_one_read_from_the_code
-    }
-
     requirement REQ-01753-1 {
       status: approved
       @refines REQ-01752-1
@@ -2514,106 +2388,17 @@ package driftdomain@driftdomain {
         + static main(argv: list[str] | None) -> int
       }
     }
-    module pygenerator {
-      class PyGenerator {                      // a domain's kinds as one module of Pydantic models (DS-1170)
-        @requirement REQ-01685-1
-        @requirement REQ-01686-1
-        @requirement REQ-01687-1
-        + refs model: Model
-        + source: str
-        + revision: str | None
-        + names: dict[str, str]   // each kind's class name, by its qualified name
-        + meanings: dict[str, dict]
-        + refuse_clashes() -> None   // two top-level names alike in Python
-        + header() -> str
-        + module_of(k: Kind) -> str   // its domain module, dots as underscores
-        + modules() -> dict[str, list[Kind]]
-        + files() -> dict[str, str] { @requirement REQ-01685-1 @requirement REQ-01687-1 }   // the package, by file
-        + refuse_cycles(modules: dict[str, list[Kind]]) -> None
-        + opening(what: str) -> str
-        + static import_line(module: str, names: list[str], indent: str) -> str
-        + static generated(path: Path) -> bool   // its first line is this generator's header
-        + static write(out: Path, files: dict[str, str]) -> None
-        + runtime_file() -> str
-        + enums_file() -> str
-        + module_file(module: str, kinds: list[Kind]) -> str
-        + init_file(modules: dict[str, list[Kind]]) -> str { @requirement REQ-01687-1 }
-        + enums() -> str
-        + kind(k: Kind) -> str
-        + static claim(k: Kind, name: str, what: str, used: set[str]) -> None   // a member's Python name, taken once
-        + attribute_fields(k: Kind, inherited: set[str], used: set[str]) -> list[str]
-        + ref_members(k: Kind, inherited: set[str], used: set[str]) -> tuple[list[str], list[str]] { @requirement REQ-01686-1 }
-        + inverse_members(k: Kind, inherited: set[str], used: set[str]) -> list[str] { @requirement REQ-01686-1 }
-        + static docstring(text: str) -> str
-        + static field(name: str, written: str, annotation: str, default: str | None) -> str
-        + ref_names(r: Ref) -> tuple[str, str]   // its property and its field of ids
-        + shadowed(r: Ref) -> bool   // an attribute of its kind has its name
-        + targets(target: str) -> str
-        + forward(r: Ref, name: str, field: str) -> str { @requirement REQ-01686-1 }
-        + inverse(refs: list[Ref], name: str) -> str { @requirement REQ-01686-1 }
-        + inverses(k: Kind) -> dict[str, list[Ref]] { @requirement REQ-01686-1 }
-        + base_attributes(k: Kind) -> set[str]
-        + inherited(k: Kind) -> set[str]
-        + static key(r: Ref) -> str
-        + tables_refs() -> str
-        + static main(argv: list[str] | None) -> int
-      }
-    }
-    module pyirdesign {
-      class PyIRDesign {                       // a domain's package as a DriftSpec module, from its IR (DS-1215)
-        @requirement REQ-01690-1
-        + refs model: Model
-        + package: str
-        + module: str
-        + requirements: list[str]
-        + header: str
-        + names: dict[str, str]
-        + text() -> str
-        + block(classes: list[tuple[str, list[str]]]) -> str
-        + enums() -> str
-        + static module_of(k: Kind) -> str
-        + kind(k: Kind) -> str
-        + attributes(k: Kind) -> list
-        + refs(k: Kind) -> list[Ref]
-        + static ids(r: Ref) -> str
-        + follows(k: Kind, r: Ref) -> str
-        + typed(r: Ref) -> str
-        + inverses(k: Kind) -> list[tuple[str, str]]
-      }
-    }
-    module pydesign {
-      class PyDesign {                         // the package's design read back from its code: the tests' second output (DS-1215)
-        @requirement REQ-01690-1
-        + files: dict[str, str]
-        + package: str
-        + module: str
-        + requirements: list[str]
-        + header: str
-        + text() -> str
-        + file(name: str, text: str) -> str
-        + cls(node: ast.ClassDef) -> str
-        + static held(s: ast.stmt) -> str   // the fields __init__ gives an instance
-        + member(s: ast.stmt) -> str
-        + static method(s: ast.FunctionDef) -> str
-      }
-    }
     module pytypes {
-      class PyTypes {                          // an attribute's Python annotation and default
-        @requirement REQ-01685-1
-        + static element(text: str, enums: dict[str, Enumeration] | None) -> str
+      class PyTypes {                          // a value's Python annotation, and a map's types apart
+        @requirement REQ-01763-1
+        + static element(text: str) -> str
         + static split(pair: str) -> tuple[str, str]
-        + static value(a: Attribute) -> str
-        + static annotation(a: Attribute) -> str
-        + static default(a: Attribute) -> str | None
-        + static literal(value: object, enum: str | None, text: str, enums: dict[str, Enumeration]) -> str
-        + static collection(value: list, outer: str, inner: str, enums: dict[str, Enumeration]) -> str
       }
     }
     module pynames {
-      class PyNames {                          // the Python spelling of kinds and fields
-        @requirement REQ-01685-1
+      class PyNames {                          // the class names of a domain's kinds
+        @requirement REQ-01763-1
         + static classes(kinds: list[Kind]) -> dict[str, str]
-        + static field(name: str) -> str
       }
     }
   }
