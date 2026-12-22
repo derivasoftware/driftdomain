@@ -30,3 +30,11 @@ TEST(TestKeySet, HoldsNoNameTheStoreDoesNotDeclare) {
   EXPECT_EQ(keys.count(3), 1u);
   EXPECT_EQ(KeySet{}.count(0), 0u);
 }
+
+TEST(TestKeySet, AKeyErasedIsHeldNoMoreAndTheOthersStay) {
+  KeySet keys{3, 4, 300};
+  for (const int k : {3, 300, 9000, -1}) keys.erase(k);  // the last two: none held, nothing
+  EXPECT_EQ(keys.count(3), 0u);
+  EXPECT_EQ(keys.count(300), 0u);
+  EXPECT_EQ(keys.count(4), 1u);
+}

@@ -1,0 +1,57 @@
+// The shop as a domain (DS-1363): what tests/fixtures/metadomain/shop.dd describes as the metadomain's instances, its
+// customer, its order placed by one and its check, written in .dd so dd generates its C layer; with a field of each type
+// the layer reads and writes.
+domain shop {
+  severity error fails editor error
+  severity warning editor warning
+  severity hint kept-apart editor information
+
+  enum status { open, paid }
+
+  type names : list<text>
+
+  entity party : static abstract {
+    attribute email: text?
+  }
+
+  entity customer : party {
+    attribute vip: bool = false
+    attribute since: date?
+    attribute aliases: names = []
+  }
+
+  entity item : static {
+    name matches "^IT-\d+$"
+    attribute price: quantity<eur>
+    attribute tags: set<text> = []
+    attribute stock: map<text, int> = {}
+  }
+
+  entity order : static {
+    attribute status: status = open
+    attribute total: int?
+    attribute lines: list<map<text, text>> = []
+    ref placed-by -> customer [1] : of  inverse orders
+    ref items -> item [0..*] : depends  inverse ordered-in
+    ref about -> * [0..*] : traces
+  }
+
+  check E-ORDER-NO-CUSTOMER : error {
+    for order o
+    never empty(o.placed-by)
+    message "{o} is placed by no customer"
+  }
+
+  check W-ORDER-PAID-EMPTY : warning {
+    for order o
+    where o.status == paid
+    never empty(o.items)
+    message "{o} is paid and holds no item"
+  }
+
+  check H-ITEM-UNSOLD : hint {
+    for item i
+    never empty(i.ordered-in)
+    message "{i} is in no order"
+  }
+}

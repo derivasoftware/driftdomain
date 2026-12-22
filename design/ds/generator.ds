@@ -1376,6 +1376,7 @@ package driftdomain@driftdomain {
         + static version() -> str
         + header() -> str
         + files() -> dict[str, str]
+        + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
         + write(out: Path) -> list[Path]
         + static relative(source: str) -> str  // its paths relative to the root, or by their file
         + static main(argv: list[str] | None) -> int
@@ -1436,6 +1437,8 @@ package driftdomain@driftdomain {
         + refs x: Expressions
         + refs parsers: Parsers
         + loader(k: Kind) -> str
+        + free_of(k: Kind) -> str { @requirement REQ-01760-1 }   // the free checks, from what the store holds of the instance
+        + revision_split(r: Ref) -> tuple[str, str, str] | None
         + attribute_lines(a: Attribute) -> list[str]
         + number(name: str) -> str { @requirement REQ-00912-1 }   // a name's number in the key table (DS-1133)
         + numbered(members: list) -> str { @requirement REQ-00912-1 }
@@ -1676,6 +1679,7 @@ package driftdomain@driftdomain {
         + key(name: str) -> int { @requirement REQ-00912-1 }
         + rules(kind: Kind) -> list[Rule]
         + transitions(kind: Kind) -> list[tuple[str, set]]
+        + named(kind: Kind) -> bool { @requirement REQ-01760-1 }   // whether its struct carries the instance's name
         + pattern(kind: Kind) -> str | None
         + revision(kind: Kind) -> str | None
         + descends(kind: str, ancestor: str) -> bool
@@ -1778,14 +1782,41 @@ package driftdomain@driftdomain {
         + checks: Checks
         + held: Held { @requirement REQ-00942-1 }
         + language: RuleLanguage { @requirement REQ-00903-1 }
+        + live: bool { @requirement REQ-01760-1 }
+        + edits: Edits { @requirement REQ-01760-1 }
+        + edit_decls: str { @requirement REQ-01760-1 }
         + files() -> dict[str, str]
         + reserve() -> str
         - _per_kind(line: str) -> list[str]
         + header() -> str
         + load_case(k: Kind) -> str { @requirement REQ-00953-1 }   // an abstract kind's case refuses its instance
-        + source(parts: dict[str, list[str]]) -> str
+        + source(parts: dict[str, list[str]], edits: str) -> str
       }
     }
+    module edits {
+      class Edits {                            // the members a store has for its C layer: what Live asks of it
+        @requirement REQ-01760-1
+        + refs loaders: Loaders
+        + refs model: Model
+        + language: bool
+        + static inverses(model: Model) -> dict[str, list[Ref]]   // an inverse's number is its place, by name
+        + code() -> tuple[str, str]
+        + static names(member: str, of: str, names: list[str]) -> str
+        + kinds() -> str
+        + by_name(members: str, line) -> str
+        + field() -> str
+        + field_line(k: Kind, a: Attribute) -> str
+        + held_keys() -> str
+        + relation() -> str
+        + target() -> str
+        + target_line(k: Kind, r: Ref) -> str
+        + sources() -> str
+        + empty() -> str
+        + forget() -> str
+        + notes() -> str
+      }
+    }
+
     requirement REQ-01760-1 {
       status: draft
       @refines REQ-01684-1
@@ -1827,7 +1858,20 @@ package driftdomain@driftdomain {
         tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheMetadomainsInstancesFindWhatDdCheckFinds
         tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheLibraryGivesNoSymbolButItsHeadersFunctions
     }
-
+    module clayer {
+      class CLayer {                           // a domain's C layer: <prefix>.h and dd_c.cpp, each function a call of Live
+        @requirement REQ-01760-1
+        + refs model: Model
+        + prefix: str
+        + files() -> dict[str, str]
+        + spelled(text: str) -> str
+        + constants() -> dict[str, dict[str, int]]
+        + enumerators() -> str
+        + declarations() -> str
+        + header() -> str
+        + source() -> str
+      }
+    }
     module dsdomain {
       class DsDomain {
         @requirement REQ-00905-1

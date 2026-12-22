@@ -13,6 +13,6 @@ class TestReopening:
 
     def test_load_reads_the_merged_document_and_says_what_cannot_add_up(self, model: Model):
         before, after = Reopening(model).code()
-        assert "auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, reopened);" in before
-        assert 'report("W-ATTR-REOPENED", "warning", static_cast<int>(r.first), r.second);' in after
-        assert "instances[r.first].kind >= 0" in after  # an external kind's instance is said nothing of, as the engine
+        assert "auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, conflicts);" in before
+        assert "reopened.push_back({first + r.id, r.attribute, r.message});" in after
+        assert "at(first + r.id).kind >= 0" in after  # an external kind's instance is said nothing of, as the engine

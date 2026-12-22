@@ -15,10 +15,9 @@ from driftdomain.ir.ref import Ref
 class Loaders:
     """The members load_<k>, resolve_<k> and rules_<k> of each kind, with the core's free checks they make."""
 
-    # each key written, numbered in the store's key table (written() reads them); one its kind does not declare reported
+    # each key written, numbered in the store's key table (written() reads them); one its kind does not declare kept
     UNKNOWN = ("  for (const auto& [key, v] : {of}.items()) {{\n    const int k = Store::key(key);\n{keep}"
-               "    if (!{known}.count(k)) {{ report(\"E-ATTR-UNKNOWN\", \"error\", id, in.name + \" writes \" + key + \", which \" + "
-               "{kind} + \" does not declare\"); in.unknown.push_back(key); }}\n  }}")
+               "    if (!{known}.count(k)) in.unknown.push_back(key);\n  }}")
 
     def __init__(self, expressions: Expressions, parsers: Parsers):
         self.x: Expressions = expressions
@@ -26,10 +25,11 @@ class Loaders:
 
     # ---- load ------------------------------------------------------------------------------------------------------
     def loader(self, k: Kind) -> str:
-        """load_<k>: the instance's attributes parsed into its struct, its refs kept as written, its free checks."""
+        """load_<k>: the instance's attributes parsed into its struct, its refs kept as written, and what its free checks
+        read of both (free_of)."""
         lines = [f"void Store::load_{k.id[2:]}(int id, const drift::dd::store::Ojson& j) {{",
                  f"  {k.cpp}& o = {self.x.members.table(k)}.back();", "  Instance& in = instances[static_cast<std::size_t>(id)];",
-                 "  o.name = in.name;",
+                 "  o.name = in.name;" if self.x.model.named(k) else "  static_cast<void>(o);",
                  # read where the document holds them, never copied (DS-1133)
                  "  static const drift::dd::store::Ojson kNone = drift::dd::store::Ojson::object();",
                  '  const auto written_attrs = j.find("attributes");',
@@ -41,26 +41,41 @@ class Loaders:
         for a in attrs:
             lines += self.attribute_lines(a)
         lines.append(f"  static const drift::dd::store::KeySet kAttrs{{{self.numbered(attrs)}}};")
-        lines.append(self.UNKNOWN.format(of="attrs", known="kAttrs", kind=Names.string(k.qname), keep="    in.keys.insert(k);\n"))
+        lines.append(self.UNKNOWN.format(of="attrs", known="kAttrs", keep="    in.keys.insert(k);\n"))
         lines.append(f"  static const drift::dd::store::KeySet kRefs{{{self.numbered(refs)}}};")
-        lines.append(self.UNKNOWN.format(of="refs", known="kRefs", kind=Names.string(k.qname),
-                                         keep="    if (v.is_array() && !v.empty()) in.keys.insert(k);\n"))
+        lines.append(self.UNKNOWN.format(of="refs", known="kRefs", keep=(
+            "    if (v.is_array() && !v.empty()) {\n      if (in.keys.count(k)) both.insert({id, k});  // an attribute of its name too\n"
+            "      in.keys.insert(k);\n    }\n")))
         for r in refs:
             key = json.dumps(r.name)
             lines.append(f"  if (const auto r = refs.find({key}); r != refs.end() && r->is_array()) for (const auto& t : *r) if (t.is_string()) "
                          f"in.written[{key}].push_back(t.get<std::string>());")
+        lines.append("}")
+        return "\n".join(lines)
+
+    def free_of(self, k: Kind) -> str:
+        """free_<k>: the free checks of what an instance writes, from what the store holds of it, so they can be made
+        again after it changes (DS-1363): E-ATTR-TYPE for a value that is not of its type, E-ATTR-MISSING for a required
+        attribute with none, E-ATTR-UNKNOWN, E-NAME-PATTERN."""
+        lines = [f"void Store::free_{k.id[2:]}(int id) {{", "  const Instance& in = at(id);"]
+        for a in self.x.model.attributes(k):
+            missing = "" if a.has_default or a.optional else (
+                f"\n  else if (!in.present.count({self.number(a.name)})) report(\"E-ATTR-MISSING\", \"error\", id, in.name + "
+                f"\" lacks \" + {Names.string(a.name)});")
+            lines.append(f"  if (!refused.empty() && refused.count({{id, {self.number(a.name)}}})) report(\"E-ATTR-TYPE\", \"error\", id, in.name + "
+                         f"\".\" + {Names.string(a.name)} + \" is not a \" + {Names.string(a.type_text)});{missing}")
+        lines.append("  for (const std::string& key : in.unknown) report(\"E-ATTR-UNKNOWN\", \"error\", id, in.name + \" writes \" + key + "
+                     f"\", which \" + {Names.string(k.qname)} + \" does not declare\");")
         lines += self.pattern_lines(k)
         lines.append("}")
         return "\n".join(lines)
 
     def attribute_lines(self, a: Attribute) -> list[str]:
-        """One attribute parsed: E-ATTR-TYPE when its value is not of its type, E-ATTR-MISSING when a required one is
-        absent, its default kept as present."""
+        """One attribute parsed: kept as refused when its value is not of its type, its default kept as present."""
         p = self.parsers.parser(a)
         key = json.dumps(a.name)
         number = self.number(a.name)
-        refused = (f"report(\"E-ATTR-TYPE\", \"error\", id, in.name + \".\" + {Names.string(a.name)} + \" is not a \" + "
-                   f"{Names.string(a.type_text)});")
+        refused = f"refused.insert({{id, {number}}});"
         if a.closed:  # the values its enum does not hold, kept for outside() (DS-1109)
             held = ", ".join(json.dumps(v) for v in a.closed.values)
             refused = (f"{{ {refused} in.outside[{key}] = drift::dd::store::Values::outside(*w, std::vector<std::string>{{{held}}}); }}")
@@ -69,8 +84,6 @@ class Loaders:
         lines = [f"  if (const auto w = attrs.find({key}); w != attrs.end() && !w->is_null()) {assign}"]
         if a.has_default:
             lines.append(f"  else in.present.insert({number});")
-        elif not a.optional:
-            lines.append(f"  else report(\"E-ATTR-MISSING\", \"error\", id, in.name + \" lacks \" + {Names.string(a.name)});")
         return lines
 
     def number(self, name: str) -> str:
@@ -115,7 +128,7 @@ class Loaders:
                 f"{self.revision_lines(r)}"
                 f"{self.resolve_lines(r)}"
                 f"    if (to < 0 && external(t)) continue;  // a name in a domain not loaded: listed as not read (DS-1004)\n"
-                f"    if (to < 0) {{ report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
+                f"    if (to < 0) {{ open.insert(t); report(\"N-REF-OPEN\", \"note\", id, n + \".\" + {name} + \" names \" + t + \", which nothing loaded declares\"); continue; }}\n"
                 f"    if (!({self.accepts(r)})) {{ report(\"E-REF-KIND\", \"error\", id, n + \".\" + {name} + \" names \" + t + \", which is no \" + {Names.string(r.target)}); continue; }}\n"
                 f"    {r.table}.add(id, to);\n  }}"]
 
@@ -137,18 +150,13 @@ class Loaders:
         that is no pinned name is E-REF-UNPINNED and relates nothing, when the ref names only such kinds or one of
         that base is loaded; a pinned one whose base is loaded at another revision is W-REVISION-DRIFT and relates to
         the highest loaded. Anything else goes on as a name."""
-        named = [self.x.model.kinds[t] for t in r.target.split("|") if t in self.x.model.kinds]
-        carried = [k for k in named if self.x.model.revision(k)]
-        if not carried:
+        split = self.revision_split(r)
+        if not split:
             return ""
-        every = len(carried) == len(r.target.split("|"))
-        kinds = ", ".join(str(self.x.members.kind_index(k)) for k in carried)
-        domains = "{" + ", ".join(json.dumps(d) for d in self.domains(r)) + "}"
-        unpinned = "true" if every else f"revisions.latest(t, {domains}) >= 0"
+        cut, unpinned, domains = split
         lines = [
             "    {",
-            "      std::size_t cut = std::string::npos;",
-            f"      for (int k : {{{kinds}}}) if (cut == std::string::npos) cut = revisions.pinned(k, t);",
+            cut.rstrip("\n"),
             f"      if (cut == std::string::npos && ({unpinned})) {{",
             '        report("E-REF-UNPINNED", "error", id, n + " refers to " + t + " without a revision; write " + t + "-<revision>");',
             "        continue;",
@@ -164,6 +172,20 @@ class Loaders:
             "    }",
         ]
         return "\n".join(lines) + "\n"
+
+    def revision_split(self, r: Ref) -> tuple[str, str, str] | None:
+        """For a ref to kinds whose names carry a revision: the lines that find where a name's starts (`cut`), what makes
+        one with none unpinned, and the domains its base is looked in; None for any other ref."""
+        named = [self.x.model.kinds[t] for t in r.target.split("|") if t in self.x.model.kinds]
+        carried = [k for k in named if self.x.model.revision(k)]
+        if not carried:
+            return None
+        every = len(carried) == len(r.target.split("|"))
+        kinds = ", ".join(str(self.x.members.kind_index(k)) for k in carried)
+        domains = "{" + ", ".join(json.dumps(d) for d in self.domains(r)) + "}"
+        cut = ("      std::size_t cut = std::string::npos;\n"
+               f"      for (int k : {{{kinds}}}) if (cut == std::string::npos) cut = revisions.pinned(k, t);\n")
+        return cut, "true" if every else f"revisions.latest(t, {domains}) >= 0", domains
 
     def resolve_lines(self, r: Ref) -> str:
         """`to`: the instance a written name `t` names, -1 when nothing loaded declares it. A name with a domain prefix

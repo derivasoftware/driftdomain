@@ -50,7 +50,7 @@ class Headers:
         parent = self.model.kinds[k.parent] if k.parent else None
         if parent:
             includes.add(f'"{self.path(parent.domain, parent.name)}"')
-        else:
+        elif self.model.named(k):
             lines.append("  std::string name;")
         for a in k.own_attributes:
             includes |= self.includes(a)

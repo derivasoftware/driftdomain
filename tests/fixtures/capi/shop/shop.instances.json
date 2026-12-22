@@ -1,0 +1,14 @@
+{
+  "ir": "dd-ir/0",
+  "instances": [
+    {"kind": "shop:customer", "name": "ana", "attributes": {"email": "ana@shop.example", "vip": true, "since": "2026-01-31", "aliases": ["a", "an"]},
+     "location": {"file": "shop.dd", "line": 1}},
+    {"kind": "shop:customer", "name": "bo", "attributes": {"since": "yesterday"}, "location": {"file": "shop.dd", "line": 5}},
+    {"kind": "shop:item", "name": "IT-1", "attributes": {"price": 2.5, "tags": ["new", "sale"], "stock": {"madrid": 3, "avila": 1}},
+     "location": {"file": "shop.dd", "line": 9}},
+    {"kind": "shop:item", "name": "loose", "attributes": {"colour": "red"}, "location": {"file": "shop.dd", "line": 13}},
+    {"kind": "shop:order", "name": "first", "attributes": {"status": "paid", "total": 5, "lines": [{"item": "IT-1", "note": "two"}]},
+     "refs": {"placed-by": ["ana"], "items": ["IT-1"], "about": ["bo"]}, "location": {"file": "shop.dd", "line": 17}},
+    {"kind": "shop:order", "name": "second", "attributes": {"status": "paid"}, "refs": {"items": ["IT-9"]}, "location": {"file": "shop.dd", "line": 21}}
+  ]
+}

@@ -34,16 +34,16 @@ class Reopening:
         return "\n".join(rows)
 
     def code(self) -> tuple[str, str]:
-        """What load reads the document through, and what it says after: the merged document, and W-ATTR-REOPENED for
-        each value written twice differently that cannot add up, on an instance of a loaded kind."""
+        """What read reads the document through, and what it keeps after: the merged document, and each value written
+        twice differently that cannot add up, on an instance of a loaded kind (W-ATTR-REOPENED)."""
         before = f"""  // an instance written more than once is read as one, as the engine's InstanceLoader reads it (DS-955)
   static const drift::dd::store::Reopenings::Specs kMerge{{
 {self.specs()}
   }};
-  drift::dd::store::Reopenings::Conflicts reopened;
-  auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, reopened);
+  drift::dd::store::Reopenings::Conflicts conflicts;
+  auto merged = drift::dd::store::Reopenings::merged(doc, kMerge, conflicts);
 """
-        after = """  for (const auto& r : reopened)
-    if (instances[r.first].kind >= 0) report("W-ATTR-REOPENED", "warning", static_cast<int>(r.first), r.second);
+        after = """  for (const auto& r : conflicts)
+    if (at(first + r.id).kind >= 0) reopened.push_back({first + r.id, r.attribute, r.message});
 """
         return before, after

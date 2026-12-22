@@ -24,6 +24,7 @@ struct Instance {
   std::string file;
   std::int64_t line = 0;
   bool located = false;
+  bool erased = false;  ///< deleted: its id is no other instance's, and it is of no kind and has no name (DS-1363)
   KeySet present;                                           ///< the attributes it has a value for (written, or by default)
   std::vector<Ojson> history;                               ///< its past versions, oldest first
   std::map<std::string, std::vector<std::string>> written;  ///< the names each ref writes, until the store resolves them

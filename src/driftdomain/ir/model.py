@@ -285,6 +285,12 @@ class Model:
         """Every attribute's allowed moves, its root's first."""
         return [t for k in self.chain(kind) for t in k.transitions]
 
+    def named(self, kind: Kind) -> bool:
+        """Whether the kind's struct carries the instance's name, as member name. Not when a kind of its tree declares an
+        attribute of that name, whose member it is (DS-1363): the name is the store's Instance's in either case."""
+        root = self.chain(kind)[0]
+        return not any(a.name == "name" for k in self.concrete(root.qname) for a in k.own_attributes)
+
     def pattern(self, kind: Kind) -> str | None:
         """The name pattern nearest the kind in its descent, or None."""
         for k in reversed(self.chain(kind)):

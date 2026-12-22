@@ -15,13 +15,30 @@ class TestLoaders:
     def test_a_loader_parses_each_attribute_and_reports_what_breaks_its_type(self, model):
         text = loaders(model).loader(model.kinds["t:item"])
         assert "void Store::load_t_item(int id, const drift::dd::store::Ojson& j) {" in text
-        assert '" is not a " + std::string("status")' in text
+        assert "refused.insert({id, 2 /* status */});" in text and "report(" not in text  # said by free_<k>, below
         assert '  else in.present.insert(2 /* status */);' in text  # a default counts as present
         # DS-1133: read where the document holds them, each key found once and numbered, never copied
         assert "const drift::dd::store::Ojson& attrs = written_attrs != j.end() ? *written_attrs : kNone;" in text
         assert 'if (const auto w = attrs.find("status"); w != attrs.end() && !w->is_null())' in text
         assert "const int k = Store::key(key);" in text and "attrs.contains(" not in text
-        assert "E-ATTR-UNKNOWN" in text and "E-NAME-PATTERN" not in text
+        assert "in.unknown.push_back(key);" in text
+
+    def test_the_free_checks_are_made_from_what_the_store_holds_so_they_can_be_made_again(self, small):
+        """DS-1363: a value refused, a required one missing, a key the kind does not declare, a name out of its pattern."""
+        small["domains"][0]["entities"][0]["attributes"].append({"name": "size", "type": "int", "optional": False, "rules": []})
+        model = Model(small)
+        text = loaders(model).free_of(model.kinds["t:special"])
+        assert "void Store::free_t_special(int id) {" in text and '" is not a " + std::string("status")' in text
+        assert text.count("E-ATTR-TYPE") == 5 and text.count("E-ATTR-MISSING") == 1  # size alone is required, with no default
+        assert "E-ATTR-UNKNOWN" in text and "E-NAME-PATTERN" in text
+        assert "E-NAME-PATTERN" not in loaders(model).free_of(model.kinds["t:item"])
+
+    def test_a_struct_whose_kind_declares_a_name_attribute_leaves_that_member_to_it(self, small):
+        """DS-1363: the instance's name is the store's; one member serves one of the two."""
+        assert "  o.name = in.name;" in loaders(Model(small)).loader(Model(small).kinds["t:item"])
+        small["domains"][0]["entities"][1]["attributes"].append({"name": "name", "type": "text", "optional": False, "rules": []})
+        model = Model(small)
+        assert "  o.name = in.name;" not in loaders(model).loader(model.kinds["t:item"])
 
     def test_a_refused_enum_or_set_of_one_keeps_what_its_enum_does_not_hold_for_outside(self, small):
         """DS-1109: E-ATTR-TYPE as before, and the values outside the enum kept on the instance; a text keeps nothing."""
@@ -30,10 +47,10 @@ class TestLoaders:
         text = loaders(model).loader(model.kinds["t:item"])
         held = 'drift::dd::store::Values::outside(*w, std::vector<std::string>{"draft", "approved"}); }'
         assert f'in.outside["status"] = {held}' in text and f'in.outside["marks"] = {held}' in text
-        assert text.count("E-ATTR-TYPE") == 5 and text.count("in.outside[") == 2  # status, note, tags, marks, owner
+        assert text.count("refused.insert(") == 5 and text.count("in.outside[") == 2  # status, note, tags, marks, owner
 
     def test_a_kind_with_a_pattern_checks_its_names(self, model):
-        assert 'static const std::regex kPattern(std::string("^S-"));' in loaders(model).loader(model.kinds["t:special"])
+        assert 'static const std::regex kPattern(std::string("^S-"));' in loaders(model).free_of(model.kinds["t:special"])
 
     def test_a_resolver_checks_each_refs_multiplicity_and_target(self, model):
         text = loaders(model).resolver(model.kinds["t:item"])
