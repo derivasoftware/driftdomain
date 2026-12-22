@@ -2,6 +2,7 @@
 
 #include <set>
 
+#include "drift/dd/CheckClauses.hpp"
 #include "drift/dd/DrawnReader.hpp"
 #include "drift/dd/ReadError.hpp"
 
@@ -202,6 +203,7 @@ Json KindReader::rule(const SyntaxTree& tree, TSNode node, const Scope& scope, c
   out["expr"] = expr;
   if (!SyntaxTree::absent(SyntaxTree::field(node, "message"))) out["message"] = tree.string(SyntaxTree::field(node, "message"));
   out["location"] = tree.location(node);  // where it is written (DS-1328)
+  if (tree.clauses()) out["clauses"] = CheckClauses::ofRule(tree, node);  // as its file writes them (DS-1375)
   return out;
 }
 

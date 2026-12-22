@@ -1,0 +1,7 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "kennel",
+  "instances": [
+    {"kind": "kennel:dogs.hound", "name": "rex", "attributes": {"year": 2024, "weight": 60}, "refs": {}, "location": {"file": "kennel.txt", "line": 1}}
+  ]
+}

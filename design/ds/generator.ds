@@ -298,6 +298,31 @@ package driftdomain@driftdomain {
         tests/integration/python/test_live_session.py::TestLive::test_gives_each_rule_its_logic_as_its_dd_file_writes_it
     }
 
+    requirement REQ-01783-1 {
+      status: draft
+      @refines REQ-01776-1
+      title: dd-live shall list in its rules tab each rule a trait, an attribute or a ref declares beside the domain's checks, with its logic as the .dd writes it, by the identity dd scene gives it
+      text:
+        Each rule a trait, or an attribute or a ref of a kind, declares is a rule of the session, as a check is
+        (REQ-01776-1), with the clauses dd read --clauses gives it (REQ-01782-1), named after its member when one holds
+        it, its scope the trait or kind that declares it. Its identity is the one dd scene gives it, so the rule pressed on a
+        kind's card opens its own.
+      rationale:
+        DS-1375 (the Owner, 2026-12-22): a kind's card in the logic perspective lists its members' rules with the checks,
+        and the one pressed opens its logic in the bottom panel, which listed the checks only.
+      tags: dd, live, viewer, rules
+    }
+
+    verification VER-01783-1 {
+      status: draft
+      @requirement REQ-01783-1
+      title: An integration test confirms a session over a domain with rules of a trait and of members lists the rules its scene carries, by the same identities and names, each with its clauses and the trait or kind it is of
+      text: DS-1375. tests/fixtures/scene/kennel.dd followed by drift_core.live's own session.
+      method: test
+      tests:
+        tests/integration/python/test_live_session.py::TestLive::test_lists_every_rule_of_the_scene_with_a_traits_and_a_members_among_the_checks
+    }
+
     class Place {                            // where a declaration is written: its file and its first and last lines
       @requirement REQ-01691-1
       + file: str
@@ -324,6 +349,8 @@ package driftdomain@driftdomain {
       + written: dict[str, int]
       + domain(domain: dict) -> None
       + add(identity: str, kind: str, written: dict, name: str) -> None
+      + rules(unit: str, declared: dict) -> None { @requirement REQ-01783-1 }   // a unit's and its members' rules
+      + logic(identity: str, written: dict, scope: str) -> None
       + static kind_of(check: dict) -> str { @requirement REQ-01776-1 }   // the kind a check is for
       + in_file(path: str) -> list[Entity]
     }
