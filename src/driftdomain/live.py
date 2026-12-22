@@ -89,7 +89,7 @@ class Declarations:
         at = written.get("location")
         if not at or identity in self.entities:  # a name written twice keeps its first place
             return
-        place = Place(os.path.join(self.folder, at["file"]), int(at["line"]), int(at.get("end_line", at["line"])))
+        place = Place(os.path.normpath(os.path.join(self.folder, at["file"])), int(at["line"]), int(at.get("end_line", at["line"])))
         name = name or written.get("name", "").rsplit(".", 1)[-1]  # a unit's name without the modules it sits in
         self.entities[identity] = Entity(identity, kind, name, place)
 
@@ -222,7 +222,7 @@ class Workspace:
         and a finding with no subject (a check with no for) at the check, in the domain's files (DS-1328)."""
         at = written.get("location") or {}
         base = self.root if written.get("subject") else self.domain_root
-        file = os.path.join(base, at["file"]) if at.get("file") else ""
+        file = os.path.normpath(os.path.join(base, at["file"])) if at.get("file") else ""
         line = int(at.get("line", 0))
         return Finding(written.get("code", ""), written.get("severity", ""), written.get("message", ""),
                        written.get("subject", ""), Place(file, line, line))
