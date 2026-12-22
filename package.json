@@ -1,0 +1,14 @@
+{
+  "name": "driftdomain-typescript-tests",
+  "private": true,
+  "description": "The TypeScript face of a domain under test (DS-1367): its types read by the TypeScript compiler, its module run by vitest.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run tests/integration/typescript"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

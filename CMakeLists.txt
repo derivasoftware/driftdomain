@@ -112,6 +112,7 @@ if(DRIFTDOMAIN_WHEEL)
   install(DIRECTORY runtime/include/drift DESTINATION driftdomain/runtime/include COMPONENT wheel)
   install(FILES "${nlohmann_json_SOURCE_DIR}/single_include/nlohmann/json.hpp"
           DESTINATION driftdomain/runtime/include/nlohmann COMPONENT wheel)
+  install(DIRECTORY runtime/typescript DESTINATION driftdomain/runtime COMPONENT wheel)  # what a TypeScript face shares (DS-1367)
   install(DIRECTORY "${driftcore_SOURCE_DIR}/python/drift_core" DESTINATION . COMPONENT wheel PATTERN __pycache__ EXCLUDE)
 endif()
 
