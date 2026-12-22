@@ -190,7 +190,8 @@ typescript:
           touch "$EMSDK_HOME/.installed"
         fi
       ) 202>"/tmp/emsdk-$EMSDK_VERSION.install.lock"
-      export EMSDK="$EMSDK_HOME"
+      . "$EMSDK_HOME/emsdk_env.sh" > /dev/null
+      export PATH="$(dirname "$EMSDK_NODE"):$PATH"  # the Node emsdk brings, with its npm: no runner's own is needed
       rm -rf .typescript build/typescript && python3 -m venv .typescript
       .typescript/bin/pip install -q dist/driftdomain-*.whl
       installed="$(.typescript/bin/python -c 'from driftdomain.installed import Installed; print(Installed().package)')"
