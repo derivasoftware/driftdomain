@@ -306,7 +306,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01793-1 {
-      status: draft
+      status: approved
       @refines REQ-01691-2
       title: dd-live shall show what the domain's installed wheel finds in the instances, and warn when no wheel is installed or when it is of another version of the domain
       text:
@@ -325,7 +325,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01793-1 {
-      status: draft
+      status: approved
       @requirement REQ-01793-1
       title: Integration tests confirm dd-live shows what the shop's installed wheel finds, the same dd check finds, and once the domain is another warns and shows none, and over modules made by hand warns of the one missing and of the one of another version with the diagnostics not run in either, and tells the refusal of the domain's own as its error
       text: DS-1379. The domain-wheel CI job installs the shop's wheel as pip does; the session's test writes modules of a few lines. tests/unit/python/test_live.py covers a module that fails and one that is no domain's.
