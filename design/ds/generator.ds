@@ -1876,7 +1876,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01764-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked, a domain's TypeScript face over its C layer built as WebAssembly, through which a program in a browser or in Node creates, changes, deletes, navigates, loads and checks the domain's entities with the findings of dd check
       text:
@@ -1907,7 +1907,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01764-1 {
-      status: draft
+      status: approved
       @requirement REQ-01764-1
       title: Tests confirm that a program in TypeScript creates, changes, deletes, navigates, loads and checks the shop domain's entities through its WebAssembly, that its findings are dd check's byte for byte, and that the types refuse at compile time what the domain does not declare
       text:
