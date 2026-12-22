@@ -289,6 +289,46 @@ package driftdomain@drift {
         + static plain(text: std::string) -> std::string
       }
 
+      requirement REQ-01761-1 {
+        status: draft
+        @refines REQ-01684-1
+        title: A generated store with a C layer shall be made, changed and checked again in place, and each check shall find what dd check finds over the same instances written as a document
+        text:
+          DS-1363. Live is the generated Store with its instances made, changed and deleted one by one or added by
+          document. An entity is its instance's id and one: a number never given to another, refused once the entity
+          is deleted. A field is written as load reads it, and a value of another type is refused and leaves the one
+          there was; a ref is the names it writes, as in a document. A document is added whole, or none of it when any
+          part is refused: not JSON, not of the shape dd check takes, an instance of an abstract kind, or one the store
+          holds. Checks run only when asked, over what the store holds then: check gives the findings of dd check over
+          the document with the same instances in the same order, each with the entity it is about, and they stay until
+          the next check. An instance made without a place has findings without one.
+          A write keeps the relations settled. Names are resolved again whole, at the next read, only when an instance
+          made or deleted may make another's names name something else.
+        rationale:
+          The epic DS-1361's decisions: the C++ store owns the data, the faces of each language create, change and
+          delete it, types are checked as they are written and the rest when check is asked for. Holding the store to
+          dd check over the same data keeps one meaning of a domain, whichever language changes it.
+        tags: architecture, dd, generator, store
+      }
+
+      verification VER-01761-1 {
+        status: draft
+        @requirement REQ-01761-1
+        title: Integration tests confirm that every domain of the engine's goldens, loaded twice over, written again, made one by one and with instances deleted, finds what the engine finds over the same instances
+        text:
+          DS-1363. Through the C layer of each of the twenty domains the generated goldens cover: its documents checked
+          twice, every field and ref written again as it was, every instance made one by one, and instances deleted,
+          each against the engine over the document that says the same. And the shop's documents refused whole.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ALoadedDocumentFindsWhatTheEngineFindsEachTimeItIsChecked
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ADocumentWrittenAgainAsItWasFindsTheSame
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.InstancesMadeOneByOneFindWhatTheirDocumentFinds
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.DeletedInstancesLeaveWhatTheDocumentWithoutThemFinds
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ADocumentIsLoadedWholeOrNotAtAll
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ChecksRunWhenAskedAndTheirFindingsStayUntilTheNext
+      }
+
       module rules {                       // drift::dd::store::rules: the rule language a document writes (DS-960)
 
         class SyntaxError : std::runtime_error {   // what the grammar does not read, at its column

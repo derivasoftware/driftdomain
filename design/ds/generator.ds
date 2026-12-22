@@ -1786,6 +1786,48 @@ package driftdomain@driftdomain {
         + source(parts: dict[str, list[str]]) -> str
       }
     }
+    requirement REQ-01760-1 {
+      status: draft
+      @refines REQ-01684-1
+      title: The generator shall write, when asked for a prefix, a domain's C layer over its generated store, through which a program in C creates, changes, deletes, navigates, loads and checks the domain's entities
+      text:
+        DS-1363. driftdomain_generate(<target> ... C_API <prefix>) also writes <prefix>.h and builds the shared library
+        <target>_c, whose only symbols are the functions of that header. The header is C99 and names the domain's kinds,
+        fields, refs and inverses as constants, each with a number that is never 0; two names C spells alike are refused
+        when generating. A store is an opaque handle, an entity a number. Its functions open and close a store, load a
+        dd-ir/0 document, create, delete, find and walk entities, read, write and unset a field of each type, add,
+        remove and clear a ref's targets and read them and an inverse's sources, and check, giving each finding's code,
+        severity, message, place and entity, and the document dd check writes.
+        Every function that can fail returns a status, one number for each reason, and leaves the store as it was; the
+        store says why in words. No C++ exception crosses the layer. The caller frees nothing but the store: what it
+        gives is read before the call returns, and what it is given is the store's, for as long as the header says.
+      rationale:
+        The epic DS-1361's decision: one flat C layer per domain, under the faces of each language (Python's DS-1364,
+        TypeScript's DS-1367), so the store and its checks are written once and a face only spells them in its
+        language. C is what both can call, and it has neither exceptions nor owners, so the layer says both.
+      tags: architecture, dd, generator, c-api
+    }
+
+    verification VER-01760-1 {
+      status: draft
+      @requirement REQ-01760-1
+      title: Integration tests confirm that a program in C creates, changes, deletes, navigates, loads and checks the shop domain's entities, with the findings of dd check, and that its library gives no other symbol
+      text:
+        DS-1363. The scenarios are C99, compiled with every warning an error, over the shop domain
+        (tests/fixtures/capi/shop), whose attributes are of every type. Its instances, and the shop and the broken domain
+        written as instances of the metadomain (tests/fixtures/metadomain), are loaded through each C layer and the
+        findings compared byte for byte with dd check's.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramMakesChangesAndDeletesEntities
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramNavigatesRefsBothWays
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramReadsAndWritesEveryType
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ARefusalIsAStatusAndAMessageAndChangesNothing
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheShopsInstancesFindWhatDdCheckFinds
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheMetadomainsInstancesFindWhatDdCheckFinds
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheLibraryGivesNoSymbolButItsHeadersFunctions
+    }
+
     module dsdomain {
       class DsDomain {
         @requirement REQ-00905-1
