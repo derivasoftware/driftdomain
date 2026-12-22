@@ -30,6 +30,8 @@ class Module {
                                         {nullptr, nullptr, 0, nullptr}};
       static PyModuleDef definition = {PyModuleDef_HEAD_INIT, Layer::kName, Layer::kDoc, -1, functions, nullptr, nullptr, nullptr, nullptr};
       Owned module = Owned::of(PyModule_Create(&definition));
+      // which domain it was generated from, for a tool that has the domain beside it (DS-1379)
+      Entry::held(PyObject_SetAttrString(module.get(), "__domain__", Owned::of(PyUnicode_FromString(Layer::kDomain)).get()));
       const std::vector<KindSpec>& kinds = Layer::kinds();
       static std::vector<std::vector<PyGetSetDef>> properties(kinds.size());
       F::named = Owned::of(PyObject_GetAttrString(module.get(), "_entity")).release();

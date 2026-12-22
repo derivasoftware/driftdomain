@@ -6,6 +6,7 @@ import re
 from functools import cached_property
 from pathlib import Path
 
+from driftdomain.fingerprint import DomainFingerprint
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
@@ -35,6 +36,7 @@ class Model:
         self.declared: dict[str, tuple[bool, bool, str]] = {}  # each as declared, its editor with it, to refuse a clash
         self.families: dict[tuple[str, str], str] = {}  # a domain's type family: (domain, name) -> the type it names
         self.domains: list[str] = [d["name"] for d in doc["domains"]]
+        self.fingerprint: str = DomainFingerprint.of(doc)  # what its wheel says it was generated from (DS-1379)
         self.externals: list[str] = []  # the domains a layer's extend names and the document does not load (DS-1004)
         self._read_domains(doc["domains"])
         for layer in doc.get("layers", []):

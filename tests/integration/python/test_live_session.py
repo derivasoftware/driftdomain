@@ -27,6 +27,17 @@ def session_engine():
     return live.engine()
 
 
+def wheel(folder: Path, name: str, domain: Path, found: str = "{}", refuses: str = "", other: str = "") -> str:
+    """The module a domain's wheel installs, made by hand: test_domain_wheel.py has a real one."""
+    says = other or live.DomainFingerprint.of(json.loads(live.Dd().run(["read", str(domain)])))
+    folder.mkdir(exist_ok=True)
+    (folder / f"{name}.py").write_text(
+        f"import json\n__domain__ = {says!r}\n\n\nclass Store:\n    def load(self, document):\n        assert json.loads(document)['instances']\n"
+        f"        if {refuses!r}:\n            raise ValueError({refuses!r})\n\n    def check(self):\n        return []\n\n"
+        f"    def findings_json(self):\n        return {found!r}\n", encoding="utf-8")
+    return str(folder)
+
+
 def get(session, path: str, **query) -> bytes:
     url = session.url.rstrip("/") + path + ("?" + urllib.parse.urlencode(query) if query else "")
     with urllib.request.urlopen(url, timeout=30) as answer:
@@ -117,11 +128,13 @@ class TestLive:
         assert young["lines"][1:4] == [["for", "dated x"], ["where", "x.year > 2020"], ["holds", "x.year < 2024"]]
         assert young["scope"] == "kennel:dogs.dated"
 
-    def test_shows_dd_checks_findings_of_the_instances_beside_the_domain_at_their_lines(self, session_engine, tmp_path):
+    def test_shows_what_the_domains_wheel_finds_in_the_instances_beside_it_at_their_lines(self, session_engine, tmp_path, monkeypatch):
         from drift_core.live.live_session import Live
         folder = tmp_path / "project"
         shutil.copytree(FIXTURES / "instances" / "domain", folder / "domain")
         shutil.copytree(FIXTURES / "instances" / "broken", folder / "broken")
+        found = (FIXTURES / "instances" / "broken.findings.json").read_text(encoding="utf-8").replace('"finding.dd"', '"broken/finding.dd"')
+        monkeypatch.setenv("PYTHONPATH", wheel(tmp_path / "site", "driftspec", folder / "domain", found))
         session = Live(str(folder))
         assert session.reload() and session.error == ""
         expected = json.loads((FIXTURES / "instances" / "broken.findings.json").read_text(encoding="utf-8"))
@@ -129,6 +142,10 @@ class TestLive:
             (f["code"], f["location"]["line"]) for f in expected["findings"]]
         assert {f["file"] for f in session.findings} == {"broken/finding.dd"}
         assert len(session.coverage) == len(expected.get("coverage", []))
+        shown = {r["name"]: r for r in session.rules if r["kind"] == "diagnostic"}
+        assert shown and all(r["decided"] for r in shown.values())
+        assert sum(len(r["broken"]) for r in shown.values()) == sum(
+            f["code"] in shown for of in ("findings", "coverage") for f in expected.get(of, []))
 
     def test_serves_the_metadomain_and_a_domain_written_as_its_instances_with_no_finding(self, session_engine, tmp_path):
         # DS-1331: dd's own language, domains/driftdomain, seen live as any domain is, shop.dd beside it
@@ -139,8 +156,45 @@ class TestLive:
         shutil.copy(FIXTURES / "metadomain" / "shop.dd", folder / "shop.dd")
         session = Live(str(folder))
         assert session.reload() and session.error == ""
-        assert session.findings == [] and session.title == "driftdomain"
+        # no wheel of the metadomain is installed: the one thing to say, and its diagnostics are not run
+        assert [f["code"] for f in session.findings] == ["wheel-missing"] and session.title == "driftdomain"
+        assert not any(r["decided"] for r in session.rules if r["kind"] == "diagnostic")
         assert "<html" in session.page
+
+    def test_lists_the_rules_with_the_state_dd_check_gives_each(self, session_engine, tmp_path):
+        from drift_core.live.live_session import Live
+        shutil.copy(FIXTURES / "concepts" / "warned" / "warned.dd", tmp_path / "warned.dd")
+        session = Live(str(tmp_path))
+        assert session.reload() and session.error == ""
+        rules = {r["name"]: r for r in session.rules if r["kind"] == "rule"}
+        assert {name: [(b["bindings"][0], b["file"], b["line"]) for b in r["broken"]] for name, r in rules.items()} == {
+            "concept-has-a-meaning": [(["c", "mute"], "warned.dd", 7)],
+            "concept-stands-by-itself": [(["c", "customer"], "warned.dd", 5)],
+            "concept-is-diagnosed": [(["c", "alone"], "warned.dd", 10)]}
+        assert rules["concept-is-diagnosed"]["lines"] == [["for", "entity c"], ["where", "c is concept"], ["holds", "d about c"]]
+        assert all(r["decided"] is False for r in session.rules if r["kind"] == "diagnostic")
+
+    def test_warns_of_a_wheel_that_is_missing_or_of_another_version_and_tells_the_refusal_of_the_domains_own(
+            self, session_engine, tmp_path, monkeypatch):
+        from drift_core.live.live_session import Live
+        folder = tmp_path / "kennel"
+        folder.mkdir()
+        shutil.copy(FIXTURES / "scene" / "kennel.dd", folder)
+        (folder / "dogs.dd").write_text("dogs.hound rex { }\n", encoding="utf-8")
+
+        def seen():
+            session = Live(str(folder))
+            session.reload()
+            ran = {r["decided"] for r in session.rules if r["kind"] == "diagnostic"}
+            return session.error, [(f["code"], f["severity"]) for f in session.findings], ran
+        assert seen() == ("", [("wheel-missing", "warning")], {False})
+        site = tmp_path / "site"
+        monkeypatch.setenv("PYTHONPATH", wheel(site, "kennel", folder / "kennel.dd", other="of another"))
+        assert seen() == ("", [("wheel-other", "warning")], {False})
+        wheel(site, "kennel", folder / "kennel.dd")
+        assert seen() == ("", [], {True})
+        wheel(site, "kennel", folder / "kennel.dd", refuses="no such kind")
+        assert "kennel: no such kind" in seen()[0]
 
     def test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live(self):
         done = subprocess.run([sys.executable, "-m", "driftdomain.live", "--version"], capture_output=True, text=True,

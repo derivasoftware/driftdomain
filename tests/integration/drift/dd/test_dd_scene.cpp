@@ -32,6 +32,14 @@ class TestDdScene : public ::testing::Test {
   static std::string driftspec() { return DD_DOMAINS "/driftspec"; }
   static std::string shop() { return DD_ENGINE_FIXTURES "/driftspec/ds/shop.instances.json"; }
 
+  /// The scene of a domain with its instances and what dd check finds in them, as the domain's wheel would say it.
+  static std::vector<std::string> checked(const std::string& instances, const std::string& domain, const std::string& name) {
+    std::ostringstream found, ignored;
+    Commands::run({"check", domain, instances}, found, ignored);
+    const std::string path = ::testing::TempDir() + "dd-scene-" + name + ".findings.json";
+    std::ofstream(path) << found.str();
+    return {"scene", "--instances", instances, "--findings", path, domain};
+  }
   static std::string run(const std::vector<std::string>& args, int expected = 0) {
     std::ostringstream out, err;
     EXPECT_EQ(Commands::run(args, out, err), expected) << err.str();
@@ -139,7 +147,7 @@ TEST_F(TestDdScene, GivesAnEntityATraitAndAnEnumTheLookOfTheirKind) {
 }
 
 TEST_F(TestDdScene, DrawsTheZooAsItsGoldenScene) {
-  const std::string written = run({"scene", "--instances", zoo("zoo.instances.json"), zoo("zoo.dd")});
+  const std::string written = run(checked(zoo("zoo.instances.json"), zoo("zoo.dd"), "zoo"));
   std::ifstream golden(zoo("zoo.scene.json"));
   std::stringstream expected;
   expected << golden.rdbuf();
@@ -178,27 +186,78 @@ TEST_F(TestDdScene, DrawsEveryKindAndEveryCheckOfDriftspecAndEveryFindingOfAChec
   std::ostringstream ir, ignored;
   ASSERT_EQ(Commands::run({"read", driftspec()}, ir, ignored), 0);
   const Json domain = Json::parse(ir.str()).at("domains").at(0);
-  const Json scene = Json::parse(run({"scene", "--instances", shop(), driftspec()}));
+  const Json scene = Json::parse(run(checked(shop(), driftspec(), "shop")));
   std::size_t units = 0;
   for (const Json& n : records(scene, "nodes", "node")) units += n.at("kind") == "unit";
   EXPECT_EQ(units, domain.at("entities").size() + domain.at("traits").size() + domain.at("enums").size());
   const std::vector<Json> rules = records(scene, "rules", "rule");
-  EXPECT_EQ(rules.size(), domain.at("checks").size());
+  const auto diagnostics = std::count_if(rules.begin(), rules.end(), [](const Json& r) { return r.at("kind") == "diagnostic"; });
+  EXPECT_EQ(static_cast<std::size_t>(diagnostics), domain.at("checks").size());
   std::set<std::string> codes;
   std::size_t breaches = 0;
   for (const Json& r : rules) {
     EXPECT_FALSE(r.at("covers").empty()) << r.at("id");
+    EXPECT_TRUE(r.at("decided")) << r.at("id");
+    if (r.at("kind") == "rule") continue;  // of the design: what breaks it is no finding of the data
     codes.insert(r.at("name").get<std::string>());
     breaches += r.at("breaches").size();
   }
-  std::ostringstream checked;
-  Commands::run({"check", driftspec(), shop()}, checked, ignored);
-  const Json found = Json::parse(checked.str());
+  std::ostringstream said;
+  Commands::run({"check", driftspec(), shop()}, said, ignored);
+  const Json found = Json::parse(said.str());
   std::size_t ofACheck = 0;
   for (const char* list : {"findings", "coverage"})
     for (const Json& f : found.value(list, Json::array())) ofACheck += codes.count(f.at("code").get<std::string>());
   EXPECT_GT(ofACheck, 0u);
   EXPECT_EQ(breaches, ofACheck);
+}
+
+/// The rules dd check decides are in the scene with their state, the metadomain's on the concepts they speak of; and a
+/// diagnostic nobody ran is not decided, instances or not (REQ-01790-1).
+TEST_F(TestDdScene, GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNone) {
+  const std::string warned = (fs::path(DD_ENGINE_FIXTURES).parent_path() / "concepts" / "warned").string();
+  const Json scene = Json::parse(run({"scene", warned}));
+  std::map<std::string, std::vector<std::string>> broken;
+  std::map<std::string, std::size_t> on;
+  for (const Json& r : records(scene, "rules", "rule")) {
+    const std::string name = r.at("name").get<std::string>();
+    EXPECT_EQ(r.at("decided"), r.at("kind") == "rule") << name;
+    on[name] = r.at("applies").size();
+    for (const Json& b : r.at("breaches")) broken[name].push_back(scene.at("nodes").at(b.at(0).get<std::size_t>()).at(0).get<std::string>());
+  }
+  using Boxes = std::vector<std::string>;
+  EXPECT_EQ(broken, (std::map<std::string, Boxes>{{"concept-has-a-meaning", {"warned:mute"}},
+                                                  {"concept-stands-by-itself", {"warned:customer"}},
+                                                  {"concept-is-diagnosed", {"warned:alone"}}}));
+  EXPECT_EQ(on["concept-is-diagnosed"], 4u);  // each concept, support being none
+  const Json counted = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
+  for (const Json& r : records(counted, "rules", "rule")) EXPECT_FALSE(r.at("decided")) << r.at("name");
+  std::ostringstream out, err;
+  EXPECT_EQ(Commands::run({"scene", "--findings", "x.json", warned}, out, err), 2);
+  EXPECT_NE(err.str().find("--findings are of the instances"), std::string::npos);
+}
+
+/// A rule a domain writes is on its kinds, with its clauses and what breaks it, whatever the diagnostics (REQ-01790-1).
+TEST_F(TestDdScene, GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt) {
+  const std::string path = ::testing::TempDir() + "dd-scene-pets.dd";
+  std::ofstream(path) << "domain pets {\n  entity dog : static { attribute name: text }\n  entity cat : static { }\n"
+                         "  rule kinds-have-attributes {\n    title: Every kind has an attribute\n    for entity e\n    holds e items a\n  }\n}\n";
+  const Json scene = Json::parse(run({"scene", path}));
+  const std::vector<Json> rules = records(scene, "rules", "rule");
+  ASSERT_EQ(rules.size(), 1u);
+  const Json& rule = rules[0];
+  EXPECT_EQ(rule.at("title"), "Every kind has an attribute");
+  EXPECT_EQ(rule.at("lines"), Json::parse(R"([["for", "entity e"], ["holds", "e items a"]])"));
+  EXPECT_EQ(rule.at("applies").size(), 2u);
+  ASSERT_EQ(rule.at("breaches").size(), 1u);
+  EXPECT_EQ(scene.at("nodes").at(rule.at("breaches").at(0).at(0).get<std::size_t>()).at(0), "pets:cat");
+}
+
+/// The instances beside a domain are written as the document its wheel loads (REQ-01791-1).
+TEST_F(TestDdScene, WritesInstancesAsTheDocumentAWheelLoads) {
+  const Json written = Json::parse(run({"read", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
+  std::ifstream given(zoo("kennel.instances.json"));
+  EXPECT_EQ(written, Json::parse(given));
 }
 
 TEST_F(TestDdScene, WritesThePageOfTheCoresViewerWithTheSceneInside) {
@@ -402,7 +461,7 @@ TEST_F(TestDdScene, SaysTheKindsEachDiagnosticAppliesToAndWhereEachHasItFrom) {
 /// A finding of a diagnostic over a trait breaks it, on the kind of the instance it is about, which inherits it
 /// (REQ-01779-2).
 TEST_F(TestDdScene, PutsAFindingOfAnInheritedDiagnosticOnTheKindOfItsInstance) {
-  const Json scene = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
+  const Json scene = Json::parse(run(checked(zoo("kennel.instances.json"), zoo("kennel.dd"), "kennel")));
   std::map<std::string, std::vector<std::string>> broken;
   for (const Json& r : records(scene, "rules", "rule"))
     for (const Json& b : r.at("breaches"))

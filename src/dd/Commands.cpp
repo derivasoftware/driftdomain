@@ -25,6 +25,7 @@
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneBuilder.hpp"
+#include "drift/dd/SceneFacts.hpp"
 #include "drift/dd/SceneIdentities.hpp"
 #include "drift/dd/SceneOptions.hpp"
 #include "drift/core/emit/SinkFactory.hpp"
@@ -49,6 +50,7 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
   if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
   err << "usage: dd read [--clauses] FILE.dd|DIR [FILE.dd|DIR ...]\n"
+         "       dd read --instances INSTANCES.json|FILE.dd|DIR DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd check DOMAIN.json|FILE.dd|DIR\n"
          "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
@@ -66,6 +68,18 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     const auto flag = std::remove(files.begin(), files.end(), "--clauses");  // each check's clauses as written (DS-1374)
     const bool clauses = flag != files.end();
     files.erase(flag, files.end());
+    // the instances beside a domain as the document its wheel loads (DS-1379)
+    const auto of = std::find(files.begin(), files.end(), "--instances");
+    if (of != files.end()) {
+      if (of + 1 == files.end()) throw ReadError("dd: read --instances names nothing");
+      const std::string written = *(of + 1);
+      files.erase(of, of + 2);
+      if (files.empty()) throw ReadError("dd: read --instances takes their domain too");
+      Engine engine;
+      engine.loadIr(domain(files));
+      out << instances(engine, written).dump(2, ' ', false) << "\n";
+      return 0;
+    }
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
     const Json document = Reader::document(Reader::files(files), clauses);
     out << Reader::written(document);
@@ -83,6 +97,8 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     }
   } catch (const ReadError& error) {
     err << error.what() << "\n";
+    return 1;  } catch (const LoadError& error) {
+    err << "dd: " << error.what() << "\n";
     return 1;
   }
   return 0;
@@ -246,17 +262,16 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   }
   try {
     Engine engine;
-    const Json ir = domain(asked.domains());
+    const Json ir = domain(asked.domains(), true);  // the rules' clauses as written, for their cards (DS-1379)
     engine.loadIr(ir);
     for (const auto& w : DesignRules::metadomain(ir)) err << "warning: " << w.text << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {
       document = instances(engine, asked.instances());
-      engine.loadInstances(document);
-      found = engine.run();
+      if (!asked.findings().empty()) found = reported(json(asked.findings()));
     }
-    const drift::core::scene::SceneDocument scene = SceneBuilder(ir, document).build(found);
+    const drift::core::scene::SceneDocument scene = SceneBuilder(ir, document).build(found, !asked.findings().empty());
     const SceneIdentities identities;
     // what the style blocks' rules leave to say, a line each with its file and line; the scene is written all the same
     // (DS-1336)
@@ -283,10 +298,24 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   return 0;
 }
 
-Json Commands::domain(const std::vector<std::string>& named) {
+// what a domain's wheel found, in the document dd check writes too
+std::vector<Reported> Commands::reported(const Json& document) {
+  std::vector<Reported> out;
+  for (const char* list : {"findings", "coverage"})
+    for (const Json& f : SceneFacts::list(document, list)) {
+      drift::core::finding::Location at;
+      const bool located = f.contains("location") && f.at("location").is_object();
+      if (located) at = {SceneFacts::text(f.at("location"), "file"), f.at("location").value("line", 0), 1};
+      out.push_back({{SceneFacts::text(f, "code"), drift::core::finding::SeverityId(0), SceneFacts::text(f, "message"), at,
+                      SceneFacts::text(f, "subject"), {}}, located, {}});
+    }
+  return out;
+}
+
+Json Commands::domain(const std::vector<std::string>& named, bool clauses) {
   const std::string& first = named.front();
   const bool document = named.size() == 1 && first.size() > 5 && first.compare(first.size() - 5, 5, ".json") == 0;
-  return document ? json(first) : Reader::document(Reader::files(named));
+  return document ? json(first) : Reader::document(Reader::files(named), clauses);
 }
 
 // the instance document: written as JSON, or in .dd files, a file or a folder of them, read as the PoC reads them; a

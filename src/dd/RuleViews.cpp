@@ -13,19 +13,58 @@ using drift::core::scene::BreachView;
 using drift::core::scene::RuleReach;
 using drift::core::scene::RuleView;
 
-RuleViews::RuleViews(const Json& ir) {
+RuleViews::RuleViews(const Json& ir, bool run) {
   const Lineage lineage(ir);
-  for (const Json& domain : SceneFacts::list(ir, "domains")) checks(domain, lineage);
+  const std::vector<DecidedRule> decided = DesignRules::decided(ir);
+  for (const Json& domain : SceneFacts::list(ir, "domains")) {
+    for (const DecidedRule& one : decided) rule(one, SceneFacts::text(domain, "name"));
+    checks(domain, lineage, run);
+  }
 }
 
-void RuleViews::checks(const Json& domain, const Lineage& lineage) {
+void RuleViews::rule(const DecidedRule& decided, const std::string& domain) {
+  const auto here = [&](const std::string& id) { return id.compare(0, domain.size() + 1, domain + ":") == 0; };
+  const bool own = decided.domain == domain;
+  RuleView r;
+  for (const std::string& box : decided.speaks)
+    if (here(box)) {
+      r.applies.push_back({box, ""});
+      r.covers.push_back(box);
+    }
+  if (!own && r.applies.empty()) return;  // another domain's, or the metadomain's with nothing here to speak of
+  const std::string name = SceneFacts::text(decided.written, "name");
+  r.id = domain + ":rule:" + (own ? "" : decided.domain + ".") + name;
+  r.kind = "rule";
+  r.name = name;
+  r.title = SceneFacts::text(decided.written, "title");
+  r.scope = domain;
+  for (const Json& m : SceneFacts::list(decided.written, "modules")) r.scope += (r.scope == domain ? ":" : ".") + m.get<std::string>();
+  for (const Json& clause : SceneFacts::list(decided.written, "clauses")) r.lines.emplace_back(clause.at(0).get<std::string>(), clause.at(1).get<std::string>());
+  r.level = SceneFacts::text(decided.written, "severity") == "warning" ? "warning" : "error";
+  r.decided = decided.decided;
+  place(decided.written, r);
+  if (!own) r.file = decided.domain + ":" + r.file;  // no file of the reader's
+  for (const DesignBreach& broken : decided.breaches) {
+    if (!here(broken.subject) && broken.subject != domain) continue;
+    BreachView b;
+    b.node = broken.box;
+    b.bindings = broken.bindings;
+    b.file = broken.location.file;
+    b.line = broken.location.line;
+    r.breaches.push_back(std::move(b));
+  }
+  rules_.push_back(std::move(r));
+}
+
+void RuleViews::checks(const Json& domain, const Lineage& lineage, bool run) {
   const std::string name = SceneFacts::text(domain, "name");
   const auto unit = [&](const std::string& kind) { return kind.find(':') == std::string::npos ? ScenePlacer::id(name, kind) : kind; };
   int n = 0;
   for (const Json& check : SceneFacts::list(domain, "checks")) {
     RuleView r;
     r.id = name + ":" + SceneFacts::text(check, "code") + "#" + std::to_string(++n);
-    r.kind = "rule";
+    r.kind = "diagnostic";
+    r.decided = run;
     r.name = SceneFacts::text(check, "code");
     r.title = SceneFacts::text(check, "message");
     r.lines = CheckText::lines(check);
@@ -95,7 +134,7 @@ void RuleViews::breach(const std::vector<Reported>& found, const Json& instances
 RuleView* RuleViews::of(const std::string& code, const std::string& node) {
   RuleView* first = nullptr;
   for (std::size_t i = 0; i < rules_.size(); ++i) {
-    if (rules_[i].name != code) continue;
+    if (rules_[i].kind != "diagnostic" || rules_[i].name != code) continue;
     const std::vector<std::string>& bound = rules_[i].covers;  // a kind it binds counts though the document lacks it
     const std::vector<RuleReach>& on = rules_[i].applies;
     if (std::find(bound.begin(), bound.end(), node) != bound.end() ||

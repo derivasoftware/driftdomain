@@ -84,6 +84,23 @@ class TestDomainWheel:
         types = [f for f in said["found"]["loaded"] if f[0] in ("E-ATTR-TYPE", "E-ATTR-UNKNOWN")]
         assert len(types) == 2 and sorted(said["found"]["made"]) == sorted(f for f in said["found"]["loaded"] if f not in types)
 
+    def test_dd_live_shows_what_the_installed_wheel_finds_and_says_when_the_domain_is_another(self, installed, alone, tmp_path):
+        folder = tmp_path / "shop"
+        folder.mkdir()
+        shutil.copy(SHOP / "shop.dd", folder)
+        (folder / "data.dd").write_text("shop:item loose { price: 2 }\nshop:order empty { total: 3 }\n", encoding="utf-8")
+        site = next(p for p in alone.parents[1].rglob("site-packages") if (p / "shop").is_dir())
+        ask = ("import json, sys\nfrom driftdomain import live\nw = live.Workspace(live.read(sys.argv[1]))\nm = w.model()\n"
+               "print(json.dumps([[f.code for f in w.report().findings], {e.name: e.decided for e in m.entities.values() if e.kind == 'diagnostic'}]))")
+        findings, decided = json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(site)))
+        checked = subprocess.run([installed.dd(), "check", folder / "shop.dd", folder / "data.dd"], capture_output=True).stdout
+        assert findings == [f["code"] for f in json.loads(checked)["findings"]] and "E-ORDER-NO-CUSTOMER" in findings
+        assert decided and all(decided.values())
+        text = (folder / "shop.dd").read_text(encoding="utf-8")
+        (folder / "shop.dd").write_text(text.replace("open, paid", "open, paid, lost"), encoding="utf-8")
+        findings, decided = json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(site)))
+        assert findings == ["wheel-other"] and not any(decided.values())
+
     def test_the_wheel_carries_its_types_and_notices_and_needs_no_cpp_library(self, wheel, alone, tmp_path):
         with zipfile.ZipFile(wheel) as held:
             names = held.namelist()

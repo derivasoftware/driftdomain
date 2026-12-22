@@ -24,6 +24,25 @@ struct ToldRule {
   std::string text;
 };
 
+/// What breaks a rule: the box it is on, an entity, a trait or an enum ("" for a module, a tag or a diagnostic), what the
+/// rule binds, named as a reader of the domain writes it, and where it is written.
+struct DesignBreach {
+  std::string subject;
+  std::string box;
+  std::vector<std::pair<std::string, std::string>> bindings;
+  drift::core::finding::Location location;
+};
+
+/// A rule after dd check decided it (DS-1379): the boxes it speaks of, those its for and its where take, and what breaks it.
+/// One that cannot be decided says so, and holds nothing.
+struct DecidedRule {
+  std::string domain;
+  Json written;
+  bool decided = true;
+  std::vector<std::string> speaks;
+  std::vector<DesignBreach> breaches;
+};
+
 /// A rule or a definition of a domain, with the variables it declares: its ranges' or its parameters.
 struct WrittenRule {
   std::string domain;
@@ -41,7 +60,13 @@ class DesignRules {
   /// What the rules the document's domains write say, those that cannot be decided first.
   static std::vector<ToldRule> own(const Json& document);
 
+  /// Each rule the document's domains write and then each of the metadomain's, decided over the design, for a scene to show.
+  static std::vector<DecidedRule> decided(const Json& document);
+
  private:
+  /// The metadomain's own document, its clauses as written.
+  static const Json& metadomainRules();
+  static void decided(const Json& document, const Json& from, std::vector<DecidedRule>& out);
   /// The rules of `from` over the design of `document`.
   static std::vector<ToldRule> over(const Json& document, const Json& from);
   /// The definitions of `from` that `formula` applies, and those they apply, stated in `design` and in `formulas`.

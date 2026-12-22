@@ -158,6 +158,7 @@ struct Layer {{
 
   static constexpr const char* kName = "{self.module}";
   static constexpr const char* kDoc = "The domain {', '.join(self.model.domains)}, its entities held and checked in C++.";
+  static constexpr const char* kDomain = "{self.model.fingerprint}";
   static constexpr const char* kStore = "{self.module}.Store";
   static constexpr const char* kEntity = "{self.module}.Entity";
   static constexpr const char* kFinding = "{self.module}.Finding";
@@ -277,6 +278,8 @@ class Finding(_NamedTuple):
     line: int | None
     fails: bool
     apart: bool
+
+__domain__: str
 
 class Store:
     def __new__(cls) -> _Self: ...

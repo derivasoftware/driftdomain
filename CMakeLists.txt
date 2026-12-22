@@ -71,7 +71,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN 60b00416e3d86450ce7d033f28df48cc1e1b61b1)  # v0.4.5: the logic perspective lists each box's rules, those a tool says apply to it (DS-1375)
+              PIN ac0af466c7d6a05b9e5fa834c0a32c58b63ec393)  # v0.4.6: the viewer tells a diagnostic of the data from a rule of the design (DS-1379)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
@@ -676,7 +676,7 @@ add_dependencies(test_python_face generated_shop_python generated_metadomain_pyt
 target_link_libraries(test_python_face PRIVATE driftdomain::dd GTest::gtest_main)
 target_compile_definitions(test_python_face PRIVATE DD_PYTHON="${Python3_EXECUTABLE}" DD_SHOP="${CMAKE_SOURCE_DIR}/tests/fixtures/capi/shop"
   DD_SHOP_SCENARIOS="${CMAKE_SOURCE_DIR}/tests/integration/drift/dd/generated/shop_scenarios.py"
-  DD_SHOP_PYTHON="$<TARGET_FILE_DIR:generated_shop_python>" DD_META_PYTHON="$<TARGET_FILE_DIR:generated_metadomain_python>"
+  DD_SOURCES="${CMAKE_SOURCE_DIR}/src" DD_SHOP_PYTHON="$<TARGET_FILE_DIR:generated_shop_python>" DD_META_PYTHON="$<TARGET_FILE_DIR:generated_metadomain_python>"
   DD_METADOMAIN="${CMAKE_SOURCE_DIR}/domains/driftdomain" DD_META_INSTANCES="${CMAKE_SOURCE_DIR}/tests/fixtures/metadomain")
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND UNIX AND NOT APPLE)
   execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libasan.so OUTPUT_VARIABLE DD_ASAN_RUNTIME OUTPUT_STRIP_TRAILING_WHITESPACE)

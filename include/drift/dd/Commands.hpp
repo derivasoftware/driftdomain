@@ -37,12 +37,15 @@ class Commands {
   /// the instances of the document the change breaks, predicted and observed. From stdin it reads {"before": [[path,
   /// text], ...], "after": [[path, text], ...], "instances": document}, so two versions read from git need no disk.
   static int meaning(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err);
-  /// `scene [--instances PATH] [-f json|html] [--focus NAME]... DOMAIN...` (DS-1076): the domain as the core's scene
+  /// `scene [--instances PATH [--findings PATH]] [-f json|html] [--focus NAME]... DOMAIN...` (DS-1076): the domain as the core's scene
   /// document, in JSON as the core describes it, or as the core's viewer page with the scene inside, opened framed on
-  /// what --focus names; given instances, each kind's counted and what dd check finds on them as breaches of its checks.
+  /// what --focus names; given instances, each kind's counted, and what the domain's wheel found on them
+  /// (--findings, the document dd check writes) as breaches of its diagnostics, which else are said not to have been run.
   static int scene(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
   /// A domain document: a .json parsed, else the .dd files and folders read.
-  static Json domain(const std::vector<std::string>& named);
+  static Json domain(const std::vector<std::string>& named, bool clauses = false);
+  /// A document of findings, read back.
+  static std::vector<Reported> reported(const Json& document);
   static Json instances(const Engine& engine, const std::string& path);
   static Json json(const std::string& path);
 };

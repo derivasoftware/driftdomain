@@ -63,6 +63,21 @@ TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
   EXPECT_EQ(out, ddCheck(DD_METADOMAIN, broken));
 }
 
+/// The module says which domain it was generated from: the one dd reads beside it (REQ-01792-1).
+TEST_F(TestPythonFace, TheModuleSaysTheDomainItWasGeneratedFrom) {
+  const std::string document = (std::filesystem::path(::testing::TempDir()) / "python_face.shop.json").generic_string();
+  std::ofstream written(document, std::ios::binary);
+  std::ostringstream err;
+  ASSERT_EQ(drift::dd::Commands::run({"read", DD_SHOP "/shop.dd"}, written, err), 0) << err.str();
+  written.close();
+  const auto [out, status] = Shell::run(python(DD_SHOP_PYTHON) + "-c \"import json, sys, shop; sys.path.insert(0, '" DD_SOURCES "'); "
+                                        "from driftdomain.fingerprint import DomainFingerprint as F; "
+                                        "d = json.load(open('" + document + "', encoding='utf-8')); same = shop.__domain__ == F.of(d); "
+                                        "d['domains'][0]['enums'][0]['values'].append('lost'); print(same and shop.__domain__ != F.of(d))\" 2>&1");
+  EXPECT_EQ(status, 0) << out;
+  EXPECT_EQ(out.substr(0, 4), "True") << out;
+}
+
 TEST_F(TestPythonFace, RoundAfterRoundTheProcessHoldsWhatItHeld) { holds("leaks_nothing 300"); }
 
 #ifdef DD_ASAN_RUNTIME

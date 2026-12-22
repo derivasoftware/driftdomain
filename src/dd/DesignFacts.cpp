@@ -246,6 +246,15 @@ std::string DesignFacts::said(const std::string& id, const std::string& domain) 
   return id.compare(0, domain.size() + 1, domain + ":") == 0 ? id.substr(domain.size() + 1) : id;
 }
 
+std::string DesignFacts::box(const std::string& id) const {
+  const auto at = placed_.find(id);
+  if (at == placed_.end()) return "";
+  const std::string& kind = at->second.kind;
+  if (kind == "entity" || kind == "trait" || kind == "enum") return id;
+  if (kind != "attribute" && kind != "ref") return "";
+  return id.substr(0, id.size() - at->second.name.size() - 1 - (id.find('@') == std::string::npos ? 0 : id.size() - id.find('@')));
+}
+
 std::string DesignFacts::kindSaid(const std::string& id) const {
   const auto at = placed_.find(id);
   if (at == placed_.end()) return "";
