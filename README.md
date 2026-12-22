@@ -7,7 +7,7 @@ dd turns a domain written in `.dd` into code a host tool compiles in and runs in
    with a table per relation, and every free check, rule and check of the domain.
 3. `python -m driftdomain.ir.dsgenerator` writes the same checks in a host's own shapes; ds hosts DriftSpec's domain
    this way.
-4. `python -m driftdomain.ir.pygenerator` writes the domain's kinds as a Python package of Pydantic models, and its design.
+4. With a C layer over the store, the same domain has faces for other languages: Python and TypeScript.
 
 The generated code compiles against `drift::dd::store`, header only, in `runtime/include/drift`. The wheel ships the
 `dd` command, the domains, the mappings, that runtime and the generators. The sections below follow those steps.
@@ -16,7 +16,7 @@ The [releases](https://github.com/derivasoftware/driftdomain/releases) hold drif
 [docs/windows.md](docs/windows.md) goes from there to a wheel of your own domain, used from Python. The DS-nnnn beside a
 change are deriva's own work items.
 
-From `.dd`, dd generates C++ and one Python module (DS-1170). October's spike (last section) is another Python face:
+October's spike (last section) is another Python face:
 it reads a domain from `ds export`, not from `.dd`, has no tests and is not part of the design.
 
 ## The metadomain on driftcore (DS-598)
@@ -351,30 +351,6 @@ walks the model once and hands each entity to its kind's checks, one private mem
 must cost no more instructions than the hand-written code it replaces, and its loops must not grow faster than
 linearly (DS-953's rule). `tests/fixtures/dsgenerator` holds the files ds was built and proven with. The build regenerates
 them, and `test_ds_artefacts` holds them to those files.
-
-## The domain as Python objects (DS-1170)
-
-`python -m driftdomain.ir.pygenerator` writes a domain's kinds as a package that imports pydantic 2 and nothing of
-driftdomain: `_runtime.py` (the root, `Index`, `REFS`), `_enums.py`, a module per domain module and an `__init__.py`
-giving every name and `KINDS`. With `--design` it also writes the package's design in DriftSpec, written from the IR
-apart from the code, so a host's E-DRIFT compares two outputs of one IR (DS-1215):
-
-```bash
-dd read <driftspec>/domains/driftspec > driftspec.ir.json
-PYTHONPATH=src python -m driftdomain.ir.pygenerator driftspec.ir.json --out kinds --source domains/driftspec \
-  --revision <rev> --design kinds.ds --package driftspec@driftspec --requirement REQ-01688-1
-```
-
-`--out` rewrites only the files it generated (their header says so) and refuses a folder holding others.
-
-Each enum is a text-valued enum; each kind a frozen model whose base is its parent's class (`DomainEntity` for a
-child of a base), its `dd_kind` its qualified name, an abstract kind refusing construction. A list is a tuple, a set
-a frozenset, a map a dict; a name Python cannot spell (`constrained-by`, `class`) is a field with the `.dd` name as
-its alias. A ref is held as ids (`verifies_ids`) with a property giving the entities (`verifies`), and an inverse as
-a property on the kinds it names (`verified_by`); both read through `Index(entities)`, which binds a model's
-entities. `KINDS` maps each qualified name to its class. `tests/fixtures/pygenerator/shop/` and `shop.ds` are the
-package and design written for the shop fixture domain, byte for byte (its test's docstring says how to regenerate
-them); the tests also hold the design written from the IR to the one read back from the generated code (`PyDesign`).
 
 ## October's spike: a Python face from `ds export` (2026-10-26)
 
