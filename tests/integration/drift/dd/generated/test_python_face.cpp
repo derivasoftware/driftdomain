@@ -63,7 +63,7 @@ TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
   EXPECT_EQ(out, ddCheck(DD_METADOMAIN, broken));
 }
 
-TEST_F(TestPythonFace, RoundAfterRoundTheProcessHoldsWhatItHeld) { holds("leaks_nothing 100"); }
+TEST_F(TestPythonFace, RoundAfterRoundTheProcessHoldsWhatItHeld) { holds("leaks_nothing 300"); }
 
 #ifdef DD_ASAN_RUNTIME
 TEST_F(TestPythonFace, UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft) {

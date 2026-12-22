@@ -278,17 +278,22 @@ def a_round():
 
 def leaks_nothing(rounds):
     """Round after round, the process holds what it held: neither Python's blocks nor the C library's bytes keep growing.
-    Python's caches come and go by some blocks, as many for a hundred rounds as for a thousand; what a round leaves behind
-    is there after each one, so it shows in every stretch: a block a round at least, or 16 bytes, malloc's least."""
+    What a round leaves behind is there after each one, so every stretch of rounds grows by it: by a block a round at
+    least, or 16 bytes, malloc's least. Python's own caches fill for some hundreds of rounds, then come and go: a stretch
+    that does not grow comes soon, and with a leak never."""
     rounds = int(rounds)
-    seen = []
-    for _ in range(6):
+    grown, before = [], None
+    for _ in range(20):
         for _ in range(rounds):
             a_round()
         gc.collect()
-        seen.append((held_bytes(), sys.getallocatedblocks()))
-    grown = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(seen, seen[1:])]
-    assert min(held for held, _ in grown) < 16 * rounds and min(blocks for _, blocks in grown) < rounds, grown
+        now = held_bytes(), sys.getallocatedblocks()
+        if before:
+            grown.append((now[0] - before[0], now[1] - before[1]))
+            if grown[-1][0] < 16 * rounds and grown[-1][1] < rounds:
+                return
+        before = now
+    raise AssertionError(f"every stretch of {rounds} rounds grows, by (bytes, blocks): {grown}")
 
 
 if __name__ == "__main__":
