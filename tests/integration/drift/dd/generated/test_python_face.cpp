@@ -67,7 +67,8 @@ TEST_F(TestPythonFace, RoundAfterRoundTheProcessHoldsWhatItHeld) { holds("leaks_
 
 #ifdef DD_ASAN_RUNTIME
 TEST_F(TestPythonFace, UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft) {
-  // Python itself is no ASan program: its runtime comes first, Python's memory from malloc so each block is watched; what
+  // Python itself is no ASan program, nor a C++ one: ASan's runtime comes first, then C++'s, whose throw it finds when it
+  // starts and Python does not load; Python's memory comes from malloc so each block is watched; what
   // the interpreter leaves at its exit is its own, so a leak is told by the bytes that grow
   holds("leaks_nothing 100", DD_SHOP_ASAN, "LD_PRELOAD=\"" DD_ASAN_RUNTIME "\" ASAN_OPTIONS=detect_leaks=0 PYTHONMALLOC=malloc ");
 }
