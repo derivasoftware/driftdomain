@@ -90,6 +90,20 @@ class TestLive:
         source = json.loads(get(session, "/source", file="structure/class.dd"))
         assert ["driftspec:structure.class", "entity", "class", place["line"], place["end"]] in source["entities"]
 
+    def test_gives_each_rule_its_logic_as_its_dd_file_writes_it(self, served):
+        folder, session = served
+        rules = {r["name"]: r for r in json.loads(get(session, "/state"))["rules"]}
+        rule = rules["E-MSG-ARITY"]
+        assert rule["lines"] == [
+            ["check", "E-MSG-ARITY : error"], ["for", "message m, o in m.calls"], ["where", "written(m.argc)"],
+            ["always", "count(o.params) == m.argc"],
+            ["message", '"{m} passes {m.argc} arguments to {o}, which takes another number."']]
+        assert (rule["scope"], rule["file"]) == ("driftspec:behaviour.message", "behaviour/message.dd")
+        for shown in rules.values():  # each line of each rule is in its file, from the line the rule begins on
+            text = "\n".join((folder / shown["file"]).read_text(encoding="utf-8").split("\n")[shown["line"] - 1:])
+            for word, clause in shown["lines"]:
+                assert all(line.strip() in text for line in clause.split("\n")), (shown["name"], word)
+
     def test_shows_dd_checks_findings_of_the_instances_beside_the_domain_at_their_lines(self, session_engine, tmp_path):
         from drift_core.live.live_session import Live
         folder = tmp_path / "project"

@@ -31,7 +31,7 @@ std::vector<std::string> Reader::files(const std::vector<std::string>& named) {
   return out;
 }
 
-Json Reader::document(const std::vector<std::string>& paths) {
+Json Reader::document(const std::vector<std::string>& paths, bool clauses) {
   std::vector<std::pair<std::string, std::string>> texts;
   for (const std::string& path : paths) {
     std::ifstream in(path, std::ios::binary);
@@ -40,10 +40,10 @@ Json Reader::document(const std::vector<std::string>& paths) {
     text << in.rdbuf();
     texts.emplace_back(path, text.str());
   }
-  return documentOf(texts);
+  return documentOf(texts, clauses);
 }
 
-Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& texts) {
+Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& texts, bool clauses) {
   drift::core::parse::Parser parser(DdLanguage::language());
   const std::vector<drift::core::parse::ParsedFile> parsed = parser.parseAll(texts);
   const std::vector<std::string> named = sources(texts);
@@ -53,6 +53,7 @@ Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& 
       throw ReadError(file.path + ":" + std::to_string(file.errorLine) + ":" + std::to_string(file.errorColumn) + ": not UTF-8");
     trees.emplace_back(file);
     trees.back().source(named[trees.size() - 1]);
+    trees.back().clauses(clauses);
     if (ts_node_has_error(trees.back().root()))
       throw ReadError(trees.back().place(SyntaxTree::firstError(trees.back().root())) + ": syntax error");
   }

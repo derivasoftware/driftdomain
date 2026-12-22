@@ -3,6 +3,7 @@
 #include <map>
 #include <utility>
 
+#include "drift/dd/CheckClauses.hpp"
 #include "drift/dd/ReadError.hpp"
 
 namespace drift {
@@ -24,6 +25,7 @@ Json CheckReader::check(const SyntaxTree& tree, TSNode node, const Scope& scope)
   clauses(tree, node);
   tail(tree, node, kinds_.expressions(tree, scope, bound, false), out);
   out["location"] = tree.location(node);  // where it is written (DS-1328)
+  if (tree.clauses()) out["clauses"] = CheckClauses::of(tree, node);  // as written, when asked (DS-1374)
   return out;
 }
 

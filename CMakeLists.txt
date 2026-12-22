@@ -71,7 +71,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN 7018726628697d4f5c26a5ffa241694a9b88daae)  # v0.4.1: it builds and passes its tests with MSVC, and no compiler fuses a product and a sum (DS-1369)
+              PIN c0efeb455eb2efe646839b9198300be0bb240b67)  # v0.4.4: the live page shows a rule by the clauses its tool gives (DS-1374)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
