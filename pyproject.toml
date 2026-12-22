@@ -1,5 +1,5 @@
 # driftdomain as a wheel (DS-979): the dd command (the reader of a domain's .dd files, C++), the Python generators
-# (python -m driftdomain.ir, python -m driftdomain.ir.dsgenerator, python -m driftdomain.ir.pygenerator) and the
+# (python -m driftdomain.ir, python -m driftdomain.ir.dsgenerator) and the
 # domains and mappings they read, in one wheel per platform; the linux x86_64 one is published to this project's registry on every merge to
 # main. Its version is version.json's, the one the version-bump gate reads; the wheel stamps it and the git sha it was
 # built from in driftdomain/BUILD_INFO.
@@ -18,8 +18,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-# the tests' own: the Python generator's module imports pydantic 2, which a tool shipping that module carries (DS-1170)
-dev = ["pytest", "pydantic>=2"]
+dev = ["pytest"]
 
 [project.scripts]
 # named driftdomain, not dd: a dd script would shadow coreutils' dd in every venv it is installed in
