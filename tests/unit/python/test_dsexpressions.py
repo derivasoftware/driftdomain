@@ -143,6 +143,14 @@ def any_over(step, where, var="s"):
 
 
 class TestDsExpressionsClosure:
+    def test_a_count_against_zero_is_written_as_no_any(self, ds_domain):
+        """DS-1379: count(s in closure(...) where W) = 0, as a diagnostic says that none passes."""
+        verified = {"op": "not", "e": {"call": "empty", "args": [{"path": ["s", "verified-by"]}]}}
+        count = {**any_over("refined-by", verified), "quant": "count"}
+        assert refining(ds_domain).expr({"op": "==", "l": count, "r": {"lit": 0}}) == "!((refined_by_reaching.count(r.id) != 0))"
+        with pytest.raises(ValueError, match="have no count over"):
+            refining(ds_domain).expr({"op": "==", "l": count, "r": {"lit": 1}})
+
     def test_any_over_a_closure_is_a_set_made_once_reached_backwards_along_the_relation(self, ds_domain):
         """DS-1030: x.refined-by holds s when s refines x, so a step back from s goes to what s refines."""
         x = refining(ds_domain)
