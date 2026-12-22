@@ -53,6 +53,160 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.RoundAfterRoundTheProcessHoldsWhatItHeld
           tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.UnderAddressSanitizerNoAccessIsBadAndNothingIsLeft
       }
+
+      class Raised {                      // thrown when a Python call left its exception set
+        @requirement REQ-01762-1
+      }
+      class Owned {                        // an owned reference to a Python object
+        @requirement REQ-01762-1
+        - object_: PyObject*
+        + Owned()
+        + Owned(object: PyObject*)
+        + Owned(other: Owned&&)
+        + Owned(other: const Owned&)
+        + ~Owned()
+        + static of(made: PyObject*) -> Owned
+        + static sharing(held: PyObject*) -> Owned
+        + get() -> PyObject*
+        + release() -> PyObject*
+      }
+      class Entry {                        // where Python enters: no C++ exception leaves it
+        @requirement REQ-01762-1
+        + static object(work: Work&&) -> PyObject*
+        + static status(work: Work&&) -> int
+        + static number(work: Work&&) -> Py_ssize_t
+        + static held(status: int) -> void
+        + static raise(type: PyObject*, message: const char*) -> void
+        - static done(work: Work&&) -> bool
+      }
+      class MemberSpec {                  // a property of a kind's class: a field, a ref or an inverse
+        @requirement REQ-01762-1
+        + name: const char*
+        + form: Form
+        + number: int
+        + defaulted: bool
+        + words: int                        // the enum its texts are of, by its place
+      }
+      class KindSpec {                    // a kind's class, at its number less one
+        @requirement REQ-01762-1
+        + name: const char*
+        + base: int
+        + doc: const char*
+        + members: std::vector<MemberSpec>
+      }
+      class EnumSpec {                    // an enum: each value's Python name and its text
+        @requirement REQ-01762-1
+        + name: const char*
+        + values: std::vector<std::pair<const char*, const char*>>
+      }
+      class StoreObject {                 // a Store as Python holds it
+        @requirement REQ-01762-1
+        + head: PyObject
+        + store: Store*
+      }
+      class EntityObject {                // an entity as Python holds it: its store and its number, nothing of its value
+        @requirement REQ-01762-1
+        + head: PyObject
+        + store: PyObject*
+        + entity: std::uint32_t
+      }
+      class RefsObject {                  // a ref that names many as Python holds it
+        @requirement REQ-01762-1
+        + head: PyObject
+        + entity: PyObject*
+        + ref: const MemberSpec*
+      }
+      class Values {                       // collections between Python and the C layer's JSON, read as what cannot be changed
+        @requirement REQ-01762-1
+        + static text(text: std::string_view) -> Owned
+        + static bytes(text: PyObject*) -> std::string_view
+        + static read(json: std::string_view, form: MemberSpec::Form, words: PyObject*) -> Owned
+        + static written(value: PyObject*, form: MemberSpec::Form) -> std::string
+        - kDeepest: int                     // a value that holds itself ends there
+        - static function(name: const char*) -> Owned
+        - static frozen(value: PyObject*) -> Owned
+        - static thawed(value: PyObject*, depth: int) -> Owned
+      }
+      class Face {                         // what a module's classes share, over the domain's Layer; a refusal as its exception
+        @requirement REQ-01762-1
+        + store: PyTypeObject*
+        + entity: PyTypeObject*
+        + refs: PyTypeObject*
+        + finding: PyTypeObject*
+        + kinds: std::vector<PyTypeObject*>
+        + words: std::vector<PyObject*>
+        + static storeOf(self: PyObject*) -> Store*
+        + static entityOf(self: PyObject*) -> EntityObject*
+        + static layerOf(entity: PyObject*) -> Store*
+        + static isEntity(object: PyObject*) -> bool
+        + static held(s: Store*, status: std::int32_t) -> void
+        + static present(s: Store*, status: std::int32_t) -> bool
+        + static wrapped(storeObject: PyObject*, number: std::uint32_t) -> Owned
+        + static kindOf(type: PyObject*) -> int
+        + static all(give: Give) -> std::vector<std::uint32_t>
+        + static tuple(storeObject: PyObject*, entities: const std::vector<std::uint32_t>&) -> Owned
+        + static freed(self: PyObject*) -> void
+        - static exception(status: store::Status) -> PyObject*
+      }
+      class RefsType {                     // a ref that names many: a sequence that reads the store at each use
+        @requirement REQ-01762-1
+        + static made(entity: PyObject*, ref: const MemberSpec&) -> Owned
+        + static targets(entity: PyObject*, ref: int) -> std::vector<std::uint32_t>
+        + static tuple(entity: PyObject*, ref: int) -> Owned
+        + static add(entity: PyObject*, ref: int, target: PyObject*) -> void
+        + static remove(entity: PyObject*, ref: int, target: PyObject*) -> void
+        + static clear(entity: PyObject*, ref: int) -> void
+        + static one(entity: PyObject*, ref: int, target: PyObject*) -> void
+        + static many(entity: PyObject*, ref: int, targets_: PyObject*) -> void
+        + static type() -> PyTypeObject*
+        - static of(self: PyObject*) -> RefsObject*
+        - static now(self: PyObject*) -> Owned
+        - static changed(work: Work) -> PyObject*
+        - static either(entity: PyObject*, ref: int, target: PyObject*, byEntity: ByEntity, byName: ByName) -> void
+        - static dealloc(self: PyObject*) -> void
+        - static iter(self: PyObject*) -> PyObject*
+        - static repr(self: PyObject*) -> PyObject*
+        - static length(self: PyObject*) -> Py_ssize_t
+        - static item(self: PyObject*, at: Py_ssize_t) -> PyObject*
+        - static compare(self: PyObject*, other: PyObject*, op: int) -> PyObject*
+      }
+      class EntityType {                   // Entity and each kind's class: made whole or not at all, its members its properties
+        @requirement REQ-01762-1
+        + static type() -> PyTypeObject*
+        + static type(kind: const KindSpec&, properties: std::vector<PyGetSetDef>&) -> PyTypeObject*
+        - static create(type: PyTypeObject*, arguments: PyObject*, members: PyObject*) -> PyObject*
+        - static dealloc(self: PyObject*) -> void
+        - static nameOf(self: PyObject*) -> Owned
+        - static name(self: PyObject*, closure: void*) -> PyObject*
+        - static str(self: PyObject*) -> PyObject*
+        - static repr(self: PyObject*) -> PyObject*
+        - static compare(self: PyObject*, other: PyObject*, op: int) -> PyObject*
+        - static hash(self: PyObject*) -> Py_hash_t
+        - static get(self: PyObject*, closure: void*) -> PyObject*
+        - static set(self: PyObject*, value: PyObject*, closure: void*) -> int
+        - static read(self: PyObject*, m: const MemberSpec&) -> Owned
+        - static related(self: PyObject*, m: const MemberSpec&, value: PyObject*) -> void
+        - static written(self: PyObject*, m: const MemberSpec&, value: PyObject*) -> void
+      }
+      class StoreType {                    // Store, and Finding
+        @requirement REQ-01762-1
+        + static type() -> PyTypeObject*
+        + static finding() -> PyTypeObject*
+        - static create(type: PyTypeObject*, arguments: PyObject*, names: PyObject*) -> PyObject*
+        - static dealloc(self: PyObject*) -> void
+        - static load(self: PyObject*, document: PyObject*) -> PyObject*
+        - static find(self: PyObject*, arguments: PyObject*) -> PyObject*
+        - static entities(self: PyObject*, arguments: PyObject*) -> PyObject*
+        - static remove(self: PyObject*, entity: PyObject*) -> PyObject*
+        - static check(self: PyObject*, none: PyObject*) -> PyObject*
+        - static findingsJson(self: PyObject*, none: PyObject*) -> PyObject*
+      }
+      class Module {                       // the module, made once in a process
+        @requirement REQ-01762-1
+        + static init() -> PyObject*
+        - static add(module: PyObject*, name: const char*, type: PyTypeObject*) -> void
+        - static enumerate(module: PyObject*, e: const EnumSpec&) -> void
+      }
     }
   }
 }

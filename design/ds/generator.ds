@@ -1376,6 +1376,8 @@ package driftdomain@driftdomain {
         + static version() -> str
         + header() -> str
         + files() -> dict[str, str]
+        + python: str | None { @requirement REQ-01763-1 }   // the domain's Python module, when one is asked for
+        + formatted(rel: str, text: str) -> str { @requirement REQ-01763-1 }
         + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
         + write(out: Path) -> list[Path]
         + static relative(source: str) -> str  // its paths relative to the root, or by their file
@@ -1901,6 +1903,31 @@ package driftdomain@driftdomain {
       tests:
         tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheShopsInstancesFindWhatDdCheckFinds
         tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheMetadomainsInstancesFindWhatDdCheckFinds
+    }
+    module pyface {
+      class PyFace {                           // a domain's Python module: its tables and its types, over CLayer
+        @requirement REQ-01763-1
+        + refs layer: CLayer
+        + refs model: Model
+        + module: str
+        + classes: dict[str, str]              // a kind's class, by its qualified name
+        + enums: dict[str, Enumeration]        // by class name
+        + files() -> dict[str, str]
+        + static spelled(name: str) -> str
+        + static apart(name: str) -> str
+        + named_enums() -> dict[str, Enumeration]
+        + inverses(k: Kind) -> set[str]
+        + members(k: Kind) -> list[tuple[str, object]]
+        + static form(a: Attribute) -> str
+        + row(name: str, m: object) -> str
+        + source() -> str
+        + value(a: Attribute, written: bool) -> str
+        + static collected(form: str, held: str, written: bool) -> str
+        + nested(text: str) -> str
+        + target(qualified: str) -> str
+        + annotated(name: str, m: object) -> tuple[str, str | None]
+        + types() -> str
+      }
     }
     module dsdomain {
       class DsDomain {
