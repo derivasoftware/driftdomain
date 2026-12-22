@@ -65,7 +65,9 @@ the domain's; any other `.dd` file in the folder is an instance file, and the pa
 instances at their lines. Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
 document gives it. The rules tab shows each check of the domain with its logic as its `.dd` writes it (DS-1374): its code
 and severity, what it is for, its condition and its message, which `dd read --clauses` adds to each check of the
-document. The other commands
+document. The logic perspective lists on each kind's card the rules that apply to it in place of its members (DS-1375):
+the checks over it, a filled mark, and the rules its traits and members declare, a hollow one, in the colour of their
+severity, those of a base or a trait closed by its name. A rule pressed opens its card in the rules tab. The other commands
 (`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
 
 ```bash

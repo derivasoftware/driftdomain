@@ -35,6 +35,40 @@ Json CheckClauses::of(const SyntaxTree& tree, TSNode node) {
   return out;
 }
 
+Json CheckClauses::ofRule(const SyntaxTree& tree, TSNode node) {
+  static const std::set<std::string> kWords = {"rule", "when", "then", "message"};
+  Json out = Json::array();
+  const std::string rule = tree.text(node);
+  const std::uint32_t begin = ts_node_start_byte(node);
+  const std::uint32_t count = ts_node_child_count(node);
+  std::string word;
+  TSNode keyword = node;  // the clause's word; the clause's first node where it writes none
+  TSNode last = node;
+  const auto close = [&] {
+    if (word.empty()) return;
+    const std::uint32_t from = ts_node_start_byte(keyword) - begin;
+    const std::uint32_t start = word == "holds" ? from : ts_node_end_byte(keyword) - begin;
+    out.push_back(Json::array({word, between(rule, ts_node_start_point(node).column, from, start, ts_node_end_byte(last) - begin)}));
+    word.clear();
+  };
+  for (std::uint32_t i = 0; i < count; ++i) {
+    const TSNode child = ts_node_child(node, i);
+    const std::string type = SyntaxTree::type(child);
+    const bool named = ts_node_is_named(child);
+    if (type == "comment") continue;
+    if (!named && (kWords.count(type) > 0 || type == "{" || type == "}")) {
+      close();
+      if (kWords.count(type) > 0) word = type, keyword = child;
+    } else if (word.empty()) {  // the condition of a rule's body, which has no word of its own
+      word = "holds";
+      keyword = child;
+    }
+    last = child;
+  }
+  close();
+  return out;
+}
+
 bool CheckClauses::begins(const std::string& token) {
   static const std::set<std::string> kWords = {"check",  "for",   "where", "never",   "always", "values",
                                                "report", "place", "binds", "message", "fix"};

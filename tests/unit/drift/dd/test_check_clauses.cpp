@@ -48,3 +48,13 @@ TEST(TestCheckClauses, ReadsACheckWrittenOnOneLine) {
   EXPECT_EQ(clausesOf("  check W-A : warning { for c x never x.a message \"m\" }\n").dump(),
             R"j([["check","W-A : warning"],["for","c x"],["never","x.a"],["message","\"m\""]])j");
 }
+
+/// A rule's condition with no word before it is its holds, one over several lines keeps them, and a comment beside a
+/// clause is of none (DS-1375).
+TEST(TestCheckClauses, GivesARulesConditionTheWordHoldsAndLeavesItsCommentsOut) {
+  ParsedDd parsed;
+  const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
+      {{"a.dd", "domain d {\n  trait c {\n    rule r : error {\n      // why\n      a == 1 and\n        b == 2\n      message \"m\"  // so\n    }\n  }\n}\n"}});
+  EXPECT_EQ(CheckClauses::ofRule(trees[0], ParsedDd::first(trees[0].root(), "rule")),
+            Json::parse(R"j([["rule", "r : error"], ["holds", "a == 1 and\n  b == 2"], ["message", "\"m\""]])j"));
+}

@@ -78,7 +78,10 @@
       "breaches",
       "file",
       "line",
-      "covers"
+      "covers",
+      "level",
+      "held",
+      "applies"
     ],
     "tour": [
       "behaviour",
@@ -1754,6 +1757,14 @@
       33,
       [
         14
+      ],
+      "warning",
+      false,
+      [
+        [
+          14,
+          -1
+        ]
       ]
     ]
   ],

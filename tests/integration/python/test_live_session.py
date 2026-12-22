@@ -104,6 +104,19 @@ class TestLive:
             for word, clause in shown["lines"]:
                 assert all(line.strip() in text for line in clause.split("\n")), (shown["name"], word)
 
+    def test_lists_every_rule_of_the_scene_with_a_traits_and_a_members_among_the_checks(self, session_engine, tmp_path):
+        # DS-1375: the rule pressed on a box of the page is the session's by its identity, its clauses as written
+        from drift_core.live.live_session import Live
+        shutil.copy(FIXTURES / "scene" / "kennel.dd", tmp_path / "kennel.dd")
+        session = Live(str(tmp_path))
+        assert session.reload() and session.error == ""
+        scene = json.loads(live.Dd().run(["scene", str(tmp_path / "kennel.dd")]))
+        named = scene["fields"]["rule"].index("name")
+        assert {(r["id"], r["name"]) for r in session.rules} == {(r[0], r[named]) for r in scene["rules"]}
+        young = next(r for r in session.rules if r["name"] == "born-already")
+        assert young["lines"][1:3] == [["when", "year > 2020"], ["then", "year < 2024"]]
+        assert young["scope"] == "kennel:dogs.dated"
+
     def test_shows_dd_checks_findings_of_the_instances_beside_the_domain_at_their_lines(self, session_engine, tmp_path):
         from drift_core.live.live_session import Live
         folder = tmp_path / "project"
