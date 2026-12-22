@@ -1872,6 +1872,62 @@ package driftdomain@driftdomain {
         + source() -> str
       }
     }
+
+    requirement REQ-01764-1 {
+      status: draft
+      @refines REQ-01684-1
+      title: The generator shall write, when asked, a domain's TypeScript face over its C layer built as WebAssembly, through which a program in a browser or in Node creates, changes, deletes, navigates, loads and checks the domain's entities with the findings of dd check
+      text:
+        DS-1367. driftdomain_generate(<target> ... C_API <prefix> TYPESCRIPT) also gives a folder with <prefix>.wasm, the
+        domain's C layer built by Emscripten, <prefix>.js, a module with a class per kind and the domain's store, and
+        <prefix>.d.ts, their types; with the module they share, dd_face.js, and its types. The same files serve a browser
+        and Node, with no other package and no build step of their own: whoever opens a store gives the module's bytes, the
+        response that brings them, or the module compiled.
+        A kind is a class that extends its parent's, an abstract one abstract; an enum the union of its values; an
+        attribute, a ref and an inverse a property under its .dd name in camel case, a ref named as an attribute of its kind
+        with Ref after it. Two other members of a kind spelt alike are refused when generating, and so is a type the face
+        cannot give. An entity is a reference to its value in the store:
+        the store gives the same object for the same entity each time, and an object of another store is refused. A value
+        that is a list, a set or a map is given as a copy that cannot be written; a new one is assigned. A property with no
+        value is undefined, and assigning undefined takes it back to its default or to none. A ref to one is the entity, a
+        ref to many a collection that adds, deletes and iterates in place; either can be given a name that names nothing yet.
+        A call the C layer refuses throws a Refusal with the layer's status and message, and changed nothing, creating an
+        entity with a field it refuses included. An int that a JavaScript number cannot hold exactly is refused, never
+        rounded. check gives the findings as objects: code, severity, message, place, whether they fail the check or are
+        kept apart, and the entity itself.
+        A store and all it holds are freed with its object: there is nothing to close.
+      rationale:
+        The epic DS-1361's second face (the Owner, 2026-12-22): tools in TypeScript over a dd domain that check
+        themselves with the domain's own checks. The C layer (REQ-01760-1) as WebAssembly keeps one implementation of the
+        store and its checks for the browser and Node, with no binary per platform. JavaScript with its types beside it
+        is read by either with no build and asks nothing of a consumer's compiler options.
+      tags: architecture, dd, generator, typescript, wasm
+    }
+
+    verification VER-01764-1 {
+      status: draft
+      @requirement REQ-01764-1
+      title: Tests confirm that a program in TypeScript creates, changes, deletes, navigates, loads and checks the shop domain's entities through its WebAssembly, that its findings are dd check's byte for byte, and that the types refuse at compile time what the domain does not declare
+      text:
+        DS-1367. The shop (tests/fixtures/capi/shop), whose attributes are of every type, and the engine's parcels domain are
+        generated and built by the function a consumer calls, and used from Node by vitest; dd check runs over the same
+        instances. The types of every domain of the engine's fixtures and of the metadomain are read by the TypeScript
+        compiler, strict, and a program with one mistake a line is refused at each of those lines. The shop is
+        also opened from a response, as a page brings it, and the modules read no global but four that browsers have too.
+      method: test
+      tests:
+        tests/integration/typescript/shop.test.ts::makes, changes and deletes entities
+        tests/integration/typescript/shop.test.ts::navigates refs both ways
+        tests/integration/typescript/shop.test.ts::reads and writes every type
+        tests/integration/typescript/shop.test.ts::a refusal says its status and why, and changes nothing
+        tests/integration/typescript/shop.test.ts::loads a document whole or not at all
+        tests/integration/typescript/shop.test.ts::checks when asked, each finding with its entity
+        tests/integration/typescript/shop.test.ts::the shop's instances find what dd check finds, byte for byte
+        tests/integration/typescript/shop.test.ts::opens from a response with nothing Node alone has
+        tests/integration/typescript/goldens.test.ts::the parcels domain finds what the engine finds over each of its documents
+        tests/integration/typescript/types.test.ts::the types of every domain are read by the compiler
+        tests/integration/typescript/types.test.ts::what the domain does not declare is refused at its line
+    }
     module dsdomain {
       class DsDomain {
         @requirement REQ-00905-1
