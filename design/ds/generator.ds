@@ -9,7 +9,7 @@ package driftdomain@driftdomain {
   module wheel {                             // driftdomain.wheel
 
     requirement REQ-01765-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: A CMake function of dd's shall build a domain's store, C layer and Python module into one wheel, which pip installs with nothing else on any CPython from 3.10 on
       text:
@@ -28,7 +28,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01765-1 {
-      status: draft
+      status: approved
       @requirement REQ-01765-1
       title: An integration test confirms that a program in a new venv that has the shop's wheel alone, fed in Python, finds what dd check finds
       text:
@@ -47,7 +47,7 @@ package driftdomain@driftdomain {
   module installed {                         // driftdomain.installed
 
     requirement REQ-01766-1 {
-      status: draft
+      status: approved
       @refines REQ-01677-1
       title: driftdomain's wheel shall ship the CMake functions that build a domain and its wheel, so a project does both with driftdomain installed and no checkout
       text:
@@ -62,7 +62,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01766-1 {
-      status: draft
+      status: approved
       @requirement REQ-01766-1
       title: An integration test confirms that the shop, a project away from the checkout with driftdomain installed from its wheel, builds its own wheel
       text:
