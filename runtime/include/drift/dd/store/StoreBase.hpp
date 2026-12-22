@@ -7,12 +7,14 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 #include "drift/dd/store/Instance.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/QualifiedRoot.hpp"
+#include "drift/dd/store/Reopened.hpp"
 #include "drift/dd/store/Revisions.hpp"
 #include "drift/dd/store/Skip.hpp"
 #include "drift/dd/store/StoreFinding.hpp"
@@ -35,6 +37,13 @@ class StoreBase {
   /// the severities the domains declare: whether a finding of one fails the check, and whether it is kept apart (DS-963)
   std::map<std::string, std::pair<bool, bool>> severities;
   Revisions revisions;  ///< the kinds whose names carry a revision, and each base's latest (DS-961)
+  // What reading an instance found, kept so the free checks can be made again (DS-1363): each by the instance's id, an
+  // attribute or a ref by its number in the key table.
+  std::set<std::pair<int, int>> refused;         ///< the attributes written with a value not of their type
+  std::set<std::pair<int, int>> both;            ///< the names written both as an attribute and as a ref
+  std::map<int, std::string> foreign;            ///< the kind written on each instance of a kind nothing loaded declares
+  std::vector<Reopened> reopened;                ///< the values written twice that cannot add up
+  std::unordered_set<std::string> open;          ///< the names refs write that name nothing loaded
   std::vector<std::pair<std::string, double>> check_times;  ///< seconds each check took, by code, in run order ("rules" first)
 
   const Instance& at(int id) const { return instances[static_cast<std::size_t>(id)]; }
@@ -59,10 +68,10 @@ class StoreBase {
     const Instance& i = at(id);
     const auto renamed = renames.find({i.domain, code});
     if (renamed != renames.end()) {
-      findings.push_back({renamed->second.first, renamed->second.second, i.qname(), message, i.file, i.line, i.located});
+      findings.push_back({renamed->second.first, renamed->second.second, i.qname(), message, i.file, i.line, i.located, id});
       return;
     }
-    findings.push_back({code, severity, i.qname(), message, i.file, i.line, i.located});
+    findings.push_back({code, severity, i.qname(), message, i.file, i.line, i.located, id});
   }
 
   /// A finding about one instance that sits where another is written, when it is (DS-1016); else where `id` is.
@@ -86,7 +95,7 @@ class StoreBase {
 
   /// The one finding of a check with no for: no subject, no location.
   void report_free(const std::string& code, const std::string& severity, const std::string& message) {
-    findings.push_back({code, severity, "", message, "", 0, false});
+    findings.push_back({code, severity, "", message, "", 0, false, -1});
   }
 
   /// changed(key): the last two versions of the history differ on key.
@@ -179,10 +188,15 @@ class StoreBase {
     return a == b;
   }
 
-  /// The findings document, sorted, each written once, indented by two, with one trailing newline.
-  std::string document() {
+  /// The findings in the document's order, each once.
+  void sortFindings() {
     std::sort(findings.begin(), findings.end(), StoreFinding::before);
     findings.erase(std::unique(findings.begin(), findings.end()), findings.end());
+  }
+
+  /// The findings document, sorted, each written once, indented by two, with one trailing newline.
+  std::string document() {
+    sortFindings();
     Ojson list = Ojson::array();
     Ojson coverage = Ojson::array();  // a kept-apart severity's findings, apart, as the engine writes them (DS-963)
     for (const auto& f : findings) {
@@ -202,10 +216,12 @@ class StoreBase {
 
   /// Whether a finding's severity fails the check: the command exits 1, as dd check does (DS-963).
   bool fails() const {
-    return std::any_of(findings.begin(), findings.end(), [this](const StoreFinding& f) {
-      const auto declared = severities.find(f.severity);
-      return declared != severities.end() ? declared->second.first : f.severity == "error";  // as Codes::severityRow
-    });
+    return std::any_of(findings.begin(), findings.end(), [this](const StoreFinding& f) { return failing(f.severity); });
+  }
+
+  bool failing(const std::string& severity) const {
+    const auto declared = severities.find(severity);
+    return declared != severities.end() ? declared->second.first : severity == "error";  // as Codes::severityRow
   }
 
   bool keptApart(const std::string& severity) const {

@@ -65,3 +65,25 @@ TEST(TestRelation, SettledInOrderGivesATargetsInTheOrderLoadedEachOnce) {
   EXPECT_EQ(r.inOrder(1), (std::vector<int>{7, 4}));
   EXPECT_TRUE(r.inOrder(9).empty());
 }
+
+TEST(TestRelation, OnePairMoreOrLessLeavesItSettled) {
+  // DS-1363: a store edited pair by pair reads as one settled whole
+  Relation r;
+  r.add(1, 7);
+  r.settle();
+  r.relate(1, 4);
+  r.relate(1, 4);  // again: once
+  r.relate(0, 4);
+  EXPECT_EQ(r.targets(1), (std::vector<int>{4, 7}));
+  EXPECT_EQ(r.inOrder(1), (std::vector<int>{7, 4}));
+  EXPECT_EQ(r.sources(4), (std::vector<int>{0, 1}));
+  EXPECT_TRUE(r.holds(1, 4));
+  r.unrelate(1, 4);
+  r.unrelate(1, 9);  // none: nothing
+  EXPECT_FALSE(r.holds(1, 4));
+  EXPECT_EQ(r.targets(1), (std::vector<int>{7}));
+  EXPECT_EQ(r.inOrder(1), (std::vector<int>{7}));
+  EXPECT_EQ(r.sources(4), (std::vector<int>{0}));
+  r.clear();
+  EXPECT_TRUE(r.targets(1).empty() && r.sources(4).empty() && r.inOrder(1).empty() && r.rows.empty());
+}

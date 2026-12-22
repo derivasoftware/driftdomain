@@ -20,3 +20,13 @@ TEST(TestStoreFinding, TwoFindingsAreTheSameOnlyWithTheSameSeverity) {
   b.severity = "error";
   EXPECT_FALSE(a == b);
 }
+
+TEST(TestStoreFinding, TheInstanceItIsAboutOrdersTwoThatReadAlikeAndIsNoPartOfWhatTheySay) {
+  // DS-1363: written once in the document, about the first loaded
+  StoreFinding first{"W-A", "warning", "t:a", "m", "f", 1, true, 2};
+  StoreFinding second = first;
+  second.id = 5;
+  EXPECT_EQ(first, second);
+  EXPECT_TRUE(StoreFinding::before(first, second));
+  EXPECT_FALSE(StoreFinding::before(second, first));
+}

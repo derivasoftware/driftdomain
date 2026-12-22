@@ -37,3 +37,16 @@ TEST(TestRevisions, TheLatestOfABaseIsItsHighestRevisionLoadedQualifiedOrInTheRe
   EXPECT_EQ(Revisions::number("-12"), 12);
   EXPECT_EQ(Revisions::number("-a"), 0);
 }
+
+TEST(TestRevisions, OneInstanceMoreSaysWhetherItIsTheFirstOfItsBaseAndIndexingAgainForgetsTheRest) {
+  // DS-1363: the first of a base makes no name written before read otherwise
+  Revisions r;
+  r.carry(0, "^(REQ|THEME)-\\d{5}-\\d+$", "-\\d+$");
+  EXPECT_TRUE(r.add(named(0, "REQ-00009-2"), 4));
+  EXPECT_FALSE(r.add(named(0, "REQ-00009-3"), 5));
+  EXPECT_FALSE(r.add(named(0, "REQ-00009-1"), 6));
+  EXPECT_TRUE(r.add(named(1, "loose"), 7));
+  EXPECT_EQ(r.latest("spec:REQ-00009", {}), 5);
+  r.index({named(0, "REQ-00010-1")});
+  EXPECT_EQ(r.latest("spec:REQ-00009", {}), -1);
+}

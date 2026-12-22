@@ -154,6 +154,49 @@ formatted with clang-format when `DRIFTDOMAIN_CLANG_FORMAT` names one (found on 
 for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`). The generated code compiles
 against `drift::dd::store`, its runtime, header only in `runtime/include` (on the library's include path).
 
+### Its C layer (DS-1363)
+
+With `C_API <prefix>` the domain also gets a C layer over its store, for faces in other languages: the header
+`<prefix>.h`, in C99, and the shared library `my_domain_c`, which gives no symbol but the header's functions.
+
+```cmake
+driftdomain_generate(my_domain DD domains/my C_API my)
+target_link_libraries(my_tool PRIVATE my_domain_c)        # from C, or anything that calls C
+```
+
+```c
+my_store* s = my_open();
+my_entity order = 0, ana = 0;
+size_t count = 0;
+my_finding finding;
+if (my_load(s, json, size) != MY_OK) puts(my_error(s));    /* a dd-ir/0 document: all of it, or none */
+my_create(s, MY_KIND_ORDER, "first", 5, &order);
+my_set_int(s, order, MY_FIELD_TOTAL, 12);                  /* MY_E_TYPE when the field takes no int */
+my_find(s, MY_KIND_CUSTOMER, "ana", 3, &ana);              /* 0 when there is none */
+my_add(s, order, MY_REF_PLACED_BY, ana);
+my_check(s, &count);                                       /* what dd check finds over the same data */
+for (size_t i = 0; i < count; ++i)
+  if (my_finding_at(s, i, &finding) == MY_OK) puts(finding.message.data);  /* finding.entity: the one it is about */
+my_close(s);
+```
+
+- **The store owns the data.** The caller frees nothing but the store. A text it gives lasts until the next call that
+  writes or checks; a finding's texts, until the next check.
+- **An entity is a number**, never given to another: once deleted, every call refuses it. A ref that named it keeps the
+  name, and `check` says it names nothing.
+- **Every call that can fail returns a status** and then changed nothing; `my_error` says why. No C++ exception leaves
+  a call.
+- **Types are checked when a value is written, the rest when `check` is asked for.** Findings are those of `dd check`
+  over a document with the same instances in the same order.
+- The constants of kinds, fields, refs and inverses change with the domain: compile against the header generated with the
+  library.
+- One thread at a time per store; two stores share nothing.
+- It does not rename an entity or write the store out as a document. A deleted entity's place, some hundreds of bytes,
+  is freed with the store.
+
+`tests/fixtures/capi/shop` is a shop written as a domain, and `tests/integration/drift/dd/generated/shop_scenarios.c`
+uses its layer from C.
+
 ## The driftspec domain, as ds's own C++ (DS-968)
 
 DriftSpec's domain is driftspec's own (DS-1190): `domains/driftspec` in `.dd` (from the PoC, `spike/dd-poc-domains`

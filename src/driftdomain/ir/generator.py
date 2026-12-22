@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 
 from driftdomain.installed import Installed
+from driftdomain.ir.clayer import CLayer
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.headers import Headers
 from driftdomain.ir.model import Model
@@ -14,7 +15,7 @@ from driftdomain.ir.store import Store
 class Generator:
     """include/<domain>/*.hpp (an enum class per enum, a struct per entity), the store (dd_store.hpp, dd_store.cpp:
     interned instances, relation tables both ways, the free checks, every rule and check), dd_check.cpp (the command
-    that loads an instance document and prints its findings). They compile against the runtime they share, drift::dd::store
+    that loads an instance document and prints its findings); with a C prefix, the C layer over the store (CLayer). They compile against the runtime they share, drift::dd::store
     (driftdomain's runtime/include), which driftdomain_generate puts on the library's include path."""
 
     MAIN = """// dd_check <instances.json> prints the findings document
@@ -49,11 +50,13 @@ int main(int argc, char** argv) {
 }
 """
 
-    def __init__(self, model: Model, source: str, revision: str | None = None, formatter: Formatter | None = None):
+    def __init__(self, model: Model, source: str, revision: str | None = None, formatter: Formatter | None = None,
+                 c_api: str | None = None):
         self.model: Model = model
         self.source: str = self.relative(source)  # the domain as the build names it: its .dd files or its IR
         self.revision: str | None = revision  # the revision of the repository that holds the domain, when given
         self.formatter: Formatter = formatter or Formatter(None, None)
+        self.c_api: str | None = c_api  # the prefix of the domain's C layer, when one is asked for (DS-1363)
 
     @classmethod
     def version(cls) -> str:
@@ -69,7 +72,9 @@ int main(int argc, char** argv) {
     def files(self) -> dict[str, str]:
         """Every generated file, by its path under the output folder (the runtime aside), headed and formatted."""
         files = {f"include/{p}": text for p, text in Headers(self.model).files().items()}
-        files.update(Store(self.model).files())
+        files.update(Store(self.model, live=bool(self.c_api)).files())
+        if self.c_api:
+            files.update(CLayer(self.model, self.c_api).files())
         files["dd_check.cpp"] = self.MAIN
         return {rel: self.formatter.format(self.header() + text, rel) for rel, text in files.items()}
 
@@ -99,7 +104,7 @@ int main(int argc, char** argv) {
     @staticmethod
     def main(argv: list[str] | None = None) -> int:
         """python -m driftdomain.ir <ir.json> --out <dir> [--source S] [--revision R] [--clang-format B]
-        [--style-file F]: 0 when written; an IR it cannot generate raises."""
+        [--style-file F] [--c-api PREFIX]: 0 when written; an IR it cannot generate raises."""
         ap = argparse.ArgumentParser(prog="python -m driftdomain.ir")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--out", type=Path, required=True)
@@ -107,11 +112,12 @@ int main(int argc, char** argv) {
         ap.add_argument("--revision", help="the revision of the repository that holds the domain")
         ap.add_argument("--clang-format", dest="clang_format", help="the clang-format that formats the C++")
         ap.add_argument("--style-file", dest="style_file", type=Path, help="its style (default: driftdomain's)")
+        ap.add_argument("--c-api", dest="c_api", help="also the domain's C layer, <PREFIX>.h, its names opening with PREFIX")
         args = ap.parse_args(argv)
         model = Model.read(args.ir)
         style = args.style_file or Installed().style_file()
         formatter = Formatter(args.clang_format, style if style.exists() else None)
-        files = Generator(model, args.source or str(args.ir), args.revision, formatter).write(args.out)
+        files = Generator(model, args.source or str(args.ir), args.revision, formatter, args.c_api).write(args.out)
         print(f"driftdomain ir: {len(model.kinds)} entities, {len(model.enums)} enums, {len(model.checks)} checks, "
               f"{len(files)} files -> {args.out}")
         return 0

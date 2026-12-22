@@ -18,7 +18,7 @@ void InstanceLoader::load(Json&& document) {
   std::optional<Json> merged = store::Reopenings::merged(document, specs(document), conflicts);
   const int before = workspace_.count();
   for (Json& written : (merged ? *merged : document).at("instances")) workspace_.add(instance(std::move(written)));
-  for (const auto& c : conflicts) workspace_.instance(before + static_cast<int>(c.first)).reopened.push_back(c.second);
+  for (const auto& c : conflicts) workspace_.instance(before + c.id).reopened.push_back(c.message);
   workspace_.reset();
 }
 

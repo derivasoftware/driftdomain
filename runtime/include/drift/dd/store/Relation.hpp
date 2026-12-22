@@ -46,6 +46,29 @@ struct Relation {
       if (std::find(to.begin(), to.end(), row.second) == to.end()) to.push_back(row.second);
     }
   }
+  /// No pair, as before anything was loaded.
+  void clear() {
+    rows.clear();
+    forward.clear();
+    backward.clear();
+    ordered.clear();
+  }
+  /// One pair more, or one less, in a settled relation, its indexes left settled (DS-1363). `rows` is not kept: what
+  /// reads it runs after every name is resolved again.
+  void relate(int from, int to) {
+    if (!placed(forward[from], to)) return;
+    placed(backward[to], from);
+    ordered[from].push_back(to);
+  }
+  void unrelate(int from, int to) {
+    taken(forward, from, to);
+    taken(backward, to, from);
+    taken(ordered, from, to);
+  }
+  bool holds(int from, int to) const {
+    const std::vector<int>& to_ = targets(from);
+    return std::binary_search(to_.begin(), to_.end(), to);
+  }
   const std::vector<int>& targets(int from) const { return of(forward, from); }
   /// from's targets in the order they were loaded, each once at its first place, once settled (ordered, DS-958).
   const std::vector<int>& inOrder(int from) const { return of(ordered, from); }
@@ -61,6 +84,20 @@ struct Relation {
   }
 
  private:
+  // `id` put in its place in a sorted list; false when it was there
+  static bool placed(std::vector<int>& ids, int id) {
+    const auto at = std::lower_bound(ids.begin(), ids.end(), id);
+    if (at != ids.end() && *at == id) return false;
+    ids.insert(at, id);
+    return true;
+  }
+  static void taken(std::unordered_map<int, std::vector<int>>& index, int key, int id) {
+    const auto held = index.find(key);
+    if (held == index.end()) return;
+    const auto at = std::find(held->second.begin(), held->second.end(), id);
+    if (at != held->second.end()) held->second.erase(at);
+    if (held->second.empty()) index.erase(held);
+  }
   static std::vector<int> merged(std::initializer_list<const Relation*> relations, int id, bool backward) {
     std::vector<int> out;
     for (const Relation* r : relations) {

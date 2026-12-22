@@ -100,6 +100,7 @@ package driftdomain@drift {
         + line: std::int64_t
         + located: bool
         + static before(a: StoreFinding, b: StoreFinding) -> bool  // unlocated first, then file, line, code, subject, message
+        + id: int { @requirement REQ-01761-1 }   // the instance it is about, -1 for none: no part of the document
         operator ==(o: StoreFinding) -> bool
       }
 
@@ -117,6 +118,7 @@ package driftdomain@drift {
         + written: std::map<std::string, std::vector<std::string>>
         + wroteAt: std::map<std::string, std::map<std::string, std::pair<std::string, std::int64_t>>> { @requirement REQ-01411-1 }
         + keys: KeySet
+        + erased: bool { @requirement REQ-01761-1 }   // taken out of the store: its place is left to no other
         + many unknown: std::vector<std::string>   // the keys its kind does not declare: unknown()
         + outside: std::map<std::string, std::vector<std::string>> { @requirement REQ-01625-1 }   // per refused attribute, what its enum does not hold
         + qname() -> std::string
@@ -127,6 +129,7 @@ package driftdomain@drift {
         + KeySet()
         + KeySet(keys: std::initializer_list<int>)
         + insert(key: int) -> void         // a negative key, a name no kind declares: none held
+        + erase(key: int) -> void { @requirement REQ-01761-1 }
         + count(key: int) -> std::size_t   // 1 when it holds the key, as std::set::count
         - static bit(at: std::size_t) -> std::uint64_t
         - kInPlace: std::size_t            // the words held in place: 256 keys before it allocates
@@ -143,6 +146,12 @@ package driftdomain@drift {
         + reserve(n: std::size_t) -> void
         + add(from: int, to: int) -> void
         + settle() -> void
+        + clear() -> void { @requirement REQ-01761-1 }
+        + relate(from: int, to: int) -> void { @requirement REQ-01761-1 }   // one pair more in a settled relation, left settled
+        + unrelate(from: int, to: int) -> void { @requirement REQ-01761-1 }
+        + holds(from: int, to: int) -> bool { @requirement REQ-01761-1 }
+        - static placed(ids: std::vector<int>, id: int) -> bool { @requirement REQ-01761-1 }
+        - static taken(index: std::unordered_map<int, std::vector<int>>, key: int, id: int) -> void { @requirement REQ-01761-1 }
         + targets(from: int) -> std::vector<int>
         + sources(to: int) -> std::vector<int>
         + inOrder(from: int) -> std::vector<int> { @requirement REQ-01573-1 }   // as loaded, each once: ds's order of bases
@@ -167,6 +176,13 @@ package driftdomain@drift {
         - static gathered(into: Ojson, more: Ojson) -> void
         - static text(value: Ojson) -> std::string
         - static place(in: Ojson) -> std::string
+      }
+
+      class Reopened {                     // a value written twice that cannot add up: W-ATTR-REOPENED's instance, attribute, message
+        @requirement REQ-01761-1
+        + id: int
+        + attribute: std::string
+        + message: std::string
       }
 
       class StoreBase {                    // what every generated Store shares: instances, findings, the document
@@ -201,6 +217,13 @@ package driftdomain@drift {
         + static entity(id: int) -> int fails Skip
         + static contains(set: std::vector<int>, id: int) -> bool
         + static same(a: std::vector<int>, b: std::vector<int>) -> bool
+        + failing(severity: std::string) -> bool { @requirement REQ-01761-1 }   // as declared; error when not
+        + sortFindings() -> void { @requirement REQ-01761-1 }
+        + many refused: std::set<std::pair<int, int>> { @requirement REQ-01761-1 }   // what reading found, kept so the free checks can be made again
+        + many both: std::set<std::pair<int, int>> { @requirement REQ-01761-1 }
+        + foreign: std::map<int, std::string> { @requirement REQ-01761-1 }
+        + many reopened: std::vector<Reopened> { @requirement REQ-01761-1 }
+        + many open: std::unordered_set<std::string> { @requirement REQ-01761-1 }   // the names refs write that name nothing loaded
         + document() -> std::string        // sorted, each once, indented by two, a newline at the end
         + static number(v: double) -> std::string
       }
@@ -220,6 +243,7 @@ package driftdomain@drift {
         + carried(kind: int) -> bool
         + pinned(kind: int, name: std::string) -> std::size_t
         + index(instances: std::vector<Instance>) -> void
+        + add(in: Instance, id: int) -> bool { @requirement REQ-01761-1 }   // whether it is the first of its base
         + latest(base: std::string, domains: std::initializer_list<const char*>) -> int
         + static number(revision: std::string) -> long
         - of(qualifiedBase: std::string) -> int
@@ -287,6 +311,193 @@ package driftdomain@drift {
         + static join(xs: std::vector<std::string>, separator: std::string) -> std::string
         + static fill(text: std::string, value: F) -> std::string
         + static plain(text: std::string) -> std::string
+      }
+
+      requirement REQ-01761-1 {
+        status: approved
+        @refines REQ-01684-1
+        title: A generated store with a C layer shall be made, changed and checked again in place, and each check shall find what dd check finds over the same instances written as a document
+        text:
+          DS-1363. Live is the generated Store with its instances made, changed and deleted one by one or added by
+          document. An entity is its instance's id and one: a number never given to another, refused once the entity
+          is deleted. A field is written as load reads it, and a value of another type is refused and leaves the one
+          there was; a ref is the names it writes, as in a document. A document is added whole, or none of it when any
+          part is refused: not JSON, not of the shape dd check takes, an instance of an abstract kind, or one the store
+          holds. Checks run only when asked, over what the store holds then: check gives the findings of dd check over
+          the document with the same instances in the same order, each with the entity it is about, and they stay until
+          the next check. An instance made without a place has findings without one.
+          A write keeps the relations settled. Names are resolved again whole, at the next read, only when an instance
+          made or deleted may make another's names name something else.
+        rationale:
+          The epic DS-1361's decisions: the C++ store owns the data, the faces of each language create, change and
+          delete it, types are checked as they are written and the rest when check is asked for. Holding the store to
+          dd check over the same data keeps one meaning of a domain, whichever language changes it.
+        tags: architecture, dd, generator, store
+      }
+
+      verification VER-01761-1 {
+        status: approved
+        @requirement REQ-01761-1
+        title: Integration tests confirm that every domain of the engine's goldens, loaded twice over, written again, made one by one and with instances deleted, finds what the engine finds over the same instances
+        text:
+          DS-1363. Through the C layer of each of the twenty domains the generated goldens cover: its documents checked
+          twice, every field and ref written again as it was, every instance made one by one, and instances deleted,
+          each against the engine over the document that says the same. And the shop's documents refused whole.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ALoadedDocumentFindsWhatTheEngineFindsEachTimeItIsChecked
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ADocumentWrittenAgainAsItWasFindsTheSame
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.InstancesMadeOneByOneFindWhatTheirDocumentFinds
+          tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.DeletedInstancesLeaveWhatTheDocumentWithoutThemFinds
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ADocumentIsLoadedWholeOrNotAtAll
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ChecksRunWhenAskedAndTheirFindingsStayUntilTheNext
+      }
+
+      class KindRow {                      // a kind as a generated store lists it, at its id's place
+        @requirement REQ-01761-1
+        + qname: std::string
+        + parent: int                      // -1 when it is a base of the core
+        + abstract: bool
+      }
+
+      class FieldType {                    // how a field's member is read and written whatever its C++ type
+        @requirement REQ-01761-1
+        - text_: std::string
+        + FieldType(text: std::string)
+        + ~FieldType()
+        + text() -> std::string
+        + collection() -> bool
+        + value(member: const void*) -> Scalar
+        + json(member: const void*) -> Ojson
+        + size(member: const void*) -> std::size_t
+        + key(member: const void*, at: std::size_t) -> std::string_view
+        + item(member: const void*, at: std::size_t) -> Scalar
+        + itemJson(member: const void*, at: std::size_t) -> Ojson
+        + write(member: void*, value: Ojson) -> bool
+        + copy(member: void*, from: const void*) -> void
+      }
+
+      class FieldOf : FieldType {          // the field type of a struct's member, read by the function load reads it with
+        @requirement REQ-01761-1
+        - kMap: bool
+        - kList: bool
+        - kBits: bool
+        - many words_: std::vector<std::string>   // an enum's values, in order
+        + FieldOf(text: std::string, words: std::vector<std::string>)
+        + collection() -> bool
+        + value(member: const void*) -> Scalar
+        + json(member: const void*) -> Ojson
+        + size(member: const void*) -> std::size_t
+        + key(member: const void*, at: std::size_t) -> std::string_view
+        + item(member: const void*, at: std::size_t) -> Scalar
+        + itemJson(member: const void*, at: std::size_t) -> Ojson
+        + write(member: void*, value: Ojson) -> bool
+        + copy(member: void*, from: const void*) -> void
+        - static keyed(of: T::mapped_type*) -> std::true_type
+        - static filled(of: T::value_type*) -> std::true_type
+        - static of(member: const void*) -> Value
+        - static place(member: const void*, at: std::size_t)
+        - static scalar(v: T) -> Scalar
+      }
+
+      class Field {                        // a field of one instance; no type for none
+        @requirement REQ-01761-1
+        + refs type: FieldType
+        + member: void*
+        + initial: const void*             // the member of a new instance
+        + defaulted: bool
+        + held: bool
+      }
+
+      enum Status {                        // what a call of a C layer ends in; the numbers are the layer's, never reused
+        @requirement REQ-01761-1
+        Ok, Argument, Gone, Member, Type, Absent, Exists, Abstract, Ambiguous, Document, Memory, Internal
+      }
+
+      class Refusal : std::runtime_error { // why a store refuses a call; never through the C layer
+        @requirement REQ-01761-1
+        + status: Status
+        + Refusal(status: Status, message: std::string)
+      }
+
+      class DocumentShape {                // what the engine's InstanceLoader takes for a document, refused in its words
+        @requirement REQ-01761-1
+        + static hold(document: Ojson) -> void fails Refusal
+        - static refuse(why: std::string) -> void fails Refusal
+        - static text(in: Ojson, key: const char*) -> bool
+        - static instance(in: Ojson) -> void fails Refusal
+        - static places(by: Ojson) -> bool
+        - static located(l: Ojson) -> bool
+      }
+
+      class Live : Store {                 // a generated store made, changed and checked again: what its C layer calls
+        @requirement REQ-01761-1
+        + create(kind: int, name: std::string_view) -> Entity
+        + erase(e: Entity) -> void
+        + find(kind: int, name: std::string_view) -> Entity
+        + next(kind: int, after: Entity) -> Entity
+        + kindOf(e: Entity) -> int
+        + nameOf(e: Entity) -> std::string_view
+        + add(json: std::string_view) -> void
+        + read(e: Entity, field: int) -> Field
+        + get(e: Entity, field: int) -> T
+        + item(e: Entity, field: int, at: std::size_t) -> T
+        + size(e: Entity, field: int) -> std::size_t
+        + itemKey(e: Entity, field: int, at: std::size_t) -> std::string_view
+        + json(e: Entity, field: int) -> std::string_view
+        + itemJson(e: Entity, field: int, at: std::size_t) -> std::string_view
+        + setText(e: Entity, field: int, value: std::string_view) -> void
+        + setFloat(e: Entity, field: int, value: double) -> void
+        + setJson(e: Entity, field: int, json: std::string_view) -> void
+        + set(e: Entity, field: int, value: Ojson) -> void
+        + unset(e: Entity, field: int) -> void
+        + relate(e: Entity, ref: int, target: Entity) -> void
+        + relate(e: Entity, ref: int, text: std::string_view) -> void
+        + unrelate(e: Entity, ref: int, target: Entity) -> void
+        + unrelate(e: Entity, ref: int, text: std::string_view) -> void
+        + clear(e: Entity, ref: int) -> void
+        + targets(e: Entity, ref: int, out: Entity*, room: std::size_t) -> std::size_t
+        + sources(e: Entity, inverse: int, out: Entity*, room: std::size_t) -> std::size_t
+        + check() -> std::size_t
+        + finding(at: std::size_t) -> StoreFinding
+        + findingsJson() -> std::string_view
+        + static run(live: Live*, work: Work) -> std::int32_t { @requirement REQ-01761-1 }
+        + error() -> const char* { @requirement REQ-01761-1 }
+        + static need(pointer: T*) -> T { @requirement REQ-01761-1 }
+        + static input(data: const char*, size: std::size_t) -> std::string_view { @requirement REQ-01761-1 }
+        - static entity(id: int) -> Entity
+        - instance(id: int) -> Instance
+        - idOf(e: Entity) -> int
+        - static kindRow(kind: int) -> KindRow
+        - static kindName(in: Instance) -> std::string
+        - static descends(kind: int, ancestor: int) -> bool
+        - heldAs(kind: int, qualified: std::string) -> int
+        - written(id: int, member: int) -> std::string
+        - fieldOf(id: int, field: int) -> Field
+        - refOf(id: int, ref: int) -> Relation
+        - found(member: T, id: int, what: const char*, number: int) -> T
+        - within(e: Entity, field: int, at: std::size_t) -> Field
+        - static as(value: Scalar, who: std::string, type: FieldType) -> T
+        - static utf8(text: std::string_view) -> std::string
+        - static named(name: std::string_view) -> std::string
+        - static give(ids: std::vector<int>, out: Entity*, room: std::size_t) -> std::size_t
+        - static writes(in: Instance, ref: std::string) -> bool
+        - static initial(in: Instance, key: int, f: Field) -> void
+        - settled(id: int, key: int, name: std::string) -> void
+        - name(id: int, key: int, r: Relation, text: std::string, to: int) -> void
+        - unname(id: int, key: int, gone: Named) -> void
+        - sharesName(id: int) -> bool
+        - renames_(id: int) -> bool
+        - drop(id: int) -> void
+        - cut(before: std::size_t) -> void
+        - again() -> void
+        - refresh(held: bool) -> void
+        - said(status: Status, message: const char*) -> std::int32_t { @requirement REQ-01761-1 }
+        - stale_: bool
+        - unheld_: bool
+        - error_: std::string
+        - json_: std::string
+        - document_: std::string
       }
 
       module rules {                       // drift::dd::store::rules: the rule language a document writes (DS-960)

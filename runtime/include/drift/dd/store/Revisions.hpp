@@ -51,15 +51,23 @@ class Revisions {
 
   /// The highest revision loaded of each qualified base; the first loaded wins a tie.
   void index(const std::vector<Instance>& instances) {
-    for (std::size_t i = 0; i < instances.size(); ++i) {
-      const Instance& in = instances[i];
-      const std::size_t at = pinned(in.kind, in.name);
-      if (at == std::string::npos) continue;  // not of its kind's shape: E-NAME-PATTERN tells it
-      const long revision = number(in.name.substr(at));
-      const std::string base = in.domain + ":" + in.name.substr(0, at);
-      const auto found = latest_.find(base);
-      if (found == latest_.end() || revision > found->second.first) latest_[base] = {revision, static_cast<int>(i)};
+    latest_.clear();
+    for (std::size_t i = 0; i < instances.size(); ++i) add(instances[i], static_cast<int>(i));
+  }
+
+  /// One instance more, with its id: whether it is the first of its base, so no name written before reads otherwise.
+  bool add(const Instance& in, int id) {
+    const std::size_t at = pinned(in.kind, in.name);
+    if (at == std::string::npos) return true;  // not of its kind's shape: E-NAME-PATTERN tells it
+    const long revision = number(in.name.substr(at));
+    const std::string base = in.domain + ":" + in.name.substr(0, at);
+    const auto found = latest_.find(base);
+    if (found == latest_.end() || revision > found->second.first) {
+      const bool first = found == latest_.end();
+      latest_[base] = {revision, id};
+      return first;
     }
+    return false;
   }
 
   /// The instance with the highest revision of a base a ref writes: qualified as written, else bare in each of the

@@ -1,4 +1,4 @@
-# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>])
+# driftdomain_generate(<target> DD <file.dd|dir>... | IR <domain.ir.json> [REVISION <revision>] [C_API <prefix>])
 #
 # A domain's C++, generated at build time and built: the static library <target> (a struct per entity, an enum class
 # per enum, the store with a relation table per ref, the free checks, every rule and check of the domain) and the
@@ -7,13 +7,16 @@
 # as it is. The generator is Python (python -m driftdomain.ir, standard library only). Each file opens naming the
 # generator, the domain (its paths under the project) and REVISION when given; it is formatted by clang-format when
 # DRIFTDOMAIN_CLANG_FORMAT names one (found on the PATH by default), in driftdomain's style.
+#
+# With C_API, also the domain's C layer (DS-1363): the shared library <target>_c, whose header is <prefix>.h and whose
+# only symbols are the functions it declares, each opening with <prefix>_.
 set(DRIFTDOMAIN_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "")
 set(DRIFTDOMAIN_DD "" CACHE FILEPATH "the dd command that reads a domain, when the target dd is not built alongside")
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(DRIFTDOMAIN_CLANG_FORMAT clang-format)
 
 function(driftdomain_generate target)
-  cmake_parse_arguments(GEN "" "IR;REVISION" "DD" ${ARGN})
+  cmake_parse_arguments(GEN "" "IR;REVISION;C_API" "DD" ${ARGN})
   set(gen "${CMAKE_CURRENT_BINARY_DIR}/${target}_generated")
   set(source "")
   foreach(path ${GEN_DD} ${GEN_IR})
@@ -24,6 +27,11 @@ function(driftdomain_generate target)
   set(options --source "${source}")
   if(GEN_REVISION)
     list(APPEND options --revision "${GEN_REVISION}")
+  endif()
+  set(c_files "")
+  if(GEN_C_API)
+    list(APPEND options --c-api "${GEN_C_API}")
+    set(c_files "${gen}/dd_c.cpp" "${gen}/${GEN_C_API}.h")
   endif()
   if(DRIFTDOMAIN_CLANG_FORMAT)
     list(APPEND options --clang-format "${DRIFTDOMAIN_CLANG_FORMAT}")
@@ -63,7 +71,7 @@ function(driftdomain_generate target)
   # change is compiled again, and the command still runs once per change of its inputs
   add_custom_command(
     OUTPUT "${stamp}"
-    BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp"
+    BYPRODUCTS "${gen}/dd_store.cpp" "${gen}/dd_store.hpp" "${gen}/dd_check.cpp" ${c_files}
     COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${DRIFTDOMAIN_ROOT}/src" "${Python3_EXECUTABLE}" -m driftdomain.ir
             "${ir}" --out "${gen}" ${options}
     COMMAND ${CMAKE_COMMAND} -E touch "${stamp}"
@@ -78,6 +86,21 @@ function(driftdomain_generate target)
   target_link_libraries(${target} PUBLIC nlohmann_json::nlohmann_json)
   # the generated structs default their == (C++20), whatever the standard of the project around them
   set_target_properties(${target} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+
+  if(GEN_C_API)
+    set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    add_library(${target}_c SHARED "${gen}/dd_c.cpp")
+    add_dependencies(${target}_c ${target}_generate)
+    target_include_directories(${target}_c INTERFACE "${gen}")
+    target_link_libraries(${target}_c PRIVATE ${target})
+    set_target_properties(${target}_c PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_VISIBILITY_PRESET hidden
+                                                 VISIBILITY_INLINES_HIDDEN ON)
+    if(UNIX AND NOT APPLE)  # the store inside it, and the standard library's templates it was built with, are no one else's
+      file(CONFIGURE OUTPUT "${gen}/exports.map" CONTENT "{ global: @GEN_C_API@_*; local: *; };\n" @ONLY)
+      target_link_options(${target}_c PRIVATE "LINKER:--version-script=${gen}/exports.map")
+      set_target_properties(${target}_c PROPERTIES LINK_DEPENDS "${gen}/exports.map")
+    endif()
+  endif()
 
   add_executable(${target}_check "${gen}/dd_check.cpp")
   target_link_libraries(${target}_check PRIVATE ${target})

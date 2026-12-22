@@ -33,6 +33,12 @@ class KeySet {
     more_[word] |= bit(at);
   }
 
+  void erase(int key) {
+    if (!count(key)) return;
+    const auto at = static_cast<std::size_t>(key);
+    (at < kInPlace * 64 ? inPlace_[at / 64] : more_[at / 64 - kInPlace]) &= ~bit(at);
+  }
+
   /// 1 when the set holds the key, else 0, as std::set::count gives it.
   std::size_t count(int key) const {
     if (key < 0) return 0;

@@ -36,8 +36,9 @@ TEST(TestReopenings, AddsALaterWritingToTheFirstWhereTheFirstStands) {
   EXPECT_EQ(x["refs"]["uses"], Ojson::parse(R"(["t:r"])"));
   EXPECT_EQ(x["location"]["line"], 7);  // the first wrote none
   ASSERT_EQ(conflicts.size(), 1u);  // n written 2, then 1 again: said once, the first writing placed nowhere
-  EXPECT_EQ(conflicts[0].first, 0u);
-  EXPECT_EQ(conflicts[0].second, "x writes n as 1 and as 2 (f.ds:7)");
+  EXPECT_EQ(conflicts[0].id, 0);
+  EXPECT_EQ(conflicts[0].attribute, "n");
+  EXPECT_EQ(conflicts[0].message, "x writes n as 1 and as 2 (f.ds:7)");
 }
 
 TEST(TestReopenings, JoinsATextAsDsAddsAFieldUp) {

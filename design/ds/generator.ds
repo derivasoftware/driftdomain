@@ -1376,6 +1376,7 @@ package driftdomain@driftdomain {
         + static version() -> str
         + header() -> str
         + files() -> dict[str, str]
+        + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
         + write(out: Path) -> list[Path]
         + static relative(source: str) -> str  // its paths relative to the root, or by their file
         + static main(argv: list[str] | None) -> int
@@ -1436,6 +1437,8 @@ package driftdomain@driftdomain {
         + refs x: Expressions
         + refs parsers: Parsers
         + loader(k: Kind) -> str
+        + free_of(k: Kind) -> str { @requirement REQ-01760-1 }   // the free checks, from what the store holds of the instance
+        + revision_split(r: Ref) -> tuple[str, str, str] | None
         + attribute_lines(a: Attribute) -> list[str]
         + number(name: str) -> str { @requirement REQ-00912-1 }   // a name's number in the key table (DS-1133)
         + numbered(members: list) -> str { @requirement REQ-00912-1 }
@@ -1676,6 +1679,7 @@ package driftdomain@driftdomain {
         + key(name: str) -> int { @requirement REQ-00912-1 }
         + rules(kind: Kind) -> list[Rule]
         + transitions(kind: Kind) -> list[tuple[str, set]]
+        + named(kind: Kind) -> bool { @requirement REQ-01760-1 }   // whether its struct carries the instance's name
         + pattern(kind: Kind) -> str | None
         + revision(kind: Kind) -> str | None
         + descends(kind: str, ancestor: str) -> bool
@@ -1778,12 +1782,94 @@ package driftdomain@driftdomain {
         + checks: Checks
         + held: Held { @requirement REQ-00942-1 }
         + language: RuleLanguage { @requirement REQ-00903-1 }
+        + live: bool { @requirement REQ-01760-1 }
+        + edits: Edits { @requirement REQ-01760-1 }
+        + edit_decls: str { @requirement REQ-01760-1 }
         + files() -> dict[str, str]
         + reserve() -> str
         - _per_kind(line: str) -> list[str]
         + header() -> str
         + load_case(k: Kind) -> str { @requirement REQ-00953-1 }   // an abstract kind's case refuses its instance
-        + source(parts: dict[str, list[str]]) -> str
+        + source(parts: dict[str, list[str]], edits: str) -> str
+      }
+    }
+    module edits {
+      class Edits {                            // the members a store has for its C layer: what Live asks of it
+        @requirement REQ-01760-1
+        + refs loaders: Loaders
+        + refs model: Model
+        + language: bool
+        + static inverses(model: Model) -> dict[str, list[Ref]]   // an inverse's number is its place, by name
+        + code() -> tuple[str, str]
+        + static names(member: str, of: str, names: list[str]) -> str
+        + kinds() -> str
+        + by_name(members: str, line) -> str
+        + field() -> str
+        + field_line(k: Kind, a: Attribute) -> str
+        + held_keys() -> str
+        + relation() -> str
+        + target() -> str
+        + target_line(k: Kind, r: Ref) -> str
+        + sources() -> str
+        + empty() -> str
+        + forget() -> str
+        + notes() -> str
+      }
+    }
+
+    requirement REQ-01760-1 {
+      status: approved
+      @refines REQ-01684-1
+      title: The generator shall write, when asked for a prefix, a domain's C layer over its generated store, through which a program in C creates, changes, deletes, navigates, loads and checks the domain's entities
+      text:
+        DS-1363. driftdomain_generate(<target> ... C_API <prefix>) also writes <prefix>.h and builds the shared library
+        <target>_c, whose only symbols are the functions of that header. The header is C99 and names the domain's kinds,
+        fields, refs and inverses as constants, each with a number that is never 0; two names C spells alike are refused
+        when generating. A store is an opaque handle, an entity a number. Its functions open and close a store, load a
+        dd-ir/0 document, create, delete, find and walk entities, read, write and unset a field of each type, add,
+        remove and clear a ref's targets and read them and an inverse's sources, and check, giving each finding's code,
+        severity, message, place and entity, and the document dd check writes.
+        Every function that can fail returns a status, one number for each reason, and leaves the store as it was; the
+        store says why in words. No C++ exception crosses the layer. The caller frees nothing but the store: what it
+        gives is read before the call returns, and what it is given is the store's, for as long as the header says.
+      rationale:
+        The epic DS-1361's decision: one flat C layer per domain, under the faces of each language (Python's DS-1364,
+        TypeScript's DS-1367), so the store and its checks are written once and a face only spells them in its
+        language. C is what both can call, and it has neither exceptions nor owners, so the layer says both.
+      tags: architecture, dd, generator, c-api
+    }
+
+    verification VER-01760-1 {
+      status: approved
+      @requirement REQ-01760-1
+      title: Integration tests confirm that a program in C creates, changes, deletes, navigates, loads and checks the shop domain's entities, with the findings of dd check, and that its library gives no other symbol
+      text:
+        DS-1363. The scenarios are C99, compiled with every warning an error, over the shop domain
+        (tests/fixtures/capi/shop), whose attributes are of every type. Its instances, and the shop and the broken domain
+        written as instances of the metadomain (tests/fixtures/metadomain), are loaded through each C layer and the
+        findings compared byte for byte with dd check's.
+      method: test
+      tests:
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramMakesChangesAndDeletesEntities
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramNavigatesRefsBothWays
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramReadsAndWritesEveryType
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ARefusalIsAStatusAndAMessageAndChangesNothing
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheShopsInstancesFindWhatDdCheckFinds
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheMetadomainsInstancesFindWhatDdCheckFinds
+        tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.TheLibraryGivesNoSymbolButItsHeadersFunctions
+    }
+    module clayer {
+      class CLayer {                           // a domain's C layer: <prefix>.h and dd_c.cpp, each function a call of Live
+        @requirement REQ-01760-1
+        + refs model: Model
+        + prefix: str
+        + files() -> dict[str, str]
+        + spelled(text: str) -> str
+        + constants() -> dict[str, dict[str, int]]
+        + enumerators() -> str
+        + declarations() -> str
+        + header() -> str
+        + source() -> str
       }
     }
     module dsdomain {

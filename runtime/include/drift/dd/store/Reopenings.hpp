@@ -11,6 +11,7 @@
 
 #include "drift/dd/store/MergeSpec.hpp"
 #include "drift/dd/store/Ojson.hpp"
+#include "drift/dd/store/Reopened.hpp"
 
 namespace drift {
 namespace dd {
@@ -26,7 +27,7 @@ namespace store {
 class Reopenings {
  public:
   using Specs = std::map<std::string, MergeSpec>;                     ///< by kind, as an instance writes it
-  using Conflicts = std::vector<std::pair<std::size_t, std::string>>;  ///< the merged instance's place, the message
+  using Conflicts = std::vector<Reopened>;                            ///< each at its instance's place among the merged
 
   /// The document with each instance written more than once read as one; none when no instance is.
   static std::optional<Ojson> merged(const Ojson& document, const Specs& specs, Conflicts& conflicts) {
@@ -92,7 +93,7 @@ class Reopenings {
     } else if (spec.listed.count(name) && have.is_array() && value.is_array()) {
       gathered(have, value);
     } else {
-      conflicts.push_back({at, kept.value("name", "") + " writes " + name + " as " + text(have) + place(kept) + " and as " +
+      conflicts.push_back({static_cast<int>(at), name, kept.value("name", "") + " writes " + name + " as " + text(have) + place(kept) + " and as " +
                                    text(value) + place(later)});
     }
   }
