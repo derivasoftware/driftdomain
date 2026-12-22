@@ -6,7 +6,88 @@
 package driftdomain@driftdomain {
   language: python
 
+  module wheel {                             // driftdomain.wheel
+
+    requirement REQ-01765-1 {
+      status: approved
+      @refines REQ-01684-1
+      title: A CMake function of dd's shall build a domain's store, C layer and Python module into one wheel, which pip installs with nothing else on any CPython from 3.10 on
+      text:
+        DS-1365. driftdomain_wheel(<target> VERSION <version> [NAME <name>] [SUMMARY <text>] [NOTICES <file>...]), over
+        a target of driftdomain_generate(<target> ... PYTHON <module>), adds the target <target>_wheel, which writes
+        <name>-<version>-cp310-abi3-<platform>.whl. The module is a package that carries its types (PEP 561). It has the
+        C++ library inside and needs neither it, nor libpython, nor any Python package. The wheel carries the notices of
+        what dd compiles into it and those given. The same module gives the same bytes. A name or a version pip would not
+        take, and a target with no Python module, are refused saying why.
+        The platform is the machine's own (linux_x86_64), as dd's wheel's is, not a manylinux one: it is installed where
+        the C library is as new as where it was built.
+      rationale:
+        The epic DS-1361's decision 9: one wheel per domain, built by a CMake function of dd's. The Python standard
+        library writes a wheel, so a domain's build needs no packaging tool.
+      tags: architecture, dd, generator, python, packaging
+    }
+
+    verification VER-01765-1 {
+      status: approved
+      @requirement REQ-01765-1
+      title: An integration test confirms that a program in a new venv that has the shop's wheel alone, fed in Python, finds what dd check finds
+      text:
+        DS-1365. The shop's wheel is installed without an index in a venv with nothing else, and the program runs away
+        from the checkout. The instances loaded as a document give dd check's findings byte for byte; made one by one in
+        Python, the two values of another type are refused as they are written and the rest gives the same findings. The
+        wheel's files are listed, and its module is linked to no C++ library and no libpython.
+      method: test
+      tests:
+        tests/integration/wheel/test_domain_wheel.py::TestDomainWheel::test_a_program_with_the_wheel_alone_finds_what_dd_check_finds
+        tests/integration/wheel/test_domain_wheel.py::TestDomainWheel::test_the_wheel_carries_its_types_and_notices_and_needs_no_cpp_library
+        tests/integration/wheel/test_domain_wheel.py::TestDomainWheel::test_a_wheel_with_no_module_or_no_version_is_refused
+    }
+
+    class DomainWheel {                        // a domain's wheel, written with the standard library
+      @requirement REQ-01765-1
+      + name: str
+      + version: str
+      + module: str
+      + summary: str
+      + platform: str
+      + stem() -> str
+      + file_name() -> str
+      + files(library: Path, types: Path, notices: list[Path]) -> dict[str, bytes]
+      + static record(files: dict[str, bytes], itself: str) -> bytes
+      + write(library: Path, types: Path, out: Path, notices: list[Path] | None) -> Path
+      + static main(argv: list[str] | None) -> int
+    }
+  }
+
   module installed {                         // driftdomain.installed
+
+    requirement REQ-01766-1 {
+      status: approved
+      @refines REQ-01677-1
+      title: driftdomain's wheel shall ship the CMake functions that build a domain and its wheel, so a project does both with driftdomain installed and no checkout
+      text:
+        DS-1365. find_package(driftdomain), with driftdomain_DIR the folder Installed.cmake() names, gives
+        driftdomain_generate and driftdomain_wheel. They read the domain with the dd the wheel ships, generate with its
+        generators and compile with its runtime and its JSON library, unless the project brings its own JSON library.
+      rationale:
+        The wheel already gave the generators (REQ-00954-1) and what their output compiles against (REQ-00955-1); each
+        project still had to write the build between them, or have a checkout and compile dd.
+      tags: dd, generator, packaging
+      note: dd's own (REQ-01677-1): how dd ships, its CMake functions in its wheel
+    }
+
+    verification VER-01766-1 {
+      status: approved
+      @requirement REQ-01766-1
+      title: An integration test confirms that the shop, a project away from the checkout with driftdomain installed from its wheel, builds its own wheel
+      text:
+        DS-1365. The shop's project is copied out of the checkout and built with the installed driftdomain: its dd, its
+        generators and its headers are the ones used, and no path of the checkout's own is. The CI job domain-wheel runs
+        it with the driftdomain wheel of its own pipeline.
+      method: test
+      tests:
+        tests/integration/wheel/test_domain_wheel.py::TestDomainWheel::test_a_project_with_driftdomain_installed_builds_with_what_its_wheel_ships_and_no_checkout
+    }
 
     requirement REQ-00954-1 {
       status: draft
@@ -74,6 +155,7 @@ package driftdomain@driftdomain {
       + wheel() -> bool
       + dd() -> Path
       + runtime_include() -> Path { @requirement REQ-00955-1 }
+      + cmake() -> Path { @requirement REQ-01766-1 }
       + runtime_typescript() -> Path    // dd_face.js, which every TypeScript face shares
       + style_file() -> Path
       + version() -> str

@@ -280,6 +280,34 @@ s.delete(ana)
 
 `tests/integration/drift/dd/generated/shop_scenarios.py` uses the shop's from Python.
 
+### Its wheel (DS-1365)
+
+`driftdomain_wheel` makes the domain one file pip installs. The project needs driftdomain installed and no checkout:
+its wheel ships the CMake functions, dd, the generators and the headers.
+
+```cmake
+cmake_minimum_required(VERSION 3.24)
+project(my LANGUAGES CXX)
+find_package(driftdomain REQUIRED)
+driftdomain_generate(my DD "${CMAKE_CURRENT_SOURCE_DIR}/my.dd" PYTHON my)
+driftdomain_wheel(my VERSION 0.1.0)                       # also NAME, SUMMARY and NOTICES <file>...
+```
+
+```sh
+pip install driftdomain
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(which python)" \
+  -Ddriftdomain_DIR="$(python -c 'from driftdomain.installed import Installed; print(Installed().cmake())')"
+cmake --build build --target my_wheel                     # build/wheels/my-0.1.0-cp310-abi3-linux_x86_64.whl
+```
+
+- **One wheel serves every CPython from 3.10 on.** It carries its types, and the C++ library inside: it needs nothing
+  else installed.
+- **It runs where the C library is as new as where it was built**, as dd's own wheel: `linux_x86_64`, not manylinux.
+- The notices of what dd compiles into it go in it; the domain's own licence is given with `NOTICES`.
+
+`tests/fixtures/capi/shop` is such a project, and the `domain-wheel` job builds its wheel, installs it alone in a new venv
+and runs `tests/integration/wheel/shop_program.py` there.
+
 ## The driftspec domain, as ds's own C++ (DS-968)
 
 DriftSpec's domain is driftspec's own (DS-1190): `domains/driftspec` in `.dd` (from the PoC, `spike/dd-poc-domains`
