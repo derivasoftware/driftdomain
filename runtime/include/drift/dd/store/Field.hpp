@@ -92,16 +92,17 @@ class FieldOf : public FieldType {
   void copy(void* member, const void* from) const override { *static_cast<Member*>(member) = *static_cast<const Member*>(from); }
 
  private:
-  template <class T, class = void>
-  static constexpr bool kKeyed = false;
+  // whether a type is a map, or a container: by overload, as GCC before 14 takes no member template specialized here
   template <class T>
-  static constexpr bool kKeyed<T, std::void_t<typename T::mapped_type>> = true;
-  template <class T, class = void>
-  static constexpr bool kFilled = false;
+  static std::true_type keyed(typename T::mapped_type*);
   template <class T>
-  static constexpr bool kFilled<T, std::void_t<typename T::value_type>> = true;
-  static constexpr bool kMap = kKeyed<Value>;
-  static constexpr bool kList = kFilled<Value> && !kMap && !std::is_same_v<Value, std::string>;
+  static std::false_type keyed(...);
+  template <class T>
+  static std::true_type filled(typename T::value_type*);
+  template <class T>
+  static std::false_type filled(...);
+  static constexpr bool kMap = decltype(keyed<Value>(nullptr))::value;
+  static constexpr bool kList = decltype(filled<Value>(nullptr))::value && !kMap && !std::is_same_v<Value, std::string>;
   static constexpr bool kBits = std::is_same_v<Value, std::vector<bool>>;  // its members are no bools to refer to
 
   static const Value& of(const void* member) {

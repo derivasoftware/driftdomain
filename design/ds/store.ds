@@ -393,6 +393,8 @@ package driftdomain@drift {
         + itemJson(member: const void*, at: std::size_t) -> Ojson
         + write(member: void*, value: Ojson) -> bool
         + copy(member: void*, from: const void*) -> void
+        - static keyed(of: T::mapped_type*) -> std::true_type
+        - static filled(of: T::value_type*) -> std::true_type
         - static of(member: const void*) -> Value
         - static place(member: const void*, at: std::size_t)
         - static scalar(v: T) -> Scalar
