@@ -55,7 +55,7 @@ package driftdomain@drift {
       }
 
       requirement REQ-01774-1 {
-        status: draft
+        status: approved
         @refines REQ-01684-1
         title: A domain's Python module shall give a value it has read again without copying it until something is written, take a document as Python's own dicts and lists, and let a store and its entities be copied and pickled
         text:
@@ -73,7 +73,7 @@ package driftdomain@drift {
       }
 
       verification VER-01774-1 {
-        status: draft
+        status: approved
         @requirement REQ-01774-1
         title: Integration tests confirm that a Python program reads the same object until a write and the new value after it, loads the shop from dicts, and copies and pickles its store and entities, leaving nothing behind
         text:

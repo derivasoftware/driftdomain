@@ -354,7 +354,7 @@ package driftdomain@drift {
       }
 
       requirement REQ-01773-1 {
-        status: draft
+        status: approved
         @refines REQ-01684-1
         title: A domain's C layer shall give and take any value of an entity whole, as typed values with no JSON between, and shall copy a store and write it as an image another store is restored from
         text:
@@ -376,7 +376,7 @@ package driftdomain@drift {
       }
 
       verification VER-01773-1 {
-        status: draft
+        status: approved
         @requirement REQ-01773-1
         title: Integration tests confirm that every value of the shop and of the engine's goldens crosses the C layer whole and typed, and that a store copied, restored from its image or loaded from values finds what the first finds
         text:
