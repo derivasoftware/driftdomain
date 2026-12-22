@@ -2622,7 +2622,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01780-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: A domain shall mark which of its entities are its concepts and declare the semantic groups its entities are in, and dd read and dd scene shall give both, a group no tag declares refused where it is written
       text:
@@ -2648,7 +2648,7 @@ package driftdomain@drift {
     }
 
     verification VER-01780-1 {
-      status: draft
+      status: approved
       @requirement REQ-01780-1
       title: Tests confirm the mark and the groups are read into the domain document and given as tags of the scene a style picks, neither inherited, a domain without them as before, an undeclared, repeated, twice declared or reserved group refused at its place, and a change of them cosmetic
       text: DS-1376. tests/fixtures/concepts: a domain in two files, its groups declared in one and used in both.
@@ -2663,7 +2663,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01781-1 {
-      status: draft
+      status: approved
       @refines REQ-01780-1
       title: dd read and dd scene shall warn of a concept with no meaning written, of one that inherits from another concept and of one no check and no rule reaches, and end as they would without the warning
       text:
@@ -2682,7 +2682,7 @@ package driftdomain@drift {
     }
 
     verification VER-01781-1 {
-      status: draft
+      status: approved
       @requirement REQ-01781-1
       title: Tests confirm each of the three warnings at the concept's line in dd read and dd scene with the output and the exit unchanged, every way a check or a rule reaches a concept silencing its warning, and no warning of an entity not marked
       text: DS-1376. tests/fixtures/concepts/warned: a domain with each lack; reached: a concept per way it is reached; and driftspec's domain at the pin, which marks none.
