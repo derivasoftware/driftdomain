@@ -9,7 +9,7 @@ package driftdomain@driftdomain {
   module wheel {                             // driftdomain.wheel
 
     requirement REQ-01771-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: dd, its generators, a domain's C layer and Python module and its wheel shall build with MSVC on 64-bit Windows and find there what they find on Linux
       text:
