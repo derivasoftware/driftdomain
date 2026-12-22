@@ -85,7 +85,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01777-1 {
-      status: draft
+      status: approved
       @refines REQ-00901-2
       title: dd read shall give each check's clauses as its .dd writes them when asked with --clauses, and the document it always wrote when not
       text:
@@ -103,7 +103,7 @@ package driftdomain@drift {
     }
 
     verification VER-01777-1 {
-      status: draft
+      status: approved
       @requirement REQ-01777-1
       title: Integration tests confirm each clause a check can write is given by its word with its source text, on one line or several with its comments, and the document without the option is the one with it less the clauses
       text: DS-1374. Checks written for the tests, read from files; tests/fixtures/reader/domain-driftspec/input.

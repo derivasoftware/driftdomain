@@ -273,7 +273,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01776-1 {
-      status: draft
+      status: approved
       @refines REQ-01691-1
       title: dd-live shall show each check of the domain in its rules tab with its logic as the .dd writes it, its severity and the kind it is for, in the card ds's rules have
       text:
@@ -289,7 +289,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01776-1 {
-      status: draft
+      status: approved
       @requirement REQ-01776-1
       title: An integration test confirms a served session gives each rule of the driftspec domain its clauses, every line of them found in its file, and the kind it is for
       text: DS-1374. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server. tests/unit/python/test_live.py covers groups, cycles and a check with no for.
