@@ -11,7 +11,9 @@
 #include "drift/core/scene/SceneDocument.hpp"
 #include "drift/core/scene/Vocabulary.hpp"
 #include "drift/dd/Json.hpp"
+#include "drift/dd/Lineage.hpp"
 #include "drift/dd/SceneFacts.hpp"
+#include "drift/dd/SceneRow.hpp"
 #include "drift/dd/SceneWords.hpp"
 
 namespace drift {
@@ -55,6 +57,10 @@ class ScenePlacer {
   /// before it and a margin after it
   static constexpr double kHeadRoom = 40;
   static constexpr double kRowRoom = 20;
+  /// the unit a row is inherited from, in a font 0.8 of the row's, and the gap before it; a group's dot in a head
+  static constexpr double kFromScale = 0.8;
+  static constexpr double kFromRoom = 6;
+  static constexpr double kGroupDot = 11;
   /// the bases the viewer writes after a head, in a font 0.85 of the head's
   static constexpr double kFarScale = 0.85;
   /// a head grows for its bases up to this, past which the viewer cuts them
@@ -73,6 +79,13 @@ class ScenePlacer {
   drift::core::layout::Frame package(const Json& domain);
   /// The module `path` of a domain and every module under it.
   drift::core::layout::Frame module(const std::string& domain, const std::string& path, const std::string& parent);
+  /// What a unit declares and what the layers add to it, as rows: its attributes, its refs, its values.
+  std::vector<SceneRow> rows(const std::string& uid, const Json& declared) const;
+  /// A concept's rows (DS-1377): its own, then those of each base and trait it has them from, the nearest first, but
+  /// one of a name it has already.
+  std::vector<SceneRow> whole(const std::string& uid, const Json& declared) const;
+  /// As wide as the viewer writes, closing a row, the unit it is inherited from; 0 for the unit's own.
+  double fromWidth(const std::string& from) const;
   /// A unit and its rows, each row with its kind of identity (attr, ref, value, with @layer when a layer brings it).
   drift::core::layout::Frame unit(const std::string& domain, const Json& declared, const std::string& stereotype,
                                   const std::string& parent);
@@ -100,6 +113,8 @@ class ScenePlacer {
   std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>> related_;
   /// per domain, each module's path -> its units, as declared: entity, trait or enum
   std::map<std::string, std::map<std::string, std::vector<std::pair<const Json*, std::string>>>> units_;
+  Lineage lineage_;                              ///< what each unit descends from (DS-1377)
+  std::map<std::string, const Json*> declared_;  ///< each entity and trait, by its unit
 };
 
 }  // namespace dd

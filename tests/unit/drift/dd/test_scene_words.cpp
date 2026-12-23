@@ -3,12 +3,14 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include "drift/core/scene/Vocabulary.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneWords.hpp"
 
 using drift::core::scene::Role;
+using drift::core::scene::TagFilter;
 using drift::dd::Json;
 using drift::dd::SceneWords;
 
@@ -36,4 +38,16 @@ TEST(TestSceneWords, DeclaresEverySourceAnAttributeSaysAsATagWrittenAndPerspecti
   EXPECT_TRUE(shown.at("computed"));
   EXPECT_FALSE(shown.at("perspective"));
   EXPECT_NO_THROW(drift::core::scene::Vocabulary{SceneWords::declared(ir)});
+  for (const auto& t : SceneWords::tags(ir)) EXPECT_EQ(t.filter, TagFilter::None) << t.name;  // no concept and no group (DS-1377)
+}
+
+TEST(TestSceneWords, DeclaresTheMarkAndTheGroupsInUseAsFilters) {
+  const Json ir = Json::parse(R"({"domains": [
+    {"name": "zoo", "tags": [{"name": "wild", "meaning": "not kept"}, {"name": "idle", "meaning": "of no one"}, {"name": "fed", "meaning": "by hand"}],
+     "entities": [{"name": "m.cat", "concept": true, "tags": ["fed", "wild"]}, {"name": "m.box"}]},
+    {"name": "farm", "tags": [{"name": "fed", "meaning": "of the farm"}], "entities": []}]})");
+  std::vector<std::string> filters;
+  for (const auto& t : SceneWords::tags(ir))
+    if (t.filter != TagFilter::None) filters.push_back(t.name + (t.filter == TagFilter::Mark ? " mark: " : " group: ") + t.title);
+  EXPECT_EQ(filters, (std::vector<std::string>{"concept mark: concepts", "wild group: not kept", "fed group: by hand"}));
 }

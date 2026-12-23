@@ -1,5 +1,7 @@
 #include "drift/dd/SceneBuilder.hpp"
 
+#include <map>
+
 #include "drift/dd/RuleViews.hpp"
 #include "drift/dd/SceneFacts.hpp"
 #include "drift/dd/SceneLooks.hpp"
@@ -37,6 +39,7 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found, bool run) 
       const std::string to = SceneFacts::end(rel, "to");
       if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
     }
+  inherited(doc);
   RuleViews rules(ir_, run || !found.empty());
   rules.breach(found, instances_);
   doc.rules = rules.rules();
@@ -48,6 +51,19 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found, bool run) 
     doc.styles.push_back(
         {drift::core::scene::StyleLayer::Design, SceneFacts::text(block, "file"), block.value("line", 1), SceneFacts::text(block, "text")});
   return doc;
+}
+
+void SceneBuilder::inherited(SceneDocument& out_doc) {
+  std::multimap<std::string, Link> from;
+  for (const Link& l : out_doc.links) from.emplace(l.from, l);
+  for (const auto& n : out_doc.nodes) {
+    if (n.from.empty()) continue;
+    const auto [first, last] = from.equal_range(n.from + n.id.substr(n.id.find('#')));  // the row it is where it is declared
+    for (auto it = first; it != last; ++it) {
+      out_doc.links.push_back(it->second);
+      out_doc.links.back().from = n.id;
+    }
+  }
 }
 
 void SceneBuilder::links(const std::string& domain, const Json& declared, const std::set<std::string>& drawn,

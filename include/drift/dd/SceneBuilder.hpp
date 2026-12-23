@@ -28,6 +28,8 @@ class SceneBuilder {
   /// A declaration's links: its base and its traits on its unit, its refs from their rows.
   void links(const std::string& domain, const Json& declared, const std::set<std::string>& drawn,
              std::vector<drift::core::scene::Link>& out) const;
+  /// The links of each row a concept inherits: those its row has where it is declared, from the concept's own (DS-1377).
+  static void inherited(drift::core::scene::SceneDocument& out_doc);
   const Json& ir_;
   const Json& instances_;
 };

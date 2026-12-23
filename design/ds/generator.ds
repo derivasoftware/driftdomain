@@ -444,6 +444,7 @@ package driftdomain@driftdomain {
       + nodes: list[str]
       + breaches: dict[str, list[Breach]]
       + broken: list[Finding]              // of each breach of a rule of the design, on the box that breaks it
+      + inherited: dict[str, str]          // a row a concept inherits, by the row it is where it is declared
       + rule(rule: dict, breaches: list[dict], declarations: Declarations) -> None
       + finding(rule: dict, breach: dict, location: Place) -> Finding
       + node(index: int) -> str
@@ -527,7 +528,7 @@ package driftdomain@driftdomain {
       + page(title: str, focus: list[str], line: bool) -> str
       + report() -> Report
       + finding(written: dict) -> Finding
-      + find(identity: str) -> Entity | None
+      + find(identity: str) -> Entity | None   // a row a concept inherits, where it is declared (DS-1377)
     }
 
     class Command {                          // one command line of dd-live

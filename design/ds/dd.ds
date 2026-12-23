@@ -3076,6 +3076,56 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.NamesAKindForEveryConstructOfTheGrammarAndNoOther
     }
 
+    requirement REQ-01798-1 {
+      status: approved
+      @refines REQ-01780-1
+      title: dd scene shall declare the mark of the concepts and each group some entity is in as filters of the viewer
+      text:
+        DS-1377. The viewer offers a button that keeps the concepts alone and a chip for each group, which shows its
+        tag's meaning. A domain with no concept has no button, and a group no entity is in has no chip; a scene with
+        neither is written as before. The groups come in the order their domain declares them. A group of two domains
+        with one name is one chip.
+      rationale:
+        DS-1377, the Owner's decisions of 2026-12-22: abstract parents, traits and support types hide the concepts of a
+        map, and the groups overlap, so they filter and colour the boxes and no region is drawn round them.
+      tags: dd, scene
+    }
+
+    verification VER-01798-1 {
+      status: approved
+      @requirement REQ-01798-1
+      title: Tests confirm the mark is a filter when some entity is a concept and a group when some entity is in it, each group with its meaning, and that a scene with neither declares no filter
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.TheSceneOffersTheMarkAndTheGroupsAsFilters
+    }
+
+    requirement REQ-01799-1 {
+      status: approved
+      @refines REQ-01780-1
+      title: dd scene shall give a concept's box every attribute and relation it has, those inherited from its bases and traits after its own, each with the kind or trait it comes from
+      text:
+        DS-1377. The rows a concept inherits come after its own: its traits', then those of its base and of its
+        base's traits, up to the root. A member its own box or a nearer one already has is not repeated. What a layer
+        adds to a base or a trait is inherited too. A relation inherited has its links from the concept's row as from
+        the row that declares it. An entity that is no concept, a trait and an enum keep the rows they declare; a domain
+        with no concept has its scene as before.
+      rationale:
+        DS-1377, the Owner's decision of 2026-12-22: a concept is understood without going to its parent, and what comes
+        from where is marked as the rules already are in the logic perspective.
+      tags: dd, scene
+    }
+
+    verification VER-01799-1 {
+      status: approved
+      @requirement REQ-01799-1
+      title: Tests confirm a concept's rows are its own and then those inherited, the nearest first and none twice, each with its origin and its links, and that an entity that is no concept keeps its own
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.AConceptIsOnePieceAndAUtilityKeepsItsOwnRows
+        tests/integration/drift/dd/test_dd_concepts.cpp::TestDdConcepts.AConceptInheritsTheNearestFirstNoneTwiceAndItsRelations
+    }
+
     requirement REQ-01781-2 {
       status: approved
       @refines REQ-01780-1
@@ -3797,11 +3847,21 @@ package driftdomain@drift {
       + tags: std::vector<drift::core::scene::Tag>
     }
 
+    dataclass SceneRow {                     // a row of a unit before it is measured (DS-1377)
+      @requirement REQ-01799-1
+      + kind: std::string                    // attr, ref or value; with @layer when a layer brings it
+      + key: std::string                     // the member's name; a row of values, its first
+      + name: std::string                    // what it is named by when only names are drawn
+      + stereotype: std::string
+      + part: ScenePart
+      + from: std::string                    // the unit it is inherited from; empty when its own
+    }
+
     class SceneWords {                       // dd's words declared to driftcore: kinds with their roles and notations, the tags (DS-1335)
       @requirement REQ-01740-1
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
       + static reserved() -> std::set<std::string> { @requirement REQ-01780-1 }   // the tags dd itself writes: no group takes their names
-      + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag>
+      + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag> { @requirement REQ-01798-1 }   // the mark and the groups in use, as filters
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
 
@@ -3842,6 +3902,11 @@ package driftdomain@drift {
       - kUnitMaxW: double
       - kUnitMinH: double       // no unit is shorter: the viewer writes its name at the zoom that shows the whole domain
       - kLabelRoom: double      // above a module, for the name the viewer writes there when its head is short on screen
+      - kFromScale: double      // the unit a row is inherited from, beside the row's font (DS-1377)
+      - kFromRoom: double
+      - kGroupDot: double       // a group's dot in a head
+      - lineage_: Lineage       // what each unit descends from (DS-1377)
+      - declared_: std::map<std::string, const Json*>   // each entity and trait, by its unit
       + static id(domain: std::string, name: std::string) -> std::string
       + static row(unit: std::string, kind: std::string, member: std::string) -> std::string { @requirement REQ-01731-2 }   // a row's identity carries its kind
       + static profile() -> drift::core::scene::PlacementProfile { @requirement REQ-01731-2 }   // dd's measures and rules, for the core to place
@@ -3851,7 +3916,10 @@ package driftdomain@drift {
       - layers(ir: Json) -> void { @requirement REQ-01694-1 }
       - package(domain: Json) -> drift::core::layout::Frame
       - module(domain: std::string, path: std::string, parent: std::string) -> drift::core::layout::Frame
-      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 @requirement REQ-01780-1 }   // its rows' parts and tags, its perspective, its mark and its groups
+      - rows(uid: std::string, declared: Json) -> std::vector<SceneRow>   // what it declares and what the layers add to it
+      - whole(uid: std::string, declared: Json) -> std::vector<SceneRow> { @requirement REQ-01799-1 }   // its own, then those it inherits
+      - fromWidth(from: std::string) -> double { @requirement REQ-01799-1 }
+      - unit(domain: std::string, declared: Json, stereotype: std::string, parent: std::string) -> drift::core::layout::Frame { @requirement REQ-01740-1 @requirement REQ-01780-1 @requirement REQ-01799-1 }   // its rows' parts and tags, its perspective, its mark and its groups
       - far(domain: std::string, declared: Json) -> std::string
       - static room(module: drift::core::layout::Frame) -> drift::core::layout::Frame
       - static shelves(id: std::string, pad: double, head: double, gap: double) -> drift::core::layout::Frame
@@ -3919,6 +3987,7 @@ package driftdomain@drift {
       + SceneBuilder(ir: Json, instances: Json)
       + build(found: std::vector<Reported>, run: bool) -> drift::core::scene::SceneDocument { @requirement REQ-01694-1 @requirement REQ-01740-1 @requirement REQ-01749-1 @requirement REQ-01751-2 }   // a layer's relations linked too; dd's words declared; the metadomain's looks first; the style blocks as the design's layer
       - links(domain: std::string, declared: Json, drawn: std::set<std::string>, out: std::vector<drift::core::scene::Link>) -> void
+      - static inherited(out_doc: drift::core::scene::SceneDocument) -> void { @requirement REQ-01799-1 }   // the links of each row a concept inherits
     }
 
     class Commands {                         // The dd CLI's commands

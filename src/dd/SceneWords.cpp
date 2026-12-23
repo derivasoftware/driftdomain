@@ -12,6 +12,7 @@ namespace dd {
 using drift::core::scene::Role;
 using drift::core::scene::SceneKind;
 using drift::core::scene::SceneTag;
+using drift::core::scene::TagFilter;
 
 std::vector<SceneKind> SceneWords::kinds() {
   return {{"domain", Role::Container, "", ""},
@@ -45,11 +46,22 @@ std::vector<SceneTag> SceneWords::tags(const Json& ir) {
   std::vector<SceneTag> out;
   for (const std::string& w : words) out.push_back({w, true});
   out.push_back({"perspective", false});  // a kind's: static, dynamic, logic, view or another root
-  out.push_back({"concept", false});      // an entity's mark; and its domain's groups, for the styles (DS-1376)
-  std::set<std::string> groups;           // two domains may name a group alike: one word
+  // an entity's mark and its domain's groups, for the styles (DS-1376); those some entity has, for the reader to filter
+  // by (DS-1377)
+  bool marked = false;
+  std::set<std::string> used, groups;
   for (const Json& domain : SceneFacts::list(ir, "domains"))
-    for (const Json& tag : SceneFacts::list(domain, "tags")) groups.insert(SceneFacts::text(tag, "name"));
-  for (const std::string& g : groups) out.push_back({g, false});
+    for (const Json& entity : SceneFacts::list(domain, "entities")) {
+      marked = marked || entity.value("concept", false);
+      for (const Json& tag : SceneFacts::list(entity, "tags")) used.insert(tag.get<std::string>());
+    }
+  out.push_back({"concept", false, marked ? TagFilter::Mark : TagFilter::None, "concepts"});
+  for (const Json& domain : SceneFacts::list(ir, "domains"))
+    for (const Json& tag : SceneFacts::list(domain, "tags")) {
+      const std::string name = SceneFacts::text(tag, "name");
+      if (!groups.insert(name).second) continue;  // two domains may name a group alike: one word
+      out.push_back({name, false, used.count(name) ? TagFilter::Group : TagFilter::None, SceneFacts::text(tag, "meaning")});
+    }
   return out;
 }
 

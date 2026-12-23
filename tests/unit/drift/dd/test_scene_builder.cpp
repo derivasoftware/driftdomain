@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include <string>
+#include <vector>
 
 #include "drift/dd/Json.hpp"
 #include "drift/dd/SceneBuilder.hpp"
@@ -37,4 +38,17 @@ TEST(TestSceneBuilder, LinksABaseATraitAndARefThatHoldsAndDrawsNoLinkToWhatIsNot
     if (n.id == "zoo:m.cat")
       for (const auto& t : n.tags) tagged = tagged || (t.name == "perspective" && t.value == "static");
   EXPECT_TRUE(tagged);
+}
+
+// DS-1377: what a concept inherits is its own on the map: the relation goes from its row too
+TEST(TestSceneBuilder, LinksAnInheritedRefFromTheConceptsRowToo) {
+  const Json ir = Json::parse(R"({"domains": [{"name": "zoo", "entities": [
+    {"name": "m.animal", "parent": "static", "attributes": [], "refs": [{"name": "young", "target": "m.animal", "min": 0, "max": null, "base": "contains"}]},
+    {"name": "m.cat", "parent": "m.animal", "concept": true, "attributes": [], "refs": []},
+    {"name": "m.dog", "parent": "m.animal", "attributes": [], "refs": []}], "traits": [], "enums": [], "checks": []}]})");
+  const Json none = Json::object();
+  std::vector<std::string> owns;
+  for (const Link& l : SceneBuilder(ir, none).build({}).links)
+    if (l.kind == "owns") owns.push_back(l.from + " " + l.to + " " + l.multiplicity);
+  EXPECT_EQ(owns, (std::vector<std::string>{"zoo:m.animal#ref:young zoo:m.animal *", "zoo:m.cat#ref:young zoo:m.animal *"}));
 }
