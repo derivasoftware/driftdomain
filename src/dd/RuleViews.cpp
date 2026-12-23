@@ -152,7 +152,7 @@ void RuleViews::breach(const std::vector<Reported>& found, const Json& instances
     BreachView b;
     b.node = node;
     b.bindings = {{"subject", f.subject}};
-    b.witness = {{"message", f.message}};
+    if (!f.message.empty()) b.witness = {{"", f.message}};  // what the page says of it, in place of what is bound
     b.file = f.location.file;
     b.line = f.location.line;
     rule->breaches.push_back(b);

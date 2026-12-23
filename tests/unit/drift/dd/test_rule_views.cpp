@@ -42,6 +42,12 @@ TEST_F(TestRuleViews, PutsAFindingOnTheCheckOfItsCodeThatCoversItsSubjectsKindAn
   EXPECT_TRUE(views.rules()[0].breaches.empty());
   ASSERT_EQ(views.rules()[1].breaches.size(), 1u);
   EXPECT_EQ(views.rules()[1].breaches[0].node, "zoo:grounds.pen");
+  EXPECT_TRUE(views.rules()[1].breaches[0].witness.empty());  // a finding that says nothing
+
+  Reported said = found("W-X", "zoo:p");
+  said.finding.message = "p holds no one";
+  views.breach({said}, instances);
+  EXPECT_EQ(views.rules()[1].breaches.back().witness, (std::vector<std::pair<std::string, std::string>>{{"", "p holds no one"}}));
 }
 
 /// A code says what it means, how severe it is and how it is put right once, for all its cases (REQ-01828-1).

@@ -85,7 +85,7 @@ drift::core::scene::SceneView SceneWords::view(bool run) {
   v.card[2].note = v.card[3].note = "";
   v.counts = {{"entities", "ENTITIES", "hue-1", ListOf::Contents},
               {"diagnostics", "DIAGNOSTICS", "hue-2", ListOf::Rules, {"diagnostic"}, "", "", "diagnostics"},
-              {"rules", "RULES", "hue-6", ListOf::Rules, {"rule"}, "", "", "rules"}};
+              {"rules", "RULES", "hue-6", ListOf::Rules, {"rule"}, "", "driftdomain:", "rules"}};
   v.large = 3;
   v.words = {{"box", "entity"},          {"boxes", "entities"},  {"diagnostics chip", "DIAG"}, {"package", "domain"}, {"row", "attribute"},
              {"rows", "attributes"},     {"rules chip", "RULE"}, {"rules folded", "of dd's own, which every domain keeps"}};
