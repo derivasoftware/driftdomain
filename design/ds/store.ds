@@ -395,7 +395,7 @@ package driftdomain@drift {
       }
 
       requirement REQ-01810-1 {
-        status: draft
+        status: approved
         @refines REQ-01684-1
         title: A generated store shall hold a set or a list of an enum's values as the enum's own type, a set in the order of their texts, and every face shall refuse one the enum does not hold, naming it and those it holds
         text:
@@ -417,7 +417,7 @@ package driftdomain@drift {
       }
 
       verification VER-01810-1 {
-        status: draft
+        status: approved
         @requirement REQ-01810-1
         title: Integration tests confirm that a domain's sets and lists of an enum's values are typed, ordered and checked as the engine does, and that C, C++ and Python refuse a value the enum does not hold, naming it
         text:
