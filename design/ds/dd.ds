@@ -2836,7 +2836,7 @@ package driftdomain@drift {
     }
 
     verification VER-01827-1 {
-      status: draft
+      status: approved
       @requirement REQ-01827-1
       title: An integration test confirms a domain's scene carries the perspectives, panels, tabs and counts dd declares, and the line that says no diagnostic was run only when none was
       text: DS-1393. tests/fixtures/scene/kennel.dd with and without its findings.
@@ -2860,7 +2860,7 @@ package driftdomain@drift {
     }
 
     verification VER-01828-1 {
-      status: draft
+      status: approved
       @requirement REQ-01828-1
       title: Integration tests confirm the scene of a domain gives a diagnostic's meaning, severity, clauses and fix, a code with no case as the tool's to tell, and a rule its severity
       text: DS-1393. Domains of a few lines.

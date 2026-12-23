@@ -470,7 +470,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01829-1 {
-      status: draft
+      status: approved
       @requirement REQ-01829-1
       title: Integration tests confirm each finding of a served session names the diagnostic of its code, one no diagnostic tells none, and that the page and the notes are called and kept as dd's
       text: DS-1393. tests/fixtures/instances with a wheel's module; the driftspec domain served. tests/unit/python/test_live.py covers the case that found it, the first of its code, the rule it breaks and the words.
