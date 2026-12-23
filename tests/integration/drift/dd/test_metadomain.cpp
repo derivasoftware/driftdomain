@@ -192,14 +192,14 @@ TEST_F(TestMetadomain, DdReadGivesItsDocumentWithNoError) {
   EXPECT_EQ(document["domains"][0]["name"], "driftdomain");
 }
 
-TEST_F(TestMetadomain, TheEngineFindsNothingInADomainWrittenAsItsInstances) {
+TEST_F(TestMetadomain, DdCheckFindsNothingInADomainWrittenAsItsInstances) {
   std::string out, err;
   EXPECT_EQ(check({DD_METADOMAIN, fixture("shop.dd").string()}, out, err), 0) << out << err;
   EXPECT_TRUE(err.empty()) << err;
   EXPECT_EQ(Json::parse(out)["findings"], Json::array()) << out;
 }
 
-TEST_F(TestMetadomain, TheEngineFindsWhatABrokenDomainBreaks) {
+TEST_F(TestMetadomain, DdCheckFindsWhatABrokenDomainBreaks) {
   std::string out, err;
   EXPECT_EQ(check({DD_METADOMAIN, fixture("broken.dd").string()}, out, err), 1) << out << err;
   const Json findings = Json::parse(out)["findings"];

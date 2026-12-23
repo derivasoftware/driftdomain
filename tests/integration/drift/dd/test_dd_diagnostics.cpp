@@ -54,7 +54,7 @@ std::string refused(const std::string& body) {
 }  // namespace
 
 // findings.json and codes.json are what the same domain gave written with the code and check that diagnostic replaced
-TEST(TestDdDiagnostics, ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFound) {
+TEST(TestDdDiagnostics, ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFinds) {
   std::ostringstream as_diagnostics, err;
   EXPECT_EQ(support::EngineCheck::run({fixture("new"), fixture("instances.dd")}, as_diagnostics, err), 1) << err.str();  // W-VIP fails
   EXPECT_EQ(Json::parse(as_diagnostics.str()), json("findings.json"));
@@ -95,6 +95,18 @@ TEST(TestDdDiagnostics, ACheckOrACodeIsRefusedWithWhatToWriteInstead) {
                       "\"what it means\"\n"),
             std::string::npos);
   EXPECT_NE(check(open + "  entity\n}\ncheck one { }\n", exit).find("syntax error"), std::string::npos);
+}
+
+TEST(TestDdDiagnostics, AListTakesAnEnumsValueBare) {
+  int exit = 0;
+  const auto of = [&exit](const std::string& list) {
+    return check("domain d {\n  enum state { draft, review, done }\n  entity o : static { attribute s: state }\n"
+                 "  diagnostic W-A : warning { for o x where x.s in " + list + " message \"{x}\" }\n}\n", exit);
+  };
+  EXPECT_EQ(of("[draft, \"review\"]"), "");
+  EXPECT_EQ(exit, 0);
+  EXPECT_NE(of("[drat]").find("in.dd:4:52: 'drat' in a list is no value of an enum of the domain; a text goes in quotes"), std::string::npos) << of("[drat]");
+  EXPECT_EQ(exit, 2);
 }
 
 TEST(TestDdDiagnostics, ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace) {

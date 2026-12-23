@@ -42,22 +42,23 @@ domain tasks {
     ref needs -> task [0..*] : depends  inverse needed-by
   }
 
-  check E-TASK-DONE-EARLY : error {
-    for task t, n in t.needs
-    where t.state == done
-    never n.state == open
+  diagnostic E-TASK-DONE-EARLY : error "a task done before one it needs" {
+    for task t
+    where t.state = done
+    never t needs n, n.state = open
     message "{t} is done and needs {n}, which is open"
   }
 
-  check W-TASK-NO-OWNER : warning {
+  diagnostic W-TASK-NO-OWNER : warning "a task nobody does" {
     for task t
-    never empty(t.owner)
+    holds t owner p
     message "{t} has no owner"
   }
 }
 ```
 
-`.venv\Scripts\driftdomain read tasks.dd` prints the domain as dd reads it, or the line it cannot read.
+`.venv\Scripts\driftdomain read tasks.dd` prints the domain as dd reads it, or the line it cannot read;
+`.venv\Scripts\driftdomain check tasks.dd` says what is wrong in it.
 
 ## 3. Build its wheel
 

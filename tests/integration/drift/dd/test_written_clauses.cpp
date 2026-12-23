@@ -51,7 +51,7 @@ TEST_F(TestWrittenClauses, GivesEachClauseOfADiagnosticAndTheTextsOfItsCode) {
   EXPECT_EQ(asked.dump(2, ' ', false) + "\n", read({file}));
 }
 
-TEST_F(TestWrittenClauses, GivesHowTheFindingIsToldInItsSourceText) {
+TEST_F(TestWrittenClauses, GivesEachClauseOfACheckItsWordAndItsSourceText) {
   const Json got = clausesOf(
       "  diagnostic W-A : warning {\n    for c x, y in x.all where y.n > 2\n    holds x.n  =  1\n"
       "    values { n: count(x.all) }\n    report at x\n    binds y\n    message \"{x}; \\\"{n}\\\" where\"\n  }\n");

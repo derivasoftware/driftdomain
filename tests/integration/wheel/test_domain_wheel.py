@@ -71,7 +71,7 @@ def alone(wheel, tmp_path_factory) -> Path:
 
 
 class TestDomainWheel:
-    def test_a_program_with_the_wheel_alone_finds_what_the_engine_finds(self, alone, tmp_path):
+    def test_a_program_with_the_wheel_alone_finds_what_dd_check_finds(self, alone, tmp_path):
         for f in (SHOP / "shop.instances.json", Path(__file__).with_name("shop_program.py")):
             shutil.copy(f, tmp_path)
         said = json.loads(run(alone, "-I", "shop_program.py", "shop.instances.json", cwd=tmp_path))

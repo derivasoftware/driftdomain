@@ -24,7 +24,7 @@ class Commands {
 
  private:
   static int read(const std::vector<std::string>& named, std::ostream& out, std::ostream& err);
-  /// dd check of a domain with no data (DS-1379): what its rules and diagnostics get wrong and its concepts lack.
+  /// dd check of a domain, which takes no instances (DS-1379): what its rules and diagnostics get wrong and its concepts lack.
   static int check(const std::string& named, std::ostream& out, std::ostream& err);
   /// `facts [--revision R] [--instances PATH] DOMAIN...`, or `facts --stdin` (DS-1044): the run's facts as FactsJson
   /// writes them. From stdin it reads {"domain": [[path, text], ...], "instances": document?, "revision": R?}, so a

@@ -148,7 +148,7 @@ TEST_F(TestCheckDomainsRefuses, AnInstanceOfAnAbstractKindButNotOneOfAKindDerive
 // its .dd files, dd read refuses it at its place (DS-1001); a domain document written elsewhere is not read through
 // that reader, so dd check reads the name as absent there: those checks give nothing, and the check beside them still
 // fires, instead of reading instance -1 (DS-987).
-TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInADiagnosticAsAbsent) {
+TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
   const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-attribute";
   fs::create_directories(dir / "d");
   std::ofstream(dir / "d" / "d.dd") << "domain d {\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
@@ -175,7 +175,7 @@ TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInADiagnosticAsAbsent) {
 // The same check written in a .dd file: dd read refuses it at the name's file, line and column, saying how to read it
 // (DS-1001); a bare name in a quantifier's where is refused alike, every one said at once, and an enum named to
 // members() is not.
-TEST_F(TestCheckDomains, RefusesADiagnosticThatReadsAnAttributeThroughNoVariable) {
+TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
   const fs::path dir = fs::path(::testing::TempDir()) / "dd-bare-refused";
   const std::string head = "domain d {\n  enum level { low, high }\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
                            "    attribute l: level = low \"a level\"\n    ref parts -> req [0..*]\n  }\n";

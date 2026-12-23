@@ -1,5 +1,5 @@
 // A small domain written as the metadomain's instances (DS-1331): the kinds are the language's keywords, so each is
-// written with its domain, driftdomain:kinds.entity. dd check finds nothing in it.
+// written with its domain, driftdomain:kinds.entity. the metadomain's diagnostics find nothing in it.
 driftdomain:files.source-file shop-dd {
   @items shop
 }

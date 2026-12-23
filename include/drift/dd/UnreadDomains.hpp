@@ -10,8 +10,8 @@ namespace drift {
 namespace dd {
 
 /// The domains a run names and did not load (DS-1004, the Owner's rule 3): an instance of a kind of such a domain is
-/// an external dependency, never a finding. Each domain is listed once, the first named first, and dd check writes the
-/// list in its output (`not_read`), where a misspelt domain shows. As driftcore's UnreadRoots, over dd's own test of a
+/// an external dependency, never a finding. Each domain is listed once, the first named first, and the engine writes the
+/// list in its document (`not_read`), where a misspelt domain shows. As driftcore's UnreadRoots, over dd's own test of a
 /// loaded domain: one that declares a kind (a domain an instance names is interned, so being known is not being
 /// loaded). dd's paths do not map one to one to domains, so it keeps no driftcore Workspace (w2:p2C, DS-1004).
 class UnreadDomains {

@@ -66,3 +66,11 @@ TEST(TestDdCheckDomain, DriftspecsDomainHasNothingWrong) {
   EXPECT_EQ(Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string()}, out, err), 0);
   EXPECT_EQ(out.str() + err.str(), "");
 }
+
+// REQ-01795-1: dd check takes a domain alone; what its diagnostics find in instances, its generated code says
+TEST(TestDdCheckDomain, InstancesAfterTheDomainAreRefused) {
+  std::ostringstream out, err;
+  EXPECT_EQ(Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), "instances.json"}, out, err), 2);
+  EXPECT_EQ(out.str(), "");
+  EXPECT_NE(err.str().find("no instances: what a domain's diagnostics find in its instances, its generated code says"), std::string::npos) << err.str();
+}

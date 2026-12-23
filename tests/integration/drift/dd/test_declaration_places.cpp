@@ -97,7 +97,7 @@ TEST_F(TestDeclarationPlaces, NamesEachFileUnderTheDeepestFolderHoldingThemAll) 
   EXPECT_EQ(Reader::sources({{"zoo.dd", ""}}), (std::vector<std::string>{"zoo.dd"}));
 }
 
-TEST_F(TestDeclarationPlaces, PlacesTheFindingOfADiagnosticWithNoForAtTheDiagnostic) {
+TEST_F(TestDeclarationPlaces, PlacesTheFindingOfACheckWithNoForAtTheCheck) {
   const fs::path root = shop("free");
   const Json found = check({(root / "domain").string(), (root / "instances").string()});
   ASSERT_EQ(found["findings"].size(), 1u);

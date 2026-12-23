@@ -249,7 +249,7 @@ describe("the shop from TypeScript", () => {
     expect(store.check().map((f) => [f.code, f.entity])).toEqual([["E-ORDER-NO-CUSTOMER", order], ["N-REF-OPEN", order]]);
   });
 
-  test("the shop's instances find what the engine finds, byte for byte", async () => {
+  test("the shop's instances find what dd check finds, byte for byte", async () => {
     const expected = readFileSync(fixture("shop.findings.json"), "utf8");  // test_python_face holds it to dd's engine
     const store = await ShopStore.open(shop);
     store.load(readFileSync(fixture("shop.instances.json"), "utf8"));

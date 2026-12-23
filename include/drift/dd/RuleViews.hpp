@@ -18,7 +18,7 @@ namespace dd {
 /// what dd check decided of it, on the boxes it speaks of, the metadomain's rules among them where they speak of one. A
 /// diagnostic speaks of the data and says nothing until it is run over some: each is written in its module, its clauses as
 /// lines, covering the kinds it binds, a trait among them. Each says the kinds it applies to (DS-1375), those that inherit it with the base or trait they have it from. What a
-/// run of dd check found is a breach of the rule of its code, on the kind of the instance it is about.
+/// run of them found is a breach of the rule of its code, on the kind of the instance it is about.
 class RuleViews {
  public:
   /// The rules and the diagnostics of every domain of an IR document; `run`: whether there are instances to run them over.

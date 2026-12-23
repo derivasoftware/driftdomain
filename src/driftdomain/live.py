@@ -141,7 +141,7 @@ class SceneRules:
         self.nodes: list[str] = [n[0] for n in scene.get("nodes", [])]
         self.root: str = root
         self.breaches: dict[str, list[Breach]] = {}
-        self.broken: list[Finding] = []  # a finding of each breach of a rule of the design, as ds has one (DS-1379)
+        self.broken: list[Finding] = []  # of each breach of a rule of the design, on the box that breaks it (DS-1379)
         names = scene.get("fields", {})
         for row in scene.get("rules", []):
             rule = dict(zip(names["rule"], row))
@@ -164,11 +164,11 @@ class SceneRules:
         self.breaches[identity] = [Breach([tuple(p) for p in b["bindings"]], [tuple(p) for p in b["witness"]],
                                           Place(os.path.normpath(os.path.join(folder, b["file"])), b["line"], b["line"])) for b in breaches]
         if rule["kind"] == "rule":
-            warns = rule.get("level") == "warning"
-            for breach in self.breaches[identity]:
-                bound = ", ".join(f"{variable} = {value}" for variable, value in breach.bindings)
-                self.broken.append(Finding("W-RULE-BROKEN" if warns else "E-RULE-BROKEN", "warning" if warns else "error",
-                                           f"rule {rule['name']} is broken: {bound}", identity, breach.location))
+            self.broken += [self.finding(rule, b, breach.location) for b, breach in zip(breaches, self.breaches[identity])]
+
+    def finding(self, rule: dict, breach: dict, location: Place) -> Finding:
+        bound = ", ".join(f"{variable} = {value}" for variable, value in breach["bindings"])
+        return Finding("rule-broken", rule["level"], f"{rule['name']}: {bound}: {rule['title']}", self.node(breach["node"]), location)
 
     def node(self, index: int) -> str:
         return self.nodes[index] if index >= 0 else ""

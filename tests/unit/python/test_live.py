@@ -231,14 +231,14 @@ class TestWorkspace:
         os.remove(folder / "inst" / "one.dd")  # with no data to run over, the design's rules are decided all the same
         dd.answers["scene"] = json.dumps(SCENE)
         (said,) = live.Workspace(live.read(str(folder))).report().findings  # the diagnostic's breach is the module's to tell
-        assert (said.code, said.severity, said.subject) == ("E-RULE-BROKEN", "error", "zoo:rule:named")
-        assert said.message == "rule named is broken: e = cat"
+        assert (said.code, said.severity, said.subject) == ("rule-broken", "error", "zoo:beasts.cat")
+        assert said.message == "named: e = cat: Each is named"
         assert (said.location.file, said.location.line) == (str(folder / "dom" / "zoo.dd"), 17)
         scene = copy.deepcopy(SCENE)
         scene["rules"][0][-1] = "warning"
         dd.answers["scene"] = json.dumps(scene)
         (said,) = live.Workspace(live.read(str(folder))).report().findings
-        assert (said.code, said.severity) == ("W-RULE-BROKEN", "warning")
+        assert (said.code, said.severity) == ("rule-broken", "warning")
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):
         os.remove(folder / "inst" / "one.dd")
