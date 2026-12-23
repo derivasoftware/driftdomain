@@ -142,7 +142,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01772-2 {
-      status: draft
+      status: approved
       @requirement REQ-01772-1
       title: The flow is seen to pass on both systems and its release to hold the four wheels, and they are installed on a clean Windows machine following the guide
       text:

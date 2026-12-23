@@ -2937,7 +2937,7 @@ package driftdomain@drift {
     }
 
     verification VER-01731-3 {
-      status: draft
+      status: approved
       @requirement REQ-01731-2
       title: Tests confirm driftcore's placer puts every node of dd's scene, from dd's measures and profile, in the box dd places it in, on domain-driftspec's 281 nodes and on the bridge's domains and layers, and that no two nodes share an identity, an attribute and a ref of one name and a layer's rows included
       text: DS-1347, DS-1348 (dd's own boxes now the tests', from its frames). tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec. The zoo's scene re-recorded with the rows' new identities, its boxes unchanged.
@@ -2969,7 +2969,7 @@ package driftdomain@drift {
     }
 
     verification VER-01740-2 {
-      status: draft
+      status: approved
       @requirement REQ-01740-1
       title: Tests confirm every row of dd's scene carries its parts and its label is the one driftcore composes from them, a trait is a contract and an enum a value, a kind's perspective is a tag of its unit, a source, a derived ref and a layer's rows are tags written as before, and categories is empty
       text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec.
@@ -3004,7 +3004,7 @@ package driftdomain@drift {
     }
 
     verification VER-01749-2 {
-      status: draft
+      status: approved
       @requirement REQ-01749-1
       title: Tests confirm a style block parses at the top of a .dd file as one piece of text, is kept in the domain document with its file and line, reaches the scene as the design's layer and places it, a rule that cannot be read is left out with a warning where it is written in dd read and dd scene, and dd scene warns of a rule that matches nothing
       text: DS-1336. tests/fixtures/scene/zoo.dd with a style file beside it.
