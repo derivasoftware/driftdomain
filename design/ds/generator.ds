@@ -1406,7 +1406,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01802-2 {
-      status: draft
+      status: approved
       @requirement REQ-01802-1
       title: Integration tests with the wheel of dd's own domain confirm it finds in every domain what is held, nothing in driftspec's and in dd's own, and what is broken on purpose in tests/fixtures/design, and that a finding in a correct domain and one not held each fail
       text: DS-1204. The self-client job runs them with both wheels installed and driftspec's domain fetched at its pin.

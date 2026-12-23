@@ -3360,7 +3360,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01804-1 {
-      status: draft
+      status: approved
       @refines REQ-01785-1
       title: dd read, dd scene and dd check shall refuse an entity whose base is a trait, by a rule of dd's own domain, saying where it is written and what to write instead
       text:
@@ -3377,7 +3377,7 @@ package driftdomain@drift {
     }
 
     verification VER-01804-1 {
-      status: draft
+      status: approved
       @requirement REQ-01804-1
       title: Integration tests confirm an entity whose base is a trait, the domain's or one outside every domain, is refused at its line by dd read, dd scene and dd check, not one that inherits from it, nor one whose base is the core's when a trait has its name
       method: test
