@@ -2818,7 +2818,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01800-1 {
-      status: draft
+      status: approved
       @refines REQ-01675-1
       title: dd read shall write domains as instances of the domain that describes the .dd language, as the document that domain's generated face loads
       text:
@@ -2837,7 +2837,7 @@ package driftdomain@drift {
     }
 
     verification VER-01800-1 {
-      status: draft
+      status: approved
       @requirement REQ-01800-1
       title: Integration tests confirm a domain that writes every construct of the language has an instance of each kind of dd's own domain, its fields, names, bases and ranges those written, that several files and a layer give one document, and that what dd read refuses is refused the same
       text: DS-1204. tests/fixtures/design/every.dd writes each construct and each field at least once.
@@ -2852,7 +2852,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01801-1 {
-      status: draft
+      status: approved
       @refines REQ-01800-1
       title: dd read --as shall refuse, at its file, line and column, a construct or a field the language's domain does not describe, and never leave it out
       text:
@@ -2866,7 +2866,7 @@ package driftdomain@drift {
     }
 
     verification VER-01801-1 {
-      status: draft
+      status: approved
       @requirement REQ-01801-1
       title: Integration tests take from dd's own domain each kind and each member, one at a time, and confirm the domain that writes every construct is refused at its line each time, and that the grammar has no optional word without a field
       text: DS-1204. ranges is the one member not taken: it has no field, and the text of the expression says the same.

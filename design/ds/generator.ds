@@ -1388,7 +1388,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01802-1 {
-      status: draft
+      status: approved
       @refines REQ-01765-1
       title: The self-client job shall hold every domain of the repository, driftspec's at its pin and dd's own to the wheel of dd's own domain, and fail on a finding in a correct domain or on one that is not held
       text:
@@ -1406,7 +1406,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01802-1 {
-      status: draft
+      status: approved
       @requirement REQ-01802-1
       title: Integration tests with the wheel of dd's own domain confirm it finds in every domain what is held, nothing in driftspec's and in dd's own, and the ref to a trait broken on purpose, and that a finding in a correct domain and one not held each fail
       text: DS-1204. The self-client job runs them with both wheels installed and driftspec's domain fetched at its pin.
