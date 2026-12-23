@@ -7,7 +7,7 @@ import ts from "typescript";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { Entity, Refusal, type Status as RefusalStatus } from "../../../build/typescript/shop_generated/typescript/dd_face.js";
-import { Customer, Item, Order, Party, ShopStore, Status } from "../../../build/typescript/shop_generated/typescript/shop.js";
+import { Customer, Item, type Mark, Order, Party, ShopStore, Status } from "../../../build/typescript/shop_generated/typescript/shop.js";
 
 const face = new URL("../../../build/typescript/shop_generated/typescript/", import.meta.url);
 const bytes = readFileSync(new URL("shop.wasm", face));
@@ -147,6 +147,10 @@ describe("the shop from TypeScript", () => {
     item.tags = ["sale", "new", "sale"];
     expect([...item.tags!]).toEqual(["new", "sale"]);
     expect(item.tags).toBeInstanceOf(Set);
+    item.marks = ["urgent", "cold", "hand-made"];
+    expect([...item.marks!]).toEqual(["cold", "hand-made", "urgent"]);
+    expect(() => (item.marks = ["lost" as Mark])).toThrow('IT-1.marks is not a set<mark>: "lost" is none of urgent, hand-made, cold');
+    expect(item.marks!.has("urgent")).toBe(true);
     item.stock = { madrid: 3, avila: 1, ["__proto__"]: 2 };
     expect(Object.entries(item.stock!)).toEqual([["__proto__", 2], ["avila", 1], ["madrid", 3]]);
     (item as { stock: unknown }).stock = new Map([["toledo", 4]]);

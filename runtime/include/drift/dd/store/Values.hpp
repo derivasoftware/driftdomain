@@ -11,6 +11,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "drift/dd/store/ByText.hpp"
 #include "drift/dd/store/Ojson.hpp"
 #include "drift/dd/store/Skip.hpp"
 
@@ -179,9 +180,25 @@ class Values {
     } else {
       for (const auto& x : a)
         for (const auto& y : b)
-          if (Ojson(x) == Ojson(y)) return true;
+          if (json(x) == json(y)) return true;
       return false;
     }
+  }
+
+  /// A value as JSON, an enum's as its text (DS-1382): bare, JSON would write its number.
+  template <class T>
+  static Ojson json(const T& value) {
+    if constexpr (std::is_enum_v<T>) return Ojson(std::string(ByText::of(value)));
+    else return Ojson(value);
+  }
+
+  /// A collection of an enum's values as the engine reads it: their texts, in its order (DS-1382).
+  template <class C>
+  static std::vector<std::string> texts(const C& values) {
+    std::vector<std::string> out;
+    out.reserve(values.size());
+    for (const auto& value : values) out.emplace_back(ByText::of(value));
+    return out;
   }
 
   /// changed-keys(a, b, except): the keys whose values differ between two maps (a key on one side only counts), sorted,

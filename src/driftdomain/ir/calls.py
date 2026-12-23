@@ -37,16 +37,17 @@ class Calls:
     def _arg(self, args: list, i: int, env: dict, domain: str) -> str:
         return self.x.expr(args[i], env, domain)[0]
 
-    def _members(self, args: list, env: dict, domain: str) -> tuple[str, tuple]:
-        """The first argument; a group or a cycle as the list of its names (the engine's value of one)."""
-        code, t = self.x.expr(args[0], env, domain)
+    def _members(self, args: list, env: dict, domain: str, raw: bool = False) -> tuple[str, tuple]:
+        """The first argument; a group or a cycle as the list of its names (the engine's value of one). `raw`, as
+        Expressions.raw gives it."""
+        code, t = (self.x.raw if raw else self.x.expr)(args[0], env, domain)
         return (f"{code}.names", ("list", "list<text>")) if t[0] in ("group", "cycle") else (code, t)
 
     def empty(self, args: list, env: dict, domain: str):
-        return f"{self._members(args, env, domain)[0]}.empty()", ("bool",)
+        return f"{self._members(args, env, domain, raw=True)[0]}.empty()", ("bool",)
 
     def count(self, args: list, env: dict, domain: str):
-        return f"static_cast<int>({self._members(args, env, domain)[0]}.size())", ("int",)
+        return f"static_cast<int>({self._members(args, env, domain, raw=True)[0]}.size())", ("int",)
 
     def matches(self, args: list, env: dict, domain: str):
         """matches(x, rx): a text or an enum's value as it is; any other value as its JSON (Calls::matches)."""
@@ -74,7 +75,7 @@ class Calls:
         return f"at({self.x.sure(idc)}).keys.count({self.x.model.key(rest[-1])} /* {rest[-1]} */) > 0", ("bool",)
 
     def intersects(self, args: list, env: dict, domain: str):
-        a, b = self._arg(args, 0, env, domain), self._arg(args, 1, env, domain)
+        a, b = self.x.raw(args[0], env, domain)[0], self.x.raw(args[1], env, domain)[0]
         return f"drift::dd::store::Values::intersects({a}, {b})", ("bool",)
 
     def _name_text(self, fn: str, args: list, env: dict, domain: str) -> str:

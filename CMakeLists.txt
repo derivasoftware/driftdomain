@@ -255,6 +255,13 @@ target_link_libraries(test_generated_outside PRIVATE generated_outside GTest::gt
 set_target_properties(test_generated_outside PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_compile_definitions(test_generated_outside PRIVATE DD_ENGINE_FIXTURES="${engine_fixtures}")
 add_test(NAME test_generated_outside COMMAND test_generated_outside)
+# an enum's values in a set and in a list (DS-1382): the struct holds the enum, the checks find what the engine does
+driftdomain_generate(generated_crates DD "${CMAKE_SOURCE_DIR}/tests/fixtures/enum-collections/crates.dd" C_API crates)
+add_executable(test_generated_enum_collections tests/integration/drift/dd/generated/test_generated_enum_collections.cpp)
+target_link_libraries(test_generated_enum_collections PRIVATE generated_crates generated_crates_c driftdomain::dd GTest::gtest_main)
+set_target_properties(test_generated_enum_collections PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(test_generated_enum_collections PRIVATE DD_CRATES="${CMAKE_SOURCE_DIR}/tests/fixtures/enum-collections")
+add_test(NAME test_generated_enum_collections COMMAND test_generated_enum_collections)
 # diagnostics and definitions (DS-1379): the store generated from a domain written with them finds what the engine does
 driftdomain_generate(generated_diagnostics DD "${CMAKE_SOURCE_DIR}/tests/fixtures/diagnostics/new")
 add_executable(test_generated_diagnostics tests/integration/drift/dd/generated/test_generated_diagnostics.cpp)

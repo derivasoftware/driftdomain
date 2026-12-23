@@ -1,6 +1,8 @@
 """The typed C++ of a domain: one header per enum and per entity."""
 from __future__ import annotations
 
+import json
+
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.cpp_types import CppTypes
 from driftdomain.ir.enumeration import Enumeration
@@ -37,11 +39,14 @@ class Headers:
 
     @staticmethod
     def enum_header(e: Enumeration) -> str:
-        """The header of an enum."""
+        """The header of an enum: its values, and text(), which writes one as the .dd does."""
         values = ",\n  ".join(Names.ident(v) for v in e.values)
+        texts = "\n".join(f"    case {e.type_name}::{Names.ident(v)}: return {json.dumps(v, ensure_ascii=False)};" for v in e.values)
         ns = Names.ident(e.domain)
-        return (f"// enum {e.domain}:{e.name}\n#pragma once\n\n"
-                f"namespace {ns} {{\n\nenum class {e.type_name} {{\n  {values}\n}};\n\n}}  // namespace {ns}\n")
+        return (f"// enum {e.domain}:{e.name}\n#pragma once\n\n#include <string_view>\n\n"
+                f"namespace {ns} {{\n\nenum class {e.type_name} {{\n  {values}\n}};\n\n"
+                f"/// The value as the domain writes it.\nconstexpr std::string_view text({e.type_name} value) {{\n"
+                f"  switch (value) {{\n{texts}\n  }}\n  return {{}};\n}}\n\n}}  // namespace {ns}\n")
 
     def entity_header(self, k: Kind) -> str:
         """The header of an entity: its struct, its attributes as members with their defaults."""
@@ -71,8 +76,11 @@ class Headers:
         out = set()
         if "std::set" in t:
             out.add("<set>")
+        if "EnumSet" in t:
+            out.add('"drift/dd/store/ByText.hpp"')
         if "std::map" in t:
             out.add("<map>")
         if a.enum:
             out.add(f'"{self.enum_path(a.enum)}"')
+        out |= {f'"{self.enum_path(e)}"' for e in a.inner_enums.values()}
         return out

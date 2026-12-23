@@ -38,6 +38,8 @@ class TestPythonFace : public ::testing::Test {
 TEST_F(TestPythonFace, AProgramMakesChangesAndDeletesEntities) { holds("makes_changes_and_deletes"); }
 TEST_F(TestPythonFace, AProgramNavigatesRefsBothWays) { holds("navigates_refs_both_ways"); }
 TEST_F(TestPythonFace, AProgramReadsAndWritesEveryType) { holds("reads_and_writes_every_type"); }
+TEST_F(TestPythonFace, ASetOfAnEnumsValuesIsOfTheEnumAndRefusesAnyOther) { holds("holds_an_enums_values_in_a_set"); }
+TEST_F(TestPythonFace, WhatItWritesIsTheSameInEveryProcess) { holds("writes_the_same_in_every_process"); }
 TEST_F(TestPythonFace, ARefusalIsAPythonExceptionAndChangesNothing) { holds("refuses_and_says_why"); }
 TEST_F(TestPythonFace, ADocumentIsLoadedWholeOrNotAtAll) { holds("loads_a_document_whole_or_not_at_all"); }
 TEST_F(TestPythonFace, AValueReadIsGivenAgainUntilSomethingIsWritten) { holds("gives_a_value_again_until_a_write"); }

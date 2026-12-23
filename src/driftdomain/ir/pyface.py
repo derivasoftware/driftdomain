@@ -187,11 +187,18 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
         enum = next((n for n, e in self.enums.items() if a.closed and e.cpp == a.closed.cpp), None)
         form = self.form(a)
         if form in ("List", "Set"):
+            if enum and written:
+                return self.given(form, enum)
             return self.collected(form, enum or self.nested(str(a.type_text).strip()[len(form) + 1:-1]), written)
         if form == "Map":
             return self.nested(str(a.type_text))
         scalar = enum or PyTypes.element(str(a.type_text))
         return f"{scalar} | str" if enum and written else scalar
+
+    @staticmethod
+    def given(form: str, enum: str) -> str:
+        """A list or a set of an enum's values as it is written: a member may be its text, as an enum's own attribute takes it."""
+        return f"_Iterable[{enum} | str]" if form == "Set" else f"list[{enum}] | list[str] | tuple[{enum} | str, ...]"
 
     @staticmethod
     def collected(form: str, held: str, written: bool) -> str:

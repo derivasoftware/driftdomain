@@ -7,6 +7,7 @@ domain shop {
   severity hint kept-apart editor information
 
   enum status { open, paid }
+  enum mark { urgent, hand-made, cold }
 
   type names : list<text>
 
@@ -24,6 +25,7 @@ domain shop {
     name matches "^IT-\d+$"
     attribute price: quantity<eur>
     attribute tags: set<text> = []
+    attribute marks: set<mark> = []
     attribute stock: map<text, int> = {}
   }
 

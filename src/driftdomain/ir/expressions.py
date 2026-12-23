@@ -12,7 +12,8 @@ from driftdomain.ir.names import Names
 class Expressions:
     """C++ for an expression and its type. An environment maps a variable to (its C++ id expression, its qualified
     kind); a rule's own instance is the variable ''. A type is a tuple: ("bool",), ("int",), ("float",), ("text",),
-    ("enumlit",), ("enum", Enumeration), ("entity", kind), ("set", kind), ("list", type text)."""
+    ("enumlit",), ("enum", Enumeration), ("entity", kind), ("set", kind), ("list", type text), and what only path and raw give, ("enums",
+    Enumeration), a list or a set of an enum's values."""
 
     PRIMITIVE_TYPES = {"text": "text", "date": "text", "duration": "text", "int": "int", "float": "float",
                        "bool": "bool"}
@@ -42,12 +43,22 @@ class Expressions:
         if "enum" in e:
             return e["enum"], ("enumlit",)
         if "path" in e:
-            return self.path(e["path"], env)
+            return self.as_texts(*self.path(e["path"], env))
         if "call" in e:
             return self.calls.call(e, env, domain)
         if "quant" in e:
             return self.quantifiers.quantifier(e, env, domain)
         return self.operation(e, env, domain)
+
+    def raw(self, e: dict, env: dict, domain: str) -> tuple[str, tuple]:
+        """As expr, but a collection of an enum's values is the store's own, of type ("enums", Enumeration): for what reads
+        it with no need of its members' texts."""
+        return self.path(e["path"], env) if "path" in e else self.expr(e, env, domain)
+
+    @staticmethod
+    def as_texts(code: str, t: tuple) -> tuple[str, tuple]:
+        """A collection of an enum's values as the engine reads it, a list of their texts (DS-1382); anything else as it is."""
+        return (f"drift::dd::store::Values::texts({code})", ("list", "list<text>")) if t[0] == "enums" else (code, t)
 
     @staticmethod
     def literal(v: object) -> tuple[str, tuple]:
@@ -253,6 +264,8 @@ class Expressions:
         """The type an attribute's value has in an expression."""
         if a.enum:
             return ("enum", a.enum)
+        if a.closed:
+            return ("enums", a.closed)
         if str(a.type).startswith(("list<", "set<", "map<")):
             return ("list", str(a.type))
         return (self.PRIMITIVE_TYPES.get(str(a.type), "float"),)
@@ -307,5 +320,5 @@ class Expressions:
             return extra[key]
         if key == "name":
             return f"shown({env[''][0]}, {json.dumps(domain)})"
-        code, t = self.path(key.split("."), env)
+        code, t = self.as_texts(*self.path(key.split("."), env))
         return self.text_of(code, t, domain)

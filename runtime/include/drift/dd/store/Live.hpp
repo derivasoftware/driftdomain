@@ -213,7 +213,7 @@ class Live : protected Store {
   void set(Entity e, int field, const Ojson& value) {
     const int id = idOf(e), key = field - 1;
     const Field f = fieldOf(id, field);
-    if (!f.type->write(f.member, value)) throw Refusal(Status::Type, written(id, field) + " is not a " + f.type->text());
+    if (!f.type->write(f.member, value)) throw Refusal(Status::Type, written(id, field) + " is not a " + f.type->text() + f.type->outside(value));
     ++writes_;
     Instance& in = instance(id);
     const std::string name(Store::key_name(key));

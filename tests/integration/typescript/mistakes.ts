@@ -26,6 +26,9 @@ export const mistakes = async (): Promise<void> => {
   ana.orders.push(order);  // refused
   ana.aliases?.push("a");  // refused
   item.tags?.add("sale");  // refused
+  item.marks = ["cold", "urgent"];
+  item.marks = ["lost"];  // refused
+  item.marks?.has("lost");  // refused
   ana.name = "eve";  // refused
   for (const each of store.all(Item)) each.price = (each.price ?? 0) + 1;
   for (const { entity } of store.check()) if (entity instanceof Order) entity.items.clear();
