@@ -126,7 +126,7 @@ package driftdomain@driftdomain {
   module streams {                           // driftdomain.streams
 
     requirement REQ-01832-1 {
-      status: draft
+      status: approved
       @refines REQ-01677-2
       title: Every text dd reads, writes or passes between its processes shall be UTF-8 on every system, and one that is not shall be refused with an error that says so
       text:
@@ -142,7 +142,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01832-1 {
-      status: draft
+      status: approved
       @requirement REQ-01832-1
       title: Integration tests confirm a domain and instances with letters outside ASCII and cp1252 are said as written by the domain's wheel and by dd-live where the system's encoding is another, and a file that is not UTF-8 is refused at the same place by dd and by dd-live
       text:
