@@ -143,6 +143,10 @@ class SceneRules:
         self.breaches: dict[str, list[Breach]] = {}
         self.broken: list[Finding] = []  # of each breach of a rule of the design, on the box that breaks it (DS-1379)
         names = scene.get("fields", {})
+        # a row a concept inherits (DS-1377), by the identity of the row it is where it is declared
+        come = names.get("node", []).index("from") if "from" in names.get("node", []) else -1
+        self.inherited: dict[str, str] = {n[0]: f"{self.node(n[come])}#{n[0].split('#', 1)[1]}" for n in scene.get("nodes", [])
+                                          if come >= 0 and n[come] >= 0}
         for row in scene.get("rules", []):
             rule = dict(zip(names["rule"], row))
             self.rule(rule, [dict(zip(names["breach"], b)) for b in rule["breaches"]], declarations)
@@ -389,12 +393,16 @@ class Workspace:
                        written.get("subject", ""), Place(file, line, line))
 
     def find(self, identity: str) -> Entity | None:
-        """Where a node of the scene is written: its own declaration, else the unit that holds it (a row of values is
-        named by its first value, which has no place of its own)."""
+        """Where a node of the scene is written: its own declaration, that of the base or trait a concept inherits the row
+        from (DS-1377), else the unit that holds it (a row of values is named by its first value, which has no place of
+        its own)."""
         entities = self.declarations().entities
         if identity in entities:
             return entities[identity]
         if "#" in identity:
+            declared = self.rules().inherited.get(identity)
+            if declared in entities:
+                return entities[declared]
             return entities.get(identity.split("#", 1)[0])
         return None
 

@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "DdPlacement.hpp"
 #include "drift/core/scene/Placer.hpp"
@@ -84,6 +85,35 @@ TEST(TestScenePlacer, MakesAHeadWideEnoughForTheBasesTheViewerWritesAfterIt) {
   EXPECT_DOUBLE_EQ(by.at("zoo:m.sub").w, 200);  // a base in its own module is a line, not words
   EXPECT_NEAR(by.at("zoo:m.unit").w, (4 + (3 + 23) * 0.85) * 7.23 + 40, 0.01);
   EXPECT_DOUBLE_EQ(by.at("zoo:m.many").w, 260);  // past which the viewer cuts them, so the whole domain stays named
+}
+
+// DS-1377: a concept is read as one piece; what is no concept keeps the rows it declares
+TEST(TestScenePlacer, GivesAConceptWhatItInheritsAfterItsOwnEachRowWithItsOrigin) {
+  const Json ir = Json::parse(R"({"domains": [{"name": "zoo", "entities": [
+    {"name": "m.animal", "parent": "static", "traits": ["m.named"], "attributes": [{"name": "age", "type": "int"}, {"name": "name", "type": "int"}],
+     "refs": [{"name": "vet", "target": "m.vet", "min": 0, "max": 1, "base": "refs"}]},
+    {"name": "m.cat", "parent": "m.animal", "concept": true, "traits": ["m.furry"], "attributes": [{"name": "age", "type": "text"}], "refs": []},
+    {"name": "m.dog", "parent": "m.animal", "attributes": [], "refs": []},
+    {"name": "m.vet", "parent": "static", "attributes": [], "refs": []}],
+    "traits": [{"name": "m.named", "attributes": [{"name": "name", "type": "text"}], "refs": []},
+               {"name": "m.furry", "attributes": [{"name": "coat", "type": "text"}], "refs": []}], "enums": []}],
+    "layers": [{"name": "care", "relations": [], "extensions": [{"entity": "zoo:m.animal", "attributes": [{"name": "chip", "type": "text"}]}]}]})");
+  std::vector<std::string> cat, dog;
+  for (const Node& n : ScenePlacer(ir, Json::object()).place().nodes) {
+    if (n.parent == "zoo:m.cat") cat.push_back(n.id.substr(n.id.find('#')) + " < " + n.from);
+    if (n.parent == "zoo:m.dog") dog.push_back(n.id);
+  }
+  EXPECT_EQ(cat, (std::vector<std::string>{"#attr:age < ", "#attr:coat < zoo:m.furry", "#attr:name < zoo:m.animal", "#attr@care:chip < zoo:m.animal",
+                                           "#ref:vet < zoo:m.animal"}));
+  EXPECT_TRUE(dog.empty());
+}
+
+TEST(TestScenePlacer, MakesAConceptWideEnoughForTheOriginOfItsRows) {
+  const Json ir = Json::parse(R"({"domains": [{"name": "zoo", "entities": [
+    {"name": "m.animal", "parent": "static", "attributes": [{"name": "a-rather-long-attribute-name", "type": "map<text, text>"}], "refs": []},
+    {"name": "m.cat", "parent": "m.animal", "concept": true, "attributes": [], "refs": []}], "traits": [], "enums": []}]})");
+  const auto by = drift::dd::testing::coreBoxes(ScenePlacer(ir, Json::object()).place());
+  EXPECT_NEAR(by.at("zoo:m.cat").w - by.at("zoo:m.animal").w, std::string("< animal").size() * 0.8 * 5.17 + 6, 0.01);
 }
 
 // DS-1333's friction 4: a unit's attribute and ref of one name are two rows, so each row's identity carries its kind

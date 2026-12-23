@@ -69,7 +69,7 @@ double ScenePlacer::rowWidth(const std::string& text) {
   return static_cast<double>(drift::core::text::characters(text)) * kRowCharWidth + kRowRoom;
 }
 
-ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) : words_(SceneWords::declared(ir)) {
+ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) : words_(SceneWords::declared(ir)), lineage_(ir) {
   root_.arrangement = layout::Frame::Arrangement::Shelves;
   root_.gap = 120;
   root_.factor = 1.6;
@@ -80,6 +80,7 @@ ScenePlacer::ScenePlacer(const Json& ir, const Json& instances) : words_(SceneWo
     for (const auto& [list, stereotype] : kDeclared) {
       for (const Json& d : SceneFacts::list(domain, list.c_str())) {
         const std::string declared = SceneFacts::text(d, "name");
+        if (stereotype != "enum") declared_[id(name, declared)] = &d;
         const std::size_t dot = declared.rfind('.');
         units_[name][dot == std::string::npos ? std::string() : declared.substr(0, dot)].emplace_back(&d, stereotype);
       }
@@ -157,50 +158,75 @@ std::string ScenePlacer::far(const std::string& domain, const Json& declared) co
   return written;
 }
 
-layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared, const std::string& stereotype,
-                                const std::string& parent) {
-  const std::string name = SceneFacts::text(declared, "name");
-  const std::string uid = id(domain, name);
-  struct Row {
-    std::string id, name, stereotype;
-    ScenePart part;
-    std::string label;
-  };
-  std::vector<Row> rows;  // by its order
+std::vector<SceneRow> ScenePlacer::rows(const std::string& uid, const Json& declared) const {
+  std::vector<SceneRow> out;  // by its order
   for (const Json& a : SceneFacts::list(declared, "attributes")) {
     const std::string member = SceneFacts::text(a, "name");
-    rows.push_back({row(uid, "attr", member), member, "attribute", SceneFacts::attribute(a), ""});
+    out.push_back({"attr", member, member, "attribute", SceneFacts::attribute(a), ""});
   }
   using Layered = std::map<std::string, std::vector<std::tuple<std::string, std::string, ScenePart>>>;
   const auto layered = [&](const Layered& from, const char* kind, const char* stereo) {
     const auto it = from.find(uid);
     if (it == from.end()) return;
-    for (const auto& [layer, member, part] : it->second) rows.push_back({row(uid, std::string(kind) + "@" + layer, member), member, stereo, part, ""});
+    for (const auto& [layer, member, part] : it->second) out.push_back({std::string(kind) + "@" + layer, member, member, stereo, part, ""});
   };
   layered(added_, "attr", "attribute");
   for (const Json& r : SceneFacts::list(declared, "refs")) {
     const std::string member = SceneFacts::text(r, "name");
-    rows.push_back({row(uid, "ref", member), member, "ref", SceneFacts::ref(r), ""});
+    out.push_back({"ref", member, member, "ref", SceneFacts::ref(r), ""});
   }
   layered(related_, "ref", "ref");
   for (const auto& [first, line] : SceneFacts::values(declared))  // several to a row, so an enum is no column
-    rows.push_back({row(uid, "value", first), line, "value", ScenePart{drift::core::scene::Member{line, std::nullopt, "", "", "", ""}, {}}, ""});
-  for (Row& r : rows) {  // driftcore composes each row's label from its parts, with dd's notation (DS-1335)
+    out.push_back({"value", first, line, "value", ScenePart{drift::core::scene::Member{line, std::nullopt, "", "", "", ""}, {}}, ""});
+  return out;
+}
+
+std::vector<SceneRow> ScenePlacer::whole(const std::string& uid, const Json& declared) const {
+  std::vector<SceneRow> out;
+  std::set<std::string> has;
+  for (const std::string& above : lineage_.of(uid)) {
+    const auto at = declared_.find(above);
+    if (above != uid && at == declared_.end()) continue;  // a root of the metadomain, or a kind the document lacks
+    for (SceneRow& r : rows(above, above == uid ? declared : *at->second)) {
+      if (!has.insert(row(uid, r.kind, r.key)).second) continue;
+      if (above != uid) r.from = above;
+      out.push_back(std::move(r));
+    }
+  }
+  return out;
+}
+
+double ScenePlacer::fromWidth(const std::string& from) const {
+  if (from.empty()) return 0;
+  const std::string said = "◁ " + SceneFacts::own(from.substr(from.find(':') + 1));
+  return static_cast<double>(drift::core::text::characters(said)) * kFromScale * kRowCharWidth + kFromRoom;
+}
+
+layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared, const std::string& stereotype,
+                                const std::string& parent) {
+  const std::string name = SceneFacts::text(declared, "name");
+  const std::string uid = id(domain, name);
+  const bool concept_ = declared.value("concept", false);
+  // a concept is read as one piece, with what it has from its bases and traits (DS-1377)
+  const std::vector<SceneRow> rows = concept_ ? whole(uid, declared) : this->rows(uid, declared);
+  std::vector<std::string> labels;
+  for (const SceneRow& r : rows) {  // driftcore composes each row's label from its parts, with dd's notation (DS-1335)
     Node n;
     n.kind = "row";
     n.stereotype = r.stereotype;
     n.member = r.part.member;
     n.tags = r.part.tags;
-    r.label = words_.label(n);
+    labels.push_back(words_.label(n));
   }
   const std::string label = facts_.at(domain).unit(name);
   // as wide as the viewer writes them when the box is read (zoom 1): the head in its font after the kind's badge and
-  // before the marker, each row in its own after its bullet; measured on the viewer's mono font, 0.602 of its size
-  const double head = headWidth(label);
+  // before the marker and its groups' dots, each row in its own after its bullet and before the unit it is inherited
+  // from; measured on the viewer's mono font, 0.602 of its size
+  const double head = headWidth(label) + kGroupDot * static_cast<double>(SceneFacts::list(declared, "tags").size());
   const double bases = static_cast<double>(drift::core::text::characters(far(domain, declared))) * kFarScale * kHeadCharWidth;
   const double asked = std::max(head, std::min(head + bases, kFarMaxW));
   double wide = asked;
-  for (const Row& r : rows) wide = std::max(wide, rowWidth(r.label));
+  for (std::size_t i = 0; i < rows.size(); ++i) wide = std::max(wide, rowWidth(labels[i]) + fromWidth(rows[i].from));
   layout::Frame f;
   f.id = uid;
   f.w = std::max(kUnitMinW, std::min(kUnitMaxW, wide));
@@ -209,20 +235,22 @@ layout::Frame ScenePlacer::unit(const std::string& domain, const Json& declared,
   nodes_[uid].measures.head = asked;
   const std::string perspective = facts_.at(domain).perspective(name);  // a kind's perspective, a tag of its unit (DS-1335)
   if (!perspective.empty()) nodes_[uid].tags.push_back({"perspective", perspective});
-  if (declared.value("concept", false)) nodes_[uid].tags.push_back({"concept", ""});  // the mark and the groups, as tags (DS-1376)
+  if (concept_) nodes_[uid].tags.push_back({"concept", ""});  // the mark and the groups, as tags (DS-1376)
   for (const Json& tag : SceneFacts::list(declared, "tags")) nodes_[uid].tags.push_back({tag.get<std::string>(), ""});
   for (std::size_t i = 0; i < rows.size(); ++i) {
     layout::Frame r;
-    r.id = rows[i].id;
+    r.id = row(uid, rows[i].kind, rows[i].key);
     r.w = f.w;
     r.h = kRow;
     f.kids.push_back(r);
     f.at.push_back({0, kHead + static_cast<double>(i) * kRow});
-    node(rows[i].id, "row", uid, rows[i].label, rows[i].stereotype);
-    nodes_[rows[i].id].member = rows[i].part.member;
-    nodes_[rows[i].id].tags = rows[i].part.tags;
-    nodes_[rows[i].id].measures.text = rowWidth(rows[i].label);
-    nodes_[rows[i].id].measures.name = rowWidth(rows[i].name);
+    node(r.id, "row", uid, labels[i], rows[i].stereotype);
+    Node& drawn = nodes_[r.id];
+    drawn.member = rows[i].part.member;
+    drawn.tags = rows[i].part.tags;
+    drawn.from = rows[i].from;
+    drawn.measures.text = rowWidth(labels[i]) + fromWidth(rows[i].from);
+    drawn.measures.name = rowWidth(rows[i].name) + fromWidth(rows[i].from);
   }
   return f;
 }

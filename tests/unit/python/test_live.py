@@ -266,6 +266,13 @@ class TestWorkspace:
         assert loaded.find("zoo:beasts.animal#attr:unwritten").id == "zoo:beasts.animal"
         assert loaded.find("zoo:nothing") is None
 
+    def test_finds_a_row_a_concept_inherits_where_it_is_declared(self, folder, dd):
+        nodes = [["zoo", -1], ["zoo:beasts.animal", -1], ["zoo:beasts.cat", -1], ["zoo:beasts.cat#attr:diet", 1], ["zoo:beasts.cat#attr:tail", -1]]
+        dd.answers["scene"] = json.dumps({**SCENE, "nodes": nodes, "fields": {**SCENE["fields"], "node": ["id", "from"]}, "rules": []})
+        loaded = live.Workspace(live.read(str(folder)))
+        assert loaded.find("zoo:beasts.cat#attr:diet").id == "zoo:beasts.animal#attr:diet"
+        assert loaded.find("zoo:beasts.cat#attr:tail").id == "zoo:beasts.cat"
+
     def test_draws_no_diagram_apart_and_colours_findings_by_dds_severities(self):
         assert live.render("/w", "anything", "svg") == ""
         table = {s["name"]: s for s in live.severities()}

@@ -106,6 +106,59 @@ TEST_F(TestDdConcepts, TheSceneGivesThemAsTagsAStylePicks) {
   EXPECT_NE(err.find(":4: "), std::string::npos) << err;
 }
 
+TEST_F(TestDdConcepts, TheSceneOffersTheMarkAndTheGroupsAsFilters) {
+  std::string out, err;
+  ASSERT_EQ(run({"scene", fixture("domain")}, out, err), 0) << err;
+  const Json scene = Json::parse(out);
+  EXPECT_EQ(scene.at("fields").at("filter"), Json::parse(R"(["word", "title", "mark"])"));
+  EXPECT_EQ(scene.at("filters"),
+            Json::parse(R"([["concept", "concepts", true], ["design", "what a designer writes", false], ["lent", "what a reader takes home", false]])"));
+  const fs::path plain = fs::path(DD_ENGINE_FIXTURES).parent_path() / "scene" / "zoo.dd";
+  ASSERT_EQ(run({"scene", plain.string()}, out, err), 0) << err;
+  EXPECT_FALSE(Json::parse(out).contains("filters"));
+}
+
+TEST_F(TestDdConcepts, AConceptIsOnePieceAndAUtilityKeepsItsOwnRows) {
+  const Json doc = Reader::document(Reader::files({fixture("domain")}));
+  std::vector<std::string> rows;
+  for (const auto& n : drift::dd::SceneBuilder(doc, Json::object()).build({}).nodes)
+    if (n.kind == "row") rows.push_back(n.id + " < " + n.from);
+  std::sort(rows.begin(), rows.end());
+  EXPECT_EQ(rows, (std::vector<std::string>{"library:goods.book#attr:code < library:goods.thing", "library:goods.book#attr:title < ",
+                                            "library:goods.thing#attr:code < ", "library:shelf#ref:holds < "}));
+}
+
+TEST_F(TestDdConcepts, AConceptInheritsTheNearestFirstNoneTwiceAndItsRelations) {
+  const Json doc = Reader::documentOf({{"in.dd", R"(domain d {
+  trait named {
+    attribute name: text
+  }
+  trait kept {
+    ref keeper -> person [0..1] : names
+  }
+  entity person : static concept "who" {
+  }
+  entity thing : static abstract {
+    trait named
+    attribute name: int
+    attribute code: text
+  }
+  entity book : thing concept "a work" {
+    trait kept
+    attribute code: int
+  }
+}
+)"}});
+  const auto scene = drift::dd::SceneBuilder(doc, Json::object()).build({});
+  std::vector<std::string> rows, links;
+  for (const auto& n : scene.nodes)
+    if (n.parent == "d:book") rows.push_back(n.id + " < " + n.from);
+  EXPECT_EQ(rows, (std::vector<std::string>{"d:book#attr:code < ", "d:book#ref:keeper < d:kept", "d:book#attr:name < d:thing"}));
+  for (const auto& l : scene.links)
+    if (l.to == "d:person") links.push_back(l.from);
+  EXPECT_EQ(links, (std::vector<std::string>{"d:kept#ref:keeper", "d:book#ref:keeper"}));
+}
+
 TEST_F(TestDdConcepts, AGroupWrittenWrongRefusesTheDomainAtItsPlace) {
   EXPECT_EQ(refusal("domain d {\n  tag design \"x\"\n  entity e {\n    tags desing\n  }\n}\n"),
             "in.dd:4:10: tags of e: no tag desing is declared in domain d; declare it once: tag desing \"what it groups\"");

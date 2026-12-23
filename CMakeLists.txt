@@ -71,7 +71,7 @@ FetchContent_MakeAvailable(nlohmann_json googletest)
 # (DS-1018: repositories on GitLab take the fleet from GitLab); in the fleet's
 # CI, the same change's branch, else main, and cpp-pinned builds at this pin.
 fleet_package(driftcore PUBLIC https://gitlab.semantiqa.dev/deriva/drift/driftcore.git
-              PIN ac0af466c7d6a05b9e5fa834c0a32c58b63ec393)  # v0.4.6: the viewer tells a diagnostic of the data from a rule of the design (DS-1379)
+              PIN a58813e7920f2c28a817f16a7fe50efd50d4c961)  # v0.4.7: the viewer filters by the tags a tool declares, and a row says the box it is inherited from (DS-1377)
 
 # the PoC's grammar (spike/dd-poc-syntax, syntax/grammar), unchanged
 add_library(driftdomain_grammar STATIC grammar/src/parser.c)
