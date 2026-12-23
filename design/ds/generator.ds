@@ -378,23 +378,24 @@ package driftdomain@driftdomain {
         tests/integration/python/test_live_session.py::TestLive::test_shows_what_the_domains_wheel_finds_in_the_instances_beside_it_at_their_lines
     }
 
-    requirement REQ-01794-1 {
+    requirement REQ-01794-2 {
       status: approved
       @refines REQ-01691-2
-      title: dd-live shall list in its rules tab the rules of the domain's design beside its diagnostics, each with its clauses, the kinds it speaks of and what breaks it
+      title: dd-live shall list the rules of the domain's design in a tab of their own, apart from its diagnostics, each with its clauses, the kinds it speaks of and what breaks it
       text:
         Each rule dd scene gives (REQ-01790-1) is a rule of the session, by the same identity, with its title, its
         clauses and whether it was decided; what breaks it carries what the rule binds and the line of the .dd it is at. A
         rule of dd's metadomain is at no file of the folder.
       rationale:
         DS-1379: the rules of the domain are seen too, not only its diagnostics, on the card of
-        the concept they speak of and in the panel, told apart and with the state dd check gives them.
+        the concept they speak of and in the panel, told apart and with the state dd check gives them. DS-1393: a rule
+        speaks of the design and a diagnostic of the data, so one list of both hid which was which.
       tags: dd, live, viewer, rules
     }
 
-    verification VER-01794-1 {
+    verification VER-01794-2 {
       status: approved
-      @requirement REQ-01794-1
+      @requirement REQ-01794-2
       title: An integration test confirms a session lists the metadomain's three rules on concepts, each broken at its concept and its line, beside diagnostics that were not run
       text: DS-1379. tests/fixtures/concepts/warned followed by drift_core.live's own session. tests/unit/python/test_live.py covers a rule the domain writes and the kinds it speaks of.
       method: test
@@ -402,38 +403,39 @@ package driftdomain@driftdomain {
         tests/integration/python/test_live_session.py::TestLive::test_lists_the_rules_with_the_state_dd_check_gives_each
     }
 
-    requirement REQ-01776-1 {
+    requirement REQ-01776-2 {
       status: approved
       @refines REQ-01691-2
-      title: dd-live shall show each check of the domain in its rules tab with its logic as the .dd writes it, its severity and the kind it is for, in the card ds's rules have
+      title: dd-live shall show each check of the domain in its diagnostics tab with its severity, its logic as the .dd writes it, its fix and the kind it is for
       text:
-        Each check is a rule of the session (REQ-01691-2) that carries the clauses dd read --clauses gives it
-        (REQ-01777-1), each its word and its source text, in the order written, the first its code and severity. The
-        rule's scope is the kind its first binding is for (an instance's, a group's or a cycle's), none for a check
-        with no for or whose first binding ranges over a collection.
+        Each check is a rule of the session (REQ-01691-2) named by its code. Its lines are its severity, the clauses dd
+        read --clauses gives it (REQ-01777-1), each its word and its source text, in the order written, and the fix of its
+        code when it has one. The rule's scope is the kind its first binding is for (an instance's, a group's or a
+        cycle's), none for a check with no for or whose first binding ranges over a collection.
       rationale:
         DS-1374: the bottom panel listed the domain's checks, its errors and warnings, but not
-        their logic, as ds's does its rules'. The card is driftcore's, which shows the clauses a tool gives (its
-        REQ-01775-1), so dd's rules look as ds's.
+        their logic. The card is driftcore's, which shows the clauses a tool gives (its REQ-01775-1). DS-1393: the code is
+        the card's name already, and the severity and the fix are written with the code, not with the case, so they are
+        lines of their own.
       tags: dd, live, viewer, rules
     }
 
-    verification VER-01776-1 {
+    verification VER-01776-2 {
       status: approved
-      @requirement REQ-01776-1
-      title: An integration test confirms a served session gives each rule of the driftspec domain its clauses, every line of them found in its file, and the kind it is for
+      @requirement REQ-01776-2
+      title: An integration test confirms a served session gives each diagnostic of the driftspec domain its severity, its clauses, every line of them found in its file, its fix and the kind it is for
       text: DS-1374. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server. tests/unit/python/test_live.py covers groups, cycles and a check with no for.
       method: test
       tests:
         tests/integration/python/test_live_session.py::TestLive::test_gives_each_rule_its_logic_as_its_dd_file_writes_it
     }
 
-    requirement REQ-01783-2 {
+    requirement REQ-01783-3 {
       status: approved
-      @refines REQ-01776-1
-      title: dd-live shall list in its rules tab each case of a diagnostic beside the domain's checks, one over a trait among them, with its logic as the .dd writes it, by the identity dd scene gives it
+      @refines REQ-01776-2
+      title: dd-live shall list in its diagnostics tab each case of a diagnostic beside the domain's checks, one over a trait among them, with its logic as the .dd writes it, by the identity dd scene gives it
       text:
-        Each case of a diagnostic is a rule of the session, as a check is (REQ-01776-1), with the clauses dd read
+        Each case of a diagnostic is a rule of the session, as a check is (REQ-01776-2), with the clauses dd read
         --clauses gives it (REQ-01782-2), named by its code, its scope the entity or trait it is for. Its identity is the
         one dd scene gives it, so the one pressed on a kind's card opens its own.
       rationale:
@@ -442,14 +444,40 @@ package driftdomain@driftdomain {
       tags: dd, live, viewer, rules
     }
 
-    verification VER-01783-2 {
+    verification VER-01783-3 {
       status: approved
-      @requirement REQ-01783-2
+      @requirement REQ-01783-3
       title: An integration test confirms a session over a domain with a diagnostic over a trait lists what its scene carries, by the same identities and names, each with its clauses and the entity or trait it is for
       text: DS-1375, DS-1379. tests/fixtures/scene/kennel.dd followed by drift_core.live's own session.
       method: test
       tests:
         tests/integration/python/test_live_session.py::TestLive::test_lists_every_diagnostic_of_the_scene_with_those_over_a_trait_among_them
+    }
+
+    requirement REQ-01829-1 {
+      status: approved
+      @refines REQ-01794-2
+      title: dd-live shall give each finding with the diagnostic or the rule it is of, and speak of itself by dd's own name and words
+      text:
+        Each finding names the case of its code that found it, the first of its code when no case has it, or the rule it
+        breaks, and that one opens when the finding is pressed; a finding no diagnostic tells names none. A diagnostic or
+        a rule carries what the scene says of its state (REQ-01828-1). The session's name, its command, the folder of its
+        notes, .driftdomain, and the words a .dd is coloured by are dd's.
+      rationale:
+        DS-1393: a finding says what is wrong, and the logic that found it was not to be reached from it. The live session
+        is driftcore's and holds no word of any tool (its REQ-01705-1), so dd-live says its own.
+      tags: dd, live, viewer, rules
+    }
+
+    verification VER-01829-1 {
+      status: approved
+      @requirement REQ-01829-1
+      title: Integration tests confirm each finding of a served session names the diagnostic of its code, one no diagnostic tells none, and that the page and the notes are called and kept as dd's
+      text: DS-1393. tests/fixtures/warehouse, its domain and its yard, with a wheel's module that finds stock.findings.json. tests/unit/python/test_live.py covers the case that found it, the first of its code, the rule it breaks and the words.
+      method: test
+      tests:
+        tests/integration/python/test_live_session.py::TestLive::test_each_finding_names_the_diagnostic_of_its_code_and_one_no_diagnostic_tells_names_none
+        tests/integration/python/test_live_session.py::TestLive::test_speaks_of_itself_with_dds_name_and_keeps_its_notes_in_dds_folder
     }
 
     class Place {                            // where a declaration is written: its file and its first and last lines
@@ -468,26 +496,30 @@ package driftdomain@driftdomain {
       + expected: bool
       + fields: dict
       + scope: str
-      + clauses: list[tuple[str, str]] { @requirement REQ-01776-1 }   // a rule's, as the .dd writes them
-      + decided: bool { @requirement REQ-01794-1 }   // false: a diagnostic nobody ran, a rule that cannot be decided
-      + applies: list[str] { @requirement REQ-01794-1 }   // the units it speaks of
+      + clauses: list[tuple[str, str]] { @requirement REQ-01776-2 }   // a rule's, as the .dd writes them
+      + decided: bool { @requirement REQ-01794-2 }   // false: a diagnostic nobody ran, a rule that cannot be decided
+      + applies: list[str] { @requirement REQ-01794-2 }   // the units it speaks of
+      + state: str { @requirement REQ-01829-1 }   // what is said of it while nothing breaks it, when the scene says so
     }
 
     class Breach {                           // what breaks a rule: what it binds, and where that is written
-      @requirement REQ-01794-1
+      @requirement REQ-01794-2
       + bindings: list[tuple[str, str]]
       + witness: list[tuple[str, str]]
       + location: Place
     }
 
     class SceneRules {                       // the rules and the diagnostics of a scene, as the session reads them
-      @requirement REQ-01794-1
+      @requirement REQ-01794-2
       + root: str
       + nodes: list[str]
       + breaches: dict[str, list[Breach]]
+      + telling: dict[tuple[str, str], str] { @requirement REQ-01829-1 }   // the diagnostic that tells a finding, by its code and its subject
       + broken: list[Finding]              // of each breach of a rule of the design, on the box that breaks it
       + inherited: dict[str, str]          // a row a concept inherits, by the row it is where it is declared
       + rule(rule: dict, breaches: list[dict], declarations: Declarations) -> None
+      + static logic(rule: dict, written: list[tuple[str, str]]) -> list[tuple[str, str]] { @requirement REQ-01776-2 }   // its lines: the clauses as written, a diagnostic's between its severity and its fix
+      + teller(code: str, subject: str) -> str { @requirement REQ-01829-1 }   // empty when no diagnostic has the code
       + finding(rule: dict, breach: dict, location: Place) -> Finding
       + node(index: int) -> str
     }
@@ -501,8 +533,8 @@ package driftdomain@driftdomain {
       + written: dict[str, int]
       + domain(domain: dict) -> None
       + add(identity: str, kind: str, written: dict, name: str) -> None
-      + logic(identity: str, written: dict, scope: str) -> None { @requirement REQ-01783-2 }
-      + static kind_of(check: dict) -> str { @requirement REQ-01776-1 }   // the kind a check is for
+      + logic(identity: str, written: dict, scope: str) -> None { @requirement REQ-01783-3 }
+      + static kind_of(check: dict) -> str { @requirement REQ-01776-2 }   // the kind a check is for
       + in_file(path: str) -> list[Entity]
     }
 
@@ -511,7 +543,7 @@ package driftdomain@driftdomain {
       + declarations: Declarations
       + entities: dict[str, Entity]
       + relations: list
-      + breaches: dict[str, list[Breach]] { @requirement REQ-01794-1 }
+      + breaches: dict[str, list[Breach]] { @requirement REQ-01794-2 }
       + in_file(path: str) -> list[Entity]
     }
 
@@ -522,6 +554,7 @@ package driftdomain@driftdomain {
       + message: str
       + subject: str
       + location: Place
+      + rule: str { @requirement REQ-01829-1 }   // the rule or the diagnostic it is of, which opens when it is pressed
     }
 
     class Report {                           // a version's findings, its coverage and its counts
@@ -566,7 +599,7 @@ package driftdomain@driftdomain {
       + found() -> tuple[dict | None, list[Finding]] { @requirement REQ-01793-1 }   // none: it was not run
       + about_module(code: str, message: str) -> Finding { @requirement REQ-01793-1 }
       + model() -> DomainModel
-      + rules() -> SceneRules { @requirement REQ-01794-1 }   // of the scene, drawn once
+      + rules() -> SceneRules { @requirement REQ-01794-2 }   // of the scene, drawn once
       + page(title: str, focus: list[str], line: bool) -> str
       + report() -> Report
       + finding(written: dict) -> Finding

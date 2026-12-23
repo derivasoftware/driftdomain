@@ -65,10 +65,7 @@ builds against a local copy. `.github/workflows/build.yml` builds and tests on L
 `.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
 the domain's; any other `.dd` file in the folder is an instance file, and the page shows at their lines what the domain's
 own wheel finds in them (DS-1379). Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
-document gives it. The rules tab shows each case of a diagnostic with its logic as its `.dd` writes it (DS-1374): its code
-and severity, what it is for, its condition and its message, which `dd read --clauses` adds to the
-document. The logic perspective lists on each kind's card the diagnostics that apply to it in place of its members
-(DS-1375), a filled mark in the colour of their severity, those of a base or a trait closed by its name. A rule pressed opens its card in the rules tab. The other commands
+document gives it. The other commands
 (`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
 
 ```bash
@@ -91,6 +88,22 @@ self-client job does.
 
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
 `python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
+
+### Where to press
+
+The bar at the foot of the page opens on *diagnostics*.
+
+- **How a diagnostic is implemented.** *diagnostics* lists each one with its code, what it means, its severity, its
+  `for`, `where`, `never` or `holds` and its `message` as its `.dd` writes them, its `fix`, and what it found. The place
+  under its card (`logic.dd:18`) opens that line. A code with no case has no logic to show: *the tool tells it*.
+- **What one entity is held to.** Press the entity: its card's *diagnostics* and *rules* tabs list those that apply to
+  it. The *logic* perspective lists them inside every box, those of a base or a trait closed by its name.
+- **Why something was found.** Press it in *findings*: the diagnostic or the rule it is of opens.
+- **A code you know.** Search it with the magnifier: it finds diagnostics and rules, as it finds entities.
+- **The rules of the design.** *rules* lists the domain's own with their logic; dd's own, which every domain keeps, are
+  folded in one line below them.
+
+A domain declares this page in its scene, and driftcore's viewer draws what is declared (REQ-01827-1).
 
 ## How a domain's scene looks: `style` (DS-1336)
 

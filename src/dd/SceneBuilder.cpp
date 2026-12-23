@@ -40,13 +40,16 @@ SceneDocument SceneBuilder::build(const std::vector<Reported>& found, bool run) 
       if (drawn.count(from) && drawn.count(to)) doc.links.push_back(Link{from, to, "refs", 1, SceneFacts::reach(rel), {}});
     }
   inherited(doc);
-  RuleViews rules(ir_, run || !found.empty());
+  const bool ran = run || !found.empty();
+  doc.view = SceneWords::view(ran);
+  RuleViews rules(ir_, ran);
   rules.breach(found, instances_);
   doc.rules = rules.rules();
   // dd's layer first, the metadomain's drawn blocks, generated and checked in (DS-1353); then the domains' style blocks,
   // the design's layer, in the order the files are read and each file's by line: driftcore reads them, resolves them
   // and places the scene by what they say (DS-1336)
   doc.styles = SceneLooks::domain();
+  doc.styles.push_back(SceneWords::style());
   for (const Json& block : SceneFacts::list(ir_, "styles"))
     doc.styles.push_back(
         {drift::core::scene::StyleLayer::Design, SceneFacts::text(block, "file"), block.value("line", 1), SceneFacts::text(block, "text")});

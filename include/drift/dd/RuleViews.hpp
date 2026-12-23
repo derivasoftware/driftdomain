@@ -16,8 +16,9 @@ namespace dd {
 
 /// A domain's rules and diagnostics as the scene's logic layer (DS-1076, DS-1379). A rule speaks of the design: it carries
 /// what dd check decided of it, on the boxes it speaks of, the metadomain's rules among them where they speak of one. A
-/// diagnostic speaks of the data and says nothing until it is run over some: each is written in its module, its clauses as
-/// lines, covering the kinds it binds, a trait among them. Each says the kinds it applies to (DS-1375), those that inherit it with the base or trait they have it from. What a
+/// diagnostic speaks of the data and says nothing until it is run over some: each case is written in its module, titled by
+/// what its code means, its severity, its clauses and its fix as lines, covering the kinds it binds, a trait among them; a
+/// code with no case is there too, as the tool's to tell (REQ-01828-1). Each says the kinds it applies to (DS-1375), those that inherit it with the base or trait they have it from. What a
 /// run of them found is a breach of the rule of its code, on the kind of the instance it is about.
 class RuleViews {
  public:
@@ -29,6 +30,10 @@ class RuleViews {
 
  private:
   void checks(const Json& domain, const Lineage& lineage, bool run);
+  /// A diagnostic of the domain, as its code says it: its name, what it means, its severity and how an editor marks it.
+  static drift::core::scene::RuleView diagnostic(const Json& domain, const Json& code, const std::string& id);
+  /// The codes of the domain no case tells: the tool's own (REQ-01828-1).
+  void told(const Json& domain, bool run);
   /// A rule as decided over the design, for the boxes of `domain` it speaks of.
   void rule(const DecidedRule& decided, const std::string& domain);
   /// The kinds a rule written for `bound` applies to: each of them, and every kind with one above it, from the nearest.

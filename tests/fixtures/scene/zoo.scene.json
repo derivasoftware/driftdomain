@@ -37,6 +37,20 @@
       "role",
       "look"
     ],
+    "list": [
+      "name",
+      "title",
+      "color",
+      "of",
+      "kinds",
+      "note",
+      "folded",
+      "opens",
+      "filters",
+      "lines",
+      "sought",
+      "accent"
+    ],
     "node": [
       "id",
       "kind",
@@ -53,6 +67,13 @@
       "tags",
       "member",
       "look"
+    ],
+    "perspective": [
+      "name",
+      "title",
+      "help",
+      "draws",
+      "opens"
     ],
     "requirement": [
       "id",
@@ -176,12 +197,7 @@
     ]
   ],
   "looks": {
-    "artefacts": {
-      "constraint": 17,
-      "requirement": 18,
-      "usecase": 19,
-      "verification": 20
-    },
+    "artefacts": {},
     "kinds": {
       "*": 10,
       "breaks": 11,
@@ -336,30 +352,6 @@
         "link inherits|realises"
       ],
       [
-        "core",
-        "core.style",
-        37,
-        "artefact requirement"
-      ],
-      [
-        "core",
-        "core.style",
-        38,
-        "artefact constraint"
-      ],
-      [
-        "core",
-        "core.style",
-        39,
-        "artefact usecase"
-      ],
-      [
-        "core",
-        "core.style",
-        40,
-        "artefact verification"
-      ],
-      [
         "tool",
         "domains/driftdomain/kinds.dd",
         7,
@@ -376,6 +368,12 @@
         "domains/driftdomain/kinds.dd",
         54,
         "kind enum"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind domain"
       ]
     ],
     "sets": [
@@ -383,8 +381,8 @@
       [
         [
           "chip",
-          "PKG",
-          4,
+          "DOM",
+          26,
           -1
         ],
         [
@@ -401,8 +399,8 @@
         ],
         [
           "letter",
-          "P",
-          4,
+          "D",
+          26,
           -1
         ],
         [
@@ -460,13 +458,13 @@
         [
           "accent",
           "hue-1",
-          28,
+          24,
           -1
         ],
         [
           "chip",
           "ENT",
-          28,
+          24,
           -1
         ],
         [
@@ -484,7 +482,7 @@
         [
           "letter",
           "E",
-          28,
+          24,
           -1
         ],
         [
@@ -504,13 +502,13 @@
         [
           "accent",
           "hue-2",
-          27,
+          23,
           -1
         ],
         [
           "chip",
           "TRT",
-          27,
+          23,
           -1
         ],
         [
@@ -528,7 +526,7 @@
         [
           "letter",
           "T",
-          27,
+          23,
           -1
         ],
         [
@@ -548,13 +546,13 @@
         [
           "accent",
           "hue-4",
-          29,
+          25,
           -1
         ],
         [
           "chip",
           "ENM",
-          29,
+          25,
           -1
         ],
         [
@@ -572,7 +570,7 @@
         [
           "letter",
           "E",
-          29,
+          25,
           -1
         ],
         [
@@ -873,86 +871,6 @@
           20,
           -1
         ]
-      ],
-      [
-        [
-          "accent",
-          "warn",
-          24,
-          -1
-        ],
-        [
-          "chip",
-          "CST",
-          24,
-          -1
-        ],
-        [
-          "letter",
-          "K",
-          24,
-          -1
-        ]
-      ],
-      [
-        [
-          "accent",
-          "req",
-          23,
-          -1
-        ],
-        [
-          "chip",
-          "REQ",
-          23,
-          -1
-        ],
-        [
-          "letter",
-          "R",
-          23,
-          -1
-        ]
-      ],
-      [
-        [
-          "accent",
-          "hue-2",
-          25,
-          -1
-        ],
-        [
-          "chip",
-          "UC",
-          25,
-          -1
-        ],
-        [
-          "letter",
-          "U",
-          25,
-          -1
-        ]
-      ],
-      [
-        [
-          "accent",
-          "r-uses",
-          26,
-          -1
-        ],
-        [
-          "chip",
-          "VER",
-          26,
-          -1
-        ],
-        [
-          "letter",
-          "V",
-          26,
-          -1
-        ]
       ]
     ],
     "sources": [
@@ -960,7 +878,7 @@
         "core",
         "core.style",
         1,
-        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n\n// each artefact class of the traces panel (DS-1355): its letter, its chip and its colour, until a tool's domain says its own\nartefact requirement: accent req, letter R, chip REQ\nartefact constraint: accent warn, letter K, chip CST\nartefact usecase: accent hue-2, letter U, chip UC\nartefact verification: accent r-uses, letter V, chip VER\n"
+        "// The core's layer (DS-1337, REQ-01746-1): the first layer of every scene. It names the core's roles, its node kinds\n// and its relation kinds, and no word of any tool; a tool brings the look of its own words in its layer, and a word no\n// layer gives a look takes its role's. The colours are tokens of the viewer's palette, so they follow its theme.\n\nrole type: accent role-type, letter T, chip TYP\nrole contract: accent role-contract, letter I, chip INT\nrole value: accent role-value, letter V, chip VAL\nrole function: accent role-function, letter F, chip FN\nnode package: letter P, chip PKG\nnode module: letter M, chip MOD\n\n// how each node kind is drawn by the viewer's one painter (DS-1338): its form, its corners, its fill and its stroke; a\n// private class's stroke and dash; an interface is italic and its header carries no disc. What no rule sets is its form's\nnode package: draw frame, shape round, fill pkg, stroke line\nnode module: draw frame, shape round, fill mod, stroke line\nnode unit: draw box, shape round, fill panel, stroke rule\nnode unit visibility -: stroke priv, dash 5 3\nnode interface: draw port, shape square, fill panel, stroke line, italic yes, badge none\n\n// how each relation kind is drawn: its dash, its ends and its colour; * is several kinds drawn as one. Its draw is the\n// reader's default: arrow, on in the reader's list (inheritance); touch, lit when a box is touched, in its light token\nlink: head arrow, color muted\nlink depends: dash none, head open, color rule\nlink breaks: dash 6 4, head arrow, color bad\nlink consumes: dash 5 4, head open, color accent, draw touch\nlink inherits: dash none, head triangle, color rule, draw arrow\nlink realises: dash 6 4, head triangle, color rule, draw arrow\nlink owns: dash none, head none, tail diamond, color rule, draw touch\nlink shares: dash none, head none, tail hollow, color rule, draw touch\nlink refs: dash none, head open, color rule, draw touch\nlink uses: dash 5 4, head open, color muted, draw touch\nlink calls: dash none, head arrow, color accent, draw touch\n// a relation's badge names its far end on its source's header when the far end is in another box (DS-1338)\nlink inherits|realises: badge ◁\n"
       ],
       [
         "tool",
@@ -979,6 +897,12 @@
         "domains/driftdomain/kinds.dd",
         54,
         "kind enum: letter E, chip ENM, accent hue-4\n"
+      ],
+      [
+        "tool",
+        "",
+        1,
+        "kind domain: letter D, chip DOM\n"
       ]
     ],
     "unmatched": []
@@ -1721,6 +1645,10 @@
       0,
       [
         [
+          "severity",
+          "error"
+        ],
+        [
           "for",
           "ref r, trait t"
         ],
@@ -1758,6 +1686,10 @@
       "An entity inherits from an entity, never from a trait; write the trait inside it, trait NAME",
       0,
       [
+        [
+          "severity",
+          "error"
+        ],
         [
           "for",
           "entity e, trait t"
@@ -1803,9 +1735,13 @@
       "zoo:W-EMPTY-ENCLOSURE#1",
       "diagnostic",
       "W-EMPTY-ENCLOSURE",
-      "{e} holds no animal",
+      "",
       13,
       [
+        [
+          "severity",
+          "warning"
+        ],
         [
           "for",
           "enclosure e"
@@ -1832,7 +1768,7 @@
           ],
           [
             [
-              "message",
+              "",
               "pen holds no animal"
             ]
           ],
@@ -1860,6 +1796,226 @@
   "tours": [],
   "verifications": [],
   "version": 2,
+  "view": {
+    "buttons": [
+      [
+        "diagnostics",
+        "diagnostics",
+        "what is looked for in the data",
+        "rules",
+        "diagnostics"
+      ],
+      [
+        "rules",
+        "rules",
+        "what the design keeps",
+        "rules",
+        "rules"
+      ]
+    ],
+    "card": [
+      [
+        "contents",
+        "contents",
+        "hue-1",
+        "contents",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "relations",
+        "relations",
+        "r-agg",
+        "relations",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "diagnostics",
+        "diagnostics",
+        "hue-2",
+        "rules",
+        [
+          "diagnostic"
+        ],
+        "",
+        "",
+        "",
+        [],
+        true,
+        true,
+        ""
+      ],
+      [
+        "rules",
+        "rules",
+        "hue-6",
+        "rules",
+        [
+          "rule"
+        ],
+        "",
+        "driftdomain:",
+        "",
+        [],
+        true,
+        true,
+        ""
+      ]
+    ],
+    "counts": [
+      [
+        "entities",
+        "ENTITIES",
+        "hue-1",
+        "contents",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "diagnostics",
+        "DIAGNOSTICS",
+        "hue-2",
+        "rules",
+        [
+          "diagnostic"
+        ],
+        "",
+        "",
+        "diagnostics",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "rules",
+        "RULES",
+        "hue-6",
+        "rules",
+        [
+          "rule"
+        ],
+        "",
+        "driftdomain:",
+        "rules",
+        [],
+        false,
+        true,
+        ""
+      ]
+    ],
+    "large": 3,
+    "links": false,
+    "panels": [
+      [
+        "diagnostics",
+        "diagnostics",
+        "hue-2",
+        "rules",
+        [
+          "diagnostic"
+        ],
+        "They speak of the data.",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "rules",
+        "rules",
+        "hue-6",
+        "rules",
+        [
+          "rule"
+        ],
+        "They speak of the design.",
+        "driftdomain:",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "findings",
+        "findings",
+        "warn",
+        "findings",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ],
+      [
+        "conversation",
+        "conversation",
+        "agent",
+        "conversation",
+        [],
+        "",
+        "",
+        "",
+        [],
+        false,
+        true,
+        ""
+      ]
+    ],
+    "perspectives": [
+      [
+        "structure",
+        "structure",
+        "what there is: the entities, what they hold and what they refer to",
+        "boxes",
+        ""
+      ],
+      [
+        "logic",
+        "logic",
+        "what is checked: the diagnostics of the data and the rules of the design",
+        "rules",
+        "diagnostics"
+      ]
+    ],
+    "relations": [],
+    "tool": "dd",
+    "words": {
+      "box": "entity",
+      "boxes": "entities",
+      "diagnostics chip": "DIAG",
+      "package": "domain",
+      "row": "attribute",
+      "rows": "attributes",
+      "rules chip": "RULE",
+      "rules folded": "of dd's own, which every domain keeps"
+    }
+  },
   "world": [
     0,
     0,

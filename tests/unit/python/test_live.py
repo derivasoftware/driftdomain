@@ -5,6 +5,7 @@ integration test over the installed wheel runs the real one under the real sessi
 import copy
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from driftdomain import live
 from driftdomain.fingerprint import DomainFingerprint
 
 __covers__ = (live.Declarations, live.DomainModel, live.engine, live.main, live.Workspace, live.Dd, live.Command, live.opens_domain, live.files,
-              live.read, live.severities, live.render, live.DomainModule, live.SceneRules, live.Breach)
+              live.read, live.severities, live.render, live.DomainModule, live.SceneRules, live.Breach, live.session)
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 ZOO = (FIXTURES / "scene" / "zoo.dd").read_text(encoding="utf-8")
@@ -45,7 +46,7 @@ DOCUMENT = {"ir": "dd-ir/0", "domains": [{
         {"name": "grounds.old", "attributes": [], "refs": []}],
     "checks": [
         {"code": "W-ONE", "for": [{"var": "a", "entity": "beasts.animal"}], "location": at("zoo.dd", 20, 24),
-         "clauses": [["diagnostic", "W-ONE : warning"], ["for", "animal a"], ["never", "count(a.diet) = 0"], ["message", '"{a}; hungry"']]},
+         "clauses": [["diagnostic", "W-ONE : warning"], ["fix", '"name it"'], ["for", "animal a"], ["never", "count(a.diet) = 0"], ["message", '"{a}; hungry"']]},
         {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
 
 FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject": "zoo:REQ-00001-1",
@@ -71,7 +72,7 @@ SCENE = {"nodes": [["zoo"], ["zoo:beasts.animal"], ["zoo:beasts.cat"]],
          "rules": [["zoo:rule:named", "rule", "named", "Each is named", 0, [["for", "entity e"]],
                     [[2, -1, [["e", "cat"]], [], "zoo.dd", 17]], "zoo.dd", 30, [[1, -1], [2, -1]], True, "error"],
                    ["zoo:rule:driftdomain.said", "rule", "said", "", 0, [], [], "driftdomain:rules.dd", 4, [[1, -1]], True, "warning"],
-                   ["zoo:W-ONE#1", "diagnostic", "W-ONE", "", 1, [["for", "translated"]],
+                   ["zoo:W-ONE#1", "diagnostic", "W-ONE", "", 1, [["severity", "warning"], ["for", "translated"], ["fix", '"name it"']],
                     [[1, -1, [["subject", "zoo:a"]], [], "inst/one.dd", 3]], "zoo.dd", 20, [[1, -1]], False, "warning"]]}
 
 
@@ -145,7 +146,7 @@ class TestDeclarations:
     def test_a_rule_carries_its_checks_clauses_as_written_and_the_kind_it_is_for(self):
         found = live.Declarations(DOCUMENT, "/w").entities
         one, two = found["zoo:W-ONE#1"], found["zoo:W-TWO#2"]
-        assert one.clauses == [("diagnostic", "W-ONE : warning"), ("for", "animal a"), ("never", "count(a.diet) = 0"), ("message", '"{a}; hungry"')]
+        assert one.clauses == [("diagnostic", "W-ONE : warning"), ("fix", '"name it"'), ("for", "animal a"), ("never", "count(a.diet) = 0"), ("message", '"{a}; hungry"')]
         assert one.scope == "zoo:beasts.animal"
         assert (two.clauses, two.scope) == ([], "")  # a check with no for is of no kind
 
@@ -233,7 +234,9 @@ class TestWorkspace:
         assert (breach.bindings, breach.location.file, breach.location.line) == ([("e", "cat")], str(folder / "dom" / "zoo.dd"), 17)
         assert said.location.file == "driftdomain:rules.dd"  # the metadomain's: no file of the folder
         assert (one.kind, one.decided, one.scope) == ("diagnostic", False, "zoo:beasts.animal")
-        assert one.clauses[0] == ("diagnostic", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
+        assert one.clauses == [("severity", "warning"), ("for", "animal a"), ("never", "count(a.diet) = 0"),
+                               ("message", '"{a}; hungry"'), ("fix", '"name it"')]  # the clauses as the .dd writes them
+        assert (one.state, rule.state) == ("", "")
         assert model.breaches[one.id][0].location.file == str(folder / "inst" / "one.dd")
 
     def test_a_broken_rule_of_the_design_is_a_finding_so_the_page_never_says_there_is_none(self, folder, dd):
@@ -248,6 +251,25 @@ class TestWorkspace:
         dd.answers["scene"] = json.dumps(scene)
         (said,) = live.Workspace(live.read(str(folder))).report().findings
         assert (said.code, said.severity) == ("rule-broken", "warning")
+
+    def test_a_finding_names_the_diagnostic_or_the_rule_it_is_of(self, folder, dd):
+        scene = copy.deepcopy(SCENE)
+        second = [*scene["rules"][2]]
+        second[0], second[6] = "zoo:W-ONE#2", [[2, -1, [["subject", "zoo:b"]], [], "inst/one.dd", 3]]
+        scene["rules"].append(second)
+        dd.answers["scene"] = json.dumps(scene)
+        loaded = live.Workspace(live.read(str(folder)))
+        of = {subject: loaded.finding({"code": "W-ONE", "subject": subject}).rule for subject in ("zoo:a", "zoo:b", "zoo:c")}
+        assert of == {"zoo:a": "zoo:W-ONE#1", "zoo:b": "zoo:W-ONE#2", "zoo:c": "zoo:W-ONE#1"}  # its case, else the first of its code
+        assert loaded.finding({"code": "E-OTHER", "subject": "zoo:a"}).rule == ""
+        assert [f.rule for f in loaded.rules().broken] == ["zoo:rule:named"]
+
+    def test_the_session_speaks_with_dds_own_name_and_words(self):
+        said = live.session()
+        assert (said["name"], said["command"], said["folder"]) == ("dd live", "dd-live", ".driftdomain")
+        line = "for repair r where used-in never empty(r.done-by)"
+        assert [m.group() for word in said["words"] for m in re.finditer(word, line)] == ["for", "where", "never"]
+        assert re.fullmatch(said["ids"], "E-NO-MECHANIC") and not re.fullmatch(said["ids"], "every-kind")
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):
         os.remove(folder / "inst" / "one.dd")

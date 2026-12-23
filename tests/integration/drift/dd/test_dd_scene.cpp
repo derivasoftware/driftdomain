@@ -83,7 +83,7 @@ TEST_F(TestDdScene, HandsTheMetadomainsLooksFirstReadWithNoProblem) {
   const Json ir = Json::parse(run({"read", zoo("zoo.dd")}));
   const auto doc = SceneBuilder(ir, Json::object()).build({});
   const std::vector<drift::core::scene::StyleSource> looks = drift::dd::SceneLooks::domain();
-  ASSERT_EQ(doc.styles.size(), looks.size());
+  ASSERT_EQ(doc.styles.size(), looks.size() + 1);  // then the domain's own box, which no entity of the metadomain is
   for (std::size_t i = 0; i < looks.size(); ++i) {
     EXPECT_EQ(doc.styles[i].layer, drift::core::scene::StyleLayer::Tool);
     EXPECT_EQ(doc.styles[i].text, looks[i].text);
@@ -93,7 +93,7 @@ TEST_F(TestDdScene, HandsTheMetadomainsLooksFirstReadWithNoProblem) {
   for (const auto& t : doc.tags) declared.insert(t.name);
   const drift::core::scene::StyleSheet sheet(doc.styles, declared);
   EXPECT_TRUE(sheet.problems().empty());
-  EXPECT_EQ(sheet.rules().size(), 3u);
+  EXPECT_EQ(sheet.rules().size(), 4u);
   std::ostringstream out, err;
   ASSERT_EQ(Commands::run({"scene", zoo("zoo.dd")}, out, err), 0);
   EXPECT_EQ(err.str(), "");
@@ -143,7 +143,8 @@ TEST_F(TestDdScene, GivesAnEntityATraitAndAnEnumTheLookOfTheirKind) {
     EXPECT_EQ(got["chip"], l[1]) << id;
     EXPECT_EQ(got["accent"], l[2]) << id;
   }
-  EXPECT_EQ(look("zoo")["chip"], "PKG");
+  EXPECT_EQ(look("zoo")["chip"], "DOM");
+  EXPECT_EQ(look("zoo")["letter"], "D");
   EXPECT_EQ(look("zoo:beasts")["chip"], "MOD");
 }
 
@@ -193,11 +194,16 @@ TEST_F(TestDdScene, DrawsEveryKindAndEveryCheckOfDriftspecAndEveryFindingOfAChec
   EXPECT_EQ(units, domain.at("entities").size() + domain.at("traits").size() + domain.at("enums").size());
   const std::vector<Json> rules = records(scene, "rules", "rule");
   const auto diagnostics = std::count_if(rules.begin(), rules.end(), [](const Json& r) { return r.at("kind") == "diagnostic"; });
-  EXPECT_EQ(static_cast<std::size_t>(diagnostics), domain.at("checks").size());
+  std::set<std::string> cased;
+  for (const Json& check : domain.at("checks")) cased.insert(check.at("code").get<std::string>());
+  std::size_t told = 0;  // the codes with no case, which are diagnostics too (REQ-01828-1)
+  for (const Json& code : domain.at("codes")) told += 1 - cased.count(code.at("code").get<std::string>());
+  EXPECT_GT(told, 0u);
+  EXPECT_EQ(static_cast<std::size_t>(diagnostics), domain.at("checks").size() + told);
   std::set<std::string> codes;
   std::size_t breaches = 0;
   for (const Json& r : rules) {
-    EXPECT_FALSE(r.at("covers").empty()) << r.at("id");
+    EXPECT_EQ(r.at("covers").empty(), !r.at("state").get<std::string>().empty()) << r.at("id");  // no case, no kind it is for
     EXPECT_TRUE(r.at("decided")) << r.at("id");
     if (r.at("kind") == "rule") continue;  // of the design: what breaks it is no finding of the data
     codes.insert(r.at("name").get<std::string>());
@@ -251,10 +257,52 @@ TEST_F(TestDdScene, GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt) {
   ASSERT_EQ(rules.size(), 1u);
   const Json& rule = rules[0];
   EXPECT_EQ(rule.at("title"), "Every kind has an attribute");
-  EXPECT_EQ(rule.at("lines"), Json::parse(R"([["for", "entity e"], ["holds", "e items a"]])"));
+  EXPECT_EQ(rule.at("lines"), Json::parse(R"([["severity", "error"], ["for", "entity e"], ["holds", "e items a"]])"));
   EXPECT_EQ(rule.at("applies").size(), 2u);
   ASSERT_EQ(rule.at("breaches").size(), 1u);
   EXPECT_EQ(scene.at("nodes").at(rule.at("breaches").at(0).at(0).get<std::size_t>()).at(0), "pets:cat");
+}
+
+/// The scene carries the page dd declares, and whether the diagnostics were run (REQ-01827-1).
+TEST_F(TestDdScene, DeclaresItsPageAndSaysWhetherTheDiagnosticsWereRun) {
+  const std::string findings = support::Scratch::own().write("dd-scene-none.json", R"({"findings": []})").string();
+  const Json silent = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
+  const Json ran = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), "--findings", findings, zoo("kennel.dd")}));
+  const Json& view = silent.at("view");
+  const auto names = [&](const char* list) {
+    std::vector<std::string> out;
+    for (const Json& one : view.at(list)) out.push_back(one.at(0).get<std::string>());
+    return out;
+  };
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(view.at("tool"), "dd");
+  EXPECT_EQ(names("perspectives"), (Names{"structure", "logic"}));
+  EXPECT_EQ(names("panels"), (Names{"diagnostics", "rules", "findings", "conversation"}));
+  EXPECT_EQ(names("card"), (Names{"contents", "relations", "diagnostics", "rules"}));
+  EXPECT_EQ(names("counts"), (Names{"entities", "diagnostics", "rules"}));
+  EXPECT_NE(silent.at("view").at("panels").dump().find("None was run"), std::string::npos);
+  EXPECT_EQ(ran.at("view").at("panels").dump().find("None was run"), std::string::npos);
+}
+
+/// A diagnostic says what its code means, how severe it is, its logic and its fix; a code with no case is there too, as
+/// the tool's to tell (REQ-01828-1).
+TEST_F(TestDdScene, GivesEachDiagnosticItsMeaningItsLogicAndItsFixAndACodeWithNoCaseToo) {
+  const std::string path =
+      support::Scratch::own()
+          .write("dd-scene-codes.dd",
+                 "domain pets {\n  entity dog : static { attribute name: text }\n"
+                 "  diagnostic E-DOG : error \"a dog nobody named\" fix \"name it\" { for dog d holds d.name matches \".+\" message \"{d} has no name\" }\n"
+                 "  diagnostic W-DOG : warning \"a dog whose papers were not printed\" fix \"print them\"\n}\n")
+          .string();
+  const Json scene = Json::parse(run({"scene", path}));
+  std::map<std::string, Json> by;
+  for (const Json& r : records(scene, "rules", "rule")) by[r.at("name").get<std::string>()] = r;
+  EXPECT_EQ(by.at("E-DOG").at("title"), "a dog nobody named");
+  EXPECT_EQ(by.at("E-DOG").at("lines"),
+            Json::parse(R"([["severity", "error"], ["for", "dog d"], ["holds", "d.name matches \".+\""], ["message", "\"{d} has no name\""], ["fix", "\"name it\""]])"));
+  EXPECT_EQ(by.at("W-DOG").at("lines"), Json::parse(R"([["severity", "warning"], ["fix", "\"print them\""]])"));
+  EXPECT_EQ(by.at("W-DOG").at("state"), "the tool tells it");
+  EXPECT_EQ(by.at("E-DOG").at("state"), "");
 }
 
 /// The instances beside a domain are written as the document its wheel loads (REQ-01791-1).

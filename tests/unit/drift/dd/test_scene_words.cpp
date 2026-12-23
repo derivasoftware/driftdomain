@@ -51,3 +51,27 @@ TEST(TestSceneWords, DeclaresTheMarkAndTheGroupsInUseAsFilters) {
     if (t.filter != TagFilter::None) filters.push_back(t.name + (t.filter == TagFilter::Mark ? " mark: " : " group: ") + t.title);
   EXPECT_EQ(filters, (std::vector<std::string>{"concept mark: concepts", "wild group: not kept", "fed group: by hand"}));
 }
+
+/// The page is made of what a domain has (REQ-01827-1).
+TEST(TestSceneWords, DeclaresThePageOfADomain) {
+  const drift::core::scene::SceneView view = SceneWords::view(true);
+  const auto names = [](const auto& all) {
+    std::vector<std::string> out;
+    for (const auto& one : all) out.push_back(one.name);
+    return out;
+  };
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(view.tool, "dd");
+  EXPECT_EQ(names(view.perspectives), (Names{"structure", "logic"}));
+  EXPECT_EQ(view.perspectives[1].opens, "diagnostics");
+  EXPECT_EQ(names(view.panels), (Names{"diagnostics", "rules", "findings", "conversation"}));
+  EXPECT_EQ(view.panels[1].folded, "driftdomain:");
+  EXPECT_EQ(names(view.card), (Names{"contents", "relations", "diagnostics", "rules"}));
+  EXPECT_TRUE(view.card[2].lines && view.card[3].lines);
+  EXPECT_EQ(names(view.counts), (Names{"entities", "diagnostics", "rules"}));
+}
+
+TEST(TestSceneWords, SaysNoDiagnosticWasRunOnlyWhenNoneWas) {
+  EXPECT_NE(SceneWords::view(false).panels[0].note.find("None was run"), std::string::npos);
+  EXPECT_EQ(SceneWords::view(true).panels[0].note, "They speak of the data.");
+}

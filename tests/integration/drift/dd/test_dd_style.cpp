@@ -95,7 +95,7 @@ TEST_F(TestDdStyle, TheSceneHandsThemToTheCoreAsTheDesignsLayerAndIsPlacedByThem
   const Json ir =
       Reader::documentOf({{"zoo.dd", zoo()}, {"style.dd", "style {\n  id zoo:beasts.birds: layout collapsed\n  in zoo:grounds: dim\n}\n"}});
   const auto doc = SceneBuilder(ir, Json::object()).build({});
-  const std::size_t tool = drift::dd::SceneLooks::domain().size();  // dd's layer first, the metadomain's (DS-1353)
+  const std::size_t tool = drift::dd::SceneLooks::domain().size() + 1;  // dd's layer first: the metadomain's (DS-1353) and the domain's own box
   ASSERT_EQ(doc.styles.size(), tool + 1);                             // then the block
   for (std::size_t i = 0; i < tool; ++i) EXPECT_EQ(doc.styles[i].layer, drift::core::scene::StyleLayer::Tool);
   EXPECT_EQ(doc.styles[tool].layer, drift::core::scene::StyleLayer::Design);
