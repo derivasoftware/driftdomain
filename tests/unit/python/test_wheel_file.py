@@ -13,7 +13,7 @@ __covers__ = (DomainWheel,)
 def built(tmp_path):
     """A module's two files and a notice, which no wheel reads."""
     for name, text in (("shop.abi3.so", "compiled"), ("shop.pyi", "class Store: ...\n"), ("NOTICES.md", "MIT\n")):
-        (tmp_path / name).write_text(text, newline="\n")
+        (tmp_path / name).write_text(text, newline="\n", encoding="utf-8")
     return tmp_path
 
 

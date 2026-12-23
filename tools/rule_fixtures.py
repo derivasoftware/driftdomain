@@ -163,12 +163,12 @@ def corpus(mode, driftspec):
 
 
 def case(ds, ir, design, out):
-    export = json.loads(subprocess.run([ds, "export", design], capture_output=True, text=True, check=False).stdout)
-    fixtures = RuleFixtures(json.loads(pathlib.Path(ir).read_text()), design)
+    export = json.loads(subprocess.run([ds, "export", design], capture_output=True, encoding="utf-8", check=False).stdout)
+    fixtures = RuleFixtures(json.loads(pathlib.Path(ir).read_text(encoding="utf-8")), design)
     target = pathlib.Path(out)
     target.mkdir(parents=True, exist_ok=True)
-    (target / "instances.json").write_text(json.dumps(fixtures.instances(export), indent=2) + "\n")
-    (target / "findings.json").write_text(json.dumps(fixtures.findings(export), indent=2) + "\n")
+    (target / "instances.json").write_text(json.dumps(fixtures.instances(export), indent=2) + "\n", encoding="utf-8")
+    (target / "findings.json").write_text(json.dumps(fixtures.findings(export), indent=2) + "\n", encoding="utf-8")
     for what, n in sorted(fixtures.left.items()):
         print(f"left out: {n} {what}", file=sys.stderr)
     return 0

@@ -9,6 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-python}
+export PYTHONWARNDEFAULTENCODING=1  # what the tests do with a text in the system's encoding is pyproject.toml's (DS-1391)
 if [ -n "${RUNNER_JOBS:-}" ]; then export CMAKE_BUILD_PARALLEL_LEVEL=$RUNNER_JOBS; fi
 
 # A new venv in that folder.

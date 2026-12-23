@@ -128,6 +128,9 @@ argos-diagnose:
 python:
   extends: [.on-mr]
   stage: test
+  variables: &utf8
+    # Python warns of each text whose encoding is left to the system, and pyproject.toml makes the tests fail on it (DS-1391)
+    PYTHONWARNDEFAULTENCODING: "1"
   script:
     - python3 -m venv .python && . .python/bin/activate
     - pip install -q pytest
@@ -149,6 +152,7 @@ python-wheel:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables: *utf8
   script:
     - set -euo pipefail
     - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
@@ -190,6 +194,7 @@ self-client:
   extends: [.on-mr]
   stage: test
   needs: [python-wheel]
+  variables: *utf8
   script:
     - set -euo pipefail
     - rm -rf .self-client build/design && python3 -m venv .self-client && . .self-client/bin/activate

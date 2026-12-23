@@ -14,6 +14,7 @@ from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.generator import Generator
 from driftdomain.ir.metamodel import MetamodelTables
 from driftdomain.ir.names import Names
+from driftdomain.streams import Streams
 
 
 class DsGenerator:
@@ -76,6 +77,7 @@ class DsGenerator:
         """<driftspec.ir.json> --only <module> [--class <Name> --codes C1,C2] --out <dir> --mapping M [--source S]
         [--revision R] [--clang-format B] [--style-file F]: 0 when written; 2, writing nothing and saying why on
         stderr, when the domain has no check for a code asked or a check says what ds's model cannot."""
+        Streams.utf8()
         installed = Installed()  # its style, in its wheel or its checkout (DS-979)
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsgenerator")
         ap.add_argument("ir", type=Path)

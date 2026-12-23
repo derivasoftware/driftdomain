@@ -58,7 +58,7 @@ jobs:
       - name: the generators' tests
         if: ${{ !cancelled() }}
         env:
-          PYTHONUTF8: '1'  # the tests read their fixtures in the system's encoding
+          PYTHONWARNDEFAULTENCODING: '1'  # a text whose encoding is left to the system fails them (pyproject.toml, DS-1391)
         run: |
           python -m pip install -q pytest
           python -m pytest -q -rs tests/unit/python

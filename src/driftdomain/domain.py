@@ -8,6 +8,8 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from driftdomain.streams import Streams
+
 
 @dataclass
 class Type:
@@ -188,5 +190,5 @@ def load(export: dict, scope: str) -> Domain:
 def export(design: Path) -> dict:
     """`ds export` of a DriftSpec workspace (DS_BIN, else ds on the PATH)."""
     ds = os.environ.get("DS_BIN") or shutil.which("ds") or "ds"
-    out = subprocess.run([ds, "export", str(design)], capture_output=True, text=True, check=True)
+    out = subprocess.run([ds, "export", str(design)], capture_output=True, encoding="utf-8", check=True, env=Streams.child())
     return json.loads(out.stdout)

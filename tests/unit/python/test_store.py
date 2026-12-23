@@ -36,7 +36,7 @@ class TestStoreRenames:
         from driftdomain.ir.generator import Generator
         from driftdomain.ir.model import Model
 
-        ir = json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text())
+        ir = json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text(encoding="utf-8"))
         model = Model(ir)
         assert model.renames == {("driftspec", "E-ATTR-TYPE"): ("W-FIELD-VALUE", "warning")}
         files = Generator(model, "forms.ir.json").files()

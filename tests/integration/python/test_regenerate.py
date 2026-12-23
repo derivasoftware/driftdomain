@@ -14,7 +14,7 @@ LOOKS = "src/dd/SceneLooks.cpp"
 
 
 def run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(TOOL), *args], capture_output=True, text=True, check=False)
+    return subprocess.run([sys.executable, str(TOOL), *args], capture_output=True, encoding="utf-8", check=False)
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ class TestRegenerate:
         assert f"{LOOKS} differs" in done.stderr
 
     def test_write_makes_them_again(self, tree):
-        (tree / LOOKS).write_text("stale\n")
+        (tree / LOOKS).write_text("stale\n", encoding="utf-8")
         assert run("--root", str(tree), "--write").returncode == 0
         assert (tree / LOOKS).read_bytes() == (ROOT / LOOKS).read_bytes()
         assert run("--root", str(tree)).returncode == 0

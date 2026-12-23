@@ -70,6 +70,65 @@ def alone(wheel, tmp_path_factory) -> Path:
     return python
 
 
+# letters outside ASCII and outside cp1252, Windows' own encoding, which has no byte 0x81: "Ł" is C5 81 in UTF-8 (DS-1391)
+LETTERS = """domain letters {
+  severity warning editor warning
+
+  entity person : static "quien envía o recibe — 送る人" {
+    attribute city: text? "la ciudad, como «Łódź»"
+  }
+
+  diagnostic W-FAR : warning "una carta que irá lejos ✉" {
+    for person p
+    where written(p.city)
+    never p.city = "Łódź"
+    message "{p} está en {p.city}, señal de que irá lejos → 遠い"
+  }
+}
+"""
+FAR = "ana está en Łódź, señal de que irá lejos → 遠い"
+# what Windows gives a Python program, asked for on Linux: streams in cp1252, and text in an encoding that is not UTF-8
+FOREIGN = {"PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "LC_ALL": "C", "PYTHONIOENCODING": "cp1252"}
+
+
+@pytest.fixture(scope="module")
+def letters(installed, tmp_path_factory) -> Path:
+    """A folder with the domain of letters, letters.dd, and in there/ the module of its wheel."""
+    away = tmp_path_factory.mktemp("letters")
+    (away / "letters.dd").write_text(LETTERS, encoding="utf-8")
+    (away / "CMakeLists.txt").write_text(
+        'cmake_minimum_required(VERSION 3.24)\nproject(letters LANGUAGES CXX)\nfind_package(driftdomain REQUIRED)\n'
+        'driftdomain_generate(letters DD "${CMAKE_CURRENT_SOURCE_DIR}/letters.dd" PYTHON letters)\n'
+        'driftdomain_wheel(letters VERSION 0.1.0 SUMMARY "Cartas a Łódź")\n', encoding="utf-8")
+    run(*configured(installed, away, away / "build"), "-DCMAKE_BUILD_TYPE=Release", cwd=away)
+    run("cmake", "--build", away / "build", "--config", "Release", "--target", "letters_wheel", "--parallel", os.environ.get("RUNNER_JOBS", "2"), cwd=away)
+    made, = (away / "build" / "wheels").iterdir()
+    run(sys.executable, "-m", "pip", "install", "--no-index", "--disable-pip-version-check", "--target", away / "there", made, cwd=away)
+    return away
+
+
+class TestLettersOutsideAscii:
+    def test_the_wheel_says_them_as_the_domain_and_the_data_write_them(self, letters, tmp_path):
+        data = {"ir": "dd-ir/0", "workspace": "w", "instances": [{"kind": "letters:person", "name": "ana", "attributes": {"city": "Łódź"}}]}
+        (tmp_path / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        program = ("import json, letters, sys\nloaded, made = letters.Store(), letters.Store()\n"
+                   "with open(sys.argv[1], 'rb') as f:\n    loaded.load(f.read())\n"
+                   "letters.Person(made, 'ana', city=json.loads(sys.argv[2]))\n"
+                   "print(json.dumps([[f.message for f in s.check()] for s in (loaded, made)] + [json.loads(loaded.findings_json())['findings'][0]['message']]))")
+        said = json.loads(run(sys.executable, "-c", program, "data.json", json.dumps("Łódź"), cwd=tmp_path, PYTHONPATH=str(letters / "there"), **FOREIGN))
+        assert said == [[FAR], [FAR], FAR]
+
+    def test_dd_live_reads_them_from_dd_and_from_the_wheel_where_the_system_is_not_in_utf8(self, letters, tmp_path):
+        folder = tmp_path / "letters"
+        folder.mkdir()
+        shutil.copy(letters / "letters.dd", folder)
+        (folder / "data.dd").write_text('letters:person ana { city: "Łódź" }\n', encoding="utf-8")
+        ask = ("import json, sys\nfrom driftdomain import live\nw = live.Workspace(live.read(sys.argv[1]))\nm = w.model()\n"
+               "assert '<html' in w.page('letters', [])\n"
+               "print(json.dumps([[f.code, f.message] for f in w.report().findings]))")
+        assert json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(letters / "there"), **FOREIGN)) == [["W-FAR", FAR]]
+
+
 class TestDomainWheel:
     def test_a_program_with_the_wheel_alone_finds_what_dd_check_finds(self, alone, tmp_path):
         for f in (SHOP / "shop.instances.json", Path(__file__).with_name("shop_program.py")):
@@ -143,6 +202,6 @@ class TestDomainWheel:
         ('driftdomain_generate(shop DD "${CMAKE_CURRENT_SOURCE_DIR}/shop.dd" PYTHON shop)\ndriftdomain_wheel(shop)', "give VERSION <version>")])
     def test_a_wheel_with_no_module_or_no_version_is_refused(self, installed, tmp_path, wrong, why):
         shutil.copy(SHOP / "shop.dd", tmp_path)
-        (tmp_path / "CMakeLists.txt").write_text(f"cmake_minimum_required(VERSION 3.24)\nproject(shop LANGUAGES CXX)\nfind_package(driftdomain REQUIRED)\n{wrong}\n")
-        done = subprocess.run([str(c) for c in configured(installed, tmp_path, tmp_path / "build")], capture_output=True, text=True)
+        (tmp_path / "CMakeLists.txt").write_text(f"cmake_minimum_required(VERSION 3.24)\nproject(shop LANGUAGES CXX)\nfind_package(driftdomain REQUIRED)\n{wrong}\n", encoding="utf-8")
+        done = subprocess.run([str(c) for c in configured(installed, tmp_path, tmp_path / "build")], capture_output=True, encoding="utf-8")
         assert done.returncode != 0 and why in " ".join(done.stderr.split())
