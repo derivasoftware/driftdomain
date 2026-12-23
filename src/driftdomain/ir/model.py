@@ -10,7 +10,6 @@ from driftdomain.fingerprint import DomainFingerprint
 from driftdomain.ir.attribute import Attribute
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
-from driftdomain.ir.names import Names
 from driftdomain.ir.ref import Ref
 from driftdomain.ir.rule import Rule
 
@@ -42,7 +41,6 @@ class Model:
         for layer in doc.get("layers", []):
             self._read_layer(layer)
         self.order: list[Kind] = self._order()
-        self._apart()
         self._held_one_type()
 
     @staticmethod
@@ -89,12 +87,6 @@ class Model:
                 bindings = [{**b, "entity": e["name"]} if i == at else b for i, b in enumerate(check["for"])]
                 out += self._over_traits(d, {**check, "for": bindings})
         return out
-
-    def _apart(self) -> None:
-        """An enum with the C++ name of a kind of its domain (enum method and entity method) takes another."""
-        taken = {(k.domain, Names.pascal(k.name)) for k in self.kinds.values()}
-        for e in self.enums.values():
-            e.clash = (e.domain, Names.pascal(e.name)) in taken
 
     def _read_names(self, d: dict) -> None:
         """A domain's type families and its renames of core findings."""
@@ -206,7 +198,7 @@ class Model:
     def _trait_into(self, k: Kind, tname: str) -> None:
         """What the trait gives the kind: its enums (declared once per domain), attributes, refs, rules and transitions."""
         t = self.traits[tname]
-        tenums = {x["name"]: Enumeration(k.domain, x["name"], list(x["values"])) for x in t.get("enums", [])}
+        tenums = {x["name"]: Enumeration(k.domain, x["name"], list(x["values"]), tname) for x in t.get("enums", [])}
         for en in tenums.values():
             if (k.domain, en.name) not in self.enums:
                 self.enums[(k.domain, en.name)] = en

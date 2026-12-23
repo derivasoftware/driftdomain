@@ -88,13 +88,8 @@ void CheckLoader::check(const Json& written, int domain) {
   if (!JsonFields::isSeverity(decl.severity)) throw LoadError(where + ": bad severity");
   decl.message = JsonFields::text(written, "message", where);
   decl.domain = domain;
-  const Json at = written.value("location", Json());  // where it is written (DS-1328); a document may say nothing
-  if (at.is_object() && at.contains("file") && at.at("file").is_string() && at.contains("line") &&
-      at.at("line").is_number_integer()) {
-    decl.located = true;
-    decl.location.file = at.at("file").get<std::string>();
-    decl.location.line = at.at("line").get<int>();
-  }
+  decl.location = JsonFields::location(written);
+  decl.located = !decl.location.file.empty();
   for (const Json& v : JsonFields::array(written, "for", where)) binding(v, domain, where, decl);
   if (written.contains("where") && !written.at("where").is_null()) {
     decl.hasWhere = true;

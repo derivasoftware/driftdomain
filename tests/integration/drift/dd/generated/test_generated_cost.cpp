@@ -136,13 +136,12 @@ TEST_P(TestGeneratedCost, GivesTheEnginesFindingsAndGrowsLinearly) {
 
 // depots: the checks that bind by names and compare the turns' crews (an any tied by same, vehicles and depots tied by
 // shared zones); the driftspec sketch: DS-953's domain over its project, read from its .dd; the
-// driftspec domain: domains/driftspec over a document on which each of its checks fires
+// warehouse: rules a document writes, over a stock on which each of its checks fires
 INSTANTIATE_TEST_SUITE_P(
     Cases, TestGeneratedCost,
     ::testing::Values(
         std::array<const char*, 4>{"Depots", DD_ENGINE_FIXTURES "/depots.instances.json", DD_DEPOTS_IR, DD_DEPOTS_CHECK},
         std::array<const char*, 4>{"SketchProject", DD_ENGINE_FIXTURES "/sketch-project.instances.json", DD_SKETCH_DOMAIN,
                                    DD_SKETCH_CHECK},
-        std::array<const char*, 4>{"DriftspecDomain", DD_ENGINE_FIXTURES "/driftspec/spec.instances.json", DD_DRIFTSPEC_DOMAIN,
-                                   DD_DRIFTSPEC_CHECK}),
+        std::array<const char*, 4>{"Warehouse", DD_WAREHOUSE "/stock.instances.json", DD_WAREHOUSE "/domain", DD_WAREHOUSE_CHECK}),
     [](const auto& info) { return std::string(info.param[0]); });

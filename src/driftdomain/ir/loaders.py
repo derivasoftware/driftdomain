@@ -79,7 +79,7 @@ class Loaders:
         if a.closed:  # the values its enum does not hold, kept for outside() (DS-1109)
             held = ", ".join(json.dumps(v) for v in a.closed.values)
             refused = (f"{{ {refused} in.outside[{key}] = drift::dd::store::Values::outside(*w, std::vector<std::string>{{{held}}}); }}")
-        assign = (f"{{ {CppTypes.value(a)} v; if ({p}(*w, v)) {{ o.{Names.ident(a.name)} = std::move(v); in.present.insert({number}); }} else "
+        assign = (f"{{ {CppTypes.value(a)} v; if ({p}(*w, v)) {{ o.{Names.member(a.name)} = std::move(v); in.present.insert({number}); }} else "
                   f"{refused} }}")
         lines = [f"  if (const auto w = attrs.find({key}); w != attrs.end() && !w->is_null()) {assign}"]
         if a.has_default:

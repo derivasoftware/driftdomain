@@ -1,0 +1,9 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:yard", "name": "yard", "refs": {"zones": ["yard@north"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:zone", "name": "yard@north", "refs": {"shelves": ["yard@north::a", "yard@north::b"], "policies": ["yard@north::shelves-in-north", "yard@north::crates-checked"]}, "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:shelf", "name": "yard@north::a", "refs": {"next": ["yard@north::b"]}, "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:shelf", "name": "yard@north::b", "location": {"file": "yard.dd", "line": 7}},
+{"kind": "warehouse:crate", "name": "c1", "attributes": {"state": "checked", "note": "glass"}, "location": {"file": "yard.dd", "line": 9}},
+{"kind": "warehouse:policy", "name": "yard@north::shelves-in-north", "attributes": {"for": "shelf s in yard@north", "where": "s next t", "never": "t next s, name(s) matches \"^[A-Z]\""}, "location": {"file": "yard.dd", "line": 11}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 12}, "parts": [{"file": "yard.dd", "line": 12}]}, {"key": "where", "location": {"file": "yard.dd", "line": 13}, "parts": [{"file": "yard.dd", "line": 13}]}, {"key": "never", "location": {"file": "yard.dd", "line": 14}, "parts": [{"file": "yard.dd", "line": 14}, {"file": "yard.dd", "line": 15}]}]},
+{"kind": "warehouse:policy", "name": "yard@north::crates-checked", "attributes": {"for": "crate c", "holds": "c.state = \"checked\""}, "location": {"file": "yard.dd", "line": 17}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 18}, "parts": [{"file": "yard.dd", "line": 18}]}, {"key": "holds", "location": {"file": "yard.dd", "line": 19}, "parts": [{"file": "yard.dd", "line": 19}]}]}
+]}

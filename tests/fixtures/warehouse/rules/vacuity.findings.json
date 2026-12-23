@@ -1,0 +1,3 @@
+[
+{"code": "W-RULE-NEVER-MATCHES", "subject": "warehouse:yard@north::never-matches", "message": "yard@north::never-matches writes 'c next x', and next never leaves crate (c): the literal matches nothing", "location": {"file": "yard.dd", "line": 9}}
+]

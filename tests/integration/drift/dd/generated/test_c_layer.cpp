@@ -73,8 +73,8 @@ TEST_F(TestCLayer, TheShopsInstancesFindWhatDdCheckFinds) {
   EXPECT_GT(count, 0u);
   // the value that was not of its type mended, its finding goes
   shop_entity bo = 0;
-  ASSERT_EQ(shop_find(s, SHOP_KIND_CUSTOMER, "bo", 2, &bo), SHOP_OK);
-  ASSERT_EQ(shop_set_text(s, bo, SHOP_FIELD_SINCE, "2026-02-01", 10), SHOP_OK);
+  ASSERT_EQ(shop_find(s, SHOP_KIND_customer, "bo", 2, &bo), SHOP_OK);
+  ASSERT_EQ(shop_set_text(s, bo, SHOP_FIELD_since, "2026-02-01", 10), SHOP_OK);
   std::size_t left = 0;
   ASSERT_EQ(shop_check(s, &left), SHOP_OK);
   EXPECT_EQ(left, count - 1);

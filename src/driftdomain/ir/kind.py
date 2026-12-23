@@ -28,9 +28,14 @@ class Kind:
     abstract: bool = False  # no instance is of it, only of a kind derived from it (DS-974)
 
     @property
+    def type_name(self) -> str:
+        """Its name in every face."""
+        return Names.type(self.name)
+
+    @property
     def cpp(self) -> str:
         """Its struct's qualified C++ name."""
-        return f"::{Names.ident(self.domain)}::{Names.pascal(self.name)}"
+        return f"::{Names.ident(self.domain)}::{self.type_name}"
 
     @property
     def id(self) -> str:

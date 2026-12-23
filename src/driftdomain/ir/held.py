@@ -68,18 +68,18 @@ class Held:
 
     def attribute(self, held: Attribute) -> tuple[str, str]:
         """hold_<a>(container): the walk for one held attribute."""
-        ident = Names.ident(held.name)
+        ident, member = Names.ident(held.name), Names.member(held.name)
         key = f"{self.model.key(held.name)} /* {held.name} */"
         give = []
         for k, a in self.declaring(held):
             for c in self.model.concrete(k.qname):
                 unwrap = "*" if (a.optional and not a.has_default) else ""
-                field = f"{self.members.table(c)}[at(id).index].{ident}"
+                field = f"{self.members.table(c)}[at(id).index].{member}"
                 give.append(f"      case {self.members.kind_index(c)}: return &{unwrap}{field};")
         take = []
         for k in self.holding(held):
             for c in self.model.concrete(k.qname):
-                take.append(f"      case {self.members.kind_index(c)}: {self.members.table(c)}[at(id).index].{ident} = v; break;")
+                take.append(f"      case {self.members.kind_index(c)}: {self.members.table(c)}[at(id).index].{member} = v; break;")
         vt = CppTypes.value(held)
         give_cases = "\n".join(sorted(set(give), key=give.index))
         take_cases = "\n".join(sorted(set(take), key=take.index))

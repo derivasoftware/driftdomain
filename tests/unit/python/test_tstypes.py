@@ -21,7 +21,7 @@ class TestTsTypes:
         ("int", "number", "number", "dd.int"),
         ("quantity<eur>", "number", "number", "dd.plain"),
         ("list<text>", "readonly string[]", "dd.Items<string>", "dd.list(dd.plain)"),
-        ("set<colour>", "dd.Values<Colour>", "dd.Items<Colour>", "dd.set(dd.plain)"),
+        ("set<colour>", "dd.Values<colour>", "dd.Items<colour>", "dd.set(dd.plain)"),
         ("map<text, int>", "{ readonly [key: string]: number }", "{ readonly [key: string]: number }", "dd.map(dd.int)"),
         ("list<list<int>>", "readonly (readonly number[])[]", "dd.Items<dd.Items<number>>", "dd.list(dd.list(dd.int))"),
         ("list<map<text, list<int>>>", "readonly { readonly [key: string]: readonly number[] }[]",

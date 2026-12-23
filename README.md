@@ -36,9 +36,9 @@ declare:
   is refused. It serves `dd meaning`, `dd facts` and the tests, which hold each generated face to it.
 - `dd read [--clauses] FILE.dd|DIR ...`: the document on stdout; with `--clauses`, each case of a diagnostic also carries its clauses
   as written, `"clauses": [[word, text], ...]` (DS-1374).
-- `dd check DOMAIN.json|FILE.dd|DIR`: the domain alone, its rules and the names its logic reads (DS-1379). Exits 1 on an
-  error, 2 when it cannot read the domain, else 0. It takes no instances: what a domain's diagnostics find in its
-  instances, its generated code says.
+- `dd check DOMAIN.json|FILE.dd|DIR`: the domain alone, its rules, the names its logic reads (DS-1379) and those
+  that would be one in the generated code (DS-1392). Exits 1 on an error, 2 when it cannot read the domain, else 0. It
+  takes no instances: what a domain's diagnostics find in its instances, its generated code says.
 - Instances are a dd-ir/0 document in JSON, or
   written in .dd files (a file, or a folder of them; a bare kind is the loaded domain's; an instance may be named by its
   path as ds names an entity, `shop@store::Order`, and a ref names a path bare or with its domain; another spec's id is written with its domain first,
@@ -261,6 +261,37 @@ formatted with clang-format when `DRIFTDOMAIN_CLANG_FORMAT` names one (found on 
 for byte; `tests/unit/python` tests the generator (`python -m pytest tests/unit/python`). The generated code compiles
 against `drift::dd::store`, its runtime, header only in `runtime/include` (on the library's include path).
 
+### One name in every language (DS-1392)
+
+A concept is called in the generated code as in the `.dd`, letter by letter, whatever the language: what `entity
+order-line` or `entity OrderLine` writes is what C++, C, Python and TypeScript have. Its module and its domain are left
+out, and `-`, which no language takes in a name, is `_`:
+
+| In the `.dd` | C++ | C | Python | TypeScript |
+|---|---|---|---|---|
+| `entity order-line`, in `module orders` | `shop::order_line` | `SHOP_KIND_order_line` | `shop.order_line` | `order_line` |
+| `enum status { on-hold }` | `shop::status::on_hold` | `"on-hold"` | `shop.status.on_hold` | `"on-hold"` |
+| `attribute unitPrice` | `unitPrice` | `SHOP_FIELD_unitPrice` | `unitPrice` | `unitPrice` |
+| `ref placed-by` | in the store | `SHOP_REF_placed_by` | `placed_by` | `placed_by` |
+| `attribute class` | `class_` | `SHOP_FIELD_class_` | `class_` | `class_` |
+
+- **A word that one of the languages keeps for itself takes a `_` in all of them** (`class`, `import`, `None`,
+  `function`, `constructor`), as does an entity or an enum called as a class every module has (`Store`, `Entity`, `Refs`,
+  `Finding`) or as a type of TypeScript's (`string`). `src/driftdomain/ir/names.py` holds the words.
+- **Two names that would be one are refused** by `dd check`, at their line, and by the generator before it writes: two of
+  the entities and enums read together, whatever their module, domain and case; two members of an entity, those it
+  inherits with them; two values of an enum.
+
+  ```
+  error: stock.dd:4: one-name: entity stock.item and entity orders.item (orders.dd:9) are both item in the generated code; rename one
+  ```
+- **What a document or a finding says does not change**: an instance's kind is `shop:orders.order-line` and an enum's value
+  `on-hold`, as written.
+- **Coming from a version before this rule**: run `dd check` over the domain and rename what it refuses; to have
+  `OrderLine` in the code, write it so in the `.dd`, and in its instances; then change the names, and the `#include`s, in
+  the code that uses the faces, where the compiler or the type checker points at each. A `pickle` kept from before names
+  the old class, and is made again.
+
 ### Its C layer (DS-1363)
 
 With `C_API <prefix>` the domain also gets a C layer over its store, for faces in other languages: the header
@@ -277,10 +308,10 @@ my_entity order = 0, ana = 0;
 size_t count = 0;
 my_finding finding;
 if (my_load(s, json, size) != MY_OK) puts(my_error(s));    /* a dd-ir/0 document: all of it, or none */
-my_create(s, MY_KIND_ORDER, "first", 5, &order);
-my_set_int(s, order, MY_FIELD_TOTAL, 12);                  /* MY_E_TYPE when the field takes no int */
-my_find(s, MY_KIND_CUSTOMER, "ana", 3, &ana);              /* 0 when there is none */
-my_add(s, order, MY_REF_PLACED_BY, ana);
+my_create(s, MY_KIND_Order, "first", 5, &order);
+my_set_int(s, order, MY_FIELD_total, 12);                  /* MY_E_TYPE when the field takes no int */
+my_find(s, MY_KIND_Customer, "ana", 3, &ana);              /* 0 when there is none */
+my_add(s, order, MY_REF_placed_by, ana);
 my_check(s, &count);                                       /* what the domain's diagnostics find */
 for (size_t i = 0; i < count; ++i)
   if (my_finding_at(s, i, &finding) == MY_OK) puts(finding.message.data);  /* finding.entity: the one it is about */
@@ -331,18 +362,20 @@ import { Customer, Order, ShopStore } from "./shop.js";
 const store = await ShopStore.open(fetch("shop.wasm"));        // in Node: ShopStore.open(await readFile("shop.wasm"))
 store.load(json);                                              // a dd-ir/0 document: all of it, or none
 const ana = store.find(Customer, "ana") ?? new Customer(store, "ana", { vip: true });
-const order = new Order(store, "first", { placedBy: ana });
+const order = new Order(store, "first", { placed_by: ana });
 order.total = 12;                                              // a value of another type throws a Refusal
 order.items.add("IT-1");                                       // an entity, or a name that may name nothing yet
-for (const o of ana.orders) console.log(o.name, o.status);
+for (const o of ana.orders) console.log(o.$name, o.status);
 for (const f of store.check()) console.log(f.code, f.message, f.entity === order);   // what the domain's diagnostics find
 store.delete(order);
 ```
 
 - **An entity is a reference to its value in the store**, the same object each time it is given. Once deleted, using it
   throws.
-- **Names are the `.dd`'s in camel case**: `placed-by` is `placedBy`. One every entity has (`name`, `kind`, `store`)
-  takes a `_`: an attribute `kind` is `kind_`. A ref named as an attribute of its kind takes `Ref`.
+- **Names are the `.dd`'s**, as in every language. What an entity has besides opens with a `$`, which no name of a `.dd`
+  has: `$name`, `$kind` (`shop:order`) and `$store`. So an attribute may be called `name`, `kind` or `store`.
+- The store's class is `<Prefix>Store` and what a new entity is given, `<entity>Fields`: the generator refuses an entity
+  or an enum called so.
 - **Any property may be `undefined`**: a store may be half made, and only `check` says what lacks. Assigning `undefined`
   takes a value back to its default or to none.
 - **A list, a set or a map is given as a copy**: to change it, assign a new one. A ref to many is changed in place
@@ -383,9 +416,8 @@ s.delete(ana)
 
 - **An object is a reference** to what the store holds: two of one entity are equal, and what one writes the other reads.
   It keeps its store alive.
-- **Names are the .dd's**, with `_` for what Python takes in no name (`placed-by` is `placed_by`). A Python keyword, a
-  class called `Store`, `Entity`, `Refs` or `Finding`, and a ref or an inverse called as an attribute of its kind end in
-  one more `_`.
+- **Names are the .dd's**, as in every language. An entity's name is its `name`; where its domain gives it an attribute
+  called so, `name` is the attribute, and `str(entity)` the entity's name.
 - **A ref that names one entity** is that entity or None; one that names many is a sequence with `add`, `remove` and
   `clear`. Both take a name too, which may name nothing yet: only what it names is read.
 - **A list, a set or a map is read as a tuple, a frozenset or a read-only mapping**, and changed by assigning it. A date

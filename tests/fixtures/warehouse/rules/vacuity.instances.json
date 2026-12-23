@@ -1,0 +1,6 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:yard", "name": "yard", "refs": {"zones": ["yard@north"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:zone", "name": "yard@north", "refs": {"policies": ["yard@north::never-matches"]}, "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:crate", "name": "c1", "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:policy", "name": "yard@north::never-matches", "attributes": {"for": "crate c", "never": "c next x"}, "location": {"file": "yard.dd", "line": 7}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 8}, "parts": [{"file": "yard.dd", "line": 8}]}, {"key": "never", "location": {"file": "yard.dd", "line": 9}, "parts": [{"file": "yard.dd", "line": 9}]}]}
+]}

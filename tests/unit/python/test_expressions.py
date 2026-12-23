@@ -21,7 +21,7 @@ class TestExpressions:
 
     def test_an_enum_literal_compared_on_the_left_is_mirrored(self, x):
         code, t = x.expr({"op": "<", "l": {"enum": "approved"}, "r": {"path": ["status"]}}, ENV, "t")
-        assert code == "(get_t_item_status(id) > ::t::Status::approved)" and t == ("bool",)
+        assert code == "(get_t_item_status(id) > ::t::status::approved)" and t == ("bool",)
 
     def test_an_entity_in_a_set_is_a_containment(self, x):
         code, _ = x.expr({"op": "==", "l": {"path": ["i"]}, "r": {"path": ["uses"]}}, ENV, "t")

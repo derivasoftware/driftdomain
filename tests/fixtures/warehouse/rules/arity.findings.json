@@ -1,0 +1,3 @@
+[
+{"code": "E-RULE-ARITY", "subject": "warehouse:yard@north::applies-wrong", "message": "yard@north::applies-wrong applies yard@north::leads-to to 1 arguments; it takes 2", "location": {"file": "yard.dd", "line": 21}}
+]

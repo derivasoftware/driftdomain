@@ -1,0 +1,10 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:zone", "name": "north", "attributes": {"climate": "cold"}, "refs": {"shelves": ["north::a"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:shelf", "name": "north::a", "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:zone", "name": "north", "attributes": {"climate": "dry"}, "refs": {"shelves": ["north::b", "north::a"]}, "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:shelf", "name": "north::b", "location": {"file": "yard.dd", "line": 7}},
+{"kind": "warehouse:zone", "name": "south", "attributes": {"climate": "cold"}, "location": {"file": "yard.dd", "line": 9}},
+{"kind": "warehouse:zone", "name": "south", "attributes": {"climate": "cold"}, "location": {"file": "yard.dd", "line": 11}},
+{"kind": "warehouse:crate", "name": "c1", "attributes": {"note": "glass", "state": "draft"}, "refs": {"about": ["north"]}, "location": {"file": "yard.dd", "line": 13}},
+{"kind": "warehouse:crate", "name": "c1", "attributes": {"state": "checked"}, "refs": {"about": ["south"]}, "location": {"file": "yard.dd", "line": 15}}
+]}

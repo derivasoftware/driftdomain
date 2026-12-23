@@ -7,14 +7,14 @@ import ts from "typescript";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { Entity, Refusal, type Status as RefusalStatus } from "../../../build/typescript/shop_generated/typescript/dd_face.js";
-import { Customer, Item, Order, Party, ShopStore, Status } from "../../../build/typescript/shop_generated/typescript/shop.js";
+import * as shop from "../../../build/typescript/shop_generated/typescript/shop.js";
 
 const face = new URL("../../../build/typescript/shop_generated/typescript/", import.meta.url);
 const bytes = readFileSync(new URL("shop.wasm", face));
 const fixture = (name: string): string => new URL(`../../fixtures/capi/shop/${name}`, import.meta.url).pathname;
-let shop: WebAssembly.Module;
+let wasm: WebAssembly.Module;
 beforeAll(async () => {
-  shop = await WebAssembly.compile(bytes);
+  wasm = await WebAssembly.compile(bytes);
 });
 
 /** The refusal of what is done, by its status and its message. */
@@ -32,15 +32,15 @@ const refused = (status: RefusalStatus, work: () => unknown, message: string | R
 
 describe("the shop from TypeScript", () => {
   test("makes, changes and deletes entities", async () => {
-    const store = await ShopStore.open(shop);
-    const ana = new Customer(store, "ana", { vip: true, aliases: new Set(["a", "an"]) });
-    const order = new Order(store, "first");
-    const bo = new Customer(store, "bo");
-    expect([order.name, order.kind, order.store, `${order}`]).toEqual(["first", "shop:order", store, "shop:order first"]);
+    const store = await shop.ShopStore.open(wasm);
+    const ana = new shop.customer(store, "ana", { vip: true, aliases: new Set(["a", "an"]) });
+    const order = new shop.order(store, "first");
+    const bo = new shop.customer(store, "bo");
+    expect([order.$name, order.$kind, order.$store, `${order}`]).toEqual(["first", "shop:order", store, "shop:order first"]);
     expect([ana.vip, ana.aliases]).toEqual([true, ["a", "an"]]);
 
     // a new entity has its defaults, and undefined where there is no value
-    expect([order.status, order.total, Status]).toEqual(["open", undefined, ["open", "paid"]]);
+    expect([order.status, order.total, shop.status]).toEqual(["open", undefined, ["open", "paid"]]);
     order.total = 12;
     order.status = "paid";
     expect([order.status, order.total]).toEqual(["paid", 12]);
@@ -49,68 +49,68 @@ describe("the shop from TypeScript", () => {
     expect([order.status, order.total]).toEqual(["open", undefined]);
 
     // found by its kind or by the one it derives from, bare or with its domain, and always the same object
-    expect(store.find(Party, "bo")).toBe(bo);
-    expect(store.find(Customer, "shop:ana")).toBe(ana);
-    expect(store.find(Order, "ana")).toBeUndefined();
-    expect(bo).toBeInstanceOf(Party);
+    expect(store.find(shop.party, "bo")).toBe(bo);
+    expect(store.find(shop.customer, "shop:ana")).toBe(ana);
+    expect(store.find(shop.order, "ana")).toBeUndefined();
+    expect(bo).toBeInstanceOf(shop.party);
 
     // walked in the order made, also past one deleted on the way
     expect([...store.all()]).toEqual([ana, order, bo]);
-    const parties = store.all(Party);
+    const parties = store.all(shop.party);
     expect(parties.next().value).toBe(ana);
     store.delete(ana);
     expect([...parties]).toEqual([bo]);
 
     // a deleted entity is gone for good, whoever has its name now
-    refused("gone", () => ana.name);
+    refused("gone", () => ana.$name);
     refused("gone", () => store.delete(ana));
-    const again = new Customer(store, "ana");
+    const again = new shop.customer(store, "ana");
     expect([store.has(ana), store.has(again), again === ana, `${ana}`]).toEqual([false, true, false, "shop:customer (deleted)"]);
   });
 
   test("navigates refs both ways", async () => {
-    const store = await ShopStore.open(shop);
-    const first = new Order(store, "first"), second = new Order(store, "second");
-    const ana = new Customer(store, "ana"), bo = new Customer(store, "bo");
-    const one = new Item(store, "IT-1"), two = new Item(store, "IT-2");
+    const store = await shop.ShopStore.open(wasm);
+    const first = new shop.order(store, "first"), second = new shop.order(store, "second");
+    const ana = new shop.customer(store, "ana"), bo = new shop.customer(store, "bo");
+    const one = new shop.item(store, "IT-1"), two = new shop.item(store, "IT-2");
 
     // targets in the order written, each once; sources in the order made
     first.items.add(two).add(one).add(two);
     expect([...first.items]).toEqual([two, one]);
     expect([first.items.size, first.items.has(one), second.items.has(one)]).toEqual([2, true, false]);
-    second.placedBy = ana;
-    first.placedBy = ana;
-    expect(first.placedBy).toBe(ana);
+    second.placed_by = ana;
+    first.placed_by = ana;
+    expect(first.placed_by).toBe(ana);
     expect(ana.orders).toEqual([first, second]);
-    first.placedBy = bo;  // the one it named goes
-    expect([first.placedBy, ana.orders, bo.orders]).toEqual([bo, [second], [first]]);
-    first.placedBy = undefined;
-    expect([first.placedBy, bo.orders]).toEqual([undefined, []]);
+    first.placed_by = bo;  // the one it named goes
+    expect([first.placed_by, ana.orders, bo.orders]).toEqual([bo, [second], [first]]);
+    first.placed_by = undefined;
+    expect([first.placed_by, bo.orders]).toEqual([undefined, []]);
 
     first.items.delete(two);
-    expect(two.orderedIn).toEqual([]);
+    expect(two.ordered_in).toEqual([]);
     first.items = [one, two];
     expect([...first.items]).toEqual([one, two]);
     first.items = first.items;
     expect([...first.items]).toEqual([one, two]);
     first.items.clear();
-    expect(one.orderedIn).toEqual([]);
+    expect(one.ordered_in).toEqual([]);
 
     // more than the first call has room for
-    const many = Array.from({ length: 300 }, (_, i) => new Item(store, `IT-1${i}`));
+    const many = Array.from({ length: 300 }, (_, i) => new shop.item(store, `IT-1${i}`));
     second.items = many;
     expect([...second.items]).toEqual(many);
 
     // a name written before its entity is made names it from then on, and nothing once it is deleted
     first.items.add("IT-3");
-    first.placedBy = "eve";
-    expect([first.items.size, first.placedBy]).toEqual([0, undefined]);
-    const three = new Item(store, "IT-3"), eve = new Customer(store, "eve");
-    expect([[...first.items], first.placedBy]).toEqual([[three], eve]);
+    first.placed_by = "eve";
+    expect([first.items.size, first.placed_by]).toEqual([0, undefined]);
+    const three = new shop.item(store, "IT-3"), eve = new shop.customer(store, "eve");
+    expect([[...first.items], first.placed_by]).toEqual([[three], eve]);
     store.delete(three);
     expect(first.items.size).toBe(0);
     first.items.delete("IT-3");
-    new Item(store, "IT-3");
+    new shop.item(store, "IT-3");
     expect(first.items.size).toBe(0);
 
     // a ref to any kind
@@ -119,8 +119,8 @@ describe("the shop from TypeScript", () => {
   });
 
   test("reads and writes every type", async () => {
-    const store = await ShopStore.open(shop);
-    const ana = new Customer(store, "ana"), item = new Item(store, "IT-1"), order = new Order(store, "first");
+    const store = await shop.ShopStore.open(wasm);
+    const ana = new shop.customer(store, "ana"), item = new shop.item(store, "IT-1"), order = new shop.order(store, "first");
     ana.since = "2026-12-22";
     expect(ana.since).toBe("2026-12-22");
     for (const email of ["ana@ávila", "a\0b", "", "é", "x".repeat(24), "x".repeat(25), "😀".repeat(5000), "\ufeffa"]) {
@@ -157,18 +157,18 @@ describe("the shop from TypeScript", () => {
   });
 
   test("a refusal says its status and why, and changes nothing", async () => {
-    const store = await ShopStore.open(shop), other = await ShopStore.open(shop);
-    const ana = new Customer(store, "ana", { since: "2026-12-22" }), one = new Item(store, "IT-1", { stock: { madrid: 3 } });
-    const order = new Order(store, "first", { placedBy: ana, items: [one] });
+    const store = await shop.ShopStore.open(wasm), other = await shop.ShopStore.open(wasm);
+    const ana = new shop.customer(store, "ana", { since: "2026-12-22" }), one = new shop.item(store, "IT-1", { stock: { madrid: 3 } });
+    const order = new shop.order(store, "first", { placed_by: ana, items: [one] });
     const all = [...store.all()];
-    refused("exists", () => new Customer(store, "ana"), "shop:customer ana is in the store");
-    refused("argument", () => new Customer(store, ""));
-    refused("argument", () => new Customer(store, "\ud800"));
-    refused("abstract", () => Reflect.construct(Party, [store, "p"]), /abstract/);
-    refused("type", () => new Order(store, "second", { items: [one], status: "lost" as Status }), "second.status is not a status");
-    expect(() => new Order(store, "second", { totl: 1 } as object)).toThrow("shop:order has no totl");
+    refused("exists", () => new shop.customer(store, "ana"), "shop:customer ana is in the store");
+    refused("argument", () => new shop.customer(store, ""));
+    refused("argument", () => new shop.customer(store, "\ud800"));
+    refused("abstract", () => Reflect.construct(shop.party, [store, "p"]), /abstract/);
+    refused("type", () => new shop.order(store, "second", { items: [one], status: "lost" as shop.status }), "second.status is not a status");
+    expect(() => new shop.order(store, "second", { totl: 1 } as object)).toThrow("shop:order has no totl");
     expect([...store.all()]).toEqual(all);
-    expect(one.orderedIn).toEqual([order]);
+    expect(one.ordered_in).toEqual([order]);
 
     // values of another type, whatever JavaScript would make of them
     const loose = { ana, one, order } as unknown as Record<string, Record<string, unknown>>;
@@ -185,27 +185,27 @@ describe("the shop from TypeScript", () => {
     expect(() => { loose["order"]!["totl"] = 1; }).toThrow(TypeError);
 
     // refs: another kind, another store, one of many refused
-    const two = new Item(store, "IT-2");
-    refused("type", () => { loose["order"]!["placedBy"] = one; }, "first.placed-by takes no shop:item");
-    refused("type", () => { order.placedBy = "IT-1"; });
+    const two = new shop.item(store, "IT-2");
+    refused("type", () => { loose["order"]!["placed_by"] = one; }, "first.placed-by takes no shop:item");
+    refused("type", () => { order.placed_by = "IT-1"; });
     refused("type", () => { loose["order"]!["items"] = [two, ana]; });
     refused("argument", () => { loose["order"]!["items"] = [two, "IT-9"]; });
-    refused("argument", () => order.items.add(new Item(other, "IT-1")), "shop:item IT-1 is of another store");
-    refused("argument", () => store.delete(new Item(other, "IT-3")));
-    expect([order.placedBy, [...order.items], two.orderedIn]).toEqual([ana, [one], []]);
+    refused("argument", () => order.items.add(new shop.item(other, "IT-1")), "shop:item IT-1 is of another store");
+    refused("argument", () => store.delete(new shop.item(other, "IT-3")));
+    expect([order.placed_by, [...order.items], two.ordered_in]).toEqual([ana, [one], []]);
 
     // an int no number holds exactly is refused, not rounded
     store.load({ ir: "dd-ir/0", instances: [{ kind: "shop:order", name: "big", attributes: { total: 0 } }] });
     store.load('{"ir": "dd-ir/0", "instances": [{"kind": "shop:order", "name": "bigger", "attributes": {"total": 9007199254740993}}]}');
-    refused("type", () => store.find(Order, "bigger")!.total, /past the ints/);
+    refused("type", () => store.find(shop.order, "bigger")!.total, /past the ints/);
 
-    expect(() => Reflect.construct(ShopStore, [])).toThrow("ShopStore is opened with ShopStore.open");
+    expect(() => Reflect.construct(shop.ShopStore, [])).toThrow("ShopStore is opened with ShopStore.open");
     expect(() => store.find(Date as never, "ana")).toThrow("Date is no kind of a domain");
   });
 
   test("loads a document whole or not at all", async () => {
-    const store = await ShopStore.open(shop);
-    const ana = new Customer(store, "ana");
+    const store = await shop.ShopStore.open(wasm);
+    const ana = new shop.customer(store, "ana");
     const item = { kind: "shop:item", name: "IT-7" };
     for (const document of ["{", "", { instances: [] }, { ir: "dd-ir/0" }, { ir: "dd-ir/0", instances: [item, { name: "x" }] }])
       refused("document", () => store.load(document));
@@ -216,18 +216,18 @@ describe("the shop from TypeScript", () => {
 
     // beside what the store holds, and naming it; an instance of a kind the domain does not declare is an Entity
     store.load({ ir: "dd-ir/0", instances: [{ kind: "shop:order", name: "first", refs: { "placed-by": ["ana"] } }, { kind: "shop:ghost", name: "g" }] });
-    expect(store.find(Order, "first")!.placedBy).toBe(ana);
+    expect(store.find(shop.order, "first")!.placed_by).toBe(ana);
     const ghost = [...store.all()][2]!;
-    expect([ghost.constructor, ghost.kind, ghost.name]).toEqual([Entity, undefined, "g"]);
+    expect([ghost.constructor, ghost.$kind, ghost.$name]).toEqual([Entity, undefined, "g"]);
     // many instances, past the memory the module starts with
     store.load({ ir: "dd-ir/0", instances: Array.from({ length: 30000 }, (_, i) => ({ kind: "shop:item", name: `IT-${i}`, attributes: { price: i } })) });
-    expect([store.find(Item, "IT-29999")!.price, ana.name]).toEqual([29999, "ana"]);
+    expect([store.find(shop.item, "IT-29999")!.price, ana.$name]).toEqual([29999, "ana"]);
   });
 
   test("checks when asked, each finding with its entity", async () => {
-    const store = await ShopStore.open(shop);
+    const store = await shop.ShopStore.open(wasm);
     expect(store.check()).toEqual([]);
-    const order = new Order(store, "first"), item = new Item(store, "IT-1", { price: 1 });
+    const order = new shop.order(store, "first"), item = new shop.item(store, "IT-1", { price: 1 });
 
     // an order may lack its customer until a check is asked for
     const found = store.check();
@@ -239,9 +239,9 @@ describe("the shop from TypeScript", () => {
     expect([found[1]!.entity === order, found[2]!.entity === item, found[2]!.fails, found[2]!.apart]).toEqual([true, true, false, true]);
 
     // mended through the finding's own entity, and broken again by a deletion
-    const ana = new Customer(store, "ana"), broken = found[1]!.entity;
-    if (!(broken instanceof Order)) throw new Error("the finding is about an order");
-    broken.placedBy = ana;
+    const ana = new shop.customer(store, "ana"), broken = found[1]!.entity;
+    if (!(broken instanceof shop.order)) throw new Error("the finding is about an order");
+    broken.placed_by = ana;
     broken.items.add(item);
     expect(store.check()).toEqual([]);
     expect(store.report()).toBe('{\n  "findings": []\n}\n');
@@ -251,7 +251,7 @@ describe("the shop from TypeScript", () => {
 
   test("the shop's instances find what dd check finds, byte for byte", async () => {
     const expected = readFileSync(fixture("shop.findings.json"), "utf8");  // test_python_face holds it to dd's engine
-    const store = await ShopStore.open(shop);
+    const store = await shop.ShopStore.open(wasm);
     store.load(readFileSync(fixture("shop.instances.json"), "utf8"));
     const found = store.check();
     expect(store.report()).toBe(expected);
@@ -262,14 +262,14 @@ describe("the shop from TypeScript", () => {
     expect(new Set(found.map((f) => f.code))).toEqual(new Set(["E-ATTR-TYPE", "E-ATTR-MISSING", "E-ATTR-UNKNOWN", "E-NAME-PATTERN", "E-MULTIPLICITY",
       "N-REF-OPEN", "E-ORDER-NO-CUSTOMER", "W-ORDER-PAID-EMPTY", "H-ITEM-UNSOLD"]));
     const bo = found.find((f) => f.code === "E-ATTR-TYPE")!;
-    expect([bo.entity, bo.location]).toEqual([store.find(Customer, "bo"), { file: "shop.dd", line: 5 }]);
-    (bo.entity as Customer).since = "2026-02-01";
+    expect([bo.entity, bo.location]).toEqual([store.find(shop.customer, "bo"), { file: "shop.dd", line: 5 }]);
+    (bo.entity as shop.customer).since = "2026-02-01";
     expect(store.check().length).toBe(found.length - 1);
   });
 
   test("opens from a response with nothing Node alone has", async () => {
     const store = await ShopStore.open(Promise.resolve(new Response(new Uint8Array(bytes))));
-    new Item(store, "IT-1");
+    new shop.item(store, "IT-1");
     expect(store.check().map((f) => f.code)).toEqual(["E-ATTR-MISSING", "H-ITEM-UNSOLD"]);
     await expect(ShopStore.open(new Response(null, { status: 404, statusText: "Not Found" }))).rejects.toThrow("the module: 404 Not Found");
 

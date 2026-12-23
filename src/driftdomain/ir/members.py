@@ -50,5 +50,5 @@ class Members:
         vt = CppTypes.value(a)
         # by const reference: the value lives in its kind's table, which nothing changes while the checks run
         body = (f"const {vt}& Store::{name}(int id) const {{\n  if (!at(id).present.count({self.model.key(a.name)} /* {a.name} */)) "
-                f"throw drift::dd::store::Skip{{}};\n  const auto* o = {acc}(id);\n  return {unwrap}{Names.ident(a.name)};\n}}")
+                f"throw drift::dd::store::Skip{{}};\n  const auto* o = {acc}(id);\n  return {unwrap}{Names.member(a.name)};\n}}")
         return self.add(name, body, f"const {vt}& {name}(int id) const;")

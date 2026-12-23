@@ -103,7 +103,7 @@ class Edits:
         value = CppTypes.value(a)
         member = f"std::optional<{value}>" if a.optional and not a.has_default else value
         words = "{" + ", ".join(json.dumps(v) for v in a.enum.values) + "}" if a.enum else "{}"
-        name = Names.ident(a.name)
+        name = Names.member(a.name)
         return (f"      if (const {k.cpp}* o = as_{k.id[2:]}(id)) {{\n        static const {k.cpp} kNew{{}};\n"
                 f"        static const drift::dd::store::FieldOf<{member}, {value}, {self.loaders.parsers.parser(a)}> kType({json.dumps(a.type_text)}, {words});\n"
                 f"        return {{&kType, &const_cast<{k.cpp}*>(o)->{name}, &kNew.{name}, {'true' if a.has_default else 'false'}, "

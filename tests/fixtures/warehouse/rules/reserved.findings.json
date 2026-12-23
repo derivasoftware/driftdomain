@@ -1,0 +1,3 @@
+[
+{"code": "E-RULE-RESERVED", "subject": "warehouse:yard@north::kind", "message": "yard@north::kind takes the name 'kind', which a rule reads as kind(x): name it otherwise", "location": {"file": "yard.dd", "line": 7}}
+]

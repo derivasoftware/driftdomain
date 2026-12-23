@@ -32,13 +32,13 @@ class TestPyFace:
 
     def test_a_member_is_listed_with_the_number_the_c_layer_gives_it(self, model):
         source, numbers = face(model).source(), CLayer(model, "t").constants()
-        assert f'{{"note", Form::Text, {numbers["FIELD"]["T_FIELD_NOTE"]}, ' in source
+        assert f'{{"note", Form::Text, {numbers["FIELD"]["T_FIELD_note"]}, ' in source
         # each attribute has its slot, its base's before its own, and a kind as many as they are and its name's
         slots = [int(slot) for slot in re.findall(r"\{\"\w+\", Form::\w+, \d+, \w+, -?\d+, (\d+)\}", source)]
         assert len(slots) > 2 and slots[: max(slots)] == list(range(1, max(slots) + 1)) and f"}}}}, {max(slots) + 1}}}," in source
-        assert f'{{"uses", Form::Many, {numbers["REF"]["T_REF_USES"]}}}' in source
-        assert f'{{"used_by", Form::Inverse, {numbers["INVERSE"]["T_INVERSE_USED_BY"]}}}' in source
-        assert '{"t.Item", -1, "t:item", ' in source and '{"t.Special", 0, "t:special", ' in source
+        assert f'{{"uses", Form::Many, {numbers["REF"]["T_REF_uses"]}}}' in source
+        assert f'{{"used_by", Form::Inverse, {numbers["INVERSE"]["T_INVERSE_used_by"]}}}' in source
+        assert '{"t.item", -1, "t:item", ' in source and '{"t.special", 0, "t:special", ' in source
         assert "{p}" not in source
 
     def test_every_call_of_the_runtime_is_a_function_of_the_c_layer(self, model):
@@ -47,30 +47,29 @@ class TestPyFace:
 
     def test_the_types_are_python_and_name_each_kinds_members(self, model):
         classes = {n.name: n for n in ast.parse(face(model).types()).body if isinstance(n, ast.ClassDef)}
-        assert {"Store", "Entity", "Refs", "Finding", "Item", "Special"} <= set(classes)
-        assert ast.unparse(classes["Special"].bases[0]) == "Item"
-        assert {"note", "uses", "used_by"} <= {n.name for n in classes["Item"].body}
+        assert {"Store", "Entity", "Refs", "Finding", "item", "special"} <= set(classes)
+        assert ast.unparse(classes["special"].bases[0]) == "item"
+        assert {"note", "uses", "used_by"} <= {n.name for n in classes["item"].body}
 
     def test_the_types_hold_for_a_kind_called_enum_and_an_attribute_called_name(self, small):
         given(small, ("name", "text"))["domains"][0]["entities"][1]["name"] = "enum"
         types = face(small).types()
         compile(types, "t.pyi", "exec")  # no parameter twice
         imported = {a.asname for n in ast.parse(types).body if isinstance(n, ast.ImportFrom) for a in n.names}
-        assert "class Enum(Item):" in types and "class Status(str, _Enum):" in types and all(i.startswith("_") for i in imported)
+        assert "class enum_(item):" in types and "class status(str, _Enum):" in types and all(i.startswith("_") for i in imported)
 
-    def test_a_name_python_does_not_take_is_spelled_with_underscores(self):
-        spelled = {n: PyFace.spelled(n) for n in ("placed-by", "a.b", "class", "2d", "mro", "__init__", "name")}
-        assert spelled == {"placed-by": "placed_by", "a.b": "a_b", "class": "class_", "2d": "_2d", "mro": "mro_", "__init__": "__init___", "name": "name"}
-        assert [PyFace.apart(n) for n in ("Store", "Entity", "Refs", "Finding", "None", "Order")] == ["Store_", "Entity_", "Refs_", "Finding_", "None_", "Order"]
-
-    def test_a_ref_or_an_inverse_called_as_an_attribute_of_its_kind_leaves_it_the_name(self, small):
-        made = face(given(small, ("used-by", "text"), ("uses", "text")))
-        names = {n: type(m).__name__ for n, m in made.members(made.model.order[0])}
-        assert [names[n] for n in ("used_by", "used_by_", "uses", "uses_")] == ["Attribute", "str", "Attribute", "Ref"]
-
-    def test_two_members_python_spells_alike_are_refused(self, small):
-        with pytest.raises(ValueError, match="t:item has two members that are per_unit in Python"):
-            face(given(small, ("per-unit", "int"), ("per_unit", "int"))).files()
+    def test_a_name_a_member_hides_is_read_by_its_alias(self, small):
+        domain = small["domains"][0]
+        given(small, ("str", "int"), ("list", "text"), ("Store", "text"))
+        domain["enums"].append({"name": "bytes", "values": ["a"]})
+        domain["entities"][1]["attributes"] = [{"name": "item", "type": {"enum": "bytes"}, "optional": True, "rules": []}]
+        types = face(small).types()
+        compile(types, "t.pyi", "exec")
+        for line in ("from builtins import str as _b_str", "from builtins import list as _b_list", "from builtins import bytes as _b_bytes",
+                     "_t_item: _TypeAlias = item", "_t_status: _TypeAlias = status", "class bytes(_b_str, _Enum):",
+                     "    def status(self) -> _t_status: ...", "    def used_by(self) -> tuple[_t_item, ...]: ...", "    def item(self) -> bytes | None: ...",
+                     "    def str(self) -> int | None: ..."):
+            assert line + "\n" in types, line
 
     def test_a_value_crosses_by_its_type_and_a_collection_is_read_as_what_cannot_be_changed(self, small):
         made = face(given(small, ("on", "date"), ("mass", "quantity<kg>"), ("parts", "list<map<text, int>>"), ("marks", "set<text>"), ("held", "map<text, float>")))

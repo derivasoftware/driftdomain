@@ -1,0 +1,9 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:yard", "name": "yard", "refs": {"zones": ["yard@north"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:zone", "name": "yard@north", "refs": {"shelves": ["yard@north::a", "yard@north::b"], "policies": ["yard@north::applies-right", "yard@north::applies-wrong"], "terms": ["yard@north::leads-to"]}, "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:shelf", "name": "yard@north::a", "refs": {"next": ["yard@north::b"]}, "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:shelf", "name": "yard@north::b", "location": {"file": "yard.dd", "line": 7}},
+{"kind": "warehouse:term", "name": "yard@north::leads-to", "attributes": {"parameters": ["a", "b"], "if": "a next b"}, "location": {"file": "yard.dd", "line": 9}, "clauses": [{"key": "if", "location": {"file": "yard.dd", "line": 10}, "parts": [{"file": "yard.dd", "line": 10}]}]},
+{"kind": "warehouse:policy", "name": "yard@north::applies-right", "attributes": {"for": "shelf s", "never": "leads-to(s, t), leads-to(t, s)"}, "location": {"file": "yard.dd", "line": 12}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 13}, "parts": [{"file": "yard.dd", "line": 13}]}, {"key": "never", "location": {"file": "yard.dd", "line": 14}, "parts": [{"file": "yard.dd", "line": 14}, {"file": "yard.dd", "line": 15}, {"file": "yard.dd", "line": 16}, {"file": "yard.dd", "line": 17}]}]},
+{"kind": "warehouse:policy", "name": "yard@north::applies-wrong", "attributes": {"for": "shelf s", "never": "leads-to(s)"}, "location": {"file": "yard.dd", "line": 19}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 20}, "parts": [{"file": "yard.dd", "line": 20}]}, {"key": "never", "location": {"file": "yard.dd", "line": 21}, "parts": [{"file": "yard.dd", "line": 21}]}]}
+]}

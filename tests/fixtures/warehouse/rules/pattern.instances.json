@@ -1,0 +1,7 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:yard", "name": "yard", "refs": {"zones": ["yard@north"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:zone", "name": "yard@north", "refs": {"shelves": ["yard@north::a"], "policies": ["yard@north::broken-pattern", "yard@north::unquoted-pattern"]}, "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:shelf", "name": "yard@north::a", "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:policy", "name": "yard@north::broken-pattern", "attributes": {"for": "shelf s", "holds": "name(s) matches \"[A-\""}, "location": {"file": "yard.dd", "line": 7}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 8}, "parts": [{"file": "yard.dd", "line": 8}]}, {"key": "holds", "location": {"file": "yard.dd", "line": 9}, "parts": [{"file": "yard.dd", "line": 9}]}]},
+{"kind": "warehouse:policy", "name": "yard@north::unquoted-pattern", "attributes": {"for": "shelf s", "holds": "name(s) matches 3"}, "location": {"file": "yard.dd", "line": 11}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 12}, "parts": [{"file": "yard.dd", "line": 12}]}, {"key": "holds", "location": {"file": "yard.dd", "line": 13}, "parts": [{"file": "yard.dd", "line": 13}]}]}
+]}

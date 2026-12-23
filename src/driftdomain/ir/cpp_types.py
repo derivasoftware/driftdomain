@@ -50,20 +50,16 @@ class CppTypes:
         return a.enum.cpp if a.enum else CppTypes.element(str(a.type), a.inner_enums)
 
     @staticmethod
-    def header(a: Attribute) -> str:
-        """The type as the entity's header writes it: an enum unqualified, as it lives in the entity's namespace."""
-        return a.enum.type_name if a.enum else CppTypes.value(a)
-
-    @staticmethod
     def member(a: Attribute) -> str:
-        """The struct member's type: optional when the attribute is optional and has no default."""
-        return f"std::optional<{CppTypes.header(a)}>" if a.optional and not a.has_default else CppTypes.header(a)
+        """The struct member's type: optional when the attribute is optional and has no default. An enum is written with
+        its namespace: a member may be called as its type is (status: status)."""
+        return f"std::optional<{CppTypes.value(a)}>" if a.optional and not a.has_default else CppTypes.value(a)
 
     @staticmethod
     def initializer(a: Attribute, value: object) -> str:
         """A C++ initializer for a default written in the IR."""
         if a.enum:
-            return f"{a.enum.type_name}::{Names.ident(value)}"
+            return f"{a.enum.cpp}::{Names.member(value)}"
         if isinstance(value, bool):
             return "true" if value else "false"
         if isinstance(value, (int, float)):

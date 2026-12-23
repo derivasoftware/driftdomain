@@ -28,53 +28,53 @@ def put(entity, member, value):
 
 def makes_changes_and_deletes():
     s = shop.Store()
-    ana = shop.Customer(s, "ana", vip=True)
-    order = shop.Order(s, "first")
-    bo = shop.Customer(s, "bo")
-    assert type(order) is shop.Order and isinstance(ana, shop.Party) and isinstance(ana, shop.Entity)
-    assert order.name == str(order) == "first" and repr(order) == "<Order first>" and ana.vip is True
+    ana = shop.customer(s, "ana", vip=True)
+    order = shop.order(s, "first")
+    bo = shop.customer(s, "bo")
+    assert type(order) is shop.order and isinstance(ana, shop.party) and isinstance(ana, shop.Entity)
+    assert order.name == str(order) == "first" and repr(order) == "<order first>" and ana.vip is True
 
     # a new entity has its defaults, and None where there is no value
-    assert order.status is shop.Status.open and order.status == "open" and f"{order.status}" == "open"
+    assert order.status is shop.status.open and order.status == "open" and f"{order.status}" == "open"
     assert order.total is None
     order.total, order.status = 12, "paid"
-    assert order.total == 12 and order.status is shop.Status.paid
+    assert order.total == 12 and order.status is shop.status.paid
     order.total = None
     del order.status
     assert order.total is None and order.status == "open"
 
     # an object is a reference: two of one entity are equal, and what one writes the other reads
-    again = s.find(shop.Order, "first")
+    again = s.find(shop.order, "first")
     assert again == order and again is not order and hash(again) == hash(order) and len({again, order}) == 1
     again.total = 3
     assert order.total == 3 and order != ana and order != "first"
 
     # found by its kind or by the one it derives from, bare or with its domain
-    assert s.find(shop.Party, "bo") == bo and type(s.find(shop.Party, "bo")) is shop.Customer
-    assert s.find(shop.Customer, "shop:ana") == ana and s.find(shop.Order, "ana") is None
-    assert s.entities(shop.Party) == [ana, bo] and s.entities() == [ana, order, bo]
+    assert s.find(shop.party, "bo") == bo and type(s.find(shop.party, "bo")) is shop.customer
+    assert s.find(shop.customer, "shop:ana") == ana and s.find(shop.order, "ana") is None
+    assert s.entities(shop.party) == [ana, bo] and s.entities() == [ana, order, bo]
 
     # a deleted entity is gone for good: its name is free, its object is refused
     s.delete(ana)
-    assert s.entities(shop.Party) == [bo] and repr(ana) == "<Customer, deleted>"
+    assert s.entities(shop.party) == [bo] and repr(ana) == "<customer, deleted>"
     refused(ReferenceError, lambda: ana.vip)
     refused(ReferenceError, put(ana, "vip", False))
     refused(ReferenceError, lambda: s.delete(ana))
-    assert shop.Customer(s, "ana") != ana
+    assert shop.customer(s, "ana") != ana
 
 
 def navigates_refs_both_ways():
     s = shop.Store()
-    first, second = shop.Order(s, "first"), shop.Order(s, "second")
-    ana = shop.Customer(s, "ana")
-    one, two = shop.Item(s, "IT-1"), shop.Item(s, "IT-2")
+    first, second = shop.order(s, "first"), shop.order(s, "second")
+    ana = shop.customer(s, "ana")
+    one, two = shop.item(s, "IT-1"), shop.item(s, "IT-2")
 
     # targets in the order written, sources in the order made
     first.items.add(two)
     first.items.add(one)
     first.items.add(two)  # again: once
     assert first.items == [two, one] and list(first.items) == [two, one] and len(first.items) == 2
-    assert first.items[0] == two and first.items[-1] == one and one in first.items and repr(first.items) == "[<Item IT-2>, <Item IT-1>]"
+    assert first.items[0] == two and first.items[-1] == one and one in first.items and repr(first.items) == "[<item IT-2>, <item IT-1>]"
     refused(IndexError, lambda: first.items[2])
     second.placed_by = ana
     first.placed_by = ana
@@ -94,12 +94,12 @@ def navigates_refs_both_ways():
     # a name written before its entity is made names it from then on, and nothing once it is deleted
     first.items.add("IT-3")
     assert first.items == []
-    three = shop.Item(s, "IT-3")
+    three = shop.item(s, "IT-3")
     assert first.items == [three]
     s.delete(three)
     assert first.items == []
     first.items.remove("IT-3")
-    shop.Item(s, "IT-3")
+    shop.item(s, "IT-3")
     assert first.items == []
     first.placed_by = "ana"
     assert first.placed_by == ana
@@ -116,17 +116,17 @@ def navigates_refs_both_ways():
     assert first.items == [one] and two.ordered_in == ()
     refused(TypeError, lambda: first.items.add(3))
     refused(AttributeError, put(ana, "orders", ()))
-    refused(ValueError, lambda: first.items.add(shop.Item(shop.Store(), "IT-1")), "another store")
+    refused(ValueError, lambda: first.items.add(shop.item(shop.Store(), "IT-1")), "another store")
 
     # many more than the first room asked for
-    many = [shop.Item(s, f"IT-{n}") for n in range(10, 20)]
+    many = [shop.item(s, f"IT-{n}") for n in range(10, 20)]
     first.items = many
     assert first.items == many and all(i.ordered_in == (first,) for i in many)
 
 
 def reads_and_writes_every_type():
     s = shop.Store()
-    ana, item, order = shop.Customer(s, "ana"), shop.Item(s, "IT-1"), shop.Order(s, "first")
+    ana, item, order = shop.customer(s, "ana"), shop.item(s, "IT-1"), shop.order(s, "first")
     ana.vip = True
     ana.since = "2026-12-22"
     ana.email = "ana@ávila\0"  # a field of the kind it derives from
@@ -170,16 +170,16 @@ def reads_and_writes_every_type():
 
 def refuses_and_says_why():
     s = shop.Store()
-    ana = shop.Customer(s, "ana")
-    refused(ValueError, lambda: shop.Customer(s, "ana"), "shop:customer ana is in the store")
-    refused(TypeError, lambda: shop.Party(s, "p"), "abstract")
+    ana = shop.customer(s, "ana")
+    refused(ValueError, lambda: shop.customer(s, "ana"), "shop:customer ana is in the store")
+    refused(TypeError, lambda: shop.party(s, "p"), "abstract")
     refused(TypeError, lambda: shop.Entity(s, "p"))
-    refused(ValueError, lambda: shop.Customer(s, ""))
-    refused(UnicodeEncodeError, lambda: shop.Customer(s, "\udc80"))
-    refused(TypeError, lambda: shop.Customer("s", "bo"))
-    refused(TypeError, lambda: shop.Customer(s))
-    refused(TypeError, lambda: shop.Customer(s, "bo", vpi=True), "vpi")
-    refused(TypeError, lambda: shop.Customer(s, "bo", vip=True, since="yesterday"))
+    refused(ValueError, lambda: shop.customer(s, ""))
+    refused(UnicodeEncodeError, lambda: shop.customer(s, "\udc80"))
+    refused(TypeError, lambda: shop.customer("s", "bo"))
+    refused(TypeError, lambda: shop.customer(s))
+    refused(TypeError, lambda: shop.customer(s, "bo", vpi=True), "vpi")
+    refused(TypeError, lambda: shop.customer(s, "bo", vip=True, since="yesterday"))
     assert s.entities() == [ana]  # none of them made anything
     refused(AttributeError, put(ana, "vpi", True))
     refused(AttributeError, lambda: ana.total)
@@ -189,20 +189,20 @@ def refuses_and_says_why():
     refused(ValueError, lambda: shop.Store().delete(ana), "another store")
     refused(TypeError, lambda: shop.Store(1))
     refused(TypeError, lambda: shop.Refs())
-    refused(TypeError, lambda: copy.copy(shop.Order(shop.Store(), "o").items))
+    refused(TypeError, lambda: copy.copy(shop.order(shop.Store(), "o").items))
 
-    class Known(shop.Customer):  # a program's own class over a kind's
+    class Known(shop.customer):  # a program's own class over a kind's
         def greets(self):
             return f"hello {self.name}"
 
     bo = Known(s, "bo", vip=True)
     bo.seen = 1
-    assert bo.greets() == "hello bo" and bo.vip and type(s.find(shop.Customer, "bo")) is shop.Customer and s.find(Known, "bo") == bo
+    assert bo.greets() == "hello bo" and bo.vip and type(s.find(shop.customer, "bo")) is shop.customer and s.find(Known, "bo") == bo
 
 
 def loads_a_document_whole_or_not_at_all():
     s = shop.Store()
-    ana = shop.Customer(s, "ana")
+    ana = shop.customer(s, "ana")
     head = '{"ir": "dd-ir/0", "instances": ['
     for document in ("{", '{"instances": []}', '{"ir": "dd-ir/0"}', head + '{"name": "x"}]}', b"\xff",
                      head + '{"kind": "shop:item", "name": "IT-7"}, {"kind": "shop:item", "name": "IT-8", "refs": []}]}',
@@ -212,21 +212,21 @@ def loads_a_document_whole_or_not_at_all():
     refused(TypeError, lambda: s.load(["dd-ir/0"]))
     assert s.entities() == [ana]
     s.load((head + '{"kind": "shop:order", "name": "first", "refs": {"placed-by": ["ana"]}}, {"kind": "other:thing", "name": "t"}]}').encode())
-    assert s.find(shop.Order, "first").placed_by == ana
+    assert s.find(shop.order, "first").placed_by == ana
     assert type(s.entities()[-1]) is shop.Entity and s.entities()[-1].name == "t"  # of a kind the domain does not declare
 
 
 def gives_a_value_again_until_a_write():
     s = shop.Store()
-    ana = shop.Customer(s, "ana", email="ana@ávila", aliases=["a"])
-    item, order = shop.Item(s, "IT-1", stock={"madrid": 3}, tags={"new"}), shop.Order(s, "first", lines=[{"n": "1"}])
+    ana = shop.customer(s, "ana", email="ana@ávila", aliases=["a"])
+    item, order = shop.item(s, "IT-1", stock={"madrid": 3}, tags={"new"}), shop.order(s, "first", lines=[{"n": "1"}])
     held = [(ana, "name"), (ana, "email"), (ana, "aliases"), (item, "stock"), (item, "tags"), (order, "lines"), (order, "status")]
     read = [getattr(e, m) for e, m in held]
     assert all(getattr(e, m) is was for (e, m), was in zip(held, read))
     assert ana.since is None and ana.since is None  # no value is kept too
 
     # whoever writes, each object reads what there is now; what was read before stays as it was
-    other = s.find(shop.Customer, "ana")
+    other = s.find(shop.customer, "ana")
     assert other is not ana and other.aliases == ("a",)
     ana.aliases = ["b"]
     assert other.aliases == ana.aliases == ("b",) and read[2] == ("a",)
@@ -242,7 +242,7 @@ def gives_a_value_again_until_a_write():
 
     # an entity is never kept: a store goes with its last object, though its entities name each other
     s = shop.Store()
-    second = shop.Order(s, "second", about=[])
+    second = shop.order(s, "second", about=[])
     second.about = [second]
     assert second.about[0] == second and second.about[0] is not second
 
@@ -273,15 +273,15 @@ def loads_a_document_from_dicts():
     refused(RecursionError, lambda: s.load(knot))
 
 
-class Regular(shop.Customer):
+class Regular(shop.customer):
     """A program's own class, whose objects keep something of their own."""
 
 
 def copies_and_pickles():
     s = shop.Store()
-    ana, gone = Regular(s, "ana", vip=True, email="ana@ávila"), shop.Item(s, "IT-0")
+    ana, gone = Regular(s, "ana", vip=True, email="ana@ávila"), shop.item(s, "IT-0")
     ana.visits = 3
-    order = shop.Order(s, "first", placed_by=ana, items=[shop.Item(s, "IT-1", stock={"madrid": 3})])
+    order = shop.order(s, "first", placed_by=ana, items=[shop.item(s, "IT-1", stock={"madrid": 3})])
     order.items.add("IT-9")  # names nothing yet
     s.delete(gone)
 
@@ -294,9 +294,9 @@ def copies_and_pickles():
         assert [repr(e) for e in other.entities()] == [repr(e) for e in s.entities()]
         s.check(), other.check()
         assert other.findings_json() == s.findings_json() != ""
-        other.find(shop.Customer, "ana").email = "other"
-        nine = shop.Item(other, "IT-9")
-        assert nine in other.find(shop.Order, "first").items and len(order.items) == 1 and ana.email == "ana@ávila"
+        other.find(shop.customer, "ana").email = "other"
+        nine = shop.item(other, "IT-9")
+        assert nine in other.find(shop.order, "first").items and len(order.items) == 1 and ana.email == "ana@ávila"
 
     for protocol in range(2, pickle.HIGHEST_PROTOCOL + 1):
         a, o = pickle.loads(pickle.dumps((ana, order), protocol))
@@ -329,17 +329,17 @@ def crosses_processes(document):
 def checks_when_asked():
     s = shop.Store()
     assert s.check() == []
-    order, item = shop.Order(s, "first"), shop.Item(s, "IT-1", price=1)
+    order, item = shop.order(s, "first"), shop.item(s, "IT-1", price=1)
     found = s.check()  # an order may lack its customer until a check is asked for
     assert [f.code for f in found] == ["E-MULTIPLICITY", "E-ORDER-NO-CUSTOMER", "H-ITEM-UNSOLD"]
     lone = found[1]
     assert lone.severity == "error" and lone.message == "first is placed by no customer" and lone.subject == "shop:first"
-    assert lone.entity == order and type(lone.entity) is shop.Order and lone.fails is True and lone.apart is False
+    assert lone.entity == order and type(lone.entity) is shop.order and lone.fails is True and lone.apart is False
     assert lone.file is None and lone.line is None
     assert found[2].entity == item and found[2].fails is False and found[2].apart is True
 
     # the entity of a finding is the live one: mended through it, the next check finds nothing
-    ana = shop.Customer(s, "ana")
+    ana = shop.customer(s, "ana")
     lone.entity.placed_by = ana
     order.items.add(item)
     assert s.check() == [] and s.findings_json() == '{\n  "findings": []\n}\n' and len(found) == 3
@@ -348,9 +348,9 @@ def checks_when_asked():
 
 
 def an_entity_keeps_its_store():
-    ana = shop.Customer(shop.Store(), "ana", vip=True)
+    ana = shop.customer(shop.Store(), "ana", vip=True)
     assert ana.vip and ana.name == "ana"
-    items = shop.Order(shop.Store(), "first").items
+    items = shop.order(shop.Store(), "first").items
     assert len(items) == 0
 
 

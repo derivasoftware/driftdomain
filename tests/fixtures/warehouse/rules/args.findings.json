@@ -1,0 +1,4 @@
+[
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::in-range", "message": "yard@north::in-range is broken for k = t1, v = 150", "location": {"file": "yard.dd", "line": 9}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::tagged", "message": "yard@north::tagged is broken for k = t1, t = \"b\"", "location": {"file": "yard.dd", "line": 9}}
+]

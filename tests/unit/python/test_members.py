@@ -20,4 +20,4 @@ class TestMembers:
     def test_an_accessor_sees_every_kind_that_descends(self, model):
         name, body, decl = Members(model).accessor(model.kinds["t:item"])
         assert name == "as_t_item" and "case 0:" in body and "case 1:" in body
-        assert decl == "const ::t::Item* as_t_item(int id) const;"
+        assert decl == "const ::t::item* as_t_item(int id) const;"

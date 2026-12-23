@@ -28,7 +28,7 @@ class TestCppTypes:
 
     def test_defaults_become_initializers(self):
         status = Enumeration("t", "status", ["draft", "approved"])
-        assert CppTypes.initializer(Attribute("s", {"enum": "status"}, False, "draft", True, status, ""), "draft") == "Status::draft"
+        assert CppTypes.initializer(Attribute("s", {"enum": "status"}, False, "draft", True, status, ""), "draft") == "::t::status::draft"
         assert CppTypes.initializer(Attribute("b", "bool", False, True, True, None, ""), True) == "true"
         assert CppTypes.initializer(Attribute("l", "list<text>", False, ["a"], True, None, ""), ["a"]) == '{"a"}'
 

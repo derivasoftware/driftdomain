@@ -22,7 +22,7 @@ class TestParsers:
     def test_an_enum_reads_its_values_by_their_names(self, model):
         p = Parsers()
         p.parser(model.attribute("t:item", "status"))
-        assert 'if (s == "approved") { out = ::t::Status::approved; return true; }' in p.code()
+        assert 'if (s == "approved") { out = ::t::status::approved; return true; }' in p.code()
 
     def test_a_type_with_no_parser_is_refused(self):
         with pytest.raises(ValueError, match="no parser for names"):

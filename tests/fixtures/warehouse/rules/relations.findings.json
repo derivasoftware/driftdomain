@@ -1,0 +1,8 @@
+[
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::no-glass", "message": "yard@north::no-glass is broken for s = yard@north::a: c = c1", "location": {"file": "yard.dd", "line": 5}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::glass-on-a", "message": "yard@north::glass-on-a is broken for c = c3, s = yard@north::b", "location": {"file": "yard.dd", "line": 7}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::no-glass", "message": "yard@north::no-glass is broken for s = yard@north::b: c = c3", "location": {"file": "yard.dd", "line": 7}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::no-chains", "message": "yard@north::no-chains is broken for a = c4, b = c3, c = c2", "location": {"file": "yard.dd", "line": 11}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::on-the-floor", "message": "yard@north::on-the-floor is broken for c = c3: d = c2", "location": {"file": "yard.dd", "line": 13}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::on-the-floor", "message": "yard@north::on-the-floor is broken for c = c4: d = c3", "location": {"file": "yard.dd", "line": 15}}
+]

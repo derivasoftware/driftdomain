@@ -5,6 +5,7 @@ import re
 
 from driftdomain.ir.edits import Edits
 from driftdomain.ir.model import Model
+from driftdomain.ir.names import Names
 
 
 class CLayer:
@@ -154,28 +155,18 @@ class CLayer:
 
     def constants(self) -> dict[str, dict[str, int]]:
         """Each number the layer names a member by, 0 being none: a kind's is its place in the store, a field's and a
-        ref's its name's in the key table, an inverse's its name's place. A kind of the first domain is named by its bare
-        name, one of another domain with its domain first. Two names that C spells alike are refused."""
+        ref's its name's in the key table, an inverse's its name's place. Each constant ends in the name as every face
+        has it: SHOP_KIND_Order, SHOP_FIELD_unit_price."""
         keys = self.model.keys
         attributes = {a.name for k in self.model.order for a in k.own_attributes}
         refs = {r.name for k in self.model.order for r in k.own_refs}
-        main = self.model.domains[0] if self.model.domains else ""
         tables = {
-            "KIND": [(k.name if k.domain == main else k.qname, i) for i, k in enumerate(self.model.order)],
-            "FIELD": [(n, i) for n, i in keys.items() if n in attributes],
-            "REF": [(n, i) for n, i in keys.items() if n in refs],
-            "INVERSE": [(n, i) for i, n in enumerate(Edits.inverses(self.model))],
+            "KIND": [(k.type_name, i) for i, k in enumerate(self.model.order)],
+            "FIELD": [(Names.member(n), i) for n, i in keys.items() if n in attributes],
+            "REF": [(Names.member(n), i) for n, i in keys.items() if n in refs],
+            "INVERSE": [(Names.member(n), i) for i, n in enumerate(Edits.inverses(self.model))],
         }
-        out: dict[str, dict[str, int]] = {}
-        for table, names in tables.items():
-            spelt: dict[str, str] = {}
-            out[table] = {}
-            for name, number in names:
-                constant = f"{self.prefix.upper()}_{table}_" + re.sub(r"[^A-Za-z0-9]", "_", name).upper()
-                if spelt.setdefault(constant, name) != name:
-                    raise ValueError(f"{spelt[constant]} and {name} are both {constant} in the C layer")
-                out[table][constant] = number + 1
-        return out
+        return {table: {f"{self.prefix.upper()}_{table}_{name}": number + 1 for name, number in names} for table, names in tables.items()}
 
     def enumerators(self) -> str:
         """The constants, an enum per table; a table with none is left out."""

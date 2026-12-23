@@ -1,0 +1,5 @@
+[
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::no-long-ways", "message": "yard@north::no-long-ways is broken for s = yard@north::a: t = yard@north::c (reaches: m = yard@north::b)", "location": {"file": "yard.dd", "line": 5}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::ends-are-starts", "message": "yard@north::ends-are-starts is broken for s = yard@north::c", "location": {"file": "yard.dd", "line": 9}},
+{"code": "E-RULE-UNSTRATIFIED", "subject": "warehouse:yard@north::odd", "message": "yard@north::odd negates itself through recursion: no order of evaluation decides it", "location": {"file": "yard.dd", "line": 34}}
+]

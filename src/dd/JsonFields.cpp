@@ -34,6 +34,17 @@ bool JsonFields::isSeverity(const std::string& name) {
   return true;
 }
 
+drift::core::finding::Location JsonFields::location(const Json& declared) {
+  drift::core::finding::Location out;
+  const auto at = declared.find("location");
+  if (at == declared.end() || !at->is_object()) return out;
+  const auto file = at->find("file"), line = at->find("line");
+  if (file == at->end() || !file->is_string() || line == at->end() || !line->is_number_integer()) return out;
+  out.file = file->get<std::string>();
+  out.line = line->get<int>();
+  return out;
+}
+
 bool JsonFields::isPrimitive(const std::string& name) {
   return name == "text" || name == "int" || name == "float" || name == "bool" || name == "date" || name == "duration";
 }
