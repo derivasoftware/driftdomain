@@ -186,7 +186,7 @@ class TestDsChecks:
         assert " if " not in text.split("continue;")[1]  # nothing asserted: every binding said
 
     def test_a_check_over_the_fields_no_kind_declares_needs_no_step(self, ds_domain):
-        """DS-1106 (w2:pS): every field a step of ds writes is one its metamodel declares (derived), so a check over the
+        """DS-1106: every field a step of ds writes is one its metamodel declares (derived), so a check over the
         fields no kind declares reads none a step writes, and needs no step for them."""
         ds_domain.domain["checks"].append(dict(self.UNKNOWN))
         checks = DsChecks(ds_domain, "FieldChecks")

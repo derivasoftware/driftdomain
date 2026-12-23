@@ -25,10 +25,10 @@ package driftdomain@drift {
         naming what is no entity of its domain stops the read with every place, `file:line:column: what`, as the
         PoC's reader says it.
       rationale:
-        METADOMAIN-2 decision 8: the data loaded at run time is the truth, and driftcore loads a .dd. The PoC
+        The data loaded at run time is the truth, and driftcore loads a .dd. The PoC
         proved the language with a Python reader; this one moved it onto driftcore without changing a byte of
         its document, so the PoC's proof (prove.sh READER) and its goldens held for it as they held for Python.
-        Revised to -2 by DS-1328 (the Owner, 2026-12-19: dd keeps where each declaration is written): the
+        Revised to -2 by DS-1328, as dd keeps where each declaration is written: the
         document gains each declaration's location, the PoC's keys unchanged and in their order, so its goldens
         hold once the locations are taken out.
       tags: architecture, dd, driftcore
@@ -62,8 +62,8 @@ package driftdomain@drift {
         nothing of where a check is written leaves it unplaced, as before. dd scene gives each rule the file and line
         of its check. A domain's modules, an enum's values and a layer's parts carry none.
       rationale:
-        DS-1328 (under DS-1180): the Owner, reviewing DS-1327 on 2026-12-19, ruled that dd keeps where each
-        declaration is written instead of a reader scanning the .dd text for it; the reader knows each node's
+        DS-1328 (under DS-1180): dd keeps where each
+        declaration is written instead of each tool scanning the .dd text for it; the reader knows each node's
         place when it parses. dd-live (REQ-01691-2) reads it to take a node of the scene to its lines. The places
         are relative to the folder so the recorded documents hold on any machine.
       tags: dd, reader, location, viewer
@@ -96,7 +96,7 @@ package driftdomain@drift {
         return; a comment inside a clause is of it, one between two clauses of neither. Without the option the
         document is byte for byte the one dd read wrote before. The option alone, with nothing to read, is refused.
       rationale:
-        DS-1374 (the Owner, 2026-12-22): the rule shown as it is written. dd scene writes a check's lines again from
+        DS-1374: a rule is shown as it is written. dd scene writes a check's lines again from
         the IR, which keeps no source text; the reader knows each clause when it parses, and dd, not a tool scanning
         the .dd, says what is written where (REQ-01692-1). An option, so no recorded document changes.
       tags: dd, reader, checks, viewer
@@ -125,7 +125,7 @@ package driftdomain@drift {
         Without the option the document is the one it was.
       rationale:
         DS-1379: a rule about values written in a trait, an attribute or a ref is a diagnostic now (REQ-01784-1), so its
-        clauses are a diagnostic's. DS-1375 (the Owner, 2026-12-22): the one pressed on a kind's card shows its logic.
+        clauses are a diagnostic's. DS-1375: the one pressed on a kind's card shows its logic.
         The parser tells the clauses apart, no tool scans the .dd.
       tags: dd, reader, rules, viewer
     }
@@ -213,7 +213,7 @@ package driftdomain@drift {
         unique: sources in name order, two of one name by their qualified names and then as loaded; a cycle's value
         is still its members' names, its subject the first member.
       rationale:
-        DS-953 (code-f3): ds's StructureCheck keys its walk by id; keyed by name, dd fused two instances of one name
+        DS-953: ds's StructureCheck keys its walk by id; keyed by name, dd fused two instances of one name
         into one node and gave a false cycle where ds gives none.
       tags: dd, engine, driftspec
     }
@@ -233,7 +233,7 @@ package driftdomain@drift {
       @refines REQ-01679-1
       title: A domain check shall write its finding where place at P puts it, an entity's line or where the ref that closes a cycle is written, apart from its subject, in dd check and the generated store alike, and at its subject when the place is unwritten
       text:
-        DS-1048, gap 2 of the language-gaps proposal (Owner, 2026-12-10). `place at P` follows `report at`: P is an
+        DS-1048. `place at P` follows `report at`: P is an
         entity, at its line, or closing(c) of a cycle binding c, where the ref that closes the cycle is written. With
         no place, a place that reads an absent, or one unwritten, the finding stays at its subject: it is never
         dropped. Any other place is refused at load, named. The subject, and so the message and the subject printed,
@@ -242,7 +242,7 @@ package driftdomain@drift {
         first. dd's own reader does not write it yet: its document is the PoC reader's, byte for byte. The cycle walk keeps, for each edge, where it is written, and a
         cycle's place is its closing edge's.
       rationale:
-        DS-953 consolidation, C2 (code-f3): ds keeps a finding's subject and its place apart (StructureCheck's cycles
+        DS-953: ds keeps a finding's subject and its place apart (StructureCheck's cycles
         at the closing ref, a dataclass at its abstract member, an arity at the message); the driftspec domain's five
         such findings move to ds's lines.
       tags: dd, engine, store, driftspec
@@ -265,7 +265,7 @@ package driftdomain@drift {
       @refines REQ-01678-1
       title: The driftspec domain shall give, for each of the codes it checks, the findings ds gives, with ds's subjects, messages, counts and conditions, save what its language cannot say
       text:
-        DS-1027, under DS-953; ds's semantics are the reference (code-f3). For E-DATACLASS-ABSTRACT, E-INHERITANCE-CYCLE,
+        DS-1027, under DS-953; ds's semantics are the reference. For E-DATACLASS-ABSTRACT, E-INHERITANCE-CYCLE,
         E-MSG-ARITY, E-REFINES-CYCLE, W-DEFINITION-NO-CASE, W-DIAGRAM-DEPTH, W-FIELD-UNKNOWN, W-LANGUAGE-UNKNOWN,
         W-PARENT-IGNORED, W-REQ-NO-VERIFICATION, W-RULE-NO-CLAIM, W-RULE-NO-REQUIREMENT, W-USECASE-UNREALISED,
         W-VER-NO-TEST and W-WALK-EMPTY, dd check over domains/driftspec gives, on an instance document of a workspace,
@@ -306,7 +306,7 @@ package driftdomain@drift {
         an absent value is not counted, as any and all do not pass it. Over a kind it is refused when the domain is
         loaded: it takes a collection. count(x), the call, stays what it was.
       rationale:
-        DS-1052, DS-953 C4 (the Owner-approved language-gaps proposal, gap 3): E-MSG-ARITY counts the parameters a call
+        DS-1052: E-MSG-ARITY counts the parameters a call
         may not leave out, those with no default, as ds's Entity::required does.
       tags: dd, expressions
     }
@@ -349,14 +349,13 @@ package driftdomain@drift {
         DS-1109. outside(x.a), a an attribute of x typed an enum or a list or set of one (else refused at load, named),
         is the list of the values x writes to a that the enum does not hold, in the order first written, each once
         however often written (DS-1163), as ds says them; an unwritten or empty attribute, an empty text and a value that is no text
-        give none. The attribute itself is still refused with E-ATTR-TYPE and reads as absent, as before (the Owner's
-        ruling A, 2026-12-15). The generated store keeps the same values when it refuses the attribute (Instance::outside,
+        give none. The attribute itself is still refused with E-ATTR-TYPE and reads as absent, as before.
+        The generated store keeps the same values when it refuses the attribute (Instance::outside,
         StoreBase::outside_of), through the one Values::outside both use, so the two judge alike. The enum stays the only
         place its values live: a check names them with members(E).
       rationale:
         W-FIELD-VALUE, ds's closed fields (StructureCheck::checkFields), could not be said in the domain: a value its enum
-        does not hold was refused at load and read as absent, so no check saw it. Proposal:
-        ~/.local/share/flota/changes/dd-poc/DS-1109-proposal.md.
+        does not hold was refused at load and read as absent, so no check saw it (DS-1109).
       tags: dd, check, store
     }
 
@@ -374,7 +373,7 @@ package driftdomain@drift {
       @refines REQ-01679-1
       title: A domain check shall bind to its finding, besides its subject, exactly the variables its binds clause names, in that order and each once, in dd's facts and in the ds check the generator writes alike, and a check without the clause shall bind every instance it bound, as before
       text:
-        DS-1126, accepted by the Owner (2026-12-12). `binds E, ...` follows `place at`: each E a variable the check binds,
+        DS-1126. `binds E, ...` follows `place at`: each E a variable the check binds,
         else the check is refused at load, named. A finding's bound keys are then its subject and the named ones, in the
         order written, each once, the subject not twice; one whose binding holds no entity binds nothing and the finding
         stays. Without the clause a finding binds every instance its check bound, in the order
@@ -385,7 +384,7 @@ package driftdomain@drift {
       rationale:
         ds binds what a finding names besides its subject (DS-1121, W-INTERFACE-SIGNATURE: the operation and the class
         that realises it); a check dd generates for ds has to bind the same, and the facts dd gives the delta then bind
-        what ds binds rather than every variable. Proposal: ~/.local/share/flota/changes/dd-poc/DS-1126-proposal.md.
+        what ds binds rather than every variable.
       tags: dd, check, delta, dsgenerator
     }
 
@@ -478,8 +477,8 @@ package driftdomain@drift {
         default takes from the count of those with none to all ("takes L to N parameters"), as ds's Entity::takes, in
         ds's words.
       rationale:
-        DS-953 C4: the last of ds's findings on the conformance case dd did not give (pad takes 1 to 2 parameters, 3
-        given). The proposal's option (b), records, chosen by the Owner over counting text.
+        DS-953: the last of ds's findings on the conformance case dd did not give (pad takes 1 to 2 parameters, 3
+        given). The parameters are records, so what has a default is read and not guessed by counting text.
       tags: dd, driftspec, domain
     }
 
@@ -507,8 +506,8 @@ package driftdomain@drift {
         such in the enum language's order. Anything else gives nothing, and a value a box holds from its container is
         never judged. The well-known languages are ds's 40, written once, as the enum language.
       rationale:
-        DS-973, split from DS-962 at review: the check ds makes in Derivation::fillLanguages, as one code in one
-        check (code-f3), its list written once. box is domain-side only, as common.artefact is: ds has no such kind.
+        DS-973: the check ds makes in Derivation::fillLanguages, as one code in one
+        check, its list written once. box is domain-side only, as common.artefact is: ds has no such kind.
         box is declared abstract, so an instance of box itself is refused when the instances are loaded (DS-974).
       tags: dd, driftspec, domain
     }
@@ -535,7 +534,7 @@ package driftdomain@drift {
         instances load and are checked, and a binding, a held attribute or a ref over the abstract kind reaches them.
         The generated store refuses one alike (REQ-00953-1).
       rationale:
-        DS-974, from the review of driftdomain !13: the driftspec domain's box and common.artefact are kinds no instance
+        DS-974: the driftspec domain's box and common.artefact are kinds no instance
         should be of; .dd could not say so and the engine took an instance of either.
       tags: dd, engine, kinds
     }
@@ -563,11 +562,11 @@ package driftdomain@drift {
         entity the domain read does not declare is refused at the extend, and so is an extend naming no domain. An entity of a domain that is not loaded
         takes nothing and clashes with nothing.
       rationale:
-        Owner, 2026-12-08 (DS-1004, DS-1006): specs are composed from outside, open/closed; a composition takes
+        DS-1004, DS-1006: specs are composed from outside, open/closed; a composition takes
         domains, extends their types and adds the relations between them. Refusing instead of replacing keeps a
-        bridge from changing what it does not own (w2:p2C: KindMerger's replace is the same-owner case, as DS-955).
+        bridge from changing what it does not own (KindMerger's replace is the same-owner case, as DS-955).
       tags: dd, domain, composition
-      note: dd's own (REQ-01677-2); layers across domains are open decision (e) (METADOMAIN-2 §2)
+      note: dd's own (REQ-01677-2); layers across domains are still open (design/hld.ds)
     }
 
     verification VER-00966-1 {
@@ -595,13 +594,12 @@ package driftdomain@drift {
         was. A domain prefix is read by driftcore's one splitter (QualifiedNames), and a domain whose name it could
         not read is refused when the document is loaded. The generated store does the same.
       rationale:
-        Owner, 2026-12-08 (DS-1006, rule 3): a type from a workspace not loaded never fails; DS-947's list of what
-        was not read is the visible trace, never an error. dd keeps its own list with driftcore's UnreadRoots' rules:
-        its paths do not map one to one to domains (w2:p2C). Externality is read from the long id, domain:name: a
-        bare name carries no domain, so it cannot be known as external and stays N-REF-OPEN, a note and never a
-        failure (Owner's rule, code-f3, 2026-12-09; DS-1014).
+        DS-1006: a type from a workspace not loaded never fails: the list of what was not read (DS-947) is the visible
+        trace, never an error. dd keeps its own list with driftcore's UnreadRoots' rules, as its paths do not map one
+        to one to domains. Externality is read from the long id, domain:name: a bare name carries no domain, so it
+        cannot be known as external and stays N-REF-OPEN, a note and never a failure (DS-1014).
       tags: dd, domain, composition
-      note: dd's own (REQ-01677-2); references across domains are open decision (e) (METADOMAIN-2 §2)
+      note: dd's own (REQ-01677-2); references across domains are still open (design/hld.ds)
     }
 
     verification VER-00967-1 {
@@ -710,7 +708,7 @@ package driftdomain@drift {
         range on that range's part, one about a literal on that literal's part, a definition's parameter left
         unbound on its case's first literal; the n-th range or literal of a key, as dd parses the key's text, is
         the n-th part across that key's lines, so no text is split to pair them; a key whose parts dd reads in
-        another number than its lines write places none of its findings (w2:pC, !34). One about the formula itself
+        another number than its lines write places none of its findings. One about the formula itself
         (E-RULE-RESERVED, E-RULE-UNSTRATIFIED, E-SYNTAX), or with no clause lines written, stays where the
         formula is. Where dd differs from ds: a relation word may be a ref's inverse (ds has none).
       tags: dd, rules, driftspec
@@ -798,7 +796,7 @@ package driftdomain@drift {
       @refines REQ-01680-1
       title: dd check and a generated store shall read an instance written more than once under one kind and one name as one instance, standing where it was first written, whose refs gather the targets every writing names, each once
       text:
-        DS-955 (gap 3; w2:p3's plan, rules 1, 6, 7), as ds reads a box reopened. One rule, store::Reopenings, which
+        DS-955, as ds reads a box reopened. One rule, store::Reopenings, which
         both read the instance document through. The instance stands at its first writing's place in the document
         and at its location (a later one's when the first has none). Refs gather: each target once, in the order
         written. The same name under another kind is another instance, as without this. A child written inside its
@@ -821,13 +819,13 @@ package driftdomain@drift {
       @refines REQ-01680-1
       title: dd check and a generated store shall join a text attribute an instance writes differently in two writings as ds joins a reopened module's fields, and gather the members of a list or set attribute
       text:
-        DS-955 (rules 2, 3, 4). Absent in the instance so far: taken. Equal: one. A text (its type text, a type
+        DS-955. Absent in the instance so far: taken. Equal: one. A text (its type text, a type
         family read as its base) written differently: kept + ", " + new, unless new is already one of the comma
         parts (ds's Model::addUp). No finding of its own: the domain's checks read the joined value, so
         domains/driftspec's W-LANGUAGE-UNKNOWN says ds's words for a box in two languages. A list or a set: its
         members gathered, each once, first seen first: the first writing's list stays as written, repeats and
-        all; a later writing adds only the members not yet in it, so a repeat it writes is not added again
-        (w2:p23, !33). A list on an instance written once is untouched.
+        all; a later writing adds only the members not yet in it, so a repeat it writes is not added again.
+        A list on an instance written once is untouched.
       tags: dd, driftspec, store
     }
 
@@ -858,7 +856,7 @@ package driftdomain@drift {
         only where a folder holds other files. A file that cannot be read or does not parse refuses the document: dd check exits 2, as for any document it refuses, never 1, which says a finding fails. History
         (--before) is not read: DS-1022.
       tags: dd, driftspec
-      note: dd's own (REQ-01677-2); how instances are written is open decision (d) (METADOMAIN-2 decision 4)
+      note: dd's own (REQ-01677-2); how instances are written is still open (design/hld.ds)
     }
 
     verification VER-01324-1 {
@@ -891,7 +889,7 @@ package driftdomain@drift {
         it takes, whichever is written first; when none is of such a kind, the first, so the ref says it names the
         wrong kind. Two of a kind the ref takes stay as before: the first written. A method's signature, an operator
         or a destructor in its id (f(int), operator==, ~C) is not written in .dd yet. Spec-qualified ids
-        (driftspec:driftcore:REQ-...) are MR2 of DS-957, by the Owner's decision: the domain always first.
+        (driftspec:driftcore:REQ-...) are REQ-01328-1's: the domain always first.
       rationale:
         DS-957. A hand-written instance named by its path was a syntax error; a ref to a path the converter writes
         bare (p@m::C) was read as of domain p@m, so the conversion always qualified it; and `spec driftcore { @top
@@ -916,9 +914,8 @@ package driftdomain@drift {
       @refines REQ-01680-1
       title: dd shall read another spec's id written with its domain first as that spec's instance, held to its kind's pattern and revision by its id within its spec
       text:
-        DS-957, MR2 (gap 9: ds names an artefact of another spec loaded beside it alpha:REQ-00001-1, and two loaded
-        specs could not be told apart in one domain's instances). By the Owner's decision, in .dd another spec's id
-        always carries its domain first: an instance written requirement driftspec:alpha:REQ-00001-1 is alpha's
+        DS-957 (ds names an artefact of another spec loaded beside it alpha:REQ-00001-1, and two loaded
+        specs could not be told apart in one domain's instances). In .dd another spec's id always carries its domain first: an instance written requirement driftspec:alpha:REQ-00001-1 is alpha's
         REQ-00001-1 (its name alpha:REQ-00001-1, as ds exports it), and a ref to it is written
         driftspec:alpha:REQ-00001-1. A name with one colon (alpha:REQ-00001-1) is always of the domain before it,
         whatever is loaded: a ref so written names the domain alpha, and an instance so named is refused, saying to
@@ -928,9 +925,9 @@ package driftdomain@drift {
         ^REQ-... as REQ-00001-1 is, a ref to an older revision of alpha's is W-REVISION-DRIFT naming the one loaded,
         and one without a revision is E-REF-UNPINNED.
       rationale:
-        DS-957 MR2. Before, an instance named alpha:REQ-00009-3 was E-NAME-PATTERN against ^S?REQ-..., and every ref
-        to another spec's requirement E-REF-UNPINNED, its revision read on the whole name. The Owner chose the
-        domain first with no fallback on which domains are loaded, so a name's meaning never depends on them.
+        DS-957: read on the whole name, an instance named alpha:REQ-00009-3 is E-NAME-PATTERN against ^S?REQ-..., and
+        every ref to another spec's requirement E-REF-UNPINNED. The domain comes first, with no fallback on which
+        domains are loaded, so a name's meaning never depends on them.
       tags: dd, driftspec
     }
 
@@ -938,7 +935,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-01328-1
       title: An integration test confirms dd check and the generated store read another spec's ids written with their domain first, pinned, drifted and unpinned as this spec's, and a bare one as of a domain
-      text: DS-957 MR2. tests/fixtures/paths/specs over the revisions domain. With the pattern or the revision read on the whole name, in dd check or in the generated store, or the domain left on the name the reader writes, the case fails.
+      text: DS-957. tests/fixtures/paths/specs over the revisions domain. With the pattern or the revision read on the whole name, in dd check or in the generated store, or the domain left on the name the reader writes, the case fails.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_spec_ids.cpp::TestGeneratedSpecIds.AnotherSpecsIdWrittenWithItsDomainFirstIsPinnedAsOneOfThisSpec
@@ -1022,7 +1019,7 @@ package driftdomain@drift {
         never and if, and a definition's parameters; any other name is a read error naming the place. The engine
         loads the clause onto the attribute.
       rationale:
-        DS-960, decided with code-f3: the domain says which of its texts are rule language, so dd never hardcodes
+        DS-960: the domain says which of its texts are rule language, so dd never hardcodes
         ds's names. A clause, not a production: a where filters and a holds or a never claims, which the
         literals they share do not tell apart.
       tags: dd, reader, rules
@@ -1550,8 +1547,7 @@ package driftdomain@drift {
         kept in dd. Each kind loaded descends from the base its parents lead to; one written with no parent is
         static, as before.
       rationale:
-        METADOMAIN-2 decision 1 (Owner, 2026-11-27) and the Owner's 2026-12-15 choice of the bases: they are the
-        core's, written once (driftcore CoreBases), and every tool's kinds are their children. dd kept its own copy
+        The bases are the core's, written once (driftcore CoreBases), and every tool's kinds are their children. dd kept its own copy
         in C++ (Model::isBase) and Python (Model.BASES); the reader is C++ on driftcore, so it asks the core, and the
         generator, Python with no binding to the core, reads what the reader wrote. DS-1203 step 1.
       tags: architecture, dd, driftcore
@@ -1583,7 +1579,7 @@ package driftdomain@drift {
         place first, each once, as {"findings": [...]} indented by two, a newline at the end. A document that
         breaks the contract is refused, saying where; so is a domain that prints one code with two severities.
       rationale:
-        METADOMAIN-2 decision 8: the data loaded at run time is the truth. The PoC proved the engine on its
+        The data loaded at run time is the truth. The PoC proved the engine on its
         own goldens; moving it onto driftcore without changing a byte lets the same
         harness (prove.sh ENGINE) and goldens hold, and its findings come out of the one catalogue the family
         makes findings with. A catalogue row is one printed code with one severity, so a code printed with two
@@ -2467,8 +2463,7 @@ package driftdomain@drift {
       rationale:
         DS-1083 revises REQ-01460-1, where a finding bound its subject alone: driftcore's delta knows a finding by its
         code, subject and bound keys (REQ-01481-1), so two findings of one code and subject that a check reports for two
-        bindings were one to it, and a binding that changed read as the finding reworded. code-f3, 2026-12-11, from
-        DS-1044's card note.
+        bindings were one to it, and a binding that changed read as the finding reworded.
       tags: dd, facts, delta
     }
 
@@ -2578,10 +2573,9 @@ package driftdomain@drift {
         ref's name is one relation kind in the facts, the loader refuses a name marked derived in one kind and written in
         another.
       rationale:
-        The Owner, 2026-12-11, decision 3: derived marks are declared in .dd, with the existing derived keyword (an
-        attribute's) on relations, no new keyword. Placement agreed with w2:p2C, who owns the .dd language work.
-        Before it every relation kind dd wrote was written (REQ-01460, DS-1044's card note). The driftspec domain
-        marks none yet: which of its relations are derived is the domain's to say, not this change's.
+        Which relations are derived is the domain's to say, so it is declared in .dd, with the derived keyword an
+        attribute already has and no new one. Before it every relation kind of dd's facts was given as written
+        (REQ-01460-2).
       tags: dd, facts, delta, grammar
     }
 
@@ -2713,7 +2707,7 @@ package driftdomain@drift {
         and any other as information. A finding is a breach of the one of its code that applies to the kind of its
         instance.
       rationale:
-        DS-1375 (the Owner, 2026-12-22): in the viewer's logic perspective each kind's card lists what applies to it,
+        DS-1375: in the viewer's logic perspective each kind's card lists what applies to it,
         those it inherits marked with where they come from, instead of its attributes. driftcore draws them from what
         the tool says (its REQ-01778-1); what a kind inherits is dd's to say. DS-1379: no trait nor member declares a
         rule of its own any more; what one said is a diagnostic over it (REQ-01784-1).
@@ -2777,7 +2771,7 @@ package driftdomain@drift {
         says it was not. Each check and each diagnostic's case is a diagnostic of the layer, decided only when it is given
         what was found in the instances: dd scene runs none.
       rationale:
-        DS-1379 (the Owner, 2026-12-22): a rule speaks of the design of the domain and a diagnostic of its data. The
+        DS-1379: a rule speaks of the design of the domain and a diagnostic of its data. The
         first is decided with no data, so its state is dd's; the second says nothing until the domain's wheel runs it. The
         reader sees both, and never one that was not run as one that holds (driftcore's REQ-01789-1).
       tags: dd, scene, viewer, rules
@@ -2804,7 +2798,7 @@ package driftdomain@drift {
         document its findings_json writes, which is dd check's, and draws its findings; --findings without --instances is
         refused, exit 2.
       rationale:
-        DS-1379 (the Owner, 2026-12-22): the diagnostics are run by the domain's wheel, not by dd. These are the two
+        DS-1379: the diagnostics are run by the domain's wheel, not by dd. These are the two
         ends of that run, so that who makes it, dd-live, neither reads .dd nor draws.
       tags: dd, scene, cli, instances
     }
@@ -2835,7 +2829,7 @@ package driftdomain@drift {
         What dd read refuses is refused the same. dd carries neither LANGUAGE nor code generated from it, and dd read
         and dd check of a domain write and cost what they did.
       rationale:
-        The Owner, 2026-12-23: dd is a client of itself from outside, a special one, for it works one level up: the data
+        dd is a client of itself from outside, a special one, for it works one level up: the data
         of dd's domain are the domains of the others, so a diagnostic of it is a rule on the design of any domain.
       tags: dd, cli, metadomain, instances
     }
@@ -2865,7 +2859,7 @@ package driftdomain@drift {
         takes, nothing is written and dd exits 1 saying which. The grammar gives a field to every word that may be
         written or not, so none is read by nobody.
       rationale:
-        The director, 2026-12-23: a new construct the domain does not describe has to fail, not be lost in silence.
+        A new construct the domain does not describe has to fail, not be lost in silence.
       tags: dd, cli, metadomain, grammar
     }
 
@@ -2942,11 +2936,11 @@ package driftdomain@drift {
       tags: dd, scene, viewer, placement
     }
 
-    verification VER-01731-2 {
+    verification VER-01731-3 {
       status: approved
       @requirement REQ-01731-2
       title: Tests confirm driftcore's placer puts every node of dd's scene, from dd's measures and profile, in the box dd places it in, on domain-driftspec's 281 nodes and on the bridge's domains and layers, and that no two nodes share an identity, an attribute and a ref of one name and a layer's rows included
-      text: DS-1347, DS-1348 (dd's own boxes now the tests', from its frames). tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand (486 of 486), as the merge request says. The zoo's scene re-recorded with the rows' new identities, its boxes unchanged.
+      text: DS-1347, DS-1348 (dd's own boxes now the tests', from its frames). tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec. The zoo's scene re-recorded with the rows' new identities, its boxes unchanged.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt
@@ -2974,11 +2968,11 @@ package driftdomain@drift {
       tags: dd, scene, viewer
     }
 
-    verification VER-01740-1 {
+    verification VER-01740-2 {
       status: approved
       @requirement REQ-01740-1
       title: Tests confirm every row of dd's scene carries its parts and its label is the one driftcore composes from them, a trait is a contract and an enum a value, a kind's perspective is a tag of its unit, a source, a derived ref and a layer's rows are tags written as before, and categories is empty
-      text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec; ~/poc/dd-live/ws checked by hand, every label as before, as the merge request says.
+      text: DS-1335. tests/fixtures/reader/domain-driftspec/input; tests/fixtures/engine/bridge over domains/driftspec.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.ComposesEveryRowsLabelFromItsPartsAsDdWroteIt
@@ -3001,7 +2995,7 @@ package driftdomain@drift {
         it: no finding and no code of dd's. dd scene also warns of each rule that matches nothing. A domain with no
         block is read and drawn as before.
       rationale:
-        DS-1336, the Owner's decision of 2026-12-20: a domain says how its .dd is drawn with the same rules a design
+        DS-1336: a domain says how its .dd is drawn with the same rules a design
         writes (DS-1337), read in one place, driftcore, so dd's grammar only takes the block whole. A rule that
         cannot be read is no finding: dd check's findings belong to instances, and the look of a .dd is none of its
         domain's meaning. How a domain's instances look in a tool (how ds draws a requirement, say) is not this: it
@@ -3009,11 +3003,11 @@ package driftdomain@drift {
       tags: dd, scene, viewer, grammar
     }
 
-    verification VER-01749-1 {
+    verification VER-01749-2 {
       status: approved
       @requirement REQ-01749-1
       title: Tests confirm a style block parses at the top of a .dd file as one piece of text, is kept in the domain document with its file and line, reaches the scene as the design's layer and places it, a rule that cannot be read is left out with a warning where it is written in dd read and dd scene, and dd scene warns of a rule that matches nothing
-      text: DS-1336. tests/fixtures/scene/zoo.dd with a style file beside it; ~/poc/ds-1336/shots/dd-before.png and dd-after.png, the same pixels with no block, as the merge request says.
+      text: DS-1336. tests/fixtures/scene/zoo.dd with a style file beside it.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_style.cpp::TestDdStyle.AStyleBlockParsesAtTheTopOfAFileAsOnePieceOfText
@@ -3039,7 +3033,7 @@ package driftdomain@drift {
         the metadomain. The layer names only the kinds dd declares, and driftcore reads it with no problem and no
         warning.
       rationale:
-        DS-1337 gave dd a layer of rules written by hand; DS-1353 (the Owner, 2026-12-20, decision 8): dd works as ds
+        DS-1337 gave dd a layer of rules written by hand; DS-1353: dd works as ds
         does, its domain, the metadomain, says how its instances look by default, and the generation carries it to dd,
         checked in and kept up to date by tools/regenerate.py (REQ-01754-1), with no step of its own in CMake. The hover
         names the drawn block that set each property, where the look is changed.
@@ -3078,12 +3072,12 @@ package driftdomain@drift {
         what is wrong, at the field's line, in every command that reads the domain. A change of a drawn block is
         cosmetic (dd meaning).
       rationale:
-        DS-1353, the Owner's decisions of 2026-12-20: the look of a domain's instances is a fact of its kind, written
+        DS-1353: the look of a domain's instances is a fact of its kind, written
         with the constructs .dd and .ds already have (a member of the entity, a nested block, an instance's fields),
         distinct from a style rule (no selector); its keys are the rule language's properties, so a design that
         retouches it sees what it changes. A malformed block would spoil every design of the tool, so it breaks the
         reading, and with it every generation, instead of being left out with a warning as a style block's rule is
-        (REQ-01749-1). Literals are allowed beside tokens (decision 6); driftcore accepts both in any layer.
+        (REQ-01749-1). Literals are allowed beside tokens; driftcore accepts both in any layer.
       tags: dd, grammar, scene, style
     }
 
@@ -3122,7 +3116,7 @@ package driftdomain@drift {
         word dd writes in its scene: syntax, derived, layer, perspective, concept. A change of the mark or of the
         groups is cosmetic (dd meaning).
       rationale:
-        DS-1376, the Owner's decisions of 2026-12-22: a domain is the company's dictionary of concepts, and who writes
+        DS-1376: a domain is a dictionary of concepts, and who writes
         it says what is a concept and what a utility. The mark is a word of the header, as abstract and top are, not a
         second way to declare an entity nor a list apart that falls behind. Groups overlap, where modules are
         namespaces. A group is declared so that it is explained once and a misspelt name is refused, not taken as a new
@@ -3155,7 +3149,7 @@ package driftdomain@drift {
         neither is written as before. The groups come in the order their domain declares them. A group of two domains
         with one name is one chip.
       rationale:
-        DS-1377, the Owner's decisions of 2026-12-22: abstract parents, traits and support types hide the concepts of a
+        DS-1377: abstract parents, traits and support types hide the concepts of a
         map, and the groups overlap, so they filter and colour the boxes and no region is drawn round them.
       tags: dd, scene
     }
@@ -3180,7 +3174,7 @@ package driftdomain@drift {
         the row that declares it. An entity that is no concept, a trait and an enum keep the rows they declare; a domain
         with no concept has its scene as before.
       rationale:
-        DS-1377, the Owner's decision of 2026-12-22: a concept is understood without going to its parent, and what comes
+        DS-1377: a concept is understood without going to its parent, and what comes
         from where is marked as the rules already are in the logic perspective.
       tags: dd, scene
     }
@@ -3206,7 +3200,7 @@ package driftdomain@drift {
         cycles or in groups; a check with no for is about the kinds its any and all range over. An entity not marked is
         never told of. The output and the exit are those of the same domain without the warning.
       rationale:
-        DS-1376, the Owner's decisions of 2026-12-22: what matters is that each concept exists and is understood whole.
+        DS-1376: what matters is that each concept exists and is understood whole.
         They are advice to who writes the domain, as a style block's warnings are (REQ-01749-1), not findings of its
         instances. Inherited ones count: told of its own alone, driftspec's package, module, enum and function would be
         warned of, which their ancestors' checks hold. DS-1379: they are rules of the metadomain (REQ-01785-1).
@@ -3246,7 +3240,7 @@ package driftdomain@drift {
         values of an instance said before, which is written no more. check and code are read as before until driftspec's
         domain writes diagnostics.
       rationale:
-        DS-1379, the Owner's decisions of 2026-12-22: one construct says what is reported, where today code says what a
+        DS-1379: one construct says what is reported, where today code says what a
         finding means and check when it is found, tied by a name written twice with a severity written twice. And one
         language says when, in a rule and in a diagnostic, as programming and metaprogramming share theirs. DriftSpec's
         logic neither counts nor asks whether a field is written, and 54 checks of its domain do, so the functions widen
@@ -3282,7 +3276,7 @@ package driftdomain@drift {
         a variable of a case nothing binds, and a definition that negates itself are errors, at their file and line. The
         generated code computes what the evaluator does.
       rationale:
-        DS-1379, the Owner's decision of 2026-12-22: literals joined by commas say and; or, and if one thing then
+        DS-1379: literals joined by commas say and; or, and if one thing then
         another, are said by the cases of a definition, which names what they mean. Five of driftspec's checks write or
         or if today.
       tags: dd, grammar
@@ -3320,11 +3314,10 @@ package driftdomain@drift {
         The three warnings of REQ-01781-2 are rules of severity warning that the metadomain brings to every domain. A
         rule about the values of an instance is written no more: it is a diagnostic (REQ-01784-1).
       rationale:
-        DS-1379, the Owner's decisions of 2026-12-22: they are two planes, the rules on the design of the domain and the
-        diagnostics on the domain instantiated. In his words, it is the same syntax as the diagnostic, but the diagnostic
-        works on the real type and the rule on the metatype; it is as metaprogramming and programming. His example: a
-        requirement is never linked to anything tagged test. No domain but the tests' wrote a rule about values, so the
-        two meanings never stand together.
+        DS-1379: rules and diagnostics are two planes. A rule speaks of the design of the domain, and a diagnostic of
+        the domain instantiated. They share one syntax, but a diagnostic works on the real type and a rule on the
+        metatype, as programming and metaprogramming do: that a requirement is never linked to anything tagged test is a
+        rule. No domain but the tests' wrote a rule about values, so the two meanings never stand together.
       tags: dd, check
     }
 
@@ -3342,8 +3335,7 @@ package driftdomain@drift {
         rule, so they do not refuse it: this is meant. A ref to an entity that has the trait, or to any kind, is taken.
       rationale:
         dd's own domain found it reading a domain dd took (DS-1204, step 1): an instance is of a kind and never of a
-        trait, so no instance could keep such a ref. The Owner, 2026-12-23: refused where it is written; allowing it is an
-        idea kept apart. Said as a rule, dd's domain says it and no code of dd does.
+        trait, so no instance could keep such a ref. It is refused where it is written, not later. Said as a rule, dd's domain says it and no code of dd does.
       tags: dd, cli, metadomain
     }
 
@@ -3371,8 +3363,8 @@ package driftdomain@drift {
         names no line. static, dynamic, logic, view and finding are the core's bases, whatever trait
         is named as one of them.
       rationale:
-        dd's own domain found dd read took it in silence (DS-1204, step 2), and what loads the domain said unknown parent. A trait is had, not inherited: trait NAME inside the
-        entity gives what was meant. The director, 2026-12-23: included when as cheap as the rule of the refs.
+        A trait is had, not inherited: trait NAME inside the entity gives what was meant. Without the rule dd read took
+        such an entity in silence, and what loads the domain said only unknown parent (DS-1204).
       tags: dd, cli, metadomain
     }
 
@@ -3414,7 +3406,7 @@ package driftdomain@drift {
         that is no warning is broken (REQ-01785-1), 2 when the domain cannot be read, else 0. Given data after the
         domain it checks them as before, until the viewer reads what the domain's own face finds.
       rationale:
-        DS-1379, the Owner's decisions of 2026-12-22: dd checks the domain, and the domain's generated face its data. A
+        DS-1379: dd checks the domain, and the domain's generated face its data. A
         misspelt name was read as an absent value, so that the check never reported, and only the generator refused it,
         with no file nor line. A kind that descends counts: driftspec's checks over a base kind read what some of its
         kinds have.
@@ -3444,7 +3436,7 @@ package driftdomain@drift {
         FILE:LINE:COLUMN: what is wrong. The domain document writes severities only when the domain declares them, as
         before.
       rationale:
-        DS-1379, the Owner's decisions of 2026-12-22: each domain has its own severities, so they are not three for all.
+        DS-1379: each domain has its own severities, so they are not three for all.
         A misspelt one was one more severity, which failed nothing.
       tags: dd, grammar
     }
@@ -3474,7 +3466,7 @@ package driftdomain@drift {
         In a list, an enum's value is written bare, as anywhere else, and a bare name that is none is refused at its
         place: it was read and then refused with no place when evaluated.
       rationale:
-        DS-1379, the Owner's decisions of 2026-12-22: the engine in dd is for dd meaning and the tests, and the
+        DS-1379: the engine in dd is for dd meaning and the tests, and the
         diagnostics on data are the generated face's. Two ways of writing one thing, and two of finding it, would drift
         apart.
       tags: dd, grammar, check
@@ -3504,7 +3496,7 @@ package driftdomain@drift {
         driftspec's domain at the commit driftspec.pin names, which writes drawn blocks and neither notation nor
         palette.
       rationale:
-        DS-1353, the Owner's decision 3 of 2026-12-20: drawn replaces notation and palette, which no tool read. They
+        DS-1353: drawn replaces notation and palette, which no tool read. They
         stayed while driftspec's domain, which driftdomain's tests read at the pin, still wrote them; driftspec moved
         to drawn in DS-1353's step 2, so the pin moves and they go.
       tags: dd, grammar
@@ -3530,9 +3522,8 @@ package driftdomain@drift {
         ref's bounds…). Each new finding carries the key of that change; each predicted instance shows a new finding;
         a retyped attribute breaks the values the new type refuses.
       rationale:
-        code-f3 on DS-1045's plan, after the prototype showed checks, not the schema, add most findings in dd's
-        history: observed = predicted from the schema alone was false by construction. A behaviour dd meaning
-        delivers, so a requirement (code-f3).
+        DS-1045: in dd's history it is the checks, not the schema, that add most findings, so what is predicted from the
+        schema alone cannot equal what is observed.
       tags: dd, delta, meaning
       note: dd's own (REQ-01677-2): dd meaning, what a domain's change means
     }
@@ -3541,7 +3532,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-01490-1
       title: An integration test confirms every new finding of the fixture is put down to a change with its key and every predicted instance shows one
-      text: DS-1045. Over dd's own history the same holds on every pair today's dd checks (27 of 37, both corpora), shown in the MR.
+      text: DS-1045. Over dd's own history the same holds on every pair today's dd checks (27 of 37, both corpora).
       method: test
       tests:
         tests/integration/drift/dd/test_dd_meaning.cpp::TestDdMeaning.PutsEveryNewFindingDownToOneChangeAndShowsEveryPrediction
@@ -3702,7 +3693,7 @@ package driftdomain@drift {
         the relations and before any rule, each instance once per held attribute, so the pass costs the same per
         instance at any depth. A domain whose held attribute no contains ref can hold is refused when it is loaded.
       rationale:
-        DS-962, the Owner 2026-12-08 ("extiende drift domain para cubrir todas las carencias"): driftspec's language
+        DS-962: driftspec's language
         is held by the box that holds it unless it says otherwise (Derivation::fillLanguages), which .dd could not
         say (gap 3 of the driftspec domain). Measured with prueba.instructions, 5,000 to 40,000 boxes, a chain as
         deep as the boxes and a wide tree: about 1,700 instructions per box, doubling with the boxes, the same at
@@ -3720,7 +3711,7 @@ package driftdomain@drift {
         is refused when the domain is loaded: it takes a collection.
       rationale:
         DS-973: W-LANGUAGE-UNKNOWN names the first well-known language a written name is one edit from, in the
-        enum's order. One capability per requirement (code-f3).
+        enum's order.
       tags: dd, expressions
     }
 
@@ -3743,7 +3734,7 @@ package driftdomain@drift {
         it, for the engine and the generated store alike.
       rationale:
         DS-973: a box's language is written as a comma-separated text, and ds cuts it as driftcore's
-        splitTrimmed does. One capability per requirement (code-f3).
+        splitTrimmed does.
       tags: dd, expressions
     }
 
@@ -3770,8 +3761,7 @@ package driftdomain@drift {
       rationale:
         DS-1088: ds export joins a rule's claims with "; ", and a claim's own text may hold a ; between quotes (holds
         name(c) matches "^[^;]+$"); counting the claims at every ; made one claim two. A comment never enters a clause's
-        text (DS-1088's census), so the quotes are the only place a ; is a claim's own. One capability per requirement
-        (code-f3).
+        text (DS-1088's census), so the quotes are the only place a ; is a claim's own.
       tags: dd, expressions
     }
 
@@ -3795,7 +3785,7 @@ package driftdomain@drift {
         gives it, for the engine and the generated store alike.
       rationale:
         DS-973: ds keeps a box's languages in a std::set: one language written twice is one language, and the
-        first is the least. One capability per requirement (code-f3).
+        first is the least.
       tags: dd, expressions
     }
 
@@ -3817,8 +3807,7 @@ package driftdomain@drift {
         entities it gives the group's first instance, as before; rest(x) over a list gives the list without its
         first value.
       rationale:
-        DS-973: W-LANGUAGE-UNKNOWN judges the first of a box's languages, as ds does. One capability per
-        requirement (code-f3).
+        DS-973: W-LANGUAGE-UNKNOWN judges the first of a box's languages, as ds does.
       tags: dd, expressions
     }
 
@@ -3842,7 +3831,7 @@ package driftdomain@drift {
         is loaded.
       rationale:
         DS-973: W-LANGUAGE-UNKNOWN builds one of three messages, and the misspelling's near name is absent in
-        the other two cases. One capability per requirement (code-f3).
+        the other two cases.
       tags: dd, expressions
     }
 
@@ -3865,7 +3854,7 @@ package driftdomain@drift {
         refused then.
       rationale:
         DS-973: the well-known languages are written once, as the enum language, and the check reads them from
-        there. One capability per requirement (code-f3).
+        there.
       tags: dd, expressions
     }
 

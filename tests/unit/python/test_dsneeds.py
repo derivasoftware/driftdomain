@@ -16,7 +16,7 @@ class TestDsNeeds:
         assert needs.needs({}) == []
 
     def test_needs_each_step_that_writes_a_field_the_checks_read(self):
-        """DS-1070 (w2:pS): derivation writes language, failures escape.<name>; a check over every field needs each
+        """DS-1070: derivation writes language, failures escape.<name>; a check over every field needs each
         step that writes one."""
         assert DsNeeds(STEPS, {"language"}).needs({}) == ["derivation"]
         assert DsNeeds(STEPS, {"escape.read"}).needs({}) == ["failures"]

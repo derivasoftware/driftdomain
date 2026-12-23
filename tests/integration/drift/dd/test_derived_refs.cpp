@@ -1,4 +1,4 @@
-// Derived refs, end to end (DS-1084, the Owner's decision 3 of 2026-12-11: derived marks are declared in .dd): a ref
+// Derived refs, end to end (DS-1084: derived marks are declared in .dd): a ref
 // marked derived, after its base or with none, is a derived relation kind in dd facts and every other ref a written
 // one; a domain that names a ref or a base derived is refused.
 #include <gtest/gtest.h>

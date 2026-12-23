@@ -11,7 +11,7 @@ from driftdomain.ir.names import Names
 class DsExpressions:
     """A check's expressions over one entity of ds's model, written to cost no more than ds's own: a field is read
     once, by reference, through a key made once (a function-local static), and absent with no default it skips the
-    binding (IR.md decision 5); a literal compares as a C string; a ref or an inverse is a set of the ids it
+    binding, as in the engine; a literal compares as a C string; a ref or an inverse is a set of the ids it
     reaches, views into the model's own relations in a hash set, made once per walk (`visitOfKind`, nothing copied). Anything
     else is refused, naming the form. `reads` (in the order first read), `keys` and `sets` gather what the
     expressions need, for DsChecks to write ahead of them."""

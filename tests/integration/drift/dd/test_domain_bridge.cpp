@@ -1,6 +1,6 @@
 // A third domain composes two, both untouched (DS-1004): driftspec's domain and a cinema, and a bridge
 // whose layers relate them and extend driftspec's requirement from outside. A domain not loaded is an external
-// dependency: its kinds are no finding and it is listed in not_read (the Owner's rule 3).
+// dependency: its kinds are no finding and it is listed in not_read.
 #include <gtest/gtest.h>
 
 #include <filesystem>

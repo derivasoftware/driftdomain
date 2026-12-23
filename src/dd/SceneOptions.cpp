@@ -70,7 +70,7 @@ std::string SceneOptions::node(const std::string& name, const Json& ir, const dr
     const std::string id = SceneFacts::text(domain, "name") + ":" + name;
     if (has(id)) found.push_back(id);
   }
-  if (found.size() > 1)  // a name boxed in two domains is not picked silently (w2:pC's review)
+  if (found.size() > 1)  // a name boxed in two domains is not picked silently
     throw LoadError("--focus " + name + " names a box in more than one domain (" + found.at(0) + ", " + found.at(1) +
                     "): give domain:name");
   return found.empty() ? std::string() : found.at(0);

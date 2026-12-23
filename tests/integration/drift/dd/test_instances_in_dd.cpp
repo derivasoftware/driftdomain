@@ -59,7 +59,7 @@ TEST(TestInstancesInDdOne, NamesAFileReadAloneByItsNameAndRefusesABareKindWhenSe
 }
 
 TEST(TestInstancesInDdOne, DdCheckRefusesInstancesItCannotReadWithTwoNotOne) {
-  // 1 says a finding fails the check; a document it cannot read is refused (DS-963, w2:p23 on !37)
+  // 1 says a finding fails the check; a document it cannot read is refused (DS-963)
   const fs::path dir = support::Scratch::own() / "dd-unreadable";
   support::Scratch::writeAt(dir / "x.dd", "requirement REQ-00001-1 {\n  title: \n");
   const std::string domain = (fs::path(DD_INSTANCE_FIXTURES) / "domain").string();

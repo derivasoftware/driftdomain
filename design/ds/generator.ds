@@ -15,7 +15,7 @@ package driftdomain@driftdomain {
       written, the clauses as text and the looks: a domain moved, commented or restyled keeps its fingerprint, and one
       that declares anything else has another. DomainFingerprint gives the same of any document dd read writes.
     rationale:
-      DS-1379 (the Owner, 2026-12-22): dd-live shows what the installed wheel finds and has to tell one of another
+      DS-1379: dd-live shows what the installed wheel finds and has to tell one of another
       version. The wheel's version number does not: a domain changes many times between two of them.
     tags: dd, python, generator, live
   }
@@ -54,7 +54,7 @@ package driftdomain@driftdomain {
         Nothing generated on Linux changes. The TypeScript face, the counts of instructions and AddressSanitizer stay
         Linux's.
       rationale:
-        The Owner's tools run on Windows, and dd is tried there, outside deriva (2026-12-22).
+        dd and what it generates are used on Windows.
       tags: dd, generator, packaging, windows
     }
 
@@ -137,17 +137,18 @@ package driftdomain@driftdomain {
         version.json's version publishes nothing. It takes driftcore and driftspec's domain from GitHub, at the commits
         this repository pins. docs/windows.md goes from the release to a wheel of the reader's own domain.
       rationale:
-        dd is tried on a machine outside deriva, which reaches neither its GitLab nor its registry (the Owner, 2026-12-22).
+        dd is used on machines that reach neither the GitLab it is developed on nor its package registry.
       tags: dd, packaging, windows
     }
 
-    verification VER-01772-1 {
+    verification VER-01772-2 {
       status: approved
       @requirement REQ-01772-1
-      title: The flow is seen to pass on both systems and its release to hold the four wheels, and the Owner installs them on a clean Windows machine following the guide
+      title: The flow is seen to pass on both systems and its release to hold the four wheels, and they are installed on a clean Windows machine following the guide
       text:
         DS-1370. Read on GitHub: the run of the tag, each job passed and no test of the Python face or of the wheel skipped,
-        and the release's files. The guide is followed from its first step on a Windows machine with nothing of deriva's.
+        and the release's files. The guide is followed from its first step on a Windows machine that has none of the family's
+        tools and reaches none of its servers.
       method: inspection
     }
 
@@ -184,20 +185,19 @@ package driftdomain@driftdomain {
       @refines REQ-01677-2
       title: driftdomain shall be installable from a linux x86_64 wheel that gives the dd command as a driftdomain script and the Python generators, naming its version and the git sha it was built from
       text:
-        pip install driftdomain (project 69's registry) installs one py3-none-linux_x86_64 wheel, built on the fleet's
+        pip install driftdomain (from the project's registry) installs one py3-none-linux_x86_64 wheel, built on its CI's
         runners (their glibc; not a manylinux wheel). A driftdomain script runs the dd command the wheel ships, and no
         script is named dd, which would shadow coreutils' dd in every venv the wheel is installed in; python -m driftdomain.ir and python -m driftdomain.ir.dsgenerator run as in a
         checkout and find the clang-format style in the package; a domain and its mapping are the tool's own, named
         on the command line (driftspec's, DS-1190). driftdomain.installed.Installed names where dd is, the version (version.json's, the one every merge request bumps)
         and the git sha the wheel was built from, written in BUILD_INFO as its first and second lines; a generated
         file's header names that version. The notices of the third-party code compiled into dd (driftcore,
-        tree-sitter, JSON for Modern C++) travel with it. Every merge to main publishes its version; until the Owner
-        sets driftdomain's own licence the publish job is manual.
+        tree-sitter, JSON for Modern C++) travel with it. A version is published from main by a job
+        started by hand.
       rationale:
         DS-979, the step before DS-970: driftspec's CI regenerates the files generated from the driftspec domain and
         fails on any diff, and to do it installs driftdomain at a pinned version instead of cloning and building it.
-        Decided by code-f3 on 2026-12-08: published on every merge to main, linux x86_64 only, checked by version
-        with the git sha second. driftdomain's own licence file is the Owner's call and is not in the wheel yet.
+        What is installed is checked by its version first and by its git sha second.
         DS-1190: the driftspec domain and its mapping move into driftspec, so the wheel carries none.
       tags: dd, generator, packaging
       note: dd's own (REQ-01677-2): how dd ships, its wheel
@@ -223,7 +223,7 @@ package driftdomain@driftdomain {
         the wheel's driftdomain script reads compiles with a C++20 compiler given the generated folders and that one
         include folder, and its command writes the findings the engine writes.
       rationale:
-        DS-981, w2:p23's note on driftdomain !16 (DS-979): the wheel gave the generators but not what their output
+        DS-981: the wheel gave the generators (DS-979) but not what their output
         compiles against, so a consumer generating a store still needed a checkout.
       tags: dd, generator, packaging
       note: dd's own (REQ-01677-2): how dd ships, the store's headers in its wheel
@@ -280,12 +280,12 @@ package driftdomain@driftdomain {
         build/python.
       rationale:
         DS-1327 (under DS-1180): the live server is driftcore's and generic; only ds had a tool for it, so a domain
-        could only be seen as a fixed page (dd scene -f html). The places are dd's (DS-1328, the Owner, 2026-12-19:
+        could only be seen as a fixed page (dd scene -f html). The places are dd's (DS-1328:
         dd keeps where each declaration is written, no tool scans the .dd text for it). A finding with no subject (a
         check with no for) is at the check, in the domain's files. The wheel carries drift_core as driftspec's does, from the driftcore dd is built on: both pin the
         same driftcore (driftcore's RELEASING.md, case 1), so the copy either wheel installs last is the same. The
-        viewer's defects with domains that are not ds's (arrows, cut names, ds's vocabulary) are driftcore's, carded
-        apart. DS-1379 (the Owner, 2026-12-22): dd check decides the rules of the design and needs no data; what the
+        viewer's defects with domains that are not ds's (arrows, cut names, ds's vocabulary) are driftcore's.
+        DS-1379: dd check decides the rules of the design and needs no data; what the
         diagnostics find in the data is the generated face's to say, so the findings are the wheel's and no longer dd's.
       tags: dd, live, viewer, cli, packaging
       note: dd's own (REQ-01677-2): one of its use cases on the core's viewer service
@@ -319,7 +319,7 @@ package driftdomain@driftdomain {
         that refuses the instances, and one that fails, are the session's error. A folder with no instances runs none and
         warns of nothing.
       rationale:
-        DS-1379 (the Owner, 2026-12-22): the diagnostics are what the generated face finds in the data, and the viewer
+        DS-1379: the diagnostics are what the generated face finds in the data, and the viewer
         shows those of the wheel its reader has. When it is missing or of another version the viewer says so and shows none.
       tags: dd, live, viewer, wheel, rules
     }
@@ -345,7 +345,7 @@ package driftdomain@driftdomain {
         clauses and whether it was decided; what breaks it carries what the rule binds and the line of the .dd it is at. A
         rule of dd's metadomain is at no file of the folder.
       rationale:
-        DS-1379 (the Owner, 2026-12-22): the rules of the domain are seen too, not only its diagnostics, on the card of
+        DS-1379: the rules of the domain are seen too, not only its diagnostics, on the card of
         the concept they speak of and in the panel, told apart and with the state dd check gives them.
       tags: dd, live, viewer, rules
     }
@@ -370,7 +370,7 @@ package driftdomain@driftdomain {
         rule's scope is the kind its first binding is for (an instance's, a group's or a cycle's), none for a check
         with no for or whose first binding ranges over a collection.
       rationale:
-        DS-1374 (the Owner, 2026-12-22): the bottom panel listed the domain's checks, its errors and warnings, but not
+        DS-1374: the bottom panel listed the domain's checks, its errors and warnings, but not
         their logic, as ds's does its rules'. The card is driftcore's, which shows the clauses a tool gives (its
         REQ-01775-1), so dd's rules look as ds's.
       tags: dd, live, viewer, rules
@@ -395,7 +395,7 @@ package driftdomain@driftdomain {
         --clauses gives it (REQ-01782-2), named by its code, its scope the entity or trait it is for. Its identity is the
         one dd scene gives it, so the one pressed on a kind's card opens its own.
       rationale:
-        DS-1375 (the Owner, 2026-12-22): a kind's card in the logic perspective lists what applies to it, and the one
+        DS-1375: a kind's card in the logic perspective lists what applies to it, and the one
         pressed opens its logic in the bottom panel. DS-1379: no trait nor member declares a rule of its own any more.
       tags: dd, live, viewer, rules
     }
@@ -626,9 +626,9 @@ package driftdomain@driftdomain {
         BehaviourChecks, one module, and at FieldValueChecks, every module's kinds. Each is counted on its second
         run in a checkout: the first also compiles driftdomain's Python bytecode, once per checkout.
       rationale:
-        DS-1184: generation time had no number. It is a build step, not a
+        Generation time had no number. It is a build step, not a
         cost of the tools the code runs in, so it gets its own budget, counted in instructions as CST-00001-3 counts
-        ds's commands. On 2026-12-15: dd read 87.7 million; BehaviourChecks 245 million and FieldValueChecks 220
+        ds's commands. Measured in DS-1184: dd read 87.7 million; BehaviourChecks 245 million and FieldValueChecks 220
         million, of which starting Python is 35 million; ds's ten classes and the read together about 2.4 billion.
         The budgets are half again those, the margin CST-00001-3's budgets take. Formatting the written files
         (clang-format, another tool, run by ds's regenerate.py) is not counted.
@@ -654,9 +654,8 @@ package driftdomain@driftdomain {
         cycle's closing ref is written, when written, else at its subject; `place at` an entity, at that entity's
         line, at the subject when it reads an absent or is unlocated; the generated store reads ref_locations and its
         cycle walk keeps each edge's place, as dd check's. dsexport writes ref_locations from ds's relations, and
-        takes the attribute holding a kind's written name from the mapping's written_name, said once (w2:pC's !51
-        review). The ds generator refuses a placed check until it binds members and cycles (DS-1049, DS-1051).
-      rationale: DS-953 consolidation, C2 (code-f3); the generated store and dd check give one findings document.
+        takes the attribute holding a kind's written name from the mapping's written_name, said once. The ds generator refuses a placed check until it binds members and cycles (DS-1049, DS-1051).
+      rationale: DS-953: the generated store and dd check give one findings document.
       tags: dsgenerator, store, driftspec
     }
 
@@ -676,7 +675,7 @@ package driftdomain@driftdomain {
       @refines REQ-01678-1
       title: The driftspec domain shall hold a step's and a method's written name as a required label attribute, read by W-WALK-EMPTY's and E-DATACLASS-ABSTRACT's messages, and the ds generator shall write it as ds's Entity::name and name an entity without diagram: only in the codes whose messages ds writes so
       text:
-        DS-1047, gap 1 of the language-gaps proposal (Owner, 2026-12-10). A step's label is the name written after
+        DS-1047. A step's label is the name written after
         step, which ds keeps as Entity::name, not among its fields: required, as ds's grammar always writes one.
         W-WALK-EMPTY's step messages read "{s} ({s.label}) ...", as WalkthroughCheck writes them. dsexport writes
         the label from the export's name. The mapping's written_name (Step: label) makes the generator read it as
@@ -688,8 +687,8 @@ package driftdomain@driftdomain {
         ds keeps as Entity::name and MemberBinder's E-DATACLASS-ABSTRACT message writes (Method: label, DS-1062):
         under a holder dsexport names in full, the member is still said by its own name.
       rationale:
-        DS-953 consolidation, C1 (code-f3): W-WALK-EMPTY conforms, in dd and generated; codes that generate and
-        conform, 10 to 11 of 15.
+        DS-953: ds keeps the name written after step or method apart from the fields, and its messages say it. A domain
+        that did not hold it could not give ds's words for W-WALK-EMPTY and E-DATACLASS-ABSTRACT.
       tags: dsgenerator, driftspec
     }
 
@@ -719,8 +718,8 @@ package driftdomain@driftdomain {
         it does not is refused, and so is a value that may be absent under a binding over unknown. A regex written twice
         is one. Each helper and include is written only where used.
       rationale:
-        DS-953 (code-f3): W-LANGUAGE-UNKNOWN, the one code left that dd already conforms on; conforming codes that
-        generate, 9 to 10. The four others wait on the Owner's language gaps.
+        DS-953: dd check already gives ds's findings for W-LANGUAGE-UNKNOWN, so its checks are generated too; their
+        calls, unique, split, members, stem and one-edit-apart, are what the generator could not write yet.
       tags: dsgenerator, driftspec
     }
 
@@ -755,7 +754,7 @@ package driftdomain@driftdomain {
         matched by its name, whatever kind writes it: a step needed when it need not be, never one missed. ds sorts its
         findings (Model::sortFindings), so the order the steps run in changes nothing a check says; what a family needs
         is only that what it reads is made.
-      rationale: The precondition REQ-01434-1 left for the ds side (E-MSG-ARITY reads calls, made in BehaviourTyping::call), said by the generator for every family rather than remembered (code-f3, DS-953).
+      rationale: The precondition REQ-01434-1 left for the ds side (E-MSG-ARITY reads calls, made in BehaviourTyping::call), said by the generator for every family rather than remembered (DS-953).
       tags: dsgenerator, driftspec
     }
 
@@ -811,7 +810,7 @@ package driftdomain@driftdomain {
         != too, compares numbers; plural(n, one, many); a number a message names is written as std::to_string writes
         it. In ds itself the calls relation is made in BehaviourTyping::call, so a generated arity check runs after
         it: for the ds-side wiring, DS-1070, not here.
-      rationale: DS-953 consolidation, C6 (code-f3); conforming codes that generate, 14 to 15 of 15.
+      rationale: DS-953: with it every code the driftspec domain checks is generated from the domain.
       tags: dsgenerator, driftspec
     }
 
@@ -844,7 +843,7 @@ package driftdomain@driftdomain {
         in order, the first again at the end, as ds writes them. A second binding, a where, an assertion, any other
         value or place is refused, named.
       rationale:
-        DS-953 consolidation, C5 (code-f3); conforming codes that generate, 12 to 14. ds walks R whole, once; the
+        DS-953: ds walks R whole, once; the
         generator walks it once per check, over K's kinds. The two find the same cycles, the same paths, in the same
         order, because ds builds no edge of R between two kinds: its Linker::kindAllowed refuses, E-RELATION-KIND, any
         relation the metamodel does not join (refines from a requirement to a requirement; inherits paired class to
@@ -881,7 +880,7 @@ package driftdomain@driftdomain {
         (Method: label), which the generator reads as m.name, ds's Entity::name (REQ-01410-1); the domain splits no
         name, so a dotted holder (dsexport's full names, !57) changes nothing (DS-1062). place at m reports at m's
         location, the subject still c; a place at a cycle's closing edge is a cycle binding's (REQ-01433-1).
-      rationale: DS-953 consolidation, C3 (code-f3); conforming codes that generate, 11 to 12.
+      rationale: DS-953: E-DATACLASS-ABSTRACT is about a class and is found at one of its members, so a check has to bind both.
       tags: dsgenerator, driftspec
     }
 
@@ -905,8 +904,8 @@ package driftdomain@driftdomain {
         when one of those kinds is the module's, and asks it of those alone. {x} over a base is a diagram's name when
         a kind descending from it is one ds names so. A base no kind of ds descends from is refused, named.
       rationale:
-        DS-953, W-FIELD-UNKNOWN, card 2 of 2 (code-f3): its 12 checks generate, and the code conforms: conforming
-        codes that generate, 8 to 9.
+        DS-953: the last two of W-FIELD-UNKNOWN's 12 checks are over a base (REQ-01335-1 has the others), and no entity
+        of ds is of a base, so each is asked of the kinds under it.
       tags: dsgenerator, driftspec
     }
 
@@ -935,7 +934,7 @@ package driftdomain@driftdomain {
         each entity's fields in the order ds says them, by name.
       rationale:
         The second half of DS-1109: ds's StructureCheck::checkFields replaced by the module generated from the domain
-        (driftspec MR 2), its output identical.
+        in driftspec, its output identical.
       tags: dsgenerator, driftspec
     }
 
@@ -995,8 +994,9 @@ package driftdomain@driftdomain {
         entity, expected ones too; an expected entity never writes a field (ExtensionBinder, Linker), so the walk
         that passes them says the same.
       rationale:
-        DS-953, W-FIELD-UNKNOWN, card 1 of 2 (code-f3): 10 of its 12 checks generate, those over a kind of ds; the
-        two over a base, common.artefact and common.structure, are card 2.
+        DS-953: W-FIELD-UNKNOWN is about the fields a kind does not declare, which no other form names. These are 10 of
+        its 12 checks, those over a kind of ds; the two over a base, common.artefact and common.structure, are
+        REQ-01336-1's.
       tags: dsgenerator, driftspec
     }
 
@@ -1125,8 +1125,7 @@ package driftdomain@driftdomain {
         re-recorded after a ds release. The instance document is written one compact instance a line, the form dd
         reads soonest, a diff still one instance a line (DS-1168).
       rationale:
-        w2:p23 and w2:pC on !43: the case was recorded by a script outside the repository, so nobody could
-        regenerate it.
+        The case was recorded by a script outside the repository, so nobody could regenerate it.
       tags: dsexport, driftspec
       note: dd's own (REQ-01677-2): the dsexport path, retires with DS-1192
     }
@@ -1247,11 +1246,10 @@ package driftdomain@driftdomain {
         It takes no --codes.
       rationale:
         DS-1189: ds hand-wrote 20 of its 25 kinds while dd generated the same
-        tables module by module and ds did not use them; measured against ds export on 2026-12-15 they differed in
+        tables module by module and ds did not use them; measured against ds export they differed in
         order, top, identity, a family's key, the written name, 2 field orders and the domain's own text. The order,
-        the families and the field orders are the generator's side and live in the mapping (Owner, 2026-11-28), kept
-        to data so the generator stays small (code-f3, 2026-12-15: phase 2 is being reframed). The domain's text now
-        reads as ds's, no card references in it.
+        the families and the field orders are the generator's side and live in the mapping, kept to data so the
+        generator stays small. The domain's text now reads as ds's.
       tags: dsgenerator, driftspec
     }
 
@@ -1336,7 +1334,7 @@ package driftdomain@driftdomain {
         names neither, as driftdomain's own file needs (dd's, generated in the same tree as its generator). The same
         IR gives the same bytes.
       rationale:
-        DS-1353, the Owner's decisions of 2026-12-20 (8 and 10): one generator for every tool, dd as ds; each source at
+        DS-1353: one generator for every tool, dd as ds; each source at
         its block, so the viewer's hover names the .dd where the default look is changed, not a generated file nobody
         edits. The core matches kind as written and knows no domain's descent, so the generator writes it.
       tags: generator, scene, style, drift-family
@@ -1369,7 +1367,7 @@ package driftdomain@driftdomain {
         copies: 0 when all are the same, 1 naming each that differs, 77 saying why when no dd is found. With --write it
         writes them in place. The regenerate job installs the wheel the pipeline built and runs it.
       rationale:
-        DS-1353, the Owner's decision 8 (2026-12-20): dd works as ds does, so its generated layer is checked in and
+        DS-1353: dd works as ds does, so its generated layer is checked in and
         regenerated by a tool, as driftspec's tools/regenerate.py does with ds's, and a job holds it up to date, with
         no bootstrap of dd in CMake. The files name no revision: the generator and the domain are in the same commit.
       tags: generator, ci, dd
@@ -1401,8 +1399,8 @@ package driftdomain@driftdomain {
         What dd's own domain finds wrong in a correct one is a fault of that domain or of dd: the frictions this looks
         for. dd reads both its domain and the others, so a fault of its reader could hide itself: what an earlier
         version found is kept in the repository and a change of it is seen in the merge request's diff. Building the
-        earlier version's wheel in each pipeline would show the same and cost it more than two minutes. The Owner,
-        2026-12-23: each repository is self-contained and has what matters to it.
+        earlier version's wheel in each pipeline would show the same and cost it more than two minutes. The repository
+        is self-contained: the job holds the domains it has and reads no other repository's.
       tags: dd, ci, metadomain, packaging
     }
 
@@ -1690,7 +1688,7 @@ package driftdomain@driftdomain {
         from it is not abstract unless it says so, and its instances load and are checked as before.
       rationale:
         DS-974, the generator's side of REQ-00952-1, so a domain with an abstract kind (the driftspec domain's box and
-        common.artefact) generates. code-f3: a small MR right after !14, so DS-964 part 2 is not delayed.
+        common.artefact) generates.
       tags: dd, generator, kinds
     }
 
@@ -1740,7 +1738,7 @@ package driftdomain@driftdomain {
         domain's enum e in the order declared, a list made once; a name that is no enum of the domain is refused.
       rationale:
         DS-973, the generator's side of REQ-00944-1 (first where), 00945-1 (split), 00947-1 (unique), 00949-1 (if) and
-        00950-1 (members). The forms are written in DS-964 part 2 (driftdomain !18); this holds them, by a golden over
+        00950-1 (members). The forms are written in DS-964; this holds them, by a golden over
         tests/fixtures/engine/forms (one check per form), to the engine's findings byte for byte.
       tags: dd, generator
     }
@@ -1780,7 +1778,7 @@ package driftdomain@driftdomain {
         which that text leaves out. param_records is not written as an
         attribute of its own.
       rationale:
-        DS-953 C4, route A (code-f3): ds's export now carries the parameters its binder parsed, so no reader parses the
+        DS-953: ds's export now carries the parameters its binder parsed, so no reader parses the
         text again and a default reaches dd from ds, not from a hand-written overlay.
       tags: dsexport, driftspec
       note: dd's own (REQ-01677-2): the dsexport path, retires with DS-1192
@@ -1820,8 +1818,8 @@ package driftdomain@driftdomain {
         refuses one attribute name held with two types.
       rationale:
         DS-962: a domain's held values must read the same through the engine and through the code generated from
-        the domain, or a tool built on the generated code would see another model. Settled once and linear, by
-        the Owner's efficiency rule (DS-953).
+        the domain, or a tool built on the generated code would see another model. Settled once and in linear time
+        (DS-953).
       tags: generator, dd, containment
     }
 
@@ -2126,8 +2124,8 @@ package driftdomain@driftdomain {
         kept apart, and the entity itself.
         A store and all it holds are freed with its object: there is nothing to close.
       rationale:
-        The epic DS-1361's second face (the Owner, 2026-12-22): tools in TypeScript over a dd domain that check
-        themselves with the domain's own checks. The C layer (REQ-01760-1) as WebAssembly keeps one implementation of the
+        DS-1361's second face, for tools in TypeScript over a dd domain that check themselves with the domain's own
+        checks. The C layer (REQ-01760-1) as WebAssembly keeps one implementation of the
         store and its checks for the browser and Node, with no binary per platform. JavaScript with its types beside it
         is read by either with no build and asks nothing of a consumer's compiler options.
       tags: architecture, dd, generator, typescript, wasm

@@ -20,7 +20,7 @@ TEST(TestModel, QualifiesABareNameByItsDomain) {
 TEST(TestModel, TheBasesAreTheCoresKindTables) {
   for (const char* base : {"static", "dynamic", "logic", "view", "finding"}) EXPECT_TRUE(Model::isBase(base)) << base;
   EXPECT_FALSE(Model::isBase("req"));
-  EXPECT_FALSE(Model::isBase("artefact"));  // a trait now, lifecycle (METADOMAIN-2)
+  EXPECT_FALSE(Model::isBase("artefact"));  // a trait now, lifecycle (REQ-01683-1)
   EXPECT_FALSE(Model::isBase("relation"));  // a relation base, not an entity's
   const Json bases = Model::bases();
   EXPECT_EQ(bases["entities"], Json::array({"static", "dynamic", "logic", "view", "finding"}));
