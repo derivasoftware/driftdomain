@@ -19,13 +19,13 @@ domain driftspec {
     entity operation : static { trait traceable }
   }
 
-  check W-REQ-UNSATISFIED : warning {
+  diagnostic W-REQ-UNSATISFIED : warning {
     for artefacts.requirement r
     never empty(r.satisfied-by)
     message "{r} is satisfied by nothing"
   }
 
-  check N-REQ-SATISFIED-BY : note {
+  diagnostic N-REQ-SATISFIED-BY : note {
     for artefacts.requirement r, s in r.satisfied-by
     message "{r} is satisfied by {s}"
   }

@@ -43,11 +43,10 @@ driftdomain:kinds.ref placed-by {
   @target customer
 }
 
-driftdomain:logic.check placed-by-rule {
+driftdomain:logic.diagnostic placed-by-rule {
   code: "E-ORDER-NO-CUSTOMER"
   severity: "error"
-  quantifier: never
-  condition: "empty(o.placed-by)"
+  never: "o.placed-by = none"
   message: "{o} is placed by no customer"
   @bindings each-order
 }

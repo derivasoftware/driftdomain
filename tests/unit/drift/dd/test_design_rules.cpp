@@ -44,17 +44,17 @@ TEST(TestDesignRules, EveryWayADiagnosticReachesAConceptSilencesIt) {
   EXPECT_EQ(of("trait t", written, "static", trait), Warnings{});
   EXPECT_EQ(of("", "entity p : static {\n  trait t\n}\n" + trait + written, "p"), Warnings{});
   // an ancestor's
-  EXPECT_EQ(of("", "entity p : static {\n}\ncheck W-A : warning { for p x message \"m\" }", "p"), Warnings{});
-  // a check's for: the kind, a cycle, a group; with no for, what it ranges over
-  EXPECT_EQ(of(kRef, "check W-A : warning { for c x where empty(x.r) message \"m\" }"), Warnings{});
-  EXPECT_EQ(of(kRef, "check W-A : warning { for cycle x in r of c message \"m\" }"), Warnings{});
-  EXPECT_EQ(of(kRef, "check W-A : warning { for group g of c x by x.name message \"m\" }"), Warnings{});
-  EXPECT_EQ(of(kRef, "check W-A : warning { always any(c x) message \"m\" }"), Warnings{});
+  EXPECT_EQ(of("", "entity p : static {\n}\ndiagnostic W-A : warning { for p x message \"m\" }", "p"), Warnings{});
+  // a diagnostic's for: the kind, a cycle, a group; with no for, what it ranges over
+  EXPECT_EQ(of(kRef, "diagnostic W-A : warning { for c x where count(x.r) = 0 message \"m\" }"), Warnings{});
+  EXPECT_EQ(of(kRef, "diagnostic W-A : warning { for cycle x in r of c message \"m\" }"), Warnings{});
+  EXPECT_EQ(of(kRef, "diagnostic W-A : warning { for group g of c x by x.name message \"m\" }"), Warnings{});
+  EXPECT_EQ(of(kRef, "diagnostic W-A : warning { holds x is c message \"m\" }"), Warnings{});
 }
 
-TEST(TestDesignRules, ACheckThatOnlyReadsAConceptDoesNotReachIt) {
+TEST(TestDesignRules, ADiagnosticThatOnlyReadsAConceptDoesNotReachIt) {
   const std::string other = "entity o : static {\n}\n";
-  EXPECT_EQ(of(kRef, other + "check W-A : warning { for o x where any(c y) message \"m\" }"), kSilent);
+  EXPECT_EQ(of(kRef, other + "diagnostic W-A : warning { for o x holds y is c message \"m\" }"), kSilent);
   EXPECT_EQ(of(kRef, "entity o : c {\n}\ndiagnostic W-O : warning { for o x message \"m\" }\n"), kSilent);  // a descendant's is not its own
 }
 

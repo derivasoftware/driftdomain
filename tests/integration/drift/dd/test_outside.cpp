@@ -9,6 +9,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -19,7 +20,7 @@ class TestOutsideChecks : public ::testing::Test {
     const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "outside";
     std::ostringstream out;
     std::ostringstream err;
-    exit = drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "outside.instances.json").string()}, out, err);
+    exit = support::EngineCheck::run({(dir / "domain").string(), (dir / "outside.instances.json").string()}, out, err);
     const drift::dd::Json written = drift::dd::Json::parse(out.str());
     std::vector<std::string> found;
     for (const auto& f : written.at("findings"))

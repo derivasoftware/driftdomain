@@ -44,7 +44,7 @@ DOCUMENT = {"ir": "dd-ir/0", "domains": [{
         {"name": "grounds.old", "attributes": [], "refs": []}],
     "checks": [
         {"code": "W-ONE", "for": [{"var": "a", "entity": "beasts.animal"}], "location": at("zoo.dd", 20, 24),
-         "clauses": [["check", "W-ONE : warning"], ["for", "animal a"], ["never", "empty(a.diet)"], ["message", '"{a}; hungry"']]},
+         "clauses": [["diagnostic", "W-ONE : warning"], ["for", "animal a"], ["never", "count(a.diet) = 0"], ["message", '"{a}; hungry"']]},
         {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
 
 FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject": "zoo:REQ-00001-1",
@@ -135,7 +135,7 @@ class TestDeclarations:
     def test_a_rule_carries_its_checks_clauses_as_written_and_the_kind_it_is_for(self):
         found = live.Declarations(DOCUMENT, "/w").entities
         one, two = found["zoo:W-ONE#1"], found["zoo:W-TWO#2"]
-        assert one.clauses == [("check", "W-ONE : warning"), ("for", "animal a"), ("never", "empty(a.diet)"), ("message", '"{a}; hungry"')]
+        assert one.clauses == [("diagnostic", "W-ONE : warning"), ("for", "animal a"), ("never", "count(a.diet) = 0"), ("message", '"{a}; hungry"')]
         assert one.scope == "zoo:beasts.animal"
         assert (two.clauses, two.scope) == ([], "")  # a check with no for is of no kind
 
@@ -222,7 +222,7 @@ class TestWorkspace:
         assert (breach.bindings, breach.location.file, breach.location.line) == ([("e", "cat")], str(folder / "dom" / "zoo.dd"), 17)
         assert said.location.file == "driftdomain:rules.dd"  # the metadomain's: no file of the folder
         assert (one.kind, one.decided, one.scope) == ("diagnostic", False, "zoo:beasts.animal")
-        assert one.clauses[0] == ("check", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
+        assert one.clauses[0] == ("diagnostic", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
         assert model.breaches[one.id][0].location.file == str(folder / "inst" / "one.dd")
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):

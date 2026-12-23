@@ -261,6 +261,16 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "W-ORDER-HEAVY",
+          "severity": "warning"
+        },
+        {
+          "code": "N-TOOL-ORDERED",
+          "severity": "note"
+        }
+      ],
       "severities": [
         {
           "name": "error",

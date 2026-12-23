@@ -232,6 +232,16 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "W-REQ-UNSATISFIED",
+          "severity": "warning"
+        },
+        {
+          "code": "N-REQ-SATISFIED-BY",
+          "severity": "note"
+        }
+      ],
       "severities": [
         {
           "name": "error",

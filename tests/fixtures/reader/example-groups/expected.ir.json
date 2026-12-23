@@ -222,7 +222,17 @@
           }
         }
       ],
-      "words": {}
+      "words": {},
+      "codes": [
+        {
+          "code": "E-DUPLICATE-IDENTITY",
+          "severity": "error"
+        },
+        {
+          "code": "W-SCENARIO-TWICE",
+          "severity": "warning"
+        }
+      ]
     }
   ],
   "layers": []

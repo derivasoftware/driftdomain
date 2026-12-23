@@ -22,78 +22,78 @@ domain forms {
     attribute returns: text?
   }
 
-  check W-SPLIT : warning {
+  diagnostic W-SPLIT : warning {
     for item i where written(i.said)
     values { parts: join(split(i.said, ","), "|") }
     message "{i} splits into {parts}"
   }
 
-  check W-SPLIT-QUOTED : warning {
+  diagnostic W-SPLIT-QUOTED : warning {
     for item i where written(i.claims)
     values { parts: join(split-outside-quotes(i.claims, ";"), "|") }
     message "{i} claims {parts}"
   }
 
-  check W-EACH : warning {
+  diagnostic W-EACH : warning {
     for item i
     values { types: join(unqualified(each(i.params, "type")), "|") }
     message "{i} takes {types}"
   }
 
-  check W-UNQUALIFIED : warning {
+  diagnostic W-UNQUALIFIED : warning {
     for item i where written(i.type)
     values { idea: unqualified(i.type) }
     message "{i} is {idea}"
   }
 
-  check W-MEMBER : warning {
+  diagnostic W-MEMBER : warning {
     for box b, p in b.wants, m in member(b.base, p) where written(m.returns)
     values { r: m.returns }
     message "{b} wants {p}: {m} gives {r}"
   }
 
-  check W-MEMBER-NAMED : warning {
+  diagnostic W-MEMBER-NAMED : warning {
     for box b, m in member(b.base, "run")
     message "{b} runs {m}"
   }
 
-  check W-UNIQUE : warning {
+  diagnostic W-UNIQUE : warning {
     for item i where written(i.said)
     values { once: join(unique(split(i.said, ",")), "|") }
     message "{i} says {once} once each"
   }
 
-  check W-FIRST-OF-LIST : warning {
+  diagnostic W-FIRST-OF-LIST : warning {
     for item i
     values { f: first(i.tags) }
     message "{i} is tagged {f} first"
   }
 
-  check W-FIRST-WHERE : warning {
+  diagnostic W-FIRST-WHERE : warning {
     for item i
     values { f: first(t in i.tags where t != "z") }
     message "{i} has {f} as its first tag other than z"
   }
 
-  check W-COUNT-WHERE : warning {
+  diagnostic W-COUNT-WHERE : warning {
     for item i where count(i.params) > 0
     values { least: count(p in i.params where not written(p.default)), most: count(i.params), one: count(p in i.params where p.default == "1") }
     message "{i} takes {least} to {most}, {one} left as 1"
   }
 
-  check W-WRITTEN-FIELD : warning {
-    for item i where any(p in i.params where written(p.default))
+  diagnostic W-WRITTEN-FIELD : warning {
+    for item i where count(p in i.params where written(p.default)) > 0
     values { first: first(p in i.params where written(p.default)) }
     message "{i} writes a default first in {first}"
   }
 
-  check W-IF : warning {
+  diagnostic W-IF : warning {
     for item i
     values { v: if(written(i.said), i.said, "nothing") }
     message "{i} says {v}"
   }
 
-  check W-MEMBERS : warning {
+  diagnostic W-MEMBERS : warning {
     for item i where written(i.said)
     values { all: join(members(colour), "|") }
     message "{i} may be {all}"

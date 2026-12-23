@@ -20,6 +20,7 @@
 #include "drift/dd/SceneBuilder.hpp"
 #include "drift/dd/SceneLooks.hpp"
 #include "drift/dd/SceneWords.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -35,7 +36,7 @@ class TestDdScene : public ::testing::Test {
   /// The scene of a domain with its instances and what dd check finds in them, as the domain's wheel would say it.
   static std::vector<std::string> checked(const std::string& instances, const std::string& domain, const std::string& name) {
     std::ostringstream found, ignored;
-    Commands::run({"check", domain, instances}, found, ignored);
+    support::EngineCheck::run({domain, instances}, found, ignored);
     const std::string path = ::testing::TempDir() + "dd-scene-" + name + ".findings.json";
     std::ofstream(path) << found.str();
     return {"scene", "--instances", instances, "--findings", path, domain};
@@ -203,7 +204,7 @@ TEST_F(TestDdScene, DrawsEveryKindAndEveryCheckOfDriftspecAndEveryFindingOfAChec
     breaches += r.at("breaches").size();
   }
   std::ostringstream said;
-  Commands::run({"check", driftspec(), shop()}, said, ignored);
+  support::EngineCheck::run({driftspec(), shop()}, said, ignored);
   const Json found = Json::parse(said.str());
   std::size_t ofACheck = 0;
   for (const char* list : {"findings", "coverage"})

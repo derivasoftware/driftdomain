@@ -5,13 +5,13 @@ domain parts {
     ref uses -> part [0..*] : depends  inverse used-by
   }
 
-  check W-REACHES : warning {
+  diagnostic W-REACHES : warning {
     for part p, q in p.uses, r in q.uses
     binds r, p, r
     message "{p} reaches {r}"
   }
 
-  check W-REACHES-ALL : warning {
+  diagnostic W-REACHES-ALL : warning {
     for part p, q in p.uses, r in q.uses
     message "{p} reaches {r} through {q}"
   }

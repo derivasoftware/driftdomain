@@ -582,10 +582,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "check"
-        },
-        {
-          "type": "SYMBOL",
           "name": "diagnostic"
         },
         {
@@ -611,10 +607,6 @@
         {
           "type": "SYMBOL",
           "name": "tag"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "code"
         },
         {
           "type": "SYMBOL",
@@ -1789,39 +1781,6 @@
         }
       ]
     },
-    "check": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "check"
-        },
-        {
-          "type": "FIELD",
-          "name": "code",
-          "content": {
-            "type": "SYMBOL",
-            "name": "name"
-          }
-        },
-        {
-          "type": "STRING",
-          "value": ":"
-        },
-        {
-          "type": "FIELD",
-          "name": "severity",
-          "content": {
-            "type": "SYMBOL",
-            "name": "name"
-          }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_case"
-        }
-      ]
-    },
     "diagnostic": {
       "type": "SEQ",
       "members": [
@@ -2679,132 +2638,6 @@
         }
       ]
     },
-    "_case": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "{"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "for"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_binding"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_binding"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "where"
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "where",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_expression"
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "quantifier",
-                    "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "never"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "always"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "condition",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_expression"
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_told"
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "fix"
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "fix",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "string"
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "type": "STRING",
-          "value": "}"
-        }
-      ]
-    },
     "_told": {
       "type": "CHOICE",
       "members": [
@@ -3442,101 +3275,6 @@
             "type": "SYMBOL",
             "name": "type"
           }
-        }
-      ]
-    },
-    "code": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "code"
-        },
-        {
-          "type": "FIELD",
-          "name": "code",
-          "content": {
-            "type": "SYMBOL",
-            "name": "name"
-          }
-        },
-        {
-          "type": "STRING",
-          "value": ":"
-        },
-        {
-          "type": "FIELD",
-          "name": "severity",
-          "content": {
-            "type": "SYMBOL",
-            "name": "name"
-          }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "meaning",
-              "content": {
-                "type": "SYMBOL",
-                "name": "doc"
-              }
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "fix"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "fix",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "doc"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "note"
-                },
-                {
-                  "type": "FIELD",
-                  "name": "note",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "doc"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         }
       ]
     },

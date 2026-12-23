@@ -19,6 +19,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Json;
@@ -135,6 +136,14 @@ class TestMetadomain : public testing::Test {
     return code;
   }
 
+  static int check(const std::vector<std::string>& named, std::string& out, std::string& err) {
+    std::ostringstream o, e;
+    const int code = support::EngineCheck::run(named, o, e);
+    out = o.str();
+    err = e.str();
+    return code;
+  }
+
   static fs::path fixture(const std::string& name) { return fs::path(DD_METADOMAIN_FIXTURES) / name; }
 
   static inline std::map<std::string, Construct> constructs_;
@@ -183,16 +192,16 @@ TEST_F(TestMetadomain, DdReadGivesItsDocumentWithNoError) {
   EXPECT_EQ(document["domains"][0]["name"], "driftdomain");
 }
 
-TEST_F(TestMetadomain, DdCheckFindsNothingInADomainWrittenAsItsInstances) {
+TEST_F(TestMetadomain, TheEngineFindsNothingInADomainWrittenAsItsInstances) {
   std::string out, err;
-  EXPECT_EQ(run({"check", DD_METADOMAIN, fixture("shop.dd").string()}, out, err), 0) << out << err;
+  EXPECT_EQ(check({DD_METADOMAIN, fixture("shop.dd").string()}, out, err), 0) << out << err;
   EXPECT_TRUE(err.empty()) << err;
   EXPECT_EQ(Json::parse(out)["findings"], Json::array()) << out;
 }
 
-TEST_F(TestMetadomain, DdCheckFindsWhatABrokenDomainBreaks) {
+TEST_F(TestMetadomain, TheEngineFindsWhatABrokenDomainBreaks) {
   std::string out, err;
-  EXPECT_EQ(run({"check", DD_METADOMAIN, fixture("broken.dd").string()}, out, err), 1) << out << err;
+  EXPECT_EQ(check({DD_METADOMAIN, fixture("broken.dd").string()}, out, err), 1) << out << err;
   const Json findings = Json::parse(out)["findings"];
   std::vector<std::string> found;
   for (const Json& finding : findings)

@@ -82,9 +82,9 @@ TEST(TestExtensionClashes, RefusesAnExtendThatNamesNoDomainAtTheExtend) {
       << said;
 }
 
-/// A file with a bare name a check reads and a clash says both at once, one a line, in one refusal (DS-1001's and
+/// A file with a bare name a diagnostic reads and a clash says both at once, one a line, in one refusal (DS-1001's and
 /// DS-1004's refusals together).
-TEST(TestExtensionClashes, ARefusalHoldsTheClashesWithTheBareNamesAChecksReads) {
+TEST(TestExtensionClashes, ARefusalHoldsTheClashesWithTheBareNamesADiagnosticReads) {
   const std::string said = clashes(R"(layer l uses d {
   extend d:req {
     attribute status: text
@@ -92,10 +92,10 @@ TEST(TestExtensionClashes, ARefusalHoldsTheClashesWithTheBareNamesAChecksReads) 
 }
 domain e {
   entity thing { attribute n: int? }
-  check W-BARE : warning {
+  diagnostic W-BARE : warning {
     for thing t
-    never n > 1
-    message "{t}"
+    values { v: n }
+    message "{t} {v}"
   }
 })");
   EXPECT_NE(said.find("'n' is an attribute or ref, which no variable here binds"), std::string::npos) << said;

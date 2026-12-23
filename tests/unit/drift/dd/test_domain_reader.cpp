@@ -16,7 +16,7 @@ TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
       parsed.trees({{"a.dd",
                      "domain d {\n  module m {\n    entity e {\n      ref to -> other:x [1]\n    }\n  }\n  entity f {\n  }\n  words {\n "
                      "   f: \"eff\"\n  }\n"
-                     "  order { m.e }\n  code W-X : warning \"means\"\n}\n"}});
+                     "  order { m.e }\n  diagnostic W-X : warning \"means\"\n}\n"}});
   const Names names(trees);
   drift::dd::DiagnosticLogic logic(trees, names);
   DomainReader reader(names, logic);
@@ -36,7 +36,7 @@ TEST(TestDomainReader, ReadsADomainsItemsInTheOrderWritten) {
 TEST(TestDomainReader, ReadsACodesNoteAfterItsFix) {
   ParsedDd parsed;
   const std::vector<drift::dd::SyntaxTree> trees = parsed.trees(
-      {{"a.dd", "domain d {\n  code W-X : warning \"means\" fix \"do\" note \"of the code (DS-1)\"\n  code E-Y : error \"is\"\n}\n"}});
+      {{"a.dd", "domain d {\n  diagnostic W-X : warning \"means\" fix \"do\" note \"of the code (DS-1)\"\n  diagnostic E-Y : error \"is\"\n}\n"}});
   const Names names(trees);
   drift::dd::DiagnosticLogic logic(trees, names);
   DomainReader reader(names, logic);

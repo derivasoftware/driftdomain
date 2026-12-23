@@ -1,29 +1,14 @@
-// The logic a domain declares: rules of its design, diagnostics and checks of its instances, definitions, predicates and
+// The logic a domain declares: rules of its design, diagnostics of its instances, definitions, predicates and
 // renamed core checks. Their expressions are text.
 domain driftdomain {
   module logic {
-    entity check : logic "a code of the domain: the bindings it ranges over, its condition and its finding" {
-      attribute code: name "its code, the finding's"
-      attribute severity: name "its severity, one the domain declares"
-      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what it ranges over; none, one evaluation over the workspace"
-      attribute where: expression? "the bindings it keeps"
-      attribute quantifier: quantifier? "never or always; none, every binding kept is a finding"
-      attribute condition: expression? "what never or always holds"
-      ref values -> value-entry [0..*] : contains ordered "names its message reads"
-      attribute subject: expression? "report at: the finding's subject"
-      attribute place: expression? "place at: where the finding is written, apart from its subject (DS-1048)"
-      attribute binds: names = [] "the entities the finding binds besides its subject (DS-1126)"
-      attribute message: text? "what its finding says, {variables} filled"
-      attribute fix: text? "how to clear it"
-    }
-
     entity diagnostic : logic "a finding the domain's data may have (DS-1379): its code, once with its severity and texts, and a case that reports it; with neither, one more case of a code" {
       attribute code: name "its code, the finding's"
       attribute severity: name? "its severity, one the domain has; none, a case of a code declared elsewhere"
       attribute meaning: meaning? "what a finding of it means"
       attribute fix: meaning? "how to clear it"
       attribute note: meaning? "a note on the code itself"
-      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what the case ranges over"
+      ref bindings -> binding | element-binding | cycle-binding | group-binding [0..*] : contains ordered "for: what the case ranges over; none, one evaluation over the workspace"
       attribute where: expression? "the bindings it keeps: literals over the instances, as a rule's over the design"
       attribute holds: expression? "what holds of each: a finding of each binding with no answer"
       attribute never: expression? "what must never happen, instead of holds: a finding of each binding with one; with neither, of every binding kept"
@@ -78,12 +63,12 @@ domain driftdomain {
       attribute key: expression "what the members share"
     }
 
-    entity value-entry : logic "a name a check's message reads, and the expression it stands for" {
+    entity value-entry : logic "a name a diagnostic's message reads, and the expression it stands for" {
       attribute key: name "the name"
       attribute value: expression "the expression"
     }
 
-    entity predicate : logic "a named condition over typed parameters, callable in checks, recursive if it calls itself" {
+    entity predicate : logic "a named condition over typed parameters, callable in diagnostics, recursive if it calls itself" {
       attribute name: name "the predicate's name"
       ref parameters -> binding [1..*] : contains ordered "its typed parameters"
       attribute expression: expression "what it holds"

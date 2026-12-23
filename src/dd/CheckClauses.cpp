@@ -52,8 +52,8 @@ std::vector<TSNode> CheckClauses::tokens(TSNode node) {
 }
 
 bool CheckClauses::begins(const std::string& token) {
-  static const std::set<std::string> kWords = {"check",  "diagnostic", "for",   "where", "never",   "always", "holds",  "values",
-                                               "report", "place",      "binds", "message", "fix",     "note"};
+  static const std::set<std::string> kWords = {"diagnostic", "for",   "where", "never",   "holds", "values",
+                                               "report",     "place", "binds", "message", "fix",   "note"};
   return kWords.count(token) > 0;
 }
 

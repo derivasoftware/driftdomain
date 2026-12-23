@@ -1,8 +1,8 @@
 // What a generated domain's command does against the engine it replaces (DS-964, DS-953's rule): over an engine
 // case's instance document copied N and 2N times (each copy's names and tags renamed apart, its refs with them), the generated
-// <case>_check gives dd check's findings byte for byte, and its instructions grow less than 2^1.5 times when the
+// <case>_check gives the engine's findings byte for byte, and its instructions grow less than 2^1.5 times when the
 // document doubles, the generic complexity recogniser's bound for a superlinear site (SPIKE-complexity-2). It no longer
-// holds the command to dd check's instructions: both read the same JSON document, so that comparison measured the
+// holds the command to the engine's instructions: both read the same JSON document, so that comparison measured the
 // document's parse and load, not the generated checks (DS-1184). What the
 // generated checks cost where they run is ds's REQ-01656-1, counted inside ds check. Counted by prueba's hardware
 // counter (DDEV-1655), commands and all, never timed; where the machine or the build cannot count, the test skips
@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 
 #include "drift/dd/test/Counted.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Shell.hpp"
 
 #include <array>
@@ -23,6 +24,7 @@
 #include <nlohmann/json.hpp>
 #include <regex>
 #include <set>
+#include <sstream>
 #include <string>
 
 #if __has_include(<prueba/Instructions.hpp>)
@@ -110,14 +112,16 @@ TEST_P(TestGeneratedCost, GivesTheEnginesFindingsAndGrowsLinearly) {
   const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
   const fs::path dir = fs::temp_directory_path() / ("dd-generated-cost-" + std::string(name) + "-" + std::to_string(stamp));
   fs::create_directories(dir);
-  std::array<Run, 2> engine, generated;
+  std::array<Run, 2> generated;
   const auto start = std::chrono::steady_clock::now();
   for (int s = 0; s < 2; ++s) {
     const fs::path doc = dir / ("instances-" + std::to_string(s) + ".json");
     scaled(instances, 25 << s, doc);
-    engine[s] = run(std::string(DD_COMMAND) + " check " + domain + " " + doc.string());
+    std::ostringstream found, refused;
+    support::EngineCheck::run({domain, doc.string()}, found, refused);
+    ASSERT_EQ(refused.str(), "");
     generated[s] = run(std::string(check) + " " + doc.string());
-    EXPECT_EQ(generated[s].out, engine[s].out) << name << " copied " << (25 << s) << " times";
+    EXPECT_EQ(generated[s].out, found.str()) << name << " copied " << (25 << s) << " times";
   }
   const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   fs::remove_all(dir);

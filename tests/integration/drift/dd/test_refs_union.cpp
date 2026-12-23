@@ -12,6 +12,7 @@
 #include <string>
 
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -40,8 +41,8 @@ TEST_F(TestRefsUnion, ReadsAUnionAndAnyKindFromTheDdFiles) {
 TEST_F(TestRefsUnion, ChecksRefsNamingSeveralKindsOrAnyKind) {
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", engine("refs-union.ir.json").string(), engine("refs-union.instances.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {engine("refs-union.ir.json").string(), engine("refs-union.instances.json").string()}, out, err);
   // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
   EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(engine("refs-union.findings.json")));
@@ -50,32 +51,32 @@ TEST_F(TestRefsUnion, ChecksRefsNamingSeveralKindsOrAnyKind) {
 TEST_F(TestRefsUnion, RefusesAMemberReadThroughAUnionThatANamedKindLacks) {
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", engine("refused/union-member-missing.ir.json").string(), engine("empty.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {engine("refused/union-member-missing.ir.json").string(), engine("empty.json").string()}, out, err);
   EXPECT_EQ(code, 2);
-  EXPECT_EQ(err.str(), "dd: check W-ORDER-HEAVY: power is read through items, and shop:part has no power\n");
+  EXPECT_EQ(err.str(), "dd: diagnostic W-ORDER-HEAVY: power is read through items, and shop:part has no power\n");
   EXPECT_EQ(out.str(), "");
 }
 
 TEST_F(TestRefsUnion, RefusesAMemberReadThroughAUnionWhoseKindsTypeItDifferently) {
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", engine("refused/union-member-types.ir.json").string(), engine("empty.json").string()}, out, err), 2);
+  EXPECT_EQ(support::EngineCheck::run({engine("refused/union-member-types.ir.json").string(), engine("empty.json").string()}, out, err), 2);
   EXPECT_EQ(err.str(),
-            "dd: check W-ORDER-HEAVY: weight is read through items, whose kinds give it different types: shop:part gives a number, "
+            "dd: diagnostic W-ORDER-HEAVY: weight is read through items, whose kinds give it different types: shop:part gives a number, "
             "shop:tool gives text\n");
 }
 
 TEST_F(TestRefsUnion, RefusesAMemberReadThroughARefToAnyKind) {
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", engine("refused/any-kind-member.ir.json").string(), engine("empty.json").string()}, out, err), 2);
-  EXPECT_EQ(err.str(), "dd: check W-ORDER-HEAVY: weight is read through about, which names any kind: there is no kind to read it against\n");
+  EXPECT_EQ(support::EngineCheck::run({engine("refused/any-kind-member.ir.json").string(), engine("empty.json").string()}, out, err), 2);
+  EXPECT_EQ(err.str(), "dd: diagnostic W-ORDER-HEAVY: weight is read through about, which names any kind: there is no kind to read it against\n");
 }
 
 TEST_F(TestRefsUnion, RefusesAnInverseOnARefToAnyKind) {
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", engine("refused/any-kind-inverse.ir.json").string(), engine("empty.json").string()}, out, err), 2);
+  EXPECT_EQ(support::EngineCheck::run({engine("refused/any-kind-inverse.ir.json").string(), engine("empty.json").string()}, out, err), 2);
   EXPECT_EQ(err.str(), "dd: entity shop:order: ref about names any kind, so it has no inverse about-of\n");
 }

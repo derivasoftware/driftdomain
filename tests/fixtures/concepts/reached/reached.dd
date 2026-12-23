@@ -40,10 +40,10 @@ domain reached {
   diagnostic W-OUTER : warning { for outer x holds written(x.a) message "m" }
   diagnostic W-BASE : warning { for base x holds written(x.a) message "m" }
   diagnostic W-EXTENDED : warning { for extended x holds written(x.a) message "m" }
-  check W-BOUND : warning { for bound b where b.name matches "x" message "m" }
-  check W-CYCLED : warning { for cycle c in r of cycled message "m" }
-  check W-GROUPED : warning { for group g of grouped x by x.name message "m" }
-  check W-RANGED : warning { always any(ranged r) message "m" }
+  diagnostic W-BOUND : warning { for bound b where b.name matches "x" message "m" }
+  diagnostic W-CYCLED : warning { for cycle c in r of cycled message "m" }
+  diagnostic W-GROUPED : warning { for group g of grouped x by x.name message "m" }
+  diagnostic W-RANGED : warning { holds r is ranged message "m" }
 }
 layer over uses reached {
   extend reached:extended {

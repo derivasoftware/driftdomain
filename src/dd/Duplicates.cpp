@@ -40,8 +40,8 @@ void Duplicates::scope(const SyntaxTree& tree, TSNode node, const std::string& d
     } else if (t == "tag") {  // a group is the domain's, whatever module it is written in (DS-1376)
       const TSNode name = SyntaxTree::field(item, "name");
       declare(domain + "\x1f" + t + "\x1f" + tree.text(name), "tag " + tree.text(name) + " in domain " + domain, tree, name);
-    } else if (t == "code" || (t == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(item, "severity")))) {
-      const TSNode code = SyntaxTree::field(item, "code");  // a code is the domain's, by either construct (DS-1379)
+    } else if (t == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(item, "severity"))) {
+      const TSNode code = SyntaxTree::field(item, "code");  // a code is the domain's, whatever module it is written in (DS-1379)
       declare(domain + "\x1f" "code" "\x1f" + tree.text(code), "code " + tree.text(code) + " in domain " + domain, tree, code);
     } else if (t == "rule" || t == "definition") {
       const TSNode name = SyntaxTree::field(item, "name");  // a rule is the domain's too (DS-1379)

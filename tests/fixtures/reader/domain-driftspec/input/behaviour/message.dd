@@ -20,9 +20,9 @@ domain driftspec {
       ref expands-to -> sequence [0..1] : depends  inverse expanded-from
     }
 
-    check E-MSG-ARITY : error {
+    diagnostic E-MSG-ARITY {
       for message m, o in m.calls where written(m.argc)
-      always count(o.params) == m.argc
+      holds count(o.params) = m.argc
       message "{m} passes {m.argc} arguments to {o}, which takes another number."
     }
   }

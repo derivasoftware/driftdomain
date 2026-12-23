@@ -6,7 +6,7 @@ domain library {
   entity label : static "what a shelf says" {
     tags design
   }
-  check W-SHELF-EMPTY : warning {
+  diagnostic W-SHELF-EMPTY : warning {
     for shelf s
     where empty(s.holds)
     message "{s} holds nothing"

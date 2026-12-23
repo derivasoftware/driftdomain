@@ -6,7 +6,7 @@ domain refused {
     attribute n: int = 0
   }
 
-  check W-X : warning {
+  diagnostic W-X : warning {
     for item i
     values { v: if(written(i.said), i.said, i.n) }
     message "{i} {v}"

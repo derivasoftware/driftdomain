@@ -13,6 +13,7 @@
 #include "drift/dd/Json.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -36,6 +37,11 @@ std::string check(const std::string& text, int& out_exit) {
 
 std::string fixture(const char* name) { return (fs::path(DD_ENGINE_FIXTURES).parent_path() / "diagnostics" / name).string(); }
 
+Json json(const char* name) {
+  std::ifstream in(fixture(name), std::ios::binary);
+  return Json::parse(in);
+}
+
 /// The refusal of a domain whose one diagnostic, at in.dd:5, writes `body`.
 std::string refused(const std::string& body) {
   int exit = 0;
@@ -47,15 +53,14 @@ std::string refused(const std::string& body) {
 
 }  // namespace
 
-TEST(TestDdDiagnostics, ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFinds) {
-  std::ostringstream as_diagnostics, as_checks, err;
-  EXPECT_EQ(Commands::run({"check", fixture("new"), fixture("instances.dd")}, as_diagnostics, err), 1) << err.str();  // W-VIP fails
-  EXPECT_EQ(Commands::run({"check", fixture("old"), fixture("instances.dd")}, as_checks, err), 1) << err.str();
-  EXPECT_EQ(as_diagnostics.str(), as_checks.str());
+// findings.json and codes.json are what the same domain gave written with the code and check that diagnostic replaced
+TEST(TestDdDiagnostics, ADomainWrittenWithDiagnosticsFindsWhatOneWithCodesAndChecksFound) {
+  std::ostringstream as_diagnostics, err;
+  EXPECT_EQ(support::EngineCheck::run({fixture("new"), fixture("instances.dd")}, as_diagnostics, err), 1) << err.str();  // W-VIP fails
+  EXPECT_EQ(Json::parse(as_diagnostics.str()), json("findings.json"));
   // and the same catalogue, a code of no case in it
   const Json now = Reader::document(Reader::files({fixture("new")}));
-  const Json before = Reader::document(Reader::files({fixture("old")}));
-  EXPECT_EQ(now.at("domains")[0].at("codes"), before.at("domains")[0].at("codes"));
+  EXPECT_EQ(now.at("domains")[0].at("codes"), json("codes.json"));
   EXPECT_EQ(now.at("domains")[0].at("codes").size(), 15u);
 }
 
@@ -63,7 +68,6 @@ TEST(TestDdDiagnostics, ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlac
   int exit = 0;
   const std::string open = "domain d {\n  entity o : static { }\n  diagnostic W-A : warning \"a\"\n";
   EXPECT_NE(check(open + "  diagnostic W-A : error \"b\"\n}\n", exit).find("in.dd:4:14: duplicate code W-A in domain d; first declared at "), std::string::npos);
-  EXPECT_NE(check(open + "  code W-A : error \"b\"\n}\n", exit).find("in.dd:4:8: duplicate code W-A in domain d"), std::string::npos);
   EXPECT_NE(check(open + "  diagnostic W-B { for o x message \"{x}\" }\n}\n", exit).find("in.dd:4:14: diagnostic W-B is declared nowhere in domain d"), std::string::npos);
   EXPECT_EQ(exit, 2);
   // what nothing binds, and what the domain does not have
@@ -71,9 +75,26 @@ TEST(TestDdDiagnostics, ACodeDeclaredTwiceOrACaseOfNoneRefusesTheDomainAtItsPlac
   EXPECT_NE(refused("never not x l y").find("reads a variable nothing binds"), std::string::npos);  // a not binds nothing
   EXPECT_NE(refused("never x likes y").find("names the relation likes, which is no ref nor inverse of the domain"), std::string::npos);
   EXPECT_NE(refused("never x is thing").find("says is thing, which is no entity nor attribute of the domain"), std::string::npos);
-  EXPECT_NE(refused("never x.m > 1").find("in.dd:5: check W-X: q:o has no attribute, ref or inverse m"), std::string::npos) << refused("never x.m > 1");
+  EXPECT_NE(refused("never x.m > 1").find("in.dd:5: diagnostic W-X: q:o has no attribute, ref or inverse m"), std::string::npos) << refused("never x.m > 1");
   // the clauses, each once and in their order
   EXPECT_NE(refused("never x.n > 1 where x.n > 2").find("W-X writes where after"), std::string::npos);
+}
+
+// check and code left the language (DS-1379): a .dd that writes one is told what to write, at the word, wherever the parser
+// stopped; an instance of a kind called so, and any other error, are read as before
+TEST(TestDdDiagnostics, ACheckOrACodeIsRefusedWithWhatToWriteInstead) {
+  int exit = 0;
+  const std::string open = "domain d {\n  entity o : static { }\n";
+  EXPECT_NE(check(open + "  check W-A : warning {\n    for o x\n    never empty(x.l)\n    message \"{x}\"\n  }\n}\n", exit)
+                .find("in.dd:3:3: check is no longer written: a diagnostic declares its code and its case, diagnostic W-A : warning "
+                      "\"what it means\" { for ... holds or never ... message ... }\n"),
+            std::string::npos);
+  EXPECT_EQ(exit, 2);
+  EXPECT_NE(check(open + "  code W-A : warning \"a\"\n}\n", exit)
+                .find("in.dd:3:3: code is no longer written: a diagnostic declares its code and its case, diagnostic W-A : warning "
+                      "\"what it means\"\n"),
+            std::string::npos);
+  EXPECT_NE(check(open + "  entity\n}\ncheck one { }\n", exit).find("syntax error"), std::string::npos);
 }
 
 TEST(TestDdDiagnostics, ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace) {
@@ -81,8 +102,6 @@ TEST(TestDdDiagnostics, ASeverityTheDomainDoesNotHaveRefusesItAtItsPlace) {
   const std::string open = "domain d {\n  severity grave fails editor error\n  entity o : static { }\n";
   const std::string said = ": domain d has no severity error; it has grave";
   EXPECT_NE(check(open + "  diagnostic W-A : error \"a\"\n}\n", exit).find("in.dd:4:20" + said), std::string::npos);
-  EXPECT_NE(check(open + "  code W-A : error \"a\"\n}\n", exit).find("in.dd:4:14" + said), std::string::npos);
-  EXPECT_NE(check(open + "  check W-A : error { for o x message \"{x}\" }\n}\n", exit).find("in.dd:4:15" + said), std::string::npos);
   EXPECT_NE(check(open + "  rename E-SYNTAX as W-A : error\n}\n", exit).find("in.dd:4:28" + said), std::string::npos);
   EXPECT_EQ(exit, 2);
   EXPECT_EQ(check(open + "  diagnostic W-A : grave \"a\"\n}\n", exit), "");
@@ -98,7 +117,7 @@ TEST(TestDdDiagnostics, ADomainThatDeclaresNoSeverityHasThree) {
     std::ofstream(folder / "d" / "in.dd", std::ios::binary) << "domain d {\n  entity o : static { }\n  diagnostic W-A : " + severity + " \"a\" { for o x message \"{x}\" }\n}\n";
     std::ofstream(folder / "i.dd", std::ios::binary) << "d:o one { }\n";
     std::ostringstream out, err;
-    const int code = Commands::run({"check", (folder / "d").string(), (folder / "i.dd").string()}, out, err);
+    const int code = support::EngineCheck::run({(folder / "d").string(), (folder / "i.dd").string()}, out, err);
     fs::remove_all(folder);
     EXPECT_NE(out.str().find("W-A"), std::string::npos) << err.str();
     return code;

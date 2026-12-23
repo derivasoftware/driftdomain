@@ -10,6 +10,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -20,7 +21,7 @@ class TestExpressionForms : public ::testing::Test {
     const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "forms";
     std::ostringstream out;
     std::ostringstream err;
-    EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "forms.instances.json").string()}, out, err), 0)
+    EXPECT_EQ(support::EngineCheck::run({(dir / "domain").string(), (dir / "forms.instances.json").string()}, out, err), 0)
         << err.str();
     const drift::dd::Json written = drift::dd::Json::parse(out.str());  // kept: the loop reads into it
     std::vector<std::string> found;
@@ -100,7 +101,7 @@ TEST_F(TestExpressionForms, TheEnginesWholeDocumentIsTheGoldenTheGeneratedStoreI
   const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "forms";
   std::ostringstream out;
   std::ostringstream err;
-  ASSERT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "forms.instances.json").string()}, out, err), 0)
+  ASSERT_EQ(support::EngineCheck::run({(dir / "domain").string(), (dir / "forms.instances.json").string()}, out, err), 0)
       << err.str();
   std::ifstream golden(dir / "forms.findings.json", std::ios::binary);
   std::ostringstream expected;
@@ -114,6 +115,6 @@ TEST_F(TestExpressionForms, FirstOfARefsSetIsRefusedAtLoadNamed) {
   const fs::path dir(DD_ENGINE_FIXTURES);
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "refused" / "first-of-a-set.ir.json").string(), (dir / "empty.json").string()}, out, err), 2);
-  EXPECT_EQ(err.str(), "dd: check W-FIRST-PARENT values f: first takes a list, not a set: write first(x in S where ...)\n");
+  EXPECT_EQ(support::EngineCheck::run({(dir / "refused" / "first-of-a-set.ir.json").string(), (dir / "empty.json").string()}, out, err), 2);
+  EXPECT_EQ(err.str(), "dd: diagnostic W-FIRST-PARENT values f: first takes a list, not a set: write first(x in S where ...)\n");
 }

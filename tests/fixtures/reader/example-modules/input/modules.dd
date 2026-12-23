@@ -29,7 +29,7 @@ domain driftspec {
     }
   }
 
-  check W-CLASS-NO-OPERATION : warning {
+  diagnostic W-CLASS-NO-OPERATION : warning {
     for structure.class c
     never empty(c.operations)
     message "{c} has no operation"

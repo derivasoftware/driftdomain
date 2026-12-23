@@ -13,15 +13,15 @@ domain driftspec {
       ref inherits -> usecase [0..*] : depends  inverse specialised-by
     }
 
-    check E-INHERITANCE-CYCLE : error {
+    diagnostic E-INHERITANCE-CYCLE {
       for usecase u
-      always no-cycle(u.inherits)
+      holds no-cycle(u.inherits)
       message "{u} specialises itself through a cycle."
     }
 
-    check W-USECASE-UNREALISED : coverage {
+    diagnostic W-USECASE-UNREALISED {
       for usecase u
-      never empty(u.realised-by) and empty(u.specialised-by)
+      never empty(u.realised-by), empty(u.specialised-by)
       message "No interface operation realises {u}, nor any use case that specialises it."
     }
 

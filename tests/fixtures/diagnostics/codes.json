@@ -1,0 +1,79 @@
+[
+  {
+    "code": "W-BY",
+    "severity": "warning",
+    "meaning": "an order of a client",
+    "fix": "none",
+    "note": "each answer of where is a finding"
+  },
+  {
+    "code": "W-VIP",
+    "severity": "error",
+    "meaning": "an order of a client who is vip"
+  },
+  {
+    "code": "W-NOBODY",
+    "severity": "warning",
+    "meaning": "an order of nobody"
+  },
+  {
+    "code": "W-FOLLOWS",
+    "severity": "warning",
+    "meaning": "an order after a big one"
+  },
+  {
+    "code": "W-GIFT",
+    "severity": "warning",
+    "meaning": "an order that is a gift"
+  },
+  {
+    "code": "W-SETTLED",
+    "severity": "warning",
+    "meaning": "an order settled"
+  },
+  {
+    "code": "W-COUNT",
+    "severity": "warning",
+    "meaning": "a dated order after a big one"
+  },
+  {
+    "code": "W-YEAR",
+    "severity": "warning",
+    "meaning": "a year long gone"
+  },
+  {
+    "code": "W-NAMED",
+    "severity": "warning",
+    "meaning": "a name in a list"
+  },
+  {
+    "code": "W-SPELT",
+    "severity": "warning",
+    "meaning": "a name spelt so"
+  },
+  {
+    "code": "W-EACH",
+    "severity": "warning",
+    "meaning": "each big order after one"
+  },
+  {
+    "code": "W-LOOP",
+    "severity": "warning",
+    "meaning": "orders after one another"
+  },
+  {
+    "code": "W-SAME",
+    "severity": "warning",
+    "meaning": "orders of one number"
+  },
+  {
+    "code": "W-SEEN",
+    "severity": "warning",
+    "meaning": "a thing seen"
+  },
+  {
+    "code": "W-TOOL",
+    "severity": "info",
+    "meaning": "one the tool reports"
+  }
+]

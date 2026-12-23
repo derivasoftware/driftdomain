@@ -40,7 +40,7 @@ void ExpressionTyper::check(const CheckDecl& check) const {
   TypingScope scope;
   scope.vars = &check.vars;
   scope.through = &check.through;
-  const std::string where = "check " + check.code;
+  const std::string where = "diagnostic " + check.code;
   for (const Json& in : check.ins)
     if (!in.is_null() && !in.contains("cycles") && !in.contains("groups")) typeOf(in, scope, where + " for");  // a cycle or a group: no expression
   if (check.hasWhere) typeOf(check.where, scope, where + " where");

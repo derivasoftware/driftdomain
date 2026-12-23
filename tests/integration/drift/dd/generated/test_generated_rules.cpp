@@ -14,6 +14,7 @@
 
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Message.hpp"
 
 namespace fs = std::filesystem;
@@ -58,7 +59,7 @@ class TestGeneratedRules : public ::testing::TestWithParam<std::string> {
 TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatDdCheckFindsByteForByte) {
   const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / GetParam();
   std::ostringstream engine, err;
-  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, engine, err);
+  support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, engine, err);
   ASSERT_TRUE(err.str().empty()) << err.str();
   dd_generated::Store store;
   store.load(drift::dd::store::Ojson::parse(text(dir / "instances.json")));

@@ -1071,11 +1071,10 @@
             }
           },
           "message": "{r} refines itself through {r.refines}",
-          "fix": "break the cycle: a requirement cannot detail itself",
           "location": {
             "file": "checks.dd",
             "line": 15,
-            "end_line": 20
+            "end_line": 19
           }
         },
         {
@@ -1112,8 +1111,8 @@
           "message": "{c} derives from itself",
           "location": {
             "file": "checks.dd",
-            "line": 22,
-            "end_line": 26
+            "line": 21,
+            "end_line": 25
           }
         },
         {
@@ -1150,8 +1149,8 @@
           "message": "{c} owns itself through what it owns: a composition must be a tree",
           "location": {
             "file": "checks.dd",
-            "line": 28,
-            "end_line": 32
+            "line": 27,
+            "end_line": 31
           }
         },
         {
@@ -1214,8 +1213,8 @@
           "message": "{c} is a dataclass and declares the abstract method {m}",
           "location": {
             "file": "checks.dd",
-            "line": 34,
-            "end_line": 38
+            "line": 33,
+            "end_line": 37
           }
         },
         {
@@ -1269,8 +1268,8 @@
           "message": "{d} is declared twice, as {f} is",
           "location": {
             "file": "checks.dd",
-            "line": 40,
-            "end_line": 45
+            "line": 39,
+            "end_line": 44
           }
         },
         {
@@ -1299,8 +1298,8 @@
           "message": "{r} carries a parent: field, which ds does not read: nest it or write @refines",
           "location": {
             "file": "checks.dd",
-            "line": 47,
-            "end_line": 51
+            "line": 46,
+            "end_line": 50
           }
         },
         {
@@ -1343,8 +1342,8 @@
           "message": "{b} says language {b.language}, which is not one lowercase word",
           "location": {
             "file": "checks.dd",
-            "line": 53,
-            "end_line": 57
+            "line": 52,
+            "end_line": 56
           }
         },
         {
@@ -1373,8 +1372,8 @@
           "message": "{o} has no sequence that says how it is handled",
           "location": {
             "file": "checks.dd",
-            "line": 59,
-            "end_line": 63
+            "line": 58,
+            "end_line": 62
           }
         },
         {
@@ -1415,8 +1414,8 @@
           "message": "{r} is approved and nothing verifies it",
           "location": {
             "file": "checks.dd",
-            "line": 66,
-            "end_line": 70
+            "line": 65,
+            "end_line": 69
           }
         },
         {
@@ -1457,8 +1456,8 @@
           "message": "{c} is approved and nothing verifies it",
           "location": {
             "file": "checks.dd",
-            "line": 72,
-            "end_line": 76
+            "line": 71,
+            "end_line": 75
           }
         },
         {
@@ -1527,8 +1526,8 @@
           "message": "{r} is approved and nothing satisfies it",
           "location": {
             "file": "checks.dd",
-            "line": 78,
-            "end_line": 82
+            "line": 77,
+            "end_line": 81
           }
         },
         {
@@ -1569,8 +1568,8 @@
           "message": "{v} is verified by test and names no tests",
           "location": {
             "file": "checks.dd",
-            "line": 84,
-            "end_line": 88
+            "line": 83,
+            "end_line": 87
           }
         },
         {
@@ -1607,8 +1606,8 @@
           "message": "{d} captures itself",
           "location": {
             "file": "checks.dd",
-            "line": 91,
-            "end_line": 95
+            "line": 90,
+            "end_line": 94
           }
         },
         {
@@ -1660,12 +1659,71 @@
           "message": "{a} and {b} both declare the package {a.top}",
           "location": {
             "file": "checks.dd",
-            "line": 97,
-            "end_line": 101
+            "line": 96,
+            "end_line": 100
           }
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "E-REFINES-CYCLE",
+          "severity": "error",
+          "fix": "break the cycle: a requirement cannot detail itself"
+        },
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error"
+        },
+        {
+          "code": "E-OWNERSHIP-CYCLE",
+          "severity": "error"
+        },
+        {
+          "code": "E-DATACLASS-ABSTRACT",
+          "severity": "error"
+        },
+        {
+          "code": "E-DUPLICATE-IDENTITY",
+          "severity": "error"
+        },
+        {
+          "code": "W-PARENT-IGNORED",
+          "severity": "warning"
+        },
+        {
+          "code": "W-LANGUAGE-UNKNOWN",
+          "severity": "warning"
+        },
+        {
+          "code": "W-OPERATION-NO-BEHAVIOUR",
+          "severity": "coverage"
+        },
+        {
+          "code": "W-REQ-NO-VERIFICATION",
+          "severity": "coverage"
+        },
+        {
+          "code": "W-CST-NO-VERIFICATION",
+          "severity": "coverage"
+        },
+        {
+          "code": "W-REQ-UNREALISED",
+          "severity": "coverage"
+        },
+        {
+          "code": "W-VER-NO-TEST",
+          "severity": "coverage"
+        },
+        {
+          "code": "E-CAPTURE-CYCLE",
+          "severity": "error"
+        },
+        {
+          "code": "E-SPEC-PACKAGE-TWICE",
+          "severity": "error"
+        }
+      ],
       "severities": [
         {
           "name": "error",

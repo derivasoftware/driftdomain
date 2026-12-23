@@ -29,12 +29,12 @@ domain d {
 
 
 ========================================================================
-A check whose for binds nothing
+A diagnostic whose for binds nothing
 :error
 ========================================================================
 
 domain d {
-  check C : error {
+  diagnostic C : error {
     for
     message "m"
   }
@@ -62,6 +62,33 @@ A key written with a space before its colon
 
 requirement R {
   title : "x"
+}
+
+---
+
+========================================================================
+A check, which diagnostic replaced
+:error
+========================================================================
+
+domain d {
+  check W-X : warning {
+    for e x
+    message "{x}"
+  }
+}
+
+---
+
+
+
+========================================================================
+A code, which diagnostic replaced
+:error
+========================================================================
+
+domain d {
+  code W-X : warning "what it means"
 }
 
 ---

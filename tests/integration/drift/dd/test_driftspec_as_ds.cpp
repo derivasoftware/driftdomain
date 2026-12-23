@@ -16,6 +16,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Json;
@@ -73,7 +74,7 @@ class TestDriftspecAsDs : public ::testing::Test {
   /// dd check's findings and coverage over the domain, the subject without its domain.
   static Said dd() {
     std::ostringstream out, err;
-    drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir() / "shop.instances.json").string()},
+    support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), (dir() / "shop.instances.json").string()},
                              out, err);
     const Json checked = Json::parse(out.str());
     Said said;
@@ -136,7 +137,7 @@ TEST_F(TestDriftspecAsDs, ADataclassSaysItsAbstractMemberByItsOwnNameUnderADotte
   const fs::path path = fs::temp_directory_path() / "dd-dotted-holder.instances.json";
   std::ofstream(path) << doc.dump();
   std::ostringstream out, err;
-  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), path.string()}, out, err);
+  support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), path.string()}, out, err);
   fs::remove(path);
   const Json checked = Json::parse(out.str());  // held: a range over a temporary's member would dangle
   std::set<std::string> said;

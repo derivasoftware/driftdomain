@@ -1,13 +1,13 @@
-"""DS-960 phase 4, DS-999: what the rules a document writes cost dd check and the store generated from
+"""DS-960 phase 4, DS-999: what the rules a document writes cost the store generated from
 domains/driftspec, as the document grows and the rules stay fixed.
 
 A case of the rules oracle is grown: its module gains chains of four classes, each inheriting the one before, so every
 rule ranges over more classes and a recursive definition (derives) reaches further. Each document is checked with its
 rules and definitions and without them (the same document, the formulas dropped), each run timed whole, the best of
-`--runs`. Writes one row per size: classes, then seconds for dd check and the store with and without the rules, then
-the rules' own share in each (with - without).
+`--runs`. Writes one row per size: classes, then seconds with and without the rules, then the rules' own share
+(with - without).
 
-    python tools/rule_bench.py --dd build/dd --store build/generated_driftspec_check --domain <driftspec>/domains/driftspec \
+    python tools/rule_bench.py --store build/generated_driftspec_check \
         --case tests/fixtures/rules/cases/definitions --sizes 250 500 1000 2000 4000
 
 With --ds DS --design DIR (the case's design, tests/fixtures/rules/designs/<case>), ds itself is timed the same way on
@@ -103,9 +103,7 @@ def timed(command: list[str], runs: int) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dd")
     parser.add_argument("--store")
-    parser.add_argument("--domain")
     parser.add_argument("--case")
     parser.add_argument("--ds", help="time ds itself on --design grown alike")
     parser.add_argument("--design")
@@ -116,7 +114,7 @@ def main() -> None:
         ds_rows(args.ds, Path(args.design), args.sizes, args.runs)
         return
     case = json.loads((Path(args.case) / "instances.json").read_text())
-    print("classes  dd+rules  dd-rules  store+rules  store-rules  dd-rule-share  store-rule-share")
+    print("classes  store+rules  store-rules  store-rule-share")
     with tempfile.TemporaryDirectory() as tmp:
         for chains in args.sizes:
             doc = grown(case, chains)
@@ -124,13 +122,9 @@ def main() -> None:
             for label, d in (("with", doc), ("without", without_formulas(doc))):
                 paths[label] = Path(tmp) / f"{label}.json"
                 paths[label].write_text(json.dumps(d))
-            t = {(tool, label): timed(cmd + [str(paths[label])], args.runs)
-                 for tool, cmd in (("dd", [args.dd, "check", args.domain]), ("store", [args.store]))
-                 for label in ("with", "without")}
+            t = {label: timed([args.store, str(paths[label])], args.runs) for label in ("with", "without")}
             classes = sum(1 for i in doc["instances"] if i["kind"] == "driftspec:structure.class")
-            print(f"{classes:7d}  {t['dd', 'with']:8.3f}  {t['dd', 'without']:8.3f}  {t['store', 'with']:11.3f}  "
-                  f"{t['store', 'without']:11.3f}  {t['dd', 'with'] - t['dd', 'without']:13.3f}  "
-                  f"{t['store', 'with'] - t['store', 'without']:16.3f}", flush=True)
+            print(f"{classes:7d}  {t['with']:11.3f}  {t['without']:11.3f}  {t['with'] - t['without']:16.3f}", flush=True)
 
 
 if __name__ == "__main__":

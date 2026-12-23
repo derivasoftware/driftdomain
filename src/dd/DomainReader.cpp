@@ -12,9 +12,9 @@ DomainReader::DomainReader(const Names& names, DiagnosticLogic& logic)
       kinds_(names),
       checks_(names, kinds_, logic),
       items_{{"module", &DomainReader::module},         {"entity", &DomainReader::entity},     {"enum", &DomainReader::enumeration},
-             {"trait", &DomainReader::trait},           {"check", &DomainReader::check},       {"relation", &DomainReader::relationItem},
+             {"trait", &DomainReader::trait},           {"relation", &DomainReader::relationItem},
              {"type_alias", &DomainReader::typeAlias},  {"rename", &DomainReader::rename},     {"predicate", &DomainReader::predicate},
-             {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},       {"code", &DomainReader::code},
+             {"severity_row", &DomainReader::severity}, {"order", &DomainReader::order},
              {"words", &DomainReader::words},           {"tag", &DomainReader::tag},
              {"diagnostic", &DomainReader::diagnostic}, {"rule", &DomainReader::domainRule},
              {"definition", &DomainReader::definition}} {}
@@ -82,12 +82,8 @@ void DomainReader::trait(const SyntaxTree& tree, TSNode node, Json& out, const S
   out["traits"].push_back(t);
 }
 
-void DomainReader::check(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
-  out["checks"].push_back(checks_.check(tree, node, scope));
-}
-
 void DomainReader::diagnostic(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope) {
-  if (!SyntaxTree::absent(SyntaxTree::field(node, "severity"))) code(tree, node, out, scope);
+  if (!SyntaxTree::absent(SyntaxTree::field(node, "severity"))) out["codes"].push_back(code(tree, node));
   Json one = checks_.diagnosticCase(tree, node, scope);
   if (!one.is_null()) out["checks"].push_back(std::move(one));
 }
@@ -134,13 +130,13 @@ void DomainReader::order(const SyntaxTree& tree, TSNode node, Json& out, const S
   for (const TSNode n : SyntaxTree::kids(node)) listed.emplace_back(names_.resolve(tree.text(n), "entity", scope), tree.place(n));
 }
 
-void DomainReader::code(const SyntaxTree& tree, TSNode node, Json& out, const Scope&) {
+Json DomainReader::code(const SyntaxTree& tree, TSNode node) {
   Json c =
       Json::object({{"code", tree.text(SyntaxTree::field(node, "code"))}, {"severity", tree.text(SyntaxTree::field(node, "severity"))}});
   if (!SyntaxTree::absent(SyntaxTree::field(node, "meaning"))) c["meaning"] = tree.meaning(SyntaxTree::field(node, "meaning"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "fix"))) c["fix"] = tree.meaning(SyntaxTree::field(node, "fix"));
   if (!SyntaxTree::absent(SyntaxTree::field(node, "note"))) c["note"] = tree.meaning(SyntaxTree::field(node, "note"));  // DS-1183
-  out["codes"].push_back(c);
+  return c;
 }
 
 void DomainReader::tag(const SyntaxTree& tree, TSNode node, Json& out, const Scope&) {

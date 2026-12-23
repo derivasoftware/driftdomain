@@ -18,13 +18,13 @@ domain shop {
   }
 
   // weight is every named kind's, so it reads through items
-  check W-ORDER-HEAVY : warning {
+  diagnostic W-ORDER-HEAVY : warning {
     for order o, i in o.items
     never i.weight > 10
     message "{o} carries {i}, which weighs more than 10"
   }
 
-  check N-TOOL-ORDERED : note {
+  diagnostic N-TOOL-ORDERED : note {
     for tool t, o in t.ordered-by
     message "{t} is ordered by {o}"
   }

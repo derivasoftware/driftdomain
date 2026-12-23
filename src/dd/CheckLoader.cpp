@@ -83,7 +83,7 @@ void CheckLoader::predicate(const Json& written, int domain) {
 void CheckLoader::check(const Json& written, int domain) {
   CheckDecl decl;
   decl.code = JsonFields::text(written, "code", "check");
-  const std::string where = "check " + decl.code;
+  const std::string where = "diagnostic " + decl.code;
   decl.severity = JsonFields::text(written, "severity", where);
   if (!JsonFields::isSeverity(decl.severity)) throw LoadError(where + ": bad severity");
   decl.message = JsonFields::text(written, "message", where);

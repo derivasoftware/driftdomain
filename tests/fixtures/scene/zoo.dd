@@ -30,7 +30,7 @@ domain zoo {
       ref feeds -> beasts.animal [0..*] : refs derived  inverse fed-in "the animals fed there, read from its keepers' rounds"
     }
 
-    check W-EMPTY-ENCLOSURE : warning {
+    diagnostic W-EMPTY-ENCLOSURE : warning {
       for enclosure e
       never empty(e.holds)
       message "{e} holds no animal"

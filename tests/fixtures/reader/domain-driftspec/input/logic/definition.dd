@@ -8,7 +8,7 @@ domain driftspec {
       attribute rationale: text? "why it is so"
     }
 
-    check W-DEFINITION-NO-CASE : warning {
+    diagnostic W-DEFINITION-NO-CASE {
       for definition d
       never empty(d.if)
       message "{d} says no case in which it holds: nothing ever belongs to it."

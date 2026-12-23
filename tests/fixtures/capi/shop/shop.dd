@@ -36,20 +36,20 @@ domain shop {
     ref about -> * [0..*] : traces
   }
 
-  check E-ORDER-NO-CUSTOMER : error {
+  diagnostic E-ORDER-NO-CUSTOMER : error {
     for order o
     never empty(o.placed-by)
     message "{o} is placed by no customer"
   }
 
-  check W-ORDER-PAID-EMPTY : warning {
+  diagnostic W-ORDER-PAID-EMPTY : warning {
     for order o
-    where o.status == paid
+    where o.status = paid
     never empty(o.items)
     message "{o} is paid and holds no item"
   }
 
-  check H-ITEM-UNSOLD : hint {
+  diagnostic H-ITEM-UNSOLD : hint {
     for item i
     never empty(i.ordered-in)
     message "{i} is in no order"

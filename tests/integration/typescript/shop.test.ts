@@ -1,7 +1,6 @@
 // The shop domain (tests/fixtures/capi/shop) used from TypeScript (DS-1367): what shop_scenarios.c does from C, over the
-// face CMakeLists.txt beside this generates and builds, and the findings of dd check over the same instances. DD is the
-// dd command.
-import { execFileSync } from "node:child_process";
+// face CMakeLists.txt beside this generates and builds, and the findings of dd's engine over the same instances,
+// kept beside them.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -250,14 +249,8 @@ describe("the shop from TypeScript", () => {
     expect(store.check().map((f) => [f.code, f.entity])).toEqual([["E-ORDER-NO-CUSTOMER", order], ["N-REF-OPEN", order]]);
   });
 
-  test("the shop's instances find what dd check finds, byte for byte", async () => {
-    let expected = "";
-    try {
-      execFileSync(process.env["DD"] ?? "build/dd", ["check", fixture("shop.dd"), fixture("shop.instances.json")], { encoding: "utf8" });
-    } catch (failed) {  // 1: a finding fails the check
-      expect((failed as { status: number }).status).toBe(1);
-      expected = (failed as { stdout: string }).stdout;
-    }
+  test("the shop's instances find what the engine finds, byte for byte", async () => {
+    const expected = readFileSync(fixture("shop.findings.json"), "utf8");  // test_python_face holds it to dd's engine
     const store = await ShopStore.open(shop);
     store.load(readFileSync(fixture("shop.instances.json"), "utf8"));
     const found = store.check();

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
@@ -32,7 +33,7 @@ class TestGeneratedSeverities : public ::testing::Test {
   /// dd check over a case: what it writes, and its exit code.
   static std::pair<std::string, int> engine(const std::string& name) {
     std::ostringstream out, err;
-    const int code = drift::dd::Commands::run({"check", (dir() / "domain").string(), (dir() / (name + ".instances.json")).string()}, out, err);
+    const int code = support::EngineCheck::run({(dir() / "domain").string(), (dir() / (name + ".instances.json")).string()}, out, err);
     EXPECT_TRUE(err.str().empty()) << err.str();
     return {out.str(), code};
   }

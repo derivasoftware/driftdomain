@@ -44,15 +44,18 @@ int Commands::run(const std::vector<std::string>& args, std::ostream& out, std::
 int Commands::run(const std::vector<std::string>& args, std::istream& in, std::ostream& out, std::ostream& err) {
   const std::vector<std::string> rest(args.size() > 1 ? args.begin() + 1 : args.end(), args.end());
   if (!args.empty() && args[0] == "read" && !rest.empty()) return read(rest, out, err);
-  if (args.size() == 2 && args[0] == "check") return checkDomain(rest.front(), out, err);
-  if (!args.empty() && args[0] == "check" && rest.size() >= 2) return check(rest, out, err);
+  if (args.size() == 2 && args[0] == "check") return check(rest.front(), out, err);
+  if (args.size() > 2 && args[0] == "check") {
+    err << "dd: check takes one domain, a file or a folder, and no instances: what a domain's diagnostics find in its "
+           "instances, its generated code says (its wheel's check, or its dd_check)\n";
+    return 2;
+  }
   if (!args.empty() && args[0] == "facts" && !rest.empty()) return facts(rest, in, out, err);
   if (!args.empty() && args[0] == "meaning" && !rest.empty()) return meaning(rest, in, out, err);
   if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
   err << "usage: dd read [--clauses] FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd read --instances INSTANCES.json|FILE.dd|DIR DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd check DOMAIN.json|FILE.dd|DIR\n"
-         "       dd check DOMAIN.json|FILE.dd|DIR [FILE.dd|DIR ...] INSTANCES.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
          "       dd facts --domain [--revision R] DOMAIN.json|FILE.dd|DIR ...\n"
@@ -97,14 +100,15 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     }
   } catch (const ReadError& error) {
     err << error.what() << "\n";
-    return 1;  } catch (const LoadError& error) {
+    return 1;
+  } catch (const LoadError& error) {
     err << "dd: " << error.what() << "\n";
     return 1;
   }
   return 0;
 }
 
-int Commands::checkDomain(const std::string& named, std::ostream& out, std::ostream& err) {
+int Commands::check(const std::string& named, std::ostream& out, std::ostream& err) {
   try {
     const Json document = domain({named});
     const std::vector<std::string> errors = DomainCheck::of(document);
@@ -122,24 +126,6 @@ int Commands::checkDomain(const std::string& named, std::ostream& out, std::ostr
     err << "dd: " << error.what() << "\n";
   }
   return 2;
-}
-
-int Commands::check(const std::vector<std::string>& named, std::ostream& out, std::ostream& err) {
-  try {
-    Engine engine;
-    engine.loadIr(domain(std::vector<std::string>(named.begin(), named.end() - 1)));
-    engine.loadInstances(instances(engine, named.back()));
-    const std::vector<Reported> found = engine.run();
-    out << engine.written(found);
-    if (engine.fails(found)) return 1;  // a finding of a severity that fails the check, as ds check does (DS-963)
-  } catch (const ReadError& error) {  // a domain's or the instances' .dd that cannot be read: refused, not a finding
-    err << error.what() << "\n";
-    return 2;
-  } catch (const LoadError& error) {
-    err << "dd: " << error.what() << "\n";
-    return 2;
-  }
-  return 0;
 }
 
 int Commands::facts(const std::vector<std::string>& named, std::istream& in, std::ostream& out, std::ostream& err) {
@@ -298,7 +284,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   return 0;
 }
 
-// what a domain's wheel found, in the document dd check writes too
+// what a domain's wheel found, as its findings_json writes it
 std::vector<Reported> Commands::reported(const Json& document) {
   std::vector<Reported> out;
   for (const char* list : {"findings", "coverage"})

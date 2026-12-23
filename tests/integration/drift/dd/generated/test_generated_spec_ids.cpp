@@ -12,6 +12,7 @@
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -21,7 +22,7 @@ class TestGeneratedSpecIds : public ::testing::Test {
   static std::pair<std::string, std::string> both() {
     const fs::path folder = fs::path(DD_PATHS_FIXTURES) / "specs";
     std::ostringstream engine, err;
-    EXPECT_EQ(drift::dd::Commands::run({"check", DD_REVISIONS_IR, folder.string()}, engine, err), 1) << err.str();
+    EXPECT_EQ(support::EngineCheck::run({DD_REVISIONS_IR, folder.string()}, engine, err), 1) << err.str();
     dd_generated::Store store;
     store.load(drift::dd::store::Ojson::parse(drift::dd::InstanceReader::document(folder.string(), "spec").dump()));
     store.check();

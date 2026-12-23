@@ -29,15 +29,15 @@ domain kennel {
 
   severity error fails editor error severity warning editor warning severity remark kept-apart editor information
 
-  check W-NO-MOTHER : warning {
+  diagnostic W-NO-MOTHER : warning {
     for dogs.dog d
     never empty(d.mother)
     message "{d} has no mother"
   }
 
-  check R-HOUND : remark {
+  diagnostic R-HOUND : remark {
     for dogs.hound h, dogs.dog d
-    where h.mother == d
+    where h.mother = d
     message "{h} is a hound"
   }
 }

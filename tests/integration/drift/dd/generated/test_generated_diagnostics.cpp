@@ -10,6 +10,7 @@
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using Ojson = drift::dd::store::Ojson;
@@ -21,7 +22,7 @@ std::string fixture(const char* name) { return (fs::path(DD_ENGINE_FIXTURES).par
 /// What dd's engine writes of the instances, and what the generated store does.
 void found(std::string& out_engine, std::string& out_store) {
   std::ostringstream out, err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", fixture("new"), fixture("instances.dd")}, out, err), 1) << err.str();
+  EXPECT_EQ(support::EngineCheck::run({fixture("new"), fixture("instances.dd")}, out, err), 1) << err.str();
   out_engine = out.str();
   dd_generated::Store store;
   store.load(Ojson::parse(drift::dd::InstanceReader::document(fixture("instances.dd"), "q").dump()));

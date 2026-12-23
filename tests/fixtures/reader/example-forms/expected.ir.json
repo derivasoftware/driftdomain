@@ -428,6 +428,20 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "W-OUTCOME-FAILURE-UNKNOWN",
+          "severity": "warning"
+        },
+        {
+          "code": "W-REQ-UNREALISED",
+          "severity": "coverage"
+        },
+        {
+          "code": "E-MSG-ARITY",
+          "severity": "error"
+        }
+      ],
       "renames": [
         {
           "core": "E-ATTR-TYPE",

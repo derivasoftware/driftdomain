@@ -38,11 +38,11 @@ std::string check(const std::string& text, int& out_exit) {
 
 TEST(TestDdCheckDomain, EveryUnknownNameIsToldAtItsPlaceAndFails) {
   int exit = 0;
-  EXPECT_EQ(check("domain d {\n  entity order : static { attribute total: int }\n  check W-A : warning {\n    for order o\n    where o.totl > 1 and o.nmae == \"x\"\n    message \"{o}\"\n  }\n"
-                  "  check W-B : warning { for order o where o.lines > 1 message \"{o}\" }\n}\n", exit),
-            "error: in.dd:3: check W-A where: d:order has no attribute, ref or inverse totl\n"
-            "error: in.dd:3: check W-A where: d:order has no attribute, ref or inverse nmae\n"
-            "error: in.dd:8: check W-B where: d:order has no attribute, ref or inverse lines\n");
+  EXPECT_EQ(check("domain d {\n  entity order : static { attribute total: int }\n  diagnostic W-A : warning {\n    for order o\n    where o.totl > 1, o.nmae = \"x\"\n    message \"{o}\"\n  }\n"
+                  "  diagnostic W-B : warning { for order o where o.lines > 1 message \"{o}\" }\n}\n", exit),
+            "error: in.dd:3: diagnostic W-A where: d:order has no attribute, ref or inverse totl\n"
+            "error: in.dd:3: diagnostic W-A where: d:order has no attribute, ref or inverse nmae\n"
+            "error: in.dd:8: diagnostic W-B where: d:order has no attribute, ref or inverse lines\n");
   EXPECT_EQ(exit, 1);
   EXPECT_NE(check("domain d {\n  entity {\n}\n", exit).find("in.dd:2:"), std::string::npos);  // a refusal of dd read
   EXPECT_EQ(exit, 2);
@@ -51,7 +51,7 @@ TEST(TestDdCheckDomain, EveryUnknownNameIsToldAtItsPlaceAndFails) {
 TEST(TestDdCheckDomain, ANameADescendantHasIsTaken) {
   int exit = 1;
   EXPECT_EQ(check("domain d {\n  trait t { attribute n: int }\n  entity base : static { ref to -> base [0..*] inverse from }\n  entity order : base { trait t attribute total: int }\n"
-                  "  check W-A : warning { for base b where b.total > 1 and b.n > 1 and not empty(b.from) message \"{b}\" }\n}\n", exit), "");
+                  "  diagnostic W-A : warning { for base b where b.total > 1, b.n > 1, count(b.from) > 0 message \"{b}\" }\n}\n", exit), "");
   EXPECT_EQ(exit, 0);
 }
 

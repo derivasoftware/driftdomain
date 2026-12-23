@@ -10,6 +10,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -39,7 +40,7 @@ class TestQualifiedEnumTypes : public ::testing::Test {
                          "\", \"attributes\": {\"m\": \"" + m + "\"}, \"refs\": {}, \"location\": {\"file\": \"w.txt\", \"line\": 1}}]}");
     std::ostringstream out;
     std::ostringstream err;
-    const int code = drift::dd::Commands::run({"check", (root_ / "domain").string(), instances.string()}, out, err);
+    const int code = support::EngineCheck::run({(root_ / "domain").string(), instances.string()}, out, err);
     if (code == 2) return {code, drift::dd::Json::object({{"error", err.str()}})};
     return {code, drift::dd::Json::parse(out.str())};
   }

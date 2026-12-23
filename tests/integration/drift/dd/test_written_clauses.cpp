@@ -51,19 +51,19 @@ TEST_F(TestWrittenClauses, GivesEachClauseOfADiagnosticAndTheTextsOfItsCode) {
   EXPECT_EQ(asked.dump(2, ' ', false) + "\n", read({file}));
 }
 
-TEST_F(TestWrittenClauses, GivesEachClauseOfACheckItsWordAndItsSourceText) {
+TEST_F(TestWrittenClauses, GivesHowTheFindingIsToldInItsSourceText) {
   const Json got = clausesOf(
-      "  check W-A : warning {\n    for c x, y in x.all where any(c z where z == y)\n    always x.n  ==  1\n"
-      "    values { n: count(x.all) }\n    report at x\n    binds y\n    message \"{x}; \\\"{n}\\\" where\"\n    fix \"none\"\n  }\n");
-  EXPECT_EQ(got, Json::parse(R"j([["check", "W-A : warning"], ["for", "c x, y in x.all"], ["where", "any(c z where z == y)"],
-    ["always", "x.n  ==  1"], ["values", "{ n: count(x.all) }"], ["report at", "x"], ["binds", "y"],
-    ["message", "\"{x}; \\\"{n}\\\" where\""], ["fix", "\"none\""]])j"));
+      "  diagnostic W-A : warning {\n    for c x, y in x.all where y.n > 2\n    holds x.n  =  1\n"
+      "    values { n: count(x.all) }\n    report at x\n    binds y\n    message \"{x}; \\\"{n}\\\" where\"\n  }\n");
+  EXPECT_EQ(got, Json::parse(R"j([["diagnostic", "W-A : warning"], ["for", "c x, y in x.all"], ["where", "y.n > 2"],
+    ["holds", "x.n  =  1"], ["values", "{ n: count(x.all) }"], ["report at", "x"], ["binds", "y"],
+    ["message", "\"{x}; \\\"{n}\\\" where\""]])j"));
 }
 
 TEST_F(TestWrittenClauses, KeepsTheLinesOfALongClauseAndLeavesOutACommentBetweenTwo) {
   const Json got = clausesOf(
-      "  check W-A : warning {\n    for c x\n    never x.n == 1 or  // the first\n      x.n == 2\n    // a note\n    message \"m\"\n  }\n");
-  EXPECT_EQ(got, Json::parse(R"j([["check", "W-A : warning"], ["for", "c x"], ["never", "x.n == 1 or  // the first\n  x.n == 2"],
+      "  diagnostic W-A : warning {\n    for c x\n    never x.n > 1,  // the first\n      x.n < 9\n    // a note\n    message \"m\"\n  }\n");
+  EXPECT_EQ(got, Json::parse(R"j([["diagnostic", "W-A : warning"], ["for", "c x"], ["never", "x.n > 1,  // the first\n  x.n < 9"],
     ["message", "\"m\""]])j"));
 }
 
@@ -72,7 +72,7 @@ TEST_F(TestWrittenClauses, LeavesTheDocumentAsItWasWhenNotAsked) {
   Json asked = Json::parse(read({"--clauses", domain}));
   ASSERT_FALSE(asked["domains"][0]["checks"].empty());
   for (Json& check : asked["domains"][0]["checks"]) {
-    EXPECT_EQ(check["clauses"][0][0], "check");
+    EXPECT_EQ(check["clauses"][0][0], "diagnostic");
     check.erase("clauses");
   }
   EXPECT_EQ(asked.dump(2, ' ', false) + "\n", read({domain}));

@@ -19,23 +19,23 @@ domain held {
   }
 
   // reads the held value: the box that writes cobol and every box under it that writes nothing
-  check W-HELD-IN : warning {
+  diagnostic W-HELD-IN : warning {
     for box b
-    always not (b.language == "cobol")
+    holds not b.language = "cobol"
     message "{b} is held in cobol"
   }
 
   // a written language one edit from cobol, after its version: stem() and one-edit-apart()
-  check W-SPELT-IN : warning {
+  diagnostic W-SPELT-IN : warning {
     for box b where written(b.language)
-    always not one-edit-apart(stem(b.language), "cobol")
+    holds not one-edit-apart(stem(b.language), "cobol")
     message "{b} writes {b.language}, which looks like a misspelling of cobol"
   }
 
   // reads what a box writes itself: written() is never true of a held value
-  check W-WRITES-IN : warning {
+  diagnostic W-WRITES-IN : warning {
     for box b where written(b.language)
-    always not (b.language == "cobol")
+    holds not b.language = "cobol"
     message "{b} writes cobol"
   }
 }

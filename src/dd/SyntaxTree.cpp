@@ -103,6 +103,28 @@ void SyntaxTree::walk(TSNode node, const std::function<void(TSNode)>& visit) {
   for (const TSNode child : named(node)) walk(child, visit);
 }
 
+std::string SyntaxTree::syntaxError() const {
+  std::string said;
+  walk(root(), [&](TSNode node) {
+    if (!said.empty() || type(node) != "name") return;
+    const std::string word = text(node);
+    if (word != "check" && word != "code") return;
+    // the parser recovers from one as an instance or as loose names: it is told by its line, `check CODE :`
+    const std::string& whole = file_->text;
+    const std::size_t start = ts_node_start_byte(node);
+    const std::size_t before = whole.find_last_not_of(" \t", start == 0 ? 0 : start - 1);
+    if (start != 0 && before != std::string::npos && before < start && std::string("\r\n{}").find(whole[before]) == std::string::npos) return;
+    const std::size_t code = whole.find_first_not_of(" \t", ts_node_end_byte(node));
+    const std::size_t end = whole.find_first_of(" \t\r\n:{", code);
+    if (code == std::string::npos || end == std::string::npos || end == code) return;
+    const std::size_t colon = whole.find_first_not_of(" \t", end);
+    if (colon == std::string::npos || whole[colon] != ':') return;
+    said = place(node) + ": " + word + " is no longer written: a diagnostic declares its code and its case, diagnostic " +
+           whole.substr(code, end - code) + " : warning \"what it means\"" + (word == "check" ? " { for ... holds or never ... message ... }" : "");
+  });
+  return said.empty() ? place(firstError(root())) + ": syntax error" : said;
+}
+
 TSNode SyntaxTree::firstError(TSNode node) {
   if (ts_node_is_error(node) || ts_node_is_missing(node)) return node;
   const std::uint32_t count = ts_node_child_count(node);

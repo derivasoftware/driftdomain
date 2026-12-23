@@ -13,6 +13,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Shell.hpp"
 
 namespace fs = std::filesystem;
@@ -29,6 +30,13 @@ class TestDeclarationPlaces : public testing::Test {
     std::ostringstream out;
     std::ostringstream err;
     EXPECT_EQ(Commands::run(args, out, err), expected) << err.str();
+    return Json::parse(out.str());
+  }
+
+  static Json check(const std::vector<std::string>& named) {
+    std::ostringstream out;
+    std::ostringstream err;
+    EXPECT_NE(support::EngineCheck::run(named, out, err), 2) << err.str();
     return Json::parse(out.str());
   }
 
@@ -59,7 +67,7 @@ class TestDeclarationPlaces : public testing::Test {
   static fs::path shop(const std::string& name) {
     return folder(name, {{"domain/shop.dd",
                           "domain shop {\n  entity item : static {\n    attribute price: int\n  }\n\n"
-                          "  check W-SHOP-OPEN : warning {\n    always 1 == 2\n    message \"the shop is open\"\n  }\n}\n"},
+                          "  diagnostic W-SHOP-OPEN : warning {\n    holds 1 = 2\n    message \"the shop is open\"\n  }\n}\n"},
                          {"instances/one.dd", "item one {\n  price: 3\n}\n"}});
   }
 };
@@ -89,9 +97,9 @@ TEST_F(TestDeclarationPlaces, NamesEachFileUnderTheDeepestFolderHoldingThemAll) 
   EXPECT_EQ(Reader::sources({{"zoo.dd", ""}}), (std::vector<std::string>{"zoo.dd"}));
 }
 
-TEST_F(TestDeclarationPlaces, PlacesTheFindingOfACheckWithNoForAtTheCheck) {
+TEST_F(TestDeclarationPlaces, PlacesTheFindingOfADiagnosticWithNoForAtTheDiagnostic) {
   const fs::path root = shop("free");
-  const Json found = run({"check", (root / "domain").string(), (root / "instances").string()});
+  const Json found = check({(root / "domain").string(), (root / "instances").string()});
   ASSERT_EQ(found["findings"].size(), 1u);
   EXPECT_EQ(found["findings"][0]["subject"], "");
   EXPECT_EQ(found["findings"][0]["location"], Json::object({{"file", "shop.dd"}, {"line", 6}}));
@@ -103,7 +111,7 @@ TEST_F(TestDeclarationPlaces, LeavesTheFindingOfACheckUnplacedWhenTheDocumentSay
   Json document = run({"read", (root / "domain").string()});
   document["domains"][0]["checks"][0].erase("location");
   std::ofstream(root / "shop.ir.json") << document.dump();
-  const Json found = run({"check", (root / "shop.ir.json").string(), (root / "instances").string()});
+  const Json found = check({(root / "shop.ir.json").string(), (root / "instances").string()});
   ASSERT_EQ(found["findings"].size(), 1u);
   EXPECT_FALSE(found["findings"][0].contains("location"));
   fs::remove_all(root);

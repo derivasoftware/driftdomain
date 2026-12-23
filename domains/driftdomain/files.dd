@@ -5,14 +5,14 @@ domain driftdomain {
       ref items -> kinds.trait | domain | layer | instances.instance | presentation.style [0..*] : contains ordered "what the file declares"
     }
 
-    entity domain : static "a domain: a tool's kinds, relations, checks and words; reopened in several files, one domain" {
+    entity domain : static "a domain: a tool's kinds, relations, diagnostics and words; reopened in several files, one domain" {
       attribute name: name "the domain's name, the first part of each of its kinds' qualified names"
-      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.check | logic.diagnostic | logic.rule | logic.definition | presentation.words | relations.relation | kinds.type-alias | kinds.tag | catalogue.code | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the domain declares, in file order"
+      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.diagnostic | logic.rule | logic.definition | presentation.words | relations.relation | kinds.type-alias | kinds.tag | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the domain declares, in file order"
     }
 
     entity module : static "a group of a domain's declarations; it nests, and a module reopened is one" {
       attribute name: name "the module's name, a part of the dotted names of what it holds"
-      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.check | logic.diagnostic | logic.rule | logic.definition | presentation.words | relations.relation | kinds.type-alias | kinds.tag | catalogue.code | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the module declares"
+      ref items -> module | kinds.enum | kinds.trait | kinds.entity | logic.diagnostic | logic.rule | logic.definition | presentation.words | relations.relation | kinds.type-alias | kinds.tag | catalogue.order | catalogue.severity-row | logic.rename | logic.predicate [0..*] : contains ordered "what the module declares"
     }
 
     entity layer : static "relations between domains loaded together, and entities of those domains extended from outside" {

@@ -18,6 +18,7 @@
 #include "drift/dd/FactsOf.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 using drift::core::delta::FindingChange;
@@ -66,7 +67,7 @@ TEST_F(TestBoundFindings, PrintsOnceTwoFindingsThatDifferOnlyByWhatTheirCheckBou
   std::ostringstream out;
   std::ostringstream err;
   std::istringstream none;
-  ASSERT_EQ(drift::dd::Commands::run({"check", (fixture() / "domain").string(), (fixture() / "before.instances.json").string()}, none, out, err), 0)
+  ASSERT_EQ(support::EngineCheck::run({(fixture() / "domain").string(), (fixture() / "before.instances.json").string()}, out, err), 0)
       << err.str();
   const Json printed = Json::parse(out.str());
   ASSERT_EQ(printed["findings"].size(), 1u);

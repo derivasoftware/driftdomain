@@ -55,7 +55,7 @@ Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& 
     trees.back().source(named[trees.size() - 1]);
     trees.back().clauses(clauses);
     if (ts_node_has_error(trees.back().root()))
-      throw ReadError(trees.back().place(SyntaxTree::firstError(trees.back().root())) + ": syntax error");
+      throw ReadError(trees.back().syntaxError());
   }
   return DocumentReader(trees).document();
 }

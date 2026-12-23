@@ -32,14 +32,14 @@ void DiagnosticUses::declared(const SyntaxTree& tree, TSNode domain, DeclaredCod
     const std::string type = SyntaxTree::type(node);
     if (type == "severity_row") {
       into.severities.insert(tree.text(SyntaxTree::field(node, "name")));
-    } else if (type == "code" || (type == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(node, "severity")))) {
+    } else if (type == "diagnostic" && !SyntaxTree::absent(SyntaxTree::field(node, "severity"))) {
       into.codes.insert(tree.text(SyntaxTree::field(node, "code")));
     }
   });
 }
 
 void DiagnosticUses::used(const SyntaxTree& tree, TSNode domain, const std::string& name, const DeclaredCodes& has) {
-  static const std::set<std::string> kWriters = {"diagnostic", "code", "check", "rename"};
+  static const std::set<std::string> kWriters = {"diagnostic", "rename"};
   items(domain, [&](TSNode node) {
     const std::string type = SyntaxTree::type(node);
     if (!kWriters.count(type)) return;

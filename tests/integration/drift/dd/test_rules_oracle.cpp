@@ -19,6 +19,7 @@
 #include <nlohmann/json.hpp>
 
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Message.hpp"
 
 namespace fs = std::filesystem;
@@ -61,7 +62,7 @@ class TestRulesOracle : public ::testing::TestWithParam<std::string> {
   static std::pair<std::set<Said>, std::set<Said>> both(const std::string& name) {
     const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / name;
     std::ostringstream out, err;
-    drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, out, err);
+    support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, out, err);
     EXPECT_TRUE(err.str().empty()) << err.str();
     return {dd(out.str()), ds(dir / "findings.json")};
   }
