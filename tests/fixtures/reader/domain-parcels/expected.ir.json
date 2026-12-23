@@ -1,0 +1,946 @@
+{
+  "ir": "dd-ir/0",
+  "bases": {
+    "entities": [
+      "static",
+      "dynamic",
+      "logic",
+      "view",
+      "finding"
+    ],
+    "relations": [
+      "relation",
+      "of",
+      "constrains",
+      "traces",
+      "shows",
+      "about",
+      "raised-by"
+    ]
+  },
+  "traits": [
+    {
+      "name": "tracked",
+      "enums": [
+        {
+          "name": "stage",
+          "values": [
+            "booked",
+            "collected",
+            "delivered",
+            "returned"
+          ],
+          "location": {
+            "file": "parcels.dd",
+            "line": 6,
+            "end_line": 6
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "stage",
+          "type": {
+            "enum": "stage"
+          },
+          "optional": false,
+          "default": "booked",
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 8,
+            "end_line": 8
+          }
+        },
+        {
+          "name": "seal",
+          "type": "int",
+          "optional": false,
+          "default": 1,
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 10,
+            "end_line": 10
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "attribute": "stage",
+          "edges": [
+            [
+              "booked",
+              "collected"
+            ],
+            [
+              "collected",
+              "delivered"
+            ],
+            [
+              "collected",
+              "returned"
+            ],
+            [
+              "returned",
+              "booked"
+            ]
+          ]
+        }
+      ],
+      "rules": [],
+      "location": {
+        "file": "parcels.dd",
+        "line": 5,
+        "end_line": 16
+      }
+    }
+  ],
+  "domains": [
+    {
+      "name": "parcels",
+      "uses": [],
+      "enums": [
+        {
+          "name": "size",
+          "values": [
+            "letter",
+            "small",
+            "medium",
+            "large"
+          ],
+          "location": {
+            "file": "parcels.dd",
+            "line": 19,
+            "end_line": 19
+          }
+        },
+        {
+          "name": "transport",
+          "values": [
+            "bike",
+            "van",
+            "foot"
+          ],
+          "location": {
+            "file": "parcels.dd",
+            "line": 20,
+            "end_line": 20
+          }
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "parcel",
+          "parent": "static",
+          "traits": [
+            "tracked"
+          ],
+          "name_pattern": "^PK-\\d{4}$",
+          "attributes": [
+            {
+              "name": "sender",
+              "type": "text",
+              "optional": false,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 25,
+                "end_line": 25
+              }
+            },
+            {
+              "name": "notes",
+              "type": "text",
+              "optional": true,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 26,
+                "end_line": 26
+              }
+            },
+            {
+              "name": "size",
+              "type": {
+                "enum": "size"
+              },
+              "optional": false,
+              "default": "small",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 27,
+                "end_line": 27
+              }
+            },
+            {
+              "name": "labels",
+              "type": "set<text>",
+              "optional": true,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 28,
+                "end_line": 28
+              }
+            }
+          ],
+          "refs": [
+            {
+              "name": "inside",
+              "target": "parcel",
+              "min": 0,
+              "max": 1,
+              "base": "of",
+              "inverse": "holds",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 29,
+                "end_line": 29
+              }
+            }
+          ],
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 22,
+            "end_line": 30
+          }
+        },
+        {
+          "name": "crate",
+          "parent": "parcel",
+          "traits": [],
+          "name_pattern": "^CR-\\d{2}$",
+          "attributes": [],
+          "refs": [],
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 33,
+            "end_line": 35
+          }
+        },
+        {
+          "name": "courier",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "phone",
+              "type": "text",
+              "optional": false,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 38,
+                "end_line": 38
+              }
+            }
+          ],
+          "refs": [],
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 37,
+            "end_line": 39
+          }
+        },
+        {
+          "name": "round",
+          "parent": "dynamic",
+          "traits": [],
+          "name_pattern": "^RD-\\d{3}$",
+          "attributes": [
+            {
+              "name": "transport",
+              "type": {
+                "enum": "transport"
+              },
+              "optional": false,
+              "default": "bike",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 43,
+                "end_line": 43
+              }
+            },
+            {
+              "name": "stops",
+              "type": "list<text>",
+              "optional": true,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 44,
+                "end_line": 44
+              }
+            },
+            {
+              "name": "lasts",
+              "type": "duration",
+              "optional": true,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 45,
+                "end_line": 45
+              }
+            }
+          ],
+          "refs": [
+            {
+              "name": "carries",
+              "target": "parcel",
+              "min": 1,
+              "max": null,
+              "base": "contains",
+              "inverse": "carried-by",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 46,
+                "end_line": 46
+              }
+            },
+            {
+              "name": "driver",
+              "target": "courier",
+              "min": 1,
+              "max": 1,
+              "base": "depends",
+              "inverse": "rounds",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 47,
+                "end_line": 47
+              }
+            },
+            {
+              "name": "after",
+              "target": "round",
+              "min": 0,
+              "max": null,
+              "base": "depends",
+              "inverse": "before",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 48,
+                "end_line": 48
+              }
+            }
+          ],
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 41,
+            "end_line": 49
+          }
+        },
+        {
+          "name": "tariff",
+          "parent": "logic",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "cents",
+              "type": "int",
+              "optional": false,
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 52,
+                "end_line": 52
+              }
+            },
+            {
+              "name": "largest",
+              "type": {
+                "enum": "size"
+              },
+              "optional": false,
+              "default": "medium",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 53,
+                "end_line": 53
+              }
+            }
+          ],
+          "refs": [
+            {
+              "name": "prices",
+              "target": "parcel",
+              "min": 0,
+              "max": null,
+              "base": "constrains",
+              "inverse": "priced-by",
+              "rules": [],
+              "location": {
+                "file": "parcels.dd",
+                "line": 54,
+                "end_line": 54
+              }
+            }
+          ],
+          "rules": [],
+          "location": {
+            "file": "parcels.dd",
+            "line": 51,
+            "end_line": 55
+          }
+        }
+      ],
+      "checks": [
+        {
+          "code": "E-SEAL-NUMBER",
+          "severity": "error",
+          "for": [
+            {
+              "var": "x",
+              "entity": "tracked"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": ">=",
+              "l": {
+                "path": [
+                  "x",
+                  "seal"
+                ]
+              },
+              "r": {
+                "lit": 1
+              }
+            }
+          },
+          "message": "{x} is closed with seal {x.seal}; they are numbered from 1",
+          "location": {
+            "file": "parcels.dd",
+            "line": 57,
+            "end_line": 61
+          }
+        },
+        {
+          "code": "E-OPENED-ON-THE-WAY",
+          "severity": "error",
+          "for": [
+            {
+              "var": "x",
+              "entity": "tracked"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "x",
+                  "stage"
+                ]
+              },
+              "r": {
+                "enum": "collected"
+              }
+            },
+            "r": {
+              "call": "changed",
+              "args": [
+                {
+                  "path": [
+                    "x",
+                    "content"
+                  ]
+                }
+              ]
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "changed",
+              "args": [
+                {
+                  "path": [
+                    "x",
+                    "seal"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{x} was opened on its way and kept its seal",
+          "location": {
+            "file": "parcels.dd",
+            "line": 63,
+            "end_line": 68
+          }
+        },
+        {
+          "code": "E-INSIDE-ITSELF",
+          "severity": "error",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "no-cycle",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "inside"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{p} is inside itself",
+          "location": {
+            "file": "parcels.dd",
+            "line": 70,
+            "end_line": 74
+          }
+        },
+        {
+          "code": "E-DOES-NOT-FIT",
+          "severity": "error",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            },
+            {
+              "var": "c",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "inside"
+              ]
+            },
+            "r": {
+              "path": [
+                "c"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": ">=",
+              "l": {
+                "path": [
+                  "c",
+                  "size"
+                ]
+              },
+              "r": {
+                "path": [
+                  "p",
+                  "size"
+                ]
+              }
+            }
+          },
+          "message": "{p} ({p.size}) does not fit in {c} ({c.size})",
+          "location": {
+            "file": "parcels.dd",
+            "line": 76,
+            "end_line": 80
+          }
+        },
+        {
+          "code": "W-LEFT-BEHIND",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "stage"
+              ]
+            },
+            "r": {
+              "enum": "collected"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "carried-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{p} was collected and no round carries it",
+          "location": {
+            "file": "parcels.dd",
+            "line": 82,
+            "end_line": 86
+          }
+        },
+        {
+          "code": "W-VAN-WITHOUT-STOPS",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "round"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "r",
+                "transport"
+              ]
+            },
+            "r": {
+              "enum": "van"
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": "not",
+              "e": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "r",
+                      "stops"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "message": "{r} goes by van and lists no stop",
+          "location": {
+            "file": "parcels.dd",
+            "line": 88,
+            "end_line": 93
+          }
+        },
+        {
+          "code": "W-CARRIES-RETURNED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "r",
+              "entity": "round"
+            },
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "r",
+                  "carries"
+                ]
+              },
+              "r": {
+                "path": [
+                  "p"
+                ]
+              }
+            },
+            "r": {
+              "op": "!=",
+              "l": {
+                "path": [
+                  "r",
+                  "transport"
+                ]
+              },
+              "r": {
+                "enum": "foot"
+              }
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "p",
+                  "stage"
+                ]
+              },
+              "r": {
+                "enum": "returned"
+              }
+            }
+          },
+          "message": "{r} carries {p}, which went back",
+          "location": {
+            "file": "parcels.dd",
+            "line": 95,
+            "end_line": 99
+          }
+        },
+        {
+          "code": "E-LARGER-THAN-PAID",
+          "severity": "error",
+          "for": [
+            {
+              "var": "t",
+              "entity": "tariff"
+            },
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "t",
+                "prices"
+              ]
+            },
+            "r": {
+              "path": [
+                "p"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": ">=",
+              "l": {
+                "path": [
+                  "t",
+                  "largest"
+                ]
+              },
+              "r": {
+                "path": [
+                  "p",
+                  "size"
+                ]
+              }
+            }
+          },
+          "message": "{p} ({p.size}) is paid as {t}, up to {t.largest}",
+          "location": {
+            "file": "parcels.dd",
+            "line": 101,
+            "end_line": 105
+          }
+        },
+        {
+          "code": "E-ROUND-AFTER-ITSELF",
+          "severity": "error",
+          "for": [
+            {
+              "var": "r",
+              "entity": "round"
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "no-cycle",
+              "args": [
+                {
+                  "path": [
+                    "r",
+                    "after"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{r} waits for itself",
+          "location": {
+            "file": "parcels.dd",
+            "line": 107,
+            "end_line": 111
+          }
+        },
+        {
+          "code": "E-BIKE-AFTER-VAN",
+          "severity": "error",
+          "for": [
+            {
+              "var": "a",
+              "entity": "round"
+            },
+            {
+              "var": "b",
+              "entity": "round"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "a",
+                "after"
+              ]
+            },
+            "r": {
+              "path": [
+                "b"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "a",
+                    "transport"
+                  ]
+                },
+                "r": {
+                  "enum": "bike"
+                }
+              },
+              "r": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "b",
+                    "transport"
+                  ]
+                },
+                "r": {
+                  "enum": "van"
+                }
+              }
+            }
+          },
+          "message": "{a} goes by bike and waits for {b}, a van",
+          "location": {
+            "file": "parcels.dd",
+            "line": 113,
+            "end_line": 117
+          }
+        }
+      ],
+      "words": {
+        "parcel": "parcel",
+        "crate": "crate",
+        "courier": "courier",
+        "round": "delivery round",
+        "tariff": "tariff"
+      },
+      "codes": [
+        {
+          "code": "E-SEAL-NUMBER",
+          "severity": "error"
+        },
+        {
+          "code": "E-OPENED-ON-THE-WAY",
+          "severity": "error"
+        },
+        {
+          "code": "E-INSIDE-ITSELF",
+          "severity": "error"
+        },
+        {
+          "code": "E-DOES-NOT-FIT",
+          "severity": "error",
+          "fix": "take a larger crate, or send it on its own"
+        },
+        {
+          "code": "W-LEFT-BEHIND",
+          "severity": "warning",
+          "fix": "add it to the round that takes it"
+        },
+        {
+          "code": "W-VAN-WITHOUT-STOPS",
+          "severity": "warning"
+        },
+        {
+          "code": "W-CARRIES-RETURNED",
+          "severity": "warning",
+          "fix": "take it off the round"
+        },
+        {
+          "code": "E-LARGER-THAN-PAID",
+          "severity": "error"
+        },
+        {
+          "code": "E-ROUND-AFTER-ITSELF",
+          "severity": "error"
+        },
+        {
+          "code": "E-BIKE-AFTER-VAN",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "name": "shop-parcels",
+      "uses": [
+        "shop",
+        "parcels"
+      ],
+      "relations": [
+        {
+          "name": "sent-as",
+          "base": "traces",
+          "from": {
+            "entity": "shop:order",
+            "many": true
+          },
+          "to": {
+            "entity": "parcels:parcel",
+            "many": true
+          }
+        }
+      ]
+    }
+  ]
+}

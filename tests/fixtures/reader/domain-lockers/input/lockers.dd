@@ -1,0 +1,56 @@
+// The lockers where parcels wait to be fetched, invented for these tests (DS-1383). A camera takes a picture of a bank of
+// lockers before and after each visit; what is compared is one picture with the other.
+
+domain lockers {
+  // what a picture shows of one bank; nothing but its name when it came out dark
+  entity picture : static {
+    attribute bank: text?
+    attribute alarm: text?                 // on or off
+    attribute doors: map<text, text>?      // what each door shows, by its letter
+  }
+
+  entity visit : dynamic {
+    attribute day: text
+    attribute street: text
+    ref found -> picture [1..1] : traces  inverse taken-before
+    ref left -> picture [1..1] : traces  inverse taken-after
+  }
+
+  // a camera that took none
+  entity blackout : logic {
+    attribute cause: text?
+  }
+
+  // the visit first, then its two pictures by the refs it writes; the lamp changes on its own
+  diagnostic W-DOOR-FORCED : warning {
+    for visit v, a in v.found, b in v.left where if(a.alarm == "on", true, b.alarm == "on"), a.bank = b.bank
+    never not empty(changed-keys(a.doors, b.doors, ["lamp"]))
+    values { doors: changed-keys(a.doors, b.doors, ["lamp"]) }
+    message "On {v.day} {doors} changed in {v.street} with the alarm on."
+  }
+
+  // nothing seen is not nothing wrong
+  diagnostic W-DOOR-FORCED {
+    for blackout k
+    never written(k.cause)
+    message "No picture was compared: {k.cause}."
+  }
+
+  words {
+    picture: "picture"
+    visit: "visit"
+    blackout: "camera blackout"
+  }
+}
+
+// what waits in a locker is a parcel, and who opens it a courier
+layer lockers-of-parcels uses lockers, parcels {
+  relation shows : traces {
+    from lockers:picture    many
+    to   parcels:parcel     many
+  }
+  relation paid-by : depends {
+    from lockers:visit      many
+    to   parcels:courier    one
+  }
+}

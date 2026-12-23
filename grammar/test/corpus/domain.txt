@@ -3,7 +3,7 @@ An enum, with a trailing comma
 ========================================================================
 
 domain d {
-  enum size { NA, QM, A, B, }
+  enum size { letter, small, medium, large, }
 }
 
 ---
@@ -23,12 +23,12 @@ An entity with a trait, a name pattern, attributes with defaults and an optional
 ========================================================================
 
 domain d {
-  entity requirement : static {
-    trait lifecycle
-    name matches "^REQ-\d{5}-\d+$"
-    attribute title: text
-    attribute size: size = QM
-    attribute rationale: text?
+  entity parcel : static {
+    trait tracked
+    name matches "^PK-\d{4}$"
+    attribute sender: text
+    attribute size: size = small
+    attribute notes: text?
   }
 }
 
@@ -64,7 +64,7 @@ Attribute types: generic and nested
 
 domain d {
   entity e : static {
-    attribute tests: list<text>?
+    attribute stops: list<text>?
     attribute index: map<text, list<int>>
     attribute weight: quantity<kg>
   }
@@ -106,8 +106,8 @@ A ref with multiplicity, base and inverse
 ========================================================================
 
 domain d {
-  entity requirement : static {
-    ref refines -> requirement [0..1] : traces  inverse refined-by
+  entity parcel : static {
+    ref inside -> parcel [0..1] : of  inverse holds
   }
 }
 
@@ -134,8 +134,8 @@ A ref to many in another domain
 
 domain d {
   entity link : logic {
-    ref by -> driftspec:class [1..*]
-    ref of -> requirement [1]
+    ref by -> shop:order [1..*]
+    ref of -> parcel [1]
   }
 }
 
@@ -163,8 +163,8 @@ An entity whose parent is another entity
 ========================================================================
 
 domain d {
-  entity theme : requirement {
-    name matches "^THEME-"
+  entity crate : parcel {
+    name matches "^CR-"
   }
 }
 
@@ -185,9 +185,9 @@ A diagnostic with two variables, where and holds
 
 domain d {
   diagnostic E-DOES-NOT-FIT : error {
-    for requirement child, requirement parent where child.refines = parent
-    holds child.size >= parent.size
-    message "{child} lowers {parent}"
+    for parcel p, parcel c where p.inside = c
+    holds c.size >= p.size
+    message "{p} does not fit in {c}"
   }
 }
 
@@ -222,10 +222,10 @@ A diagnostic with never and a fix
 ========================================================================
 
 domain d {
-  diagnostic W-LEFT-BEHIND : warning fix "add a verification" {
-    for requirement r where r.status = SENT
-    never empty(r.verified-by)
-    message "{r} is approved and nothing verifies it"
+  diagnostic W-LEFT-BEHIND : warning fix "add it to a round" {
+    for parcel p where p.stage = collected
+    never empty(p.carried-by)
+    message "{p} was collected and no round carries it"
   }
 }
 
@@ -261,7 +261,7 @@ Words, one per line or comma-separated
 ========================================================================
 
 domain d {
-  words { requirement: "requirement", verification: "verification" }
+  words { parcel: "parcel", round: "delivery round" }
   words {
     usecase: "use case"
   }
@@ -326,7 +326,7 @@ A diagnostic bound over a collection's members
 
 domain d {
   diagnostic W-TAG : warning {
-    for requirement r, t in r.tags
+    for parcel p, t in p.labels
     holds t matches "^[a-z]+$"
     message "{t}"
   }
@@ -361,7 +361,7 @@ A diagnostic with no for and a kind asked of any instance
 
 domain d {
   diagnostic W-EMPTY : warning {
-    never r is requirement, r refines s, s is theme
+    never p is parcel, p inside c, c is crate
   }
 }
 
@@ -394,7 +394,7 @@ A diagnostic with neither holds nor never, a finding of each binding
 
 domain d {
   diagnostic W-SHARED : warning {
-    for verification v where not same(o.tests, v.tests), o is verification, o.name < v.name
+    for turn v where not same(o.crew, v.crew), o is turn, o.name < v.name
     message "{v}"
   }
 }
@@ -478,11 +478,11 @@ A diagnostic with values for its message, a list literal and a hyphenated call
 
 domain d {
   diagnostic W-MUTATED : warning {
-    for edit e, version a, version b
-    where e.before = a, e.after = b
-    never not empty(changed-keys(a.hashes, b.hashes, ["status"]))
-    values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }
-    message "changed {fields}"
+    for visit v, picture a, picture b
+    where v.found = a, v.left = b
+    never not empty(changed-keys(a.doors, b.doors, ["lamp"]))
+    values { doors: changed-keys(a.doors, b.doors, ["lamp"]) }
+    message "changed {doors}"
   }
 }
 
@@ -1090,8 +1090,8 @@ An entity whose names carry a revision, and an attribute named revision (DS-961)
 ========================================================================
 
 domain d {
-  entity requirement : static {
-    name matches "^REQ-\d{5}-\d+$"
+  entity leaflet : static {
+    name matches "^LF-\d{3}-\d+$"
     revision "-\d+$"
     attribute revision: int = 1
   }

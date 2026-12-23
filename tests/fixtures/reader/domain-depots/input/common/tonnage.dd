@@ -1,0 +1,3 @@
+domain depots {
+  enum tonnage { light, middle, heavy }     // light < middle < heavy
+}

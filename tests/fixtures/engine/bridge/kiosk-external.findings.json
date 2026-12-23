@@ -1,0 +1,38 @@
+{
+  "findings": [
+    {
+      "code": "W-FILM-NOT-SHOWN",
+      "severity": "warning",
+      "subject": "cinema:north-wind",
+      "message": "north-wind is in no showing",
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "cinema:friday-2030",
+      "message": "friday-2030.shows names cinema:lost-reel, which nothing loaded declares",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "cinema:friday-2030",
+      "message": "friday-2030.tried names REQ-00007-1, which nothing loaded declares",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ],
+  "not_read": [
+    "driftspec",
+    "away"
+  ]
+}

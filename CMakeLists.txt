@@ -198,8 +198,8 @@ endforeach()
 set_tests_properties(test_rules_cost PROPERTIES TIMEOUT 120)
 
 # The domain generator (DS-966): a domain's C++ generated at build time, held to the engine's findings. One library
-# and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain read
-# from its .dd by dd, over the parcels proof.
+# and one golden test per generated domain: the engine's cases over its parcels and calls IRs, and the parcels domain
+# read from its .dd by dd, over a week of it.
 include(driftdomain_generate)
 set(engine_fixtures "${CMAKE_SOURCE_DIR}/tests/fixtures/engine")
 # abstract: an abstract kind and one derived from it; an instance of the abstract one is refused (DS-974)
@@ -228,9 +228,9 @@ driftdomain_generate(generated_held IR "${engine_fixtures}/held.ir.json" C_API d
 driftdomain_generate(generated_refs_union IR "${engine_fixtures}/refs-union.ir.json" C_API domain)
 # quantifiers: any and all over a kind, a ref's instances and a list's values, and join (DS-964)
 driftdomain_generate(generated_quantifiers IR "${engine_fixtures}/quantifiers.ir.json" C_API domain)
-# bindings, history: element bindings by written names, a check with no for, folder/resolved/same/targets/unknown (DS-964)
-driftdomain_generate(generated_bindings IR "${engine_fixtures}/bindings.ir.json" C_API domain)
-driftdomain_generate(generated_history IR "${engine_fixtures}/history.ir.json" C_API domain)
+# depots, lockers: element bindings by written names, a check with no for, folder/resolved/same/targets/unknown (DS-964)
+driftdomain_generate(generated_depots IR "${engine_fixtures}/depots.ir.json" C_API domain)
+driftdomain_generate(generated_lockers IR "${engine_fixtures}/lockers.ir.json" C_API domain)
 # trait-refs: a trait's ref and its inverse (!10)
 driftdomain_generate(generated_trait_refs IR "${engine_fixtures}/trait-refs.ir.json" C_API domain)
 # groups, cycles-closure: group and cycle bindings, report at, key, first/rest/count/join of a group, closure (DS-964)
@@ -280,7 +280,7 @@ file(GLOB sketch_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/fixtures/reader
 driftdomain_generate(generated_sketch_project DD ${sketch_dd} C_API domain)
 driftdomain_generate(generated_sketch_broken DD ${sketch_dd} C_API domain)
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input" C_API domain)
-foreach(domain parcels calls held parcels_dd refs_union quantifiers bindings history trait_refs groups cycles_closure cycles_ids places forms type_families records revisions sketch_project sketch_broken driftspec)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers depots lockers trait_refs groups cycles_closure cycles_ids places forms type_families records revisions sketch_project sketch_broken driftspec)
   # and its C layer over the same cases (DS-1363): loaded, edited, built entity by entity, and checked
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp
                                           tests/integration/drift/dd/generated/test_c_layer_goldens.cpp)
@@ -293,8 +293,8 @@ target_compile_definitions(test_generated_calls PRIVATE DD_GENERATED_FIXTURES="$
 target_compile_definitions(test_generated_held PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="held")
 target_compile_definitions(test_generated_refs_union PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="refs-union")
 target_compile_definitions(test_generated_quantifiers PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="quantifiers")
-target_compile_definitions(test_generated_bindings PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="bindings")
-target_compile_definitions(test_generated_history PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="history")
+target_compile_definitions(test_generated_depots PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="depots")
+target_compile_definitions(test_generated_lockers PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="lockers")
 target_compile_definitions(test_generated_trait_refs PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="trait-refs")
 target_compile_definitions(test_generated_groups PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="groups")
 target_compile_definitions(test_generated_cycles_closure PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="cycles-closure")
@@ -352,14 +352,14 @@ target_compile_definitions(test_generated_reopened PRIVATE DD_REOPENED_FIXTURE="
 add_test(NAME test_generated_reopened COMMAND test_generated_reopened)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
-target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/proof"
+target_compile_definitions(test_generated_parcels_dd PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/parcels-week"
                                                            DD_GENERATED_IR="parcels" DD_GENERATED_GOLDEN="parcels.findings.json")
 # the generated command, over the runtime, prints the engine's document
 add_executable(test_generated_command tests/integration/drift/dd/generated/test_generated_command.cpp)
 target_link_libraries(test_generated_command PRIVATE GTest::gtest_main)
 add_dependencies(test_generated_command generated_parcels_dd_check)
 target_compile_definitions(test_generated_command PRIVATE DD_GENERATED_CHECK="$<TARGET_FILE:generated_parcels_dd_check>"
-                                                          DD_GENERATED_PROOF="${engine_fixtures}/proof")
+                                                          DD_GENERATED_WEEK="${engine_fixtures}/parcels-week")
 add_test(NAME test_generated_command COMMAND test_generated_command)
 
 # DS-968: the driftspec domain's artefacts module as ds's own C++ (python -m driftdomain.ir.dsgenerator), read by dd
@@ -728,7 +728,7 @@ add_test(NAME test_python_units COMMAND test_python_units)
 
 # What a generated domain's command finds against dd's engine and what it costs, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
-add_dependencies(test_generated_cost generated_bindings_check generated_sketch_project_check generated_driftspec_check)
+add_dependencies(test_generated_cost generated_depots_check generated_sketch_project_check generated_driftspec_check)
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
@@ -736,7 +736,7 @@ target_include_directories(test_generated_cost PRIVATE "${CMAKE_SOURCE_DIR}/test
 target_link_libraries(test_generated_cost PRIVATE driftdomain::dd nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_generated_cost PRIVATE
   DD_ENGINE_FIXTURES="${engine_fixtures}"
-  DD_BINDINGS_IR="${engine_fixtures}/bindings.ir.json" DD_BINDINGS_CHECK="$<TARGET_FILE:generated_bindings_check>"
+  DD_DEPOTS_IR="${engine_fixtures}/depots.ir.json" DD_DEPOTS_CHECK="$<TARGET_FILE:generated_depots_check>"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
   DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>"
   DD_DRIFTSPEC_DOMAIN="${DD_DRIFTSPEC}/domains/driftspec" DD_DRIFTSPEC_CHECK="$<TARGET_FILE:generated_driftspec_check>")

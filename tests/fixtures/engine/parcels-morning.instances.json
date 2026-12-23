@@ -1,0 +1,57 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-morning",
+  "instances": [
+    {
+      "kind": "parcels:crate",
+      "name": "CR-01",
+      "attributes": {
+        "sender": "the company",
+        "stage": "collected",
+        "size": "large"
+      },
+      "refs": {},
+      "location": {
+        "file": "morning.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0014",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected",
+        "size": "small"
+      },
+      "refs": {
+        "inside": [
+          "CR-01"
+        ]
+      },
+      "location": {
+        "file": "morning.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-009",
+      "attributes": {
+        "transport": "van",
+        "stops": [
+          "12 Mill Lane"
+        ]
+      },
+      "refs": {
+        "carries": [
+          "PK-0014"
+        ]
+      },
+      "location": {
+        "file": "morning.dd",
+        "line": 9
+      }
+    }
+  ]
+}

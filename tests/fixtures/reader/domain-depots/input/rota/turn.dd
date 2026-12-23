@@ -1,0 +1,43 @@
+domain depots {
+  module rota {
+    entity turn : dynamic {
+      name matches "^T-\d{2,}$"
+      attribute hours: hours = day
+      attribute crew: list<text> = []
+      trait kept
+      ref drives -> fleet.vehicle [0..1] : depends  inverse driven-in
+      ref starts-at -> yard.depot [0..1] : depends  inverse turns
+    }
+
+    // written, and naming nothing there is
+    diagnostic E-TURN-LOST : error {
+      for turn t
+      never if(written(t.drives) and empty(t.drives), true, written(t.starts-at) and empty(t.starts-at))
+      message "{t} drives or starts at what there is not."
+    }
+
+    // only a state the turn writes
+    diagnostic N-TURN-PLANNED : note {
+      for turn t where written(t.state)
+      never t.state = planned
+      message "{t} is still {t.state}."
+    }
+
+    // told once a crew, on the first of its turns
+    predicate crew-before(turn t): any(turn o where o.name < t.name and same(o.crew, t.crew))
+    diagnostic W-CREW-IN-TWO-PLACES : warning {
+      for turn t
+      where not empty(t.crew), not crew-before(t)
+      never o is turn, same(o.crew, t.crew),
+            if(targets(o.drives) != targets(t.drives), true, targets(o.starts-at) != targets(t.starts-at))
+      message "The crew of {t} is in two places."
+    }
+
+    diagnostic W-STRAY-FIELD {
+      for turn t, k in unknown(t) where t.state != closed
+      message "A turn's card has no box for '{k}'."
+    }
+
+    words { turn: "turn" }
+  }
+}

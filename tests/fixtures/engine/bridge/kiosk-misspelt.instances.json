@@ -1,0 +1,112 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "kiosk-misspelt",
+  "instances": [
+    {
+      "kind": "drfitspec:artefacts.requirement",
+      "name": "REQ-00001-1",
+      "attributes": {
+        "title": "The kiosk shall print the seat",
+        "status": "approved"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "drfitspec:artefacts.requirement",
+      "name": "REQ-00002-1",
+      "attributes": {
+        "title": "The kiosk shall refuse a seat sold twice",
+        "status": "approved"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "kind": "driftspec:structure.class",
+      "name": "SeatPrinter",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 3
+      }
+    },
+    {
+      "kind": "cinema:film",
+      "name": "the-tide",
+      "attributes": {
+        "minutes": 97
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 4
+      }
+    },
+    {
+      "kind": "cinema:film",
+      "name": "north-wind",
+      "attributes": {
+        "minutes": 112
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "cinema:screen",
+      "name": "S1",
+      "attributes": {
+        "seats": 120
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 6
+      }
+    },
+    {
+      "kind": "cinema:kiosk",
+      "name": "K-01",
+      "attributes": {
+        "place": "foyer"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 7
+      }
+    },
+    {
+      "kind": "cinema:showing",
+      "name": "friday-2030",
+      "attributes": {
+        "starts": "20:30"
+      },
+      "refs": {
+        "shows": [
+          "the-tide"
+        ],
+        "in-screen": [
+          "S1"
+        ],
+        "sold-at": [
+          "K-01"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 8
+      }
+    }
+  ]
+}

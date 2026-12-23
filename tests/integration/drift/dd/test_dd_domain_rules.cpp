@@ -14,6 +14,7 @@
 #include "drift/dd/Json.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -25,9 +26,8 @@ namespace {
 /// What dd check says of a domain written in in.dd, alone in a folder, and its exit.
 std::string check(const std::string& text, int& out_exit) {
   const auto* test = ::testing::UnitTest::GetInstance()->current_test_info();
-  const fs::path folder = fs::temp_directory_path() / (std::string("dd-") + test->test_suite_name() + "-" + test->name());
-  fs::create_directories(folder);
-  std::ofstream(folder / "in.dd", std::ios::binary) << text;
+  const fs::path folder = support::Scratch::own() / (std::string("dd-") + test->test_suite_name() + "-" + test->name());
+  support::Scratch::writeAt(folder / "in.dd", text);
   std::ostringstream out, err;
   out_exit = Commands::run({"check", folder.string()}, out, err);
   fs::remove_all(folder);
@@ -106,9 +106,9 @@ TEST(TestDdDomainRules, TheWarningsOfTheConceptsAreRulesOfTheMetadomain) {
   for (const Json& domain : document.at("domains"))
     for (const Json& rule : domain.value("rules", Json::array())) {
       names.insert(rule.at("name").get<std::string>());
-      EXPECT_EQ(rule.at("severity"), "warning");
+      EXPECT_EQ(rule.at("severity"), rule.at("name").get<std::string>().rfind("concept-", 0) == 0 ? "warning" : "error");
     }
-  EXPECT_EQ(names, (std::set<std::string>{"concept-has-a-meaning", "concept-stands-by-itself", "concept-is-diagnosed"}));
+  EXPECT_EQ(names, (std::set<std::string>{"concept-has-a-meaning", "concept-stands-by-itself", "concept-is-diagnosed", "ref-names-entities", "base-is-an-entity"}));
   int exit = 1;
   EXPECT_EQ(check("domain d {\n  entity c : static concept { }\n}\n", exit),
             "warning: in.dd:2: concept c breaks rule concept-has-a-meaning: A concept says what it is, after its header\n"

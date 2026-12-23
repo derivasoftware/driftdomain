@@ -1,6 +1,6 @@
 // The C++ reader against the PoC's (DS-598): every example of the grammar and every domain of the PoC read into the
 // document the Python reader (spike/dd-poc-syntax, syntax/reader/dd_read.py) wrote for it, re-recorded with each
-// declaration's location (DS-1328), byte for byte.
+// declaration's location (DS-1328), byte for byte. The domains invented since (DS-1383) are held to the document this reader wrote, read by hand.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -10,6 +10,7 @@
 
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 using drift::dd::Reader;
 using drift::dd::ReadError;
@@ -29,9 +30,7 @@ class TestReadDomains : public testing::TestWithParam<std::string> {
 class TestReadDomainsRefuses : public testing::Test {
  protected:
   static std::filesystem::path written(const std::string& name, const std::string& text) {
-    const std::filesystem::path path = std::filesystem::temp_directory_path() / name;
-    std::ofstream(path, std::ios::binary) << text;
-    return path;
+    return support::Scratch::own().write(name, text);
   }
 };
 
@@ -42,9 +41,9 @@ TEST_P(TestReadDomains, ReadsTheDocumentThePocsReaderWrites) {
 }
 
 INSTANTIATE_TEST_SUITE_P(EveryCase, TestReadDomains,
-                         testing::Values("example-parcels", "example-checks", "example-forms", "example-groups", "example-held", "example-metamodel",
-                                         "example-modules", "example-quantifiers", "example-records", "example-sample", "example-sketch", "example-trait-refs", "domain-parcels",
-                                         "domain-parcels-gdd", "domain-driftspec", "domain-lockers", "domain-history"),
+                         testing::Values("example-checks", "example-forms", "example-groups", "example-held", "example-metamodel",
+                                         "example-modules", "example-quantifiers", "example-records", "example-sample", "example-sketch", "example-trait-refs", "domain-depots",
+                                         "domain-driftspec", "domain-lockers", "domain-parcels"),
                          [](const testing::TestParamInfo<std::string>& info) {
                            std::string name;
                            for (const char c : info.param) name += c == '-' ? '_' : c;

@@ -2,13 +2,13 @@
 An instance with text, enum, number, list and links
 ========================================================================
 
-requirement REQ-00014-3 {
-  title: "The desk shall refuse an item"
-  status: SENT
-  revision: 2
-  tests: ["a.py::T::t", "b.py::T::t"]
-  @refines THEME-00001-1
-  @verifies REQ-1 REQ-2
+round RD-014 {
+  street: "Mill Lane, both sides"
+  transport: bike
+  parcels: 2
+  stops: ["12 Mill Lane", "9 Quay"]
+  @driver Mina
+  @carries PK-0001 PK-0002
 }
 
 ---
@@ -43,8 +43,8 @@ requirement REQ-00014-3 {
 An instance of a kind in another domain
 ========================================================================
 
-lockers:activity ACT-00001-1 {
-  title: "Write it"
+parcels:round RD-001 {
+  street: "Quay"
   done: false
 }
 

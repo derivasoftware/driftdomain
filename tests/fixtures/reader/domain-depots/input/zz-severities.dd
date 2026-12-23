@@ -1,0 +1,6 @@
+// how bad each is: read last, and for every module
+domain depots {
+  severity error fails editor error
+  severity note editor information
+  severity warning editor warning
+}

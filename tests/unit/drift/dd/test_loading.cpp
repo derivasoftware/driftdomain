@@ -152,7 +152,7 @@ TEST(TestIrLoader, RefusesADomainNoNameKindCouldReach) {
         << name;
   }
   Model model;
-  EXPECT_NO_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "cinema-min", "entities": []}]})")));
+  EXPECT_NO_THROW(IrLoader(model).load(Json::parse(R"({"ir": "dd-ir/0", "domains": [{"name": "cinema-two", "entities": []}]})")));
 }
 
 // an extend of an entity a loaded domain does not declare is refused; of a domain not loaded, it extends nothing (DS-1004)

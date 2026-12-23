@@ -9,6 +9,7 @@
 #include "drift/core/parse/Parser.hpp"
 #include "drift/dd/DdLanguage.hpp"
 #include "drift/dd/DesignInstances.hpp"
+#include "drift/dd/DesignRules.hpp"
 #include "drift/dd/DocumentReader.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/SyntaxTree.hpp"
@@ -48,7 +49,7 @@ Json Reader::document(const std::vector<std::string>& paths, bool clauses) { ret
 
 Json Reader::instancesOf(const std::vector<std::string>& paths, const Json& language) {
   return parsed(texts(paths), false, [&](const std::vector<SyntaxTree>& trees) {
-    DocumentReader(trees).document();  // what dd read refuses is refused the same
+    DesignRules::warned(DocumentReader(trees).document());  // what dd read refuses is refused the same
     return DesignInstances(trees, language).document();
   });
 }

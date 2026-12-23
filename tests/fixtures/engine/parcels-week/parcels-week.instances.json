@@ -1,0 +1,316 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-week",
+  "instances": [
+    {
+      "kind": "parcels:courier",
+      "name": "Mina",
+      "attributes": {
+        "phone": "555 01"
+      },
+      "refs": {},
+      "location": {
+        "file": "week.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "parcels:crate",
+      "name": "CR-01",
+      "attributes": {
+        "sender": "the company",
+        "stage": "collected",
+        "size": "medium",
+        "labels": [
+          "night"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "week.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected",
+        "size": "small",
+        "labels": [
+          "night",
+          "fragile"
+        ]
+      },
+      "refs": {
+        "inside": [
+          "CR-01"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 9
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-001",
+      "attributes": {
+        "transport": "van",
+        "stops": [
+          "12 Mill Lane"
+        ],
+        "lasts": "PT2H"
+      },
+      "refs": {
+        "carries": [
+          "PK-0001",
+          "CR-01"
+        ],
+        "driver": [
+          "Mina"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 13
+      }
+    },
+    {
+      "kind": "parcels:tariff",
+      "name": "basic",
+      "attributes": {
+        "cents": 350,
+        "largest": "small"
+      },
+      "refs": {
+        "prices": [
+          "PK-0001"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 17
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0002",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected"
+      },
+      "refs": {},
+      "location": {
+        "file": "week.dd",
+        "line": 21
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0003",
+      "attributes": {
+        "sender": "Ada",
+        "size": "large"
+      },
+      "refs": {
+        "inside": [
+          "CR-01"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 25
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0004",
+      "attributes": {
+        "sender": "Ada"
+      },
+      "refs": {
+        "inside": [
+          "PK-0005"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 29
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0005",
+      "attributes": {
+        "sender": "Ada"
+      },
+      "refs": {
+        "inside": [
+          "PK-0004"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 33
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-7",
+      "attributes": {
+        "sender": "Ada"
+      },
+      "refs": {},
+      "location": {
+        "file": "week.dd",
+        "line": 37
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-002",
+      "attributes": {
+        "transport": "bike"
+      },
+      "refs": {
+        "carries": [],
+        "driver": [
+          "Mina"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 41
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0006",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "delivered"
+      },
+      "refs": {},
+      "history": [
+        {
+          "stage": "booked",
+          "seal": 1,
+          "content": "c1"
+        },
+        {
+          "stage": "delivered",
+          "seal": 1,
+          "content": "c1"
+        }
+      ],
+      "location": {
+        "file": "week.dd",
+        "line": 45
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0007",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "returned",
+        "size": "large"
+      },
+      "refs": {},
+      "location": {
+        "file": "week.dd",
+        "line": 49
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-003",
+      "attributes": {
+        "transport": "bike"
+      },
+      "refs": {
+        "carries": [
+          "PK-0006",
+          "PK-0007"
+        ],
+        "driver": [
+          "Mina"
+        ],
+        "after": [
+          "RD-001"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 53
+      }
+    },
+    {
+      "kind": "parcels:tariff",
+      "name": "letters",
+      "attributes": {
+        "cents": 90,
+        "largest": "letter"
+      },
+      "refs": {
+        "prices": [
+          "PK-0007"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 57
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0008",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected",
+        "seal": 0
+      },
+      "refs": {},
+      "history": [
+        {
+          "stage": "collected",
+          "seal": 2,
+          "content": "c1"
+        },
+        {
+          "stage": "collected",
+          "seal": 2,
+          "content": "c2"
+        }
+      ],
+      "location": {
+        "file": "week.dd",
+        "line": 61
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-004",
+      "attributes": {
+        "transport": "van"
+      },
+      "refs": {
+        "carries": [
+          "PK-0008"
+        ],
+        "driver": [
+          "Mina"
+        ],
+        "after": [
+          "RD-004"
+        ]
+      },
+      "location": {
+        "file": "week.dd",
+        "line": 65
+      }
+    }
+  ]
+}

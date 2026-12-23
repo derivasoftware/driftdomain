@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_DESIGNFACTS_HPP
 #define DRIFTDOMAIN_DD_DESIGNFACTS_HPP
 
+#include <array>
 #include <map>
 #include <set>
 #include <string>
@@ -74,12 +75,15 @@ class DesignFacts {
   void ranged(const std::string& code, const std::string& domain, const Json& expression);
   std::vector<std::string> line(const std::string& entity) const;
   static std::string qualified(const std::string& domain, const std::string& name);
+  /// What a name written in a domain names: the domain's own, or a trait written outside every domain.
+  std::string named(const std::string& domain, const std::string& name) const;
 
   drift::core::facts::FactBase base_;
   std::map<std::string, PlacedDesign> placed_;
   std::map<std::string, const Json*> entities_;               ///< by identity, as written
   std::map<std::string, const Json*> traits_;
   std::map<std::string, std::vector<std::string>> held_;      ///< an entity or a trait, to its own members and its layers'
+  std::vector<std::array<std::string, 3>> targets_;           ///< a ref, its domain and what it names, as written
   std::map<std::string, std::vector<std::string>> anyKind_;   ///< refs that name any kind, by identity
   std::map<std::string, std::vector<std::string>> below_;     ///< an entity or a trait, to the entities that have it above
   std::set<std::string> names_;

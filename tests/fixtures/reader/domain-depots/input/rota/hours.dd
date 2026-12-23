@@ -1,0 +1,5 @@
+domain depots {
+  module rota {
+    enum hours { day, night }
+  }
+}

@@ -1714,6 +1714,92 @@
   "requirements": [],
   "rules": [
     [
+      "zoo:rule:driftdomain.ref-names-entities",
+      "rule",
+      "ref-names-entities",
+      "A ref names entities, never a trait, which no instance is; name the entities that have it",
+      0,
+      [
+        [
+          "for",
+          "ref r, trait t"
+        ],
+        [
+          "never",
+          "r target t"
+        ]
+      ],
+      [],
+      [],
+      "driftdomain:rules.dd",
+      26,
+      [
+        2,
+        14
+      ],
+      "error",
+      false,
+      [
+        [
+          2,
+          -1
+        ],
+        [
+          14,
+          -1
+        ]
+      ],
+      true
+    ],
+    [
+      "zoo:rule:driftdomain.base-is-an-entity",
+      "rule",
+      "base-is-an-entity",
+      "An entity inherits from an entity, never from a trait; write the trait inside it, trait NAME",
+      0,
+      [
+        [
+          "for",
+          "entity e, trait t"
+        ],
+        [
+          "never",
+          "e base t"
+        ]
+      ],
+      [],
+      [],
+      "driftdomain:rules.dd",
+      32,
+      [
+        2,
+        11,
+        5,
+        14
+      ],
+      "error",
+      false,
+      [
+        [
+          2,
+          -1
+        ],
+        [
+          11,
+          -1
+        ],
+        [
+          5,
+          -1
+        ],
+        [
+          14,
+          -1
+        ]
+      ],
+      true
+    ],
+    [
       "zoo:W-EMPTY-ENCLOSURE#1",
       "diagnostic",
       "W-EMPTY-ENCLOSURE",

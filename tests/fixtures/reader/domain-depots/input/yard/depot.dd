@@ -1,0 +1,33 @@
+domain depots {
+  module yard {
+    entity depot : static {
+      name matches "^[a-z]+\d*$"
+      attribute address: text
+      attribute zones: set<text>
+      attribute tonnage: tonnage
+      trait kept
+      attribute gates: list<text> = []
+    }
+
+    // each depot is written in the folder of its town
+    diagnostic W-DEPOT-IN-NO-TOWN : warning {
+      for depot d
+      never folder(d) = "towns"
+      message "{d} is in the folder of all the towns: move it to its own."
+    }
+
+    diagnostic W-NO-GATE : warning {
+      for depot d
+      never empty(d.gates)
+      message "{d} has no gate."
+    }
+
+    diagnostic W-ZONE-NAME {
+      for depot d, z in d.zones
+      holds z matches "^[a-z]+(-[a-z0-9]+)*$"
+      message "Zone '{z}' of {d} is written in small letters, with hyphens."
+    }
+
+    words { depot: "depot" }
+  }
+}

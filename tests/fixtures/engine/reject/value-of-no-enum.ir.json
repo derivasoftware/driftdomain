@@ -1,0 +1,414 @@
+{
+  "ir": "dd-ir/0",
+  "bases": {
+    "entities": [
+      "static",
+      "dynamic",
+      "logic",
+      "view",
+      "finding"
+    ],
+    "relations": [
+      "relation",
+      "of",
+      "constrains",
+      "traces",
+      "shows",
+      "about",
+      "raised-by"
+    ]
+  },
+  "traits": [
+    {
+      "name": "tracked",
+      "enums": [
+        {
+          "name": "stage",
+          "values": [
+            "booked",
+            "collected",
+            "delivered",
+            "returned"
+          ]
+        }
+      ],
+      "attributes": [
+        {
+          "name": "stage",
+          "type": {
+            "enum": "stage"
+          },
+          "optional": false,
+          "default": "booked",
+          "rules": []
+        },
+        {
+          "name": "seal",
+          "type": "int",
+          "optional": false,
+          "default": 1,
+          "rules": [
+            {
+              "name": "seal-numbered",
+              "severity": "error",
+              "expr": {
+                "op": ">=",
+                "l": {
+                  "path": [
+                    "seal"
+                  ]
+                },
+                "r": {
+                  "lit": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "attribute": "stage",
+          "edges": [
+            [
+              "booked",
+              "collected"
+            ],
+            [
+              "collected",
+              "delivered"
+            ],
+            [
+              "collected",
+              "returned"
+            ],
+            [
+              "returned",
+              "booked"
+            ]
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "name": "opened-on-the-way",
+          "severity": "error",
+          "expr": {
+            "op": "implies",
+            "l": {
+              "op": "and",
+              "l": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "stage"
+                  ]
+                },
+                "r": {
+                  "enum": "collected"
+                }
+              },
+              "r": {
+                "call": "changed",
+                "args": [
+                  {
+                    "path": [
+                      "content"
+                    ]
+                  }
+                ]
+              }
+            },
+            "r": {
+              "call": "changed",
+              "args": [
+                {
+                  "path": [
+                    "seal"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{name} was opened on its way and kept its seal"
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "parcels",
+      "uses": [],
+      "enums": [
+        {
+          "name": "size",
+          "values": [
+            "letter",
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "name": "transport",
+          "values": [
+            "bike",
+            "van",
+            "foot"
+          ]
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "parcel",
+          "parent": "static",
+          "traits": [
+            "tracked"
+          ],
+          "name_pattern": "^PK-\\d{4}$",
+          "attributes": [
+            {
+              "name": "sender",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "size",
+              "type": {
+                "enum": "size"
+              },
+              "optional": false,
+              "default": "small",
+              "rules": []
+            },
+            {
+              "name": "notes",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "inside",
+              "target": "parcel",
+              "min": 0,
+              "max": 1,
+              "base": "of",
+              "inverse": "holds",
+              "rules": [
+                {
+                  "name": "no-cycle",
+                  "severity": "error",
+                  "expr": {
+                    "call": "no-cycle",
+                    "args": [
+                      {
+                        "path": [
+                          "inside"
+                        ]
+                      }
+                    ]
+                  },
+                  "message": "{name} is inside itself"
+                }
+              ]
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "crate",
+          "parent": "parcel",
+          "traits": [],
+          "name_pattern": "^CR-\\d{2}$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "round",
+          "parent": "dynamic",
+          "traits": [],
+          "name_pattern": "^RD-\\d{3}$",
+          "attributes": [
+            {
+              "name": "transport",
+              "type": {
+                "enum": "transport"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "stops",
+              "type": "list<text>",
+              "optional": true,
+              "rules": [
+                {
+                  "name": "van-lists-stops",
+                  "severity": "warning",
+                  "expr": {
+                    "op": "implies",
+                    "l": {
+                      "op": "==",
+                      "l": {
+                        "path": [
+                          "transport"
+                        ]
+                      },
+                      "r": {
+                        "enum": "van"
+                      }
+                    },
+                    "r": {
+                      "op": "not",
+                      "e": {
+                        "call": "empty",
+                        "args": [
+                          {
+                            "path": [
+                              "stops"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "message": "{name} goes by van and lists no stop"
+                }
+              ]
+            }
+          ],
+          "refs": [
+            {
+              "name": "carries",
+              "target": "parcel",
+              "min": 1,
+              "max": null,
+              "base": "traces",
+              "inverse": "carried-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-LEFT-BEHIND",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "stage"
+              ]
+            },
+            "r": {
+              "enum": "collected"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "carried-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{p} was collected and no round carries it",
+          "fix": "add it to the round that takes it"
+        },
+        {
+          "code": "E-DOES-NOT-FIT",
+          "severity": "error",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            },
+            {
+              "var": "c",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "size"
+              ]
+            },
+            "r": {
+              "enum": "huge"
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": ">=",
+              "l": {
+                "path": [
+                  "c",
+                  "size"
+                ]
+              },
+              "r": {
+                "path": [
+                  "p",
+                  "size"
+                ]
+              }
+            }
+          },
+          "message": "{p} ({p.size}) does not fit in {c} ({c.size})"
+        }
+      ],
+      "words": {
+        "parcel": "parcel",
+        "crate": "crate",
+        "round": "delivery round"
+      }
+    }
+  ],
+  "layers": [
+    {
+      "name": "shop-parcels",
+      "uses": [
+        "shop",
+        "parcels"
+      ],
+      "relations": [
+        {
+          "name": "sent-as",
+          "base": "traces",
+          "from": {
+            "entity": "shop:order",
+            "many": true
+          },
+          "to": {
+            "entity": "parcels:parcel",
+            "many": true
+          }
+        }
+      ]
+    }
+  ]
+}

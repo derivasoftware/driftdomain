@@ -1,0 +1,367 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "depots",
+  "instances": [
+    {
+      "kind": "depots:fleet.van",
+      "name": "V-01",
+      "attributes": {
+        "plate": "V-01",
+        "tonnage": "light",
+        "state": "open",
+        "zones": [
+          "old-town"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "towns/mill.json",
+        "line": 1
+      },
+      "field_lines": {
+        "plate": 2,
+        "tonnage": 3,
+        "state": 4,
+        "zones": 5
+      }
+    },
+    {
+      "kind": "depots:fleet.van",
+      "name": "V-02",
+      "attributes": {
+        "plate": "V-02",
+        "tonnage": "light",
+        "state": "open",
+        "zones": [
+          "old-town"
+        ],
+        "seats": 0
+      },
+      "refs": {},
+      "location": {
+        "file": "towns/mill.json",
+        "line": 5
+      },
+      "field_lines": {
+        "plate": 2,
+        "tonnage": 3,
+        "state": 4,
+        "zones": 5,
+        "seats": 6
+      }
+    },
+    {
+      "kind": "depots:fleet.van",
+      "name": "V-03",
+      "attributes": {
+        "plate": "V-03",
+        "tonnage": "heavy",
+        "state": "open",
+        "zones": [
+          "old-town",
+          "Bad_Zone",
+          "also bad"
+        ]
+      },
+      "refs": {
+        "tows": [
+          "V-01",
+          "V-99"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      },
+      "field_lines": {
+        "plate": 2,
+        "tonnage": 3,
+        "state": 4,
+        "zones": 5
+      }
+    },
+    {
+      "kind": "depots:fleet.van",
+      "name": "V-04",
+      "attributes": {
+        "plate": "V-04",
+        "tonnage": "light",
+        "state": "planned",
+        "colour": "red"
+      },
+      "refs": {},
+      "location": {
+        "file": "towns/mill.json",
+        "line": 13
+      },
+      "field_lines": {
+        "plate": 2,
+        "tonnage": 3,
+        "state": 4,
+        "colour": 5
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-01",
+      "attributes": {
+        "crew": [
+          "Mina",
+          "Olmo"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "drives": [
+          "V-01"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 17
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-02",
+      "attributes": {
+        "crew": [
+          "Olmo",
+          "Mina"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "drives": [
+          "V-02"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 21
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-03",
+      "attributes": {
+        "crew": [
+          "Mina",
+          "Olmo"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "drives": [
+          "V-03"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 25
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-04",
+      "attributes": {
+        "crew": [
+          "Pia"
+        ],
+        "state": "open",
+        "badge": "x"
+      },
+      "refs": {
+        "drives": [
+          "V-01"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 29
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3,
+        "badge": 4
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-05",
+      "attributes": {
+        "crew": [
+          "Pia"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "drives": [
+          "V-01"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 33
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-06",
+      "attributes": {
+        "crew": [
+          "Teo"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "drives": [
+          "V-02"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 37
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-07",
+      "attributes": {
+        "crew": [
+          "Teo"
+        ],
+        "state": "open"
+      },
+      "refs": {
+        "starts-at": [
+          "mill"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 41
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-08",
+      "attributes": {
+        "crew": [
+          "Uma"
+        ],
+        "state": "closed",
+        "badge": "x"
+      },
+      "refs": {
+        "drives": [
+          "V-01"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 45
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3,
+        "badge": 4
+      }
+    },
+    {
+      "kind": "depots:rota.turn",
+      "name": "T-09",
+      "attributes": {
+        "crew": [],
+        "state": "planned"
+      },
+      "refs": {
+        "drives": [
+          "V-77"
+        ]
+      },
+      "location": {
+        "file": "towns/mill.json",
+        "line": 49
+      },
+      "field_lines": {
+        "crew": 2,
+        "state": 3
+      }
+    },
+    {
+      "kind": "depots:yard.depot",
+      "name": "mill",
+      "attributes": {
+        "address": "1 Mill Lane",
+        "zones": [
+          "old-town"
+        ],
+        "tonnage": "middle",
+        "state": "open",
+        "gates": [
+          "north"
+        ]
+      },
+      "refs": {},
+      "location": {
+        "file": "towns/mill.json",
+        "line": 53
+      },
+      "field_lines": {
+        "address": 2,
+        "zones": 3,
+        "tonnage": 4,
+        "state": 5,
+        "gates": 6
+      }
+    },
+    {
+      "kind": "depots:yard.depot",
+      "name": "quay",
+      "attributes": {
+        "address": "9 Quay",
+        "zones": [
+          "Port"
+        ],
+        "tonnage": "heavy",
+        "state": "open"
+      },
+      "refs": {},
+      "location": {
+        "file": "towns/quay/quay.json",
+        "line": 57
+      },
+      "field_lines": {
+        "address": 2,
+        "zones": 3,
+        "tonnage": 4,
+        "state": 5
+      }
+    }
+  ]
+}

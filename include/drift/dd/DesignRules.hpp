@@ -57,6 +57,8 @@ class DesignRules {
  public:
   /// What the metadomain's rules say of the document's domains, in the order of what breaks them (REQ-01781-2).
   static std::vector<ToldRule> metadomain(const Json& document);
+  /// The warnings among them; one that fails refuses the domain, all of those said at once (ReadError, DS-1204).
+  static std::vector<std::string> warned(const Json& document);
   /// What the rules the document's domains write say, those that cannot be decided first.
   static std::vector<ToldRule> own(const Json& document);
 

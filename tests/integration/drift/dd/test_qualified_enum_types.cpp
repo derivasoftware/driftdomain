@@ -11,14 +11,14 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 
 class TestQualifiedEnumTypes : public ::testing::Test {
  protected:
   void SetUp() override {
-    root_ = fs::temp_directory_path() / ("dd-qualified-enum-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) +
-                                         "-" + ::testing::UnitTest::GetInstance()->current_test_info()->name());
+    root_ = support::Scratch::own() / (std::string("dd-qualified-enum-") + ::testing::UnitTest::GetInstance()->current_test_info()->name());
     fs::remove_all(root_);
     fs::create_directories(root_ / "domain");
     write(root_ / "domain" / "enums.dd", "domain d {\n  module catalogue {\n    module enums {\n      enum mark { red, blue }\n    }\n  }\n}\n");

@@ -1,0 +1,22 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-ref-open",
+  "instances": [
+    {
+      "kind": "parcels:round",
+      "name": "RD-001",
+      "attributes": {
+        "transport": "bike"
+      },
+      "refs": {
+        "carries": [
+          "PK-9999"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

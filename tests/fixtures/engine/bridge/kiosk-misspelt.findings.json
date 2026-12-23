@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "code": "W-FILM-NOT-SHOWN",
+      "severity": "warning",
+      "subject": "cinema:north-wind",
+      "message": "north-wind is in no showing",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ],
+  "not_read": [
+    "drfitspec"
+  ]
+}

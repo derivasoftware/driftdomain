@@ -1,0 +1,128 @@
+// A parcel company, invented for these tests (DS-1383): what travels, the rounds that carry it, who drives them and what
+// each parcel costs. One file, with a trait of its own top and a layer that joins it to a shop.
+
+// what travels and is followed on its way
+trait tracked {
+  enum stage { booked, collected, delivered, returned }
+
+  attribute stage: stage = booked
+  // the number on the seal it is closed with: each time it is opened it gets the next
+  attribute seal: int = 1
+
+  transitions stage {
+    booked -> collected -> delivered
+    collected -> returned -> booked
+  }
+}
+
+domain parcels {
+  enum size { letter, small, medium, large }      // in this order: what fits in what
+  enum transport { bike, van, foot }
+
+  entity parcel : static {
+    trait tracked
+    name matches "^PK-\d{4}$"
+    attribute sender: text
+    attribute notes: text?
+    attribute size: size = small
+    attribute labels: set<text>?
+    ref inside -> parcel [0..1] : of  inverse holds
+  }
+
+  // a crate travels as a parcel does, and is numbered apart
+  entity crate : parcel {
+    name matches "^CR-\d{2}$"
+  }
+
+  entity courier : static {
+    attribute phone: text
+  }
+
+  entity round : dynamic {
+    name matches "^RD-\d{3}$"
+    attribute transport: transport = bike
+    attribute stops: list<text>?
+    attribute lasts: duration?
+    ref carries -> parcel [1..*] : contains  inverse carried-by
+    ref driver -> courier [1..1] : depends  inverse rounds
+    ref after -> round [0..*] : depends  inverse before
+  }
+
+  entity tariff : logic {
+    attribute cents: int
+    attribute largest: size = medium
+    ref prices -> parcel [0..*] : constrains  inverse priced-by
+  }
+
+  diagnostic E-SEAL-NUMBER : error {
+    for tracked x
+    holds x.seal >= 1
+    message "{x} is closed with seal {x.seal}; they are numbered from 1"
+  }
+
+  diagnostic E-OPENED-ON-THE-WAY : error {
+    for tracked x
+    where x.stage = collected, changed(x.content)
+    holds changed(x.seal)
+    message "{x} was opened on its way and kept its seal"
+  }
+
+  diagnostic E-INSIDE-ITSELF : error {
+    for parcel p
+    holds no-cycle(p.inside)
+    message "{p} is inside itself"
+  }
+
+  diagnostic E-DOES-NOT-FIT : error fix "take a larger crate, or send it on its own" {
+    for parcel p, parcel c where p.inside = c
+    holds c.size >= p.size
+    message "{p} ({p.size}) does not fit in {c} ({c.size})"
+  }
+
+  diagnostic W-LEFT-BEHIND : warning fix "add it to the round that takes it" {
+    for parcel p where p.stage = collected
+    never empty(p.carried-by)
+    message "{p} was collected and no round carries it"
+  }
+
+  diagnostic W-VAN-WITHOUT-STOPS : warning {
+    for round r
+    where r.transport = van
+    holds not empty(r.stops)
+    message "{r} goes by van and lists no stop"
+  }
+
+  diagnostic W-CARRIES-RETURNED : warning fix "take it off the round" {
+    for round r, parcel p where r.carries = p, r.transport != foot
+    never p.stage = returned
+    message "{r} carries {p}, which went back"
+  }
+
+  diagnostic E-LARGER-THAN-PAID : error {
+    for tariff t, parcel p where t.prices = p
+    holds t.largest >= p.size
+    message "{p} ({p.size}) is paid as {t}, up to {t.largest}"
+  }
+
+  diagnostic E-ROUND-AFTER-ITSELF : error {
+    for round r
+    holds no-cycle(r.after)
+    message "{r} waits for itself"
+  }
+
+  diagnostic E-BIKE-AFTER-VAN : error {
+    for round a, round b where a.after = b
+    never a.transport = bike, b.transport = van
+    message "{a} goes by bike and waits for {b}, a van"
+  }
+
+  words { parcel: "parcel", crate: "crate", courier: "courier", round: "delivery round", tariff: "tariff" }
+}
+
+// what a shop hands over: neither domain names the other, the layer does
+layer shop-parcels uses shop, parcels {
+  relation sent-as : traces {
+    from shop:order         many
+    to   parcels:parcel     many
+  }
+}

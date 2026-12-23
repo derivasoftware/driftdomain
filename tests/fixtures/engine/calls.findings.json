@@ -74,7 +74,7 @@
       "code": "W-WRITTEN",
       "severity": "warning",
       "subject": "t:X-00003-x",
-      "message": "X-00003-x writes status SENT",
+      "message": "X-00003-x writes status PAID",
       "location": {
         "file": "case.dd",
         "line": 5

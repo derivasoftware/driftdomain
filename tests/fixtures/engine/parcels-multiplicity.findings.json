@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-MULTIPLICITY",
+      "severity": "error",
+      "subject": "parcels:RD-001",
+      "message": "RD-001.carries has 0 targets, outside [1..*]",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ]
+}

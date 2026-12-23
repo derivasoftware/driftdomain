@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-TRACKED-SEAL-NUMBERED",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 breaks seal-numbered",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

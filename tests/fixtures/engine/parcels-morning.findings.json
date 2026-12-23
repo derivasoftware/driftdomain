@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "W-LEFT-BEHIND",
+      "severity": "warning",
+      "subject": "parcels:CR-01",
+      "message": "CR-01 was collected and no round carries it",
+      "location": {
+        "file": "morning.dd",
+        "line": 1
+      }
+    }
+  ]
+}

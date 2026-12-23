@@ -17,6 +17,7 @@
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneBuilder.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -97,8 +98,8 @@ TEST_F(TestDdConcepts, TheSceneGivesThemAsTagsAStylePicks) {
   EXPECT_EQ(declared, (std::set<std::string>{"perspective", "concept", "lent", "design"}));
 
   // a rule that matches nothing is warned of: these match, and one of no group does not
-  const fs::path style = fs::temp_directory_path() / ("dd-concepts-" + std::to_string(std::hash<std::string>{}(fixture("domain"))) + ".dd");
-  std::ofstream(style, std::ios::binary) << "style {\n  tag design: italic\n  tag concept: bold\n  tag nowhere: dim\n}\n";
+  const fs::path style =
+      support::Scratch::own().write("dd-concepts.dd", "style {\n  tag design: italic\n  tag concept: bold\n  tag nowhere: dim\n}\n");
   std::string out, err;
   EXPECT_EQ(run({"scene", fixture("domain"), style.string()}, out, err), 0);
   fs::remove(style);

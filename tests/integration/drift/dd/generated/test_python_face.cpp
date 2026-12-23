@@ -12,6 +12,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 #include "support/Shell.hpp"
 
 class TestPythonFace : public ::testing::Test {
@@ -59,8 +60,10 @@ TEST_F(TestPythonFace, TheShopsInstancesFindWhatDdCheckFinds) {
 }
 
 TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
-  const std::string broken = DD_META_INSTANCES "/broken.dd", document = (std::filesystem::path(::testing::TempDir()) / "python_face.broken.json").generic_string();
-  std::ofstream(document, std::ios::binary) << drift::dd::InstanceReader::document(broken, "driftdomain").dump();
+  const std::string broken = DD_META_INSTANCES "/broken.dd",
+                    document = support::Scratch::own()
+                                   .write("python_face.broken.json", drift::dd::InstanceReader::document(broken, "driftdomain").dump())
+                                   .generic_string();
   const auto [out, status] = Shell::run(python(DD_META_PYTHON) + "-c \"import sys, metadomain as m; s = m.Store(); s.load(open('" + document +
                                  "', 'rb').read()); s.check(); sys.stdout.buffer.write(s.findings_json().encode())\"");
   EXPECT_EQ(status, 0);
@@ -69,11 +72,9 @@ TEST_F(TestPythonFace, TheMetadomainsInstancesFindWhatDdCheckFinds) {
 
 /// The module says which domain it was generated from: the one dd reads beside it (REQ-01792-1).
 TEST_F(TestPythonFace, TheModuleSaysTheDomainItWasGeneratedFrom) {
-  const std::string document = (std::filesystem::path(::testing::TempDir()) / "python_face.shop.json").generic_string();
-  std::ofstream written(document, std::ios::binary);
-  std::ostringstream err;
+  std::ostringstream written, err;
   ASSERT_EQ(drift::dd::Commands::run({"read", DD_SHOP "/shop.dd"}, written, err), 0) << err.str();
-  written.close();
+  const std::string document = support::Scratch::own().write("python_face.shop.json", written.str()).generic_string();
   const auto [out, status] = Shell::run(python(DD_SHOP_PYTHON) + "-c \"import json, sys, shop; sys.path.insert(0, '" DD_SOURCES "'); "
                                         "from driftdomain.fingerprint import DomainFingerprint as F; "
                                         "d = json.load(open('" + document + "', encoding='utf-8')); same = shop.__domain__ == F.of(d); "

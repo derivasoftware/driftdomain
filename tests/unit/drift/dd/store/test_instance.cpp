@@ -7,7 +7,7 @@ using drift::dd::store::Instance;
 TEST(TestInstance, ItsQualifiedNameIsItsDomainAndName) {
   Instance i;
   i.domain = "parcels";
-  i.name = "REQ-1";
-  EXPECT_EQ(i.qname(), "parcels:REQ-1");
+  i.name = "PK-1";
+  EXPECT_EQ(i.qname(), "parcels:PK-1");
   EXPECT_EQ(i.kind, -1);  // of no loaded kind until the store says
 }

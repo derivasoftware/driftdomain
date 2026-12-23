@@ -1,0 +1,280 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "lockers",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada"
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 1
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p1",
+      "attributes": {
+        "bank": "mill",
+        "alarm": "on",
+        "doors": {
+          "A": "shut",
+          "B": "shut",
+          "lamp": "dim"
+        }
+      },
+      "refs": {
+        "shows": [
+          "PK-0001"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 5
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p2",
+      "attributes": {
+        "bank": "mill",
+        "alarm": "on",
+        "doors": {
+          "A": "open",
+          "B": "shut",
+          "lamp": "dim"
+        }
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 9
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p3",
+      "attributes": {
+        "bank": "mill",
+        "alarm": "off",
+        "doors": {
+          "A": "open",
+          "B": "open",
+          "lamp": "lit"
+        }
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 13
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p4",
+      "attributes": {
+        "bank": "mill",
+        "alarm": "off",
+        "doors": {
+          "A": "shut",
+          "B": "open",
+          "lamp": "lit"
+        }
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 17
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p5",
+      "attributes": {
+        "bank": "mill",
+        "alarm": "on",
+        "doors": {
+          "A": "shut",
+          "B": "open",
+          "lamp": "dim"
+        }
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 21
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p6",
+      "attributes": {
+        "bank": "quay",
+        "alarm": "on",
+        "doors": {
+          "A": "open"
+        }
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 25
+      }
+    },
+    {
+      "kind": "lockers:picture",
+      "name": "p7",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 29
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-monday",
+      "attributes": {
+        "day": "monday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p1"
+        ],
+        "left": [
+          "p2"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 33
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-tuesday",
+      "attributes": {
+        "day": "tuesday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p2"
+        ],
+        "left": [
+          "p3"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 37
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-wednesday",
+      "attributes": {
+        "day": "wednesday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p3"
+        ],
+        "left": [
+          "p4"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 41
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-thursday",
+      "attributes": {
+        "day": "thursday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p4"
+        ],
+        "left": [
+          "p5"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 45
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-friday",
+      "attributes": {
+        "day": "friday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p5"
+        ],
+        "left": [
+          "p6"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 49
+      }
+    },
+    {
+      "kind": "lockers:visit",
+      "name": "visit-saturday",
+      "attributes": {
+        "day": "saturday",
+        "street": "Mill Lane"
+      },
+      "refs": {
+        "found": [
+          "p5"
+        ],
+        "left": [
+          "p7"
+        ]
+      },
+      "location": {
+        "file": "lockers.json",
+        "line": 53
+      }
+    },
+    {
+      "kind": "lockers:blackout",
+      "name": "night-of-sunday",
+      "attributes": {
+        "cause": "the camera had no power"
+      },
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 57
+      }
+    },
+    {
+      "kind": "lockers:blackout",
+      "name": "noon",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "lockers.json",
+        "line": 61
+      }
+    }
+  ]
+}

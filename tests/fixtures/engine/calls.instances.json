@@ -68,7 +68,7 @@
       "kind": "t:item",
       "name": "X-00003-x",
       "attributes": {
-        "status": "SENT"
+        "status": "PAID"
       },
       "refs": {},
       "location": {

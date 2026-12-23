@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "parcels:RD-001",
+      "message": "RD-001.carries names PK-9999, which nothing loaded declares",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

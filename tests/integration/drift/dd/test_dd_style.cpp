@@ -16,6 +16,7 @@
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneBuilder.hpp"
 #include "drift/dd/SceneLooks.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -33,12 +34,11 @@ class TestDdStyle : public ::testing::Test {
   }
   /// The zoo and a style file beside it, in a folder of the test's own; the folder.
   fs::path folder(const std::string& style) {
-    const fs::path dir = fs::temp_directory_path() / ("dd-style-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) +
-                                                      "-" + ::testing::UnitTest::GetInstance()->current_test_info()->name());
+    const fs::path dir =
+        support::Scratch::own() / (std::string("dd-style-") + ::testing::UnitTest::GetInstance()->current_test_info()->name());
     fs::remove_all(dir);
-    fs::create_directories(dir);
-    std::ofstream(dir / "zoo.dd", std::ios::binary) << zoo();
-    std::ofstream(dir / "style.dd", std::ios::binary) << style;
+    support::Scratch::writeAt(dir / "zoo.dd", zoo());
+    support::Scratch::writeAt(dir / "style.dd", style);
     made_ = dir;
     return dir;
   }

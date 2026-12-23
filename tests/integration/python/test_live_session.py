@@ -110,8 +110,11 @@ class TestLive:
             ["holds", "count(o.params) = m.argc"],
             ["message", '"{m} passes {m.argc} arguments to {o}, which takes another number."']]
         assert (rule["scope"], rule["file"]) == ("driftspec:behaviour.message", "behaviour/message.dd")
+        assert rules["ref-names-entities"]["file"] == "driftdomain:rules.dd"  # dd's own domain's, in no file of the folder
         for shown in rules.values():  # each line of each rule is in its file, from the line the rule begins on
-            text = "\n".join((folder / shown["file"]).read_text(encoding="utf-8").split("\n")[shown["line"] - 1:])
+            own = shown["file"].startswith("driftdomain:")
+            file = FIXTURES.parents[1] / "domains" / "driftdomain" / shown["file"].split(":")[1] if own else folder / shown["file"]
+            text = "\n".join(file.read_text(encoding="utf-8").split("\n")[shown["line"] - 1:])
             for word, clause in shown["lines"]:
                 assert all(line.strip() in text for line in clause.split("\n")), (shown["name"], word)
 

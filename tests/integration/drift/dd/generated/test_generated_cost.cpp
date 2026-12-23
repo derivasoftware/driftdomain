@@ -1,5 +1,6 @@
 // What a generated domain's command does against the engine it replaces (DS-964, DS-953's rule): over an engine
-// case's instance document copied N and 2N times (each copy's names and tags renamed apart, its refs with them), the generated
+// case's instance document copied N and 2N times (each copy's names, tags, zones and crews renamed apart, its
+// refs with them), the generated
 // <case>_check gives the engine's findings byte for byte, and its instructions grow less than 2^1.5 times when the
 // document doubles, the generic complexity recogniser's bound for a superlinear site (SPIKE-complexity-2). It no longer
 // holds the command to the engine's instructions: both read the same JSON document, so that comparison measured the
@@ -72,9 +73,10 @@ class TestGeneratedCost : public ::testing::TestWithParam<std::array<const char*
           for (auto& [ref, targets] : i["refs"].items())
             for (Json& t : targets)
               if (names.count(t.get<std::string>())) t = renamed(t.get<std::string>(), c);
-        if (c > 0 && i.contains("attributes") && i["attributes"].contains("tags") && i["attributes"]["tags"].is_array())
-          for (Json& t : i["attributes"]["tags"])  // a copy is a project of its own: its tags are its own
-            if (t.is_string()) t = t.get<std::string>() + std::to_string(c);
+        for (const char* own : {"tags", "zones", "crew"})  // a copy is a project of its own: these are its own
+          if (c > 0 && i.contains("attributes") && i["attributes"].contains(own) && i["attributes"][own].is_array())
+            for (Json& t : i["attributes"][own])
+              if (t.is_string()) t = t.get<std::string>() + std::to_string(c);
         if (i.contains("location")) i["location"]["line"] = i["location"]["line"].get<long>() + 100000L * c;
         all.push_back(i);
       }
@@ -132,13 +134,13 @@ TEST_P(TestGeneratedCost, GivesTheEnginesFindingsAndGrowsLinearly) {
   EXPECT_LT(growth, kBound) << name << ": " << generated[0].instructions << " then " << generated[1].instructions;
 }
 
-// bindings: the parcels checks that bind by names and compare verifications' tests (an any tied by same, requirements
-// and constraints tied by shared tags); the driftspec sketch: DS-953's domain over its project, read from its .dd; the
+// depots: the checks that bind by names and compare the turns' crews (an any tied by same, vehicles and depots tied by
+// shared zones); the driftspec sketch: DS-953's domain over its project, read from its .dd; the
 // driftspec domain: domains/driftspec over a document on which each of its checks fires
 INSTANTIATE_TEST_SUITE_P(
     Cases, TestGeneratedCost,
     ::testing::Values(
-        std::array<const char*, 4>{"Bindings", DD_ENGINE_FIXTURES "/bindings.instances.json", DD_BINDINGS_IR, DD_BINDINGS_CHECK},
+        std::array<const char*, 4>{"Depots", DD_ENGINE_FIXTURES "/depots.instances.json", DD_DEPOTS_IR, DD_DEPOTS_CHECK},
         std::array<const char*, 4>{"SketchProject", DD_ENGINE_FIXTURES "/sketch-project.instances.json", DD_SKETCH_DOMAIN,
                                    DD_SKETCH_CHECK},
         std::array<const char*, 4>{"DriftspecDomain", DD_ENGINE_FIXTURES "/driftspec/spec.instances.json", DD_DRIFTSPEC_DOMAIN,

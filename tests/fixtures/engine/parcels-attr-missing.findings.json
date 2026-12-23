@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-MISSING",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 lacks sender",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

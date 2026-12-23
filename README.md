@@ -170,7 +170,8 @@ no `tag` declares, one written twice, and one named as a word dd writes in its s
 
 Three rules of the metadomain (`domains/driftdomain/rules.dd`) speak of every domain's concepts: one has a meaning
 written, inherits from no other concept, and some diagnostic is about it. They are warnings: `dd check`, `dd read` and
-`dd scene` tell them on the error stream and end as they would without them.
+`dd scene` tell them on the error stream and end as they would without them. Two more, of severity error, refuse the
+domain: a ref names entities, never a trait, which no instance is, and an entity's base is an entity (DS-1204).
 
 ## A domain's rules, diagnostics and definitions (DS-1379)
 
@@ -485,12 +486,6 @@ frozen, ==, hash, repr, properties, real inheritance (isinstance works).
 
 Object layout (capi): [PyObject_HEAD][value*][a slot per field and property][the C++ value];
 a field's Python value is built on its first read and kept in its slot.
-
-Measured on parcels (50k requirements, against Pydantic): model_validate 15.7x faster,
-model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth over
-1M create/read/copy/dump rounds.
-
-Spike, 2026-10-26: local only.
 
 ## Licence
 

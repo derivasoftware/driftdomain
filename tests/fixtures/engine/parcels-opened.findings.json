@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-TRACKED-OPENED-ON-THE-WAY",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 was opened on its way and kept its seal",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

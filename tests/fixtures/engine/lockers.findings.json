@@ -1,0 +1,54 @@
+{
+  "findings": [
+    {
+      "code": "W-DOOR-FORCED",
+      "severity": "warning",
+      "subject": "lockers:visit-monday",
+      "message": "On monday A changed in Mill Lane with the alarm on.",
+      "location": {
+        "file": "lockers.json",
+        "line": 33
+      }
+    },
+    {
+      "code": "W-DOOR-FORCED-BY-PICTURES",
+      "severity": "warning",
+      "subject": "lockers:visit-monday",
+      "message": "On monday A changed in Mill Lane with the alarm on.",
+      "location": {
+        "file": "lockers.json",
+        "line": 33
+      }
+    },
+    {
+      "code": "W-DOOR-FORCED",
+      "severity": "warning",
+      "subject": "lockers:visit-tuesday",
+      "message": "On tuesday B changed in Mill Lane with the alarm on.",
+      "location": {
+        "file": "lockers.json",
+        "line": 37
+      }
+    },
+    {
+      "code": "W-DOOR-FORCED-BY-PICTURES",
+      "severity": "warning",
+      "subject": "lockers:visit-tuesday",
+      "message": "On tuesday B changed in Mill Lane with the alarm on.",
+      "location": {
+        "file": "lockers.json",
+        "line": 37
+      }
+    },
+    {
+      "code": "W-DOOR-FORCED",
+      "severity": "warning",
+      "subject": "lockers:night-of-sunday",
+      "message": "No picture was compared: the camera had no power.",
+      "location": {
+        "file": "lockers.json",
+        "line": 57
+      }
+    }
+  ]
+}

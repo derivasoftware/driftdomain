@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "parcels:RD-001",
+      "message": "RD-001.carries names RD-002, which is no parcels:parcel",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

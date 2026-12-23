@@ -1,0 +1,24 @@
+// A third file (DS-1004), loaded with driftspec and the cinema: how the kiosks' program is designed. Neither domain is
+// edited: the layer adds the relations across them.
+
+layer kiosk-design uses driftspec, cinema {
+  relation runs : traces "a kiosk runs a class of the program" {
+    from cinema:kiosk           many
+    to   driftspec:structure.class        many
+  }
+  relation needs : traces "a screen needs the program to do something" {
+    from cinema:screen          many
+    to   driftspec:artefacts.requirement  many
+  }
+  relation tried : traces "a showing on which the program was tried" {
+    from cinema:showing         many
+    to   driftspec:artefacts.requirement  many
+  }
+}
+
+// and extends driftspec's requirement from outside: which kiosk asked for it
+layer kiosk-wishes uses driftspec, cinema {
+  extend driftspec:artefacts.requirement {
+    attribute asked-at: name? "the kiosk whose customers asked for it"
+  }
+}

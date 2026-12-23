@@ -12,6 +12,7 @@
 #include "drift/core/text/Text.hpp"
 #include "drift/dd/DesignLanguage.hpp"
 #include "drift/dd/MetadomainRules.hpp"
+#include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 #include "drift/dd/SceneFacts.hpp"
 
@@ -57,6 +58,19 @@ std::string DesignRules::unprefixed(std::string text) {
 
 std::vector<ToldRule> DesignRules::metadomain(const Json& document) {
   return over(document, metadomainRules());
+}
+
+std::vector<std::string> DesignRules::warned(const Json& document) {
+  std::vector<std::string> warnings;
+  std::string refused;
+  for (const ToldRule& told : metadomain(document)) {
+    if (told.fails)
+      refused += (refused.empty() ? "" : "\n") + told.text;
+    else
+      warnings.push_back(told.text);
+  }
+  if (!refused.empty()) throw ReadError(refused);
+  return warnings;
 }
 
 const Json& DesignRules::metadomainRules() {

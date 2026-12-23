@@ -12,6 +12,7 @@
 #include "drift/dd/LoadError.hpp"
 #include "drift/dd/Reader.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 
@@ -59,10 +60,8 @@ TEST(TestInstancesInDdOne, NamesAFileReadAloneByItsNameAndRefusesABareKindWhenSe
 
 TEST(TestInstancesInDdOne, DdCheckRefusesInstancesItCannotReadWithTwoNotOne) {
   // 1 says a finding fails the check; a document it cannot read is refused (DS-963, w2:p23 on !37)
-  const fs::path dir = fs::temp_directory_path() / ("dd-unreadable-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
-  fs::remove_all(dir);
-  fs::create_directories(dir);
-  std::ofstream(dir / "x.dd") << "requirement REQ-00001-1 {\n  title: \n";
+  const fs::path dir = support::Scratch::own() / "dd-unreadable";
+  support::Scratch::writeAt(dir / "x.dd", "requirement REQ-00001-1 {\n  title: \n");
   const std::string domain = (fs::path(DD_INSTANCE_FIXTURES) / "domain").string();
   std::ostringstream out, err;
   EXPECT_EQ(support::EngineCheck::run({domain, dir.string()}, out, err), 2);

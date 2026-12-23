@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001.size is not a size",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

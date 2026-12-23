@@ -1,18 +1,18 @@
-theme THEME-00001-1 {
-  title: "The desk shall keep the warehouse's stock true"
-  status: SENT
-  size: QM
+crate CR-01 {
+  sender: "the company"
+  stage: collected
+  size: large
 }
 
-requirement REQ-00014-3 {
-  title: "The desk shall refuse an item the warehouse does not hold"
-  status: SENT
-  size: QM
-  @refines THEME-00001-1
+parcel PK-0014 {
+  sender: "Ada, of 12 Mill Lane"
+  stage: collected
+  size: small
+  @inside CR-01
 }
 
-verification VER-00009-1 {
-  method: test
-  tests: ["tests/unit/test_desk.py::TestDesk::test_refuses"]
-  @verifies REQ-00014-3
+round RD-009 {
+  transport: van
+  stops: ["12 Mill Lane, the green door", "9 Quay"]
+  @carries PK-0014
 }

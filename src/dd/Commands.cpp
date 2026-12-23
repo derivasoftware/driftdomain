@@ -96,8 +96,9 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     }
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
     const Json document = Reader::document(Reader::files(files), clauses);
+    const std::vector<std::string> warnings = DesignRules::warned(document);  // refused, nothing is written (DS-1204)
     out << Reader::written(document);
-    for (const auto& w : DesignRules::metadomain(document)) err << "warning: " << w.text << "\n";  // DS-1376
+    for (const std::string& w : warnings) err << "warning: " << w << "\n";  // DS-1376
     // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
     // written all the same (DS-1336): the look of a .dd is no finding of its domain
     if (document.contains("styles")) {
@@ -122,14 +123,18 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
 int Commands::check(const std::string& named, std::ostream& out, std::ostream& err) {
   try {
     const Json document = domain({named});
-    const std::vector<std::string> errors = DomainCheck::of(document);
-    for (const std::string& e : errors) out << "error: " << e << "\n";
-    bool fails = !errors.empty();
-    for (const auto& told : {DesignRules::own(document), DesignRules::metadomain(document)})
-      for (const auto& t : told) {
-        out << (t.fails ? "error: " : "warning: ") << t.text << "\n";
-        fails = fails || t.fails;
-      }
+    std::vector<ToldRule> told = DesignRules::own(document);
+    const std::vector<ToldRule> metadomain = DesignRules::metadomain(document);
+    told.insert(told.end(), metadomain.begin(), metadomain.end());
+    bool fails = std::any_of(told.begin(), told.end(), [](const ToldRule& t) { return t.fails; });
+    try {
+      const std::vector<std::string> errors = DomainCheck::of(document);
+      for (const std::string& e : errors) out << "error: " << e << "\n";
+      fails = fails || !errors.empty();
+    } catch (const LoadError&) {
+      if (!fails) throw;  // else the rule says it, with its line and what to write (DS-1204)
+    }
+    for (const ToldRule& t : told) out << (t.fails ? "error: " : "warning: ") << t.text << "\n";
     return fails ? 1 : 0;
   } catch (const ReadError& error) {
     err << error.what() << "\n";
@@ -260,8 +265,9 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   try {
     Engine engine;
     const Json ir = domain(asked.domains(), true);  // the rules' clauses as written, for their cards (DS-1379)
+    const std::vector<std::string> warnings = DesignRules::warned(ir);  // first: a rule says its line, the load does not
     engine.loadIr(ir);
-    for (const auto& w : DesignRules::metadomain(ir)) err << "warning: " << w.text << "\n";  // as dd read says them (DS-1376)
+    for (const std::string& w : warnings) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {

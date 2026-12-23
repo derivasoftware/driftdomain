@@ -1,0 +1,16 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-attr-missing",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

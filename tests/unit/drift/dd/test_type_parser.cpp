@@ -10,7 +10,7 @@ class TestTypeParser : public ::testing::Test {
   void SetUp() override {
     domain = model.internDomain("d");
     model.domain(domain).enums.push_back(model.addEnum({"status", {"draft"}}));
-    model.domain(domain).types["size"] = "text";
+    model.domain(domain).types["label"] = "text";
   }
   FieldType parse(const Json& written) const { return TypeParser(model).parse(written, -1, domain); }
 
@@ -28,20 +28,20 @@ TEST_F(TestTypeParser, ReadsEachFormOfType) {
 }
 
 TEST_F(TestTypeParser, ReadsATypeFamilyAsItsBase) {
-  const FieldType t = parse("size");
+  const FieldType t = parse("label");
   EXPECT_EQ(t.primitive, "text");
   EXPECT_EQ(t.text, "text");
 }
 
 TEST_F(TestTypeParser, ReadsATypeFamilyInsideAMapOrACollectionAsItsBase) {
-  const FieldType m = parse("map<size, size>");
+  const FieldType m = parse("map<label, label>");
   EXPECT_EQ(m.form, FieldType::Form::Map);
   EXPECT_EQ(m.element, "text");
   EXPECT_EQ(m.text, "map<text, text>");
-  const FieldType l = parse("list<size>");
+  const FieldType l = parse("list<label>");
   EXPECT_EQ(l.element, "text");
   EXPECT_EQ(l.text, "list<text>");
-  EXPECT_EQ(parse("set<size>").text, "set<text>");
+  EXPECT_EQ(parse("set<label>").text, "set<text>");
   EXPECT_EQ(parse("map<text,int>").text, "map<text,int>");  // no family: the text as written
 }
 

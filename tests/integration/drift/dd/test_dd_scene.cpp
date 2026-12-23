@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-#include "drift/core/format/Format.hpp"
 #include "DdPlacement.hpp"
+#include "drift/core/format/Format.hpp"
 #include "drift/core/scene/Placer.hpp"
 #include "drift/core/scene/StyleSheet.hpp"
 #include "drift/core/scene/Vocabulary.hpp"
@@ -21,6 +21,7 @@
 #include "drift/dd/SceneLooks.hpp"
 #include "drift/dd/SceneWords.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -37,8 +38,7 @@ class TestDdScene : public ::testing::Test {
   static std::vector<std::string> checked(const std::string& instances, const std::string& domain, const std::string& name) {
     std::ostringstream found, ignored;
     support::EngineCheck::run({domain, instances}, found, ignored);
-    const std::string path = ::testing::TempDir() + "dd-scene-" + name + ".findings.json";
-    std::ofstream(path) << found.str();
+    const std::string path = support::Scratch::own().write("dd-scene-" + name + ".findings.json", found.str()).string();
     return {"scene", "--instances", instances, "--findings", path, domain};
   }
   static std::string run(const std::vector<std::string>& args, int expected = 0) {
@@ -232,7 +232,7 @@ TEST_F(TestDdScene, GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNo
                                                   {"concept-is-diagnosed", {"warned:alone"}}}));
   EXPECT_EQ(on["concept-is-diagnosed"], 4u);  // each concept, support being none
   const Json counted = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
-  for (const Json& r : records(counted, "rules", "rule")) EXPECT_FALSE(r.at("decided")) << r.at("name");
+  for (const Json& r : records(counted, "rules", "rule")) EXPECT_EQ(r.at("decided"), r.at("kind") == "rule") << r.at("name");
   std::ostringstream out, err;
   EXPECT_EQ(Commands::run({"scene", "--findings", "x.json", warned}, out, err), 2);
   EXPECT_NE(err.str().find("--findings are of the instances"), std::string::npos);
@@ -240,9 +240,12 @@ TEST_F(TestDdScene, GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNo
 
 /// A rule a domain writes is on its kinds, with its clauses and what breaks it, whatever the diagnostics (REQ-01790-1).
 TEST_F(TestDdScene, GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt) {
-  const std::string path = ::testing::TempDir() + "dd-scene-pets.dd";
-  std::ofstream(path) << "domain pets {\n  entity dog : static { attribute name: text }\n  entity cat : static { }\n"
-                         "  rule kinds-have-attributes {\n    title: Every kind has an attribute\n    for entity e\n    holds e items a\n  }\n}\n";
+  const std::string path =
+      support::Scratch::own()
+          .write("dd-scene-pets.dd",
+                 "domain pets {\n  entity dog : static { attribute name: text }\n  entity cat : static { }\n"
+                 "  rule kinds-have-attributes {\n    title: Every kind has an attribute\n    for entity e\n    holds e items a\n  }\n}\n")
+          .string();
   const Json scene = Json::parse(run({"scene", path}));
   const std::vector<Json> rules = records(scene, "rules", "rule");
   ASSERT_EQ(rules.size(), 1u);
@@ -294,37 +297,37 @@ TEST_F(TestDdScene, OpensThePageFramedOnTheModuleFocusNames) {
 }
 
 TEST_F(TestDdScene, DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInTheOtherDomain) {
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema"), bridge("kiosk")}));
   const std::map<std::string, Json> drawn = nodes(scene);
   const std::vector<Json> joined = links(scene);
-  const std::vector<std::vector<std::string>> expected = {{"cinema:process", "satisfies", "driftspec:artefacts.requirement"},
-                                                          {"cinema:control", "verifies", "driftspec:artefacts.requirement"},
-                                                          {"cinema:tool", "observes", "driftspec:structure.class"}};
+  const std::vector<std::vector<std::string>> expected = {{"cinema:screen", "needs", "driftspec:artefacts.requirement"},
+                                                          {"cinema:showing", "tried", "driftspec:artefacts.requirement"},
+                                                          {"cinema:kiosk", "runs", "driftspec:structure.class"}};
   for (const auto& e : expected) {
-    const std::string row = e[0] + "#ref@process-design:" + e[1];
+    const std::string row = e[0] + "#ref@kiosk-design:" + e[1];
     ASSERT_TRUE(drawn.count(row)) << row;
     const Json& n = drawn.at(row);
     EXPECT_EQ(n.at("kind"), "row");
     EXPECT_EQ(n.at("stereotype"), "ref");
     EXPECT_EQ(drawn.at(e[0]).at("id"), e[0]);
-    EXPECT_EQ(n.at("label"), e[1] + " -> " + e[2] + " [0..*] : traces  «layer process-design»");
+    EXPECT_EQ(n.at("label"), e[1] + " -> " + e[2] + " [0..*] : traces  «layer kiosk-design»");
     std::size_t found = 0;
     for (const Json& l : joined)
       if (l.at("from") == row && l.at("to") == e[2] && l.at("kind") == "refs" && l.at("multiplicity") == "*") ++found;
     EXPECT_EQ(found, 1u) << row;
   }
   std::size_t marked = 0;  // the other layer, which only extends, marks its one attribute's row and no relation
-  for (const Json& n : records(scene, "nodes", "node")) marked += n.at("label").get<std::string>().find("«layer process-ownership»") != std::string::npos;
+  for (const Json& n : records(scene, "nodes", "node")) marked += n.at("label").get<std::string>().find("«layer kiosk-wishes»") != std::string::npos;
   EXPECT_EQ(marked, 1u);
 }
 
 TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedWithItsLayer) {
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema"), bridge("kiosk")}));
   const std::map<std::string, Json> drawn = nodes(scene);
-  const std::string row = "driftspec:artefacts.requirement#attr@process-ownership:owner-process";
+  const std::string row = "driftspec:artefacts.requirement#attr@kiosk-wishes:asked-at";
   ASSERT_TRUE(drawn.count(row));
   EXPECT_EQ(drawn.at(row).at("stereotype"), "attribute");
-  EXPECT_EQ(drawn.at(row).at("label"), "owner-process: name?  «layer process-ownership»");
+  EXPECT_EQ(drawn.at(row).at("label"), "asked-at: name?  «layer kiosk-wishes»");
   const std::vector<Json> all = records(scene, "nodes", "node");
   EXPECT_EQ(all.at(drawn.at(row).at("parent").get<std::size_t>()).at("id"), "driftspec:artefacts.requirement");
   // after the requirement's own attributes, before its refs; what it inherits, being a concept, comes after (DS-1377)
@@ -337,14 +340,14 @@ TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedW
   EXPECT_TRUE(std::none_of(at + 1, kinds.end(), [](const std::string& k) { return k == "attribute"; }));
   // a kind derived from the requirement takes the attribute, but only the requirement draws it
   std::size_t rows = 0;
-  for (const auto& [id, n] : drawn) rows += id.size() > 14 && id.compare(id.size() - 14, 14, ":owner-process") == 0;
+  for (const auto& [id, n] : drawn) rows += id.size() > 9 && id.compare(id.size() - 9, 9, ":asked-at") == 0;
   EXPECT_EQ(rows, 1u);
 }
 
 TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
   const Json alone = Json::parse(run({"scene", driftspec()}));
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("bridge")}));
-  for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer process-design»"), std::string::npos) << n.at("id");
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("kiosk")}));
+  for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer kiosk-design»"), std::string::npos) << n.at("id");
   EXPECT_EQ(scene.at("links").size(), alone.at("links").size());
 }
 
@@ -353,7 +356,7 @@ TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
 // frames give it; no two nodes share an identity, the rows a layer brings included
 TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
   const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
-                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+                                                       {driftspec(), bridge("cinema"), bridge("kiosk")}};
   for (const auto& read : cases) {
     std::vector<std::string> args = {"read"};
     args.insert(args.end(), read.begin(), read.end());
@@ -386,7 +389,7 @@ TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
 // label dd wrote before: «syntax», «derived» and «layer NAME» as tags written in it.
 TEST_F(TestDdScene, ComposesEveryRowsLabelFromItsPartsAsDdWroteIt) {
   const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
-                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+                                                       {driftspec(), bridge("cinema"), bridge("kiosk")}};
   for (const auto& read : cases) {
     std::vector<std::string> args = {"read"};
     args.insert(args.end(), read.begin(), read.end());

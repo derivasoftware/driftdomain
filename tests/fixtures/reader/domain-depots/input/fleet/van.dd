@@ -1,0 +1,9 @@
+domain depots {
+  module fleet {
+    entity van : vehicle {
+      name matches "^V-\d{2,}$"
+    }
+
+    words { van: "van" }
+  }
+}

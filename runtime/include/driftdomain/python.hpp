@@ -1,5 +1,5 @@
 // driftdomain: what every generated binding shares — Pydantic's lax reading of Python values,
-// its ValidationError, parcels-style Python enums, and the per-instance cache of Python values.
+// its ValidationError, Python enums, and the per-instance cache of Python values.
 #ifndef DRIFTDOMAIN_PYTHON_HPP
 #define DRIFTDOMAIN_PYTHON_HPP
 
@@ -28,7 +28,7 @@ inline nb::handle imported(const std::string& module, const std::string& attr) {
   return *it->second;
 }
 
-/// A Python enum member by its value: Status("OPEN") of parcels.dev.status.
+/// A Python enum member by its value: Size("small") of parcels.size.
 inline nb::object py_enum(const char* module, const char* cls, const char* value) { return imported(module, cls)(value); }
 
 inline nb::object frozenset(const nb::list& items) { return imported("builtins", "frozenset")(items); }

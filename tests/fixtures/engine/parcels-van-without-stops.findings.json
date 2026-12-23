@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "W-ROUND-VAN-LISTS-STOPS",
+      "severity": "warning",
+      "subject": "parcels:RD-001",
+      "message": "RD-001 goes by van and lists no stop",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ]
+}

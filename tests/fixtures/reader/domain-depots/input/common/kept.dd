@@ -1,0 +1,11 @@
+// The depots of a parcel company and what they keep, invented for these tests (DS-1383): a domain in several files, a
+// module a folder: fleet, yard and rota. What the three share is here, outside any module.
+
+trait kept {
+  enum state { planned, open, closed }
+  attribute state: state = planned
+  transitions state {
+    planned -> open -> closed
+    closed -> open
+  }
+}

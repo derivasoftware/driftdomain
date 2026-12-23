@@ -16,7 +16,7 @@ const char* kDomain = R"(domain d {
   trait named { attribute title: text }
   entity base { attribute owner: text? }
   entity req : base { trait named  attribute status: text? }
-  entity sreq : req { attribute level: text? }
+  entity theme : req { attribute level: text? }
 })";
 
 std::string clashes(const std::string& layer) {
@@ -64,12 +64,12 @@ TEST(TestExtensionClashes, RefusesAnAttributeADescendantOrAnotherExtensionAlread
     attribute level: text
     attribute added: text?
   }
-  extend d:sreq {
+  extend d:theme {
     attribute added: text?
   }
 })");
-  EXPECT_NE(said.find("l.dd:3:15: extend d:req declares level, which d:req already has from entity d:sreq"), std::string::npos) << said;
-  EXPECT_NE(said.find("l.dd:7:15: extend d:sreq declares added, which d:sreq already has from extend d:req at l.dd:4:15"),
+  EXPECT_NE(said.find("l.dd:3:15: extend d:req declares level, which d:req already has from entity d:theme"), std::string::npos) << said;
+  EXPECT_NE(said.find("l.dd:7:15: extend d:theme declares added, which d:theme already has from extend d:req at l.dd:4:15"),
             std::string::npos)
       << said;
 }

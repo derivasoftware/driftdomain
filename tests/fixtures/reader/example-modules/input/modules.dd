@@ -36,8 +36,8 @@ domain driftspec {
   }
 }
 
-domain parcels {
-  entity requirement : static {
-    ref satisfied-by -> driftspec:structure.class [0..*] : traces
+domain cinema {
+  entity kiosk : static {
+    ref runs -> driftspec:structure.class [0..*] : traces
   }
 }

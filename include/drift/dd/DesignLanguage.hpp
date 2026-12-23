@@ -47,9 +47,9 @@ class DesignLanguage : public drift::core::rules::IDomain {
  private:
   using Ends = std::map<std::string, std::pair<std::set<std::string>, std::set<std::string>>>;
   static const Ends& ends() {
-    static const Ends kEnds = {{"base", {{"entity"}, {"entity"}}},
+    static const Ends kEnds = {{"base", {{"entity"}, {"entity", "trait"}}},
                                {"items", {{"entity"}, {"attribute", "ref"}}},
-                               {"target", {{"ref"}, {"entity"}}},
+                               {"target", {{"ref"}, {"entity", "trait"}}},
                                {"tagged", {{"entity"}, {"tag"}}},
                                {"about", {{"diagnostic"}, {"entity"}}}};
     return kEnds;

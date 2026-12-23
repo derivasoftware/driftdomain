@@ -9,19 +9,19 @@
 #include "drift/dd/InstanceReader.hpp"
 #include "drift/dd/LoadError.hpp"
 #include "drift/dd/ReadError.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 
 class TestInstanceReader : public ::testing::Test {
  protected:
   void SetUp() override {
-    root_ = fs::temp_directory_path() / ("dd-instances-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()) + "-" +
-                                         ::testing::UnitTest::GetInstance()->current_test_info()->name());
+    root_ = support::Scratch::own() / (std::string("dd-instances-") + ::testing::UnitTest::GetInstance()->current_test_info()->name());
     fs::remove_all(root_);
     fs::create_directories(root_ / "a");
   }
   void TearDown() override { fs::remove_all(root_); }
-  void write(const std::string& relative, const std::string& text) const { std::ofstream(root_ / relative) << text; }
+  void write(const std::string& relative, const std::string& text) const { support::Scratch::writeAt(root_ / relative, text); }
   fs::path root_;
 };
 

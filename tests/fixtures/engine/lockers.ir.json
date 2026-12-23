@@ -1,0 +1,864 @@
+{
+  "ir": "dd-ir/0",
+  "bases": {
+    "entities": [
+      "static",
+      "dynamic",
+      "logic",
+      "view",
+      "finding"
+    ],
+    "relations": [
+      "relation",
+      "of",
+      "constrains",
+      "traces",
+      "shows",
+      "about",
+      "raised-by"
+    ]
+  },
+  "traits": [
+    {
+      "name": "tracked",
+      "enums": [
+        {
+          "name": "stage",
+          "values": [
+            "booked",
+            "collected",
+            "delivered",
+            "returned"
+          ]
+        }
+      ],
+      "attributes": [
+        {
+          "name": "stage",
+          "type": {
+            "enum": "stage"
+          },
+          "optional": false,
+          "default": "booked",
+          "rules": []
+        },
+        {
+          "name": "seal",
+          "type": "int",
+          "optional": false,
+          "default": 1,
+          "rules": [
+            {
+              "name": "seal-numbered",
+              "severity": "error",
+              "expr": {
+                "op": ">=",
+                "l": {
+                  "path": [
+                    "seal"
+                  ]
+                },
+                "r": {
+                  "lit": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "attribute": "stage",
+          "edges": [
+            [
+              "booked",
+              "collected"
+            ],
+            [
+              "collected",
+              "delivered"
+            ],
+            [
+              "collected",
+              "returned"
+            ],
+            [
+              "returned",
+              "booked"
+            ]
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "name": "opened-on-the-way",
+          "severity": "error",
+          "expr": {
+            "op": "implies",
+            "l": {
+              "op": "and",
+              "l": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "stage"
+                  ]
+                },
+                "r": {
+                  "enum": "collected"
+                }
+              },
+              "r": {
+                "call": "changed",
+                "args": [
+                  {
+                    "path": [
+                      "content"
+                    ]
+                  }
+                ]
+              }
+            },
+            "r": {
+              "call": "changed",
+              "args": [
+                {
+                  "path": [
+                    "seal"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{name} was opened on its way and kept its seal"
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "lockers",
+      "uses": [],
+      "enums": [],
+      "traits": [],
+      "entities": [
+        {
+          "name": "picture",
+          "parent": "static",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "bank",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "alarm",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            },
+            {
+              "name": "doors",
+              "type": "map<text, text>",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "visit",
+          "parent": "dynamic",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "day",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "street",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "found",
+              "target": "picture",
+              "min": 1,
+              "max": 1,
+              "base": "traces",
+              "inverse": "taken-before",
+              "rules": []
+            },
+            {
+              "name": "left",
+              "target": "picture",
+              "min": 1,
+              "max": 1,
+              "base": "traces",
+              "inverse": "taken-after",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "blackout",
+          "parent": "logic",
+          "traits": [],
+          "attributes": [
+            {
+              "name": "cause",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-DOOR-FORCED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "visit"
+            },
+            {
+              "var": "a",
+              "in": {
+                "path": [
+                  "v",
+                  "found"
+                ]
+              }
+            },
+            {
+              "var": "b",
+              "in": {
+                "path": [
+                  "v",
+                  "left"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "call": "if",
+              "args": [
+                {
+                  "op": "==",
+                  "l": {
+                    "path": [
+                      "a",
+                      "alarm"
+                    ]
+                  },
+                  "r": {
+                    "lit": "on"
+                  }
+                },
+                {
+                  "lit": true
+                },
+                {
+                  "op": "==",
+                  "l": {
+                    "path": [
+                      "b",
+                      "alarm"
+                    ]
+                  },
+                  "r": {
+                    "lit": "on"
+                  }
+                }
+              ]
+            },
+            "r": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "a",
+                  "bank"
+                ]
+              },
+              "r": {
+                "path": [
+                  "b",
+                  "bank"
+                ]
+              }
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "not",
+              "e": {
+                "call": "empty",
+                "args": [
+                  {
+                    "call": "changed-keys",
+                    "args": [
+                      {
+                        "path": [
+                          "a",
+                          "doors"
+                        ]
+                      },
+                      {
+                        "path": [
+                          "b",
+                          "doors"
+                        ]
+                      },
+                      {
+                        "lit": [
+                          "lamp"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "values": {
+            "doors": {
+              "call": "changed-keys",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "doors"
+                  ]
+                },
+                {
+                  "path": [
+                    "b",
+                    "doors"
+                  ]
+                },
+                {
+                  "lit": [
+                    "lamp"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "On {v.day} {doors} changed in {v.street} with the alarm on."
+        },
+        {
+          "code": "W-DOOR-FORCED",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "k",
+              "entity": "blackout"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "written",
+              "args": [
+                {
+                  "path": [
+                    "k",
+                    "cause"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "No picture was compared: {k.cause}."
+        }
+      ],
+      "words": {
+        "picture": "picture",
+        "visit": "visit",
+        "blackout": "camera blackout"
+      },
+      "codes": [
+        {
+          "code": "W-DOOR-FORCED",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "parcels",
+      "uses": [],
+      "enums": [
+        {
+          "name": "size",
+          "values": [
+            "letter",
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "name": "transport",
+          "values": [
+            "bike",
+            "van",
+            "foot"
+          ]
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "parcel",
+          "parent": "static",
+          "traits": [
+            "tracked"
+          ],
+          "name_pattern": "^PK-\\d{4}$",
+          "attributes": [
+            {
+              "name": "sender",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "size",
+              "type": {
+                "enum": "size"
+              },
+              "optional": false,
+              "default": "small",
+              "rules": []
+            },
+            {
+              "name": "notes",
+              "type": "text",
+              "optional": true,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "inside",
+              "target": "parcel",
+              "min": 0,
+              "max": 1,
+              "base": "of",
+              "inverse": "holds",
+              "rules": [
+                {
+                  "name": "no-cycle",
+                  "severity": "error",
+                  "expr": {
+                    "call": "no-cycle",
+                    "args": [
+                      {
+                        "path": [
+                          "inside"
+                        ]
+                      }
+                    ]
+                  },
+                  "message": "{name} is inside itself"
+                }
+              ]
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "crate",
+          "parent": "parcel",
+          "traits": [],
+          "name_pattern": "^CR-\\d{2}$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "round",
+          "parent": "dynamic",
+          "traits": [],
+          "name_pattern": "^RD-\\d{3}$",
+          "attributes": [
+            {
+              "name": "transport",
+              "type": {
+                "enum": "transport"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "stops",
+              "type": "list<text>",
+              "optional": true,
+              "rules": [
+                {
+                  "name": "van-lists-stops",
+                  "severity": "warning",
+                  "expr": {
+                    "op": "implies",
+                    "l": {
+                      "op": "==",
+                      "l": {
+                        "path": [
+                          "transport"
+                        ]
+                      },
+                      "r": {
+                        "enum": "van"
+                      }
+                    },
+                    "r": {
+                      "op": "not",
+                      "e": {
+                        "call": "empty",
+                        "args": [
+                          {
+                            "path": [
+                              "stops"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "message": "{name} goes by van and lists no stop"
+                }
+              ]
+            }
+          ],
+          "refs": [
+            {
+              "name": "carries",
+              "target": "parcel",
+              "min": 1,
+              "max": null,
+              "base": "traces",
+              "inverse": "carried-by",
+              "rules": []
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-LEFT-BEHIND",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "stage"
+              ]
+            },
+            "r": {
+              "enum": "collected"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "p",
+                    "carried-by"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{p} was collected and no round carries it",
+          "fix": "add it to the round that takes it"
+        },
+        {
+          "code": "E-DOES-NOT-FIT",
+          "severity": "error",
+          "for": [
+            {
+              "var": "p",
+              "entity": "parcel"
+            },
+            {
+              "var": "c",
+              "entity": "parcel"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "p",
+                "inside"
+              ]
+            },
+            "r": {
+              "path": [
+                "c"
+              ]
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "op": ">=",
+              "l": {
+                "path": [
+                  "c",
+                  "size"
+                ]
+              },
+              "r": {
+                "path": [
+                  "p",
+                  "size"
+                ]
+              }
+            }
+          },
+          "message": "{p} ({p.size}) does not fit in {c} ({c.size})"
+        }
+      ],
+      "words": {
+        "parcel": "parcel",
+        "crate": "crate",
+        "round": "delivery round"
+      }
+    },
+    {
+      "name": "lockers-by-pictures",
+      "uses": [
+        "lockers"
+      ],
+      "enums": [],
+      "traits": [],
+      "entities": [],
+      "checks": [
+        {
+          "code": "W-DOOR-FORCED-BY-PICTURES",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "lockers:visit"
+            },
+            {
+              "var": "a",
+              "entity": "lockers:picture"
+            },
+            {
+              "var": "b",
+              "entity": "lockers:picture"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "and",
+              "l": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "v",
+                    "found"
+                  ]
+                },
+                "r": {
+                  "path": [
+                    "a"
+                  ]
+                }
+              },
+              "r": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "v",
+                    "left"
+                  ]
+                },
+                "r": {
+                  "path": [
+                    "b"
+                  ]
+                }
+              }
+            },
+            "r": {
+              "op": "and",
+              "l": {
+                "call": "if",
+                "args": [
+                  {
+                    "op": "==",
+                    "l": {
+                      "path": [
+                        "a",
+                        "alarm"
+                      ]
+                    },
+                    "r": {
+                      "lit": "on"
+                    }
+                  },
+                  {
+                    "lit": true
+                  },
+                  {
+                    "op": "==",
+                    "l": {
+                      "path": [
+                        "b",
+                        "alarm"
+                      ]
+                    },
+                    "r": {
+                      "lit": "on"
+                    }
+                  }
+                ]
+              },
+              "r": {
+                "op": "==",
+                "l": {
+                  "path": [
+                    "a",
+                    "bank"
+                  ]
+                },
+                "r": {
+                  "path": [
+                    "b",
+                    "bank"
+                  ]
+                }
+              }
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "not",
+              "e": {
+                "call": "empty",
+                "args": [
+                  {
+                    "call": "changed-keys",
+                    "args": [
+                      {
+                        "path": [
+                          "a",
+                          "doors"
+                        ]
+                      },
+                      {
+                        "path": [
+                          "b",
+                          "doors"
+                        ]
+                      },
+                      {
+                        "lit": [
+                          "lamp"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "values": {
+            "doors": {
+              "call": "changed-keys",
+              "args": [
+                {
+                  "path": [
+                    "a",
+                    "doors"
+                  ]
+                },
+                {
+                  "path": [
+                    "b",
+                    "doors"
+                  ]
+                },
+                {
+                  "lit": [
+                    "lamp"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "On {v.day} {doors} changed in {v.street} with the alarm on."
+        }
+      ],
+      "words": {}
+    }
+  ],
+  "layers": [
+    {
+      "name": "lockers-of-parcels",
+      "uses": [
+        "lockers",
+        "parcels"
+      ],
+      "relations": [
+        {
+          "name": "shows",
+          "base": "traces",
+          "from": {
+            "entity": "lockers:picture",
+            "many": true
+          },
+          "to": {
+            "entity": "parcels:parcel",
+            "many": true
+          }
+        },
+        {
+          "name": "paid-by",
+          "base": "depends",
+          "from": {
+            "entity": "lockers:visit",
+            "many": true
+          },
+          "to": {
+            "entity": "parcels:courier",
+            "many": false
+          }
+        }
+      ]
+    }
+  ]
+}

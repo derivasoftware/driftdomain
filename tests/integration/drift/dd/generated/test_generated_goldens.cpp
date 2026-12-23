@@ -2,7 +2,7 @@
 // engine finds: the findings document byte for byte (DS-966). Built once per generated domain. DD_GENERATED_FIXTURES
 // is the folder of the engine's cases (<case>.instances.json, <case>.findings.json) and DD_GENERATED_IR the IR the
 // library was generated from: as the engine's own test reads them, a case with its own <case>.ir.json is that IR's,
-// any other is parcels's, or, with DD_GENERATED_IR "*", the generated domain's. DD_GENERATED_GOLDEN, when set, names the one golden every case is held to.
+// any other is the parcels', or, with DD_GENERATED_IR "*", the generated domain's. DD_GENERATED_GOLDEN, when set, names the one golden every case is held to.
 #include <gtest/gtest.h>
 
 #include <algorithm>
