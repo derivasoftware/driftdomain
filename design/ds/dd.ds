@@ -1394,6 +1394,7 @@ package driftdomain@drift {
       - traits_: std::map<std::string, const Json*>
       - held_: std::map<std::string, std::vector<std::string>>       // an entity or a trait, to its members
       - below_: std::map<std::string, std::vector<std::string>>      // an entity or a trait, to the entities that have it above
+      - many targets_: std::vector<std::array<std::string, 3>>    // a ref, its domain and what it names, as written
       - anyKind_: std::map<std::string, std::vector<std::string>>    // the refs that name any kind
       - many names_: std::set<std::string>
       + DesignFacts(document: Json)
@@ -1506,6 +1507,7 @@ package driftdomain@drift {
       - static metadomainRules() -> Json { @requirement REQ-01790-1 }
       - static decided(document: Json, from: Json, out: std::vector<DecidedRule>) -> void { @requirement REQ-01790-1 }
       + static metadomain(document: Json) -> std::vector<ToldRule> { @requirement REQ-01781-2 }   // the metadomain's, which every domain is held to
+      + static warned(document: Json) -> std::vector<std::string> fails ReadError { @requirement REQ-01803-1 }   // its warnings; what fails refuses the domain
       + static own(document: Json) -> std::vector<ToldRule>
       - static over(document: Json, from: Json) -> std::vector<ToldRule>
       - static applied(from: Json, domain: std::string, formula: drift::core::rules::Formula, design: DesignFacts, formulas: std::map<std::string, drift::core::rules::Formula>, byId: std::map<std::string, std::pair<std::size_t, WrittenRule>>, out_told: std::vector<ToldRule>) -> void { @requirement REQ-01788-1 }
@@ -3322,6 +3324,37 @@ package driftdomain@drift {
         requirement is never linked to anything tagged test. No domain but the tests' wrote a rule about values, so the
         two meanings never stand together.
       tags: dd, check
+    }
+
+    requirement REQ-01803-1 {
+      status: draft
+      @refines REQ-01785-1
+      title: dd read, dd scene and dd check shall refuse a ref to a trait, by a rule of dd's own domain, saying where it is written and what to name instead
+      text:
+        DS-1204. The rule is ref-names-entities of domains/driftdomain/rules.dd, of severity error: for ref r, trait t,
+        never r target t; so r target t is asked of a trait too, the domain's or one written outside every domain. dd read,
+        with --as too, and dd scene then write nothing and end as they do with any domain they refuse, 1 and 2, with a
+        line per ref, FILE:LINE: ref NAME breaks rule RULE: what to do; dd check says it as any broken rule. A layer's
+        relation to a trait is told with its name and its layer, ref ENTITY.RELATION@LAYER, and no line, as the document
+        keeps none. A rule of severity warning refuses nothing. dd facts, dd meaning and dd read --instances evaluate no
+        rule, so they do not refuse it: this is meant. A ref to an entity that has the trait, or to any kind, is taken.
+      rationale:
+        dd's own domain found it reading a domain dd took (DS-1204, step 1): an instance is of a kind and never of a
+        trait, so no instance could keep such a ref. The Owner, 2026-12-23: refused where it is written; allowing it is an
+        idea kept apart. Said as a rule, dd's domain says it and no code of dd does.
+      tags: dd, cli, metadomain
+    }
+
+    verification VER-01803-1 {
+      status: draft
+      @requirement REQ-01803-1
+      title: Integration tests confirm a ref to a trait, alone, in a union or to one outside every domain, is refused at its line by dd read, dd read --as, dd scene and dd check with nothing written, a layer's naming relation and layer, that dd facts takes it, and that refs to entities and to any kind are taken
+      text: DS-1204. driftspec's domain and dd's own are read as before, which the self-client job holds.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ARefToATraitIsRefusedAtItsLineAndNothingIsWritten
+        tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ALayersRelationToATraitIsRefusedNamingBoth
+        tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ARefToEntitiesOrToAnyKindIsTaken
     }
 
     verification VER-01785-2 {

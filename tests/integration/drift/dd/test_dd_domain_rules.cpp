@@ -106,9 +106,9 @@ TEST(TestDdDomainRules, TheWarningsOfTheConceptsAreRulesOfTheMetadomain) {
   for (const Json& domain : document.at("domains"))
     for (const Json& rule : domain.value("rules", Json::array())) {
       names.insert(rule.at("name").get<std::string>());
-      EXPECT_EQ(rule.at("severity"), "warning");
+      EXPECT_EQ(rule.at("severity"), rule.at("name") == "ref-names-entities" ? "error" : "warning");
     }
-  EXPECT_EQ(names, (std::set<std::string>{"concept-has-a-meaning", "concept-stands-by-itself", "concept-is-diagnosed"}));
+  EXPECT_EQ(names, (std::set<std::string>{"concept-has-a-meaning", "concept-stands-by-itself", "concept-is-diagnosed", "ref-names-entities"}));
   int exit = 1;
   EXPECT_EQ(check("domain d {\n  entity c : static concept { }\n}\n", exit),
             "warning: in.dd:2: concept c breaks rule concept-has-a-meaning: A concept says what it is, after its header\n"

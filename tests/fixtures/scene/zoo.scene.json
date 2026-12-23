@@ -1714,6 +1714,44 @@
   "requirements": [],
   "rules": [
     [
+      "zoo:rule:driftdomain.ref-names-entities",
+      "rule",
+      "ref-names-entities",
+      "A ref names entities, never a trait, which no instance is; name the entities that have it",
+      0,
+      [
+        [
+          "for",
+          "ref r, trait t"
+        ],
+        [
+          "never",
+          "r target t"
+        ]
+      ],
+      [],
+      [],
+      "driftdomain:rules.dd",
+      26,
+      [
+        2,
+        14
+      ],
+      "error",
+      false,
+      [
+        [
+          2,
+          -1
+        ],
+        [
+          14,
+          -1
+        ]
+      ],
+      true
+    ],
+    [
       "zoo:W-EMPTY-ENCLOSURE#1",
       "diagnostic",
       "W-EMPTY-ENCLOSURE",

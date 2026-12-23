@@ -49,7 +49,7 @@ class DesignLanguage : public drift::core::rules::IDomain {
   static const Ends& ends() {
     static const Ends kEnds = {{"base", {{"entity"}, {"entity"}}},
                                {"items", {{"entity"}, {"attribute", "ref"}}},
-                               {"target", {{"ref"}, {"entity"}}},
+                               {"target", {{"ref"}, {"entity", "trait"}}},
                                {"tagged", {{"entity"}, {"tag"}}},
                                {"about", {{"diagnostic"}, {"entity"}}}};
     return kEnds;

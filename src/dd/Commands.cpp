@@ -96,8 +96,9 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
     }
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");
     const Json document = Reader::document(Reader::files(files), clauses);
+    const std::vector<std::string> warnings = DesignRules::warned(document);  // refused, nothing is written (DS-1204)
     out << Reader::written(document);
-    for (const auto& w : DesignRules::metadomain(document)) err << "warning: " << w.text << "\n";  // DS-1376
+    for (const std::string& w : warnings) err << "warning: " << w << "\n";  // DS-1376
     // a rule of a style block driftcore cannot read is left out with a warning where it is written, the document
     // written all the same (DS-1336): the look of a .dd is no finding of its domain
     if (document.contains("styles")) {
@@ -261,7 +262,7 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
     Engine engine;
     const Json ir = domain(asked.domains(), true);  // the rules' clauses as written, for their cards (DS-1379)
     engine.loadIr(ir);
-    for (const auto& w : DesignRules::metadomain(ir)) err << "warning: " << w.text << "\n";  // as dd read says them (DS-1376)
+    for (const std::string& w : DesignRules::warned(ir)) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {

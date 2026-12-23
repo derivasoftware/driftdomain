@@ -1,5 +1,6 @@
 // What every domain is held to (DS-1379): rules of the metadomain, which dd check, dd read and dd scene evaluate over each
-// domain they read, beside the domain's own. Advice to who writes it, so warnings (DS-1376).
+// domain they read, beside the domain's own. Those about its concepts are advice to who writes it, so warnings (DS-1376); one
+// of severity error refuses the domain (DS-1204).
 domain driftdomain {
   rule concept-has-a-meaning {
     title: A concept says what it is, after its header
@@ -21,5 +22,11 @@ domain driftdomain {
     for entity c
     where c is concept
     holds d about c
+  }
+  rule ref-names-entities {
+    title: A ref names entities, never a trait, which no instance is; name the entities that have it
+    severity: error
+    for ref r, trait t
+    never r target t
   }
 }

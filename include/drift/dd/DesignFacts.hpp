@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_DESIGNFACTS_HPP
 #define DRIFTDOMAIN_DD_DESIGNFACTS_HPP
 
+#include <array>
 #include <map>
 #include <set>
 #include <string>
@@ -80,6 +81,7 @@ class DesignFacts {
   std::map<std::string, const Json*> entities_;               ///< by identity, as written
   std::map<std::string, const Json*> traits_;
   std::map<std::string, std::vector<std::string>> held_;      ///< an entity or a trait, to its own members and its layers'
+  std::vector<std::array<std::string, 3>> targets_;           ///< a ref, its domain and what it names, as written
   std::map<std::string, std::vector<std::string>> anyKind_;   ///< refs that name any kind, by identity
   std::map<std::string, std::vector<std::string>> below_;     ///< an entity or a trait, to the entities that have it above
   std::set<std::string> names_;

@@ -1,0 +1,6 @@
+// An entity whose base is a trait: dd reads it, and an entity inherits from an entity. dd's own domain says so.
+domain calendar {
+  trait dated { attribute year: int? }
+  entity day : static { trait dated }
+  entity holiday : dated { }
+}

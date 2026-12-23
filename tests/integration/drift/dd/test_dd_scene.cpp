@@ -232,7 +232,7 @@ TEST_F(TestDdScene, GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNo
                                                   {"concept-is-diagnosed", {"warned:alone"}}}));
   EXPECT_EQ(on["concept-is-diagnosed"], 4u);  // each concept, support being none
   const Json counted = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
-  for (const Json& r : records(counted, "rules", "rule")) EXPECT_FALSE(r.at("decided")) << r.at("name");
+  for (const Json& r : records(counted, "rules", "rule")) EXPECT_EQ(r.at("decided"), r.at("kind") == "rule") << r.at("name");
   std::ostringstream out, err;
   EXPECT_EQ(Commands::run({"scene", "--findings", "x.json", warned}, out, err), 2);
   EXPECT_NE(err.str().find("--findings are of the instances"), std::string::npos);

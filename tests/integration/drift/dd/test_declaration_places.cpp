@@ -126,7 +126,8 @@ TEST_F(TestDeclarationPlaces, GivesEachRuleOfTheSceneTheFileAndLineOfItsCheck) {
     if (fields[k] == "file") file = k;
     if (fields[k] == "line") line = k;
   }
-  ASSERT_EQ(scene["rules"].size(), 1u);
-  EXPECT_EQ(scene["rules"][0][file], "zoo.dd");
-  EXPECT_EQ(scene["rules"][0][line], 33);
+  ASSERT_EQ(scene["rules"].size(), 2u);  // the metadomain's on its refs, in no file of the reader's, then the zoo's check
+  EXPECT_EQ(scene["rules"][0][file], "driftdomain:rules.dd");
+  EXPECT_EQ(scene["rules"][1][file], "zoo.dd");
+  EXPECT_EQ(scene["rules"][1][line], 33);
 }

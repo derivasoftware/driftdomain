@@ -1,9 +1,0 @@
-// A ref to a trait: dd reads it, and no instance can ever keep it. dd's own domain says so: a ref names entities.
-domain calendar {
-  relation marks "a day is marked"
-  trait dated { attribute year: int? }
-  entity day : static { trait dated }
-  entity note : static {
-    ref when -> dated [1] : marks
-  }
-}

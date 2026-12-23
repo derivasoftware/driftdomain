@@ -170,7 +170,8 @@ no `tag` declares, one written twice, and one named as a word dd writes in its s
 
 Three rules of the metadomain (`domains/driftdomain/rules.dd`) speak of every domain's concepts: one has a meaning
 written, inherits from no other concept, and some diagnostic is about it. They are warnings: `dd check`, `dd read` and
-`dd scene` tell them on the error stream and end as they would without them.
+`dd scene` tell them on the error stream and end as they would without them. A fourth, of severity error, refuses the domain:
+a ref names entities, never a trait, which no instance is (DS-1204).
 
 ## A domain's rules, diagnostics and definitions (DS-1379)
 

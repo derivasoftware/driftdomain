@@ -56,6 +56,10 @@ DesignFacts::DesignFacts(const Json& document) {
     for (const Json& e : SceneFacts::list(layer, "extensions"))  // the attributes a layer adds
       if (entities_.count(SceneFacts::text(e, "entity"))) members(SceneFacts::text(e, "entity"), "", e);
   }
+  for (const auto& [ref, domain, name] : targets_) {  // the domain's own, or a trait written outside every domain
+    const std::string own = qualified(domain, name);
+    base_.relation("target", ref, !entities_.count(own) && !traits_.count(own) && traits_.count(name) ? name : own, "");
+  }
   for (const auto& entity : entities_) {
     const std::vector<std::string> up = line(entity.first);
     under(entity.first, up);
@@ -124,7 +128,7 @@ void DesignFacts::targets(const std::string& ref, const std::string& domain, con
     if (t == "*")
       anyKind_[ref];
     else
-      base_.relation("target", ref, qualified(domain, t.get<std::string>()), "");
+      targets_.push_back({ref, domain, t.get<std::string>()});
   }
 }
 
