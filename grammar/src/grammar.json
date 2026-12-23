@@ -742,8 +742,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_type_name"
+                  "type": "FIELD",
+                  "name": "entities",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_type_name"
+                  }
                 },
                 {
                   "type": "REPEAT",
@@ -755,8 +759,12 @@
                         "value": ","
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_type_name"
+                        "type": "FIELD",
+                        "name": "entities",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_type_name"
+                        }
                       }
                     ]
                   }
@@ -943,8 +951,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "name"
+                  "type": "FIELD",
+                  "name": "values",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "name"
+                  }
                 },
                 {
                   "type": "REPEAT",
@@ -956,8 +968,12 @@
                         "value": ","
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "name"
+                        "type": "FIELD",
+                        "name": "values",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "name"
+                        }
                       }
                     ]
                   }
@@ -1746,8 +1762,12 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "chain"
+            "type": "FIELD",
+            "name": "chains",
+            "content": {
+              "type": "SYMBOL",
+              "name": "chain"
+            }
           }
         },
         {
@@ -3030,8 +3050,12 @@
           "value": "uses"
         },
         {
-          "type": "SYMBOL",
-          "name": "name"
+          "type": "FIELD",
+          "name": "uses",
+          "content": {
+            "type": "SYMBOL",
+            "name": "name"
+          }
         },
         {
           "type": "REPEAT",
@@ -3043,8 +3067,12 @@
                 "value": ","
               },
               {
-                "type": "SYMBOL",
-                "name": "name"
+                "type": "FIELD",
+                "name": "uses",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "name"
+                }
               }
             ]
           }

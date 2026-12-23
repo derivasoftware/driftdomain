@@ -1053,7 +1053,10 @@ package driftdomain@drift {
       + static document(paths: std::vector<std::string>, clauses: bool) -> Json fails ReadError   // clauses: each check's as written (DS-1374)
       + static documentOf(texts: std::vector<std::pair<std::string, std::string>>, clauses: bool) -> Json fails ReadError { @requirement REQ-01461-1 }   // from memory
       + static sources(texts: std::vector<std::pair<std::string, std::string>>) -> std::vector<std::string> { @requirement REQ-01692-1 }   // each file under the deepest shared folder
+      + static instancesOf(paths: std::vector<std::string>, language: Json) -> Json fails ReadError { @requirement REQ-01800-1 }   // as instances of the domain that describes the language
       + static written(document: Json) -> std::string                                 // indented by two, a newline at the end
+      - static texts(paths: std::vector<std::string>) -> std::vector<std::pair<std::string, std::string>> fails ReadError
+      - static parsed(texts: std::vector<std::pair<std::string, std::string>>, clauses: bool, read: std::function<Json(const std::vector<SyntaxTree>&)>) -> Json fails ReadError
     }
 
     class SyntaxTree {                       // one parsed file as the reader reads it
@@ -2814,6 +2817,66 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.PutsAFindingOfAnInheritedDiagnosticOnTheKindOfItsInstance
     }
 
+    requirement REQ-01800-1 {
+      status: draft
+      @refines REQ-01675-1
+      title: dd read shall write domains as instances of the domain that describes the .dd language, as the document that domain's generated face loads
+      text:
+        DS-1204. `dd read --as LANGUAGE DOMAIN...` writes DOMAIN, a .dd file, a folder or several with the layers that
+        join them, as the dd-ir/0 document of instances of LANGUAGE, dd's own domains/driftdomain. Each construct of the
+        grammar is an instance of the kind named as it; each field is the attribute or the ref of its name, a name
+        written standing for the instance dd read resolves it to; each construct it holds is a target of a contains ref.
+        A domain or a module reopened is one instance. The core's bases are instances too. The kinds an expression
+        ranges over are targets of its diagnostic's or its predicate's ref ranges. Each instance has its file and line.
+        What dd read refuses is refused the same. dd carries neither LANGUAGE nor code generated from it, and dd read
+        and dd check of a domain write and cost what they did.
+      rationale:
+        The Owner, 2026-12-23: dd is a client of itself from outside, a special one, for it works one level up: the data
+        of dd's domain are the domains of the others, so a diagnostic of it is a rule on the design of any domain.
+      tags: dd, cli, metadomain, instances
+    }
+
+    verification VER-01800-1 {
+      status: draft
+      @requirement REQ-01800-1
+      title: Integration tests confirm a domain that writes every construct of the language has an instance of each kind of dd's own domain, its fields, names, bases and ranges those written, that several files and a layer give one document, and that what dd read refuses is refused the same
+      text: DS-1204. tests/fixtures/design/every.dd writes each construct and each field at least once.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.EachConstructIsAnInstanceOfTheKindNamedAsIt
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.AFieldIsItsMemberAndANameWhatItStandsFor
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.ABaseOfTheCoreIsAnInstance
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.TheKindsAnExpressionRangesOverAreNamed
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.ADomainInSeveralFilesIsOneAndALayerJoinsTwo
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.WhatDdReadRefusesIsRefusedTheSameAndTheOptionTakesTwo
+    }
+
+    requirement REQ-01801-1 {
+      status: draft
+      @refines REQ-01800-1
+      title: dd read --as shall refuse, at its file, line and column, a construct or a field the language's domain does not describe, and never leave it out
+      text:
+        DS-1204. What is written is what LANGUAGE describes, and no list in dd says it. With a construct of the grammar
+        that has no kind in LANGUAGE, a field with no member of its kind, or a construct no contains ref of its holder
+        takes, nothing is written and dd exits 1 saying which. The grammar gives a field to every word that may be
+        written or not, so none is read by nobody.
+      rationale:
+        The director, 2026-12-23: a new construct the domain does not describe has to fail, not be lost in silence.
+      tags: dd, cli, metadomain, grammar
+    }
+
+    verification VER-01801-1 {
+      status: draft
+      @requirement REQ-01801-1
+      title: Integration tests take from dd's own domain each kind and each member, one at a time, and confirm the domain that writes every construct is refused at its line each time, and that the grammar has no optional word without a field
+      text: DS-1204. ranges is the one member not taken: it has no field, and the text of the expression says the same.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.EachKindTakenFromTheLanguageIsMissedWhereItIsWritten
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.EachMemberTakenFromTheLanguageIsMissedWhereItIsWritten
+        tests/integration/drift/dd/test_dd_read_as.cpp::TestDdReadAs.NoOptionalWordOfTheGrammarGoesWithoutAField
+    }
+
     requirement REQ-01694-1 {
       status: approved
       @refines REQ-01414-1
@@ -3811,6 +3874,43 @@ package driftdomain@drift {
       - loaded(name: std::string) -> bool    // a domain that declares a kind
     }
 
+    class DesignInstances {                  // domains as instances of the domain that describes the language (DS-1204)
+      @requirement REQ-01800-1
+      @requirement REQ-01801-1
+      - many trees_: std::vector<SyntaxTree>
+      - names_: Names
+      - domain_: std::string
+      - kinds_: std::unordered_map<std::string, Json>   // by the construct's name
+      - types_: std::map<std::string, std::string>
+      - many bases_: std::vector<std::string>   // the core's
+      - many outside_: std::set<std::string>   // what stands in no domain
+      - many instances_: std::vector<Json>
+      - open_: std::unordered_map<std::string, std::size_t>   // a domain or a module reopened is one
+      - repeated_: std::unordered_map<std::string, int>
+      - around_: std::vector<std::pair<std::size_t, const Json*>>
+      + DesignInstances(trees: std::vector<SyntaxTree>, language: Json)
+      + document() -> Json fails ReadError
+      - instance(tree: SyntaxTree, node: TSNode, scope: Scope, container: std::string) -> std::size_t fails ReadError
+      - members(tree: SyntaxTree, node: TSNode, scope: Scope, at: std::size_t, kind: Json) -> void fails ReadError
+      - field(tree: SyntaxTree, value: TSNode, name: std::string, scope: Scope, at: std::size_t, kind: Json) -> void fails ReadError
+      - held(tree: SyntaxTree, child: TSNode, scope: Scope, at: std::size_t, kind: Json) -> void fails ReadError
+      - link(tree: SyntaxTree, value: TSNode, ref: Json, scope: Scope, at: std::size_t) -> void fails ReadError
+      - value(at: std::size_t, attribute: Json, text: std::string) -> void
+      - ranges(tree: SyntaxTree, node: TSNode, scope: Scope) -> void
+      - identity(construct: std::string, name: std::string, scope: Scope, container: std::string) -> std::string
+      - named(written: std::string, ref: Json, scope: Scope) -> std::string
+      - kindOf(construct: std::string) -> const Json*
+      - static naming(kind: Json) -> std::string
+      - static member(kind: Json, group: const char*, name: std::string) -> const Json*
+      - static takes(ref: Json, construct: std::string) -> bool
+      - static targets(ref: Json) -> std::vector<std::string>
+      - static bare(name: std::string) -> std::string
+      - static kindName(construct: std::string) -> std::string
+      - static written(tree: SyntaxTree, value: TSNode) -> std::string
+      - many(attribute: Json) -> bool
+      - refuse(tree: SyntaxTree, node: TSNode, what: std::string) -> void fails ReadError
+    }
+
     class InstanceReader {                   // instances written in .dd files, read as the PoC's reader reads them (DS-963)
       @requirement REQ-01324-1
       + static document(path: std::string, domain: std::string) -> Json fails ReadError, LoadError
@@ -3998,7 +4098,7 @@ package driftdomain@drift {
       @requirement REQ-00911-1
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
-      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 @requirement REQ-01791-1 }   // a rule that cannot be read, what a concept lacks: a warning
+      - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 @requirement REQ-01791-1 @requirement REQ-01800-1 }   // a rule that cannot be read, what a concept lacks: a warning
       - static check(named: std::string, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01786-1 @requirement REQ-01795-1 }   // a domain, with no instances
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }

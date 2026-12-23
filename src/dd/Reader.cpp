@@ -8,6 +8,7 @@
 
 #include "drift/core/parse/Parser.hpp"
 #include "drift/dd/DdLanguage.hpp"
+#include "drift/dd/DesignInstances.hpp"
 #include "drift/dd/DocumentReader.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/SyntaxTree.hpp"
@@ -31,7 +32,7 @@ std::vector<std::string> Reader::files(const std::vector<std::string>& named) {
   return out;
 }
 
-Json Reader::document(const std::vector<std::string>& paths, bool clauses) {
+std::vector<std::pair<std::string, std::string>> Reader::texts(const std::vector<std::string>& paths) {
   std::vector<std::pair<std::string, std::string>> texts;
   for (const std::string& path : paths) {
     std::ifstream in(path, std::ios::binary);
@@ -40,10 +41,24 @@ Json Reader::document(const std::vector<std::string>& paths, bool clauses) {
     text << in.rdbuf();
     texts.emplace_back(path, text.str());
   }
-  return documentOf(texts, clauses);
+  return texts;
+}
+
+Json Reader::document(const std::vector<std::string>& paths, bool clauses) { return documentOf(texts(paths), clauses); }
+
+Json Reader::instancesOf(const std::vector<std::string>& paths, const Json& language) {
+  return parsed(texts(paths), false, [&](const std::vector<SyntaxTree>& trees) {
+    DocumentReader(trees).document();  // what dd read refuses is refused the same
+    return DesignInstances(trees, language).document();
+  });
 }
 
 Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& texts, bool clauses) {
+  return parsed(texts, clauses, [](const std::vector<SyntaxTree>& trees) { return DocumentReader(trees).document(); });
+}
+
+Json Reader::parsed(const std::vector<std::pair<std::string, std::string>>& texts, bool clauses,
+                    const std::function<Json(const std::vector<SyntaxTree>&)>& read) {
   drift::core::parse::Parser parser(DdLanguage::language());
   const std::vector<drift::core::parse::ParsedFile> parsed = parser.parseAll(texts);
   const std::vector<std::string> named = sources(texts);
@@ -57,7 +72,7 @@ Json Reader::documentOf(const std::vector<std::pair<std::string, std::string>>& 
     if (ts_node_has_error(trees.back().root()))
       throw ReadError(trees.back().syntaxError());
   }
-  return DocumentReader(trees).document();
+  return read(trees);
 }
 
 // each file under the deepest folder holding them all, so a document names its files the same wherever the folder is
