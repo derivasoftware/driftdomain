@@ -1722,7 +1722,7 @@
       [
         [
           "for",
-          "grounds.enclosure e"
+          "enclosure e"
         ],
         [
           "never",
@@ -1730,7 +1730,7 @@
         ],
         [
           "message",
-          "{e} holds no animal"
+          "\"{e} holds no animal\""
         ]
       ],
       [],

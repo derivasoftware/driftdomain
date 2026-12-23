@@ -7,11 +7,18 @@ namespace dd {
 
 std::vector<std::pair<std::string, std::string>> CheckText::lines(const Json& check) {
   std::vector<std::pair<std::string, std::string>> out;
+  if (check.contains("clauses")) {  // as its .dd writes them; its code, its fix and its note are told apart (DS-1379)
+    for (const Json& clause : check.at("clauses")) {
+      const std::string word = clause.at(0).get<std::string>();
+      if (word != "diagnostic" && word != "fix" && word != "note") out.emplace_back(word, clause.at(1).get<std::string>());
+    }
+    return out;
+  }
   std::string bound;
   for (const Json& b : SceneFacts::list(check, "for")) bound += (bound.empty() ? "" : ", ") + binding(b);
   out.emplace_back("for", bound);
   if (check.contains("where")) out.emplace_back("where", expression(check.at("where")));
-  if (check.contains("assert")) out.emplace_back(check.at("assert").value("mode", std::string("always")), expression(check.at("assert").at("expr")));
+  if (check.contains("assert")) out.emplace_back(SceneFacts::text(check.at("assert"), "mode") == "never" ? "never" : "holds", expression(check.at("assert").at("expr")));
   if (check.contains("values"))
     for (const auto& [name, value] : check.at("values").items()) out.emplace_back("values", name + ": " + expression(value));
   if (check.contains("place")) out.emplace_back("place at", expression(check.at("place")));

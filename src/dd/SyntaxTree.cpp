@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <string_view>
+#include <unordered_map>
+
+#include "drift/dd/DdLanguage.hpp"
 
 namespace drift {
 namespace dd {
@@ -67,8 +71,8 @@ std::vector<TSNode> SyntaxTree::named(TSNode node, std::initializer_list<const c
   const std::uint32_t count = ts_node_named_child_count(node);
   for (std::uint32_t i = 0; i < count; ++i) {
     const TSNode child = ts_node_named_child(node, i);
-    const std::string t = type(child);
-    if (types.size() == 0 || std::any_of(types.begin(), types.end(), [&t](const char* wanted) { return t == wanted; }))
+    const char* t = ts_node_type(child);  // compared where it is: a text of it a child is what reading a domain costs most
+    if (types.size() == 0 || std::any_of(types.begin(), types.end(), [t](const char* wanted) { return std::strcmp(t, wanted) == 0; }))
       out.push_back(child);
   }
   return out;
@@ -82,7 +86,16 @@ std::vector<TSNode> SyntaxTree::kids(TSNode node) {
 }
 
 TSNode SyntaxTree::field(TSNode node, const char* name) {
-  return ts_node_child_by_field_name(node, name, static_cast<std::uint32_t>(std::strlen(name)));
+  // the grammar's fields by their names, once: tree-sitter looks for a name among all of them at each call (DS-1379)
+  static const std::unordered_map<std::string_view, TSFieldId> kIds = [] {
+    std::unordered_map<std::string_view, TSFieldId> ids;
+    const TSLanguage* grammar = DdLanguage::language()->grammar;
+    for (std::uint32_t id = 1; id <= ts_language_field_count(grammar); ++id)
+      ids.emplace(ts_language_field_name_for_id(grammar, static_cast<TSFieldId>(id)), static_cast<TSFieldId>(id));
+    return ids;
+  }();
+  const auto id = kIds.find(name);
+  return id == kIds.end() ? TSNode{} : ts_node_child_by_field_id(node, id->second);
 }
 
 std::vector<TSNode> SyntaxTree::fields(TSNode node, const char* name) {
@@ -100,7 +113,8 @@ std::vector<TSNode> SyntaxTree::fields(TSNode node, const char* name) {
 
 void SyntaxTree::walk(TSNode node, const std::function<void(TSNode)>& visit) {
   visit(node);
-  for (const TSNode child : named(node)) walk(child, visit);
+  const std::uint32_t count = ts_node_named_child_count(node);
+  for (std::uint32_t i = 0; i < count; ++i) walk(ts_node_named_child(node, i), visit);
 }
 
 std::string SyntaxTree::syntaxError() const {
