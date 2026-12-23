@@ -152,7 +152,7 @@ python-wheel:
   script:
     - set -euo pipefail
     - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
-    - PYTHON=python3 ci/wheels.sh build
+    - RUNNER_JOBS="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" PYTHON=python3 ci/wheels.sh build  # two at most, unless the runner says
     - rm -rf .installed && python3 -m venv .installed && . .installed/bin/activate
     - pip install -q pytest dist/driftdomain-*.whl
     - python -m pytest -q -p no:cacheprovider tests/integration/python --junitxml=wheel.junit.xml
