@@ -3441,7 +3441,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01821-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: dd check shall refuse a domain in which two concepts would have one name in the generated code, naming both
       text:
@@ -3462,7 +3462,7 @@ package driftdomain@drift {
     }
 
     verification VER-01821-1 {
-      status: draft
+      status: approved
       @requirement REQ-01821-1
       title: Tests confirm dd check tells each two entities or enums, members and values that would be one, at the later's place, and fails; that it takes a shared inverse, a kept word and a member called as its type
       method: test
@@ -3476,7 +3476,7 @@ package driftdomain@drift {
     }
 
     verification VER-01786-2 {
-      status: draft
+      status: approved
       @requirement REQ-01786-1
       title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftdomain's own domain
       method: test
