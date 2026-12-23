@@ -1,6 +1,6 @@
 tests/fixtures/capi: nothing
 tests/fixtures/concepts: nothing
-tests/fixtures/design: error E-REF-KIND trait-base.dd:5 calendar:holiday.base names driftdomain:calendar:dated, which is no driftdomain:kinds.entity
+tests/fixtures/design: error E-REF-KIND entity-as-trait.dd:5 calendar:holiday#uses-trait.trait names driftdomain:calendar:day, which is no driftdomain:kinds.trait
 tests/fixtures/diagnostics: nothing
 tests/fixtures/drawn/broken/bad-literal.dd: dd read refuses it
 tests/fixtures/drawn/broken/core-refuses.dd: dd read refuses it

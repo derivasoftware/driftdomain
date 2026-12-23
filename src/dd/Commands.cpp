@@ -123,14 +123,18 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
 int Commands::check(const std::string& named, std::ostream& out, std::ostream& err) {
   try {
     const Json document = domain({named});
-    const std::vector<std::string> errors = DomainCheck::of(document);
-    for (const std::string& e : errors) out << "error: " << e << "\n";
-    bool fails = !errors.empty();
-    for (const auto& told : {DesignRules::own(document), DesignRules::metadomain(document)})
-      for (const auto& t : told) {
-        out << (t.fails ? "error: " : "warning: ") << t.text << "\n";
-        fails = fails || t.fails;
-      }
+    std::vector<ToldRule> told = DesignRules::own(document);
+    const std::vector<ToldRule> metadomain = DesignRules::metadomain(document);
+    told.insert(told.end(), metadomain.begin(), metadomain.end());
+    bool fails = std::any_of(told.begin(), told.end(), [](const ToldRule& t) { return t.fails; });
+    try {
+      const std::vector<std::string> errors = DomainCheck::of(document);
+      for (const std::string& e : errors) out << "error: " << e << "\n";
+      fails = fails || !errors.empty();
+    } catch (const LoadError&) {
+      if (!fails) throw;  // else the rule says it, with its line and what to write (DS-1204)
+    }
+    for (const ToldRule& t : told) out << (t.fails ? "error: " : "warning: ") << t.text << "\n";
     return fails ? 1 : 0;
   } catch (const ReadError& error) {
     err << error.what() << "\n";
@@ -261,8 +265,9 @@ int Commands::scene(const std::vector<std::string>& named, std::ostream& out, st
   try {
     Engine engine;
     const Json ir = domain(asked.domains(), true);  // the rules' clauses as written, for their cards (DS-1379)
+    const std::vector<std::string> warnings = DesignRules::warned(ir);  // first: a rule says its line, the load does not
     engine.loadIr(ir);
-    for (const std::string& w : DesignRules::warned(ir)) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
+    for (const std::string& w : warnings) err << "warning: " << w << "\n";  // as dd read says them (DS-1376)
     Json document = Json::object();
     std::vector<Reported> found;
     if (!asked.instances().empty()) {

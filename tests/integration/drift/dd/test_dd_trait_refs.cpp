@@ -1,4 +1,4 @@
-// DS-1204, REQ-01803-1: a ref to a trait, which no instance can keep, refused where it is written by a rule of dd's own
+// DS-1204, REQ-01803-1, REQ-01804-1: a ref to a trait, which no instance can keep, and an entity whose base is one, refused where it is written by a rule of dd's own
 // domain, in dd read, dd scene and dd check; dd facts, which evaluates no rule, takes it.
 #include <gtest/gtest.h>
 
@@ -59,6 +59,24 @@ TEST_F(TestDdTraitRefs, ALayersRelationToATraitIsRefusedNamingBoth) {
   EXPECT_EQ(run({"read", file("domain a { entity x : static { } }\ndomain b { trait t { attribute n: text } }\n"
                               "layer both uses a, b {\n  relation goes : traces {\n    from a:x many\n    to b:t many\n  }\n}\n")}), 1);
   EXPECT_EQ(out_ + err_, "ref x.goes@both" + kTold + "b:t)\n");
+}
+
+/// REQ-01804-1: told of the entity that writes it and not of those that inherit from it; a base of the core is one, whatever
+/// trait is named as it.
+TEST_F(TestDdTraitRefs, AnEntityWhoseBaseIsATraitIsRefusedAtItsLine) {
+  const std::string broken = file(
+      "trait top { attribute n: text }\ndomain d {\n  trait t { attribute n: text }\n  trait view { attribute n: text }\n"
+      "  entity a : t { }\n  entity b : a { }\n  entity c : top { }\n  entity ok : view { }\n}\n");
+  const std::string rule = " breaks rule base-is-an-entity: An entity inherits from an entity, never from a trait; write the trait inside it, trait NAME (t = ";
+  EXPECT_EQ(run({"read", broken}), 1);
+  EXPECT_EQ(out_ + err_, "dd-trait-refs.dd:5: entity a" + rule + "t)\ndd-trait-refs.dd:7: entity c" + rule + "top)\n");
+  EXPECT_EQ(run({"scene", broken}), 2);
+  EXPECT_EQ(out_ + err_, "dd-trait-refs.dd:5: entity a" + rule + "t)\ndd-trait-refs.dd:7: entity c" + rule + "top)\n");
+  EXPECT_EQ(run({"check", broken}), 1);
+  EXPECT_EQ(out_ + err_, "error: dd-trait-refs.dd:5: entity a" + rule + "t)\nerror: dd-trait-refs.dd:7: entity c" + rule + "top)\n");
+  EXPECT_EQ(run({"check", file("domain d {\n  entity a : nobody { }\n}\n")}), 2);  // no rule's: said as it was
+  EXPECT_EQ(err_, "dd: entity d:a: unknown parent nobody\n");
+  EXPECT_EQ(run({"read", file("domain d {\n  trait view { attribute n: text }\n  entity ok : view { }\n}\n")}), 0) << err_;
 }
 
 /// A trait had, a ref to an entity that has it and a ref to any kind are held; so is the domain's own entity named as a

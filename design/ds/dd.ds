@@ -1388,6 +1388,7 @@ package driftdomain@drift {
 
     class DesignFacts {                      // a document's design as the facts its rules are decided over (DS-1379)
       @requirement REQ-01785-1
+      @requirement REQ-01804-1
       - base_: drift::core::facts::FactBase
       - placed_: std::map<std::string, PlacedDesign>
       - entities_: std::map<std::string, const Json*>
@@ -1423,6 +1424,7 @@ package driftdomain@drift {
       - ranged(code: std::string, domain: std::string, expression: Json) -> void
       - line(entity: std::string) -> std::vector<std::string>
       - static qualified(domain: std::string, name: std::string) -> std::string
+      - named(domain: std::string, name: std::string) -> std::string
     }
 
     class ToldRule {                         // one line of what the rules say, and whether it fails (DS-1379)
@@ -3355,6 +3357,32 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ARefToATraitIsRefusedAtItsLineAndNothingIsWritten
         tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ALayersRelationToATraitIsRefusedNamingBoth
         tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.ARefToEntitiesOrToAnyKindIsTaken
+    }
+
+    requirement REQ-01804-1 {
+      status: draft
+      @refines REQ-01785-1
+      title: dd read, dd scene and dd check shall refuse an entity whose base is a trait, by a rule of dd's own domain, saying where it is written and what to write instead
+      text:
+        DS-1204. The rule is base-is-an-entity of domains/driftdomain/rules.dd, of severity error: for entity e, trait t,
+        never e base t. It is told of the entity that names the trait, the domain's or one written outside every domain,
+        and not of those that inherit from it. It refuses as REQ-01803-1 does, with the same exits, and where no rule is
+        evaluated it is not refused either; dd check and dd scene say the rule in place of the load's unknown parent, which
+        names no line. static, dynamic, logic, view and finding are the core's bases, whatever trait
+        is named as one of them.
+      rationale:
+        dd's own domain found dd read took it in silence (DS-1204, step 2), and what loads the domain said unknown parent. A trait is had, not inherited: trait NAME inside the
+        entity gives what was meant. The director, 2026-12-23: included when as cheap as the rule of the refs.
+      tags: dd, cli, metadomain
+    }
+
+    verification VER-01804-1 {
+      status: draft
+      @requirement REQ-01804-1
+      title: Integration tests confirm an entity whose base is a trait, the domain's or one outside every domain, is refused at its line by dd read, dd scene and dd check, not one that inherits from it, nor one whose base is the core's when a trait has its name
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_trait_refs.cpp::TestDdTraitRefs.AnEntityWhoseBaseIsATraitIsRefusedAtItsLine
     }
 
     verification VER-01785-2 {

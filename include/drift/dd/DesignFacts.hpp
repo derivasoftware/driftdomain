@@ -75,6 +75,8 @@ class DesignFacts {
   void ranged(const std::string& code, const std::string& domain, const Json& expression);
   std::vector<std::string> line(const std::string& entity) const;
   static std::string qualified(const std::string& domain, const std::string& name);
+  /// What a name written in a domain names: the domain's own, or a trait written outside every domain.
+  std::string named(const std::string& domain, const std::string& name) const;
 
   drift::core::facts::FactBase base_;
   std::map<std::string, PlacedDesign> placed_;

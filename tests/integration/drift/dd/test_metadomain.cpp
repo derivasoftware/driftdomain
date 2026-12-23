@@ -239,8 +239,8 @@ TEST_F(TestMetadomain, HasEachWordTheRulesOfADesignRead) {
       const Json ref = member(kinds_.at(from), relation);
       ASSERT_TRUE(ref.is_object() && ref.contains("target")) << from << " has no ref " << relation;
       const Json targets = ref["target"].is_array() ? ref["target"] : Json::array({ref["target"]});
-      for (const std::string& to : drift::dd::DesignLanguage::kinds())  // a rule reads a ref to a trait only to refuse it (REQ-01803-1)
-        if (language.joins(relation, to, false) && !(relation == std::string("target") && to == "trait"))
+      for (const std::string& to : drift::dd::DesignLanguage::kinds())  // a rule reads a trait there only to refuse it (REQ-01803-1, REQ-01804-1)
+        if (language.joins(relation, to, false) && to != "trait")
           EXPECT_TRUE(std::any_of(targets.begin(), targets.end(), [&](const Json& t) { return bare(t.get<std::string>()) == to; }))
               << from << "." << relation << " names no " << to;
     }

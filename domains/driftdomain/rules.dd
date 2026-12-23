@@ -29,4 +29,10 @@ domain driftdomain {
     for ref r, trait t
     never r target t
   }
+  rule base-is-an-entity {
+    title: An entity inherits from an entity, never from a trait; write the trait inside it, trait NAME
+    severity: error
+    for entity e, trait t
+    never e base t
+  }
 }

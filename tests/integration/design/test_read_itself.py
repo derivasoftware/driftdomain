@@ -27,11 +27,11 @@ class TestReadItself:
         assert tool.main(["--driftspec", str(DRIFTSPEC)]) == 0, capsys.readouterr().out
         held = tool.HELD.read_text(encoding="utf-8")
         assert "domains/driftdomain: nothing\n" in held and "driftspec at its pin: nothing\n" in held
-        assert "error E-REF-KIND trait-base.dd:5 " in held  # an entity whose base is a trait, which dd read takes
+        assert "error E-REF-KIND entity-as-trait.dd:5 " in held  # an entity used as a trait, which dd read takes
 
     def test_a_finding_in_a_correct_domain_fails(self, tool, tmp_path):
         reading = tool.Reading(Installed().dd(), driftdomain_design)
-        reading.domain("broken", shutil.copy(ROOT / "tests" / "fixtures" / "design" / "trait-base.dd", tmp_path) and tmp_path)
+        reading.domain("broken", shutil.copy(ROOT / "tests" / "fixtures" / "design" / "entity-as-trait.dd", tmp_path) and tmp_path)
         assert len(reading.wrong) == 1 and "E-REF-KIND" in reading.wrong[0]
 
     def test_what_is_found_and_not_held_fails_showing_it(self, tool, tmp_path, monkeypatch, capsys):

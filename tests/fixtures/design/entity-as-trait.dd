@@ -1,0 +1,7 @@
+// An entity used as a trait: dd reads it, and what an entity takes in is a trait. dd's own domain says so.
+domain calendar {
+  entity day : static { attribute year: int? }
+  entity holiday : static {
+    trait day
+  }
+}

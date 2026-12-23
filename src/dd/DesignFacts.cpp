@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "drift/dd/Model.hpp"
 #include "drift/dd/SceneFacts.hpp"
 
 namespace drift {
@@ -56,15 +57,15 @@ DesignFacts::DesignFacts(const Json& document) {
     for (const Json& e : SceneFacts::list(layer, "extensions"))  // the attributes a layer adds
       if (entities_.count(SceneFacts::text(e, "entity"))) members(SceneFacts::text(e, "entity"), "", e);
   }
-  for (const auto& [ref, domain, name] : targets_) {  // the domain's own, or a trait written outside every domain
-    const std::string own = qualified(domain, name);
-    base_.relation("target", ref, !entities_.count(own) && !traits_.count(own) && traits_.count(name) ? name : own, "");
-  }
+  for (const auto& [ref, domain, name] : targets_) base_.relation("target", ref, named(domain, name), "");
+  const std::set<std::string> core = Model::bases().at("entities").get<std::set<std::string>>();  // no trait of that name is meant
   for (const auto& entity : entities_) {
     const std::vector<std::string> up = line(entity.first);
     under(entity.first, up);
     for (std::size_t i = 1; i < up.size(); ++i) base_.relation("base", entity.first, up[i], "");
     const std::string d = entity.first.substr(0, entity.first.find(':'));
+    const std::string parent = SceneFacts::text(*entity.second, "parent");
+    if (up.size() == 1 && !parent.empty() && !core.count(parent) && traits_.count(named(d, parent))) base_.relation("base", entity.first, named(d, parent), "");
     for (const Json& t : SceneFacts::list(*entity.second, "tags")) base_.relation("tagged", entity.first, d + ":tag:" + t.get<std::string>(), "");
     items(entity.first, up);
     for (const auto& ref : anyKind_) base_.relation("target", ref.first, entity.first, "");  // any kind: this one too
@@ -274,6 +275,11 @@ drift::core::finding::Location DesignFacts::location(const std::string& id) cons
 std::size_t DesignFacts::order(const std::string& id) const {
   const auto at = placed_.find(id);
   return at == placed_.end() ? placed_.size() : at->second.order;
+}
+
+std::string DesignFacts::named(const std::string& domain, const std::string& name) const {
+  const std::string own = qualified(domain, name);
+  return !entities_.count(own) && !traits_.count(own) && traits_.count(name) ? name : own;
 }
 
 std::string DesignFacts::qualified(const std::string& domain, const std::string& name) {
