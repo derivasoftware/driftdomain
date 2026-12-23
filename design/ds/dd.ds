@@ -3283,7 +3283,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01795-1 {
-      status: draft
+      status: approved
       @refines REQ-01679-1
       title: dd shall read neither check nor code, saying at the word the diagnostic to write instead, and dd check shall take a domain and no instances
       text:
@@ -3304,7 +3304,7 @@ package driftdomain@drift {
     }
 
     verification VER-01795-1 {
-      status: draft
+      status: approved
       @requirement REQ-01795-1
       title: Tests confirm a check and a code are refused at their word with the diagnostic to write, another syntax error told as before, that dd check refuses instances with exit 2 and says who checks them, and that a list takes an enum's value bare and refuses another bare name at its place
       text: DS-1379. grammar/test/corpus/errors.txt holds the grammar to the refusal, and tests/unit/drift/dd/test_expressions.cpp the list.
