@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "drift/dd/Commands.hpp"
+#include "drift/dd/DesignLanguage.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
 #include "support/EngineCheck.hpp"
@@ -208,6 +209,49 @@ TEST_F(TestMetadomain, DdCheckFindsWhatABrokenDomainBreaks) {
     found.push_back(finding["code"].get<std::string>() + " " + finding["subject"].get<std::string>());
   EXPECT_EQ(found, (std::vector<std::string>{"E-ATTR-MISSING driftdomain:shop", "E-REF-KIND driftdomain:order",
                                              "E-ATTR-TYPE driftdomain:loud"}));
+}
+
+// DS-1204: dd takes a trait where a diagnostic binds each instance of a kind, and refuses it in a cycle and in a group
+TEST_F(TestMetadomain, DdCheckTakesADiagnosticOverATraitAndNoCycleNorGroupOfOne) {
+  std::string out, err;
+  EXPECT_EQ(check({DD_METADOMAIN, fixture("trait.dd").string()}, out, err), 1) << out << err;
+  std::vector<std::string> found;
+  const Json document = Json::parse(out);
+  for (const Json& finding : document["findings"]) found.push_back(finding["code"].get<std::string>() + " " + finding["subject"].get<std::string>());
+  EXPECT_EQ(found, (std::vector<std::string>{"E-REF-KIND driftdomain:a-cycle", "E-REF-KIND driftdomain:a-group"})) << out;
+}
+
+// DS-1204: the rules of a design are over the metadomain's kinds (REQ-01785-1): each word dd reads them by, of the evaluator's
+// language and of the facts, is one the metadomain has
+TEST_F(TestMetadomain, HasEachWordTheRulesOfADesignRead) {
+  const drift::dd::DesignLanguage language;
+  std::map<std::string, std::string> types;  // each attribute of the kinds a rule speaks of, to its type
+  for (const std::string& kind : drift::dd::DesignLanguage::kinds()) {
+    ASSERT_TRUE(kinds_.count(kind)) << kind << " is a kind of the rules, and none of the metadomain";
+    for (const Json& a : kinds_.at(kind)["attributes"]) types[a["name"].get<std::string>()] = a["type"].dump();
+  }
+  for (const std::string& field : language.fields()) EXPECT_TRUE(types.count(field)) << "no kind has the field " << field;
+  for (const std::string& flag : drift::dd::DesignLanguage::flags())
+    EXPECT_TRUE(types.count(flag) && types.at(flag) == "\"bool\"") << flag << " is a mark of no kind";
+  for (const char* relation : {"base", "target"})  // written as a ref: it joins what the ref does
+    for (const std::string& from : drift::dd::DesignLanguage::kinds()) {
+      if (!language.joins(relation, from, true)) continue;
+      const Json ref = member(kinds_.at(from), relation);
+      ASSERT_TRUE(ref.is_object() && ref.contains("target")) << from << " has no ref " << relation;
+      const Json targets = ref["target"].is_array() ? ref["target"] : Json::array({ref["target"]});
+      for (const std::string& to : drift::dd::DesignLanguage::kinds())
+        if (language.joins(relation, to, false))
+          EXPECT_TRUE(std::any_of(targets.begin(), targets.end(), [&](const Json& t) { return bare(t.get<std::string>()) == to; }))
+              << from << "." << relation << " names no " << to;
+    }
+  drift::dd::DesignFacts facts(Json::object());
+  const auto& words = facts.facts();
+  ASSERT_GT(words.fields(), 0u);
+  for (std::uint32_t k = 0; k < words.kinds(); ++k) EXPECT_TRUE(kinds_.count(std::string(words.kindName(k)))) << words.kindName(k);
+  for (std::uint32_t f = 0; f < words.fields(); ++f) {
+    const std::string name(words.fieldName(f));
+    if (name.front() != '@') EXPECT_TRUE(types.count(name)) << "the facts have the field " << name << ", the metadomain does not";
+  }
 }
 
 TEST_F(TestMetadomain, DdSceneDrawsEveryKind) {
