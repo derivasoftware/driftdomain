@@ -77,7 +77,7 @@ package family {                            // the drift family: organisation, n
   }
 
   requirement REQ-01677-2 {
-    status: draft
+    status: approved
     title: Each tool of the family shall consist of its generated domain on the generic core and what stays its own, its grammar, its use cases and their composition, its render projectors and its findings' content
     text:
       The domain gives the tool its kinds under the core's bases, its relations and its checks' rows. The tool

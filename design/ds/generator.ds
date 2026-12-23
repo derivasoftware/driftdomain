@@ -2134,7 +2134,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01764-2 {
-      status: draft
+      status: approved
       @requirement REQ-01764-1
       title: Tests confirm that a program in TypeScript creates, changes, deletes, navigates, loads and checks the shop domain's entities through its WebAssembly, that its findings are dd check's byte for byte, and that the types refuse at compile time what the domain does not declare
       text:

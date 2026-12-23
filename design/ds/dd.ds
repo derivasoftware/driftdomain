@@ -2902,7 +2902,7 @@ package driftdomain@drift {
     }
 
     verification VER-01694-2 {
-      status: draft
+      status: approved
       @requirement REQ-01694-1
       title: Integration tests confirm dd scene draws the bridge's relations as rows of their from entities linked to their to entities across the domains, its extension's attribute as a row of driftspec's requirement, each marked with its layer, and nothing of a layer whose other domain is not loaded
       text: DS-1345. tests/fixtures/engine/bridge (kiosk.dd over domains/driftspec and a cinema's domain), and driftspec alone with kiosk.dd beside it.
