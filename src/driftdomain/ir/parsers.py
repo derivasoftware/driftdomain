@@ -44,7 +44,7 @@ class Parsers:
         return name
 
     def _of(self, t: str, enums: dict) -> str:
-        return self.parser(Attribute("_", t, False, None, False, None, "", inner_enums=enums))
+        return self.parser(Attribute("_", t, False, None, False, enums.get(t.strip()), "", inner_enums={} if t.strip() in enums else enums))
 
     @staticmethod
     def _enum_body(a: Attribute) -> str:
@@ -54,10 +54,6 @@ class Parsers:
 
     def _body(self, t: str, enums: dict) -> str:
         t = t.strip()
-        if t in enums:  # an enum inside a collection: its value's text, one of the enum's values
-            values = " || ".join(f"s == {json.dumps(v)}" for v in enums[t].values)
-            return (f"  if (!j.is_string()) return false;\n  const std::string s = j.get<std::string>();\n"
-                    f"  if (!({values})) return false;\n  out = s;\n  return true;")
         scalar = "float" if t.startswith("quantity<") else self.ALIASES.get(t, t)
         if scalar in self.SCALARS:
             return self.SCALARS[scalar]

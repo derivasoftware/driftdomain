@@ -199,11 +199,43 @@ class TestLive:
         wheel(site, "kennel", folder / "kennel.dd", refuses="no such kind")
         assert "kennel: no such kind" in seen()[0]
 
+    def test_a_wheel_reads_and_says_letters_outside_the_systems_encoding(self, session_engine, tmp_path, monkeypatch):
+        # DS-1391: what a Python program is given in Windows: its streams in cp1252, where "Ł", C5 81 in UTF-8, is no letter
+        from drift_core.live.live_session import Live
+        folder = tmp_path / "kennel"
+        folder.mkdir()
+        plain = FIXTURES / "scene" / "kennel.dd"  # begun with a byte order mark, as Windows' older Notepad saves it
+        (folder / "kennel.dd").write_bytes(b"\xef\xbb\xbf" + plain.read_bytes())
+        assert live.Dd().run(["read", str(folder / "kennel.dd")]) == live.Dd().run(["read", str(plain)])
+        (folder / "perros de Łódź.dd").write_text("// ¿quién ladra? 犬\ndogs.hound rex { }\n", encoding="utf-8")
+        monkeypatch.setenv("PYTHONPATH", wheel(tmp_path / "site", "kennel", folder / "kennel.dd", refuses="«Łódź» 犬"))
+        monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+
+        def opened():
+            session = Live(str(folder))
+            session.reload()
+            return session
+        assert "kennel: «Łódź» 犬" in opened().error
+        found = {"findings": [{"code": "W-LOUD", "severity": "warning", "subject": "kennel:rex", "message": "rex ladra en Łódź",
+                               "location": {"file": "perros de Łódź.dd", "line": 2}}]}
+        wheel(tmp_path / "site", "kennel", folder / "kennel.dd", found=json.dumps(found, ensure_ascii=False))
+        session = opened()
+        assert session.error == "" and [(f["message"], f["file"], f["line"]) for f in session.findings] == [("rex ladra en Łódź", "perros de Łódź.dd", 2)]
+
+    def test_dd_and_the_session_refuse_a_file_that_is_not_utf8_at_the_same_place(self, session_engine, tmp_path):
+        from drift_core.live.live_session import Live
+        latin = tmp_path / "kennel.dd"
+        latin.write_bytes("// Łódź\n// aquí Ł".encode() + b" env\xeda\n")
+        said = subprocess.run([str(Installed().dd()), "read", str(latin)], capture_output=True, encoding="utf-8")
+        assert said.returncode == 1 and said.stdout == "" and said.stderr.endswith("kennel.dd:2:16: not UTF-8\n")
+        session = Live(str(tmp_path))
+        session.reload()
+        assert session.error.endswith("kennel.dd:2:16: not UTF-8")
+
     def test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live(self):
-        done = subprocess.run([sys.executable, "-m", "driftdomain.live", "--version"], capture_output=True, text=True,
-                              check=True)
+        done = subprocess.run([sys.executable, "-m", "driftdomain.live", "--version"], capture_output=True, encoding="utf-8", check=True)
         assert done.stdout.strip() == f"dd-live {Installed().version()}"
         if Installed().wheel():  # the wheel installs the script, beside the driftdomain one
             script = shutil.which("dd-live", path=str(Path(sys.executable).parent))
             assert script, "the wheel installs no dd-live script"
-            assert subprocess.run([script, "--version"], capture_output=True, text=True, check=True).stdout == done.stdout
+            assert subprocess.run([script, "--version"], capture_output=True, encoding="utf-8", check=True).stdout == done.stdout

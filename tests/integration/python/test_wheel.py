@@ -60,7 +60,7 @@ class TestWheel:
         command = tmp_path / "abstract_check"
         built = subprocess.run([compiler, "-std=c++20", "-O0", "-o", str(command), *sorted(str(p) for p in gen.rglob("*.cpp")),
                                 "-I", str(gen), "-I", str(gen / "include"), "-I", str(installed.runtime_include())],
-                               capture_output=True, text=True)
+                               capture_output=True, encoding="utf-8")
         assert built.returncode == 0, built.stderr[-2000:]
         found = subprocess.run([str(command), str(fixture / "derived.instances.json")], capture_output=True, check=True)
         assert found.stdout == (fixture / "derived.findings.json").read_bytes()

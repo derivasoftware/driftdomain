@@ -26,22 +26,22 @@ class TestDsExportRecords:
         shutil.copy(CASE / "shop.export.json", tmp_path / "export.json")
         assert DsExport.main([str(tmp_path / "export.json"), "--out", str(tmp_path), "--stem", "shop",
                                "--mapping", str(driftspec / "mappings" / "driftspec.json")]) == 0
-        doc = json.loads((tmp_path / "shop.instances.json").read_text())
+        doc = json.loads((tmp_path / "shop.instances.json").read_text(encoding="utf-8"))
         pad = next(i for i in doc["instances"] if i["name"] == "pad")
         assert pad["attributes"]["params"] == [{"name": "a", "type": "int"}, {"default": "0", "name": "b", "type": "int"}]
         assert "param_records" not in pad["attributes"]
 
     def test_a_workspace_of_two_packages_with_a_module_of_one_name_is_written_whole(self, tmp_path, driftspec):
         """REQ-01491-1: the kept export with a second package holding a store module and its Point (DS-1045)."""
-        export = json.loads((CASE / "shop.export.json").read_text())
+        export = json.loads((CASE / "shop.export.json").read_text(encoding="utf-8"))
         store = next(e for e in export["entities"] if e["kind"] == "module" and e["id"] == "shop@store")
         point = next(e for e in export["entities"] if e["kind"] == "class" and e["id"].startswith(store["id"] + "::"))
         export["entities"] += [dict(store, id="other@" + store["id"].split("@", 1)[1]),
                                dict(point, id="other@" + point["id"].split("@", 1)[1])]
-        (tmp_path / "export.json").write_text(json.dumps(export))
+        (tmp_path / "export.json").write_text(json.dumps(export), encoding="utf-8")
         assert DsExport.main([str(tmp_path / "export.json"), "--out", str(tmp_path), "--stem", "two",
                                "--mapping", str(driftspec / "mappings" / "driftspec.json")]) == 0
-        doc = json.loads((tmp_path / "two.instances.json").read_text())
+        doc = json.loads((tmp_path / "two.instances.json").read_text(encoding="utf-8"))
         names = [i["name"] for i in doc["instances"]]
         assert len(names) == len(set(names)) == len(export["entities"])
         assert "other." + point["id"].split("@", 1)[1].replace("::", ".") in names

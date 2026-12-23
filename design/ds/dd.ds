@@ -1007,10 +1007,12 @@ package driftdomain@drift {
       text:
         tests/fixtures/warehouse/rules: applied and recursive definitions, arguments, arity, breaches of each literal and more
         than ten of one rule, patterns, relations, reserved names, scopes, unknown names, unsafe variables, rules that never
-        match and valid ones. The engine is held to ds over the same forms by VER-00916-1.
+        match and valid ones. The engine is held to ds over the same forms by VER-00916-1. Two stores alive in one program
+        each find what their own document breaks.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRules.TheGeneratedStoreFindsWhatTheEngineFindsByteForByte
+        tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRulesOfTwoStores.EachReadsItsOwnRelationsWhicheverWasCheckedFirst
     }
 
     requirement REQ-00913-1 {

@@ -97,12 +97,13 @@ class CLayer:
              "s.need(count) = s.sources(entity, inverse, out, room);",
              "The entities whose refs of that inverse name this one, in the order they were made, as {p}_targets gives them."),
         )),
-        ("Check. The findings are kept until the next {p}_check, whatever is written after it", (
+        ("Check. {p}_finding_at gives the last check's findings, whatever is written after it; {p}_findings_json those of now", (
             ("check", "size_t* count", "s.need(count) = 0;\n    *count = s.check();",
              "Runs the free checks, the rules and the checks of the domain over the store as it stands: how many findings."),
-            ("finding_at", "size_t at, {p}_finding* finding", "found(s, s.finding(at), s.need(finding));", "One of them, in dd check's order."),
+            ("finding_at", "size_t at, {p}_finding* finding", "found(s, s.finding(at), s.need(finding));", "One of the last check's findings, in dd check's order. They stay while the store is mended; {P}_E_ARGUMENT before any check."),
             ("findings_json", "{p}_text* json", "text(s.need(json), s.findingsJson());",
-             "The findings as the document dd check writes over the same data, byte for byte."),
+             "The findings of what the store holds now, as the document dd check writes over the same data, byte for byte. When\n"
+             "    nobody has checked, or something was written since, it runs {p}_check first, and {p}_finding_at gives what that found."),
         )),
         ("The store as an image, to carry to another process", (
             ("save", "{p}_text* image", "text(s.need(image), s.save());",
@@ -257,7 +258,7 @@ typedef struct {{p}}_value {{
   }} as;
 }} {{p}}_value;
 
-/** What a check found. Its texts last until the next {{p}}_check. */
+/** What a check found. Its texts last until the next check, {{p}}_check or the one {{p}}_findings_json makes. */
 typedef struct {{p}}_finding {{
   {{p}}_text code;
   {{p}}_text severity;
@@ -324,7 +325,7 @@ static const drift::dd::store::Datum& datum(const {{p}}_value& value) {{ return 
 
 static void text({{p}}_text& out, std::string_view value) {{ out = {{value.data() ? value.data() : "", value.size()}}; }}
 
-static void found(const drift::dd::store::StoreBase& s, const drift::dd::store::StoreFinding& f, {{p}}_finding& out) {{
+static void found(const drift::dd::store::Live<dd_generated::Store>& s, const drift::dd::store::StoreFinding& f, {{p}}_finding& out) {{
   text(out.code, f.code);
   text(out.severity, f.severity);
   text(out.message, f.message);

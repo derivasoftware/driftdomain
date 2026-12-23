@@ -13,6 +13,7 @@ from driftdomain.ir.one_name import OneName
 from driftdomain.ir.pyface import PyFace
 from driftdomain.ir.store import Store
 from driftdomain.ir.tsface import TsFace
+from driftdomain.streams import Streams
 
 
 class Generator:
@@ -129,6 +130,7 @@ int main(int argc, char** argv) {
         """python -m driftdomain.ir <ir.json> --out <dir> [--source S] [--revision R] [--clang-format B]
         [--style-file F] [--c-api PREFIX [--typescript]] [--python MODULE]: 0 when written; an IR it cannot generate
         raises."""
+        Streams.utf8()
         ap = argparse.ArgumentParser(prog="python -m driftdomain.ir")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--out", type=Path, required=True)

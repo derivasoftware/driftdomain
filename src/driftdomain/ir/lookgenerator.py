@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from driftdomain.ir.formatter import Formatter
+from driftdomain.streams import Streams
 
 
 class LookGenerator:
@@ -121,6 +122,7 @@ class LookGenerator:
     def main(argv: list[str] | None = None) -> int:
         """<domain.ir.json> --out <file.cpp> --namespace <ns> --include <header> --source <folder> [--version V]
         [--revision R] [--clang-format B] [--style-file F]: 0 when written."""
+        Streams.utf8()
         ap = argparse.ArgumentParser(prog="driftdomain.ir.lookgenerator")
         ap.add_argument("ir", type=Path)
         ap.add_argument("--out", type=Path, required=True, help="the C++ file written")

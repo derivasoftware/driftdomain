@@ -77,5 +77,24 @@ TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatTheEngineFindsByteForByte) 
   EXPECT_EQ(rules(generated), said);
 }
 
+TEST(TestGeneratedRulesOfTwoStores, EachReadsItsOwnRelationsWhicheverWasCheckedFirst) {
+  const auto given = [](const std::string& name) {
+    return drift::dd::store::Ojson::parse(TestGeneratedRules::text(fs::path(DD_WAREHOUSE) / "rules" / (name + ".instances.json")));
+  };
+  const auto engine = [](const std::string& name) {
+    std::ostringstream out, err;
+    support::EngineCheck::run({(fs::path(DD_WAREHOUSE) / "domain").string(), (fs::path(DD_WAREHOUSE) / "rules" / (name + ".instances.json")).string()},
+                              out, err);
+    return out.str();
+  };
+  dd_generated::Store first, second;  // both alive, so neither is where the other was
+  first.load(given("valid"));
+  first.check();
+  second.load(given("relations"));
+  second.check();
+  EXPECT_EQ(first.document(), engine("valid"));
+  EXPECT_EQ(second.document(), engine("relations"));
+}
+
 INSTANTIATE_TEST_SUITE_P(Cases, TestGeneratedRules, ::testing::ValuesIn(TestGeneratedRules::cases()),
                          [](const ::testing::TestParamInfo<std::string>& info) { return info.param; });

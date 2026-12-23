@@ -152,6 +152,8 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
         enum = self.seen(a.closed.type_name) if a.closed else None
         form = self.form(a)
         if form in ("List", "Set"):
+            if enum and written:
+                return self.given(form, enum)
             return self.collected(form, enum or self.nested(str(a.type_text).strip()[len(form) + 1:-1]), written)
         if form == "Map":
             return self.nested(str(a.type_text))
@@ -171,6 +173,11 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
         builtins = "".join(f"from builtins import {n} as {a}\n" for n, a in self.builtins.items())
         own = "".join(f"{a}: _TypeAlias = {n}\n" for n, a in self.hidden.items())
         return builtins + ("from typing import TypeAlias as _TypeAlias\n" + own if own else "")
+
+    def given(self, form: str, enum: str) -> str:
+        """A list or a set of an enum's values as it is written: a member may be its text, as an enum's own attribute takes it."""
+        text, held, fixed = (self.builtin(t) for t in ("str", "list", "tuple"))
+        return f"_Iterable[{enum} | {text}]" if form == "Set" else f"{held}[{enum}] | {held}[{text}] | {fixed}[{enum} | {text}, ...]"
 
     def collected(self, form: str, held: str, written: bool) -> str:
         """A list's or a set's annotation: read as what cannot be changed, written from any of its like."""

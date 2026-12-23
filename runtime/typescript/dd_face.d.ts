@@ -80,8 +80,8 @@ export declare class Store {
   has(entity: Entity): boolean;
   /** Deletes the entity. A ref that named it keeps the name, which now names nothing: check says so. */
   delete(entity: Entity): void;
-  /** What the domain's checks find in the store as it stands, in dd check's order. */
+  /** What the domain's checks find in the store as it stands, in dd check's order: an array that stays as it is, whatever is written after. */
   check(): readonly Finding[];
-  /** The last check's findings as the document dd check writes, byte for byte. */
+  /** The findings of what the store holds now as the document dd check writes, byte for byte: checked first when nobody has, or something was written since. */
   report(): string;
 }

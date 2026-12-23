@@ -93,7 +93,7 @@ class TestLoadersRevisions:
 
         from driftdomain.ir.model import Model
 
-        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "revisions.ir.json").read_text()))
+        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "revisions.ir.json").read_text(encoding="utf-8")))
         x = Expressions(m, Members(m))
         loaders = Loaders(x, Parsers())
         refines = m.ref("spec:requirement", "refines")

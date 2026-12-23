@@ -181,7 +181,7 @@ class TestModel:
         import pathlib
 
         ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "trait-refs.ir.json"
-        m = Model(json.loads(ir.read_text()))
+        m = Model(json.loads(ir.read_text(encoding="utf-8")))
         owners = [r.owner for r in m.inverses("driftspec:artefacts.requirement", "satisfied-by")]
         assert owners == ["driftspec:structure.class", "driftspec:structure.module", "driftspec:structure.interface",
                           "driftspec:structure.operation"]
@@ -196,7 +196,7 @@ class TestModel:
 
     def test_the_refs_naming_a_kind_or_its_bases_by_inverse_are_every_kinds_scan_in_the_models_order(self, model):
         ir = Path(__file__).parents[2] / "fixtures" / "engine" / "trait-refs.ir.json"
-        for m in (model, Model(json.loads(ir.read_text()))):
+        for m in (model, Model(json.loads(ir.read_text(encoding="utf-8")))):
             for k in m.order:
                 assert [id(r) for r in m.refs_naming(k)] == [id(r) for r in self.scanned(m, k)], k.qname
         assert [r.name for r in model.refs_naming(model.kinds["t:special"])] == ["uses"]  # named through its base
@@ -213,7 +213,7 @@ class TestModel:
         import pathlib
 
         ir = pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "type-families.ir.json"
-        m = Model(json.loads(ir.read_text()))
+        m = Model(json.loads(ir.read_text(encoding="utf-8")))
         assert m.expand("shop", "map<name, count>") == "map<text, int>"
         assert m.expand("shop", "list<name>") == "list<text>"
         assert m.expand("other", "list<name>") == "list<name>"  # a family is its domain's

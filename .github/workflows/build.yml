@@ -58,7 +58,7 @@ jobs:
       - name: the generators' tests
         if: ${{ !cancelled() }}
         env:
-          PYTHONUTF8: '1'  # the tests read their fixtures in the system's encoding
+          PYTHONWARNDEFAULTENCODING: '1'  # a text whose encoding is left to the system fails them (pyproject.toml, DS-1391)
         run: |
           python -m pip install -q pytest
           python -m pytest -q -rs tests/unit/python
@@ -79,37 +79,19 @@ jobs:
       - uses: actions/setup-python@v6.0.0
         with:
           python-version: '3.12'
+      # the steps are ci/wheels.sh's, which GitLab's python-wheel and domain-wheel run too (DS-1391)
       - name: dd's wheel
-        run: |
-          python -m pip install -q build
-          python -m build --wheel
-      - name: installed with nothing else
-        run: |
-          python -m venv installed
-          if [ "$RUNNER_OS" = Windows ]; then bin=installed/Scripts; else bin=installed/bin; fi
-          "$bin/python" -m pip install -q pytest dist/driftdomain-*.whl
-          "$bin/driftdomain" check tests/fixtures/capi/shop/shop.dd tests/fixtures/capi/shop/shop.instances.json > findings.json || [ $? = 1 ]
-          grep -q E-ORDER-NO-CUSTOMER findings.json
-      # the shop's wheel as its author builds it, with the compiler CMake picks (Visual Studio on Windows), and as its user
-      # meets it: alone in a new venv; a test that skips fails the job
+        run: ci/wheels.sh build
+      - name: installed with nothing else, it decides a design
+        run: ci/wheels.sh installed
       - name: the shop's wheel, built, installed alone and used
-        run: |
-          if [ "$RUNNER_OS" = Windows ]; then bin=installed/Scripts; else bin=installed/bin; fi
-          "$bin/python" -m pytest -q -rs tests/integration/wheel --basetemp="$RUNNER_TEMP/away" | tee tests.log
-          if grep -q skipped tests.log; then exit 1; fi
-          mkdir -p out && cp dist/driftdomain-*.whl out/ && find "$RUNNER_TEMP/away" -path '*/wheels/dd_shop-*.whl' -exec cp {} out/ \;
-          ls -l out && [ "$(ls out | wc -l)" = 2 ]
+        run: ci/wheels.sh shop
       # and from the oldest Python it promises
       - uses: actions/setup-python@v6.0.0
         with:
           python-version: '3.10'
-      - name: the shop's wheel on Python 3.10
-        run: |
-          python -m venv oldest
-          if [ "$RUNNER_OS" = Windows ]; then bin=oldest/Scripts; else bin=oldest/bin; fi
-          "$bin/python" -m pip install -q --no-index out/dd_shop-*.whl
-          "$bin/python" -I tests/integration/wheel/shop_program.py tests/fixtures/capi/shop/shop.instances.json > oldest.json
-          grep -q E-ORDER-NO-CUSTOMER oldest.json
+      - name: the shop's wheel on Python 3.10, it finds what its data breaks
+        run: ci/wheels.sh used
       - uses: actions/upload-artifact@v7.0.1
         with:
           name: wheels-${{ matrix.os }}

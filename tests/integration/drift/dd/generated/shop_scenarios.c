@@ -194,6 +194,13 @@ const char* shop_reads_and_writes_every_type(void) {
   OK(set_json(s, item, SHOP_FIELD_tags, "[\"sale\", \"new\", \"sale\"]"));
   OK(shop_get_json(s, item, SHOP_FIELD_tags, &text));
   HOLDS(is(text, "[\"new\",\"sale\"]"));
+  OK(set_json(s, item, SHOP_FIELD_marks, "[\"urgent\", \"cold\", \"hand-made\", \"cold\"]")); /* an enum's, by their texts */
+  OK(shop_get_json(s, item, SHOP_FIELD_marks, &text));
+  HOLDS(is(text, "[\"cold\",\"hand-made\",\"urgent\"]"));
+  REFUSED(SHOP_E_TYPE, set_json(s, item, SHOP_FIELD_marks, "[\"cold\", \"lost\"]"));
+  HOLDS(strcmp(shop_error(s), "IT-1.marks is not a set<mark>: \"lost\" is none of urgent, hand-made, cold") == 0);
+  OK(shop_item_text(s, item, SHOP_FIELD_marks, 1, &text));
+  HOLDS(is(text, "hand-made"));
   OK(set_json(s, item, SHOP_FIELD_stock, "{\"madrid\": 3, \"avila\": 1}"));
   OK(shop_item_key(s, item, SHOP_FIELD_stock, 1, &text));
   HOLDS(is(text, "madrid"));
@@ -323,6 +330,17 @@ const char* shop_checks_when_asked(void) {
   HOLDS(count == 2); /* N-REF-OPEN, E-ORDER-NO-CUSTOMER */
   OK(shop_finding_at(s, 1, &finding));
   HOLDS(is(finding.code, "N-REF-OPEN") && finding.entity == order);
+
+  /* the document is of what the store holds now, whoever checked and when */
+  OK(shop_create(s, SHOP_KIND_customer, "ana", 3, &ana));
+  OK(shop_findings_json(s, &text));
+  HOLDS(is(text, "{\n  \"findings\": []\n}\n"));
+  shop_close(s);
+  HOLDS((s = shop_open()) != NULL);
+  HOLDS(make(s, SHOP_KIND_order, "first") != 0);
+  REFUSED(SHOP_E_ARGUMENT, shop_finding_at(s, 0, &finding));
+  OK(shop_findings_json(s, &text));
+  HOLDS(strstr(text.data, "E-ORDER-NO-CUSTOMER") != NULL);
   shop_close(s);
   return NULL;
 }

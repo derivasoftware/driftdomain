@@ -65,7 +65,6 @@ class Reading:
         self.count += 1
         store = self.design.Store()
         store.load(written.stdout)
-        store.check()  # findings_json writes what it found, and nothing before it
         loaded = {i["name"] for i in json.loads(written.stdout)["instances"] if i["kind"] == "driftdomain:files.domain"}
         findings = json.loads(store.findings_json())["findings"]
         if not findings:

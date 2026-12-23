@@ -40,7 +40,7 @@ def fetch(into: Path) -> Path:
                      ["checkout", "-q", "FETCH_HEAD"],
                      # the checkout took the blobs from the remote; now it names deriva's GitLab, never a token
                      ["remote", "set-url", "origin", f"{PUBLIC}/driftspec.git"]):
-            done = subprocess.run(["git", "-C", str(root), *step], capture_output=True, text=True)
+            done = subprocess.run(["git", "-C", str(root), *step], capture_output=True, encoding="utf-8")
             if done.returncode:
                 said = re.sub(r"//[^@/]*@", "//", f"{' '.join(step)}: {done.stderr}")  # never a token in the log
                 raise RuntimeError(f"driftspec domain at {sha} (driftspec.pin): git {said}")

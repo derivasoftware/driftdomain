@@ -9,9 +9,11 @@ from driftdomain.binding import Binding
 from driftdomain.capi import CApi
 from driftdomain.cpp import CppModel
 from driftdomain.domain import export, load
+from driftdomain.streams import Streams
 
 
 def main(argv: list[str] | None = None) -> int:
+    Streams.utf8()
     ap = argparse.ArgumentParser(prog="driftdomain")
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate", help="write model.hpp, model.cpp and bindings.cpp from a DriftSpec domain")

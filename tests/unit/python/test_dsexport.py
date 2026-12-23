@@ -175,7 +175,7 @@ class TestDsExport:
         """DS-1062: the mapping's written_name says a method's label, its own name, ds's Entity::name: two packages'
         Point::norm, the other's under a module the export does not declare, so dotted past its holder: each is labelled
         norm."""
-        named = DsExport.named_of(json.loads((driftspec / "mappings" / "driftspec.json").read_text()))
+        named = DsExport.named_of(json.loads((driftspec / "mappings" / "driftspec.json").read_text(encoding="utf-8")))
         assert named["method"] == "label" and named["step"] == "label"
         norm = {"id": "shop@store::Point::norm", "name": "norm", "kind": "method", "fields": {}, "flags": ["abstract"],
                 "location": loc(4)}
@@ -218,22 +218,22 @@ class TestDsExport:
 
     def test_main_writes_the_three_files_under_out(self, tmp_path, driftspec):
         export = tmp_path / "e.json"
-        export.write_text(json.dumps(EXPORT))
+        export.write_text(json.dumps(EXPORT), encoding="utf-8")
         mapping = str(driftspec / "mappings" / "driftspec.json")
         assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w", "--mapping", mapping]) == 0
         assert sorted(p.name for p in tmp_path.glob("w.*.json")) == ["w.ds.json", "w.instances.json", "w.names.json"]
-        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
+        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text(encoding="utf-8"))["instances"]}
         assert by["WALK.1"]["attributes"]["label"] == "Only"  # driftspec's mapping (DS-1048, DS-1190)
 
     def test_main_takes_the_mapping_it_is_given_and_refuses_without_one(self, tmp_path, capsys):
         """DS-1048, DS-1190: the mapping is the tool's own (driftspec's mappings/driftspec.json), named on the command
         line; driftdomain ships none, so main without --mapping is a usage error."""
         mapping = tmp_path / "m.json"
-        mapping.write_text(json.dumps({"written_name": {"Step": "title"}}))
+        mapping.write_text(json.dumps({"written_name": {"Step": "title"}}), encoding="utf-8")
         export = tmp_path / "e.json"
-        export.write_text(json.dumps(EXPORT))
+        export.write_text(json.dumps(EXPORT), encoding="utf-8")
         assert DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w", "--mapping", str(mapping)]) == 0
-        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text())["instances"]}
+        by = {i["name"]: i for i in json.loads((tmp_path / "w.instances.json").read_text(encoding="utf-8"))["instances"]}
         assert by["WALK.1"]["attributes"] == {"text": "t", "title": "Only"}
         with pytest.raises(SystemExit) as refused:
             DsExport.main([str(export), "--out", str(tmp_path), "--stem", "w"])

@@ -147,6 +147,10 @@ describe("the shop from TypeScript", () => {
     item.tags = ["sale", "new", "sale"];
     expect([...item.tags!]).toEqual(["new", "sale"]);
     expect(item.tags).toBeInstanceOf(Set);
+    item.marks = ["urgent", "cold", "hand-made"];
+    expect([...item.marks!]).toEqual(["cold", "hand-made", "urgent"]);
+    expect(() => (item.marks = ["lost" as shop.mark])).toThrow('IT-1.marks is not a set<mark>: "lost" is none of urgent, hand-made, cold');
+    expect(item.marks!.has("urgent")).toBe(true);
     item.stock = { madrid: 3, avila: 1, ["__proto__"]: 2 };
     expect(Object.entries(item.stock!)).toEqual([["__proto__", 2], ["avila", 1], ["madrid", 3]]);
     (item as { stock: unknown }).stock = new Map([["toledo", 4]]);
@@ -247,6 +251,13 @@ describe("the shop from TypeScript", () => {
     expect(store.report()).toBe('{\n  "findings": []\n}\n');
     store.delete(ana);
     expect(store.check().map((f) => [f.code, f.entity])).toEqual([["E-ORDER-NO-CUSTOMER", order], ["N-REF-OPEN", order]]);
+
+    // the document is of what the store holds now, whoever checked and when
+    new shop.customer(store, "ana");
+    expect(store.report()).toBe('{\n  "findings": []\n}\n');
+    const unchecked = await shop.ShopStore.open(wasm);
+    new shop.order(unchecked, "first");
+    expect(unchecked.report()).toContain("E-ORDER-NO-CUSTOMER");
   });
 
   test("the shop's instances find what dd check finds, byte for byte", async () => {

@@ -128,6 +128,9 @@ argos-diagnose:
 python:
   extends: [.on-mr]
   stage: test
+  variables: &utf8
+    # Python warns of each text whose encoding is left to the system, and pyproject.toml makes the tests fail on it (DS-1391)
+    PYTHONWARNDEFAULTENCODING: "1"
   script:
     - python3 -m venv .python && . .python/bin/activate
     - pip install -q pytest
@@ -149,14 +152,12 @@ python-wheel:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables: *utf8
   script:
     - set -euo pipefail
-    - rm -rf .wheel .installed dist && python3 -m venv .wheel && . .wheel/bin/activate
-    - pip install -q build
     - echo "compile processes = ${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}} (RUNNER_JOBS=${RUNNER_JOBS:-unset})"
-    - CMAKE_BUILD_PARALLEL_LEVEL="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" python -m build --wheel  # scikit-build reads it
-    - ls -l dist/
-    - deactivate && python3 -m venv .installed && . .installed/bin/activate
+    - RUNNER_JOBS="${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}" PYTHON=python3 ci/wheels.sh build  # two at most, unless the runner says
+    - rm -rf .installed && python3 -m venv .installed && . .installed/bin/activate
     - pip install -q pytest dist/driftdomain-*.whl
     - python -m pytest -q -p no:cacheprovider tests/integration/python --junitxml=wheel.junit.xml
   artifacts:
@@ -168,16 +169,17 @@ python-wheel:
 
 # A domain's wheel, as its author and its user meet it (DS-1365): the shop, a project with driftdomain installed from the
 # wheel this pipeline built and no checkout, builds its own wheel; that one alone is installed in another new venv, where
-# a program in Python feeds the shop and finds what dd's engine finds.
+# a program in Python feeds the shop and finds what dd's engine finds. The steps are ci/wheels.sh's, those of GitHub's
+# wheels job (DS-1391), which also runs the last on Python 3.10; here it runs on the runner's Python when it has no 3.10.
 domain-wheel:
   extends: [.on-mr]
   stage: test
   needs: [python-wheel]
   script:
     - set -euo pipefail
-    - rm -rf .domain-wheel && python3 -m venv .domain-wheel && . .domain-wheel/bin/activate
-    - pip install -q pytest dist/driftdomain-*.whl
-    - python -m pytest -q -rs -p no:cacheprovider tests/integration/wheel --junitxml=domain-wheel.junit.xml
+    - PYTHON=python3 ci/wheels.sh installed
+    - ci/wheels.sh shop -p no:cacheprovider --junitxml=domain-wheel.junit.xml
+    - PYTHON="$(command -v python3.10 || command -v python3)" ci/wheels.sh used
   artifacts:
     when: always
     paths: [domain-wheel.junit.xml]
@@ -192,6 +194,7 @@ self-client:
   extends: [.on-mr]
   stage: test
   needs: [python-wheel]
+  variables: *utf8
   script:
     - set -euo pipefail
     - rm -rf .self-client build/design && python3 -m venv .self-client && . .self-client/bin/activate

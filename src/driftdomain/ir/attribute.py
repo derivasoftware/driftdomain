@@ -33,6 +33,14 @@ class Attribute:
         return None
 
     @property
+    def element_enum(self) -> Enumeration | None:
+        """The enum the members of its collection are values of: a list's, a set's or a map's values."""
+        if self.enum:
+            return None
+        t = str(self.type).strip()
+        return self.inner_enums.get(t[4:-1].split(",", 1)[-1].strip()) if t.startswith("map<") else self.closed
+
+    @property
     def type_text(self) -> str:
         """The type as a message names it."""
         return self.enum.name if self.enum else str(self.type)

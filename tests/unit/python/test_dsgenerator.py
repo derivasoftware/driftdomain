@@ -43,8 +43,8 @@ class TestDsGenerator:
 
     def test_main_reads_the_ir_and_the_mapping_and_writes_under_out(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
-        ir.write_text(json.dumps(DS_SMALL))
-        mapping.write_text(json.dumps(DS_MAPPING))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
+        mapping.write_text(json.dumps(DS_MAPPING), encoding="utf-8")
         argv = [str(ir), "--only", "artefacts", "--class", "ArtefactChecks", "--codes", ",".join(CODES),
                 "--out", str(tmp_path / "ds"), "--mapping", str(mapping), "--source", "domains/driftspec"]
         assert DsGenerator.main(argv) == 0
@@ -53,8 +53,8 @@ class TestDsGenerator:
 
     def test_asked_no_codes_it_writes_the_modules_tables_alone(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
-        ir.write_text(json.dumps(DS_SMALL))
-        mapping.write_text(json.dumps(DS_MAPPING))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
+        mapping.write_text(json.dumps(DS_MAPPING), encoding="utf-8")
         argv = [str(ir), "--only", "artefacts", "--out", str(tmp_path / "ds"), "--mapping", str(mapping)]
         assert DsGenerator.main(argv) == 0
         assert sorted(p.name for p in (tmp_path / "ds").rglob("*.cpp")) == ["MetamodelArtefacts.cpp"]
@@ -80,8 +80,8 @@ class TestDsGenerator:
 
     def test_main_refuses_all_without_codes_writing_nothing(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
-        ir.write_text(json.dumps(DS_SMALL))
-        mapping.write_text(json.dumps(DS_MAPPING))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
+        mapping.write_text(json.dumps(DS_MAPPING), encoding="utf-8")
         argv = [str(ir), "--only", "all", "--out", str(tmp_path / "ds"), "--mapping", str(mapping)]
         assert DsGenerator.main(argv) == 2
         assert "no code is asked" in capsys.readouterr().err
@@ -89,8 +89,8 @@ class TestDsGenerator:
 
     def test_main_refuses_codes_without_a_class(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
-        ir.write_text(json.dumps(DS_SMALL))
-        mapping.write_text(json.dumps(DS_MAPPING))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
+        mapping.write_text(json.dumps(DS_MAPPING), encoding="utf-8")
         with pytest.raises(SystemExit) as e:
             DsGenerator.main([str(ir), "--only", "artefacts", "--codes", "W-X", "--out", str(tmp_path / "ds"),
                               "--mapping", str(mapping)])
@@ -101,7 +101,7 @@ class TestDsGenerator:
         """DS-1190: the mapping is the tool's own (driftspec's mappings/driftspec.json); driftdomain ships none, so the
         generator is told which, and without one it is a usage error that writes nothing."""
         ir = tmp_path / "ds.ir.json"
-        ir.write_text(json.dumps(DS_SMALL))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
         with pytest.raises(SystemExit) as e:
             DsGenerator.main([str(ir), "--only", "artefacts", "--out", str(tmp_path / "ds")])
         assert e.value.code == 2 and "--mapping" in capsys.readouterr().err
@@ -109,8 +109,8 @@ class TestDsGenerator:
 
     def test_main_refuses_what_it_cannot_generate_saying_why_and_writing_nothing(self, tmp_path, capsys):
         ir, mapping = tmp_path / "ds.ir.json", tmp_path / "m.json"
-        ir.write_text(json.dumps(DS_SMALL))
-        mapping.write_text(json.dumps(DS_MAPPING))
+        ir.write_text(json.dumps(DS_SMALL), encoding="utf-8")
+        mapping.write_text(json.dumps(DS_MAPPING), encoding="utf-8")
         for code, why in (("W-NONE", "the domain has 0 checks of W-NONE"), ("E-CYCLE", "ds checks have no call no-cycle")):
             argv = [str(ir), "--only", "artefacts", "--class", "C", "--codes", code, "--out", str(tmp_path / "ds"),
                     "--mapping", str(mapping)]

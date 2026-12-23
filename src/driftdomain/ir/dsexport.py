@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+from driftdomain.streams import Streams
+
 
 
 class DsExport:
@@ -205,6 +207,7 @@ class DsExport:
     def main(argv: list[str] | None = None) -> int:
         """<export.json> --out <dir> --stem <name> --mapping <json> [--written <json>] [--revision R]: writes <stem>.instances.json, <stem>.names.json and
         <stem>.ds.json in out, from `ds export <folder>` of a folder holding <stem>.ds."""
+        Streams.utf8()
         ap = argparse.ArgumentParser(prog="driftdomain.ir.dsexport")
         ap.add_argument("export", type=Path)
         ap.add_argument("--out", type=Path, required=True)

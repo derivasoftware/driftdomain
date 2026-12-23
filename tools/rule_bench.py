@@ -75,7 +75,7 @@ def without_design_formulas(text: str) -> str:
 def ds_rows(ds: str, design: Path, sizes: list[int], runs: int) -> None:
     """ds's own times on the design grown alike."""
     print("classes  ds+rules  ds-rules  ds-rule-share")
-    sources = {f.name: f.read_text() for f in sorted(design.glob("*.ds"))}
+    sources = {f.name: f.read_text(encoding="utf-8") for f in sorted(design.glob("*.ds"))}
     with tempfile.TemporaryDirectory() as tmp:
         for chains in sizes:
             t = {}
@@ -84,7 +84,7 @@ def ds_rows(ds: str, design: Path, sizes: list[int], runs: int) -> None:
                 folder.mkdir(exist_ok=True)
                 for i, (name, text) in enumerate(sources.items()):
                     text = grown_design(text, chains) if i == 0 else text
-                    (folder / name).write_text(without_design_formulas(text) if strip else text)
+                    (folder / name).write_text(without_design_formulas(text) if strip else text, encoding="utf-8")
                 t[label] = timed([ds, "check", str(folder)], runs)
             print(f"{4 * chains:7d}  {t['with']:8.3f}  {t['without']:8.3f}  {t['with'] - t['without']:13.3f}", flush=True)
 
@@ -113,7 +113,7 @@ def main() -> None:
     if args.ds:
         ds_rows(args.ds, Path(args.design), args.sizes, args.runs)
         return
-    case = json.loads((Path(args.case) / "instances.json").read_text())
+    case = json.loads((Path(args.case) / "instances.json").read_text(encoding="utf-8"))
     print("classes  store+rules  store-rules  store-rule-share")
     with tempfile.TemporaryDirectory() as tmp:
         for chains in args.sizes:
@@ -121,7 +121,7 @@ def main() -> None:
             paths = {}
             for label, d in (("with", doc), ("without", without_formulas(doc))):
                 paths[label] = Path(tmp) / f"{label}.json"
-                paths[label].write_text(json.dumps(d))
+                paths[label].write_text(json.dumps(d), encoding="utf-8")
             t = {label: timed([args.store, str(paths[label])], args.runs) for label in ("with", "without")}
             classes = sum(1 for i in doc["instances"] if i["kind"] == "driftspec:structure.class")
             print(f"{classes:7d}  {t['with']:11.3f}  {t['without']:11.3f}  {t['with'] - t['without']:16.3f}", flush=True)

@@ -6,6 +6,7 @@ import ctypes
 import gc
 import json
 import operator
+import os
 import pickle
 import subprocess
 import sys
@@ -166,6 +167,43 @@ def reads_and_writes_every_type():
     knot.append(knot)
     refused(RecursionError, put(order, "lines", knot))
     assert ana.since == "2026-12-22" and item.stock["madrid"] == 3 and ana.aliases == ("b", "a")
+
+
+def holds_an_enums_values_in_a_set():
+    s = shop.Store()
+    item = shop.item(s, "IT-1", marks=["urgent", shop.mark.cold])  # a value, or its text
+    assert item.marks == {shop.mark.urgent, shop.mark.cold} == {"urgent", "cold"} and all(type(m) is shop.mark for m in item.marks)
+    assert type(item.marks) is frozenset and "cold" in item.marks
+    item.marks |= {shop.mark.hand_made}
+    assert sorted(item.marks) == ["cold", "hand-made", "urgent"]  # a set has no order in Python: sorted gives the store's
+    said = "IT-1.marks is not a set<mark>: \"lost\" is none of urgent, hand-made, cold"
+    refused(TypeError, put(item, "marks", ["cold", "lost"]), said)
+    refused(TypeError, lambda: shop.item(s, "IT-2", marks={"lost"}), "\"lost\" is none of")
+    assert len(item.marks) == 3 and s.find(shop.item, "IT-2") is None
+    del item.marks
+    assert item.marks == frozenset()
+
+    # a document's is a finding, as an enum's own value is, and the rest is loaded
+    s.load({"ir": "dd-ir/0", "instances": [{"kind": "shop:item", "name": "IT-3", "attributes": {"marks": ["lost"], "tags": ["new"]}}]})
+    three = s.find(shop.item, "IT-3")
+    assert three.tags == {"new"} and three.marks is None  # refused, as any value outside its type is, it reads as absent
+    assert "IT-3.marks is not a set<mark>" in [f.message for f in s.check()]
+
+
+def writes_the_same_in_every_process():
+    """What the face writes, its pickle and its findings, under strings that hash otherwise in each process (DS-1282)."""
+    wrote = set()
+    for seed in ("1", "2", "3", "4"):
+        ran = subprocess.run([sys.executable, __file__, "writes_its_sets"], env={**os.environ, "PYTHONHASHSEED": seed}, capture_output=True, text=True, encoding="utf-8")
+        assert ran.returncode == 0, ran.stderr
+        wrote.add(ran.stdout)
+    assert len(wrote) == 1 and '"cold", "hand-made", "urgent"' in wrote.pop(), wrote
+
+
+def writes_its_sets():
+    s = shop.Store()
+    item = shop.item(s, "IT-1", marks=set(shop.mark), tags={"new", "sale", "old"})
+    print(pickle.dumps(s).hex(), s.findings_json(), json.dumps(sorted(item.marks)))
 
 
 def refuses_and_says_why():
@@ -346,6 +384,13 @@ def checks_when_asked():
     s.delete(ana)  # and what a deletion breaks is found
     assert [f.code for f in s.check()] == ["E-ORDER-NO-CUSTOMER", "N-REF-OPEN"]
 
+    # the document is of what the store holds now, whoever checked and when
+    shop.customer(s, "ana")
+    assert s.findings_json() == '{\n  "findings": []\n}\n'
+    unchecked = shop.Store()
+    shop.order(unchecked, "first")
+    assert "E-ORDER-NO-CUSTOMER" in unchecked.findings_json() == unchecked.findings_json()
+
 
 def an_entity_keeps_its_store():
     ana = shop.customer(shop.Store(), "ana", vip=True)
@@ -412,6 +457,7 @@ def a_round():
     makes_changes_and_deletes()
     navigates_refs_both_ways()
     reads_and_writes_every_type()
+    holds_an_enums_values_in_a_set()
     refuses_and_says_why()
     loads_a_document_whole_or_not_at_all()
     gives_a_value_again_until_a_write()

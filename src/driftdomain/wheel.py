@@ -10,6 +10,8 @@ import sysconfig
 import zipfile
 from pathlib import Path
 
+from driftdomain.streams import Streams
+
 
 class DomainWheel:
     """<name>-<version>-cp310-abi3-<platform>.whl. The module is a package of its own, which is what lets it carry its
@@ -78,6 +80,7 @@ class DomainWheel:
 
     @classmethod
     def main(cls, argv: list[str] | None = None) -> int:
+        Streams.utf8()
         ap = argparse.ArgumentParser(prog="python -m driftdomain.wheel", description=cls.__doc__)
         ap.add_argument("library", type=Path, help="the module, compiled on the stable API")
         ap.add_argument("types", type=Path, help="its .pyi")

@@ -29,7 +29,7 @@ describe("the generated types", () => {
   test("what the domain does not declare is refused at its line", () => {
     const wrong = readFileSync(`${here}mistakes.ts`, "utf8").split("\n").flatMap((line, i) => (line.endsWith("// refused") ? [i + 1] : []));
     const refused = said([`${here}mistakes.ts`], { lib: ["lib.es2022.d.ts", "lib.dom.d.ts"] }).map((d) => Number(/:(\d+) /.exec(d)![1]));
-    expect(wrong.length).toBe(16);
+    expect(wrong.length).toBe(18);
     expect([...new Set(refused)]).toEqual(wrong);
   }, 60000);
 });

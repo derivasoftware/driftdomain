@@ -30,7 +30,7 @@ class TestGeneratorRefusals:
         env = dict(os.environ, PYTHONPATH=str(installed.package.parent))
         out = tmp_path / "out"
         run = subprocess.run([sys.executable, "-m", "driftdomain.ir", str(ir), "--out", str(out)], capture_output=True,
-                             text=True, env=env, cwd=tmp_path)
+                             encoding="utf-8", env=env, cwd=tmp_path)
         assert run.returncode != 0
         assert said in run.stderr
         assert not out.exists() or not any(out.iterdir())
