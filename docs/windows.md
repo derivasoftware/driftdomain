@@ -116,7 +116,10 @@ warning W-TASK-NO-OWNER build - build has no owner
 
 - A value of another type is refused when it is written (`TypeError`); everything else is said by `check()`, when you ask.
 - A finding has `code`, `severity`, `message` and `entity`, the object it is about.
-- `store.load(text)` takes a whole document of instances instead, and `store.findings_json()` gives the findings as JSON.
+- The list `check()` gives is of that moment: after a change, call it again.
+- `store.load(text)` takes a whole document of instances instead.
+- `store.findings_json()` gives the findings as JSON, always those of what the store holds now: it checks by itself when you
+  have not, or when you changed something since.
 
 More on the module: [Its Python module](../README.md#its-python-module-ds-1364).
 

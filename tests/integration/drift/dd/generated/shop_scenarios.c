@@ -323,6 +323,17 @@ const char* shop_checks_when_asked(void) {
   HOLDS(count == 2); /* N-REF-OPEN, E-ORDER-NO-CUSTOMER */
   OK(shop_finding_at(s, 1, &finding));
   HOLDS(is(finding.code, "N-REF-OPEN") && finding.entity == order);
+
+  /* the document is of what the store holds now, whoever checked and when */
+  OK(shop_create(s, SHOP_KIND_CUSTOMER, "ana", 3, &ana));
+  OK(shop_findings_json(s, &text));
+  HOLDS(is(text, "{\n  \"findings\": []\n}\n"));
+  shop_close(s);
+  HOLDS((s = shop_open()) != NULL);
+  HOLDS(make(s, SHOP_KIND_ORDER, "first") != 0);
+  REFUSED(SHOP_E_ARGUMENT, shop_finding_at(s, 0, &finding));
+  OK(shop_findings_json(s, &text));
+  HOLDS(strstr(text.data, "E-ORDER-NO-CUSTOMER") != NULL);
   shop_close(s);
   return NULL;
 }
