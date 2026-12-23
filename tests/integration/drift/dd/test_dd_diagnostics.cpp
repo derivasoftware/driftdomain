@@ -14,6 +14,7 @@
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -25,9 +26,8 @@ namespace {
 /// What dd check says of a domain written in in.dd, alone in a folder, and its exit.
 std::string check(const std::string& text, int& out_exit) {
   const auto* test = ::testing::UnitTest::GetInstance()->current_test_info();
-  const fs::path folder = fs::temp_directory_path() / (std::string("dd-") + test->test_suite_name() + "-" + test->name());
-  fs::create_directories(folder);
-  std::ofstream(folder / "in.dd", std::ios::binary) << text;
+  const fs::path folder = support::Scratch::own() / (std::string("dd-") + test->test_suite_name() + "-" + test->name());
+  support::Scratch::writeAt(folder / "in.dd", text);
   std::ostringstream out, err;
   out_exit = Commands::run({"check", folder.string()}, out, err);
   fs::remove_all(folder);
@@ -124,10 +124,10 @@ TEST(TestDdDiagnostics, ADomainThatDeclaresNoSeverityHasThree) {
   EXPECT_NE(check("domain d {\n  diagnostic W-A : note \"a\"\n}\n", exit).find("in.dd:2:20: domain d has no severity note; it has error, info, warning"), std::string::npos);
   EXPECT_FALSE(Reader::documentOf({{"in.dd", "domain d {\n  diagnostic W-A : info \"a\"\n}\n"}}).at("domains")[0].contains("severities"));
   const auto exitOf = [](const std::string& severity) {
-    const fs::path folder = fs::temp_directory_path() / ("dd-three-" + severity);
-    fs::create_directories(folder / "d");
-    std::ofstream(folder / "d" / "in.dd", std::ios::binary) << "domain d {\n  entity o : static { }\n  diagnostic W-A : " + severity + " \"a\" { for o x message \"{x}\" }\n}\n";
-    std::ofstream(folder / "i.dd", std::ios::binary) << "d:o one { }\n";
+    const fs::path folder = support::Scratch::own() / ("dd-three-" + severity);
+    support::Scratch::writeAt(folder / "d" / "in.dd", "domain d {\n  entity o : static { }\n  diagnostic W-A : " + severity +
+                                                          " \"a\" { for o x message \"{x}\" }\n}\n");
+    support::Scratch::writeAt(folder / "i.dd", "d:o one { }\n");
     std::ostringstream out, err;
     const int code = support::EngineCheck::run({(folder / "d").string(), (folder / "i.dd").string()}, out, err);
     fs::remove_all(folder);

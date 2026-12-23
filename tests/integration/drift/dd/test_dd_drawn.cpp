@@ -12,6 +12,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -135,12 +136,8 @@ TEST_F(TestDdDrawn, ANotationOrAPaletteBlockRefusesTheDomainAtItsLine) {
       EXPECT_EQ(std::string(e.what()).rfind("in.dd:4:3: ", 0), 0u) << e.what();
     }
   }
-  const fs::path dir = fs::path(::testing::TempDir()) / "notation";
-  fs::create_directories(dir);
-  {
-    std::ofstream f(dir / "d.dd");
-    f << entity << "  notation {\n    requirement: card\n  }\n}\n";
-  }
+  const fs::path dir = support::Scratch::own() / "notation";
+  support::Scratch::writeAt(dir / "d.dd", entity + "  notation {\n    requirement: card\n  }\n}\n");
   for (const char* command : {"read", "facts", "scene"}) {
     std::ostringstream o, e;
     EXPECT_NE(Commands::run({command, (dir / "d.dd").string()}, o, e), 0) << command;

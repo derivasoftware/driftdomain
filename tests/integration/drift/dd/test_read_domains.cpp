@@ -10,6 +10,7 @@
 
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 using drift::dd::Reader;
 using drift::dd::ReadError;
@@ -29,9 +30,7 @@ class TestReadDomains : public testing::TestWithParam<std::string> {
 class TestReadDomainsRefuses : public testing::Test {
  protected:
   static std::filesystem::path written(const std::string& name, const std::string& text) {
-    const std::filesystem::path path = std::filesystem::temp_directory_path() / name;
-    std::ofstream(path, std::ios::binary) << text;
-    return path;
+    return support::Scratch::own().write(name, text);
   }
 };
 

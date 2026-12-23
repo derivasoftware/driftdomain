@@ -8,19 +8,19 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <map>
 #include <fstream>
+#include <map>
+#include <nlohmann/json.hpp>
 #include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
 #include "drift/dd/Commands.hpp"
 #include "support/EngineCheck.hpp"
 #include "support/Message.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using Said = std::tuple<std::string, std::string, std::string, std::string>;  // code, subject, message, file:line
@@ -119,9 +119,8 @@ TEST(TestRuleClauses, TheDriftspecDomainMarksTheClausesOfItsRulesAndDefinitions)
 /// A domain that names no clause of the rule language in syntax(<clause>) does not read: dd read says where and which
 /// names it takes, and writes no document (DS-960).
 TEST(TestRuleClauses, ADomainThatNamesNoClauseDoesNotRead) {
-  const fs::path dir = fs::path(::testing::TempDir()) / "dd-no-clause";
-  fs::create_directories(dir);
-  std::ofstream(dir / "d.dd") << "domain d {\n  entity rule {\n    attribute holds: text? syntax(sentences)\n  }\n}\n";
+  const fs::path dir = support::Scratch::own() / "dd-no-clause";
+  support::Scratch::writeAt(dir / "d.dd", "domain d {\n  entity rule {\n    attribute holds: text? syntax(sentences)\n  }\n}\n");
   std::ostringstream ir, err;
   EXPECT_NE(drift::dd::Commands::run({"read", dir.string()}, ir, err), 0);
   EXPECT_TRUE(ir.str().empty());

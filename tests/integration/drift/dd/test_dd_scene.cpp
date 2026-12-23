@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-#include "drift/core/format/Format.hpp"
 #include "DdPlacement.hpp"
+#include "drift/core/format/Format.hpp"
 #include "drift/core/scene/Placer.hpp"
 #include "drift/core/scene/StyleSheet.hpp"
 #include "drift/core/scene/Vocabulary.hpp"
@@ -21,6 +21,7 @@
 #include "drift/dd/SceneLooks.hpp"
 #include "drift/dd/SceneWords.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -37,8 +38,7 @@ class TestDdScene : public ::testing::Test {
   static std::vector<std::string> checked(const std::string& instances, const std::string& domain, const std::string& name) {
     std::ostringstream found, ignored;
     support::EngineCheck::run({domain, instances}, found, ignored);
-    const std::string path = ::testing::TempDir() + "dd-scene-" + name + ".findings.json";
-    std::ofstream(path) << found.str();
+    const std::string path = support::Scratch::own().write("dd-scene-" + name + ".findings.json", found.str()).string();
     return {"scene", "--instances", instances, "--findings", path, domain};
   }
   static std::string run(const std::vector<std::string>& args, int expected = 0) {
@@ -240,9 +240,12 @@ TEST_F(TestDdScene, GivesEachRuleTheStateDdCheckGivesItAndADiagnosticNobodyRanNo
 
 /// A rule a domain writes is on its kinds, with its clauses and what breaks it, whatever the diagnostics (REQ-01790-1).
 TEST_F(TestDdScene, GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt) {
-  const std::string path = ::testing::TempDir() + "dd-scene-pets.dd";
-  std::ofstream(path) << "domain pets {\n  entity dog : static { attribute name: text }\n  entity cat : static { }\n"
-                         "  rule kinds-have-attributes {\n    title: Every kind has an attribute\n    for entity e\n    holds e items a\n  }\n}\n";
+  const std::string path =
+      support::Scratch::own()
+          .write("dd-scene-pets.dd",
+                 "domain pets {\n  entity dog : static { attribute name: text }\n  entity cat : static { }\n"
+                 "  rule kinds-have-attributes {\n    title: Every kind has an attribute\n    for entity e\n    holds e items a\n  }\n}\n")
+          .string();
   const Json scene = Json::parse(run({"scene", path}));
   const std::vector<Json> rules = records(scene, "rules", "rule");
   ASSERT_EQ(rules.size(), 1u);

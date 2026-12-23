@@ -14,6 +14,7 @@
 #include "drift/dd/Json.hpp"
 #include "drift/dd/ReadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Json;
@@ -142,11 +143,10 @@ TEST_F(TestDdReadAs, NoOptionalWordOfTheGrammarGoesWithoutAField) {
 }
 
 TEST_F(TestDdReadAs, ADomainInSeveralFilesIsOneAndALayerJoinsTwo) {
-  const fs::path folder = fs::temp_directory_path() / "dd-design-instances-several";
-  fs::create_directories(folder);
-  std::ofstream(folder / "a.dd") << "domain one { module m { entity a : static { } } }\n";
-  std::ofstream(folder / "b.dd") << "domain one { module m { entity b : a { } } }\ndomain two { entity c : static { } }\n";
-  std::ofstream(folder / "c.dd") << "layer both uses one, two { relation r { from one:m.a to two:c } }\n";
+  const fs::path folder = support::Scratch::own() / "dd-design-instances-several";
+  support::Scratch::writeAt(folder / "a.dd", "domain one { module m { entity a : static { } } }\n");
+  support::Scratch::writeAt(folder / "b.dd", "domain one { module m { entity b : a { } } }\ndomain two { entity c : static { } }\n");
+  support::Scratch::writeAt(folder / "c.dd", "layer both uses one, two { relation r { from one:m.a to two:c } }\n");
   std::ostringstream out, err;
   ASSERT_EQ(drift::dd::Commands::run({"read", "--as", DD_METADOMAIN, folder.string()}, out, err), 0) << err.str();
   fs::remove_all(folder);
@@ -166,8 +166,8 @@ TEST_F(TestDdReadAs, WhatDdReadRefusesIsRefusedTheSameAndTheOptionTakesTwo) {
     EXPECT_TRUE(out.str().empty());
     return err.str();
   };
-  const fs::path file = fs::temp_directory_path() / "dd-design-instances-twice.dd";
-  std::ofstream(file) << "domain one { entity a : static { } entity a : static { } }\n";
+  const fs::path file =
+      support::Scratch::own().write("dd-design-instances-twice.dd", "domain one { entity a : static { } entity a : static { } }\n");
   EXPECT_EQ(run({"read", "--as", DD_METADOMAIN, file.string()}), run({"read", file.string()}));
   fs::remove(file);
   EXPECT_EQ(run({"read", "--as"}), "dd: read --as names no domain\n");

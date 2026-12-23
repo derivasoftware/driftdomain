@@ -10,6 +10,7 @@
 #include "drift/dd/IrLoader.hpp"
 #include "drift/dd/Model.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/Scratch.hpp"
 
 namespace {
 
@@ -26,16 +27,17 @@ Json names(const drift::core::kind::KindTable& table) {
 }
 
 TEST(TestCoreBases, ADomainReadFromItsDdFilesDescendsFromTheCoresBasesAndItsDocumentCarriesThem) {
-  const std::filesystem::path file = std::filesystem::temp_directory_path() / "dd_core_bases.dd";
-  std::ofstream(file, std::ios::binary) << "domain d {\n"
-                                           "  entity thing : static {\n  }\n"
-                                           "  entity step : dynamic {\n  }\n"
-                                           "  entity rule : logic {\n  }\n"
-                                           "  entity board : view {\n  }\n"
-                                           "  entity issue : finding {\n  }\n"
-                                           "  entity part : thing {\n  }\n"
-                                           "  entity plain {\n  }\n"
-                                           "}\n";
+  const std::filesystem::path file = support::Scratch::own() / "dd_core_bases.dd";
+  support::Scratch::writeAt(file,
+                            "domain d {\n"
+                            "  entity thing : static {\n  }\n"
+                            "  entity step : dynamic {\n  }\n"
+                            "  entity rule : logic {\n  }\n"
+                            "  entity board : view {\n  }\n"
+                            "  entity issue : finding {\n  }\n"
+                            "  entity part : thing {\n  }\n"
+                            "  entity plain {\n  }\n"
+                            "}\n");
   const Json document = Reader::document({file.generic_string()});
 
   // the document carries the core's bases, as its kind tables hold them, so the generator reads them from it

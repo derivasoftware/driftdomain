@@ -17,6 +17,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "support/EngineCheck.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Json;
@@ -134,8 +135,7 @@ TEST_F(TestDriftspecAsDs, ADataclassSaysItsAbstractMemberByItsOwnNameUnderADotte
                                 {"attributes", {{"label", "norm"}, {"abstract", true}}}, {"refs", Json::object()},
                                 {"location", {{"file", "w.ds"}, {"line", 2}}}});
   }
-  const fs::path path = fs::temp_directory_path() / "dd-dotted-holder.instances.json";
-  std::ofstream(path) << doc.dump();
+  const fs::path path = support::Scratch::own().write("dd-dotted-holder.instances.json", doc.dump());
   std::ostringstream out, err;
   support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), path.string()}, out, err);
   fs::remove(path);

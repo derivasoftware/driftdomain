@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "drift/dd/Commands.hpp"
+#include "support/Scratch.hpp"
 
 namespace fs = std::filesystem;
 using drift::dd::Commands;
@@ -20,11 +21,7 @@ const char* const kHeld = "domain d {\n  trait t { attribute n: text }\n  entity
 
 class TestDdTraitRefs : public ::testing::Test {
  protected:
-  std::string file(const std::string& text) const {
-    const std::string path = ::testing::TempDir() + "dd-trait-refs.dd";
-    std::ofstream(path) << text;
-    return path;
-  }
+  static std::string file(const std::string& text) { return support::Scratch::own().write("dd-trait-refs.dd", text).string(); }
   int run(const std::vector<std::string>& arguments) {
     std::ostringstream out, err;
     const int exit = Commands::run(arguments, out, err);
