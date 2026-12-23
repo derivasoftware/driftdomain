@@ -19,12 +19,12 @@ class TestNames:
     @pytest.mark.parametrize(("name", "said"), [
         ("unit-price", "unit_price"), ("unitPrice", "unitPrice"), ("per_unit", "per_unit"), ("2d", "_2d"), ("name", "name"), ("kind", "kind"),
         ("store", "store"), ("class", "class_"), ("import", "import_"), ("None", "None_"), ("function", "function_"), ("mro", "mro_"),
-        ("constructor", "constructor_"), ("__init__", "__init___"), ("Store", "Store"), ("string", "string")])
+        ("constructor", "constructor_"), ("__init__", "__init___"), ("Store", "Store"), ("text", "text"), ("string", "string")])
     def test_a_member_is_its_dd_name_and_a_word_any_language_keeps_takes_an_underscore(self, name, said):
         assert Names.member(name) == said
 
     @pytest.mark.parametrize(("name", "said"), [
-        ("orders.order-line", "order_line"), ("OrderLine", "OrderLine"), ("a.b.item", "item"), ("class", "class_"), ("Store", "Store_"),
+        ("orders.order-line", "order_line"), ("OrderLine", "OrderLine"), ("a.b.item", "item"), ("class", "class_"), ("Store", "Store_"), ("text", "text_"),
         ("Entity", "Entity_"), ("string", "string_"), ("status", "status")])
     def test_a_type_is_its_dd_name_without_its_modules_and_apart_from_the_faces_own(self, name, said):
         assert Names.type(name) == said

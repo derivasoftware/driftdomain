@@ -108,3 +108,12 @@ TEST(TestDdCheckOneName, OneInverseOfSeveralRefsAWordALanguageKeepsAndAMemberNam
                   "  entity a : static { ref to -> class [0..1] : of inverse from }\n  entity b : static { ref to -> class [0..1] : of inverse from }\n}\n", exit), "");
   EXPECT_EQ(exit, 0);
 }
+
+TEST(TestDdCheckOneName, AnEntityCalledTextIsTakenWithItsAttributeCalledSoAndMeetsAnother) {
+  int exit = 1;
+  EXPECT_EQ(check("domain d {\n  enum mark { cold }\n  entity text : static { attribute text: text? attribute mark: mark? }\n}\n", exit), "");
+  EXPECT_EQ(exit, 0);
+  const std::string said = check("domain d {\n  module a { entity text : static { } }\n  module b { entity text : static { } }\n}\n", exit);
+  EXPECT_NE(said.find("one-name: entity b.text and entity a.text"), std::string::npos) << said;
+  EXPECT_EQ(exit, 1);
+}

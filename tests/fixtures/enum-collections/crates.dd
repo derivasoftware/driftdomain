@@ -9,6 +9,12 @@ domain crates {
     attribute main: mark = gift
   }
 
+  // called as the function that writes an enum's value
+  entity text : static {
+    attribute text: text?
+    attribute marks: set<mark> = []
+  }
+
   diagnostic W-SHOWN : warning "the marks as a message writes them" {
     for crate p
     where not empty(p.marks)

@@ -3,6 +3,7 @@
 // byte for byte; its values are written in one order, and one the enum does not hold is refused, named.
 #include <gtest/gtest.h>
 
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -13,6 +14,7 @@
 #include "drift/dd/InstanceReader.hpp"
 #include "crates.h"
 #include "crates/crate.hpp"
+#include "crates/text_.hpp"
 #include "support/EngineCheck.hpp"
 
 using drift::dd::store::EnumSet;
@@ -22,6 +24,9 @@ using crates::mark;
 static_assert(std::is_same_v<decltype(crates::crate::marks), EnumSet<mark>>);
 static_assert(std::is_same_v<decltype(crates::crate::route), std::vector<mark>>);
 static_assert(!std::is_convertible_v<const char*, mark> && crates::text(mark::hand_made) == "hand-made");
+
+// an entity called text has the name every face gives it, apart from the function, and its attribute called so its own (DS-1392)
+static_assert(std::is_same_v<decltype(crates::text_::text), std::optional<std::string>>);
 
 class TestGeneratedEnumCollections : public ::testing::Test {
  protected:

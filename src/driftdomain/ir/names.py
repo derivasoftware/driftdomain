@@ -37,7 +37,7 @@ class Names:
     # what an entity or an enum cannot be called besides: the faces' own classes, what the generated files name, TypeScript's types
     TYPES = WORDS | {
         "Entity", "Finding", "Refs", "Store", "_entity",
-        "Object", "dd", "drift", "std",
+        "Object", "dd", "drift", "std", "text",  # text(value) writes an enum's value
         "any", "bigint", "boolean", "never", "number", "object", "string", "symbol", "unknown",
     }
 

@@ -277,7 +277,7 @@ out, and `-`, which no language takes in a name, is `_`:
 
 - **A word that one of the languages keeps for itself takes a `_` in all of them** (`class`, `import`, `None`,
   `function`, `constructor`), as does an entity or an enum called as a class every module has (`Store`, `Entity`, `Refs`,
-  `Finding`) or as a type of TypeScript's (`string`). `src/driftdomain/ir/names.py` holds the words.
+  `Finding`), as a type of TypeScript's (`string`) or as `text`, C++'s function that writes an enum's value. `src/driftdomain/ir/names.py` holds the words.
 - **Two names that would be one are refused** by `dd check`, at their line, and by the generator before it writes: two of
   the entities and enums read together, whatever their module, domain and case; two members of an entity, those it
   inherits with them; two values of an enum.

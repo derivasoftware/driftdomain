@@ -2151,7 +2151,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01820-1 {
-      status: approved
+      status: draft
       @refines REQ-01684-1
       title: The generator shall give a concept one name in every face, C++, C, Python and TypeScript: its own in the .dd, letter by letter, without its modules and with _ for what is no letter nor digit
       text:
@@ -2161,8 +2161,8 @@ package driftdomain@driftdomain {
         number: SHOP_KIND_order_line, SHOP_FIELD_unit_price, SHOP_REF_placed_by, SHOP_INVERSE_lines.
         A name that is a word of C, C++, Python or JavaScript, or one their objects cannot be without, takes a _ at its end in
         every face, the one that keeps the word or not. So does an entity or an enum called as a class every face has (Store,
-        Entity, Refs, Finding), as a type of TypeScript's or as a namespace the generated code names; an attribute may have
-        such a name. An attribute, a ref or an inverse may be called as its own type is.
+        Entity, Refs, Finding), as a type of TypeScript's, or as a namespace or a function of the generated code (text, which
+        writes an enum's value); an attribute may have such a name. An attribute, a ref or an inverse may be called as its own type is.
         A domain in which two concepts would have one name, as REQ-01821-1 says of dd check, is refused in its words before
         anything is written: a document may come to the generator without that check.
         What the data say does not change: an instance's kind, a finding's subject and message and an enum's value are written
