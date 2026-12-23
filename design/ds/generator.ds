@@ -2151,7 +2151,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01820-1 {
-      status: draft
+      status: approved
       @refines REQ-01684-1
       title: The generator shall give a concept one name in every face, C++, C, Python and TypeScript: its own in the .dd, letter by letter, without its modules and with _ for what is no letter nor digit
       text:

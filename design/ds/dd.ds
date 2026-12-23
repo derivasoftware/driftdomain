@@ -3464,7 +3464,7 @@ package driftdomain@drift {
     }
 
     verification VER-01821-1 {
-      status: draft
+      status: approved
       @requirement REQ-01821-1
       title: Tests confirm dd check tells each two entities or enums, members and values that would be one, at the later's place, and fails; that it takes a shared inverse, a kept word and a member called as its type
       method: test
