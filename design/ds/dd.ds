@@ -3077,7 +3077,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01798-1 {
-      status: draft
+      status: approved
       @refines REQ-01780-1
       title: dd scene shall declare the mark of the concepts and each group some entity is in as filters of the viewer
       text:
@@ -3092,7 +3092,7 @@ package driftdomain@drift {
     }
 
     verification VER-01798-1 {
-      status: draft
+      status: approved
       @requirement REQ-01798-1
       title: Tests confirm the mark is a filter when some entity is a concept and a group when some entity is in it, each group with its meaning, and that a scene with neither declares no filter
       method: test
@@ -3101,7 +3101,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01799-1 {
-      status: draft
+      status: approved
       @refines REQ-01780-1
       title: dd scene shall give a concept's box every attribute and relation it has, those inherited from its bases and traits after its own, each with the kind or trait it comes from
       text:
@@ -3117,7 +3117,7 @@ package driftdomain@drift {
     }
 
     verification VER-01799-1 {
-      status: draft
+      status: approved
       @requirement REQ-01799-1
       title: Tests confirm a concept's rows are its own and then those inherited, the nearest first and none twice, each with its origin and its links, and that an entity that is no concept keeps its own
       method: test
