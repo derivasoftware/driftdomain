@@ -99,7 +99,7 @@ def letters(installed, tmp_path_factory) -> Path:
     (away / "CMakeLists.txt").write_text(
         'cmake_minimum_required(VERSION 3.24)\nproject(letters LANGUAGES CXX)\nfind_package(driftdomain REQUIRED)\n'
         'driftdomain_generate(letters DD "${CMAKE_CURRENT_SOURCE_DIR}/letters.dd" PYTHON letters)\n'
-        'driftdomain_wheel(letters VERSION 0.1.0 SUMMARY "Cartas a Łódź")\n', encoding="utf-8")
+        'driftdomain_wheel(letters VERSION 0.1.0)\n', encoding="utf-8")
     run(*configured(installed, away, away / "build"), "-DCMAKE_BUILD_TYPE=Release", cwd=away)
     run("cmake", "--build", away / "build", "--config", "Release", "--target", "letters_wheel", "--parallel", os.environ.get("RUNNER_JOBS", "2"), cwd=away)
     made, = (away / "build" / "wheels").iterdir()
