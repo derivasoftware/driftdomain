@@ -204,7 +204,9 @@ class TestLive:
         from drift_core.live.live_session import Live
         folder = tmp_path / "kennel"
         folder.mkdir()
-        shutil.copy(FIXTURES / "scene" / "kennel.dd", folder)
+        plain = FIXTURES / "scene" / "kennel.dd"  # begun with a byte order mark, as Windows' older Notepad saves it
+        (folder / "kennel.dd").write_bytes(b"\xef\xbb\xbf" + plain.read_bytes())
+        assert live.Dd().run(["read", str(folder / "kennel.dd")]) == live.Dd().run(["read", str(plain)])
         (folder / "perros de Łódź.dd").write_text("// ¿quién ladra? 犬\ndogs.hound rex { }\n", encoding="utf-8")
         monkeypatch.setenv("PYTHONPATH", wheel(tmp_path / "site", "kennel", folder / "kennel.dd", refuses="«Łódź» 犬"))
         monkeypatch.setenv("PYTHONIOENCODING", "cp1252")

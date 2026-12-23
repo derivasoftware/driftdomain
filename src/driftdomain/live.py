@@ -425,7 +425,7 @@ def read(workspace: str) -> dict[str, str]:
         with open(path, "rb") as f:
             held = f.read()
         try:
-            text = held.decode("utf-8")
+            text = held.decode("utf-8").removeprefix("\ufeff")  # the mark Windows' older Notepad begins a file with
         except UnicodeDecodeError as why:
             line = held[:why.start].split(b"\n")
             raise RuntimeError(f"{path}:{len(line)}:{len(line[-1]) + 1}: not UTF-8") from None

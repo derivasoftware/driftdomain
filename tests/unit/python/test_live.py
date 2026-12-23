@@ -120,8 +120,8 @@ class TestFiles:
         with pytest.raises(RuntimeError, match=r"one\.dd:2:6: not UTF-8$"):
             live.read(str(folder))
 
-    def test_a_file_with_windows_line_ends_reads_as_with_the_others(self, folder):
-        (folder / "dom" / "zoo.dd").write_bytes(ZOO.replace("\n", "\r\n").encode())
+    def test_a_file_as_windows_notepad_saves_it_reads_as_any_other(self, folder):
+        (folder / "dom" / "zoo.dd").write_bytes(b"\xef\xbb\xbf" + ZOO.replace("\n", "\r\n").encode())
         assert live.read(str(folder))[str(folder / "dom" / "zoo.dd")] == ZOO
 
     def test_a_file_that_opens_a_domain_block_is_the_domains_and_any_other_an_instance_file(self):
