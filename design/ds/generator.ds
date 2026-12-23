@@ -379,7 +379,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01794-2 {
-      status: draft
+      status: approved
       @refines REQ-01691-2
       title: dd-live shall list the rules of the domain's design in a tab of their own, apart from its diagnostics, each with its clauses, the kinds it speaks of and what breaks it
       text:
@@ -394,7 +394,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01794-2 {
-      status: draft
+      status: approved
       @requirement REQ-01794-2
       title: An integration test confirms a session lists the metadomain's three rules on concepts, each broken at its concept and its line, beside diagnostics that were not run
       text: DS-1379. tests/fixtures/concepts/warned followed by drift_core.live's own session. tests/unit/python/test_live.py covers a rule the domain writes and the kinds it speaks of.
@@ -404,7 +404,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01776-2 {
-      status: draft
+      status: approved
       @refines REQ-01691-2
       title: dd-live shall show each check of the domain in its diagnostics tab with its severity, its logic as the .dd writes it, its fix and the kind it is for
       text:
@@ -421,7 +421,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01776-2 {
-      status: draft
+      status: approved
       @requirement REQ-01776-2
       title: An integration test confirms a served session gives each diagnostic of the driftspec domain its severity, its clauses, every line of them found in its file, its fix and the kind it is for
       text: DS-1374. tests/fixtures/reader/domain-driftspec/input served through drift_core.live's own server. tests/unit/python/test_live.py covers groups, cycles and a check with no for.
@@ -431,7 +431,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01783-3 {
-      status: draft
+      status: approved
       @refines REQ-01776-2
       title: dd-live shall list in its diagnostics tab each case of a diagnostic beside the domain's checks, one over a trait among them, with its logic as the .dd writes it, by the identity dd scene gives it
       text:
@@ -445,7 +445,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01783-3 {
-      status: draft
+      status: approved
       @requirement REQ-01783-3
       title: An integration test confirms a session over a domain with a diagnostic over a trait lists what its scene carries, by the same identities and names, each with its clauses and the entity or trait it is for
       text: DS-1375, DS-1379. tests/fixtures/scene/kennel.dd followed by drift_core.live's own session.
@@ -455,7 +455,7 @@ package driftdomain@driftdomain {
     }
 
     requirement REQ-01829-1 {
-      status: draft
+      status: approved
       @refines REQ-01794-2
       title: dd-live shall give each finding with the diagnostic or the rule it is of, and speak of itself by dd's own name and words
       text:
@@ -470,7 +470,7 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01829-1 {
-      status: draft
+      status: approved
       @requirement REQ-01829-1
       title: Unit tests confirm a finding names the case that found it, the first of its code, the rule it breaks or none, and that the words dd-live gives colour a .dd's keywords and no part of a name
       text: DS-1393. The session's double of dd.

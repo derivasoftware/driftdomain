@@ -2818,7 +2818,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01827-1 {
-      status: draft
+      status: approved
       @refines REQ-01675-1
       title: dd scene shall declare its reader's page, made of what a domain has: its entities, its diagnostics and its rules
       text:
@@ -2836,7 +2836,7 @@ package driftdomain@drift {
     }
 
     verification VER-01827-1 {
-      status: draft
+      status: approved
       @requirement REQ-01827-1
       title: Unit and integration tests confirm the perspectives, panels, tabs and counts dd declares, the line that says no diagnostic was run only when none was, and the page of a domain's scene carrying them
       text: DS-1393. tests/fixtures/scene/kennel.dd with and without its findings.
@@ -2848,7 +2848,7 @@ package driftdomain@drift {
     }
 
     requirement REQ-01828-1 {
-      status: draft
+      status: approved
       @refines REQ-01790-1
       title: dd scene shall give each diagnostic of a domain with what its code means, its severity, its logic and its fix, one no case tells among them
       text:
@@ -2862,7 +2862,7 @@ package driftdomain@drift {
     }
 
     verification VER-01828-1 {
-      status: draft
+      status: approved
       @requirement REQ-01828-1
       title: Unit tests confirm a diagnostic's title, severity, clauses and fix, and a code with no case given once as the tool's to tell
       text: DS-1393. Domains of a few lines.
