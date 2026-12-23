@@ -3348,7 +3348,7 @@ package driftdomain@drift {
     }
 
     verification VER-01803-2 {
-      status: draft
+      status: approved
       @requirement REQ-01803-1
       title: Integration tests confirm a ref to a trait, alone, in a union or to one outside every domain, is refused at its line by dd read, dd read --as, dd scene and dd check with nothing written, a layer's naming relation and layer, that dd facts takes it, and that refs to entities and to any kind are taken
       text: DS-1204. The domains of dd's tests and dd's own are read as before, which the self-client job holds.
