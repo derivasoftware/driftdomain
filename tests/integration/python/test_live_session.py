@@ -220,6 +220,16 @@ class TestLive:
         session = opened()
         assert session.error == "" and [(f["message"], f["file"], f["line"]) for f in session.findings] == [("rex ladra en Łódź", "perros de Łódź.dd", 2)]
 
+    def test_dd_and_the_session_refuse_a_file_that_is_not_utf8_at_the_same_place(self, session_engine, tmp_path):
+        from drift_core.live.live_session import Live
+        latin = tmp_path / "kennel.dd"
+        latin.write_bytes("// Łódź\n// aquí Ł".encode() + b" env\xeda\n")
+        said = subprocess.run([str(Installed().dd()), "read", str(latin)], capture_output=True, encoding="utf-8")
+        assert said.returncode == 1 and said.stdout == "" and said.stderr.endswith("kennel.dd:2:16: not UTF-8\n")
+        session = Live(str(tmp_path))
+        session.reload()
+        assert session.error.endswith("kennel.dd:2:16: not UTF-8")
+
     def test_the_command_names_its_version_and_the_wheel_installs_it_as_dd_live(self):
         done = subprocess.run([sys.executable, "-m", "driftdomain.live", "--version"], capture_output=True, encoding="utf-8", check=True)
         assert done.stdout.strip() == f"dd-live {Installed().version()}"

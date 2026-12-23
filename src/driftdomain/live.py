@@ -419,10 +419,17 @@ def files(workspace: str) -> list[str]:
 
 
 def read(workspace: str) -> dict[str, str]:
+    """The text of each .dd file; one that is not UTF-8 is refused where it stops being it, as dd refuses it."""
     out = {}
     for path in files(workspace):
-        with open(path, encoding="utf-8") as f:
-            out[path] = f.read()
+        with open(path, "rb") as f:
+            held = f.read()
+        try:
+            text = held.decode("utf-8")
+        except UnicodeDecodeError as why:
+            line = held[:why.start].split(b"\n")
+            raise RuntimeError(f"{path}:{len(line)}:{len(line[-1]) + 1}: not UTF-8") from None
+        out[path] = text.replace("\r\n", "\n").replace("\r", "\n")
     return out
 
 
