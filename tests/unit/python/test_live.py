@@ -16,7 +16,7 @@ from driftdomain import live
 from driftdomain.fingerprint import DomainFingerprint
 
 __covers__ = (live.Declarations, live.DomainModel, live.engine, live.main, live.Workspace, live.Dd, live.Command, live.opens_domain, live.files,
-              live.read, live.severities, live.render, live.DomainModule, live.SceneRules, live.Breach)
+              live.read, live.severities, live.render, live.DomainModule, live.SceneRules, live.Breach, live.session)
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 ZOO = (FIXTURES / "scene" / "zoo.dd").read_text(encoding="utf-8")

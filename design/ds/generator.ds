@@ -470,14 +470,14 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01829-1 {
-      status: approved
+      status: draft
       @requirement REQ-01829-1
-      title: Unit tests confirm a finding names the case that found it, the first of its code, the rule it breaks or none, and that the words dd-live gives colour a .dd's keywords and no part of a name
-      text: DS-1393. The session's double of dd.
+      title: Integration tests confirm each finding of a served session names the diagnostic of its code, one no diagnostic tells none, and that the page and the notes are called and kept as dd's
+      text: DS-1393. tests/fixtures/instances with a wheel's module; the driftspec domain served. tests/unit/python/test_live.py covers the case that found it, the first of its code, the rule it breaks and the words.
       method: test
       tests:
-        tests/unit/python/test_live.py::TestWorkspace::test_a_finding_names_the_diagnostic_or_the_rule_it_is_of
-        tests/unit/python/test_live.py::TestWorkspace::test_the_session_speaks_with_dds_own_name_and_words
+        tests/integration/python/test_live_session.py::TestLive::test_shows_what_the_domains_wheel_finds_in_the_instances_beside_it_at_their_lines
+        tests/integration/python/test_live_session.py::TestLive::test_speaks_of_itself_with_dds_name_and_keeps_its_notes_in_dds_folder
     }
 
     class Place {                            // where a declaration is written: its file and its first and last lines

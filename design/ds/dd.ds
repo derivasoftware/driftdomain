@@ -2836,14 +2836,12 @@ package driftdomain@drift {
     }
 
     verification VER-01827-1 {
-      status: approved
+      status: draft
       @requirement REQ-01827-1
-      title: Unit and integration tests confirm the perspectives, panels, tabs and counts dd declares, the line that says no diagnostic was run only when none was, and the page of a domain's scene carrying them
+      title: An integration test confirms a domain's scene carries the perspectives, panels, tabs and counts dd declares, and the line that says no diagnostic was run only when none was
       text: DS-1393. tests/fixtures/scene/kennel.dd with and without its findings.
       method: test
       tests:
-        tests/unit/drift/dd/test_scene_words.cpp::TestSceneWords.DeclaresThePageOfADomain
-        tests/unit/drift/dd/test_scene_words.cpp::TestSceneWords.SaysNoDiagnosticWasRunOnlyWhenNoneWas
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DeclaresItsPageAndSaysWhetherTheDiagnosticsWereRun
     }
 
@@ -2862,14 +2860,14 @@ package driftdomain@drift {
     }
 
     verification VER-01828-1 {
-      status: approved
+      status: draft
       @requirement REQ-01828-1
-      title: Unit tests confirm a diagnostic's title, severity, clauses and fix, and a code with no case given once as the tool's to tell
+      title: Integration tests confirm the scene of a domain gives a diagnostic's meaning, severity, clauses and fix, a code with no case as the tool's to tell, and a rule its severity
       text: DS-1393. Domains of a few lines.
       method: test
       tests:
-        tests/unit/drift/dd/test_rule_views.cpp::TestRuleViews.GivesADiagnosticItsMeaningItsSeverityItsLogicAndItsFix
-        tests/unit/drift/dd/test_rule_views.cpp::TestRuleViews.GivesACodeWithNoCaseOnceAsTheToolsToTell
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesEachDiagnosticItsMeaningItsLogicAndItsFixAndACodeWithNoCaseToo
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt
     }
 
     requirement REQ-01791-1 {

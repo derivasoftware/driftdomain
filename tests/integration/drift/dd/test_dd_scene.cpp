@@ -268,9 +268,41 @@ TEST_F(TestDdScene, DeclaresItsPageAndSaysWhetherTheDiagnosticsWereRun) {
   const std::string findings = support::Scratch::own().write("dd-scene-none.json", R"({"findings": []})").string();
   const Json silent = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), zoo("kennel.dd")}));
   const Json ran = Json::parse(run({"scene", "--instances", zoo("kennel.instances.json"), "--findings", findings, zoo("kennel.dd")}));
-  EXPECT_EQ(silent.at("view").at("tool"), "dd");
+  const Json& view = silent.at("view");
+  const auto names = [&](const char* list) {
+    std::vector<std::string> out;
+    for (const Json& one : view.at(list)) out.push_back(one.at(0).get<std::string>());
+    return out;
+  };
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(view.at("tool"), "dd");
+  EXPECT_EQ(names("perspectives"), (Names{"structure", "logic"}));
+  EXPECT_EQ(names("panels"), (Names{"diagnostics", "rules", "findings", "conversation"}));
+  EXPECT_EQ(names("card"), (Names{"contents", "relations", "diagnostics", "rules"}));
+  EXPECT_EQ(names("counts"), (Names{"entities", "diagnostics", "rules"}));
   EXPECT_NE(silent.at("view").at("panels").dump().find("None was run"), std::string::npos);
   EXPECT_EQ(ran.at("view").at("panels").dump().find("None was run"), std::string::npos);
+}
+
+/// A diagnostic says what its code means, how severe it is, its logic and its fix; a code with no case is there too, as
+/// the tool's to tell (REQ-01828-1).
+TEST_F(TestDdScene, GivesEachDiagnosticItsMeaningItsLogicAndItsFixAndACodeWithNoCaseToo) {
+  const std::string path =
+      support::Scratch::own()
+          .write("dd-scene-codes.dd",
+                 "domain pets {\n  entity dog : static { attribute name: text }\n"
+                 "  diagnostic E-DOG : error \"a dog nobody named\" fix \"name it\" { for dog d holds d.name matches \".+\" message \"{d} has no name\" }\n"
+                 "  diagnostic W-DOG : warning \"a dog whose papers were not printed\" fix \"print them\"\n}\n")
+          .string();
+  const Json scene = Json::parse(run({"scene", path}));
+  std::map<std::string, Json> by;
+  for (const Json& r : records(scene, "rules", "rule")) by[r.at("name").get<std::string>()] = r;
+  EXPECT_EQ(by.at("E-DOG").at("title"), "a dog nobody named");
+  EXPECT_EQ(by.at("E-DOG").at("lines"),
+            Json::parse(R"([["severity", "error"], ["for", "dog d"], ["holds", "d.name matches \".+\""], ["message", "\"{d} has no name\""], ["fix", "\"name it\""]])"));
+  EXPECT_EQ(by.at("W-DOG").at("lines"), Json::parse(R"([["severity", "warning"], ["fix", "\"print them\""]])"));
+  EXPECT_EQ(by.at("W-DOG").at("state"), "the tool tells it");
+  EXPECT_EQ(by.at("E-DOG").at("state"), "");
 }
 
 /// The instances beside a domain are written as the document its wheel loads (REQ-01791-1).
