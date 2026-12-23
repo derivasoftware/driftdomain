@@ -268,12 +268,12 @@ describe("the shop from TypeScript", () => {
   });
 
   test("opens from a response with nothing Node alone has", async () => {
-    const store = await ShopStore.open(Promise.resolve(new Response(new Uint8Array(bytes))));
+    const store = await shop.ShopStore.open(Promise.resolve(new Response(new Uint8Array(bytes))));
     new shop.item(store, "IT-1");
     expect(store.check().map((f) => f.code)).toEqual(["E-ATTR-MISSING", "H-ITEM-UNSOLD"]);
-    await expect(ShopStore.open(new Response(null, { status: 404, statusText: "Not Found" }))).rejects.toThrow("the module: 404 Not Found");
+    await expect(shop.ShopStore.open(new Response(null, { status: 404, statusText: "Not Found" }))).rejects.toThrow("the module: 404 Not Found");
 
-    expect([...(await ShopStore.open(bytes)).all()]).toEqual([]);  // as a file read in Node gives them
+    expect([...(await shop.ShopStore.open(bytes)).all()]).toEqual([]);  // as a file read in Node gives them
 
     // every name the modules read that is not the language's own: each is a browser's too
     const program = ts.createProgram(["shop.js", "dd_face.js"].map((f) => fileURLToPath(new URL(f, face))), {
