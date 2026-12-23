@@ -81,6 +81,12 @@ class TestPyFace:
             "parts": ("List", "tuple[_Mapping[str, int], ...]", "list[_Mapping[str, int]] | tuple[_Mapping[str, int], ...]"),
             "marks": ("Set", "frozenset[str]", "_Iterable[str]"), "held": ("Map", "_Mapping[str, float]", "_Mapping[str, float]")}
 
+    def test_a_collection_of_an_enums_values_is_read_as_the_enum_and_takes_their_texts_too(self, small):
+        made = face(given(small, ("marks", "set<status>"), ("route", "list<status>")))
+        by = {a.name: a for a in made.model.order[0].own_attributes}
+        assert [(made.value(by[n], False), made.value(by[n], True)) for n in ("marks", "route")] == [
+            ("frozenset[Status]", "_Iterable[Status | str]"), ("tuple[Status, ...]", "list[Status] | list[str] | tuple[Status | str, ...]")]
+
     @pytest.mark.parametrize("module", ["", "my-shop", "9lives", "class"])
     def test_a_name_no_module_can_be_imported_by_is_refused(self, model, module):
         with pytest.raises(ValueError, match="no name a Python module"):

@@ -395,6 +395,9 @@ s.delete(ana)
   `clear`. Both take a name too, which may name nothing yet: only what it names is read.
 - **A list, a set or a map is read as a tuple, a frozenset or a read-only mapping**, and changed by assigning it. A date
   and a duration are texts.
+- **An enum's values in a list or a set are the enum's**, as an attribute of the enum is (DS-1382): each equals its text, is
+  given as either, and one the enum does not hold is refused. A frozenset has no order: `sorted` gives the one C, C++ and
+  TypeScript give, the texts'.
 - **A value read again is the same object** until something is written in the store, so reading costs what an attribute
   of a Python object does.
 - **`check()` gives the findings of that moment**, a list that stays as it is; **`findings_json()` gives those of now**, as dd

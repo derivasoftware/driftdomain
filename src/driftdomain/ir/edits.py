@@ -102,7 +102,8 @@ class Edits:
         """One attribute's: found when the instance is of the kind that declares it or of one derived from it."""
         value = CppTypes.value(a)
         member = f"std::optional<{value}>" if a.optional and not a.has_default else value
-        words = "{" + ", ".join(json.dumps(v) for v in a.enum.values) + "}" if a.enum else "{}"
+        of = a.enum or a.element_enum
+        words = "{" + ", ".join(json.dumps(v) for v in of.values) + "}" if of else "{}"
         name = Names.ident(a.name)
         return (f"      if (const {k.cpp}* o = as_{k.id[2:]}(id)) {{\n        static const {k.cpp} kNew{{}};\n"
                 f"        static const drift::dd::store::FieldOf<{member}, {value}, {self.loaders.parsers.parser(a)}> kType({json.dumps(a.type_text)}, {words});\n"

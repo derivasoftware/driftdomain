@@ -37,8 +37,12 @@ class TestCppTypes:
         assert CppTypes.initializer(a, {}) == "{}"
         assert CppTypes.initializer(a, {"a": "b"}) == '{{"a", "b"}}'
 
-    def test_an_enum_inside_a_collection_is_its_values_text(self):
+    def test_an_enum_inside_a_collection_is_the_enum_and_a_set_of_one_is_in_its_texts_order(self):
         mark = Enumeration("shop", "catalogue.mark", ["fragile", "cold"])
-        assert CppTypes.element("set<catalogue.mark>", {"catalogue.mark": mark}) == "std::set<std::string>"
+        held = {"catalogue.mark": mark}
+        assert CppTypes.element("set<catalogue.mark>", held) == "drift::dd::store::EnumSet<::shop::CatalogueMark>"
+        assert CppTypes.element("list<catalogue.mark>", held) == "std::vector<::shop::CatalogueMark>"
+        assert CppTypes.element("map<catalogue.mark, catalogue.mark>", held) == "std::map<std::string, ::shop::CatalogueMark>"
         a = Attribute("marks", "set<catalogue.mark>", False, None, False, None, "shop:order", inner_enums={"catalogue.mark": mark})
-        assert CppTypes.value(a) == "std::set<std::string>"
+        assert CppTypes.value(a) == "drift::dd::store::EnumSet<::shop::CatalogueMark>"
+        assert CppTypes.initializer(a, ["cold"]) == "{::shop::CatalogueMark::cold}"

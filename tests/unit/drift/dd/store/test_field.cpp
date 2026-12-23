@@ -14,6 +14,7 @@ using drift::dd::store::Ojson;
 using drift::dd::store::Scalar;
 
 enum class Light { red, green };
+static std::string_view text(Light value) { return value == Light::red ? "red" : "green"; }
 
 static bool light(const Ojson& j, Light& out) {
   if (j != "red" && j != "green") return false;
@@ -39,6 +40,8 @@ TEST(TestFieldOf, AnEnumIsReadAsItsValuesTextAndWrittenThroughItsParse) {
   EXPECT_EQ(std::get<std::string_view>(type.value(&member)), "green");
   EXPECT_EQ(type.json(&member), "green");
   EXPECT_FALSE(type.collection());
+  EXPECT_EQ(type.outside("blue"), ": \"blue\" is none of red, green");
+  EXPECT_EQ(type.outside(3), "");  // no text at all: its type says enough
   const std::optional<Light> none;
   type.copy(&member, &none);
   EXPECT_FALSE(member.has_value());

@@ -26,6 +26,7 @@ tests/fixtures/engine/forms/refused/ifsides.dd: nothing
 tests/fixtures/engine/forms/refused/members.dd: nothing
 tests/fixtures/engine/outside: nothing
 tests/fixtures/engine/severities: nothing
+tests/fixtures/enum-collections: nothing
 tests/fixtures/instances: nothing
 tests/fixtures/metadomain: nothing
 tests/fixtures/paths: nothing

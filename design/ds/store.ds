@@ -295,6 +295,8 @@ package driftdomain@drift {
         + static outside(written: Ojson, holds: C) -> std::vector<std::string> { @requirement REQ-01625-1 }
         + static intersects(a: std::vector<int>, b: std::vector<int>) -> bool
         + static intersects(a: A, b: B) -> bool
+        + static json(value: T) -> Ojson { @requirement REQ-01810-1 }
+        + static texts(values: C) -> std::vector<std::string> { @requirement REQ-01810-1 }   // of an enum's values
         + static changedKeys(a: std::map<std::string, std::string>, b: std::map<std::string, std::string>, except: std::vector<std::string>) -> std::vector<std::string>
         + static joined(xs: std::vector<std::string>) -> std::string
         + static same(a: std::vector<T>, b: std::vector<T>) -> bool
@@ -392,6 +394,54 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.ACopyAndARestoredStoreFindWhatTheFirstFinds
       }
 
+      requirement REQ-01810-1 {
+        status: approved
+        @refines REQ-01684-1
+        title: A generated store shall hold a set or a list of an enum's values as the enum's own type, a set in the order of their texts, and every face shall refuse one the enum does not hold, naming it and those it holds
+        text:
+          DS-1382. An attribute set<E> or list<E>, E an enum of the domain, is in its C++ struct a set or a vector of E's
+          enum class, whose header gives text(value), what the .dd writes. Python reads the members as the str enum's,
+          TypeScript as the union of its values and C as their texts, as each reads an attribute typed E. Each is written
+          from E's values, or from their texts where the language takes them for an attribute typed E.
+          A set is given, written and joined in the order of its members' texts, whatever the order they were given or
+          declared in, so it is the same in every run; a Python frozenset has no order, and sorted gives that one.
+          A value E does not hold, written to an attribute typed E or a collection of it, is refused and leaves what was
+          there: "<entity>.<attribute> is not a <type>: "<value>" is none of <values, as declared>". In a document it
+          is the finding E-ATTR-TYPE, as dd check gives it, and the rest of the document is loaded.
+        rationale:
+          Held as texts, a set of an enum's values takes any text in C++, and the mistake is seen only when the store is
+          checked. A set with no order of its own is written differently from one process to the next, and two outputs of
+          the same data cannot be compared (DS-1282). The order is the texts' and not the declared one because a set of
+          texts is written so: a domain whose text attribute becomes an enum's writes the same.
+        tags: architecture, dd, generator, store
+      }
+
+      verification VER-01810-1 {
+        status: approved
+        @requirement REQ-01810-1
+        title: Integration tests confirm that a domain's sets and lists of an enum's values are typed, ordered and checked as the engine does, and that C, C++ and Python refuse a value the enum does not hold, naming it
+        text:
+          DS-1382. A domain whose enum is declared in another order than its texts', read by each form of the logic that
+          takes a collection, finds what dd's engine finds, byte for byte. Its structs' types are held at compile time; its
+          sets are read in one order whatever they were written in, from an image and a copy too; the shop's C and Python
+          programs write a value, its text and one there is none of, and load a document with one.
+        method: test
+        tests:
+          tests/integration/drift/dd/generated/test_generated_enum_collections.cpp::TestGeneratedEnumCollections.FindsWhatTheEngineFinds
+          tests/integration/drift/dd/generated/test_generated_enum_collections.cpp::TestGeneratedEnumCollections.ASetIsWrittenInTheOrderOfItsTextsWhateverTheOrderGiven
+          tests/integration/drift/dd/generated/test_generated_enum_collections.cpp::TestGeneratedEnumCollections.AValueTheEnumDoesNotHoldIsRefusedNamedAndChangesNothing
+          tests/integration/drift/dd/generated/test_generated_enum_collections.cpp::TestGeneratedEnumCollections.AnImageAndACopyHoldTheSame
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ACProgramReadsAndWritesEveryType
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.ASetOfAnEnumsValuesIsOfTheEnumAndRefusesAnyOther
+          tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.WhatItWritesIsTheSameInEveryProcess
+      }
+
+      class ByText <<()>> {                // the order of an enum's values in a set: their texts'
+        @requirement REQ-01810-1
+        operator ()(a: E, b: E) -> bool
+        + static of(value: E) -> std::string_view
+      }
+
       class KindRow {                      // a kind as a generated store lists it, at its id's place
         @requirement REQ-01761-1
         + qname: std::string
@@ -415,6 +465,7 @@ package driftdomain@drift {
         + give(member: const void*, out: Datum, room: Room) -> void { @requirement REQ-01773-1 }   // the value whole
         + write(member: void*, value: Ojson) -> bool
         + copy(member: void*, from: const void*) -> void
+        + outside(value: Ojson) -> std::string { @requirement REQ-01810-1 }   // why write refused it: the text no enum holds
       }
 
       class FieldOf : FieldType {          // the field type of a struct's member, read by the function load reads it with
@@ -434,6 +485,8 @@ package driftdomain@drift {
         + give(member: const void*, out: Datum, room: Room) -> void { @requirement REQ-01773-1 }
         + write(member: void*, value: Ojson) -> bool
         + copy(member: void*, from: const void*) -> void
+        + outside(value: Ojson) -> std::string { @requirement REQ-01810-1 }
+        - static written(value: T) -> Ojson { @requirement REQ-01810-1 }   // an enum's value as its text, in a collection too
         - static keyed(of: T::mapped_type*) -> std::true_type
         - static filled(of: T::value_type*) -> std::true_type
         - static of(member: const void*) -> Value

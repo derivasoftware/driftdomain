@@ -1,0 +1,31 @@
+// Attributes that hold values of an enum in a set and in a list (DS-1382), read by every form of the logic that takes
+// a collection. The enum is declared in an order that is not its texts', and one of its values is no C++ name.
+domain crates {
+  enum mark { urgent, hand-made, cold, gift }
+
+  entity crate : static {
+    attribute marks: set<mark> = []
+    attribute route: list<mark> = [gift, cold]
+    attribute main: mark = gift
+  }
+
+  diagnostic W-SHOWN : warning "the marks as a message writes them" {
+    for crate p
+    where not empty(p.marks)
+    values { joined: join(p.marks, " + "), first: first(p.marks) }
+    message "{p}: {p.marks}; {joined}; {first}; {p.route}"
+  }
+  diagnostic W-EACH : warning "each mark" { for crate p, m in p.marks message "{p} {m}" }
+  diagnostic W-NAMED : warning "a mark by its text" { for crate p never m in p.marks, m = "hand-made" message "{p}" }
+  diagnostic W-MAIN : warning "its main mark among its marks" { for crate p never p.main in p.marks message "{p}" }
+  diagnostic W-EITHER : warning "a mark of two" { for crate p never intersects(p.marks, ["cold", "hand-made"]) message "{p}" }
+  diagnostic W-ROUTE : warning "a mark on its route" { for crate p never intersects(p.marks, p.route) message "{p}" }
+  diagnostic W-SHARED : warning "two crates of one mark" {
+    for crate p, crate q
+    where p.name < q.name, intersects(p.marks, q.marks)
+    message "{p} {q}"
+  }
+  diagnostic W-SAME : warning "marked as its route" { for crate p never same(p.route, ["cold", "gift"]) message "{p}" }
+  diagnostic W-MANY : warning "many marks" { for crate p never count(p.marks) > 1 values { n: count(p.marks) } message "{p} {n}" }
+  diagnostic W-OUTSIDE : warning "a mark there is none of" { for crate p, v in outside(p.marks) message "{p} {v}" }
+}

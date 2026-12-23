@@ -1,0 +1,5 @@
+crates:crate a { marks: [cold, hand-made, urgent] main: cold }
+crates:crate b { marks: [gift] route: [urgent, gift, urgent] }
+crates:crate c { marks: [lost, cold] }
+crates:crate d { route: [] }
+crates:crate e { marks: [hand-made] main: urgent }

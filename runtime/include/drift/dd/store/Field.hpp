@@ -1,6 +1,7 @@
 #ifndef DRIFTDOMAIN_DD_STORE_FIELD_HPP
 #define DRIFTDOMAIN_DD_STORE_FIELD_HPP
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -13,6 +14,7 @@
 #include <variant>
 #include <vector>
 
+#include "drift/dd/store/ByText.hpp"
 #include "drift/dd/store/Data.hpp"
 #include "drift/dd/store/Datum.hpp"
 #include "drift/dd/store/Ojson.hpp"
@@ -47,13 +49,16 @@ class FieldType {
   /// The member given a value as load reads it; false, and nothing changed, when it is not of the type.
   virtual bool write(void* member, const Ojson& value) const = 0;
   virtual void copy(void* member, const void* from) const = 0;
+  /// Why write refused a value, after the type's name: the first text its enum does not hold, and those it does; empty
+  /// when it is refused for more than that.
+  virtual std::string outside(const Ojson& value) const = 0;
 
  private:
   std::string text_;
 };
 
 /// The field type of a struct's `Member`: its `Value`, or an optional of it, read by `Parse`, the function the
-/// store's load reads it with. An enum's `words` are its values' texts in order.
+/// store's load reads it with. The `words` are the texts it takes, or each member of its collection: an enum's values.
 template <class Member, class Value, bool (*Parse)(const Ojson&, Value&)>
 class FieldOf : public FieldType {
  public:
@@ -61,12 +66,10 @@ class FieldOf : public FieldType {
 
   bool collection() const override { return kList || kMap; }
   Scalar value(const void* member) const override {
-    if constexpr (std::is_enum_v<Value>) return std::string_view(words_[static_cast<std::size_t>(of(member))]);
-    else return scalar(of(member));
+    return scalar(of(member));
   }
   Ojson json(const void* member) const override {
-    if constexpr (std::is_enum_v<Value>) return Ojson(words_[static_cast<std::size_t>(of(member))]);
-    else return Ojson(of(member));
+    return written(of(member));
   }
   std::size_t size(const void* member) const override {
     if constexpr (kList || kMap) return of(member).size();
@@ -83,15 +86,13 @@ class FieldOf : public FieldType {
     else return static_cast<void>(member), static_cast<void>(at), Scalar();
   }
   Ojson itemJson(const void* member, std::size_t at) const override {
-    if constexpr (kMap) return Ojson(place(member, at)->second);
+    if constexpr (kMap) return written(place(member, at)->second);
     else if constexpr (kBits) return Ojson(static_cast<bool>(*place(member, at)));
-    else if constexpr (kList) return Ojson(*place(member, at));
+    else if constexpr (kList) return written(*place(member, at));
     else return static_cast<void>(member), static_cast<void>(at), Ojson();
   }
   void give(const void* member, Datum& out, Room& room) const override {
-    if constexpr (std::is_enum_v<Value>) {
-      out.is(std::string_view(words_[static_cast<std::size_t>(of(member))]));
-    } else if constexpr (kMap) {
+    if constexpr (kMap) {
       Datum* items = room.take(2 * of(member).size());
       out.holds(Datum::Map, items, of(member).size());
       for (const auto& [key, value] : of(member)) {
@@ -113,6 +114,20 @@ class FieldOf : public FieldType {
     return true;
   }
   void copy(void* member, const void* from) const override { *static_cast<Member*>(member) = *static_cast<const Member*>(from); }
+  std::string outside(const Ojson& value) const override {
+    const auto unheld = [this](const Ojson& v) {
+      return v.is_string() && std::find(words_.begin(), words_.end(), v.get_ref<const std::string&>()) == words_.end();
+    };
+    if (words_.empty()) return {};
+    const Ojson* found = unheld(value) ? &value : nullptr;
+    if (value.is_structured())
+      for (const Ojson& v : value)
+        if (!found && unheld(v)) found = &v;
+    if (!found) return {};
+    std::string out = ": \"" + found->get<std::string>() + "\" is none of ";
+    for (std::size_t i = 0; i < words_.size(); ++i) out += (i ? ", " : "") + words_[i];
+    return out;
+  }
 
  private:
   // whether a type is a map, or a container: by overload, as GCC before 14 takes no member template specialized here
@@ -137,15 +152,42 @@ class FieldOf : public FieldType {
   }
   template <class T>
   static void datum(const T& value, Datum& out, Room& room) {
-    if constexpr (std::is_same_v<T, std::string>) out.is(std::string_view(value));
+    if constexpr (std::is_enum_v<T>) out.is(ByText::of(value));
+    else if constexpr (std::is_same_v<T, std::string>) out.is(std::string_view(value));
     else if constexpr (std::is_same_v<T, Ojson>) Data::of(value, out, room);
     else if constexpr (std::is_floating_point_v<T>) out.is(static_cast<double>(value));
     else if constexpr (std::is_same_v<T, std::int64_t>) out.is(value);
     else out.is(static_cast<bool>(value));  // a bool, or the bit of a vector of them
   }
+  // a value as a document writes it: an enum's as its text, alone or in a collection
+  template <class T>
+  static Ojson written(const T& value) {
+    if constexpr (std::is_enum_v<T>) {
+      return Ojson(std::string(ByText::of(value)));
+    } else if constexpr (decltype(keyed<T>(nullptr))::value) {
+      if constexpr (std::is_enum_v<typename T::mapped_type>) {
+        Ojson out = Ojson::object();
+        for (const auto& [key, member] : value) out[key] = written(member);
+        return out;
+      } else {
+        return Ojson(value);
+      }
+    } else if constexpr (decltype(filled<T>(nullptr))::value) {
+      if constexpr (std::is_enum_v<typename T::value_type>) {
+        Ojson out = Ojson::array();
+        for (const auto& member : value) out.push_back(written(member));
+        return out;
+      } else {
+        return Ojson(value);
+      }
+    } else {
+      return Ojson(value);
+    }
+  }
   template <class T>
   static Scalar scalar(const T& v) {
-    if constexpr (std::is_same_v<T, std::string>) return std::string_view(v);
+    if constexpr (std::is_enum_v<T>) return ByText::of(v);
+    else if constexpr (std::is_same_v<T, std::string>) return std::string_view(v);
     else if constexpr (std::is_same_v<T, std::int64_t> || std::is_same_v<T, double> || std::is_same_v<T, bool>) return v;
     else return static_cast<void>(v), Scalar();
   }

@@ -38,8 +38,8 @@ class TestParsers:
         b = p.parser(Attribute("m", "set<catalogue.mark>", False, None, False, None, "", inner_enums=other))
         assert a != b  # two domains' enums of one name are two types
         code = p.code()
-        assert 'if (!(s == "fragile" || s == "cold")) return false;' in code and 'if (!(s == "x")) return false;' in code
-        assert "std::set<std::string>& out" in code
+        assert 'if (s == "cold") { out = ::shop::CatalogueMark::cold; return true; }' in code and "out = ::other::CatalogueMark::x;" in code
+        assert "drift::dd::store::EnumSet<::shop::CatalogueMark>& out" in code
 
     def test_a_date_is_a_text_of_the_form_year_month_day(self):
         p = Parsers()

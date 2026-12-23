@@ -194,6 +194,13 @@ const char* shop_reads_and_writes_every_type(void) {
   OK(set_json(s, item, SHOP_FIELD_TAGS, "[\"sale\", \"new\", \"sale\"]"));
   OK(shop_get_json(s, item, SHOP_FIELD_TAGS, &text));
   HOLDS(is(text, "[\"new\",\"sale\"]"));
+  OK(set_json(s, item, SHOP_FIELD_MARKS, "[\"urgent\", \"cold\", \"hand-made\", \"cold\"]")); /* an enum's, by their texts */
+  OK(shop_get_json(s, item, SHOP_FIELD_MARKS, &text));
+  HOLDS(is(text, "[\"cold\",\"hand-made\",\"urgent\"]"));
+  REFUSED(SHOP_E_TYPE, set_json(s, item, SHOP_FIELD_MARKS, "[\"cold\", \"lost\"]"));
+  HOLDS(strcmp(shop_error(s), "IT-1.marks is not a set<mark>: \"lost\" is none of urgent, hand-made, cold") == 0);
+  OK(shop_item_text(s, item, SHOP_FIELD_MARKS, 1, &text));
+  HOLDS(is(text, "hand-made"));
   OK(set_json(s, item, SHOP_FIELD_STOCK, "{\"madrid\": 3, \"avila\": 1}"));
   OK(shop_item_key(s, item, SHOP_FIELD_STOCK, 1, &text));
   HOLDS(is(text, "madrid"));
