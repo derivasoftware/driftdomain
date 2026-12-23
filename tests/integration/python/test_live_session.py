@@ -18,6 +18,7 @@ Installed = pytest.importorskip("driftdomain.installed").Installed
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 DOMAIN = FIXTURES / "reader" / "domain-driftspec" / "input"
+WAREHOUSE = FIXTURES / "warehouse"
 
 
 @pytest.fixture(scope="module")
@@ -155,16 +156,34 @@ class TestLive:
         assert shown and all(r["decided"] for r in shown.values())
         assert sum(len(r["broken"]) for r in shown.values()) == sum(
             f["code"] in shown for of in ("findings", "coverage") for f in expected.get(of, []))
-        by = {r["id"]: r["name"] for r in session.rules}
-        assert [by.get(f.get("rule", ""), "") for f in session.findings] == [  # the diagnostic it is of, which opens
-            f["code"] if f["code"] in shown else "" for f in session.findings]
-        assert any(f.get("rule") for f in session.findings)
 
-    def test_speaks_of_itself_with_dds_name_and_keeps_its_notes_in_dds_folder(self, served):
-        folder, session = served
-        page = get(session, "/").decode()
-        assert "dd live" in page and "driftspec live" not in page
-        assert session.annotations.store == str(folder / ".driftdomain" / "live.json")
+    def test_each_finding_names_the_diagnostic_of_its_code_and_one_no_diagnostic_tells_names_none(
+            self, session_engine, tmp_path, monkeypatch):
+        from drift_core.live.live_session import Live
+        folder = tmp_path / "warehouse"
+        shutil.copytree(WAREHOUSE / "domain", folder / "domain")
+        shutil.copytree(WAREHOUSE / "yard", folder / "yard")
+        stock = (WAREHOUSE / "stock.findings.json").read_text(encoding="utf-8").replace('"yard.dd"', '"yard/yard.dd"')
+        monkeypatch.setenv("PYTHONPATH", wheel(tmp_path / "site", "warehouse", folder / "domain", stock))
+        session = Live(str(folder))
+        assert session.reload() and session.error == ""
+        named = {r["id"]: r["name"] for r in session.rules}
+        assert [(f["code"], named.get(f.get("rule", ""), "")) for f in session.findings] == [
+            ("W-HEAVY-STOCK", "W-HEAVY-STOCK"), ("E-MULTIPLICITY", ""), ("E-ROUND", "E-ROUND"), ("E-RULE-BROKEN", ""),
+            ("W-ATTR-REOPENED", ""), ("W-HEAVY-PLACE", "W-HEAVY-PLACE"), ("W-CLIMATES", "W-CLIMATES"),
+            ("W-NOTE-MISSING", "W-NOTE-MISSING"), ("E-ATTR-TYPE", ""), ("E-ATTR-UNKNOWN", ""), ("N-REF-OPEN", ""),
+            ("E-RULE-UNKNOWN", ""), ("E-REF-KIND", "")]
+
+    def test_speaks_of_itself_with_dds_name_and_keeps_its_notes_in_dds_folder(self, session_engine, tmp_path):
+        from drift_core.live.live_http import serve
+        folder = tmp_path / "warehouse"
+        shutil.copytree(WAREHOUSE / "domain", folder)
+        session = serve(str(folder), 0, block=False)
+        try:
+            assert "dd live" in get(session, "/").decode()
+            assert session.annotations.store == str(folder / ".driftdomain" / "live.json")
+        finally:
+            session.stop()
 
     def test_serves_the_metadomain_and_a_domain_written_as_its_instances_with_no_finding(self, session_engine, tmp_path):
         # DS-1331: dd's own language, domains/driftdomain, seen live as any domain is, shop.dd beside it

@@ -470,13 +470,13 @@ package driftdomain@driftdomain {
     }
 
     verification VER-01829-1 {
-      status: approved
+      status: draft
       @requirement REQ-01829-1
       title: Integration tests confirm each finding of a served session names the diagnostic of its code, one no diagnostic tells none, and that the page and the notes are called and kept as dd's
-      text: DS-1393. tests/fixtures/instances with a wheel's module; the driftspec domain served. tests/unit/python/test_live.py covers the case that found it, the first of its code, the rule it breaks and the words.
+      text: DS-1393. tests/fixtures/warehouse, its domain and its yard, with a wheel's module that finds stock.findings.json. tests/unit/python/test_live.py covers the case that found it, the first of its code, the rule it breaks and the words.
       method: test
       tests:
-        tests/integration/python/test_live_session.py::TestLive::test_shows_what_the_domains_wheel_finds_in_the_instances_beside_it_at_their_lines
+        tests/integration/python/test_live_session.py::TestLive::test_each_finding_names_the_diagnostic_of_its_code_and_one_no_diagnostic_tells_names_none
         tests/integration/python/test_live_session.py::TestLive::test_speaks_of_itself_with_dds_name_and_keeps_its_notes_in_dds_folder
     }
 
