@@ -327,10 +327,10 @@ TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedW
   EXPECT_EQ(drawn.at(row).at("label"), "owner-process: name?  «layer process-ownership»");
   const std::vector<Json> all = records(scene, "nodes", "node");
   EXPECT_EQ(all.at(drawn.at(row).at("parent").get<std::size_t>()).at("id"), "driftspec:artefacts.requirement");
-  // after the requirement's own attributes, before its refs
+  // after the requirement's own attributes, before its refs; what it inherits, being a concept, comes after (DS-1377)
   std::vector<std::string> kinds;
   for (const Json& n : all)
-    if (n.at("parent") == drawn.at(row).at("parent")) kinds.push_back(n.at("id") == row ? "layer" : n.at("stereotype").get<std::string>());
+    if (n.at("parent") == drawn.at(row).at("parent") && n.at("from") == -1) kinds.push_back(n.at("id") == row ? "layer" : n.at("stereotype").get<std::string>());
   const auto at = std::find(kinds.begin(), kinds.end(), "layer");
   ASSERT_NE(at, kinds.end());
   EXPECT_TRUE(std::all_of(kinds.begin(), at, [](const std::string& k) { return k == "attribute"; }));

@@ -50,5 +50,5 @@ TEST(TestSceneBuilder, LinksAnInheritedRefFromTheConceptsRowToo) {
   std::vector<std::string> owns;
   for (const Link& l : SceneBuilder(ir, none).build({}).links)
     if (l.kind == "owns") owns.push_back(l.from + " " + l.to + " " + l.multiplicity);
-  EXPECT_EQ(owns, (std::vector<std::string>{"zoo:m.animal#ref:young zoo:m.animal 0..*", "zoo:m.cat#ref:young zoo:m.animal 0..*"}));
+  EXPECT_EQ(owns, (std::vector<std::string>{"zoo:m.animal#ref:young zoo:m.animal *", "zoo:m.cat#ref:young zoo:m.animal *"}));
 }
