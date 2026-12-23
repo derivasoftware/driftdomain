@@ -25,6 +25,11 @@ class SceneWords {
   static const std::set<std::string>& reserved();
   /// The tags, every source the IR document's attributes say among them.
   static std::vector<drift::core::scene::SceneTag> tags(const Json& ir);
+  /// How dd's page is made (REQ-01827-1): a domain has boxes, diagnostics and rules, so those are its panels, a card's
+  /// tabs and a module's counts; `run`: whether what the domain finds in its data was given.
+  static drift::core::scene::SceneView view(bool run);
+  /// The look of a domain's own box, which no entity of the metadomain is.
+  static drift::core::scene::StyleSource style();
   /// A document that holds only the words, for driftcore's Vocabulary.
   static drift::core::scene::SceneDocument declared(const Json& ir);
 };

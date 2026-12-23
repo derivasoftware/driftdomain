@@ -65,6 +65,37 @@ std::vector<SceneTag> SceneWords::tags(const Json& ir) {
   return out;
 }
 
+drift::core::scene::SceneView SceneWords::view(bool run) {
+  using drift::core::scene::Draws;
+  using drift::core::scene::ListOf;
+  drift::core::scene::SceneView v;
+  v.tool = "dd";
+  v.perspectives = {{"structure", "structure", "what there is: the entities, what they hold and what they refer to"},
+                    {"logic", "logic", "what is checked: the diagnostics of the data and the rules of the design", Draws::Rules, "diagnostics"}};
+  v.buttons = {{"diagnostics", "diagnostics", "what is looked for in the data", Draws::Rules, "diagnostics"},
+               {"rules", "rules", "what the design keeps", Draws::Rules, "rules"}};
+  const std::string data = "They speak of the data";
+  v.panels = {{"diagnostics", "diagnostics", "hue-2", ListOf::Rules, {"diagnostic"},
+               run ? data + "." : data + ". None was run: it takes instances beside the domain and the domain's wheel."},
+              {"rules", "rules", "hue-6", ListOf::Rules, {"rule"}, "They speak of the design.", "driftdomain:"},
+              {"findings", "findings", "warn", ListOf::Findings},
+              {"conversation", "conversation", "agent", ListOf::Conversation}};
+  v.card = {{"contents", "contents", "hue-1", ListOf::Contents}, {"relations", "relations", "r-agg", ListOf::Relations}, v.panels[0], v.panels[1]};
+  for (std::size_t i : {2u, 3u}) v.card[i].lines = true;
+  v.card[2].note = v.card[3].note = "";
+  v.counts = {{"entities", "ENTITIES", "hue-1", ListOf::Contents},
+              {"diagnostics", "DIAGNOSTICS", "hue-2", ListOf::Rules, {"diagnostic"}, "", "", "diagnostics"},
+              {"rules", "RULES", "hue-6", ListOf::Rules, {"rule"}, "", "", "rules"}};
+  v.large = 3;
+  v.words = {{"box", "entity"},          {"boxes", "entities"},  {"diagnostics chip", "DIAG"}, {"package", "domain"}, {"row", "attribute"},
+             {"rows", "attributes"},     {"rules chip", "RULE"}, {"rules folded", "of dd's own, which every domain keeps"}};
+  return v;
+}
+
+drift::core::scene::StyleSource SceneWords::style() {
+  return {drift::core::scene::StyleLayer::Tool, "", 1, "kind domain: letter D, chip DOM\n"};
+}
+
 drift::core::scene::SceneDocument SceneWords::declared(const Json& ir) {
   drift::core::scene::SceneDocument d;
   d.kinds = kinds();

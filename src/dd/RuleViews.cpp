@@ -19,6 +19,7 @@ RuleViews::RuleViews(const Json& ir, bool run) {
   for (const Json& domain : SceneFacts::list(ir, "domains")) {
     for (const DecidedRule& one : decided) rule(one, SceneFacts::text(domain, "name"));
     checks(domain, lineage, run);
+    told(domain, run);
   }
 }
 
@@ -39,8 +40,9 @@ void RuleViews::rule(const DecidedRule& decided, const std::string& domain) {
   r.title = SceneFacts::text(decided.written, "title");
   r.scope = domain;
   for (const Json& m : SceneFacts::list(decided.written, "modules")) r.scope += (r.scope == domain ? ":" : ".") + m.get<std::string>();
-  for (const Json& clause : SceneFacts::list(decided.written, "clauses")) r.lines.emplace_back(clause.at(0).get<std::string>(), clause.at(1).get<std::string>());
   r.level = SceneFacts::text(decided.written, "severity") == "warning" ? "warning" : "error";
+  r.lines.emplace_back("severity", r.level);  // a rule that writes none is an error (REQ-01828-1)
+  for (const Json& clause : SceneFacts::list(decided.written, "clauses")) r.lines.emplace_back(clause.at(0).get<std::string>(), clause.at(1).get<std::string>());
   r.decided = decided.decided;
   place(decided.written, r);
   if (!own) r.file = decided.domain + ":" + r.file;  // no file of the reader's
@@ -56,19 +58,45 @@ void RuleViews::rule(const DecidedRule& decided, const std::string& domain) {
   rules_.push_back(std::move(r));
 }
 
+RuleView RuleViews::diagnostic(const Json& domain, const Json& code, const std::string& id) {
+  RuleView r;
+  r.id = id;
+  r.kind = "diagnostic";
+  r.name = SceneFacts::text(code, "code");
+  r.title = SceneFacts::text(code, "meaning");
+  const std::string severity = SceneFacts::text(code, "severity");
+  r.level = level(domain, severity);
+  if (!severity.empty()) r.lines.emplace_back("severity", severity);
+  return r;
+}
+
+void RuleViews::told(const Json& domain, bool run) {
+  const std::string name = SceneFacts::text(domain, "name");
+  for (const Json& code : SceneFacts::list(domain, "codes")) {
+    const std::string id = name + ":" + SceneFacts::text(code, "code");
+    if (std::any_of(rules_.begin(), rules_.end(), [&](const RuleView& r) { return r.id.compare(0, id.size() + 1, id + "#") == 0; })) continue;
+    RuleView r = diagnostic(domain, code, id);
+    r.decided = run;
+    r.state = "the tool tells it";
+    r.scope = name;
+    if (code.contains("fix")) r.lines.emplace_back("fix", CheckText::expression({{"lit", code.at("fix")}}));
+    place(code, r);
+    rules_.push_back(std::move(r));
+  }
+}
+
 void RuleViews::checks(const Json& domain, const Lineage& lineage, bool run) {
   const std::string name = SceneFacts::text(domain, "name");
   const auto unit = [&](const std::string& kind) { return kind.find(':') == std::string::npos ? ScenePlacer::id(name, kind) : kind; };
   int n = 0;
   for (const Json& check : SceneFacts::list(domain, "checks")) {
-    RuleView r;
-    r.id = name + ":" + SceneFacts::text(check, "code") + "#" + std::to_string(++n);
-    r.kind = "diagnostic";
+    Json code = check;  // what its code means and its fix are the code's, written once for all its cases
+    for (const Json& declared : SceneFacts::list(domain, "codes"))
+      if (SceneFacts::text(declared, "code") == SceneFacts::text(check, "code")) code.update(declared);
+    RuleView r = diagnostic(domain, code, name + ":" + SceneFacts::text(check, "code") + "#" + std::to_string(++n));
     r.decided = run;
-    r.name = SceneFacts::text(check, "code");
-    r.title = SceneFacts::text(check, "message");
-    r.lines = CheckText::lines(check);
-    r.level = level(domain, SceneFacts::text(check, "severity"));
+    for (auto& line : CheckText::lines(check)) r.lines.push_back(std::move(line));
+    if (code.contains("fix")) r.lines.emplace_back("fix", CheckText::expression({{"lit", code.at("fix")}}));
     place(check, r);
     std::vector<std::string> bound;  // the kinds of its bindings, those of a group's members among them
     for (const Json& b : SceneFacts::list(check, "for")) {

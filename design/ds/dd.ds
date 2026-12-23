@@ -2817,6 +2817,61 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.GivesARuleTheDomainWritesWithItsClausesAndWhatBreaksIt
     }
 
+    requirement REQ-01827-1 {
+      status: draft
+      @refines REQ-01675-1
+      title: dd scene shall declare its reader's page, made of what a domain has: its entities, its diagnostics and its rules
+      text:
+        The scene declares its page to driftcore (its REQ-01826-1): the name dd; the perspectives structure and logic,
+        the second opening the diagnostics; the panels diagnostics, rules, findings and conversation, each of the first
+        two saying what it speaks of, and the first once, above its list, that none was run when none was; the rules of
+        dd's metadomain folded behind one line, after the domain's own; on a box's card its contents, its relations, its
+        diagnostics and its rules, the last two with their logic; on a closed module how many entities, diagnostics and
+        rules it holds; and the words entity, attribute and domain for what the viewer calls a box, a row and a package.
+      rationale:
+        DS-1393: a page made for another tool offers a domain's reader requirements, tours and coverage a domain does not
+        have, and hides among them the diagnostics and the rules it does. The rules of the metadomain are the same for
+        every domain, so listed first they come between the reader and the domain's own.
+      tags: dd, scene, viewer
+    }
+
+    verification VER-01827-1 {
+      status: draft
+      @requirement REQ-01827-1
+      title: Unit and integration tests confirm the perspectives, panels, tabs and counts dd declares, the line that says no diagnostic was run only when none was, and the page of a domain's scene carrying them
+      text: DS-1393. tests/fixtures/scene/kennel.dd with and without its findings.
+      method: test
+      tests:
+        tests/unit/drift/dd/test_scene_words.cpp::TestSceneWords.DeclaresThePageOfADomain
+        tests/unit/drift/dd/test_scene_words.cpp::TestSceneWords.SaysNoDiagnosticWasRunOnlyWhenNoneWas
+        tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DeclaresItsPageAndSaysWhetherTheDiagnosticsWereRun
+    }
+
+    requirement REQ-01828-1 {
+      status: draft
+      @refines REQ-01790-1
+      title: dd scene shall give each diagnostic of a domain with what its code means, its severity, its logic and its fix, one no case tells among them
+      text:
+        Each case of a diagnostic is titled by the meaning of its code; its lines are its severity, its clauses and its
+        code's fix. A code with no case is a diagnostic of the layer too, on the domain, which says the tool tells it.
+        The first line of a rule of the design is its severity too.
+      rationale:
+        DS-1393: a reader who meets a code wants what it means, what is looked for and how it is put right, in one place.
+        A code with no case has no logic to show, and left out it would look as if the domain did not declare it.
+      tags: dd, scene, live, viewer, rules
+    }
+
+    verification VER-01828-1 {
+      status: draft
+      @requirement REQ-01828-1
+      title: Unit tests confirm a diagnostic's title, severity, clauses and fix, and a code with no case given once as the tool's to tell
+      text: DS-1393. Domains of a few lines.
+      method: test
+      tests:
+        tests/unit/drift/dd/test_rule_views.cpp::TestRuleViews.GivesADiagnosticItsMeaningItsSeverityItsLogicAndItsFix
+        tests/unit/drift/dd/test_rule_views.cpp::TestRuleViews.GivesACodeWithNoCaseOnceAsTheToolsToTell
+    }
+
     requirement REQ-01791-1 {
       status: approved
       @refines REQ-01675-1
@@ -4080,6 +4135,8 @@ package driftdomain@drift {
       + static kinds() -> std::vector<drift::core::scene::SceneKind>
       + static reserved() -> std::set<std::string> { @requirement REQ-01780-1 }   // the tags dd itself writes: no group takes their names
       + static tags(ir: Json) -> std::vector<drift::core::scene::SceneTag> { @requirement REQ-01798-1 }   // the mark and the groups in use, as filters
+      + static view(run: bool) -> drift::core::scene::SceneView { @requirement REQ-01827-1 }   // the reader's page; run: whether what the domain finds in its data was given
+      + static style() -> drift::core::scene::StyleSource { @requirement REQ-01827-1 }   // the domain's own box, which no entity of the metadomain is
       + static declared(ir: Json) -> drift::core::scene::SceneDocument
     }
 
@@ -4161,6 +4218,8 @@ package driftdomain@drift {
       @requirement REQ-01779-2
       - many rules_: std::vector<drift::core::scene::RuleView>
       - checks(domain: Json, lineage: Lineage, run: bool) -> void
+      - static diagnostic(domain: Json, code: Json, id: std::string) -> drift::core::scene::RuleView { @requirement REQ-01828-1 }   // what its code says of it
+      - told(domain: Json, run: bool) -> void { @requirement REQ-01828-1 }   // the codes no case tells
       - rule(decided: DecidedRule, domain: std::string) -> void { @requirement REQ-01790-1 }   // on the boxes of that domain
       - static reach(bound: std::vector<std::string>, lineage: Lineage) -> std::vector<drift::core::scene::RuleReach>
       - static level(domain: Json, severity: std::string) -> std::string

@@ -106,16 +106,22 @@ class TestLive:
         rules = {r["name"]: r for r in json.loads(get(session, "/state"))["rules"]}
         rule = rules["E-MSG-ARITY"]
         assert rule["lines"] == [
-            ["diagnostic", "E-MSG-ARITY"], ["for", "message m, o in m.calls"], ["where", "written(m.argc)"],
+            ["severity", "error"], ["for", "message m, o in m.calls"], ["where", "written(m.argc)"],
             ["holds", "count(o.params) = m.argc"],
-            ["message", '"{m} passes {m.argc} arguments to {o}, which takes another number."']]
+            ["message", '"{m} passes {m.argc} arguments to {o}, which takes another number."'],
+            ["fix", '"Match the arguments to the operation\'s parameters."']]
         assert (rule["scope"], rule["file"]) == ("driftspec:behaviour.message", "behaviour/message.dd")
         assert rules["ref-names-entities"]["file"] == "driftdomain:rules.dd"  # dd's own domain's, in no file of the folder
         for shown in rules.values():  # each line of each rule is in its file, from the line the rule begins on
+            if not shown["file"]:  # a code with no case: no logic, and the document says no place for it
+                assert shown["state"] == "the tool tells it" and {word for word, _ in shown["lines"]} <= {"severity", "fix"}
+                continue
             own = shown["file"].startswith("driftdomain:")
             file = FIXTURES.parents[1] / "domains" / "driftdomain" / shown["file"].split(":")[1] if own else folder / shown["file"]
             text = "\n".join(file.read_text(encoding="utf-8").split("\n")[shown["line"] - 1:])
             for word, clause in shown["lines"]:
+                if word in ("severity", "fix"):  # its code's, which may be written elsewhere
+                    continue
                 assert all(line.strip() in text for line in clause.split("\n")), (shown["name"], word)
 
     def test_lists_every_diagnostic_of_the_scene_with_those_over_a_trait_among_them(self, session_engine, tmp_path):
@@ -174,7 +180,7 @@ class TestLive:
             "concept-has-a-meaning": [(["c", "mute"], "warned.dd", 7)],
             "concept-stands-by-itself": [(["c", "customer"], "warned.dd", 5)],
             "concept-is-diagnosed": [(["c", "alone"], "warned.dd", 10)]}
-        assert rules["concept-is-diagnosed"]["lines"] == [["for", "entity c"], ["where", "c is concept"], ["holds", "d about c"]]
+        assert rules["concept-is-diagnosed"]["lines"] == [["severity", "warning"], ["for", "entity c"], ["where", "c is concept"], ["holds", "d about c"]]
         assert all(r["decided"] is False for r in session.rules if r["kind"] == "diagnostic")
 
     def test_warns_of_a_wheel_that_is_missing_or_of_another_version_and_tells_the_refusal_of_the_domains_own(

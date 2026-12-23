@@ -44,6 +44,45 @@ TEST_F(TestRuleViews, PutsAFindingOnTheCheckOfItsCodeThatCoversItsSubjectsKindAn
   EXPECT_EQ(views.rules()[1].breaches[0].node, "zoo:grounds.pen");
 }
 
+/// A code says what it means, how severe it is and how it is put right once, for all its cases (REQ-01828-1).
+TEST_F(TestRuleViews, GivesADiagnosticItsMeaningItsSeverityItsLogicAndItsFix) {
+  const Json document = drift::dd::Reader::documentOf({{"pets.dd", R"(domain pets {
+  entity dog : static { attribute name: text }
+  diagnostic E-DOG : error "a dog nobody named" fix "name it" { for dog d holds d.name matches ".+" message "{d} has no name" }
+}
+)"}}, true);
+  const RuleViews views(document, false);
+  ASSERT_EQ(views.rules().size(), 1u);
+  const drift::core::scene::RuleView& said = views.rules()[0];
+  EXPECT_EQ(said.name, "E-DOG");
+  EXPECT_EQ(said.title, "a dog nobody named");
+  EXPECT_EQ(said.level, "error");
+  EXPECT_EQ(said.state, "");
+  EXPECT_EQ(said.lines, (std::vector<std::pair<std::string, std::string>>{{"severity", "error"},
+                                                                          {"for", "dog d"},
+                                                                          {"holds", "d.name matches \".+\""},
+                                                                          {"message", "\"{d} has no name\""},
+                                                                          {"fix", "\"name it\""}}));
+}
+
+/// A code with no case has no logic: it is there all the same, for the tool that tells it (REQ-01828-1).
+TEST_F(TestRuleViews, GivesACodeWithNoCaseOnceAsTheToolsToTell) {
+  const Json document = drift::dd::Reader::documentOf({{"pets.dd", R"(domain pets {
+  entity dog : static { attribute name: text }
+  diagnostic E-DOG : error "a dog nobody named" { for dog d holds d.name matches ".+" message "{d} has no name" }
+  diagnostic W-DOG : warning "a dog whose papers were not printed" fix "print them"
+}
+)"}}, true);
+  const RuleViews views(document, false);
+  ASSERT_EQ(views.rules().size(), 2u);
+  const drift::core::scene::RuleView& told = views.rules()[1];
+  EXPECT_EQ(told.id, "pets:W-DOG");
+  EXPECT_EQ(told.kind, "diagnostic");
+  EXPECT_EQ(told.scope, "pets");
+  EXPECT_EQ(told.state, "the tool tells it");
+  EXPECT_EQ(told.lines, (std::vector<std::pair<std::string, std::string>>{{"severity", "warning"}, {"fix", "\"print them\""}}));
+}
+
 /// A rule of the design carries what was decided of it, on the boxes of its own domain (REQ-01790-1).
 TEST_F(TestRuleViews, GivesARuleOfTheDesignItsStateBesideTheDiagnostics) {
   const Json document = drift::dd::Reader::documentOf({{"pets.dd", R"(domain pets {
@@ -64,7 +103,7 @@ TEST_F(TestRuleViews, GivesARuleOfTheDesignItsStateBesideTheDiagnostics) {
   EXPECT_EQ(rule.kind, "rule");
   EXPECT_TRUE(rule.decided);
   EXPECT_EQ(rule.level, "error");
-  EXPECT_EQ(rule.lines, (std::vector<std::pair<std::string, std::string>>{{"for", "entity e"}, {"holds", "e items a"}}));
+  EXPECT_EQ(rule.lines, (std::vector<std::pair<std::string, std::string>>{{"severity", "error"}, {"for", "entity e"}, {"holds", "e items a"}}));
   std::set<std::string> on;
   for (const auto& reach : rule.applies) on.insert(reach.node);
   EXPECT_EQ(on, (std::set<std::string>{"pets:cat", "pets:dog"}));

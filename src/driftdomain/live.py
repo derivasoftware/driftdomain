@@ -62,6 +62,7 @@ class Entity:
     clauses: list[tuple[str, str]] = field(default_factory=list)
     decided: bool = True  # false: a diagnostic with no instances to run over, a rule dd cannot decide (DS-1379)
     applies: list[str] = field(default_factory=list)  # the units it speaks of
+    state: str = ""  # what is said of it while nothing breaks it, when the scene says so
 
 
 class Declarations:
@@ -142,6 +143,7 @@ class SceneRules:
         self.nodes: list[str] = [n[0] for n in scene.get("nodes", [])]
         self.root: str = root
         self.breaches: dict[str, list[Breach]] = {}
+        self.telling: dict[tuple[str, str], str] = {}  # the diagnostic each finding of the domain's module is of
         self.broken: list[Finding] = []  # of each breach of a rule of the design, on the box that breaks it (DS-1379)
         names = scene.get("fields", {})
         # a row a concept inherits (DS-1377), by the identity of the row it is where it is declared
@@ -160,20 +162,38 @@ class SceneRules:
             declarations.entities[identity] = Entity(identity, rule["kind"], rule["name"], Place(file, rule["line"], rule["line"]))
         entity = declarations.entities[identity]
         entity.kind = rule["kind"]
-        entity.fields = {"title": rule["title"]} if rule["kind"] == "rule" else entity.fields
-        entity.clauses = entity.clauses or [(word, text) for word, text in rule["lines"]]
+        entity.fields = {"title": rule["title"]}
+        entity.clauses = self.logic(rule, entity.clauses)
+        entity.state = rule.get("state", "")
         entity.scope = entity.scope or self.node(rule["scope"])
         entity.decided = rule.get("decided", True)
         entity.applies = [self.node(on[0]) for on in rule.get("applies", [])]
         folder = self.root if rule["kind"] == "diagnostic" else declarations.folder  # an instance's file, or the domain's
         self.breaches[identity] = [Breach([tuple(p) for p in b["bindings"]], [tuple(p) for p in b["witness"]],
                                           Place(os.path.normpath(os.path.join(folder, b["file"])), b["line"], b["line"])) for b in breaches]
+        if rule["kind"] == "diagnostic":  # which one tells a finding: its code and the instance
+            self.telling.update({(rule["name"], dict(map(tuple, b["bindings"])).get("subject", "")): identity for b in breaches})
+            self.telling.setdefault((rule["name"], ""), identity)
         if rule["kind"] == "rule":
             self.broken += [self.finding(rule, b, breach.location) for b, breach in zip(breaches, self.breaches[identity])]
 
+    @staticmethod
+    def logic(rule: dict, written: list[tuple[str, str]]) -> list[tuple[str, str]]:
+        """The lines a rule is shown with: its clauses as its file writes them, else as the scene says them. A diagnostic's
+        go between its severity and its fix, which are its code's and not the case's, and its code is its name."""
+        said = [(word, text) for word, text in rule["lines"]]
+        clauses = [(word, text) for word, text in written if word not in ("diagnostic", "severity", "fix")]
+        if not clauses or rule["kind"] == "rule":
+            return clauses or said
+        return [s for s in said if s[0] == "severity"] + clauses + [s for s in said if s[0] == "fix"]
+
     def finding(self, rule: dict, breach: dict, location: Place) -> Finding:
         bound = ", ".join(f"{variable} = {value}" for variable, value in breach["bindings"])
-        return Finding("rule-broken", rule["level"], f"{rule['name']}: {bound}: {rule['title']}", self.node(breach["node"]), location)
+        return Finding("rule-broken", rule["level"], f"{rule['name']}: {bound}: {rule['title']}", self.node(breach["node"]), location, rule["id"])
+
+    def teller(self, code: str, subject: str) -> str:
+        """The diagnostic a finding is of: the case that found it, else the first of its code; "" when none has it."""
+        return self.telling.get((code, subject)) or self.telling.get((code, ""), "")
 
     def node(self, index: int) -> str:
         return self.nodes[index] if index >= 0 else ""
@@ -200,6 +220,7 @@ class Finding:
     message: str
     subject: str
     location: Place
+    rule: str = ""  # the rule or the diagnostic it is of, which the session opens when it is pressed
 
 
 @dataclass
@@ -392,7 +413,8 @@ class Workspace:
         file = os.path.normpath(os.path.join(base, at["file"])) if at.get("file") else ""
         line = int(at.get("line", 0))
         return Finding(written.get("code", ""), written.get("severity", ""), written.get("message", ""),
-                       written.get("subject", ""), Place(file, line, line))
+                       written.get("subject", ""), Place(file, line, line),
+                       self.rules().teller(written.get("code", ""), written.get("subject", "")))
 
     def find(self, identity: str) -> Entity | None:
         """Where a node of the scene is written: its own declaration, that of the base or trait a concept inherits the row
@@ -438,6 +460,18 @@ def severities() -> list[dict]:
     return [{"name": "error", "editor": "error", "fails": True, "keptApart": False},
             {"name": "warning", "editor": "warning", "fails": False, "keptApart": False},
             {"name": "coverage", "editor": "information", "fails": False, "keptApart": True}]
+
+
+WORDS = ("domain uses module entity trait enum attribute ref tag tags concept rule diagnostic definition severity style drawn "
+         "instances for where never holds always if in not message fix note title rationale values inverse").split()
+
+
+def session() -> dict:
+    """What the session says of dd (drift_core.live.engine): how the page and the agent's server are called, what starts
+    one, the folder the notes are kept in, and the words a .dd is coloured by."""
+    return {"name": "dd live", "command": "dd-live", "folder": ".driftdomain",
+            "words": [rf"(?<![\w-])(?:{'|'.join(WORDS)})(?![\w-])"],  # a name may hold a word between hyphens: used-in
+            "ids": r"[EWI]-[A-Z][A-Z0-9-]*"}
 
 
 def render(workspace: str, diagram: str, form: str) -> str:
