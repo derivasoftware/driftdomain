@@ -174,6 +174,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdReadGivesItsDocumentWithNoError
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdCheckFindsNothingInADomainWrittenAsItsInstances
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdCheckFindsWhatABrokenDomainBreaks
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdCheckTakesADiagnosticOverATraitAndNoCycleNorGroupOfOne
         tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.DdSceneDrawsEveryKind
         tests/integration/python/test_live_session.py::TestLive::test_serves_the_metadomain_and_a_domain_written_as_its_instances_with_no_finding
     }
@@ -1437,6 +1438,7 @@ package driftdomain@drift {
     class DesignLanguage : drift::core::rules::IDomain {   // the metadomain as the core's evaluator reads a tool's language (DS-1379)
       @requirement REQ-01785-1
       + static kinds() -> std::set<std::string>
+      + static flags() -> std::set<std::string>
       + isKind(name: std::string) -> bool
       + isConstantKind(name: std::string) -> bool
       + isNamespaceKind(name: std::string) -> bool
@@ -3271,6 +3273,7 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.TheWarningsOfTheConceptsAreRulesOfTheMetadomain
         tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ADomainThatKeepsItsRulesIsToldNothing
         tests/integration/drift/dd/test_dd_domain_rules.cpp::TestDdDomainRules.ARuleThatNamesWhatDoesNotExistIsAnError
+        tests/integration/drift/dd/test_metadomain.cpp::TestMetadomain.HasEachWordTheRulesOfADesignRead
         tests/integration/python/test_rules_generate_nothing.py::test_a_domain_generates_the_same_with_its_rules_and_without
     }
 

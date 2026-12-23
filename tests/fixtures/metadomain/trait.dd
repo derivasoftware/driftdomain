@@ -1,0 +1,23 @@
+// Diagnostics over a trait, written as the metadomain's instances (DS-1204): dd reads one over each instance of the entities
+// that use it, a-binding; it refuses a cycle and a group of a trait, and so do a-cycle and a-group break the metadomain.
+driftdomain:kinds.trait dated {
+  name: "dated"
+}
+
+driftdomain:logic.binding a-binding {
+  variable: "d"
+  @kind dated
+}
+
+driftdomain:logic.cycle-binding a-cycle {
+  variable: "c"
+  ref: "next"
+  @kind dated
+}
+
+driftdomain:logic.group-binding a-group {
+  variable: "g"
+  member: "d"
+  key: "d.year"
+  @kind dated
+}

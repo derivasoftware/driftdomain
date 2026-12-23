@@ -21,13 +21,6 @@ namespace dd {
 namespace rules = drift::core::rules;
 namespace finding = drift::core::finding;
 
-namespace {
-
-const std::set<std::string> kFlags = {"concept", "abstract", "top", "ordered", "derived"};
-
-}  // namespace
-
-
 finding::Catalogue<finding::CodeId> DesignRules::catalogue() {
   std::vector<finding::CodeRow<finding::CodeId>> rows;
   for (std::size_t i = 0; i < rules::kRuleCodes; ++i) {
@@ -270,7 +263,7 @@ std::vector<rules::Literal> DesignRules::literals(const Json& written, const Wri
       one.name = SceneFacts::text(l, "relation");
     } else if (l.contains("is")) {
       one.name = SceneFacts::text(l, "is");
-      one.form = kFlags.count(one.name) ? Form::Flag : Form::Kind;
+      one.form = DesignLanguage::flags().count(one.name) ? Form::Flag : Form::Kind;
     } else if (l.contains("call")) {
       one.form = Form::Call;
       one.name = rule.domain + ":definition:" + SceneFacts::text(l, "call");

@@ -41,7 +41,7 @@ domain driftdomain {
     }
 
     entity binding : logic "a variable over every instance of a kind" {
-      ref kind -> kinds.entity [1] : names "the kind"
+      ref kind -> kinds.entity | kinds.trait [1] : names "the kind; a trait, in a diagnostic, for each entity that uses it (DS-1379)"
       attribute variable: name "the variable"
     }
 

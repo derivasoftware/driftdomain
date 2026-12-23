@@ -21,6 +21,11 @@ class DesignLanguage : public drift::core::rules::IDomain {
     static const std::set<std::string> kKinds = {"entity", "trait", "enum", "attribute", "ref", "module", "tag", "diagnostic"};
     return kKinds;
   }
+  /// What a rule asks of a thing with `is`, beside its kind: the marks its construct writes.
+  static const std::set<std::string>& flags() {
+    static const std::set<std::string> kFlags = {"concept", "abstract", "top", "ordered", "derived"};
+    return kFlags;
+  }
   bool isKind(const std::string& name) const override { return kinds().count(name) > 0; }
   bool isConstantKind(const std::string& name) const override { static_cast<void>(name); return false; }  // DesignRules reads every name already
   bool isNamespaceKind(const std::string& name) const override { static_cast<void>(name); return false; }
