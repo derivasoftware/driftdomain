@@ -667,6 +667,7 @@ if(NOT MSVC)
 endif()
 target_compile_definitions(test_c_layer PRIVATE DD_SHOP="${CMAKE_SOURCE_DIR}/tests/fixtures/capi/shop" DD_METADOMAIN="${CMAKE_SOURCE_DIR}/domains/driftdomain"
                                                 DD_META_INSTANCES="${CMAKE_SOURCE_DIR}/tests/fixtures/metadomain")
+target_compile_definitions(test_c_layer PRIVATE DD_SHOP_HEADER="${CMAKE_CURRENT_BINARY_DIR}/generated_shop_generated/shop.h")
 if(UNIX AND NOT APPLE AND CMAKE_NM)
   target_compile_definitions(test_c_layer PRIVATE DD_NM="${CMAKE_NM}" DD_SHOP_LIBRARY="$<TARGET_FILE:generated_shop_c>")
 endif()

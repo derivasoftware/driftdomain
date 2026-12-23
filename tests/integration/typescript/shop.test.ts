@@ -247,6 +247,13 @@ describe("the shop from TypeScript", () => {
     expect(store.report()).toBe('{\n  "findings": []\n}\n');
     store.delete(ana);
     expect(store.check().map((f) => [f.code, f.entity])).toEqual([["E-ORDER-NO-CUSTOMER", order], ["N-REF-OPEN", order]]);
+
+    // the document is of what the store holds now, whoever checked and when
+    new Customer(store, "ana");
+    expect(store.report()).toBe('{\n  "findings": []\n}\n');
+    const unchecked = await ShopStore.open(shop);
+    new Order(unchecked, "first");
+    expect(unchecked.report()).toContain("E-ORDER-NO-CUSTOMER");
   });
 
   test("the shop's instances find what dd check finds, byte for byte", async () => {
