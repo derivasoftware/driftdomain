@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <exception>
 #include <new>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -36,10 +37,15 @@ namespace store {
 /// store's structs' own and a ref is the names it writes, as in a document, so check() finds what dd check finds over the same
 /// data. A write keeps the relations settled; only what a new or a deleted instance makes other names name is resolved
 /// again, whole, at the next read of a relation. Every member refuses with a Refusal.
+/// The store's own tables are out of a caller's reach, and no member gives a way to them, so nothing is written that writes()
+/// does not count: what a face keeps and whether a check still stands rest on it (DS-1381). A class derived from this one
+/// reaches the tables, and writes none.
 template <class Store>
-class Live : public Store {
+class Live : protected Store {
  public:
   using Entity = std::uint32_t;
+  using Store::failing;
+  using Store::keptApart;
 
   // ---- entities --------------------------------------------------------------------------------------------------
   Entity create(int kind, std::string_view name) {
@@ -148,12 +154,6 @@ class Live : public Store {
   }
 
   // ---- fields ----------------------------------------------------------------------------------------------------
-  /// The field, with a value; its member is the store's own.
-  Field read(Entity e, int field) {
-    const Field f = settledField(e, field);
-    if (!this->at(idOf(e)).present.count(field - 1)) throw Refusal(Status::Absent, valueless(e, field));
-    return f;
-  }
   template <class T>
   T get(Entity e, int field) {
     const Field f = read(e, field);
@@ -312,6 +312,7 @@ class Live : public Store {
   /// The free checks, the rules and the checks of the domains over what the store holds now; how many findings, in the
   /// order of dd check's document. They stay until the next check.
   std::size_t check() {
+    checked_.reset();
     this->findings.clear();
     try {
       again();
@@ -325,14 +326,20 @@ class Live : public Store {
       stale_ = true;
       throw;
     }
+    checked_ = writes_;
     return this->findings.size();
   }
+  /// One of the last check's findings, whatever was written after it.
   const StoreFinding& finding(std::size_t at) const {
-    if (at >= this->findings.size()) throw Refusal(Status::Argument, "no finding " + std::to_string(at));
+    if (at >= this->findings.size()) throw Refusal(Status::Argument, "no finding " + std::to_string(at) + (checked_ ? "" : ": the store has not been checked"));
     return this->findings[at];
   }
-  /// The last check's findings as dd check writes them, kept until the next one is asked for.
-  std::string_view findingsJson() { return document_ = this->document(); }
+  /// The findings of what the store holds now as dd check writes them, kept until the next one is asked for: checked first
+  /// when nobody has, or when something was written since, so no old answer passes for this one (DS-1381).
+  std::string_view findingsJson() {
+    if (checked_ != writes_) check();
+    return document_ = this->document();
+  }
 
   // ---- another store --------------------------------------------------------------------------------------------
   /// The store as one text, kept until the next JSON is asked for (Image, DS-1373).
@@ -424,6 +431,12 @@ class Live : public Store {
   Field settledField(Entity e, int field) {
     const Field f = fieldOf(idOf(e), field);
     if (f.held && (stale_ || unheld_)) refresh(true);
+    return f;
+  }
+  // the field, with a value; its member is the store's own
+  Field read(Entity e, int field) {
+    const Field f = settledField(e, field);
+    if (!this->at(idOf(e)).present.count(field - 1)) throw Refusal(Status::Absent, valueless(e, field));
     return f;
   }
   Field fieldOf(int id, int field) { return found(this->field(id, field - 1), id, "field", field); }
@@ -582,6 +595,7 @@ class Live : public Store {
   bool stale_ = false;   // a name may name another instance than its relation holds
   bool unheld_ = false;  // a held value may come from another holder
   std::uint64_t writes_ = 0;
+  std::optional<std::uint64_t> checked_;  // the writes there had been at the last check; none before one
   Room room_;  // the members of the last value given whole
   std::string error_;
   std::string json_;
