@@ -487,12 +487,6 @@ frozen, ==, hash, repr, properties, real inheritance (isinstance works).
 Object layout (capi): [PyObject_HEAD][value*][a slot per field and property][the C++ value];
 a field's Python value is built on its first read and kept in its slot.
 
-Measured on parcels (50k requirements, against Pydantic): model_validate 15.7x faster,
-model_dump(json) 3.7x, check() 7x, hash 3.5x, reading fields on par; no growth over
-1M create/read/copy/dump rounds.
-
-Spike, 2026-10-26: local only.
-
 ## Licence
 
 Apache License 2.0 ([`LICENSE`](LICENSE)), copyright 2026 ARGOSQA SLU (deriva). The third-party code compiled into what

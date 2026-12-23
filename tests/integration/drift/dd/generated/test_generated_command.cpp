@@ -1,6 +1,6 @@
 // A generated domain's command, <target>_check, prints over an instance document the findings document its store
 // writes through the runtime (drift::dd::store): the engine's, byte for byte (DS-966). DD_GENERATED_CHECK is the
-// command built for the parcels domain read from its .dd, DD_GENERATED_PROOF the folder of the parcels proof.
+// command built for the parcels domain read from its .dd, DD_GENERATED_WEEK the folder of a week of it.
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -23,10 +23,10 @@ class TestGeneratedCommand : public ::testing::Test {
 };
 
 TEST_F(TestGeneratedCommand, PrintsTheEnginesFindingsDocumentThroughTheRuntime) {
-  const fs::path proof(DD_GENERATED_PROOF);
-  const auto [out, status] = Shell::run("\"" DD_GENERATED_CHECK "\" \"" + (proof / "parcels-proof.instances.json").string() + "\"");
+  const fs::path week(DD_GENERATED_WEEK);
+  const auto [out, status] = Shell::run("\"" DD_GENERATED_CHECK "\" \"" + (week / "parcels-week.instances.json").string() + "\"");
   EXPECT_EQ(status, 1);  // its findings hold an error: exit 1 after writing them, as dd check (DS-963)
-  EXPECT_EQ(out, text(proof / "parcels.findings.json"));
+  EXPECT_EQ(out, text(week / "parcels.findings.json"));
 }
 
 TEST_F(TestGeneratedCommand, RefusesADocumentItCannotRead) {

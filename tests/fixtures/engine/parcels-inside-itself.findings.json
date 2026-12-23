@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "code": "E-PARCEL-NO-CYCLE",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 is inside itself",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "E-PARCEL-NO-CYCLE",
+      "severity": "error",
+      "subject": "parcels:PK-0002",
+      "message": "PK-0002 is inside itself",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ]
+}

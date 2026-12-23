@@ -1,0 +1,210 @@
+{
+  "findings": [
+    {
+      "code": "W-NO-LORRY",
+      "severity": "warning",
+      "subject": "",
+      "message": "There are vans and no lorry: nothing comes from another town."
+    },
+    {
+      "code": "E-FLEET.VEHICLE-SEATS-COUNTED",
+      "severity": "error",
+      "subject": "depots:V-02",
+      "message": "V-02: count its seats from 1",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 5
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "depots:V-03",
+      "message": "V-03.tows names V-99, which nothing loaded declares",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-TOO-HEAVY",
+      "severity": "warning",
+      "subject": "depots:V-03",
+      "message": "V-03 (heavy) serves the zones of mill, which bears middle.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-TOWS-NOTHING",
+      "severity": "warning",
+      "subject": "depots:V-03",
+      "message": "V-03 tows 'V-99', which no depot has.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-ZONE-NAME",
+      "severity": "warning",
+      "subject": "depots:V-03",
+      "message": "Zone 'Bad_Zone' of V-03 is written in small letters, with hyphens.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-ZONE-NAME",
+      "severity": "warning",
+      "subject": "depots:V-03",
+      "message": "Zone 'also bad' of V-03 is written in small letters, with hyphens.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 9
+      }
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "depots:V-04",
+      "message": "V-04 writes colour, which depots:fleet.van does not declare",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 13
+      }
+    },
+    {
+      "code": "N-VEHICLE-PLANNED",
+      "severity": "note",
+      "subject": "depots:V-04",
+      "message": "V-04 is planned, not on the road yet.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 13
+      }
+    },
+    {
+      "code": "W-STRAY-FIELD",
+      "severity": "warning",
+      "subject": "depots:V-04",
+      "message": "A vehicle's card has no box for 'colour'.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 13
+      }
+    },
+    {
+      "code": "W-CREW-IN-TWO-PLACES",
+      "severity": "warning",
+      "subject": "depots:T-01",
+      "message": "The crew of T-01 is in two places.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 17
+      }
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "depots:T-04",
+      "message": "T-04 writes badge, which depots:rota.turn does not declare",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 29
+      }
+    },
+    {
+      "code": "W-STRAY-FIELD",
+      "severity": "warning",
+      "subject": "depots:T-04",
+      "message": "A turn's card has no box for 'badge'.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 29
+      }
+    },
+    {
+      "code": "W-CREW-IN-TWO-PLACES",
+      "severity": "warning",
+      "subject": "depots:T-06",
+      "message": "The crew of T-06 is in two places.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 37
+      }
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "depots:T-08",
+      "message": "T-08 writes badge, which depots:rota.turn does not declare",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 45
+      }
+    },
+    {
+      "code": "E-TURN-LOST",
+      "severity": "error",
+      "subject": "depots:T-09",
+      "message": "T-09 drives or starts at what there is not.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 49
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "depots:T-09",
+      "message": "T-09.drives names V-77, which nothing loaded declares",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 49
+      }
+    },
+    {
+      "code": "N-TURN-PLANNED",
+      "severity": "note",
+      "subject": "depots:T-09",
+      "message": "T-09 is still planned.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 49
+      }
+    },
+    {
+      "code": "W-DEPOT-IN-NO-TOWN",
+      "severity": "warning",
+      "subject": "depots:mill",
+      "message": "mill is in the folder of all the towns: move it to its own.",
+      "location": {
+        "file": "towns/mill.json",
+        "line": 53
+      }
+    },
+    {
+      "code": "W-NO-GATE",
+      "severity": "warning",
+      "subject": "depots:quay",
+      "message": "quay has no gate.",
+      "location": {
+        "file": "towns/quay/quay.json",
+        "line": 57
+      }
+    },
+    {
+      "code": "W-ZONE-NAME",
+      "severity": "warning",
+      "subject": "depots:quay",
+      "message": "Zone 'Port' of quay is written in small letters, with hyphens.",
+      "location": {
+        "file": "towns/quay/quay.json",
+        "line": 57
+      }
+    }
+  ]
+}

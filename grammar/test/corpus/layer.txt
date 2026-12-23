@@ -2,10 +2,10 @@
 A layer joining two domains
 ========================================================================
 
-layer design-traceability uses parcels, driftspec {
-  relation satisfies : traces {
-    from driftspec:class      many
-    to   parcels:requirement    many
+layer shop-parcels uses shop, parcels {
+  relation sent-as : traces {
+    from shop:order        many
+    to   parcels:parcel    many
   }
 }
 

@@ -1,5 +1,5 @@
-// dd check, end to end: a domain read from its .dd files through driftcore, run on the PoC's proof instances, gives
-// the PoC's parcels golden byte for byte; a domain that prints one code with two severities is refused (DS-598).
+// dd check, end to end: a domain read from its .dd files through driftcore, run on a week of a parcel company, gives
+// its golden byte for byte; a domain that prints one code with two severities is refused (DS-598).
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -26,26 +26,26 @@ class TestCheckDomains : public ::testing::Test {
 };
 
 TEST_F(TestCheckDomains, ChecksADomainReadFromItsDdFilesAsThePocsEngine) {
-  const fs::path proof = fs::path(DD_ENGINE_FIXTURES) / "proof";
+  const fs::path week = fs::path(DD_ENGINE_FIXTURES) / "parcels-week";
   std::ostringstream out;
   std::ostringstream err;
   const int code = support::EngineCheck::run(
-      {(fs::path(DD_FIXTURES) / "domain-parcels" / "input").string(), (proof / "parcels-proof.instances.json").string()}, out, err);
+      {(fs::path(DD_FIXTURES) / "domain-parcels" / "input").string(), (week / "parcels-week.instances.json").string()}, out, err);
   // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
   EXPECT_EQ(code, 1) << err.str();
-  EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
+  EXPECT_EQ(out.str(), text(week / "parcels.findings.json"));
 }
 
 TEST_F(TestCheckDomains, ChecksADomainDocumentAsThePocsEngine) {
-  const fs::path proof = fs::path(DD_ENGINE_FIXTURES) / "proof";
+  const fs::path week = fs::path(DD_ENGINE_FIXTURES) / "parcels-week";
   std::ostringstream ir;
   std::ostringstream err;
   ASSERT_EQ(drift::dd::Commands::run({"read", (fs::path(DD_FIXTURES) / "domain-parcels" / "input").string()}, ir, err), 0) << err.str();
   const fs::path written = fs::path(::testing::TempDir()) / "parcels.ir.json";
   std::ofstream(written, std::ios::binary) << ir.str();
   std::ostringstream out;
-  EXPECT_EQ(support::EngineCheck::run({written.string(), (proof / "parcels-proof.instances.json").string()}, out, err), 1) << err.str();
-  EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
+  EXPECT_EQ(support::EngineCheck::run({written.string(), (week / "parcels-week.instances.json").string()}, out, err), 1) << err.str();
+  EXPECT_EQ(out.str(), text(week / "parcels.findings.json"));
 }
 
 // the driftspec domain (driftspec's domains/driftspec at driftspec.pin, DS-968, DS-1190) loads in the engine, not only in the reader: a
@@ -120,7 +120,7 @@ TEST_F(TestCheckDomainsRefuses, ACodePrintedWithTwoSeverities) {
   std::ostringstream out;
   std::ostringstream err;
   const int code = support::EngineCheck::run(
-      {(dir / "refused" / "code-two-severities.ir.json").string(), (dir / "empty.json").string()}, out, err);
+      {(dir / "refused" / "one-code-two-severities.ir.json").string(), (dir / "empty.json").string()}, out, err);
   EXPECT_EQ(code, 2);
   EXPECT_EQ(err.str(), "dd: code W-LEFT-BEHIND is declared warning and error\n");
   EXPECT_EQ(out.str(), "");

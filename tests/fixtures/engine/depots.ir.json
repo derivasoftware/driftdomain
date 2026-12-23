@@ -1,0 +1,1088 @@
+{
+  "ir": "dd-ir/0",
+  "bases": {
+    "entities": [
+      "static",
+      "dynamic",
+      "logic",
+      "view",
+      "finding"
+    ],
+    "relations": [
+      "relation",
+      "of",
+      "constrains",
+      "traces",
+      "shows",
+      "about",
+      "raised-by"
+    ]
+  },
+  "traits": [
+    {
+      "name": "kept",
+      "enums": [
+        {
+          "name": "state",
+          "values": [
+            "planned",
+            "open",
+            "closed"
+          ]
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": {
+            "enum": "state"
+          },
+          "optional": false,
+          "default": "planned",
+          "rules": []
+        }
+      ],
+      "transitions": [
+        {
+          "attribute": "state",
+          "edges": [
+            [
+              "planned",
+              "open"
+            ],
+            [
+              "open",
+              "closed"
+            ],
+            [
+              "closed",
+              "open"
+            ]
+          ]
+        }
+      ],
+      "rules": []
+    }
+  ],
+  "domains": [
+    {
+      "name": "depots",
+      "uses": [],
+      "enums": [
+        {
+          "name": "tonnage",
+          "values": [
+            "light",
+            "middle",
+            "heavy"
+          ]
+        },
+        {
+          "name": "rota.hours",
+          "values": [
+            "day",
+            "night"
+          ]
+        }
+      ],
+      "traits": [],
+      "entities": [
+        {
+          "name": "fleet.lorry",
+          "parent": "fleet.vehicle",
+          "traits": [],
+          "module": [
+            "fleet"
+          ],
+          "name_pattern": "^L-\\d{2,}$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "fleet.van",
+          "parent": "fleet.vehicle",
+          "traits": [],
+          "module": [
+            "fleet"
+          ],
+          "name_pattern": "^V-\\d{2,}$",
+          "attributes": [],
+          "refs": [],
+          "rules": []
+        },
+        {
+          "name": "fleet.vehicle",
+          "parent": "static",
+          "traits": [
+            "kept"
+          ],
+          "module": [
+            "fleet"
+          ],
+          "attributes": [
+            {
+              "name": "plate",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "zones",
+              "type": "set<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            },
+            {
+              "name": "tonnage",
+              "type": {
+                "enum": "tonnage"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "seats",
+              "type": "int",
+              "optional": true,
+              "rules": [
+                {
+                  "name": "seats-counted",
+                  "severity": "error",
+                  "expr": {
+                    "op": ">=",
+                    "l": {
+                      "path": [
+                        "seats"
+                      ]
+                    },
+                    "r": {
+                      "lit": 1
+                    }
+                  },
+                  "message": "{name}: count its seats from 1"
+                }
+              ]
+            },
+            {
+              "name": "electric",
+              "type": "bool",
+              "optional": false,
+              "default": false,
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "tows",
+              "target": "fleet.vehicle",
+              "min": 0,
+              "max": null,
+              "base": "of",
+              "inverse": "towed-by",
+              "rules": []
+            }
+          ],
+          "rules": [],
+          "order": [
+            "plate",
+            "zones",
+            "state",
+            "tonnage",
+            "seats",
+            "electric",
+            "tows"
+          ]
+        },
+        {
+          "name": "rota.turn",
+          "parent": "dynamic",
+          "traits": [
+            "kept"
+          ],
+          "module": [
+            "rota"
+          ],
+          "name_pattern": "^T-\\d{2,}$",
+          "attributes": [
+            {
+              "name": "hours",
+              "type": {
+                "enum": "rota.hours"
+              },
+              "optional": false,
+              "default": "day",
+              "rules": []
+            },
+            {
+              "name": "crew",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [
+            {
+              "name": "drives",
+              "target": "fleet.vehicle",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "driven-in",
+              "rules": []
+            },
+            {
+              "name": "starts-at",
+              "target": "yard.depot",
+              "min": 0,
+              "max": 1,
+              "base": "depends",
+              "inverse": "turns",
+              "rules": []
+            }
+          ],
+          "rules": []
+        },
+        {
+          "name": "yard.depot",
+          "parent": "static",
+          "traits": [
+            "kept"
+          ],
+          "module": [
+            "yard"
+          ],
+          "name_pattern": "^[a-z]+\\d*$",
+          "attributes": [
+            {
+              "name": "address",
+              "type": "text",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "zones",
+              "type": "set<text>",
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "tonnage",
+              "type": {
+                "enum": "tonnage"
+              },
+              "optional": false,
+              "rules": []
+            },
+            {
+              "name": "gates",
+              "type": "list<text>",
+              "optional": false,
+              "default": [],
+              "rules": []
+            }
+          ],
+          "refs": [],
+          "rules": []
+        }
+      ],
+      "checks": [
+        {
+          "code": "W-LORRY-IDLE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "l",
+              "entity": "fleet.lorry"
+            }
+          ],
+          "where": {
+            "op": "==",
+            "l": {
+              "path": [
+                "l",
+                "state"
+              ]
+            },
+            "r": {
+              "enum": "open"
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "l",
+                    "driven-in"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{l} is on the road and no turn drives it."
+        },
+        {
+          "code": "W-NO-LORRY",
+          "severity": "warning",
+          "for": [],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "and",
+              "l": {
+                "quant": "any",
+                "entity": "fleet.van",
+                "var": "v"
+              },
+              "r": {
+                "op": "not",
+                "e": {
+                  "quant": "any",
+                  "entity": "fleet.lorry",
+                  "var": "l"
+                }
+              }
+            }
+          },
+          "message": "There are vans and no lorry: nothing comes from another town."
+        },
+        {
+          "code": "N-VEHICLE-PLANNED",
+          "severity": "note",
+          "for": [
+            {
+              "var": "v",
+              "entity": "fleet.vehicle"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "in",
+              "l": {
+                "path": [
+                  "v",
+                  "state"
+                ]
+              },
+              "r": {
+                "lit": [
+                  "planned"
+                ]
+              }
+            }
+          },
+          "message": "{v} is {v.state}, not on the road yet."
+        },
+        {
+          "code": "W-TOWS-NOTHING",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "fleet.vehicle"
+            },
+            {
+              "var": "w",
+              "in": {
+                "path": [
+                  "v",
+                  "tows"
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "!=",
+            "l": {
+              "path": [
+                "v",
+                "state"
+              ]
+            },
+            "r": {
+              "enum": "closed"
+            }
+          },
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "resolved",
+              "args": [
+                {
+                  "path": [
+                    "w"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{v} tows '{w}', which no depot has."
+        },
+        {
+          "code": "W-ZONE-NAME",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "fleet.vehicle"
+            },
+            {
+              "var": "z",
+              "in": {
+                "path": [
+                  "v",
+                  "zones"
+                ]
+              }
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "matches",
+              "args": [
+                {
+                  "path": [
+                    "z"
+                  ]
+                },
+                {
+                  "lit": "^[a-z]+(-[a-z0-9]+)*$"
+                }
+              ]
+            }
+          },
+          "message": "Zone '{z}' of {v} is written in small letters, with hyphens."
+        },
+        {
+          "code": "W-STRAY-FIELD",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "fleet.vehicle"
+            },
+            {
+              "var": "k",
+              "in": {
+                "call": "unknown",
+                "args": [
+                  {
+                    "path": [
+                      "v"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "message": "A vehicle's card has no box for '{k}'."
+        },
+        {
+          "code": "W-TOO-HEAVY",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "v",
+              "entity": "fleet.vehicle"
+            },
+            {
+              "var": "d",
+              "entity": "yard.depot"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "!=",
+              "l": {
+                "path": [
+                  "v",
+                  "state"
+                ]
+              },
+              "r": {
+                "enum": "closed"
+              }
+            },
+            "r": {
+              "call": "intersects",
+              "args": [
+                {
+                  "path": [
+                    "v",
+                    "zones"
+                  ]
+                },
+                {
+                  "path": [
+                    "d",
+                    "zones"
+                  ]
+                }
+              ]
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": ">",
+              "l": {
+                "path": [
+                  "v",
+                  "tonnage"
+                ]
+              },
+              "r": {
+                "path": [
+                  "d",
+                  "tonnage"
+                ]
+              }
+            }
+          },
+          "message": "{v} ({v.tonnage}) serves the zones of {d}, which bears {d.tonnage}."
+        },
+        {
+          "code": "E-TURN-LOST",
+          "severity": "error",
+          "for": [
+            {
+              "var": "t",
+              "entity": "rota.turn"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "if",
+              "args": [
+                {
+                  "op": "and",
+                  "l": {
+                    "call": "written",
+                    "args": [
+                      {
+                        "path": [
+                          "t",
+                          "drives"
+                        ]
+                      }
+                    ]
+                  },
+                  "r": {
+                    "call": "empty",
+                    "args": [
+                      {
+                        "path": [
+                          "t",
+                          "drives"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "lit": true
+                },
+                {
+                  "op": "and",
+                  "l": {
+                    "call": "written",
+                    "args": [
+                      {
+                        "path": [
+                          "t",
+                          "starts-at"
+                        ]
+                      }
+                    ]
+                  },
+                  "r": {
+                    "call": "empty",
+                    "args": [
+                      {
+                        "path": [
+                          "t",
+                          "starts-at"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "message": "{t} drives or starts at what there is not."
+        },
+        {
+          "code": "N-TURN-PLANNED",
+          "severity": "note",
+          "for": [
+            {
+              "var": "t",
+              "entity": "rota.turn"
+            }
+          ],
+          "where": {
+            "call": "written",
+            "args": [
+              {
+                "path": [
+                  "t",
+                  "state"
+                ]
+              }
+            ]
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "path": [
+                  "t",
+                  "state"
+                ]
+              },
+              "r": {
+                "enum": "planned"
+              }
+            }
+          },
+          "message": "{t} is still {t.state}."
+        },
+        {
+          "code": "W-CREW-IN-TWO-PLACES",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "t",
+              "entity": "rota.turn"
+            }
+          ],
+          "where": {
+            "op": "and",
+            "l": {
+              "op": "not",
+              "e": {
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "t",
+                      "crew"
+                    ]
+                  }
+                ]
+              }
+            },
+            "r": {
+              "op": "not",
+              "e": {
+                "call": "crew-before",
+                "args": [
+                  {
+                    "path": [
+                      "t"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "var": "o",
+              "entity": "rota.turn",
+              "quant": "any",
+              "where": {
+                "op": "and",
+                "l": {
+                  "call": "same",
+                  "args": [
+                    {
+                      "path": [
+                        "o",
+                        "crew"
+                      ]
+                    },
+                    {
+                      "path": [
+                        "t",
+                        "crew"
+                      ]
+                    }
+                  ]
+                },
+                "r": {
+                  "call": "if",
+                  "args": [
+                    {
+                      "op": "!=",
+                      "l": {
+                        "call": "targets",
+                        "args": [
+                          {
+                            "path": [
+                              "o",
+                              "drives"
+                            ]
+                          }
+                        ]
+                      },
+                      "r": {
+                        "call": "targets",
+                        "args": [
+                          {
+                            "path": [
+                              "t",
+                              "drives"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "lit": true
+                    },
+                    {
+                      "op": "!=",
+                      "l": {
+                        "call": "targets",
+                        "args": [
+                          {
+                            "path": [
+                              "o",
+                              "starts-at"
+                            ]
+                          }
+                        ]
+                      },
+                      "r": {
+                        "call": "targets",
+                        "args": [
+                          {
+                            "path": [
+                              "t",
+                              "starts-at"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "message": "The crew of {t} is in two places."
+        },
+        {
+          "code": "W-STRAY-FIELD",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "t",
+              "entity": "rota.turn"
+            },
+            {
+              "var": "k",
+              "in": {
+                "call": "unknown",
+                "args": [
+                  {
+                    "path": [
+                      "t"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "where": {
+            "op": "!=",
+            "l": {
+              "path": [
+                "t",
+                "state"
+              ]
+            },
+            "r": {
+              "enum": "closed"
+            }
+          },
+          "message": "A turn's card has no box for '{k}'."
+        },
+        {
+          "code": "W-DEPOT-IN-NO-TOWN",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "yard.depot"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "op": "==",
+              "l": {
+                "call": "folder",
+                "args": [
+                  {
+                    "path": [
+                      "d"
+                    ]
+                  }
+                ]
+              },
+              "r": {
+                "lit": "towns"
+              }
+            }
+          },
+          "message": "{d} is in the folder of all the towns: move it to its own."
+        },
+        {
+          "code": "W-NO-GATE",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "yard.depot"
+            }
+          ],
+          "assert": {
+            "mode": "never",
+            "expr": {
+              "call": "empty",
+              "args": [
+                {
+                  "path": [
+                    "d",
+                    "gates"
+                  ]
+                }
+              ]
+            }
+          },
+          "message": "{d} has no gate."
+        },
+        {
+          "code": "W-ZONE-NAME",
+          "severity": "warning",
+          "for": [
+            {
+              "var": "d",
+              "entity": "yard.depot"
+            },
+            {
+              "var": "z",
+              "in": {
+                "path": [
+                  "d",
+                  "zones"
+                ]
+              }
+            }
+          ],
+          "assert": {
+            "mode": "always",
+            "expr": {
+              "call": "matches",
+              "args": [
+                {
+                  "path": [
+                    "z"
+                  ]
+                },
+                {
+                  "lit": "^[a-z]+(-[a-z0-9]+)*$"
+                }
+              ]
+            }
+          },
+          "message": "Zone '{z}' of {d} is written in small letters, with hyphens."
+        }
+      ],
+      "words": {
+        "fleet.lorry": "lorry",
+        "fleet.van": "van",
+        "rota.turn": "turn",
+        "yard.depot": "depot"
+      },
+      "codes": [
+        {
+          "code": "W-LORRY-IDLE",
+          "severity": "warning"
+        },
+        {
+          "code": "W-NO-LORRY",
+          "severity": "warning"
+        },
+        {
+          "code": "E-VEHICLE-SEATS",
+          "severity": "error"
+        },
+        {
+          "code": "N-VEHICLE-PLANNED",
+          "severity": "note"
+        },
+        {
+          "code": "W-TOWS-NOTHING",
+          "severity": "warning"
+        },
+        {
+          "code": "W-ZONE-NAME",
+          "severity": "warning"
+        },
+        {
+          "code": "W-STRAY-FIELD",
+          "severity": "warning"
+        },
+        {
+          "code": "W-TOO-HEAVY",
+          "severity": "warning"
+        },
+        {
+          "code": "E-TURN-LOST",
+          "severity": "error"
+        },
+        {
+          "code": "N-TURN-PLANNED",
+          "severity": "note"
+        },
+        {
+          "code": "W-CREW-IN-TWO-PLACES",
+          "severity": "warning"
+        },
+        {
+          "code": "W-DEPOT-IN-NO-TOWN",
+          "severity": "warning"
+        },
+        {
+          "code": "W-NO-GATE",
+          "severity": "warning"
+        }
+      ],
+      "definitions": [
+        {
+          "name": "has-lorry",
+          "modules": [
+            "fleet"
+          ],
+          "parameters": [
+            "v"
+          ],
+          "if": [
+            [
+              {
+                "is": "lorry",
+                "terms": [
+                  {
+                    "name": "l"
+                  }
+                ],
+                "line": 19
+              }
+            ]
+          ]
+        }
+      ],
+      "predicates": [
+        {
+          "name": "crew-before",
+          "params": [
+            {
+              "var": "t",
+              "entity": "rota.turn"
+            }
+          ],
+          "expr": {
+            "quant": "any",
+            "entity": "rota.turn",
+            "var": "o",
+            "where": {
+              "op": "and",
+              "l": {
+                "op": "<",
+                "l": {
+                  "path": [
+                    "o",
+                    "name"
+                  ]
+                },
+                "r": {
+                  "path": [
+                    "t",
+                    "name"
+                  ]
+                }
+              },
+              "r": {
+                "call": "same",
+                "args": [
+                  {
+                    "path": [
+                      "o",
+                      "crew"
+                    ]
+                  },
+                  {
+                    "path": [
+                      "t",
+                      "crew"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "has-lorry",
+          "params": [
+            {
+              "var": "v",
+              "entity": "fleet.van"
+            }
+          ],
+          "expr": {
+            "var": "l",
+            "entity": "fleet.lorry",
+            "quant": "any"
+          }
+        }
+      ],
+      "severities": [
+        {
+          "name": "error",
+          "fails": true,
+          "kept_apart": false,
+          "editor": "error"
+        },
+        {
+          "name": "note",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "information"
+        },
+        {
+          "name": "warning",
+          "fails": false,
+          "kept_apart": false,
+          "editor": "warning"
+        }
+      ]
+    }
+  ],
+  "layers": []
+}

@@ -1,0 +1,53 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-does-not-fit",
+  "instances": [
+    {
+      "kind": "parcels:crate",
+      "name": "CR-01",
+      "attributes": {
+        "sender": "the company",
+        "size": "medium"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada",
+        "size": "large"
+      },
+      "refs": {
+        "inside": [
+          "CR-01"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0002",
+      "attributes": {
+        "sender": "Ada",
+        "size": "letter"
+      },
+      "refs": {
+        "inside": [
+          "CR-01"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-KIND-UNKNOWN",
+      "severity": "error",
+      "subject": "parcels:DR-1",
+      "message": "DR-1 is of kind parcels:drone, which no loaded domain declares",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

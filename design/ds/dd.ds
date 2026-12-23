@@ -551,7 +551,7 @@ package driftdomain@drift {
 
     requirement REQ-00966-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: A layer shall extend an entity of a domain it uses with attributes from outside, the domain left as it is written, and refuse an attribute the entity already has where the layer writes it
       text:
         A third domain file composes two (DS-1004): its layer, beside relations between the domains it uses, may
@@ -567,13 +567,13 @@ package driftdomain@drift {
         domains, extends their types and adds the relations between them. Refusing instead of replacing keeps a
         bridge from changing what it does not own (w2:p2C: KindMerger's replace is the same-owner case, as DS-955).
       tags: dd, domain, composition
-      note: dd's own (REQ-01677-1); layers across domains are open decision (e) (METADOMAIN-2 §2)
+      note: dd's own (REQ-01677-2); layers across domains are open decision (e) (METADOMAIN-2 §2)
     }
 
     verification VER-00966-1 {
       status: draft
       @requirement REQ-00966-1
-      title: Integration tests confirm a bridge relates driftspec's domain and a cinema domain and extends driftspec's requirement, what it adds unknown without it, and an extension that redeclares attributes refused at each, all at once
+      title: Integration tests confirm a bridge relates driftspec's domain and a cinema's and extends driftspec's requirement, what it adds unknown without it, and an extension that redeclares attributes refused at each, all at once
       method: test
       tests:
         tests/integration/drift/dd/test_domain_bridge.cpp::TestDomainBridge.ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingBothUntouched
@@ -583,7 +583,7 @@ package driftdomain@drift {
 
     requirement REQ-00967-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: dd shall take an instance of a kind of a domain not loaded as an external dependency, no finding, and list each such domain once in its output, the first named first
       text:
         An instance whose kind is written domain:kind, of a domain no loaded document declares, is outside what
@@ -601,7 +601,7 @@ package driftdomain@drift {
         bare name carries no domain, so it cannot be known as external and stays N-REF-OPEN, a note and never a
         failure (Owner's rule, code-f3, 2026-12-09; DS-1014).
       tags: dd, domain, composition
-      note: dd's own (REQ-01677-1); references across domains are open decision (e) (METADOMAIN-2 §2)
+      note: dd's own (REQ-01677-2); references across domains are open decision (e) (METADOMAIN-2 §2)
     }
 
     verification VER-00967-1 {
@@ -843,7 +843,7 @@ package driftdomain@drift {
 
     requirement REQ-01324-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: dd check shall read an instance document written in .dd files, a file or a folder of them, as the PoC's instance reader reads it
       text:
         DS-963 (gap 10: instances were read by the PoC's Python reader, the C++ reader read domains only). dd check's
@@ -858,7 +858,7 @@ package driftdomain@drift {
         only where a folder holds other files. A file that cannot be read or does not parse refuses the document: dd check exits 2, as for any document it refuses, never 1, which says a finding fails. History
         (--before) is not read: DS-1022.
       tags: dd, driftspec
-      note: dd's own (REQ-01677-1); how instances are written is open decision (d) (METADOMAIN-2 decision 4)
+      note: dd's own (REQ-01677-2); how instances are written is open decision (d) (METADOMAIN-2 decision 4)
     }
 
     verification VER-01324-1 {
@@ -1584,7 +1584,7 @@ package driftdomain@drift {
         breaks the contract is refused, saying where; so is a domain that prints one code with two severities.
       rationale:
         METADOMAIN-2 decision 8: the data loaded at run time is the truth. The PoC proved the engine on its
-        own goldens and the parcels proof; moving it onto driftcore without changing a byte lets the same
+        own goldens; moving it onto driftcore without changing a byte lets the same
         harness (prove.sh ENGINE) and goldens hold, and its findings come out of the one catalogue the family
         makes findings with. A catalogue row is one printed code with one severity, so a code printed with two
         is a domain's error, refused when the catalogue is made rather than printed two ways.
@@ -1594,8 +1594,8 @@ package driftdomain@drift {
     verification VER-00902-1 {
       status: draft
       @requirement REQ-00902-1
-      title: Integration tests confirm the engine gives every PoC engine golden and the parcels proof byte for byte, from a domain document and from its .dd files, and refuses the PoC's rejects and a code printed with two severities
-      text: DS-963 moved the coverage findings of the goldens whose domain declares coverage kept apart (sketch-project, sketch-broken, bridge, driftspec/spec) under "coverage" (REQ-01325-1); the findings are the PoC's, each once. DS-598. tests/fixtures/engine holds the PoC engine's cases (spike/dd-engine f2431da7, engine/tests), its four rejects, and the parcels proof's instances and golden (spike/dd-poc-domains 8416ef4). The PoC's own harness (tools/prove.sh, ENGINE="dd check") agrees on the parcels and composed cases. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent in a domain document; dd read refuses such a check in .dd files (REQ-00918-1).
+      title: Integration tests confirm the engine gives every golden of its cases byte for byte, from a domain document and from its .dd files, and refuses the documents that break the contract and a code printed with two severities
+      text: DS-963 moved the coverage findings of the goldens whose domain declares coverage kept apart (sketch-project, sketch-broken, bridge/kiosk, driftspec/spec) under "coverage" (REQ-01325-1); the findings are the PoC's, each once. DS-598. tests/fixtures/engine holds the PoC engine's cases on its small domains, and those of domains invented for these tests, a parcel company's parcels, depots and lockers, with their rejects (DS-1383): each golden was read by hand against what its document was written to break. parcels-week is the parcels domain read from its .dd, over a week of the company. Where the PoC reads past its instances (a check naming an attribute through no variable, DS-987), the engine reads the name as absent in a domain document; dd read refuses such a check in .dd files (REQ-00918-1).
       method: test
       tests:
         tests/integration/drift/dd/test_engine_goldens.cpp::TestEngineGoldens.GivesThePocsFindingsByteForByte
@@ -1768,7 +1768,7 @@ package driftdomain@drift {
       + form: Form
       + primitive: std::string   // text, int, float, bool, date or duration (Primitive)
       + enumeration: int   // the enum's id (Enumeration), or a list's or set's over an enum
-      + text: std::string   // the type as the IR writes it, a type family read as its base: list<text>, size
+      + text: std::string   // the type as the IR writes it, a type family read as its base: list<text>, label
       + element: std::string   // a list's or set's element, a map's value; empty for a list of records
     }
 
@@ -2599,7 +2599,7 @@ package driftdomain@drift {
 
     requirement REQ-01493-3 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: driftdomain shall give each change of a domain between two versions a verdict, breaking, checks, neutral or cosmetic
       text:
         DS-1045, delta step 11 (dd's meaning). Each change of driftcore's delta between the two versions' DomainFacts
@@ -2629,7 +2629,7 @@ package driftdomain@drift {
         read breaking: marking the driftspec domain's seven derived relations read as seven breaking changes with no
         instance hit. It is how the facts know the relation, as the ordered mark is how they know a kind's children.
       tags: dd, delta, meaning
-      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
+      note: dd's own (REQ-01677-2): dd meaning, what a domain's change means
     }
 
     verification VER-01493-3 {
@@ -2647,7 +2647,7 @@ package driftdomain@drift {
 
     requirement REQ-01494-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: driftdomain shall count the instances of a document a domain's change breaks, predicted from the two versions and observed from what each reports
       text:
         DS-1045. Predicted: each instance held to the later version's kind of its name against the earlier one, member
@@ -2661,7 +2661,7 @@ package driftdomain@drift {
       rationale:
         Two ways to the same count, so each proves the other (REQ-01490-1).
       tags: dd, delta, meaning
-      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
+      note: dd's own (REQ-01677-2): dd meaning, what a domain's change means
     }
 
     verification VER-01494-1 {
@@ -2676,7 +2676,7 @@ package driftdomain@drift {
 
     requirement REQ-01495-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: dd meaning shall write what the change between two versions of a domain means over an instance document, from files or from stdin
       text:
         DS-1045. `dd meaning BEFORE AFTER --instances PATH` or `dd meaning --stdin` ({"before": [[path, text], ...],
@@ -2688,7 +2688,7 @@ package driftdomain@drift {
       rationale:
         dd's history is read from git, version by version, with no checkout: stdin as dd facts reads it (REQ-01461-1).
       tags: dd, delta, meaning, cli
-      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
+      note: dd's own (REQ-01677-2): dd meaning, what a domain's change means
     }
 
     verification VER-01495-1 {
@@ -2901,11 +2901,11 @@ package driftdomain@drift {
       tags: dd, scene, viewer, composition
     }
 
-    verification VER-01694-1 {
-      status: approved
+    verification VER-01694-2 {
+      status: draft
       @requirement REQ-01694-1
       title: Integration tests confirm dd scene draws the bridge's relations as rows of their from entities linked to their to entities across the domains, its extension's attribute as a row of driftspec's requirement, each marked with its layer, and nothing of a layer whose other domain is not loaded
-      text: DS-1345. tests/fixtures/engine/bridge (bridge.dd over domains/driftspec and cinema-min), and driftspec alone with bridge.dd beside it.
+      text: DS-1345. tests/fixtures/engine/bridge (kiosk.dd over domains/driftspec and a cinema's domain), and driftspec alone with kiosk.dd beside it.
       method: test
       tests:
         tests/integration/drift/dd/test_dd_scene.cpp::TestDdScene.DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInTheOtherDomain
@@ -3521,7 +3521,7 @@ package driftdomain@drift {
 
     requirement REQ-01490-1 {
       status: draft
-      @refines REQ-01677-1
+      @refines REQ-01677-2
       title: dd meaning shall put each new finding a domain's change adds over an instance document down to the change that explains it, and show a new finding for each instance it predicts broken
       text:
         DS-1045. Over two versions of a domain and one instance document, each observed new finding (REQ-01494-1) is
@@ -3534,7 +3534,7 @@ package driftdomain@drift {
         history: observed = predicted from the schema alone was false by construction. A behaviour dd meaning
         delivers, so a requirement (code-f3).
       tags: dd, delta, meaning
-      note: dd's own (REQ-01677-1): dd meaning, what a domain's change means
+      note: dd's own (REQ-01677-2): dd meaning, what a domain's change means
     }
 
     verification VER-01490-1 {

@@ -1,0 +1,48 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-left-behind",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0002",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "collected"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-001",
+      "attributes": {
+        "transport": "bike"
+      },
+      "refs": {
+        "carries": [
+          "PK-0002"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-stops-absent",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada"
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "parcels:round",
+      "name": "RD-001",
+      "attributes": {
+        "transport": "van"
+      },
+      "refs": {
+        "carries": [
+          "PK-0001"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ]
+}

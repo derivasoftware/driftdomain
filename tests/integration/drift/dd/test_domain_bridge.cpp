@@ -1,4 +1,4 @@
-// A third domain composes two, both untouched (DS-1004): driftspec's domain and a small cinema domain, and a bridge
+// A third domain composes two, both untouched (DS-1004): driftspec's domain and a cinema, and a bridge
 // whose layers relate them and extend driftspec's requirement from outside. A domain not loaded is an external
 // dependency: its kinds are no finding and it is listed in not_read (the Owner's rule 3).
 #include <gtest/gtest.h>
@@ -41,18 +41,18 @@ class TestDomainBridge : public ::testing::Test {
   }
 };
 
-/// The bridge's relations and its extension of driftspec's requirement are taken with both domains loaded: a process
-/// satisfies a requirement, a control verifies one, a tool observes a class, and a requirement names its owner
-/// process; the findings are the two domains' own and a note for a requirement nobody declares (REQ-00966-1).
+/// The bridge's relations and its extension of driftspec's requirement are taken with both domains loaded: a kiosk
+/// runs a class, a screen needs a requirement, a showing tried one, and a requirement names the kiosk it was asked
+/// at; the findings are the two domains' own and a note for a requirement nobody declares (REQ-00966-1).
 TEST_F(TestDomainBridge, ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingBothUntouched) {
   std::string out, err;
-  ASSERT_EQ(check({driftspec(), at("cinema-min").string(), at("bridge").string(), at("bridge.instances.json").string()}, out, err), 0)
+  ASSERT_EQ(check({driftspec(), at("cinema").string(), at("kiosk").string(), at("kiosk.instances.json").string()}, out, err), 0)
       << err;
-  EXPECT_EQ(out, text(at("bridge.findings.json")));
+  EXPECT_EQ(out, text(at("kiosk.findings.json")));
   // without the bridge, what it adds is unknown: its relations and its attribute exist only with it
   // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
-  ASSERT_EQ(check({driftspec(), at("cinema-min").string(), at("bridge.instances.json").string()}, out, err), 1) << err;
-  for (const char* unknown : {"writes satisfies", "writes verifies", "writes observes", "writes owner-process"})
+  ASSERT_EQ(check({driftspec(), at("cinema").string(), at("kiosk.instances.json").string()}, out, err), 1) << err;
+  for (const char* unknown : {"writes runs", "writes needs", "writes tried", "writes asked-at"})
     EXPECT_NE(out.find(unknown), std::string::npos) << unknown;
 }
 
@@ -61,24 +61,24 @@ TEST_F(TestDomainBridge, ABridgeRelatesTwoDomainsAndExtendsAnEntityOfOneLeavingB
 /// the domain not loaded there is nothing to clash with (REQ-00966-1).
 TEST_F(TestDomainBridge, AnExtensionThatRedeclaresAnAttributeIsRefusedWhereItIsWrittenEveryClashAtOnce) {
   std::string out, err;
-  EXPECT_NE(read({driftspec(), at("bridge-clash").string()}, out, err), 0);
+  EXPECT_NE(read({driftspec(), at("kiosk-clash").string()}, out, err), 0);
   EXPECT_NE(err.find("clash.dd:3:15: extend driftspec:artefacts.requirement declares title, which driftspec:artefacts.requirement "
                      "already has from trait common.lifecycle"),
             std::string::npos)
       << err;
   EXPECT_NE(err.find("clash.dd:5:15: extend driftspec:artefacts.requirement declares extension"), std::string::npos) << err;
-  EXPECT_EQ(read({at("cinema-min").string(), at("bridge-clash").string()}, out, err), 0) << err;
+  EXPECT_EQ(read({at("cinema").string(), at("kiosk-clash").string()}, out, err), 0) << err;
 }
 
 /// An extend of an entity driftspec does not declare, with driftspec read, is refused at the extend: a misspelt entity
 /// never passes in silence; with driftspec not read it is an external dependency (REQ-00966-1).
 TEST_F(TestDomainBridge, AnExtendOfAnEntityTheDomainReadDoesNotDeclareIsRefusedAtTheExtend) {
   std::string out, err;
-  EXPECT_NE(read({driftspec(), at("bridge-missing").string()}, out, err), 0);
+  EXPECT_NE(read({driftspec(), at("kiosk-missing").string()}, out, err), 0);
   EXPECT_NE(err.find("missing.dd:2:10: extend driftspec:artefacts.requirment names no entity of driftspec, which is read"),
             std::string::npos)
       << err;
-  EXPECT_EQ(read({at("cinema-min").string(), at("bridge-missing").string()}, out, err), 0) << err;
+  EXPECT_EQ(read({at("cinema").string(), at("kiosk-missing").string()}, out, err), 0) << err;
 }
 
 /// With driftspec not loaded, its kinds are an external dependency: no finding for them, the bridge's extension and
@@ -86,10 +86,10 @@ TEST_F(TestDomainBridge, AnExtendOfAnEntityTheDomainReadDoesNotDeclareIsRefusedA
 /// (REQ-00967-1).
 TEST_F(TestDomainBridge, KindsOfADomainNotLoadedAreNoFindingAndTheDomainIsListedNotRead) {
   std::string out, err;
-  ASSERT_EQ(check({at("cinema-min").string(), at("bridge").string(), at("bridge.instances.json").string()}, out, err), 0) << err;
-  EXPECT_EQ(out, text(at("unread.findings.json")));
-  ASSERT_EQ(check({driftspec(), at("cinema-min").string(), at("misspelt.instances.json").string()}, out, err), 0) << err;
-  EXPECT_EQ(out, text(at("misspelt.findings.json")));
+  ASSERT_EQ(check({at("cinema").string(), at("kiosk").string(), at("kiosk.instances.json").string()}, out, err), 0) << err;
+  EXPECT_EQ(out, text(at("kiosk-unread.findings.json")));
+  ASSERT_EQ(check({driftspec(), at("cinema").string(), at("kiosk-misspelt.instances.json").string()}, out, err), 0) << err;
+  EXPECT_EQ(out, text(at("kiosk-misspelt.findings.json")));
 }
 
 /// A domain an extend names and that is not loaded is listed in not_read with no instance naming it; a ref's target
@@ -97,13 +97,13 @@ TEST_F(TestDomainBridge, KindsOfADomainNotLoadedAreNoFindingAndTheDomainIsListed
 /// domain that declares no such instance, and a bare name, are still N-REF-OPEN (REQ-00967-1).
 TEST_F(TestDomainBridge, AnExtendOrARefIntoADomainNotLoadedListsTheDomainAndIsNoFinding) {
   std::string out, err;
-  ASSERT_EQ(check({at("cinema-min").string(), at("bridge").string(),
+  ASSERT_EQ(check({at("cinema").string(), at("kiosk").string(),
                 (fs::path(DD_ENGINE_FIXTURES) / "empty.json").string()},
                out, err),
             0)
       << err;
   EXPECT_NE(out.find("\"not_read\": [\n    \"driftspec\"\n  ]"), std::string::npos) << out;
-  ASSERT_EQ(check({at("cinema-min").string(), at("bridge").string(), at("external.instances.json").string()}, out, err), 0)
+  ASSERT_EQ(check({at("cinema").string(), at("kiosk").string(), at("kiosk-external.instances.json").string()}, out, err), 0)
       << err;
-  EXPECT_EQ(out, text(at("external.findings.json")));
+  EXPECT_EQ(out, text(at("kiosk-external.findings.json")));
 }

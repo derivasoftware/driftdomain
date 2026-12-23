@@ -27,7 +27,7 @@ module.exports = grammar({
 
     // ---- names -------------------------------------------------------------------------------------------------
     name: _ => NAME,
-    // a name of another domain, written with its domain and no space: parcels:requirement
+    // a name of another domain, written with its domain and no space: parcels:parcel
     // another domain's name, through its modules: driftspec:structure.class
     qualified_name: _ => token(seq(NAME, ':', NAME, repeat(seq('.', NAME)))),
     // a name through modules of this domain, searched from the current module outwards: structure.class

@@ -1,0 +1,50 @@
+domain depots {
+  module fleet {
+    entity vehicle : static {
+      attribute plate: text
+      attribute zones: set<text> = []
+      trait kept
+      attribute tonnage: tonnage
+      attribute seats: int?
+      attribute electric: bool = false
+      ref tows -> vehicle [0..*] : of  inverse towed-by
+    }
+
+    diagnostic E-VEHICLE-SEATS : error {
+      for vehicle v
+      holds v.seats >= 1
+      message "{v} has {v.seats} seats"
+    }
+
+    diagnostic N-VEHICLE-PLANNED : note {
+      for vehicle v
+      never v.state in ["planned"]
+      message "{v} is {v.state}, not on the road yet."
+    }
+
+    // one finding a name that stands for nothing
+    diagnostic W-TOWS-NOTHING : warning {
+      for vehicle v, w in v.tows where v.state != closed
+      holds resolved(w)
+      message "{v} tows '{w}', which no depot has."
+    }
+
+    diagnostic W-ZONE-NAME : warning {
+      for vehicle v, z in v.zones
+      holds z matches "^[a-z]+(-[a-z0-9]+)*$"
+      message "Zone '{z}' of {v} is written in small letters, with hyphens."
+    }
+
+    diagnostic W-STRAY-FIELD : warning {
+      for vehicle v, k in unknown(v)
+      message "A vehicle's card has no box for '{k}'."
+    }
+
+    // the gate of a depot whose zones it serves has to bear it
+    diagnostic W-TOO-HEAVY : warning {
+      for vehicle v, yard.depot d where v.state != closed, intersects(v.zones, d.zones)
+      never v.tonnage > d.tonnage
+      message "{v} ({v.tonnage}) serves the zones of {d}, which bears {d.tonnage}."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-TRANSITION",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001.stage goes from booked to delivered, which its transitions do not allow",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

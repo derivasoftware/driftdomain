@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 writes colour, which parcels:parcel does not declare",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

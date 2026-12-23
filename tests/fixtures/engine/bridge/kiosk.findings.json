@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "code": "W-FILM-NOT-SHOWN",
+      "severity": "warning",
+      "subject": "cinema:north-wind",
+      "message": "north-wind is in no showing",
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "cinema:friday-2030",
+      "message": "friday-2030.tried names REQ-00009-1, which nothing loaded declares",
+      "location": {
+        "file": "case.dd",
+        "line": 8
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:REQ-00001-1",
+      "message": "REQ-00001-1 is approved and nothing verifies it",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "W-REQ-NO-VERIFICATION",
+      "severity": "coverage",
+      "subject": "driftspec:REQ-00002-1",
+      "message": "REQ-00002-1 is approved and nothing verifies it",
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    }
+  ]
+}

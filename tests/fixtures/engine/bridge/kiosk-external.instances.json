@@ -1,0 +1,89 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "kiosk-external",
+  "instances": [
+    {
+      "kind": "cinema:film",
+      "name": "the-tide",
+      "attributes": {
+        "minutes": 97
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    },
+    {
+      "kind": "cinema:film",
+      "name": "north-wind",
+      "attributes": {
+        "minutes": 112
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 2
+      }
+    },
+    {
+      "kind": "cinema:screen",
+      "name": "S1",
+      "attributes": {
+        "seats": 120
+      },
+      "refs": {
+        "needs": [
+          "away:REQ-5"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 3
+      }
+    },
+    {
+      "kind": "cinema:kiosk",
+      "name": "K-01",
+      "attributes": {
+        "place": "foyer"
+      },
+      "refs": {
+        "runs": [
+          "driftspec:SeatPrinter"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 4
+      }
+    },
+    {
+      "kind": "cinema:showing",
+      "name": "friday-2030",
+      "attributes": {
+        "starts": "20:30"
+      },
+      "refs": {
+        "shows": [
+          "the-tide",
+          "cinema:lost-reel"
+        ],
+        "in-screen": [
+          "S1"
+        ],
+        "sold-at": [
+          "K-01"
+        ],
+        "tried": [
+          "driftspec:REQ-00001-1",
+          "REQ-00007-1"
+        ]
+      },
+      "location": {
+        "file": "case.dd",
+        "line": 5
+      }
+    }
+  ]
+}

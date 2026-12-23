@@ -1,0 +1,19 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-seal-zero",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada",
+        "seal": 0
+      },
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

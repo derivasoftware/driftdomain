@@ -1,0 +1,16 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-kind-unknown",
+  "instances": [
+    {
+      "kind": "parcels:drone",
+      "name": "DR-1",
+      "attributes": {},
+      "refs": {},
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

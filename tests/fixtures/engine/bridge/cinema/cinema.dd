@@ -1,0 +1,32 @@
+// A cinema, invented for these tests (DS-1383): its films, its screens, the showings that put one on the other, and the
+// kiosks that sell the seats. It knows nothing of how the kiosks' program is designed: kiosk.dd joins the two.
+
+domain cinema {
+  entity film : logic {
+    attribute minutes: int
+  }
+
+  entity screen : static {
+    name matches "^S\d$"
+    attribute seats: int
+  }
+
+  entity kiosk : static {
+    name matches "^K-\d{2}$"
+    attribute place: text
+  }
+
+  entity showing : dynamic {
+    name matches "^\w+-\d{4}$"
+    attribute starts: text
+    ref shows -> film [1..*] : depends  inverse shown-in
+    ref in-screen -> screen [1..1] : depends  inverse showings
+    ref sold-at -> kiosk [0..*] : traces  inverse sells
+  }
+
+  diagnostic W-FILM-NOT-SHOWN : warning {
+    for film f
+    never empty(f.shown-in)
+    message "{f} is in no showing"
+  }
+}

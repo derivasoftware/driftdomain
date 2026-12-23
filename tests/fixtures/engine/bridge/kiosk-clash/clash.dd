@@ -1,0 +1,10 @@
+layer clash uses driftspec {
+  extend driftspec:artefacts.requirement {
+    attribute title: text
+    attribute asked-at: name?
+    attribute extension: bool
+  }
+  extend driftspec:structure.class {
+    attribute title: text
+  }
+}

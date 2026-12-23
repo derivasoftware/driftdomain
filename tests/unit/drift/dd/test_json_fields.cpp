@@ -29,5 +29,5 @@ TEST(TestJsonFields, KnowsASeverityNameAndThePrimitives) {
   EXPECT_FALSE(JsonFields::isSeverity("Error"));
   EXPECT_FALSE(JsonFields::isSeverity(""));
   EXPECT_TRUE(JsonFields::isPrimitive("duration"));
-  EXPECT_FALSE(JsonFields::isPrimitive("size"));
+  EXPECT_FALSE(JsonFields::isPrimitive("label"));
 }

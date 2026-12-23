@@ -24,7 +24,7 @@ class Names:
 
     @staticmethod
     def pascal(name: str) -> str:
-        """A type name for a dd name: theme -> Theme."""
+        """A type name for a dd name: delivery-round -> DeliveryRound."""
         return "".join(part[:1].upper() + part[1:] for part in re.split(r"[^A-Za-z0-9]+", name) if part)
 
     @staticmethod

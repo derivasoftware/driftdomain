@@ -1,0 +1,134 @@
+{
+  "findings": [
+    {
+      "code": "W-LEFT-BEHIND",
+      "severity": "warning",
+      "subject": "parcels:PK-0002",
+      "message": "PK-0002 was collected and no round carries it",
+      "location": {
+        "file": "week.dd",
+        "line": 21
+      }
+    },
+    {
+      "code": "E-DOES-NOT-FIT",
+      "severity": "error",
+      "subject": "parcels:PK-0003",
+      "message": "PK-0003 (large) does not fit in CR-01 (medium)",
+      "location": {
+        "file": "week.dd",
+        "line": 25
+      }
+    },
+    {
+      "code": "E-INSIDE-ITSELF",
+      "severity": "error",
+      "subject": "parcels:PK-0004",
+      "message": "PK-0004 is inside itself",
+      "location": {
+        "file": "week.dd",
+        "line": 29
+      }
+    },
+    {
+      "code": "E-INSIDE-ITSELF",
+      "severity": "error",
+      "subject": "parcels:PK-0005",
+      "message": "PK-0005 is inside itself",
+      "location": {
+        "file": "week.dd",
+        "line": 33
+      }
+    },
+    {
+      "code": "E-NAME-PATTERN",
+      "severity": "error",
+      "subject": "parcels:PK-7",
+      "message": "PK-7 does not match ^PK-\\d{4}$",
+      "location": {
+        "file": "week.dd",
+        "line": 37
+      }
+    },
+    {
+      "code": "E-MULTIPLICITY",
+      "severity": "error",
+      "subject": "parcels:RD-002",
+      "message": "RD-002.carries has 0 targets, outside [1..*]",
+      "location": {
+        "file": "week.dd",
+        "line": 41
+      }
+    },
+    {
+      "code": "E-TRANSITION",
+      "severity": "error",
+      "subject": "parcels:PK-0006",
+      "message": "PK-0006.stage goes from booked to delivered, which its transitions do not allow",
+      "location": {
+        "file": "week.dd",
+        "line": 45
+      }
+    },
+    {
+      "code": "E-BIKE-AFTER-VAN",
+      "severity": "error",
+      "subject": "parcels:RD-003",
+      "message": "RD-003 goes by bike and waits for RD-001, a van",
+      "location": {
+        "file": "week.dd",
+        "line": 53
+      }
+    },
+    {
+      "code": "W-CARRIES-RETURNED",
+      "severity": "warning",
+      "subject": "parcels:RD-003",
+      "message": "RD-003 carries PK-0007, which went back",
+      "location": {
+        "file": "week.dd",
+        "line": 53
+      }
+    },
+    {
+      "code": "E-LARGER-THAN-PAID",
+      "severity": "error",
+      "subject": "parcels:letters",
+      "message": "PK-0007 (large) is paid as letters, up to letter",
+      "location": {
+        "file": "week.dd",
+        "line": 57
+      }
+    },
+    {
+      "code": "E-OPENED-ON-THE-WAY",
+      "severity": "error",
+      "subject": "parcels:PK-0008",
+      "message": "PK-0008 was opened on its way and kept its seal",
+      "location": {
+        "file": "week.dd",
+        "line": 61
+      }
+    },
+    {
+      "code": "E-SEAL-NUMBER",
+      "severity": "error",
+      "subject": "parcels:PK-0008",
+      "message": "PK-0008 is closed with seal 0; they are numbered from 1",
+      "location": {
+        "file": "week.dd",
+        "line": 61
+      }
+    },
+    {
+      "code": "E-ROUND-AFTER-ITSELF",
+      "severity": "error",
+      "subject": "parcels:RD-004",
+      "message": "RD-004 waits for itself",
+      "location": {
+        "file": "week.dd",
+        "line": 65
+      }
+    }
+  ]
+}

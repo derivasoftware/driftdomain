@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "E-NAME-PATTERN",
+      "severity": "error",
+      "subject": "parcels:PK-1",
+      "message": "PK-1 does not match ^PK-\\d{4}$",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

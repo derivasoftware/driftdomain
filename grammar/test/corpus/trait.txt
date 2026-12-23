@@ -2,13 +2,13 @@
 A trait with an enum, attributes and transitions
 ========================================================================
 
-trait lifecycle {
-  enum status { OPEN, PAID, SENT }
-  attribute status: status = OPEN
-  attribute revision: int = 1
-  transitions status {
-    OPEN -> PAID -> SENT
-    PAID -> OPEN
+trait tracked {
+  enum stage { booked, collected, delivered }
+  attribute stage: stage = booked
+  attribute seal: int = 1
+  transitions stage {
+    booked -> collected -> delivered
+    collected -> booked
   }
 }
 

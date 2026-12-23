@@ -1,0 +1,23 @@
+domain depots {
+  module fleet {
+    entity lorry : vehicle {
+      name matches "^L-\d{2,}$"
+    }
+
+    diagnostic W-LORRY-IDLE : warning {
+      for lorry l where l.state = open
+      never empty(l.driven-in)
+      message "{l} is on the road and no turn drives it."
+    }
+
+    // said once, of no vehicle: vans alone bring nothing from far
+    diagnostic W-NO-LORRY : warning {
+      never v is van, not has-lorry(v)
+      message "There are vans and no lorry: nothing comes from another town."
+    }
+    // some lorry, whichever v is
+    definition has-lorry(v) { if l is lorry }
+
+    words { lorry: "lorry" }
+  }
+}

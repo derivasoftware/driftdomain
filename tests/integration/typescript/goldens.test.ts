@@ -7,7 +7,7 @@ import { ParcelsStore } from "../../../build/typescript/parcels_generated/typesc
 
 const engine = new URL("../../fixtures/engine/", import.meta.url);
 const text = (name: string): string => readFileSync(new URL(name, engine), "utf8");
-// a case with no domain of its own is of parcels
+// a case with no domain of its own is of the parcels
 const cases = readdirSync(engine).filter((f) => f.endsWith(".instances.json")).map((f) => f.slice(0, -".instances.json".length))
   .filter((name) => name === "parcels" || !existsSync(new URL(`${name}.ir.json`, engine)));
 
@@ -16,7 +16,7 @@ describe("a golden domain from TypeScript", () => {
     const module = await WebAssembly.compile(readFileSync(new URL("../../../build/typescript/parcels_generated/typescript/parcels.wasm", import.meta.url)));
     expect(cases.length).toBeGreaterThan(3);
     for (const name of cases) {
-      const store = await ArgosStore.open(module);
+      const store = await ParcelsStore.open(module);
       store.load(text(`${name}.instances.json`));
       store.check();
       expect(store.report(), name).toBe(text(`${name}.findings.json`));

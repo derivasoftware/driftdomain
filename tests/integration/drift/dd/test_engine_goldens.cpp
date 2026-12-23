@@ -1,5 +1,5 @@
-// The engine moved from the PoC (spike/dd-engine f2431da7) gives every one of its goldens byte for byte, and refuses
-// its rejects, with its findings made by driftcore's catalogue (DS-598).
+// The engine moved from the PoC (spike/dd-engine f2431da7) gives every one of its goldens byte for byte, and those
+// of the domains invented since (DS-1383), and refuses its rejects, with its findings made by driftcore's catalogue (DS-598).
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -60,7 +60,7 @@ TEST_P(TestEngineRefuses, ADocumentThatBreaksTheContract) {
                drift::dd::LoadError);
 }
 
-INSTANTIATE_TEST_SUITE_P(Rejects, TestEngineRefuses, ::testing::Values("enum-value", "held-no-tree", "no-entities", "set-ordered", "unknown-parent"),
+INSTANTIATE_TEST_SUITE_P(Rejects, TestEngineRefuses, ::testing::Values("entities-missing", "held-no-tree", "parent-of-nothing", "refs-compared", "value-of-no-enum"),
                          [](const ::testing::TestParamInfo<std::string>& info) {
                            std::string name = info.param;
                            std::replace(name.begin(), name.end(), '-', '_');

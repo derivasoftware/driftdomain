@@ -1,0 +1,31 @@
+{
+  "ir": "dd-ir/0",
+  "workspace": "parcels-stage-skipped",
+  "instances": [
+    {
+      "kind": "parcels:parcel",
+      "name": "PK-0001",
+      "attributes": {
+        "sender": "Ada",
+        "stage": "delivered"
+      },
+      "refs": {},
+      "history": [
+        {
+          "stage": "booked",
+          "seal": 1,
+          "content": "h1"
+        },
+        {
+          "stage": "delivered",
+          "seal": 1,
+          "content": "h1"
+        }
+      ],
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}

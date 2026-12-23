@@ -294,37 +294,37 @@ TEST_F(TestDdScene, OpensThePageFramedOnTheModuleFocusNames) {
 }
 
 TEST_F(TestDdScene, DrawsEachRelationOfALayerAsARowLinkedToTheEntityItReachesInTheOtherDomain) {
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema"), bridge("kiosk")}));
   const std::map<std::string, Json> drawn = nodes(scene);
   const std::vector<Json> joined = links(scene);
-  const std::vector<std::vector<std::string>> expected = {{"cinema:process", "satisfies", "driftspec:artefacts.requirement"},
-                                                          {"cinema:control", "verifies", "driftspec:artefacts.requirement"},
-                                                          {"cinema:tool", "observes", "driftspec:structure.class"}};
+  const std::vector<std::vector<std::string>> expected = {{"cinema:screen", "needs", "driftspec:artefacts.requirement"},
+                                                          {"cinema:showing", "tried", "driftspec:artefacts.requirement"},
+                                                          {"cinema:kiosk", "runs", "driftspec:structure.class"}};
   for (const auto& e : expected) {
-    const std::string row = e[0] + "#ref@process-design:" + e[1];
+    const std::string row = e[0] + "#ref@kiosk-design:" + e[1];
     ASSERT_TRUE(drawn.count(row)) << row;
     const Json& n = drawn.at(row);
     EXPECT_EQ(n.at("kind"), "row");
     EXPECT_EQ(n.at("stereotype"), "ref");
     EXPECT_EQ(drawn.at(e[0]).at("id"), e[0]);
-    EXPECT_EQ(n.at("label"), e[1] + " -> " + e[2] + " [0..*] : traces  «layer process-design»");
+    EXPECT_EQ(n.at("label"), e[1] + " -> " + e[2] + " [0..*] : traces  «layer kiosk-design»");
     std::size_t found = 0;
     for (const Json& l : joined)
       if (l.at("from") == row && l.at("to") == e[2] && l.at("kind") == "refs" && l.at("multiplicity") == "*") ++found;
     EXPECT_EQ(found, 1u) << row;
   }
   std::size_t marked = 0;  // the other layer, which only extends, marks its one attribute's row and no relation
-  for (const Json& n : records(scene, "nodes", "node")) marked += n.at("label").get<std::string>().find("«layer process-ownership»") != std::string::npos;
+  for (const Json& n : records(scene, "nodes", "node")) marked += n.at("label").get<std::string>().find("«layer kiosk-wishes»") != std::string::npos;
   EXPECT_EQ(marked, 1u);
 }
 
 TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedWithItsLayer) {
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema-min"), bridge("bridge")}));
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("cinema"), bridge("kiosk")}));
   const std::map<std::string, Json> drawn = nodes(scene);
-  const std::string row = "driftspec:artefacts.requirement#attr@process-ownership:owner-process";
+  const std::string row = "driftspec:artefacts.requirement#attr@kiosk-wishes:asked-at";
   ASSERT_TRUE(drawn.count(row));
   EXPECT_EQ(drawn.at(row).at("stereotype"), "attribute");
-  EXPECT_EQ(drawn.at(row).at("label"), "owner-process: name?  «layer process-ownership»");
+  EXPECT_EQ(drawn.at(row).at("label"), "asked-at: name?  «layer kiosk-wishes»");
   const std::vector<Json> all = records(scene, "nodes", "node");
   EXPECT_EQ(all.at(drawn.at(row).at("parent").get<std::size_t>()).at("id"), "driftspec:artefacts.requirement");
   // after the requirement's own attributes, before its refs; what it inherits, being a concept, comes after (DS-1377)
@@ -337,14 +337,14 @@ TEST_F(TestDdScene, DrawsEachAttributeALayerAddsAsARowOfTheExtendedEntityMarkedW
   EXPECT_TRUE(std::none_of(at + 1, kinds.end(), [](const std::string& k) { return k == "attribute"; }));
   // a kind derived from the requirement takes the attribute, but only the requirement draws it
   std::size_t rows = 0;
-  for (const auto& [id, n] : drawn) rows += id.size() > 14 && id.compare(id.size() - 14, 14, ":owner-process") == 0;
+  for (const auto& [id, n] : drawn) rows += id.size() > 9 && id.compare(id.size() - 9, 9, ":asked-at") == 0;
   EXPECT_EQ(rows, 1u);
 }
 
 TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
   const Json alone = Json::parse(run({"scene", driftspec()}));
-  const Json scene = Json::parse(run({"scene", driftspec(), bridge("bridge")}));
-  for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer process-design»"), std::string::npos) << n.at("id");
+  const Json scene = Json::parse(run({"scene", driftspec(), bridge("kiosk")}));
+  for (const Json& n : records(scene, "nodes", "node")) EXPECT_EQ(n.at("label").get<std::string>().find("«layer kiosk-design»"), std::string::npos) << n.at("id");
   EXPECT_EQ(scene.at("links").size(), alone.at("links").size());
 }
 
@@ -353,7 +353,7 @@ TEST_F(TestDdScene, DrawsNothingOfALayerWhoseEntitiesAreNotInTheScene) {
 // frames give it; no two nodes share an identity, the rows a layer brings included
 TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
   const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
-                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+                                                       {driftspec(), bridge("cinema"), bridge("kiosk")}};
   for (const auto& read : cases) {
     std::vector<std::string> args = {"read"};
     args.insert(args.end(), read.begin(), read.end());
@@ -386,7 +386,7 @@ TEST_F(TestDdScene, GivesTheCoreMeasuresItPlacesEveryNodeInTheBoxDdGivesIt) {
 // label dd wrote before: «syntax», «derived» and «layer NAME» as tags written in it.
 TEST_F(TestDdScene, ComposesEveryRowsLabelFromItsPartsAsDdWroteIt) {
   const std::vector<std::vector<std::string>> cases = {{DD_FIXTURES "/domain-driftspec/input"},
-                                                       {driftspec(), bridge("cinema-min"), bridge("bridge")}};
+                                                       {driftspec(), bridge("cinema"), bridge("kiosk")}};
   for (const auto& read : cases) {
     std::vector<std::string> args = {"read"};
     args.insert(args.end(), read.begin(), read.end());

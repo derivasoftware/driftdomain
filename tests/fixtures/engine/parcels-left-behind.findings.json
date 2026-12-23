@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "W-LEFT-BEHIND",
+      "severity": "warning",
+      "subject": "parcels:PK-0001",
+      "message": "PK-0001 was collected and no round carries it",
+      "location": {
+        "file": "case.dd",
+        "line": 1
+      }
+    }
+  ]
+}
