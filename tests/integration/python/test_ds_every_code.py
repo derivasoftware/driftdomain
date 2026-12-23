@@ -21,7 +21,7 @@ def domain(driftspec):
         pytest.skip(f"no dd at {installed.dd()}")
     read = subprocess.run([str(installed.dd()), "read", str(driftspec / "domains" / "driftspec")], capture_output=True,
                           check=True)
-    mapping = json.loads((driftspec / "mappings" / "driftspec.json").read_text())
+    mapping = json.loads((driftspec / "mappings" / "driftspec.json").read_text(encoding="utf-8"))
     return DsDomain(json.loads(read.stdout), mapping)
 
 

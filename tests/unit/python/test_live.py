@@ -115,6 +115,15 @@ class TestFiles:
         assert live.files(str(folder)) == [str(folder / "dom" / "zoo.dd"), str(folder / "inst" / "one.dd")]
         assert live.read(str(folder))[str(folder / "dom" / "zoo.dd")] == ZOO
 
+    def test_a_file_that_is_not_utf8_is_refused_where_it_stops_being_it(self, folder):
+        (folder / "inst" / "one.dd").write_bytes("// Łódź\n// Ł".encode() + b"\xed\n")
+        with pytest.raises(RuntimeError, match=r"one\.dd:2:6: not UTF-8$"):
+            live.read(str(folder))
+
+    def test_a_file_as_windows_notepad_saves_it_reads_as_any_other(self, folder):
+        (folder / "dom" / "zoo.dd").write_bytes(b"\xef\xbb\xbf" + ZOO.replace("\n", "\r\n").encode())
+        assert live.read(str(folder))[str(folder / "dom" / "zoo.dd")] == ZOO
+
     def test_a_file_that_opens_a_domain_block_is_the_domains_and_any_other_an_instance_file(self):
         assert live.opens_domain("// a comment\n\ndomain zoo {\n}\n")
         assert not live.opens_domain(INSTANCE)

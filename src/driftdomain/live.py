@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 
 from driftdomain.fingerprint import DomainFingerprint
 from driftdomain.installed import Installed
+from driftdomain.streams import Streams
 
 PORT = 4747
 
@@ -216,7 +217,7 @@ class Dd:
 
     def run(self, args: list[str], fails_ok: bool = False) -> str:
         """dd's output; a refusal (exit 2, or 1 where findings cannot explain it) raised with what dd said."""
-        done = subprocess.run([self.command, *args], capture_output=True, text=True)
+        done = subprocess.run([self.command, *args], capture_output=True, encoding="utf-8")
         if done.returncode == 0 or (fails_ok and done.returncode == 1):
             return done.stdout
         raise RuntimeError(done.stderr.strip() or f"dd {args[0]} exited {done.returncode}")
@@ -252,7 +253,8 @@ class DomainModule:
     def check(self, instances: str, domain: str, folder: str) -> dict | None:
         """What it finds in a document of instances: the domain it was generated from and, when that is `domain`, a
         fingerprint, what it found or why it refused them; None when no such module is installed, or the one so called is no domain's, as driftdomain itself. Run from `folder`, an empty one, so nothing there is imported."""
-        done = subprocess.run([sys.executable, "-c", self.RUN, self.name, domain], input=instances, capture_output=True, text=True, cwd=folder)
+        done = subprocess.run([sys.executable, "-c", self.RUN, self.name, domain], input=instances, capture_output=True, encoding="utf-8",
+                              env=Streams.child(), cwd=folder)
         if done.returncode == 3:
             return None
         if done.returncode:
@@ -417,10 +419,17 @@ def files(workspace: str) -> list[str]:
 
 
 def read(workspace: str) -> dict[str, str]:
+    """The text of each .dd file; one that is not UTF-8 is refused where it stops being it, as dd refuses it."""
     out = {}
     for path in files(workspace):
-        with open(path, encoding="utf-8") as f:
-            out[path] = f.read()
+        with open(path, "rb") as f:
+            held = f.read()
+        try:
+            text = held.decode("utf-8").removeprefix("\ufeff")  # the mark Windows' older Notepad begins a file with
+        except UnicodeDecodeError as why:
+            line = held[:why.start].split(b"\n")
+            raise RuntimeError(f"{path}:{len(line)}:{len(line[-1]) + 1}: not UTF-8") from None
+        out[path] = text.replace("\r\n", "\n").replace("\r", "\n")
     return out
 
 
@@ -474,6 +483,7 @@ class Command:
 
 
 def main(argv: list[str] | None = None) -> None:
+    Streams.utf8()
     command = Command(sys.argv[1:] if argv is None else argv)
     if command.name == "--version":
         print(f"dd-live {Installed().version()}")

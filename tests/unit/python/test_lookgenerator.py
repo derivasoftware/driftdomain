@@ -19,7 +19,7 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "lookgenerator"
 
 
 def shapes() -> dict:
-    return json.loads((FIXTURES / "shapes.ir.json").read_text())
+    return json.loads((FIXTURES / "shapes.ir.json").read_text(encoding="utf-8"))
 
 
 def generator(ir: dict | None = None, **kw) -> LookGenerator:
@@ -78,7 +78,7 @@ class TestLookGenerator:
 
     def test_the_fixture_file_is_the_one_checked_in(self, tmp_path):
         written = generator().write(tmp_path / "SceneLooks.cpp")
-        assert written.read_text() == (FIXTURES / "SceneLooks.cpp").read_text()
+        assert written.read_text(encoding="utf-8") == (FIXTURES / "SceneLooks.cpp").read_text(encoding="utf-8")
         assert LookGenerator.main([str(FIXTURES / "shapes.ir.json"), "--out", str(tmp_path / "again.cpp"), "--namespace",
                                    "drift::shapes", "--include", "shapes/SceneLooks.hpp", "--source", "domains/shapes"]) == 0
-        assert (tmp_path / "again.cpp").read_text() == (FIXTURES / "SceneLooks.cpp").read_text()
+        assert (tmp_path / "again.cpp").read_text(encoding="utf-8") == (FIXTURES / "SceneLooks.cpp").read_text(encoding="utf-8")

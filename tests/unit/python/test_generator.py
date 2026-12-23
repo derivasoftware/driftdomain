@@ -45,7 +45,7 @@ class TestGenerator:
 
     def test_main_writes_the_files_of_an_ir_document(self, small, tmp_path, capsys):
         ir = tmp_path / "t.ir.json"
-        ir.write_text(json.dumps(small))
+        ir.write_text(json.dumps(small), encoding="utf-8")
         assert Generator.main([str(ir), "--out", str(tmp_path / "out"), "--revision", "r1"]) == 0
         assert "2 entities, 1 enums, 1 checks" in capsys.readouterr().out
-        assert "at r1." in (tmp_path / "out" / "dd_store.hpp").read_text()
+        assert "at r1." in (tmp_path / "out" / "dd_store.hpp").read_text(encoding="utf-8")

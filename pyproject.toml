@@ -26,6 +26,11 @@ driftdomain = "driftdomain.installed:Installed.run"
 # the live viewer of a folder of .dd files, on driftcore's live session (DS-1327)
 dd-live = "driftdomain.live:main"
 
+[tool.pytest.ini_options]
+# a text read or written in the system's encoding, which is not UTF-8 on Windows, fails (DS-1391): Python says so when
+# PYTHONWARNDEFAULTENCODING is set, as the CI does. driftcore's session keeps its notes in ASCII
+filterwarnings = ["error::EncodingWarning", "ignore::EncodingWarning:drift_core"]
+
 [tool.scikit-build]
 cmake.build-type = "Release"
 cmake.define = { DRIFTDOMAIN_WHEEL = "ON" }

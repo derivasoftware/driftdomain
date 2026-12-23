@@ -1007,6 +1007,7 @@ package driftdomain@drift {
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRules.TheGeneratedStoreFindsWhatDdCheckFindsByteForByte
+        tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRulesOfTwoStores.EachReadsItsOwnRelationsWhicheverWasCheckedFirst
     }
 
     requirement REQ-00913-1 {

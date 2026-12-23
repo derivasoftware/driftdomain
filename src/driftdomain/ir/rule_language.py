@@ -152,11 +152,11 @@ void Store::rule_language() {{
   tables.refs = {{
 {self.ref_rows()}
   }};
-  static const std::map<std::pair<int, std::string>, const drift::dd::store::Relation*> kHeld{{
+  const std::map<std::pair<int, std::string>, const drift::dd::store::Relation*> held_by{{  // this store's own tables: no static
 {self.tables()}
   }};
   std::map<const drift::dd::store::Relation*, std::unordered_map<int, std::vector<int>>> targets;  // each table's, as written
-  for (const auto& held : kHeld)
+  for (const auto& held : held_by)
     if (!targets.count(held.second)) {{
       auto& by = targets[held.second];
       for (const auto& row : held.second->rows) by[row.first].push_back(row.second);
@@ -171,8 +171,8 @@ void Store::rule_language() {{
       t.attributes.emplace(a.key(), drift::dd::store::rules::TableValues::of(a.value()));
     if (in.kind >= 0)
       for (const std::string& r : rule_refs[static_cast<std::size_t>(id)]) {{
-        const auto held = kHeld.find({{in.kind, r}});
-        if (held == kHeld.end()) continue;
+        const auto held = held_by.find({{in.kind, r}});
+        if (held == held_by.end()) continue;
         const auto& by = targets[held->second];
         const auto to = by.find(id);
         if (to != by.end()) t.refs.emplace_back(r, to->second);

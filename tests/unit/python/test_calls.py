@@ -182,7 +182,7 @@ class TestCallsPredicate:
 
         from driftdomain.ir.model import Model
 
-        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text()))
+        m = Model(json.loads((pathlib.Path(__file__).parents[2] / "fixtures" / "engine" / "forms.ir.json").read_text(encoding="utf-8")))
         return Expressions(m, Members(m))
 
     def test_a_predicate_is_a_member_of_its_own_that_ends_a_call_back_into_itself(self, forms):

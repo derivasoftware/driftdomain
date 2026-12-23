@@ -123,6 +123,48 @@ package driftdomain@driftdomain {
     }
   }
 
+  module streams {                           // driftdomain.streams
+
+    requirement REQ-01832-1 {
+      status: approved
+      @refines REQ-01677-2
+      title: Every text dd reads, writes or passes between its processes shall be UTF-8 on every system, and one that is not shall be refused with an error that says so
+      text:
+        The domains, the instances, the findings, the pages, the generated files and what the commands print are UTF-8
+        whatever the system's own encoding. So are the texts dd's commands and dd-live pass to each other and to a
+        domain's own Python module, and what these answer. A .dd file that is not UTF-8 is refused by dd and by dd-live
+        at the file, the line and the column where it stops being it, and a JSON document that is not is refused as one
+        that cannot be read; nothing is written.
+      rationale:
+        Left to the system, a text is UTF-8 on Linux and cp1252 on Windows, where a letter with no place in it ends the
+        command, and the others are read as other letters with no error at all.
+      tags: dd, live, generator, windows, encoding
+    }
+
+    verification VER-01832-1 {
+      status: approved
+      @requirement REQ-01832-1
+      title: Integration tests confirm a domain and instances with letters outside ASCII and cp1252 are said as written by the domain's wheel and by dd-live where the system's encoding is another, and a file that is not UTF-8 is refused at the same place by dd and by dd-live
+      text:
+        On Linux the programs run with their streams in cp1252 and the system's encoding set to ASCII; on Windows as it gives
+        them. tests/unit/python/test_text_encoding.py reads every Python file for a text whose encoding is left to the
+        system, and the CI's Python tests fail when one that runs is. tests/unit/python/test_streams.py covers what the
+        commands print.
+      method: test
+      tests:
+        tests/integration/wheel/test_domain_wheel.py::TestLettersOutsideAscii::test_the_wheel_says_them_as_the_domain_and_the_data_write_them
+        tests/integration/wheel/test_domain_wheel.py::TestLettersOutsideAscii::test_dd_live_reads_them_from_dd_and_from_the_wheel_where_the_system_is_not_in_utf8
+        tests/integration/python/test_live_session.py::TestLive::test_a_wheel_reads_and_says_letters_outside_the_systems_encoding
+        tests/integration/python/test_live_session.py::TestLive::test_dd_and_the_session_refuse_a_file_that_is_not_utf8_at_the_same_place
+    }
+
+    class Streams {                          // the standard streams of its commands and of the Python programs it runs, in UTF-8 on every system
+      @requirement REQ-01832-1
+      + static utf8() -> None
+      + static child() -> dict[str, str]
+    }
+  }
+
   module installed {                         // driftdomain.installed
 
     requirement REQ-01772-1 {
