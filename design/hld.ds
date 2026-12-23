@@ -1,15 +1,13 @@
-// The HLD of the drift family, read first in every drift task (DS-1209, the Owner's rule of 2026-12-15): what each
-// tool of the family is and how they fit, then driftdomain's own parts.
+// The HLD of the drift family, read first in every drift task (DS-1209): what each tool of the family is and how they
+// fit, then driftdomain's own parts.
 //
-// The family (Owner, 2026-12-15, "the path from now on"): driftcore is the efficient generic engine: base kinds, the
-// generic graph, the rule engine, query, viewers, render, delta and facts, naming no tool. driftdomain (dd) designs
-// domains: each tool's domain is written in .dd and dd generates it, its kinds as children of the core's bases; dd's
-// own domain comes the same way (DS-1204). Each tool (ds, dc, dd) is its generated domain plus its use cases on
-// the generic core; its grammar, its use cases, its render projectors and its findings' content stay its own. The
-// family's requirements are the ten in package family below: their rationale says which the Owner CONFIRMED and which
-// are METADOMAIN-2 ("The metadomain, v2", the Owner, 2026-11-27) recommendations he has not confirmed yet. They
-// carry no verification of their own: each is verified through its children's verifications, the requirements that
-// refine it here and in the cards that build it (DS-1201, DS-1202, DS-1203, DS-1204).
+// The family: driftcore is the efficient generic engine: base kinds, the generic graph, the rule engine, query,
+// viewers, render, delta and facts, naming no tool. driftdomain (dd) designs domains: each tool's domain is written in
+// .dd and dd generates it, its kinds as children of the core's bases; dd's own domain comes the same way (DS-1204).
+// Each tool (ds, dc, dd) is its generated domain plus its use cases on the generic core; its grammar, its use cases,
+// its render projectors and its findings' content stay its own. The family's requirements are the ten in package
+// family below. They carry no verification of their own: each is verified through its children's verifications, the
+// requirements that refine it here and in the work that builds it (DS-1201, DS-1202, DS-1203, DS-1204).
 //
 // Each repository keeps its own HLD and LLDs: driftcore's design/hld.ds and design/ds/ (kind, rules, facts, delta,
 // render, ...), driftspec's, driftcause's. The boxes of package family name what the family needs of each,
@@ -20,15 +18,14 @@
 // workspaces yet.
 //
 // Releases: driftspec and driftdomain build on one driftcore each, pinned to the same version (driftcore's
-// RELEASING.md, case 1); driftcore bumps a patch per merge request and no minor without the Owner.
+// RELEASING.md, case 1); driftcore bumps a patch per merge request.
 //
-// METADOMAIN-2's recommendations the Owner has not decided, kept here and not as requirements until he does (they are
-// on his review list): instances written in the core's generic block syntax, a domain bringing its own grammar and
-// binder (decision 4); references across domains (an open item when the other domain is not loaded, an error when
-// they name the wrong kind), composition and layers (§2); date, duration and an amount with its unit as core field
-// types (decision 6); where the linkers that read the world live (decision 7); the order of the
-// metadomain's work (decision 8). From DS-1203: whether the 18 relations under the root relation want a shared base
-// (depends), and whether constrained-by becomes constrains, written from the constraint.
+// Still open, so kept here and not as requirements: instances written in the core's generic block syntax, a domain
+// bringing its own grammar and binder; references across domains (an open item when the other domain is not loaded, an
+// error when they name the wrong kind), composition and layers; date, duration and an amount with its unit as core
+// field types; where the linkers that read the world live; the order of the metadomain's work. From DS-1203: whether
+// the 18 relations under the root relation want a shared base (depends), and whether constrained-by becomes
+// constrains, written from the constraint.
 //
 // dd's own language is written in .dd in domains/driftdomain, the metadomain (DS-1331, REQ-01693-1): a kind for each
 // construct of the grammar, held to the grammar's node types by test_metadomain. Generating anything from it is
@@ -50,10 +47,9 @@ package family {                            // the drift family: organisation, n
       facts. What is a tool's reaches the engine as data or through the seams of REQ-01676-1: its kinds, relations,
       field and syntax words, codes, notation and palette. A capability two tools share is the engine's.
     rationale:
-      Family-level. CONFIRMED by the Owner, 2026-12-15 ("the path from now on": driftcore = efficient generic engine,
-      domains made by driftdomain, each tool = its domain + use cases; DS-1180, phase 2). METADOMAIN-2's lesson
-      (2026-11-27): every assumption a language made became data handed to the core. Realised in driftcore by
-      SREQ-00021-1 and DS-1201 (REQ-01636-1, REQ-01660-1, REQ-01662-1, REQ-01665-1).
+      Family-level (DS-1180). driftcore is the efficient generic engine, driftdomain makes the domains, and each tool
+      is its domain and its use cases. For one engine to serve them all, every assumption a language made is data
+      handed to the core. Realised in driftcore by SREQ-00021-1 and DS-1201 (REQ-01636-1, REQ-01660-1, REQ-01662-1, REQ-01665-1).
     tags: architecture, drift-family
   }
 
@@ -69,11 +65,10 @@ package family {                            // the drift family: organisation, n
       each finding the engine tells stands for, the engine telling no code text). The engine calls them per formula
       or per finding, never inside a solve.
     rationale:
-      Family-level. CONFIRMED by code-f3 for the Owner, 2026-12-15 (DS-1201 T4, its seams agreed by w2:p2P, w2:p2N
-      and w2:pS), under the Owner's path of the same day; coded in driftcore !168. Driftcore's REQ-01660-1 and
-      REQ-01665-1 hold the facts' side.
+      Family-level (DS-1201). The engine names no tool (REQ-01675-1), so it declares what it needs of one and the tool
+      carries it out. Driftcore's REQ-01660-1 and REQ-01665-1 hold the facts' side.
     tags: architecture, drift-family
-    note: CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it)
+    note: approved when a local requirement realises it (DS-1202 and DS-1203 add those children)
   }
 
   requirement REQ-01677-2 {
@@ -85,8 +80,8 @@ package family {                            // the drift family: organisation, n
       its model into the core's render IR, and what its findings say. ds (driftspec), dc (driftcause)
       and dd (driftdomain) are such tools.
     rationale:
-      Family-level. CONFIRMED by the Owner, 2026-12-15 ("each tool = its domain + use cases on the generic core";
-      DS-1180, phase 2). METADOMAIN-2 §2 (the Owner, 2026-11-27) lists what lives in each domain.
+      Family-level (DS-1180). What two tools share is the core's (REQ-01675-1), so a tool is its domain and its use
+      cases on it.
     tags: architecture, drift-family
   }
 
@@ -97,7 +92,7 @@ package family {                            // the drift family: organisation, n
       dd reads a tool's domain through driftcore and generates what the tool compiles in. DS-1203 puts the driftspec
       domain's kinds under the bases; DS-1204 gives dd its own domain. How a domain is written is REQ-01695-1.
     rationale:
-      Family-level. CONFIRMED by the Owner, 2026-12-15 ("domains made by driftdomain"; DS-1180, phase 2).
+      Family-level (DS-1180). driftdomain is the one tool of the family that makes domains, its own among them.
     tags: architecture, drift-family
   }
 
@@ -109,9 +104,8 @@ package family {                            // the drift family: organisation, n
       it, what it says of a kind is a field, and a relation is an annotation. The metadomain is a domain written in
       the same files and the same syntax.
     rationale:
-      Family-level. A METADOMAIN-2 RECOMMENDATION (decision 2, the Owner, 2026-11-27) he has not confirmed, though
-      driftdomain works so since DS-598; split out of REQ-01678-1 so its confirmed part could be approved (code-f3,
-      2026-12-15). On his review list.
+      Family-level. driftdomain works so since DS-598. Apart from REQ-01678-1, which says what is generated and not how
+      a domain is written.
     tags: architecture, drift-family
   }
 
@@ -128,10 +122,10 @@ package family {                            // the drift family: organisation, n
       fit, a missing field, a cardinality broken, a value outside its set, a dangling reference as an open item); a
       domain names them or takes the core's code.
     rationale:
-      Family-level. A METADOMAIN-2 RECOMMENDATION (§1, 2026-11-27) the Owner has not confirmed; on his review list
-      (DS-1209). 21 of driftdomain's requirements refine it, pending his answer: if he declines it, they need a new
-      parent. DS-1353 (the Owner, 2026-12-20): notation and palette, which no tool read, give way to the look a kind
-      declares, which the tool's generation carries to its layer of rules (driftcore REQ-01747-1).
+      Family-level. The core names no tool, so a domain hands it as data what each of its parts reads: the kinds and
+      the relations, its model; the checks, its catalogue; the words, its parse; and the look, its layers of rules.
+      DS-1353: notation and palette, which no tool read, give way to the look a kind declares, which the tool's
+      generation carries to its layer of rules (driftcore REQ-01747-1).
     tags: architecture, drift-family
   }
 
@@ -143,8 +137,8 @@ package family {                            // the drift family: organisation, n
       domains needs nothing more. The core interns each name to an integer at load time, in load order, for its own
       speed, and the integer stays inside the process.
     rationale:
-      Family-level. CONFIRMED by the Owner, 2026-11-27 (METADOMAIN-2 decision 10: names only, no domain numbers, no
-      registry) with decision 5 (qualification ends the base-name clash). Realised by driftcore !161 (REQ-01636-1).
+      Family-level. Names are enough, with no numbers for domains and no registry of them: qualifying a name ends its
+      clash with one of another domain. Realised by driftcore's REQ-01636-1.
     tags: architecture, drift-family
   }
 
@@ -156,10 +150,10 @@ package family {                            // the drift family: organisation, n
       namespace of its own beyond drift::core. delta is such a module: what changed between two versions, from their
       facts, with a viewer every tool uses; driftdelta is no tool.
     rationale:
-      Family-level. CONFIRMED by the Owner: the drift::<x> namespaces, 2026-11-26 (DS-529); delta a module of
-      driftcore, 2026-12-10, via code-f3 (driftcore's delta module, DS-1036).
+      Family-level. A capability every tool uses is the core's (REQ-01675-1), so delta is a module of it (DS-1036) and
+      not one more tool. The namespaces drift::<x> are DS-529's.
     tags: architecture, drift-family
-    note: CONFIRMED; approved when a local requirement realises it (the DS-1202 and DS-1203 merge requests that add those children flip it)
+    note: approved when a local requirement realises it (DS-1202 and DS-1203 add those children)
   }
 
   requirement REQ-01682-1 {
@@ -170,10 +164,8 @@ package family {                            // the drift family: organisation, n
       traces leaves an entity with a lifecycle; shows leaves a view; about and raised-by leave a finding. A relation
       no base fits hangs from the root relation.
     rationale:
-      Family-level. CONFIRMED: the base tree, the Owner 2026-12-15 ("the one that makes most sense now, to be
-      re-evaluated later", METADOMAIN-2's; DS-1203); the root relation, code-f3 for the Owner, 2026-12-15 (DS-1203).
-      One parent each is METADOMAIN-2 §1 (the Owner, 2026-11-27). The bases are realised by driftcore !161
-      (REQ-01636-1); the root relation by driftcore !169 (DS-1203).
+      Family-level. This tree of bases is the one that makes most sense today, and may be weighed again. The bases are realised by driftcore's REQ-01636-1, and the root relation in driftcore
+      too (DS-1203).
     tags: architecture, drift-family
   }
 
@@ -184,8 +176,8 @@ package family {                            // the drift family: organisation, n
       artefact is a trait, not a base. A requirement leans static, a use case dynamic, a constraint and a
       verification logic, and all four carry the lifecycle trait.
     rationale:
-      Family-level. CONFIRMED by the Owner (METADOMAIN-2 decision 1, 2026-11-27: trait only; the base tree of
-      2026-12-15). The four kinds' bases are DS-1203's answers (code-f3, 2026-12-15).
+      Family-level. A kind has one parent (REQ-01682-1) and the four lean on different bases (DS-1203), so the
+      lifecycle they share cannot be a base: it is a trait.
     tags: architecture, drift-family
   }
 
@@ -197,8 +189,8 @@ package family {                            // the drift family: organisation, n
       works on it with no build. A typed C++ or Python face generated from the same .dd is for a domain with
       hand-written logic that must be fast or typed; its test is that its table equals the loaded one.
     rationale:
-      Family-level. A METADOMAIN-2 RECOMMENDATION (decision 3, 2026-11-27) the Owner has not confirmed; on his review
-      list (DS-1209). DS-1203 plans on it (code-f3's note, 2026-12-15).
+      Family-level. The data loaded at run time is the truth, and a generated face is for a domain whose hand-written
+      logic must be fast or typed. DS-1203 plans on it.
     tags: architecture, drift-family
   }
 
@@ -217,7 +209,7 @@ package family {                            // the drift family: organisation, n
       interface query {                 // query patterns over the generic graph
         kind: library
       }
-      // The seams the engine declares and each tool carries out (REQ-01676-1): drift::core::rules (DS-1201 T4, !168).
+      // The seams the engine declares and each tool carries out (REQ-01676-1): drift::core::rules (DS-1201).
       // ds carries them out over its model in driftspec's check::DsDomain until DS-1203 generates them; dc and
       // dd the same. Drawn as realisation once a design can name a class of another workspace (DS-1211).
       interface IDomain {               // a domain as the engine reads it: IKinds, IRelations and IWords
@@ -306,7 +298,7 @@ package family {                            // the drift family: organisation, n
     }
   }
 
-  package driftcause {            // dc: causal models; out of scope for now (Owner, 2026-12-15)
+  package driftcause {            // dc: causal models; out of scope for now
     language: cpp
     interface dc {
       kind: cli

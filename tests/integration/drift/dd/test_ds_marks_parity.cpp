@@ -1,4 +1,4 @@
-// The driftspec domain marks what ds's metamodel marks (DS-1093, the Owner's decision 3 of 2026-12-11): the relations
+// The driftspec domain marks what ds's metamodel marks (DS-1093): the relations
 // ds makes from what is written are the ones the domain marks derived, and the kinds whose children ds knows by their
 // place are the ones the domain's ordered contains refs hold. And each kind is held where ds's metamodel lets it be
 // (DS-984): a kind ds names is contained by the kinds ds gives as its parents, a module's attribute among them (ds's

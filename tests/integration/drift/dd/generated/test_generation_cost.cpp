@@ -1,7 +1,7 @@
 // VER-01657-1 (DS-1184, REQ-01657-1): what generating ds's checks costs, the step that runs at build time. dd read
 // of domains/driftspec, then dsgenerator writing one class of checks from that IR, each counted whole, its process
-// and all, with prueba's hardware counter (DDEV-1655), never timed. The classes are the costliest of ds's ten on
-// 2026-12-15: BehaviourChecks, one module, and FieldValueChecks, every module's kinds. Each command runs once
+// and all, with prueba's hardware counter (DDEV-1655), never timed. The classes are the costliest of ds's ten,
+// as measured in DS-1184: BehaviourChecks, one module, and FieldValueChecks, every module's kinds. Each command runs once
 // uncounted first: Python compiles driftdomain's bytecode on its first run in a checkout, once per checkout, not per
 // generation (366.6 against 245.3 million instructions for BehaviourChecks). What the generated code costs
 // where it runs is ds's REQ-01656-1, counted inside ds check under CST-00001-3. Without the counter, or off a Release
@@ -30,10 +30,10 @@ class TestGenerationCost : public ::testing::Test {
  public:
   static constexpr double kHangSeconds = 60;
   /// dd read of domains/driftspec, in instructions of a Release build: half again what it executed on a development
-  /// machine (DS-1184, 2026-12-15: 87.7 million).
+  /// machine (DS-1184: 87.7 million).
   static constexpr std::uint64_t kReadBudget = 130'000'000;
   /// One class of ds's checks from the IR, Python's start included: half again the costliest of ds's ten on a
-  /// development machine (DS-1184, 2026-12-15: BehaviourChecks 245 million, FieldValueChecks 220 million, of which
+  /// development machine (DS-1184: BehaviourChecks 245 million, FieldValueChecks 220 million, of which
   /// starting Python is 35 million).
   static constexpr std::uint64_t kClassBudget = 365'000'000;
 

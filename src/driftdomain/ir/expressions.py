@@ -71,7 +71,7 @@ class Expressions:
         if op in self.COMBINE:
             l, _ = self.expr(e["l"], env, domain)
             r, _ = self.expr(e["r"], env, domain)
-            # eager, as the engine (IR.md, engine decision 1): both sides are evaluated, so an absent read on
+            # eager, as the engine: both sides are evaluated, so an absent read on
             # either skips the binding even when the other side would already decide
             return f"([&] {{ const bool l = {l}; const bool r = {r}; return {self.COMBINE[op]}; }}())", ("bool",)
         if op == "in":

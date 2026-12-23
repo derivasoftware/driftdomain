@@ -12,7 +12,7 @@ namespace drift {
 namespace dd {
 
 /// What `dd scene` is asked (DS-1076): the domain's files, the instances, the format, and the boxes a page opens framed
-/// on (--focus, code-f3's review), each named by its node or by its name in a domain of the scene.
+/// on (--focus), each named by its node or by its name in a domain of the scene.
 class SceneOptions {
  public:
   /// The words after `scene`: [--instances PATH [--findings PATH]] [-f json|html] [--focus NAME]... DOMAIN...

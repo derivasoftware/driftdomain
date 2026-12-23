@@ -1,6 +1,6 @@
 // A double of ds's include/drift/ds/model/Metamodel.hpp at driftspec 62456d72 (ds 0.3.44): its FieldType, FieldSource,
 // FieldSpec and KindSpec, kept to ds's names and member order, and the builders the generated tables call, as ds declares
-// them; build() calls every module's append, so the five generated files link into one program (w2:pC on !42).
+// them; build() calls every module's append, so the five generated files link into one program.
 // DS-1189: a field's identity and a kind's top, as ds declares them, and appendKinds, ds's whole table in one file.
 #ifndef DRIFTDOMAIN_DSTABLES_MODEL_METAMODEL_HPP
 #define DRIFTDOMAIN_DSTABLES_MODEL_METAMODEL_HPP

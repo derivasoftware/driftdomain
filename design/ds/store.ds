@@ -14,7 +14,7 @@ package driftdomain@drift {
           DS-1055. The store's Cycles keys its nodes, edges, closing places and reported sets by instance, in the order
           dd check walks them (name, qualified name, index), so it finds what dd check finds when two instances share
           a name.
-        rationale: DS-953 (code-f3): the generated store gives dd check's findings byte for byte.
+        rationale: DS-953: the generated store gives dd check's findings byte for byte.
         tags: store, generator
       }
 
@@ -43,7 +43,7 @@ package driftdomain@drift {
           and a message filled from its template. Reading an absent value throws Skip, which skips that binding.
         rationale:
           The runtime was one header copied beside the generated code, with free functions and undrawn types;
-          as classes in drift::dd it is drawn and checked by argos like the rest of driftdomain, and every
+          as classes in drift::dd it is drawn and checked against its design like the rest of driftdomain, and every
           generated library compiles against the same one.
         tags: architecture, dd, generator
       }
@@ -370,9 +370,8 @@ package driftdomain@drift {
           the same numbers, deleted ones deleted, and a check finds the same.
           What the layer had stays as it was: its functions, its constants and its structs.
         rationale:
-          The Owner's decision of 2026-12-22 after the study DS-1372: through a face, reading was 19 times slower than Pydantic
-          and creating twice, because a list crossed as JSON text and a document had no other way in. One value type serves
-          every face and every type of field. The image keeps the numbers, so what named an entity names it in the copy.
+          With a list crossing as JSON text, and no other way in for a document, reading through a face was 19 times slower
+          than Pydantic and creating twice (DS-1372). One value type serves every face and every type of field. The image keeps the numbers, so what named an entity names it in the copy.
         tags: architecture, dd, generator, c-api, performance
       }
 

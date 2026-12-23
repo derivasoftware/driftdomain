@@ -271,7 +271,7 @@ driftdomain_generate(generated_records IR "${engine_fixtures}/records.ir.json" C
 # revisions: names that carry a revision, E-REF-UNPINNED and W-REVISION-DRIFT (DS-961, DS-964)
 driftdomain_generate(generated_revisions IR "${engine_fixtures}/revisions.ir.json" C_API domain)
 # the whole driftspec domain, generated from domains/driftspec at build time, held to the engine over language/ (the
-# boxes w2:p3's DS-973 golden holds the engine to, word for word with ds check) (DS-964)
+# boxes DS-973's golden holds the engine to, word for word with ds check) (DS-964)
 file(GLOB_RECURSE driftspec_domain_dd CONFIGURE_DEPENDS "${DD_DRIFTSPEC}/domains/driftspec/*.dd")
 driftdomain_generate(generated_driftspec DD ${driftspec_domain_dd} C_API domain)
 # the driftspec sketch (DS-953's driftspec-domain/domain, as the reader example example-sketch): generated from its
@@ -336,7 +336,7 @@ set_target_properties(test_generated_shared_names PROPERTIES CXX_STANDARD 20 CXX
 target_compile_definitions(test_generated_shared_names PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input")
 add_test(NAME test_generated_shared_names COMMAND test_generated_shared_names)
-# another spec's ids, their domain first (DS-957, MR2): dd check and the generated revisions store alike
+# another spec's ids, their domain first (DS-957): dd check and the generated revisions store alike
 add_executable(test_generated_spec_ids tests/integration/drift/dd/generated/test_generated_spec_ids.cpp)
 target_link_libraries(test_generated_spec_ids PRIVATE generated_revisions driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_spec_ids PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
@@ -501,7 +501,7 @@ endif()
 target_include_directories(test_ds_artefact_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
 target_link_libraries(test_ds_artefact_cost PRIVATE driftcore::driftcore GTest::gtest_main)
 add_test(NAME test_ds_artefact_cost COMMAND test_ds_artefact_cost)
-# the hang guard: a runaway never reaches the test's own bound, so ctest stops it (about 0.1 s taken; w2:p23 on !46)
+# the hang guard: a runaway never reaches the test's own bound, so ctest stops it (about 0.1 s taken)
 set_tests_properties(test_ds_artefact_cost PROPERTIES TIMEOUT 60)
 
 # The checks the generator writes, generated from domains/driftspec, compiled against the double of ds's model and run

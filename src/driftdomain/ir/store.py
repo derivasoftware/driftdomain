@@ -254,7 +254,7 @@ void Store::free_checks() {{
   for (int id = 0; id < static_cast<int>(instances.size()); ++id) {{
     switch (at(id).kind) {{
 {free_dispatch}
-      default: {{  // a kind of a domain not loaded is an external dependency, listed in not_read (DS-1004, the Owner's rule 3)
+      default: {{  // a kind of a domain not loaded is an external dependency, listed in not_read (DS-1004)
         const auto kind = foreign.find(id);
         if (kind != foreign.end() && !external(kind->second))
           report("E-KIND-UNKNOWN", "error", id, at(id).name + " is of kind " + kind->second + ", which no loaded domain declares");

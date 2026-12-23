@@ -37,7 +37,7 @@ module.exports = grammar({
     path: _ => token(seq(NAME, PATH_TAIL)),
     // a path in another domain, written with its domain and no space: driftspec:driftcore@drift@core::finding::Location
     qualified_path: _ => token(seq(NAME, ':', NAME, PATH_TAIL)),
-    // an id of another spec, its domain always first (DS-957, the Owner): driftspec:alpha:REQ-00001-1; a bare
+    // an id of another spec, its domain always first (DS-957): driftspec:alpha:REQ-00001-1; a bare
     // alpha:REQ-00001-1 is a name of the domain alpha, whatever is loaded
     spec_name: _ => token(seq(NAME, ':', NAME, ':', NAME, optional(PATH_TAIL))),
     // a name and its colon, written together: the start of an entry (words, an instance field, a drawn block's)
@@ -75,7 +75,7 @@ module.exports = grammar({
     // PROVISIONAL: `enum status : status { ... }` gives the enum a field type family (a domain `type`)
     enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq(field('values', $.name), repeat(seq(',', field('values', $.name))), optional(','))), '}'),
 
-    // `concept`: a main concept of the domain, a word of the company's dictionary; an entity without it is a utility. Nothing
+    // `concept`: a main concept of the domain, a word of its dictionary; an entity without it is a utility. Nothing
     // inherits it (DS-1376)
     // PROVISIONAL (SYNTAX-PENDING.md): `abstract` (no instance is of it, only of a kind derived from it, DS-974), `top`
     // (it may stand outside any package) and a meaning string after the header
@@ -107,7 +107,7 @@ module.exports = grammar({
 
     // PROVISIONAL: a target may be a union (a | b) or any kind (*); a meaning after it. `ordered` after a contains
     // base: what it holds is known by its place, not its name (DS-1044). `derived` after the base, or with none: the
-    // relation is derived from others, not written (the Owner, 2026-12-11, decision 3; DS-1084)
+    // relation is derived from others, not written (DS-1084)
     ref: $ => seq('ref', field('name', $.name), '->', field('target', $._target), field('multiplicity', $.multiplicity),
       optional(seq(':', field('base', $.name), optional(field('ordered', 'ordered')))),
       optional(field('derived', 'derived')),

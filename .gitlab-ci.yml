@@ -261,7 +261,7 @@ regenerate:
     - pip install -q dist/driftdomain-*.whl
     - python tools/regenerate.py
 
-# The wheel uploaded to this project's PyPI registry on every merge to main, as driftspec's publish-python. The version
+# The wheel uploaded to this project's PyPI registry, by hand from a pipeline of main. The version
 # bump of every merge request keeps each upload new; an upload of a version already there fails rather than replace
 # it. Consumers: pip install driftdomain --index-url <the group's PyPI index>; driftspec's CI regenerates its generated
 # files with it (DS-970).
@@ -270,7 +270,7 @@ publish-python:
   rules:
     - if: $ARGOS_ON_DEMAND
       when: never
-    # manual until the Owner sets driftdomain's licence: the packaging lands without publishing (code-f3, DS-979)
+    # started by hand: a merge publishes nothing by itself (DS-979)
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: true

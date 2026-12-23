@@ -1,4 +1,4 @@
-// Ids of another spec, their domain always first (DS-957, the Owner's decision): spec:alpha:REQ-00009-3 is alpha's
+// Ids of another spec, their domain always first (DS-957): spec:alpha:REQ-00009-3 is alpha's
 // requirement, held to its kind's pattern and revision as one of this spec; a bare alpha:REQ-00009-3 is of the domain
 // alpha, whatever is loaded. dd check over the .dd folder and the store generated from the revisions domain over its
 // instance document, byte for byte.

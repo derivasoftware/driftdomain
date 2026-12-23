@@ -1,6 +1,6 @@
-// Every cost test has its hang guard (DS-1029, w2:p23 on !46): ctest's TIMEOUT, since a runaway never reaches the
+// Every cost test has its hang guard (DS-1029): ctest's TIMEOUT, since a runaway never reaches the
 // test's own bound after the run, and a skip where nothing counts guards nothing. A cost test is any whose name ends in
-// _cost (w2:pC), so one added later is held too. Read from ctest's listing of this build (ctest --show-only=json-v1),
+// _cost, so one added later is held too. Read from ctest's listing of this build (ctest --show-only=json-v1),
 // as ctest itself applies it.
 #include <gtest/gtest.h>
 

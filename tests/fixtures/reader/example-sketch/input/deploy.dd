@@ -1,6 +1,6 @@
-// DriftSpec's vocabulary: deployments and specs as the DS-894 proposal has them (driftspec-0.3-analysis/
-// DS-894-capture-plan.md, sections 3 and 4). D1, one deployment keyword with a kind, is the recommended form and
-// still open for the Owner; ds 0.3 does not read either yet.
+// DriftSpec's vocabulary: deployments and specs as DS-894 proposes them.
+// D1, one deployment keyword with a kind, is the form written here, and
+// it is not settled; ds 0.3 does not read either yet.
 
 domain driftspec {
   enum deployment-kind { library, executable, bundle }

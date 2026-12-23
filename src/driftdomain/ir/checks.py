@@ -186,7 +186,7 @@ class Checks:
         said = f"{json.dumps(c['code'])}, {json.dumps(c['severity'])}, {about}"
         out = self.placed(c, env, domain, said, msg, f"{indent}    ") if "place" in c else f"{indent}    {report}({said}{msg});\n"
         return (f"{indent}try {{\n{indent}  const bool w = {where};\n{indent}  const bool b = {broken};  "
-                f"// both, eagerly (IR.md, engine decision 1)\n{indent}  if (w && b) {{\n{locals_}{out}"
+                f"// both, eagerly, as the engine\n{indent}  if (w && b) {{\n{locals_}{out}"
                 f"{indent}  }}\n{indent}}} catch (const drift::dd::store::Skip&) {{\n{indent}}}")
 
     def placed(self, c: dict, env: dict, domain: str, said: str, msg: str, indent: str) -> str:
