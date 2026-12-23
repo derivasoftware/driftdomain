@@ -1,0 +1,5 @@
+[
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::north-checked", "message": "yard@north::north-checked is broken for c = c2", "location": {"file": "yard.dd", "line": 9}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::north-unnoted-pairs", "message": "yard@north::north-unnoted-pairs is broken for c = c3, d = c1", "location": {"file": "yard.dd", "line": 11}},
+{"code": "E-RULE-BROKEN", "subject": "warehouse:yard@north::yard-noted", "message": "yard@north::yard-noted is broken for c = c3", "location": {"file": "yard.dd", "line": 11}}
+]

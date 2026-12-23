@@ -38,7 +38,7 @@
           }
         },
         {
-          "name": "method",
+          "name": "proof",
           "values": [
             "test",
             "review",
@@ -309,7 +309,7 @@
             {
               "name": "method",
               "type": {
-                "enum": "method"
+                "enum": "proof"
               },
               "optional": true,
               "rules": [],

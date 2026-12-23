@@ -1,6 +1,6 @@
-// The rules and definitions a document writes, evaluated by the store generated from domains/driftspec as dd check
-// evaluates them (DS-960, phase 4): over every instance document of the rules oracle, the generated store's findings
-// document is dd check's, byte for byte, and what both find of the rule language is ds's.
+// The rules and definitions a document writes, evaluated by the store generated from the warehouse's domain as the engine
+// evaluates them (DS-960, phase 4): over a document for each form of the language, right and wrong, the generated store's
+// findings document is the engine's, byte for byte, and what both find of the rule language is what the case says.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -23,7 +23,11 @@ class TestGeneratedRules : public ::testing::TestWithParam<std::string> {
  public:
   static std::vector<std::string> cases() {
     std::vector<std::string> out;
-    for (const auto& entry : fs::directory_iterator(fs::path(DD_RULES_FIXTURES) / "cases")) out.push_back(entry.path().filename().string());
+    const std::string suffix = ".instances.json";
+    for (const auto& entry : fs::directory_iterator(fs::path(DD_WAREHOUSE) / "rules")) {
+      const std::string name = entry.path().filename().string();
+      if (name.size() > suffix.size() && name.ends_with(suffix)) out.push_back(name.substr(0, name.size() - suffix.size()));
+    }
     std::sort(out.begin(), out.end());
     return out;
   }
@@ -56,33 +60,37 @@ class TestGeneratedRules : public ::testing::TestWithParam<std::string> {
   }
 };
 
-TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatDdCheckFindsByteForByte) {
-  const fs::path dir = fs::path(DD_RULES_FIXTURES) / "cases" / GetParam();
+TEST_P(TestGeneratedRules, TheGeneratedStoreFindsWhatTheEngineFindsByteForByte) {
+  const fs::path folder = fs::path(DD_WAREHOUSE) / "rules", instances = folder / (GetParam() + ".instances.json");
   std::ostringstream engine, err;
-  support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "instances.json").string()}, engine, err);
+  support::EngineCheck::run({(fs::path(DD_WAREHOUSE) / "domain").string(), instances.string()}, engine, err);
   ASSERT_TRUE(err.str().empty()) << err.str();
   dd_generated::Store store;
-  store.load(drift::dd::store::Ojson::parse(text(dir / "instances.json")));
+  store.load(drift::dd::store::Ojson::parse(text(instances)));
   store.check();
   const std::string generated = store.document();
   EXPECT_EQ(generated, engine.str());
-  std::set<Said> ds;
-  for (const auto& f : drift::dd::store::Ojson::parse(text(dir / "findings.json")))
-    ds.insert({f["code"].get<std::string>(), "driftspec:" + f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)});
-  EXPECT_EQ(rules(generated), ds);
+  std::set<Said> said;
+  const drift::dd::store::Ojson expected = drift::dd::store::Ojson::parse(text(folder / (GetParam() + ".findings.json")));
+  for (const auto& f : expected)
+    said.insert({f["code"].get<std::string>(), f["subject"].get<std::string>(), Message::comparable(f["message"].get<std::string>()), place(f)});
+  EXPECT_EQ(rules(generated), said);
 }
 
 TEST(TestGeneratedRulesOfTwoStores, EachReadsItsOwnRelationsWhicheverWasCheckedFirst) {
-  const auto file = [](const std::string& name) { return fs::path(DD_RULES_FIXTURES) / "cases" / name / "instances.json"; };
-  const auto engine = [&file](const std::string& name) {
+  const auto given = [](const std::string& name) {
+    return drift::dd::store::Ojson::parse(TestGeneratedRules::text(fs::path(DD_WAREHOUSE) / "rules" / (name + ".instances.json")));
+  };
+  const auto engine = [](const std::string& name) {
     std::ostringstream out, err;
-    support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), file(name).string()}, out, err);
+    support::EngineCheck::run({(fs::path(DD_WAREHOUSE) / "domain").string(), (fs::path(DD_WAREHOUSE) / "rules" / (name + ".instances.json")).string()},
+                              out, err);
     return out.str();
   };
   dd_generated::Store first, second;  // both alive, so neither is where the other was
-  first.load(drift::dd::store::Ojson::parse(TestGeneratedRules::text(file("valid"))));
+  first.load(given("valid"));
   first.check();
-  second.load(drift::dd::store::Ojson::parse(TestGeneratedRules::text(file("relations"))));
+  second.load(given("relations"));
   second.check();
   EXPECT_EQ(first.document(), engine("valid"));
   EXPECT_EQ(second.document(), engine("relations"));

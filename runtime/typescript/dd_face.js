@@ -287,7 +287,7 @@ const idOf = (store, entity) => {
   return idIn(entity);
 };
 
-/** An entity: a reference to its value in the store. */
+/** An entity: a reference to its value in the store. What is not its domain's opens with a $. */
 export class Entity {
   #store;
   #id;
@@ -310,7 +310,7 @@ export class Entity {
     keep(store, this.#id, this);
     try {
       for (const [field, value] of Object.entries(fields)) {
-        if (!KINDS.get(this.constructor).members.has(field)) throw new TypeError(`${this.kind} has no ${field}`);
+        if (!KINDS.get(this.constructor).members.has(field)) throw new TypeError(`${this.$kind} has no ${field}`);
         this[field] = value;
       }
     } catch (refused) {
@@ -319,17 +319,17 @@ export class Entity {
     }
   }
 
-  get store() {
+  get $store() {
     return this.#store;
   }
-  get name() {
+  get $name() {
     return layerOf(this.#store).text("name_of", this.#id);
   }
-  get kind() {
+  get $kind() {
     return KINDS.get(this.constructor)?.name;
   }
   toString() {
-    return `${this.kind ?? "an entity of an unknown kind"} ${this.#store.has(this) ? this.name : "(deleted)"}`;
+    return `${this.$kind ?? "an entity of an unknown kind"} ${this.#store.has(this) ? this.$name : "(deleted)"}`;
   }
 }
 

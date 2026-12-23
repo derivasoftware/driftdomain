@@ -1,0 +1,6 @@
+[
+{"code": "E-RULE-UNSAFE", "subject": "warehouse:yard@north::bare-text", "message": "yard@north::bare-text leaves the variable 'checked' unbound: a negation or a comparison tests only what a positive literal binds; if it is a text, write \"checked\"", "location": {"file": "yard.dd", "line": 11}},
+{"code": "E-RULE-UNSAFE", "subject": "warehouse:yard@north::leads-to", "message": "yard@north::leads-to leaves its parameter 'b' unbound in one of its cases: name it in a positive literal", "location": {"file": "yard.dd", "line": 14}},
+{"code": "E-RULE-UNSAFE", "subject": "warehouse:yard@north::unbound", "message": "yard@north::unbound leaves the variable 't' unbound: a negation or a comparison tests only what a positive literal binds", "location": {"file": "yard.dd", "line": 18}},
+{"code": "E-RULE-UNSAFE", "subject": "warehouse:yard@north::unbound", "message": "yard@north::unbound leaves the variable 'x' unbound: a negation or a comparison tests only what a positive literal binds", "location": {"file": "yard.dd", "line": 19}}
+]

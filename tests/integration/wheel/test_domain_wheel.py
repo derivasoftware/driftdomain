@@ -113,7 +113,7 @@ class TestLettersOutsideAscii:
         (tmp_path / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         program = ("import json, letters, sys\nloaded, made = letters.Store(), letters.Store()\n"
                    "with open(sys.argv[1], 'rb') as f:\n    loaded.load(f.read())\n"
-                   "letters.Person(made, 'ana', city=json.loads(sys.argv[2]))\n"
+                   "letters.person(made, 'ana', city=json.loads(sys.argv[2]))\n"
                    "print(json.dumps([[f.message for f in s.check()] for s in (loaded, made)] + [json.loads(loaded.findings_json())['findings'][0]['message']]))")
         said = json.loads(run(sys.executable, "-c", program, "data.json", json.dumps("Łódź"), cwd=tmp_path, PYTHONPATH=str(letters / "there"), **FOREIGN))
         assert said == [[FAR], [FAR], FAR]

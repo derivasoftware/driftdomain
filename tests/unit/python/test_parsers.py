@@ -22,7 +22,7 @@ class TestParsers:
     def test_an_enum_reads_its_values_by_their_names(self, model):
         p = Parsers()
         p.parser(model.attribute("t:item", "status"))
-        assert 'if (s == "approved") { out = ::t::Status::approved; return true; }' in p.code()
+        assert 'if (s == "approved") { out = ::t::status::approved; return true; }' in p.code()
 
     def test_a_type_with_no_parser_is_refused(self):
         with pytest.raises(ValueError, match="no parser for names"):
@@ -38,8 +38,8 @@ class TestParsers:
         b = p.parser(Attribute("m", "set<catalogue.mark>", False, None, False, None, "", inner_enums=other))
         assert a != b  # two domains' enums of one name are two types
         code = p.code()
-        assert 'if (s == "cold") { out = ::shop::CatalogueMark::cold; return true; }' in code and "out = ::other::CatalogueMark::x;" in code
-        assert "drift::dd::store::EnumSet<::shop::CatalogueMark>& out" in code
+        assert 'if (s == "cold") { out = ::shop::mark::cold; return true; }' in code and "out = ::other::mark::x;" in code
+        assert "drift::dd::store::EnumSet<::shop::mark>& out" in code
 
     def test_a_date_is_a_text_of_the_form_year_month_day(self):
         p = Parsers()

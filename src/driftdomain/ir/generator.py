@@ -9,6 +9,7 @@ from driftdomain.ir.clayer import CLayer
 from driftdomain.ir.formatter import Formatter
 from driftdomain.ir.headers import Headers
 from driftdomain.ir.model import Model
+from driftdomain.ir.one_name import OneName
 from driftdomain.ir.pyface import PyFace
 from driftdomain.ir.store import Store
 from driftdomain.ir.tsface import TsFace
@@ -78,7 +79,9 @@ int main(int argc, char** argv) {
                 "Do not edit: regenerate.\n")
 
     def files(self) -> dict[str, str]:
-        """Every generated file, by its path under the output folder (the runtime aside), headed and formatted."""
+        """Every generated file, by its path under the output folder (the runtime aside), headed and formatted. Two
+        names of the domain that would be one in them are refused first."""
+        OneName.check(self.model)
         files = {f"include/{p}": text for p, text in Headers(self.model).files().items()}
         files.update(Store(self.model, live=bool(self.c_api)).files())
         if self.c_api:

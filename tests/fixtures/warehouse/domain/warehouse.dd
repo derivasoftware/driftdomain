@@ -1,0 +1,84 @@
+// A warehouse whose documents write rules of their own: a yard holds zones, a zone its shelves, a shelf its crates; a policy
+// is a rule of the language, a term a definition. The generated store evaluates them, and the diagnostics below.
+domain warehouse {
+  severity error fails editor error
+  severity warning editor warning
+  type names : list<text>
+  enum state { draft, checked }
+
+  trait kept { ref stored -> zone [0..1] : of inverse stock }
+
+  entity place : static abstract {
+    attribute climate: text?
+    ref next -> place [0..*] : depends inverse reached-from
+    ref policies -> policy [0..*] : contains inverse place
+    ref terms -> term [0..*] : contains inverse place
+  }
+  entity yard : place {
+    ref zones -> zone [0..*] : contains inverse yard
+  }
+  entity zone : place {
+    ref shelves -> shelf [0..*] : contains inverse zone
+  }
+  entity shelf : place {
+    attribute load: int?
+    attribute state: state?
+    attribute labels: names = []
+    ref crates -> crate [0..*] : contains inverse shelf
+    ref owner -> * [0..1] : about
+  }
+  entity crate : static {
+    attribute load: int?
+    attribute note: text?
+    attribute state: state?
+    attribute fragile: bool = false
+    trait kept
+    ref on -> crate [0..*] : depends inverse under
+    ref about -> place [0..1] : about inverse crates-about
+  }
+  entity routine : static {
+    attribute params: names = []
+  }
+  entity task : dynamic {
+    attribute args: names = []
+    ref calls -> routine [0..1] : depends inverse called-by
+  }
+  entity policy : static {
+    trait kept
+    attribute for: text? syntax(for)
+    attribute where: text? syntax(where)
+    attribute holds: text? syntax(holds)
+    attribute never: text? syntax(never)
+    attribute strict: bool = false
+  }
+  entity term : static {
+    attribute parameters: names = [] syntax(parameters)
+    attribute if: text? syntax(if)
+  }
+
+  diagnostic E-ROUND : error {
+    for cycle c in next of place
+    values { path: join(c, " then ") }
+    message "round and round: {path}"
+  }
+  diagnostic W-HEAVY-PLACE : warning {
+    for place p
+    where p.load > 100
+    message "{p} holds {p.load}"
+  }
+  diagnostic W-HEAVY-STOCK : warning {
+    for zone z
+    where count(b in z.stock where b.load > 50) > 0
+    message "{z} has heavy stock"
+  }
+  diagnostic W-CLIMATES : warning {
+    for place p
+    where count(unique(split(p.climate, ","))) > 1
+    message "{p} has two climates ({p.climate}): one place, one climate"
+  }
+  diagnostic W-NOTE-MISSING : warning {
+    for crate c
+    where c.state = checked, not written(c.note)
+    message "{c} is checked and has no note"
+  }
+}

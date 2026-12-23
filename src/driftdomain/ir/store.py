@@ -6,12 +6,12 @@ import json
 from driftdomain.ir.checks import Checks
 from driftdomain.ir.edits import Edits
 from driftdomain.ir.expressions import Expressions
+from driftdomain.ir.headers import Headers
 from driftdomain.ir.held import Held
 from driftdomain.ir.kind import Kind
 from driftdomain.ir.loaders import Loaders
 from driftdomain.ir.members import Members
 from driftdomain.ir.model import Model
-from driftdomain.ir.names import Names
 from driftdomain.ir.parsers import Parsers
 from driftdomain.ir.reopening import Reopening
 from driftdomain.ir.rule_language import RuleLanguage
@@ -75,7 +75,7 @@ class Store:
     def header(self) -> str:
         """dd_store.hpp: the Store class, its tables, its relations and its members."""
         m = self.model
-        includes = "\n".join(f'#include "{Names.ident(k.domain)}/{Names.pascal(k.name)}.hpp"' for k in m.order)
+        includes = "\n".join(f'#include "{Headers.path(k)}"' for k in m.order)
         tables = "\n".join(f"  std::vector<{k.cpp}> {self.members.table(k)};" for k in m.order)
         relations = "\n".join(f"  drift::dd::store::Relation {r.table};" for k in m.order for r in k.own_refs)
         rule_includes = ("#include \"drift/dd/store/rules/Rules.hpp\"\n#include \"drift/dd/store/rules/TableFacts.hpp\"\n"

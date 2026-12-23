@@ -59,7 +59,7 @@ void IrLoader::domain(const Json& written) {
   const int id = model_.internDomain(name);
   const std::string where = "domain " + name;
   for (const Json& e : JsonFields::optionalArray(written, "enums", where)) {
-    Enumeration enumeration{JsonFields::text(e, "name", where + " enum"), {}};
+    Enumeration enumeration{JsonFields::text(e, "name", where + " enum"), {}, id, {}, JsonFields::location(e)};
     for (const Json& v : JsonFields::array(e, "values", where + " enum " + enumeration.name)) {
       if (!v.is_string()) throw LoadError(where + ": an enum value is not a string");
       enumeration.values.push_back(v.get<std::string>());
@@ -127,6 +127,7 @@ void IrLoader::layer(const Json& written) {
     model_.resolveTargets(decl, -1);
     decl.min = 0;
     decl.max = to.value("many", false) ? -1 : 1;
+    decl.location = JsonFields::location(relation);
     decl.base = JsonFields::text(relation, "base", where);
     const int id = model_.addRef(decl);
     for (int k = 0; k < model_.kindCount(); ++k)

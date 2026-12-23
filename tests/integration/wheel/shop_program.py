@@ -5,7 +5,7 @@ import sys
 
 import shop
 
-KINDS = {"shop:customer": shop.Customer, "shop:item": shop.Item, "shop:order": shop.Order}
+KINDS = {"shop:customer": shop.customer, "shop:item": shop.item, "shop:order": shop.order}
 
 
 def fed(data):
@@ -20,7 +20,7 @@ def fed(data):
                 refused[one["name"]] = f"{type(why).__name__}: {why}"
     for one in data:
         for name, targets in one.get("refs", {}).items():
-            order = store.find(shop.Order, one["name"])
+            order = store.find(shop.order, one["name"])
             for target in targets:
                 if name == "placed-by":
                     order.placed_by = target

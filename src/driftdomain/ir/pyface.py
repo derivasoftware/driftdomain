@@ -12,7 +12,7 @@ from driftdomain.ir.edits import Edits
 from driftdomain.ir.enumeration import Enumeration
 from driftdomain.ir.kind import Kind
 from driftdomain.ir.model import Model
-from driftdomain.ir.pynames import PyNames
+from driftdomain.ir.names import Names
 from driftdomain.ir.pytypes import PyTypes
 from driftdomain.ir.ref import Ref
 
@@ -21,7 +21,9 @@ class PyFace:
     """dd_python.cpp and <module>.pyi. The classes, their methods and how a value crosses are the runtime's, the same for
     every domain; what a domain adds is its tables: a class per kind with its members' names and numbers, and its enums."""
 
-    CLASSES = ("Store", "Entity", "Refs", "Finding")  # the module's own: a kind or an enum of that name takes a trailing underscore
+    # what the stub says of Python's and of its own, which a domain may name something as too (int, bool and float it may not)
+    BUILTINS = ("bytes", "dict", "frozenset", "list", "object", "property", "str", "tuple", "type")
+    CLASSES = ("Entity", "Finding", "Refs", "Store")
     # what the runtime calls of the C layer: its name there and in the layer, after the prefix
     CALLS = (("open", "open"), ("close", "close"), ("error", "error"), ("copy", "copy"), ("writes", "writes"), ("load", "load"),
              ("loadValue", "load_value"), ("createWith", "create_with"), ("destroy", "delete"),
@@ -38,47 +40,21 @@ class PyFace:
         self.layer: CLayer = layer
         self.model: Model = layer.model
         self.module: str = module
-        self.classes: dict[str, str] = {q: self.apart(c) for q, c in PyNames.classes(self.model.order).items()}
-        self.enums: dict[str, Enumeration] = self.named_enums()
+        self.classes: dict[str, str] = {k.qname: k.type_name for k in self.model.order}
+        self.enums: dict[str, Enumeration] = self.used_enums()
+        named = {*self.classes.values(), *self.enums}
+        members = {n for k in self.model.order for n, _ in self.members(k)}
+        self.builtins: dict[str, str] = {n: f"_b_{n}" for n in self.BUILTINS if n in named | members}
+        self.hidden: dict[str, str] = {n: f"_t_{n}" for n in (*self.CLASSES, *sorted(named)) if n in members}
 
     def files(self) -> dict[str, str]:
         """The face's two files, by name."""
         return {"dd_python.cpp": self.source(), f"{self.module}.pyi": self.types()}
 
     # ---- names -----------------------------------------------------------------------------------------------------
-    @staticmethod
-    def spelled(name: str) -> str:
-        """The Python name of a member or an enum's value: its .dd name, what Python takes in none an underscore; a keyword,
-        and a name Python keeps for itself, with one more after it."""
-        out = re.sub(r"[^A-Za-z0-9_]", "_", name)
-        if out[0].isdigit():
-            out = "_" + out
-        return out + "_" if keyword.iskeyword(out) or out == "mro" or re.fullmatch(r"_.*_", out) else out
-
-    @classmethod
-    def apart(cls, name: str) -> str:
-        """A class's name, apart from the module's own classes and from Python's words."""
-        return name + "_" if name in cls.CLASSES or keyword.iskeyword(name) else name
-
-    def named_enums(self) -> dict[str, Enumeration]:
-        """The enums the kinds' attributes take their values from, by class name: the bare one, or its domain's before it when a
-        kind or another domain's enum has that name."""
-        found: dict[str, Enumeration] = {}
-        for k in self.model.order:
-            for a in k.own_attributes:
-                if a.closed:
-                    found[a.closed.cpp] = a.closed
-        bare = [self.apart(e.type_name) for e in found.values()]
-        taken = set(self.classes.values())
-        out: dict[str, Enumeration] = {}
-        for e in found.values():
-            name = self.apart(e.type_name)
-            if name in taken or bare.count(name) > 1:
-                name = PyNames.classes([Kind(e.domain, e.domain, e.domain, None, None)])[e.domain] + e.type_name
-            if name in taken or name in out:
-                raise ValueError(f"two classes of the Python face are both {name}")
-            out[name] = e
-        return out
+    def used_enums(self) -> dict[str, Enumeration]:
+        """The enums the kinds' attributes take their values from, by name."""
+        return {a.closed.type_name: a.closed for k in self.model.order for a in k.own_attributes if a.closed}
 
     # ---- a kind's members ------------------------------------------------------------------------------------------
     def inverses(self, k: Kind) -> set[str]:
@@ -87,20 +63,9 @@ class PyFace:
 
     def members(self, k: Kind) -> list[tuple[str, object]]:
         """The kind's own members, by Python name: its attributes, its refs and the inverses its base does not have."""
-        tree = [*self.model.chain(k), *self.model.concrete(k.qname)]
-        fields = {self.spelled(a.name) for c in tree for a in c.own_attributes}
-        refs = {self.spelled(r.name) for c in tree for r in c.own_refs}
         base = self.inverses(self.model.kinds[k.parent]) if k.parent in self.model.kinds else set()
-        # a kind may call an attribute, a ref and an inverse the same: the attribute has the name, then the ref
-        own: list[tuple[str, object]] = [(self.spelled(a.name), a) for a in k.own_attributes]
-        own += [(self.spelled(r.name) + "_" * (self.spelled(r.name) in fields), r) for r in k.own_refs]
-        own += [(self.spelled(i) + "_" * (self.spelled(i) in fields | refs), i) for i in sorted(self.inverses(k) - base)]
-        seen: set[str] = set()
-        for name, _ in own:
-            if name in seen:
-                raise ValueError(f"{k.qname} has two members that are {name} in Python")
-            seen.add(name)
-        return own
+        own: list[tuple[str, object]] = [(Names.member(m.name), m) for m in (*k.own_attributes, *k.own_refs)]
+        return own + [(Names.member(i), i) for i in sorted(self.inverses(k) - base)]
 
     @classmethod
     def form(cls, a: Attribute) -> str:
@@ -126,7 +91,7 @@ class PyFace:
         """A member as the runtime's table lists it."""
         keys = self.model.keys
         if isinstance(m, Attribute):
-            words = next((i for i, e in enumerate(self.enums.values()) if m.closed and e.cpp == m.closed.cpp), -1)
+            words = next((i for i, e in enumerate(self.enums.values()) if m.closed and e.type_name == m.closed.type_name), -1)
             return f'{{"{name}", Form::{self.form(m)}, {keys[m.name] + 1}, {str(m.has_default).lower()}, {words}, {slots[m.name]}}}'
         if isinstance(m, Ref):
             return f'{{"{name}", Form::{"One" if m.max == 1 else "Many"}, {keys[m.name] + 1}}}'
@@ -139,7 +104,7 @@ class PyFace:
             f'      {{"{self.module}.{self.classes[k.qname]}", {place.get(k.parent, -1)}, "{k.qname}", '
             f'{{{", ".join(self.row(n, m, self.slots(k)) for n, m in self.members(k))}}}, {len(self.slots(k)) + 1}}},' for k in self.model.order)
         enums = "\n".join(
-            f'      {{"{name}", {{{", ".join("{" + json.dumps(self.spelled(v)) + ", " + json.dumps(v, ensure_ascii=False) + "}" for v in e.values)}}}}},'
+            f'      {{"{name}", {{{", ".join("{" + json.dumps(Names.member(v)) + ", " + json.dumps(v, ensure_ascii=False) + "}" for v in e.values)}}}}},'
             for name, e in self.enums.items())
         calls = "\n".join(f"  static constexpr auto {name} = &{{p}}_{of};" for name, of in self.CALLS)
         return self.layer.spelled(f"""// the Python module of {', '.join(self.model.domains)}, over its C layer
@@ -184,7 +149,7 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
     # ---- the types -------------------------------------------------------------------------------------------------
     def value(self, a: Attribute, written: bool) -> str:
         """An attribute's annotation, as it is read or as it is written."""
-        enum = next((n for n, e in self.enums.items() if a.closed and e.cpp == a.closed.cpp), None)
+        enum = self.seen(a.closed.type_name) if a.closed else None
         form = self.form(a)
         if form in ("List", "Set"):
             if enum and written:
@@ -192,35 +157,49 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
             return self.collected(form, enum or self.nested(str(a.type_text).strip()[len(form) + 1:-1]), written)
         if form == "Map":
             return self.nested(str(a.type_text))
-        scalar = enum or PyTypes.element(str(a.type_text))
-        return f"{scalar} | str" if enum and written else scalar
+        scalar = enum or self.builtin(PyTypes.element(str(a.type_text)))
+        return f"{scalar} | {self.builtin('str')}" if enum and written else scalar
 
-    @staticmethod
-    def given(form: str, enum: str) -> str:
+    def builtin(self, text: str) -> str:
+        """A text that names Python's types, each a name of the domain hides by its alias."""
+        return re.sub(r"(?<![\w.])[a-z]+\b", lambda m: self.builtins.get(m[0], m[0]), text)
+
+    def seen(self, name: str) -> str:
+        """A class of the module, by its alias when a member has its name: in a class's body the member hides it."""
+        return self.hidden.get(name, name)
+
+    def aliases(self) -> str:
+        """The names hidden, each under one no domain has."""
+        builtins = "".join(f"from builtins import {n} as {a}\n" for n, a in self.builtins.items())
+        own = "".join(f"{a}: _TypeAlias = {n}\n" for n, a in self.hidden.items())
+        return builtins + ("from typing import TypeAlias as _TypeAlias\n" + own if own else "")
+
+    def given(self, form: str, enum: str) -> str:
         """A list or a set of an enum's values as it is written: a member may be its text, as an enum's own attribute takes it."""
-        return f"_Iterable[{enum} | str]" if form == "Set" else f"list[{enum}] | list[str] | tuple[{enum} | str, ...]"
+        text, held, fixed = (self.builtin(t) for t in ("str", "list", "tuple"))
+        return f"_Iterable[{enum} | {text}]" if form == "Set" else f"{held}[{enum}] | {held}[{text}] | {fixed}[{enum} | {text}, ...]"
 
-    @staticmethod
-    def collected(form: str, held: str, written: bool) -> str:
+    def collected(self, form: str, held: str, written: bool) -> str:
         """A list's or a set's annotation: read as what cannot be changed, written from any of its like."""
         if form == "Set":
-            return f"_Iterable[{held}]" if written else f"frozenset[{held}]"
-        return f"list[{held}] | tuple[{held}, ...]" if written else f"tuple[{held}, ...]"
+            return f"_Iterable[{held}]" if written else f"{self.builtin('frozenset')}[{held}]"
+        taken = f"{self.builtin('tuple')}[{held}, ...]"
+        return f"{self.builtin('list')}[{held}] | {taken}" if written else taken
 
     def nested(self, text: str) -> str:
         """The annotation of a type inside a collection, as it is read."""
         text = text.strip()
         for shape in ("list<", "set<"):
             if text.startswith(shape):
-                return f"tuple[{self.nested(text[len(shape):-1])}, ...]"
+                return f"{self.builtin('tuple')}[{self.nested(text[len(shape):-1])}, ...]"
         if text.startswith("map<"):
             return "_Mapping[" + ", ".join(self.nested(t) for t in PyTypes.split(text[4:-1])) + "]"
-        return PyTypes.PRIMITIVES.get(text, "float" if text.startswith("quantity<") else "str")
+        return self.builtin(PyTypes.PRIMITIVES.get(text, "float" if text.startswith("quantity<") else "str"))
 
     def target(self, qualified: str) -> str:
         """The classes a ref takes, or an inverse gives."""
-        named = [self.classes[t] for t in qualified.split("|") if t in self.classes]
-        return " | ".join(named) or "Entity"
+        named = [self.seen(self.classes[t]) for t in qualified.split("|") if t in self.classes]
+        return " | ".join(named) or self.seen("Entity")
 
     def annotated(self, name: str, m: object) -> tuple[str, str | None]:
         """A member's annotation as it is read, and as it is written: None when it is not."""
@@ -229,25 +208,25 @@ PyMODINIT_FUNC PyInit_{self.module}(void) {{ return drift::dd::python::Module<La
             return self.value(m, False) + none, self.value(m, True) + none
         if isinstance(m, Ref):
             target = self.target(m.target)
-            return (f"{target} | None", f"{target} | str | None") if m.max == 1 else (f"Refs[{target}]", f"_Iterable[{target}]")
-        owners = dict.fromkeys(self.classes[r.owner] for r in Edits.inverses(self.model)[m] if r.owner in self.classes)
-        return f"tuple[{' | '.join(owners) or 'Entity'}, ...]", None
+            return (f"{target} | None", f"{target} | {self.builtin('str')} | None") if m.max == 1 else (f"{self.seen('Refs')}[{target}]", f"_Iterable[{target}]")
+        owners = dict.fromkeys(self.seen(self.classes[r.owner]) for r in Edits.inverses(self.model)[m] if r.owner in self.classes)
+        return f"{self.builtin('tuple')}[{' | '.join(owners) or self.seen('Entity')}, ...]", None
 
     def types(self) -> str:
         """The module's stub."""
-        out = [self.STUB]
+        out = [self.aliases() + self.builtin(self.STUB)]
         for name, e in self.enums.items():
-            out.append(f"class {name}(str, _Enum):\n" + "\n".join(f"    {self.spelled(v)} = {json.dumps(v, ensure_ascii=False)}" for v in e.values))
+            out.append(f"class {name}({self.builtin('str')}, _Enum):\n" + "\n".join(f"    {Names.member(v)} = {json.dumps(v, ensure_ascii=False)}" for v in e.values))
         for k in self.model.order:
             lines = [f"class {self.classes[k.qname]}({self.classes.get(k.parent, 'Entity')}):"]
             every = [(n, m) for base in self.model.chain(k) for n, m in self.members(base)]
             if not k.abstract:
                 given = [f"{n}: {w} = ..." for n, m in dict(every).items() if (w := self.annotated(n, m)[1])]
-                lines.append(f"    def __new__(cls, _store: Store, _name: str, /{', *, ' if given else ''}{', '.join(given)}) -> _Self: ...")
+                lines.append(f"    def __new__(cls, _store: {self.seen('Store')}, _name: {self.builtin('str')}, /{', *, ' if given else ''}{', '.join(given)}) -> _Self: ...")
             for n, m in self.members(k):
                 read, write = self.annotated(n, m)
                 apart = "  # type: ignore[override]" if n == "name" else ""  # the domain's own, over Entity's
-                lines.append(f"    @property{apart}\n    def {n}(self) -> {read}: ...")
+                lines.append(f"    @{self.builtin('property')}{apart}\n    def {n}(self) -> {read}: ...")
                 if write:
                     lines.append(f"    @{n}.setter\n    def {n}(self, value: {write}) -> None: ...")
                     lines.append(f"    @{n}.deleter\n    def {n}(self) -> None: ...")

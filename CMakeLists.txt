@@ -277,17 +277,16 @@ driftdomain_generate(generated_type_families IR "${engine_fixtures}/type-familie
 driftdomain_generate(generated_records IR "${engine_fixtures}/records.ir.json" C_API domain)
 # revisions: names that carry a revision, E-REF-UNPINNED and W-REVISION-DRIFT (DS-961, DS-964)
 driftdomain_generate(generated_revisions IR "${engine_fixtures}/revisions.ir.json" C_API domain)
-# the whole driftspec domain, generated from domains/driftspec at build time, held to the engine over language/ (the
-# boxes DS-973's golden holds the engine to, word for word with ds check) (DS-964)
-file(GLOB_RECURSE driftspec_domain_dd CONFIGURE_DEPENDS "${DD_DRIFTSPEC}/domains/driftspec/*.dd")
-driftdomain_generate(generated_driftspec DD ${driftspec_domain_dd} C_API domain)
+# warehouse: a domain whose documents write rules of their own, over a stock on which each of its checks fires (DS-964)
+set(warehouse_fixtures "${CMAKE_SOURCE_DIR}/tests/fixtures/warehouse")
+driftdomain_generate(generated_warehouse DD "${warehouse_fixtures}/domain" C_API domain)
 # the driftspec sketch (DS-953's driftspec-domain/domain, as the reader example example-sketch): generated from its
 # .dd at build time, held to the engine over the sketch's project/ and broken/ (DS-964)
 file(GLOB sketch_dd CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input/*.dd")
 driftdomain_generate(generated_sketch_project DD ${sketch_dd} C_API domain)
 driftdomain_generate(generated_sketch_broken DD ${sketch_dd} C_API domain)
 driftdomain_generate(generated_parcels_dd DD "${CMAKE_SOURCE_DIR}/tests/fixtures/reader/domain-parcels/input" C_API domain)
-foreach(domain parcels calls held parcels_dd refs_union quantifiers depots lockers trait_refs groups cycles_closure cycles_ids places forms type_families records revisions sketch_project sketch_broken driftspec)
+foreach(domain parcels calls held parcels_dd refs_union quantifiers depots lockers trait_refs groups cycles_closure cycles_ids places forms type_families records revisions sketch_project sketch_broken warehouse)
   # and its C layer over the same cases (DS-1363): loaded, edited, built entity by entity, and checked
   add_executable(test_generated_${domain} tests/integration/drift/dd/generated/test_generated_goldens.cpp
                                           tests/integration/drift/dd/generated/test_c_layer_goldens.cpp)
@@ -311,30 +310,20 @@ target_compile_definitions(test_generated_forms PRIVATE DD_GENERATED_FIXTURES="$
 target_compile_definitions(test_generated_type_families PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="type-families")
 target_compile_definitions(test_generated_records PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="records")
 target_compile_definitions(test_generated_revisions PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="revisions")
-target_compile_definitions(test_generated_driftspec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/language" DD_GENERATED_IR="*")
-# the same generated domain over a document on which each of its checks fires (DS-964 review): its findings are dd
-# check's, over domains/driftspec
-add_executable(test_generated_driftspec_spec tests/integration/drift/dd/generated/test_generated_goldens.cpp)
-target_link_libraries(test_generated_driftspec_spec PRIVATE generated_driftspec GTest::gtest_main)
-set_target_properties(test_generated_driftspec_spec PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-target_compile_definitions(test_generated_driftspec_spec PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}/driftspec"
-                                                                 DD_GENERATED_IR="*")
-add_test(NAME test_generated_driftspec_spec COMMAND test_generated_driftspec_spec)
-# the rules a document writes, evaluated by the generated driftspec store as dd check evaluates them, byte for byte,
-# over every case of the rules oracle (DS-960, phase 4)
+target_compile_definitions(test_generated_warehouse PRIVATE DD_GENERATED_FIXTURES="${warehouse_fixtures}" DD_GENERATED_IR="*")
+# the rules a document writes, evaluated by the generated warehouse store as the engine evaluates them, byte for byte
+# (DS-960, phase 4)
 add_executable(test_generated_rules tests/integration/drift/dd/generated/test_generated_rules.cpp)
-target_link_libraries(test_generated_rules PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+target_link_libraries(test_generated_rules PRIVATE generated_warehouse driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_rules PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-target_compile_definitions(test_generated_rules PRIVATE DD_RULES_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/rules"
-                                                        DD_DOMAINS="${DD_DRIFTSPEC}/domains")
+target_compile_definitions(test_generated_rules PRIVATE DD_WAREHOUSE="${warehouse_fixtures}")
 add_test(NAME test_generated_rules COMMAND test_generated_rules)
 # instances named by their paths, and a ref among instances that share a name (DS-957): dd check over .dd folders and
-# the generated driftspec and sketch stores over the documents the instance reader makes of them, byte for byte
+# the generated warehouse and sketch stores over the documents the instance reader makes of them, byte for byte
 add_executable(test_generated_paths tests/integration/drift/dd/generated/test_generated_paths.cpp)
-target_link_libraries(test_generated_paths PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+target_link_libraries(test_generated_paths PRIVATE generated_warehouse driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_paths PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-target_compile_definitions(test_generated_paths PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
-                                                        DD_DOMAINS="${DD_DRIFTSPEC}/domains")
+target_compile_definitions(test_generated_paths PRIVATE DD_WAREHOUSE="${warehouse_fixtures}")
 add_test(NAME test_generated_paths COMMAND test_generated_paths)
 driftdomain_generate(generated_sketch_shared DD ${sketch_dd})
 add_executable(test_generated_shared_names tests/integration/drift/dd/generated/test_generated_shared_names.cpp)
@@ -350,12 +339,11 @@ set_target_properties(test_generated_spec_ids PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_definitions(test_generated_spec_ids PRIVATE DD_PATHS_FIXTURES="${CMAKE_SOURCE_DIR}/tests/fixtures/paths"
                                                            DD_REVISIONS_IR="${engine_fixtures}/revisions.ir.json")
 add_test(NAME test_generated_spec_ids COMMAND test_generated_spec_ids)
-# an instance written more than once, read as one by dd check and the generated driftspec store alike (DS-955)
+# an instance written more than once, read as one by the engine and the generated warehouse store alike (DS-955)
 add_executable(test_generated_reopened tests/integration/drift/dd/generated/test_generated_reopened.cpp)
-target_link_libraries(test_generated_reopened PRIVATE generated_driftspec driftdomain::dd GTest::gtest_main)
+target_link_libraries(test_generated_reopened PRIVATE generated_warehouse driftdomain::dd GTest::gtest_main)
 set_target_properties(test_generated_reopened PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-target_compile_definitions(test_generated_reopened PRIVATE DD_REOPENED_FIXTURE="${CMAKE_SOURCE_DIR}/tests/fixtures/reopened"
-                                                           DD_DOMAINS="${DD_DRIFTSPEC}/domains")
+target_compile_definitions(test_generated_reopened PRIVATE DD_WAREHOUSE="${warehouse_fixtures}")
 add_test(NAME test_generated_reopened COMMAND test_generated_reopened)
 target_compile_definitions(test_generated_sketch_project PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-project")
 target_compile_definitions(test_generated_sketch_broken PRIVATE DD_GENERATED_FIXTURES="${engine_fixtures}" DD_GENERATED_IR="sketch-broken")
@@ -736,7 +724,7 @@ add_test(NAME test_python_units COMMAND test_python_units)
 
 # What a generated domain's command finds against dd's engine and what it costs, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
-add_dependencies(test_generated_cost generated_depots_check generated_sketch_project_check generated_driftspec_check)
+add_dependencies(test_generated_cost generated_depots_check generated_sketch_project_check generated_warehouse_check)
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
@@ -747,7 +735,7 @@ target_compile_definitions(test_generated_cost PRIVATE
   DD_DEPOTS_IR="${engine_fixtures}/depots.ir.json" DD_DEPOTS_CHECK="$<TARGET_FILE:generated_depots_check>"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
   DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>"
-  DD_DRIFTSPEC_DOMAIN="${DD_DRIFTSPEC}/domains/driftspec" DD_DRIFTSPEC_CHECK="$<TARGET_FILE:generated_driftspec_check>")
+  DD_WAREHOUSE="${warehouse_fixtures}" DD_WAREHOUSE_CHECK="$<TARGET_FILE:generated_warehouse_check>")
 add_test(NAME test_generated_cost COMMAND test_generated_cost)
 # a command that hangs never comes back from popen, so the test's own guard cannot see it: ctest stops it (the runs
 # take about 1 s)

@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <tuple>
+#include <utility>
 
 #include "drift/dd/IrLoader.hpp"
 #include "drift/dd/LoadError.hpp"
+#include "drift/dd/OneName.hpp"
 
 namespace drift {
 namespace dd {
@@ -16,6 +18,7 @@ std::vector<std::string> DomainCheck::of(const Json& document) {
   for (const RuleDecl& rule : model.rules()) check.typed(rule, rule.located, rule.location);
   for (const CheckDecl& one : model.checks()) check.typed(one, one.located, one.location);
   for (const auto& predicate : model.predicates()) check.typed(predicate.second, false, {});
+  for (DomainError& one : OneName::of(model)) check.errors_.push_back(std::move(one));
   std::stable_sort(check.errors_.begin(), check.errors_.end(), [](const DomainError& a, const DomainError& b) {
     return std::tie(a.location.file, a.location.line) < std::tie(b.location.file, b.location.line);
   });

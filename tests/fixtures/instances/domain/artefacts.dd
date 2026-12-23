@@ -3,7 +3,7 @@
 
 domain driftspec {
   enum status { draft, approved, obsolete }
-  enum method { test, review, analysis, inspection }
+  enum proof { test, review, analysis, inspection }
   enum level { unit, integration, system }
 
   // what every artefact carries (ds: title, text, rationale, status, tags, owner)
@@ -41,7 +41,7 @@ domain driftspec {
   entity verification : logic {
     trait artefact
     name matches "^S?VER-\d{5}-\d+$"
-    attribute method: method?
+    attribute method: proof?
     attribute level: level?
     attribute tests: list<text> = []        // empty unless written, so W-VER-NO-TEST reads it
     attribute evidence: text?

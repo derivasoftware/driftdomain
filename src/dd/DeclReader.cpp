@@ -30,7 +30,7 @@ void DeclReader::trait(const Json& written, int domain) {
 
 void DeclReader::enums(const Json& written, int trait, const std::string& where) {
   for (const Json& e : JsonFields::optionalArray(written, "enums", where)) {
-    Enumeration enumeration{JsonFields::text(e, "name", where + " enum"), {}};
+    Enumeration enumeration{JsonFields::text(e, "name", where + " enum"), {}, -1, model_.trait(trait).name, JsonFields::location(e)};
     for (const Json& v : JsonFields::array(e, "values", where + " enum " + enumeration.name)) enumeration.values.push_back(v.get<std::string>());
     model_.trait(trait).enums.push_back(model_.addEnum(enumeration));
   }
@@ -72,6 +72,7 @@ AttributeDecl DeclReader::attribute(const Json& written, int trait, int domain, 
     decl.hasDefault = true;
     decl.fallback = written.at("default");
   }
+  decl.location = JsonFields::location(written);
   return decl;
 }
 
@@ -128,6 +129,7 @@ RefDecl DeclReader::ref(const Json& written, int domain, const std::string& wher
   // derived is a ref's mark: a ref or a base named so would read as the mark where the name is left out (DS-1084)
   if (decl.name == "derived") throw LoadError(where + ": a ref is named derived, which is a ref's mark");
   if (decl.base == "derived") throw LoadError(where + ": ref " + decl.name + " has the base derived, which is a ref's mark");
+  decl.location = JsonFields::location(written);
   return decl;
 }
 
@@ -146,12 +148,8 @@ int DeclReader::rule(const Json& written, const std::string& owner, int domain) 
   }
   decl.owner = owner;
   decl.domain = domain;
-  const Json at = written.value("location", Json());  // where it is written (DS-1328); a document may say nothing
-  if (at.is_object() && at.contains("file") && at.at("file").is_string() && at.contains("line") && at.at("line").is_number_integer()) {
-    decl.located = true;
-    decl.location.file = at.at("file").get<std::string>();
-    decl.location.line = at.at("line").get<int>();
-  }
+  decl.location = JsonFields::location(written);
+  decl.located = !decl.location.file.empty();
   return model_.addRule(decl);
 }
 

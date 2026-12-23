@@ -1,0 +1,134 @@
+{
+  "findings": [
+    {
+      "code": "W-HEAVY-STOCK",
+      "severity": "warning",
+      "subject": "warehouse:north",
+      "message": "north has heavy stock",
+      "location": {
+        "file": "yard.dd",
+        "line": 1
+      }
+    },
+    {
+      "code": "E-MULTIPLICITY",
+      "severity": "error",
+      "subject": "warehouse:north::a",
+      "message": "north::a.owner has 2 targets, outside [0..1]",
+      "location": {
+        "file": "yard.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "E-ROUND",
+      "severity": "error",
+      "subject": "warehouse:north::a",
+      "message": "round and round: north::a then south::a then north::a",
+      "location": {
+        "file": "yard.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "E-RULE-BROKEN",
+      "severity": "error",
+      "subject": "warehouse:no-return",
+      "message": "no-return is broken for s = north::a: t = south::a",
+      "location": {
+        "file": "yard.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-ATTR-REOPENED",
+      "severity": "warning",
+      "subject": "warehouse:north::a",
+      "message": "north::a writes state as draft (yard.dd:3) and as checked (yard.dd:5)",
+      "location": {
+        "file": "yard.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-HEAVY-PLACE",
+      "severity": "warning",
+      "subject": "warehouse:north::a",
+      "message": "north::a holds 120",
+      "location": {
+        "file": "yard.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-CLIMATES",
+      "severity": "warning",
+      "subject": "warehouse:south::a",
+      "message": "south::a has two climates (cold, dry): one place, one climate",
+      "location": {
+        "file": "yard.dd",
+        "line": 9
+      }
+    },
+    {
+      "code": "W-NOTE-MISSING",
+      "severity": "warning",
+      "subject": "warehouse:b1",
+      "message": "b1 is checked and has no note",
+      "location": {
+        "file": "yard.dd",
+        "line": 13
+      }
+    },
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "warehouse:b2",
+      "message": "b2.load is not a int",
+      "location": {
+        "file": "yard.dd",
+        "line": 15
+      }
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "warehouse:b2",
+      "message": "b2 writes colour, which warehouse:crate does not declare",
+      "location": {
+        "file": "yard.dd",
+        "line": 15
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "warehouse:b2",
+      "message": "b2.stored names nowhere, which nothing loaded declares",
+      "location": {
+        "file": "yard.dd",
+        "line": 15
+      }
+    },
+    {
+      "code": "E-RULE-UNKNOWN",
+      "severity": "error",
+      "subject": "warehouse:typo",
+      "message": "typo ranges over 'shelff', which is no kind of the language",
+      "location": {
+        "file": "yard.dd",
+        "line": 27
+      }
+    },
+    {
+      "code": "E-REF-KIND",
+      "severity": "error",
+      "subject": "warehouse:low",
+      "message": "low.next names b1, which is no warehouse:place",
+      "location": {
+        "file": "yard.dd",
+        "line": 30
+      }
+    }
+  ]
+}

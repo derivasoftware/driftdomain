@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "drift/core/finding/Location.hpp"
 #include "drift/dd/Json.hpp"
 
 namespace drift {
@@ -18,6 +19,8 @@ class JsonFields {
   static const Json& optionalArray(const Json& object, const char* key, const std::string& where);
   /// A severity is a name the domain gives: lower-case letters and dashes (error, warning, note, coverage...).
   static bool isSeverity(const std::string& name);
+  /// Where a declaration is written (DS-1328); no file when the document does not say.
+  static drift::core::finding::Location location(const Json& declared);
   static bool isPrimitive(const std::string& name);
 };
 

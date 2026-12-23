@@ -108,7 +108,7 @@ class RuleLanguage:
         clauses = [a for a in self.model.attributes(k) if a.clause]
         rule = any(a.clause == "for" for a in clauses)
         for a in clauses:
-            member = f"v.{Names.ident(a.name)}"
+            member = f"v.{Names.member(a.name)}"
             if a.clause == "parameters":
                 lines.append(f"        for (const auto& p : {member}) w.parameters.push_back(p);")
             elif a.optional:

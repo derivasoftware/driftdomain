@@ -22,9 +22,9 @@ class TestEdits:
         assert "Field field(int id, int key);" not in plain["dd_store.hpp"]
 
     def test_a_field_is_found_by_the_kind_that_declares_it_with_the_function_load_reads_it_with(self, code):
-        assert "      if (const ::t::Item* o = as_t_item(id)) {" in code
-        assert re.search(r"FieldOf<::t::Status, ::t::Status, parse_\d+> kType\(\"status\", \{\"draft\", \"approved\"\}\);", code)
-        assert "&const_cast<::t::Item*>(o)->status, &kNew.status, true, false};" in code  # a default, not held
+        assert "      if (const ::t::item* o = as_t_item(id)) {" in code
+        assert re.search(r"FieldOf<::t::status, ::t::status, parse_\d+> kType\(\"status\", \{\"draft\", \"approved\"\}\);", code)
+        assert "&const_cast<::t::item*>(o)->status, &kNew.status, true, false};" in code  # a default, not held
         assert "FieldOf<std::optional<std::string>, std::string," in code  # note: optional, no default
 
     def test_a_ref_is_its_relation_its_target_resolved_as_load_does_and_its_inverse(self, code):

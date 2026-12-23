@@ -1,0 +1,14 @@
+{"ir": "dd-ir/0", "instances": [
+{"kind": "warehouse:zone", "name": "north", "refs": {"shelves": ["north::a"]}, "location": {"file": "yard.dd", "line": 1}},
+{"kind": "warehouse:shelf", "name": "north::a", "attributes": {"load": 120, "state": "draft", "labels": ["dry", "top"]}, "refs": {"next": ["south::a"], "owner": ["north"]}, "location": {"file": "yard.dd", "line": 3}},
+{"kind": "warehouse:shelf", "name": "north::a", "attributes": {"state": "checked"}, "refs": {"owner": ["south"]}, "location": {"file": "yard.dd", "line": 5}},
+{"kind": "warehouse:zone", "name": "south", "refs": {"shelves": ["south::a"]}, "location": {"file": "yard.dd", "line": 7}},
+{"kind": "warehouse:shelf", "name": "south::a", "attributes": {"climate": "cold"}, "refs": {"next": ["warehouse:north::a"]}, "location": {"file": "yard.dd", "line": 9}},
+{"kind": "warehouse:shelf", "name": "south::a", "attributes": {"climate": "dry"}, "location": {"file": "yard.dd", "line": 11}},
+{"kind": "warehouse:crate", "name": "b1", "attributes": {"load": 70, "state": "checked"}, "refs": {"stored": ["north"]}, "location": {"file": "yard.dd", "line": 13}},
+{"kind": "warehouse:crate", "name": "b2", "attributes": {"load": "heavy", "colour": "red"}, "refs": {"stored": ["nowhere"], "on": ["b1"]}, "location": {"file": "yard.dd", "line": 15}},
+{"kind": "warehouse:term", "name": "reaches", "attributes": {"parameters": ["a", "b"], "if": "a next b"}, "location": {"file": "yard.dd", "line": 17}, "clauses": [{"key": "if", "location": {"file": "yard.dd", "line": 18}, "parts": [{"file": "yard.dd", "line": 18}]}]},
+{"kind": "warehouse:policy", "name": "no-return", "attributes": {"for": "shelf s", "never": "reaches(s, t), t in south"}, "location": {"file": "yard.dd", "line": 20}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 21}, "parts": [{"file": "yard.dd", "line": 21}]}, {"key": "never", "location": {"file": "yard.dd", "line": 22}, "parts": [{"file": "yard.dd", "line": 22}, {"file": "yard.dd", "line": 23}, {"file": "yard.dd", "line": 24}]}]},
+{"kind": "warehouse:policy", "name": "typo", "attributes": {"for": "shelff s", "never": "s next t"}, "location": {"file": "yard.dd", "line": 26}, "clauses": [{"key": "for", "location": {"file": "yard.dd", "line": 27}, "parts": [{"file": "yard.dd", "line": 27}]}, {"key": "never", "location": {"file": "yard.dd", "line": 28}, "parts": [{"file": "yard.dd", "line": 28}]}]},
+{"kind": "warehouse:shelf", "name": "low", "attributes": {"load": 3}, "refs": {"next": ["b1"]}, "location": {"file": "yard.dd", "line": 30}}
+]}

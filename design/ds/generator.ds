@@ -618,9 +618,9 @@ package driftdomain@driftdomain {
         a week of parcels (parcels-week/), over the domain read by dd from tests/fixtures/reader/domain-parcels. DS-964:
         every case the engine holds itself to, each generated from its own IR (held, refs-union, quantifiers,
         depots, lockers, trait-refs, groups, cycles-closure, forms, type-families, records, revisions, abstract);
-        the driftspec sketch (DS-953) read by dd from its .dd over its project and its broken copy; and the whole
-        driftspec domain, read from domains/driftspec, over the boxes of language/ and over driftspec/, a
-        document on which each of its checks fires.
+        the driftspec sketch (DS-953) read by dd from its .dd over its project and its broken copy; and the warehouse
+        (tests/fixtures/warehouse), a domain whose documents write rules of their own, read by dd from its .dd, over a stock
+        on which each of its checks fires and over instances written twice.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_goldens.cpp::TestGeneratedGoldens.TheGeneratedStoreFindsWhatTheEngineFinds
@@ -650,8 +650,8 @@ package driftdomain@driftdomain {
     verification VER-00912-1 {
       status: draft
       @requirement REQ-00912-1
-      title: An integration test confirms the generated commands of the depots case, the driftspec sketch and the driftspec domain give dd check's findings at two sizes and grow linearly
-      text: DS-964. The case's instance document copied 25 and 50 times, names, tags, zones and crews renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The driftspec domain's document is driftspec/, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs. DS-1133: the store loads its document without copying it (an instance's attributes and refs read where the document holds them, each key found once, present and keys as bits by the key table's numbers, the rule language's attributes moved out), and the engine moves each instance out of the document it reads; both still give the same findings, so the bound holds over a cheaper load.
+      title: An integration test confirms the generated commands of the depots case, the driftspec sketch and the warehouse give dd check's findings at two sizes and grow linearly
+      text: DS-964. The case's instance document copied 25 and 50 times, names, tags, zones and crews renamed apart; the generated command's findings equal dd check's, its instructions are at most dd check's at each size, and grow less than 2.83 times. The warehouse's document is its stock, on which each of its checks fires. Skips naming why where nothing counts; ctest stops a command that hangs. DS-1133: the store loads its document without copying it (an instance's attributes and refs read where the document holds them, each key found once, present and keys as bits by the key table's numbers, the rule language's attributes moved out), and the engine moves each instance out of the document it reads; both still give the same findings, so the bound holds over a cheaper load.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_cost.cpp::TestGeneratedCost.GivesTheEnginesFindingsAndGrowsLinearly
@@ -1550,7 +1550,6 @@ package driftdomain@driftdomain {
         + static element(text: str, enums: dict | None) -> str
         + static collection(cpp: str, inner: str, enums: dict) -> str
         + static value(a: Attribute) -> str
-        + static header(a: Attribute) -> str
         + static member(a: Attribute) -> str
         + static member_literal(a: Attribute, value: object) -> str
         + static initializer(a: Attribute, value: object) -> str
@@ -1562,8 +1561,8 @@ package driftdomain@driftdomain {
         + domain: str
         + name: str
         + values: list[str]
-        + clash: bool
-        + type_name() -> str  // property
+        + trait: str { @requirement REQ-01820-1 }   // the trait that declares it; empty when a domain does
+        + type_name() -> str { @requirement REQ-01820-1 }  // property
         + cpp() -> str  // property
       }
     }
@@ -1644,10 +1643,10 @@ package driftdomain@driftdomain {
         + static version() -> str
         + header() -> str
         + files() -> dict[str, str]
-        + python: str | None { @requirement REQ-01763-1 }   // the domain's Python module, when one is asked for
-        + formatted(rel: str, text: str) -> str { @requirement REQ-01763-1 }
+        + python: str | None { @requirement REQ-01763-2 }   // the domain's Python module, when one is asked for
+        + formatted(rel: str, text: str) -> str { @requirement REQ-01763-2 }
         + c_api: str | None { @requirement REQ-01760-1 }   // the prefix of the domain's C layer, when one is asked for
-        + typescript: bool { @requirement REQ-01764-1 }   // whether that layer's TypeScript face is written too
+        + typescript: bool { @requirement REQ-01764-2 }   // whether that layer's TypeScript face is written too
         + write(out: Path) -> list[Path]
         + static relative(source: str) -> str  // its paths relative to the root, or by their file
         + static main(argv: list[str] | None) -> int
@@ -1658,8 +1657,7 @@ package driftdomain@driftdomain {
         @requirement REQ-00903-1
         + refs model: Model
         + files() -> dict[str, str]
-        + static path(domain: str, name: str) -> str
-        + static enum_path(e: Enumeration) -> str
+        + static path(declared: Kind | Enumeration) -> str
         + static enum_header(e: Enumeration) -> str
         + entity_header(k: Kind) -> str
         + includes(a: Attribute) -> set[str]
@@ -1698,6 +1696,7 @@ package driftdomain@driftdomain {
         + transitions: list[tuple[str, set]]
         + enums: list[Enumeration]
         + abstract: bool { @requirement REQ-00953-1 }   // no instance is of it (DS-974)
+        + type_name() -> str { @requirement REQ-01820-1 }  // property
         + cpp() -> str  // property
         + id() -> str  // property
       }
@@ -1929,7 +1928,6 @@ package driftdomain@driftdomain {
         - _read_domains(domains: list[dict]) -> None
         + expand(domain: str, text: str, depth: int) -> str
         - _over_traits(d: dict, check: dict) -> list[dict]   // one for each entity that uses the trait
-        - _apart() -> None
         - _read_names(d: dict) -> None
         - _read_layer(layer: dict) -> None
         - _extend(layer: str, ext: dict) -> None   // as the engine's IrLoader
@@ -1972,8 +1970,13 @@ package driftdomain@driftdomain {
     module names {
       class Names {
         @requirement REQ-00903-1
+        + static member(name: str) -> str { @requirement REQ-01820-1 }   // an attribute's, a ref's, an inverse's, a value's, in every face
+        + static type(name: str) -> str { @requirement REQ-01820-1 }     // an entity's or an enum's
+        + static alike(name: str) -> str { @requirement REQ-01820-1 }    // what two names that would be one share
+        + static plain(name: str) -> str { @requirement REQ-01820-1 }
+        - static _spelt(name: str, kept: frozenset[str]) -> str { @requirement REQ-01820-1 }
         + static pascal(name: str) -> str
-        + static ident(name: str) -> str
+        + static ident(name: str) -> str       // the generator's own names, which no face shows
         + static string(text: str) -> str
       }
     }
@@ -2147,7 +2150,55 @@ package driftdomain@driftdomain {
       }
     }
 
-    requirement REQ-01764-1 {
+    requirement REQ-01820-1 {
+      status: approved
+      @refines REQ-01684-1
+      title: The generator shall give a concept one name in every face, C++, C, Python and TypeScript: its own in the .dd, letter by letter, without its modules and with _ for what is no letter nor digit
+      text:
+        DS-1392. An entity or an enum has the last word of its .dd name (orders.order-line is order_line, whatever its module
+        and its domain); an attribute, a ref, an inverse and, where the face names them, an enum's value have their own
+        (unit-price is unit_price, unitPrice stays). The C layer's constants end in that name after the kind of thing they
+        number: SHOP_KIND_order_line, SHOP_FIELD_unit_price, SHOP_REF_placed_by, SHOP_INVERSE_lines.
+        A name that is a word of C, C++, Python or JavaScript, or one their objects cannot be without, takes a _ at its end in
+        every face, the one that keeps the word or not. So does an entity or an enum called as a class every face has (Store,
+        Entity, Refs, Finding), as a type of TypeScript's, or as a namespace or a function of the generated code (text, which
+        writes an enum's value); an attribute may have such a name. An attribute, a ref or an inverse may be called as its own type is.
+        A domain in which two concepts would have one name, as REQ-01821-1 says of dd check, is refused in its words before
+        anything is written: a document may come to the generator without that check.
+        What the data say does not change: an instance's kind, a finding's subject and message and an enum's value are written
+        as the .dd writes them.
+      rationale:
+        A name was Pascal's in C++ and Python, camel's in TypeScript and capitals in C, with the module before it in two of
+        the four, so who read one face could not write another, nor find in the .dd what they read. One rule with no option
+        needs no table to translate by. The words are kept aside in every face and not only where they are taken, or the name
+        would again depend on the language.
+      tags: architecture, dd, generator
+    }
+
+    verification VER-01820-1 {
+      status: approved
+      @requirement REQ-01820-1
+      title: Tests confirm that every face of the shop gives its entities, enums, members and constants the .dd's names, and that a word any language keeps takes a _ in all of them
+      text:
+        DS-1392. The names one by one, in the generator's unit tests; and the shop used from C, Python and TypeScript by them,
+        with the TypeScript compiler refusing any other.
+      method: test
+      tests:
+        tests/unit/python/test_names.py::TestNames::test_a_member_is_its_dd_name_and_a_word_any_language_keeps_takes_an_underscore
+        tests/unit/python/test_names.py::TestNames::test_a_type_is_its_dd_name_without_its_modules_and_apart_from_the_faces_own
+        tests/unit/python/test_one_name.py::TestOneName::test_the_generator_refuses_before_it_writes
+        tests/unit/python/test_one_name.py::TestOneName::test_an_entity_of_another_domain_or_module_meets_it
+        tests/unit/python/test_one_name.py::TestOneName::test_the_members_of_an_entity_meet_inherited_ones_too
+        tests/unit/python/test_one_name.py::TestOneName::test_the_values_of_an_enum_meet
+        tests/unit/python/test_one_name.py::TestOneName::test_a_kept_word_a_shared_inverse_and_a_member_named_as_its_type_do_not
+        tests/unit/python/test_clayer.py::TestCLayer::test_a_constant_ends_in_the_name_every_face_has
+        tests/unit/python/test_pyface.py::TestPyFace::test_a_name_a_member_hides_is_read_by_its_alias
+        tests/unit/python/test_tsface.py::TestTsFace::test_an_attribute_may_be_called_as_what_every_entity_has
+        tests/integration/drift/dd/generated/test_python_face.cpp::TestPythonFace.TheShopsInstancesFindWhatDdCheckFinds
+        tests/integration/typescript/shop.test.ts::makes, changes and deletes entities
+    }
+
+    requirement REQ-01764-2 {
       status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked, a domain's TypeScript face over its C layer built as WebAssembly, through which a program in a browser or in Node creates, changes, deletes, navigates, loads and checks the domain's entities with the findings of dd check
@@ -2158,9 +2209,10 @@ package driftdomain@driftdomain {
         and Node, with no other package and no build step of their own: whoever opens a store gives the module's bytes, the
         response that brings them, or the module compiled.
         A kind is a class that extends its parent's, an abstract one abstract; an enum the union of its values; an
-        attribute, a ref and an inverse a property under its .dd name in camel case, a ref named as an attribute of its kind
-        with Ref after it. Two other members of a kind spelt alike are refused when generating, and so is a type the face
-        cannot give. An entity is a reference to its value in the store:
+        attribute, a ref and an inverse a property, each under its one name (REQ-01820-1). What an entity has besides opens
+        with a $, which no name of a .dd has: $name, $kind and $store, so that an attribute may be called name, kind or
+        store. An entity called as the store's class, <Prefix>Store, or as the fields of another, <entity>Fields, is refused
+        when generating, and so is a type the face cannot give. An entity is a reference to its value in the store:
         the store gives the same object for the same entity each time, and an object of another store is refused. A value
         that is a list, a set or a map is given as a copy that cannot be written; a new one is assigned. A property with no
         value is undefined, and assigning undefined takes it back to its default or to none. A ref to one is the entity, a
@@ -2178,9 +2230,9 @@ package driftdomain@driftdomain {
       tags: architecture, dd, generator, typescript, wasm
     }
 
-    verification VER-01764-2 {
+    verification VER-01764-3 {
       status: approved
-      @requirement REQ-01764-1
+      @requirement REQ-01764-2
       title: Tests confirm that a program in TypeScript creates, changes, deletes, navigates, loads and checks the shop domain's entities through its WebAssembly, that its findings are dd check's byte for byte, and that the types refuse at compile time what the domain does not declare
       text:
         DS-1367. The shop (tests/fixtures/capi/shop), whose attributes are of every type, and the engine's parcels domain are
@@ -2204,21 +2256,19 @@ package driftdomain@driftdomain {
     }
     module tsface {
       class TsFace {                           // a domain's TypeScript face: <prefix>.js, <prefix>.d.ts and dd_face's two
-        @requirement REQ-01764-1
+        @requirement REQ-01764-2
         + refs model: Model
         + prefix: str
         + inverses: list[str]                  // each at its number in the C layer less one
         + names: dict[str, str]                // each kind's and enum's exported name
         + files() -> dict[str, str]
         + store() -> str
-        + static member(name: str) -> str
         - _names() -> dict[str, str]
+        + enums() -> list[Enumeration]         // each once, a trait's too
         - static _enum_key(e: Enumeration) -> str
         - _enum(e: Enumeration) -> str
         + union(target: str) -> str
-        + inherited(k: Kind) -> list[Kind]
         + own_inverses(k: Kind) -> dict[str, list[Ref]]
-        + own_members(k: Kind) -> dict[str, tuple[str, Attribute | Ref | list[Ref]]]
         + members(k: Kind) -> dict[str, tuple[str, Attribute | Ref | list[Ref]]]
         + access(name: str, what: Attribute | Ref | list[Ref]) -> str
         + module() -> str
@@ -2229,7 +2279,7 @@ package driftdomain@driftdomain {
     }
     module tstypes {
       class TsTypes {                          // an attribute's type as the face gives it or takes it, and how it crosses
-        @requirement REQ-01764-1
+        @requirement REQ-01764-2
         + enum: Callable[[Enumeration], str]
         + gives: bool
         + attribute(a: Attribute) -> str
@@ -2238,7 +2288,7 @@ package driftdomain@driftdomain {
         + static parts(text: str, enums: dict[str, Enumeration]) -> tuple[str, str]
       }
     }
-    requirement REQ-01763-1 {
+    requirement REQ-01763-2 {
       status: approved
       @refines REQ-01684-1
       title: The generator shall write, when asked for a module's name, a domain's Python module over its C layer, built as one extension file that needs no other library and serves every CPython from 3.10 on
@@ -2246,9 +2296,9 @@ package driftdomain@driftdomain {
         DS-1364. driftdomain_generate(<target> ... PYTHON <module>) also writes dd_python.cpp, the tables of the domain's
         kinds, members and enums that drift::dd::python makes the module of, and <module>.pyi, its types for editors and
         type checkers; and builds <module>.abi3.so, with the store and its C layer inside, on CPython's stable API.
-        A member is named as in the .dd, with an underscore for what Python takes in no name; a Python keyword, a class
-        called as one of the module's own, and a ref or an inverse called as an attribute of its kind, or an inverse as a
-        ref, take one more underscore at the end. Any other two names Python would spell alike are refused when generating.
+        A class and a member have their one name (REQ-01820-1). An entity's name is its property name; where its domain gives
+        it an attribute called so, name is the attribute, and str(entity) the entity's name. A type a member's name hides is
+        named in the .pyi by an alias, so a type checker reads it.
       rationale:
         The epic DS-1361's decision 7: CPython's C API and no dependency, by the technique of October's spike, generated
         from the .dd's IR. On the stable API one build serves every Python, so a domain is one wheel per platform
@@ -2256,9 +2306,9 @@ package driftdomain@driftdomain {
       tags: architecture, dd, generator, python
     }
 
-    verification VER-01763-1 {
+    verification VER-01763-2 {
       status: approved
-      @requirement REQ-01763-1
+      @requirement REQ-01763-2
       title: Integration tests confirm that the modules of the shop and of the metadomain, whose kinds and members have names Python and the module keep for themselves, are built and imported, and find what dd check finds
       text:
         DS-1364. The metadomain declares kinds called entity and ref and attributes called name; its module and the
@@ -2270,16 +2320,19 @@ package driftdomain@driftdomain {
     }
     module pyface {
       class PyFace {                           // a domain's Python module: its tables and its types, over CLayer
-        @requirement REQ-01763-1
+        @requirement REQ-01763-2
         + refs layer: CLayer
         + refs model: Model
         + module: str
         + classes: dict[str, str]              // a kind's class, by its qualified name
         + enums: dict[str, Enumeration]        // by class name
         + files() -> dict[str, str]
-        + static spelled(name: str) -> str
-        + static apart(name: str) -> str
-        + named_enums() -> dict[str, Enumeration]
+        + builtins: dict[str, str]             // Python's types a name of the domain hides, each by its alias
+        + hidden: dict[str, str]               // the module's classes a member hides, each by its alias
+        + used_enums() -> dict[str, Enumeration]
+        + builtin(text: str) -> str
+        + seen(name: str) -> str
+        + aliases() -> str
         + inverses(k: Kind) -> set[str]
         + members(k: Kind) -> list[tuple[str, object]]
         + static form(a: Attribute) -> str
@@ -2287,8 +2340,8 @@ package driftdomain@driftdomain {
         + row(name: str, m: object, slots: dict[str, int]) -> str
         + source() -> str
         + value(a: Attribute, written: bool) -> str
-        + static given(form: str, enum: str) -> str
-        + static collected(form: str, held: str, written: bool) -> str
+        + given(form: str, enum: str) -> str
+        + collected(form: str, held: str, written: bool) -> str
         + nested(text: str) -> str
         + target(qualified: str) -> str
         + annotated(name: str, m: object) -> tuple[str, str | None]
@@ -2652,15 +2705,26 @@ package driftdomain@driftdomain {
     }
     module pytypes {
       class PyTypes {                          // a value's Python annotation, and a map's types apart
-        @requirement REQ-01763-1
+        @requirement REQ-01763-2
         + static element(text: str) -> str
         + static split(pair: str) -> tuple[str, str]
       }
     }
-    module pynames {
-      class PyNames {                          // the class names of a domain's kinds
-        @requirement REQ-01763-1
-        + static classes(kinds: list[Kind]) -> dict[str, str]
+    module one_name {
+      class OneName {                          // two names of a domain that would be one, refused before anything is written
+        @requirement REQ-01820-1
+        + refs model: Model
+        + said: list[str]
+        + told: set[frozenset[str]]            // the pairs said already
+        + static check(model: Model) -> None
+        + meet(named: Iterable[tuple[str, str]], of: str, caseless: bool) -> None
+        + name(domain: str, name: str) -> str
+        + enum(e: Enumeration) -> str
+        + enums() -> dict[str, Enumeration]
+        + types() -> None
+        + members() -> None
+        + of(k: Kind) -> list[tuple[str, str]]
+        + values() -> None
       }
     }
   }

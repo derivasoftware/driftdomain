@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "drift/core/finding/Location.hpp"
+#include "drift/dd/DomainError.hpp"
 #include "drift/dd/ExpressionTyper.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/Model.hpp"
@@ -12,14 +13,9 @@
 namespace drift {
 namespace dd {
 
-/// What is wrong in a domain, at its place.
-struct DomainError {
-  drift::core::finding::Location location;
-  std::string said;
-};
-
 /// DS-1379: what is wrong in a domain's own logic, with no data: every rule, diagnostic, check and predicate typed, each
-/// name one reads that no kind it may stand for has, and what the typer refuses, all of them and not the first alone.
+/// name one reads that no kind it may stand for has, and what the typer refuses, all of them and not the first alone;
+/// and its names that would be one in the generated code (OneName).
 class DomainCheck {
  public:
   /// The errors of a dd-ir/0 domain document, FILE:LINE: what is wrong, by file and line; LoadError when it cannot be

@@ -22,26 +22,21 @@ class Headers:
         """Every header, by its path under the include root."""
         out = {}
         for e in self.model.enums.values():
-            out[self.enum_path(e)] = self.enum_header(e)
+            out[self.path(e)] = self.enum_header(e)
         for k in self.model.order:
-            out[self.path(k.domain, k.name)] = self.entity_header(k)
+            out[self.path(k)] = self.entity_header(k)
         return out
 
     @staticmethod
-    def path(domain: str, name: str) -> str:
-        """Where the header of a domain's enum or entity goes, under the include root."""
-        return f"{Names.ident(domain)}/{Names.pascal(name)}.hpp"
-
-    @staticmethod
-    def enum_path(e: Enumeration) -> str:
-        """Where an enum's header goes: by its C++ name, apart from a kind of the same name."""
-        return f"{Names.ident(e.domain)}/{e.type_name}.hpp"
+    def path(declared: Kind | Enumeration) -> str:
+        """Where the header of an entity or an enum goes, under the include root: by its name in its domain."""
+        return f"{Names.ident(declared.domain)}/{declared.type_name}.hpp"
 
     @staticmethod
     def enum_header(e: Enumeration) -> str:
         """The header of an enum: its values, and text(), which writes one as the .dd does."""
-        values = ",\n  ".join(Names.ident(v) for v in e.values)
-        texts = "\n".join(f"    case {e.type_name}::{Names.ident(v)}: return {json.dumps(v, ensure_ascii=False)};" for v in e.values)
+        values = ",\n  ".join(Names.member(v) for v in e.values)
+        texts = "\n".join(f"    case {e.type_name}::{Names.member(v)}: return {json.dumps(v, ensure_ascii=False)};" for v in e.values)
         ns = Names.ident(e.domain)
         return (f"// enum {e.domain}:{e.name}\n#pragma once\n\n#include <string_view>\n\n"
                 f"namespace {ns} {{\n\nenum class {e.type_name} {{\n  {values}\n}};\n\n"
@@ -54,20 +49,20 @@ class Headers:
         lines = []
         parent = self.model.kinds[k.parent] if k.parent else None
         if parent:
-            includes.add(f'"{self.path(parent.domain, parent.name)}"')
+            includes.add(f'"{self.path(parent)}"')
         elif self.model.named(k):
             lines.append("  std::string name;")
         for a in k.own_attributes:
             includes |= self.includes(a)
             init = f" = {CppTypes.initializer(a, a.default)}" if a.has_default else ""
-            lines.append(f"  {CppTypes.member(a)} {Names.ident(a.name)}{init};")
+            lines.append(f"  {CppTypes.member(a)} {Names.member(a.name)}{init};")
         # a ref is no member: it lives only in the store's relation table, indexed both ways (one source of truth)
-        lines.append(f"\n  bool operator==(const {Names.pascal(k.name)}&) const = default;")
+        lines.append(f"\n  bool operator==(const {k.cpp}&) const = default;")
         base = f" : {parent.cpp}" if parent else ""
         inc = "\n".join(f"#include {i}" for i in sorted(includes, key=lambda s: (s.startswith('"'), s)))
         ns = Names.ident(k.domain)
         return (f"// entity {k.qname}\n#pragma once\n\n{inc}\n\n"
-                f"namespace {ns} {{\n\nstruct {Names.pascal(k.name)}{base} {{\n" + "\n".join(lines) +
+                f"namespace {ns} {{\n\nstruct {k.type_name}{base} {{\n" + "\n".join(lines) +
                 f"\n}};\n\n}}  // namespace {ns}\n")
 
     def includes(self, a: Attribute) -> set[str]:
@@ -81,6 +76,6 @@ class Headers:
         if "std::map" in t:
             out.add("<map>")
         if a.enum:
-            out.add(f'"{self.enum_path(a.enum)}"')
-        out |= {f'"{self.enum_path(e)}"' for e in a.inner_enums.values()}
+            out.add(f'"{self.path(a.enum)}"')
+        out |= {f'"{self.path(e)}"' for e in a.inner_enums.values()}
         return out

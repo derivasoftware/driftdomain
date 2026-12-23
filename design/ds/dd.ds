@@ -718,7 +718,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-00916-1
       title: Integration tests confirm dd check gives ds's E-RULE-BROKEN findings for each rule of the cases made from ds designs
-      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds at DS_VERSION into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Each entity at its place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line, engine and generated store alike (test_generated_rules). Every case with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
+      text: DS-960, phase 2. tests/fixtures/rules/designs/{broken,relations}, exported by ds at DS_VERSION into tests/fixtures/rules/cases (tools/rule_fixtures.py case): comparisons, absent fields, matches, kind/name/id, flags, in a box, scoped and several ranges, a never's witness among several answers, and more than ten breaches of one rule. Each entity at its place (DS-1016); designs/scoped (DS-1017): artefacts declared in a package and in a module, in their box and in the boxes around it, a scoped never driven from its claim: each E-RULE-BROKEN sits at ds's file and line. Every case with each formula's clause lines (DS-1019): every finding of the rule language sits at ds's file and line, the validator's on the clause line it reads; without the placing, the arity, pattern, unknown, unsafe and vacuity cases fail.
       method: test
       tests:
         tests/integration/drift/dd/test_rules_oracle.cpp::TestRulesOracleEvaluation.TellsEachRuleTheInstancesBreakAsDsTellsIt
@@ -807,8 +807,8 @@ package driftdomain@drift {
     verification VER-01321-1 {
       status: draft
       @requirement REQ-01321-1
-      title: An integration test confirms a requirement written twice, naming one box each time, is one instance with both, for dd check and the generated driftspec store alike
-      text: DS-955. tests/fixtures/reopened: about takes [0..1]; one instance with both targets breaks it (E-MULTIPLICITY), neither writing alone would. dd check's and the store's documents byte for byte.
+      title: An integration test confirms a crate written twice, naming one place each time, is one instance with both, for the engine and the generated warehouse store alike
+      text: DS-955. tests/fixtures/warehouse/reopened.instances.json: about takes [0..1]; one instance with both targets breaks it (E-MULTIPLICITY), neither writing alone would. The engine's and the store's documents byte for byte.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.AnInstanceWrittenTwiceIsOneWhoseRefsGatherWhatEachWritingWrites
@@ -832,11 +832,11 @@ package driftdomain@drift {
     verification VER-01322-1 {
       status: draft
       @requirement REQ-01322-1
-      title: An integration test confirms a module reopened in two languages gives ds's W-LANGUAGE-UNKNOWN word for word, and one reopened in the same language gives none, for dd check and the generated driftspec store alike
-      text: DS-955. ds check of the same design says "shop@store says two languages (cpp, python): one box, one language".
+      title: An integration test confirms a zone written twice with two climates has both, joined by a comma, and one written twice with the same has it once, for the engine and the generated warehouse store alike
+      text: DS-955. tests/fixtures/warehouse/reopened.instances.json, whose diagnostic W-CLIMATES reads the joined value.
       method: test
       tests:
-        tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.ATextWrittenTwiceJoinsAsDsJoinsAReopenedModulesFields
+        tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.ATextWrittenTwiceDifferentlyJoins
     }
 
     requirement REQ-01324-1 {
@@ -902,7 +902,7 @@ package driftdomain@drift {
       status: draft
       @requirement REQ-01327-1
       title: Integration tests confirm dd check and the generated stores read instances named by their paths and resolve a ref by its path and by the kind it takes, byte for byte alike
-      text: DS-957. tests/fixtures/paths. With a ref's name qualified at any colon, or a name's first instance taken whatever its kind, in dd check or in the generated store, a case fails.
+      text: DS-957. tests/fixtures/paths and tests/fixtures/warehouse/yard. With a ref's name qualified at any colon, or a name's first instance taken whatever its kind, in dd check or in the generated store, a case fails.
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_paths.cpp::TestGeneratedPaths.TwoInstancesOfOneNameInTwoModulesAreTwoAndARefFindsTheOneItsPathNames
@@ -984,7 +984,7 @@ package driftdomain@drift {
     verification VER-01323-1 {
       status: draft
       @requirement REQ-01323-1
-      title: An integration test confirms a status written draft and then approved keeps draft and gives W-ATTR-REOPENED with both places, for dd check and the generated driftspec store alike
+      title: An integration test confirms a state written draft and then checked keeps draft and gives W-ATTR-REOPENED with both places, for the engine and the generated warehouse store alike
       method: test
       tests:
         tests/integration/drift/dd/generated/test_generated_reopened.cpp::TestGeneratedReopened.AnEnumWrittenTwiceDifferentlyKeepsTheFirstAndSaysBothPlaces
@@ -1003,10 +1003,15 @@ package driftdomain@drift {
     verification VER-00919-1 {
       status: draft
       @requirement REQ-00919-1
-      title: Integration tests confirm the store generated from domains/driftspec gives dd check's findings document byte for byte, and ds's rule findings, on every case of the rules oracle
+      title: Integration tests confirm the store generated from the warehouse's domain gives the engine's findings document byte for byte, and the rule findings each case says, on a document for each form of the rule language, right and wrong
+      text:
+        tests/fixtures/warehouse/rules: applied and recursive definitions, arguments, arity, breaches of each literal and more
+        than ten of one rule, patterns, relations, reserved names, scopes, unknown names, unsafe variables, rules that never
+        match and valid ones. The engine is held to ds over the same forms by VER-00916-1. Two stores alive in one program
+        each find what their own document breaks.
       method: test
       tests:
-        tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRules.TheGeneratedStoreFindsWhatDdCheckFindsByteForByte
+        tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRules.TheGeneratedStoreFindsWhatTheEngineFindsByteForByte
         tests/integration/drift/dd/generated/test_generated_rules.cpp::TestGeneratedRulesOfTwoStores.EachReadsItsOwnRelationsWhicheverWasCheckedFirst
     }
 
@@ -1365,6 +1370,22 @@ package driftdomain@drift {
       @requirement REQ-01786-1
       + location: drift::core::finding::Location
       + said: std::string
+    }
+
+    class OneName {                          // two names of the domains read that would be one in the generated code
+      @requirement REQ-01821-1
+      - model_: Model
+      - told_: std::set<std::pair<std::string, std::string>>   // the pairs said already
+      - many errors_: std::vector<DomainError>
+      + static of(model: Model) -> std::vector<DomainError>   // each at the later one's place
+      - OneName(model: Model)
+      - types() -> void
+      - members() -> void
+      - values() -> void
+      - meet(named: std::vector<Named>, of: std::string, caseless: bool) -> void
+      - membersOf(kind: int) -> std::vector<Named>
+      - said(domain: int, name: std::string) -> std::string
+      - static generated(name: std::string) -> std::string
     }
 
     class DomainCheck {                      // what is wrong in a domain's own logic, with no data (DS-1379)
@@ -1757,6 +1778,9 @@ package driftdomain@drift {
       @requirement REQ-00902-1
       + name: std::string
       + many values: std::vector<std::string>   // in the order declared, which is the order they compare in
+      + domain: int { @requirement REQ-01821-1 }   // the domain that declares it; -1 when a trait does
+      + trait: std::string { @requirement REQ-01821-1 }   // the trait that declares it; empty when a domain does
+      + location: drift::core::finding::Location { @requirement REQ-01821-1 }   // where it is written
       + indexOf(value: std::string) -> int
     }
 
@@ -1779,6 +1803,7 @@ package driftdomain@drift {
       + source: std::string { @requirement REQ-01460-2 }   // who sets it: syntax or derived; empty: written
       + clause: std::string { @requirement REQ-00913-1 }   // syntax(<clause>): that clause of the rule language (DS-960)
       + fallback: Json   // the default, when it has one
+      + location: drift::core::finding::Location { @requirement REQ-01821-1 }   // where it is written
     }
 
     class RefTarget {                        // One kind a ref names, its name kept once in the ref's targetText
@@ -1803,6 +1828,7 @@ package driftdomain@drift {
       + inverse: std::string   // empty: none
       + ordered: bool { @requirement REQ-01463-1 }   // a contains ref whose targets are known by their place
       + derived: bool { @requirement REQ-01497-1 }   // made from other relations, not written (DS-1084)
+      + location: drift::core::finding::Location { @requirement REQ-01821-1 }   // where it is written
       + kindText(k: std::size_t) -> std::string   // the kth named kind, qualified
     }
 
@@ -1968,6 +1994,7 @@ package driftdomain@drift {
       + nameExternal(name: std::string) -> void { @requirement REQ-00967-1 }   // a domain an extend names and the document does not load
       + externals() -> std::vector<std::string> { @requirement REQ-00967-1 }
       + addEnum(enumeration: Enumeration) -> int
+      + enumCount() -> int { @requirement REQ-01821-1 }
       + enumAt(id: int) -> Enumeration
       + addTrait(trait: TraitDecl) -> int
       + trait(id: int) -> TraitDecl
@@ -2021,6 +2048,7 @@ package driftdomain@drift {
       + static array(object: Json, key: char*, where: std::string) -> Json
       + static optionalArray(object: Json, key: char*, where: std::string) -> Json
       + static isSeverity(name: std::string) -> bool
+      + static location(declared: Json) -> drift::core::finding::Location   // where a declaration is written; no file when unsaid
       + static isPrimitive(name: std::string) -> bool
     }
 
@@ -3414,16 +3442,52 @@ package driftdomain@drift {
       tags: dd, check
     }
 
-    verification VER-01786-1 {
+    requirement REQ-01821-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: dd check shall refuse a domain in which two concepts would have one name in the generated code, naming both
+      text:
+        DS-1392. A concept has one name in every face (REQ-01820-1), so two of a domain may meet. These are compared: the
+        entities and the enums read together, whatever their module and their domain, without their case; the attributes, the
+        refs and the inverses of an entity, those it inherits with them; all the attributes, all the refs and all the inverses,
+        each among themselves; and the values of an enum. Two meet when they differ only in what the generated code writes as
+        _ or in a _ at their end. An inverse several refs have is one, and so is an enum of a trait several entities use.
+        dd check says each pair at the later one's place, with the code one-name, and exits 1:
+        stock.dd:4: one-name: entity stock.item and entity orders.item (orders.dd:9) are both item in the generated code;
+        rename one. dd read takes the domain.
+      rationale:
+        Choosing another name for one of the two would give it, in one language or in all, a name its .dd does not say.
+        Refused where the domain is written, it is mended there. The case is left out as each entity and enum has a header, and
+        Windows has one file for Order.hpp and order.hpp. A domain with two such names still serves who generates no code from
+        it, so reading it is no error.
+      tags: dd, check, generator
+    }
+
+    verification VER-01821-1 {
+      status: approved
+      @requirement REQ-01821-1
+      title: Tests confirm dd check tells each two entities or enums, members and values that would be one, at the later's place, and fails; that it takes a shared inverse, a kept word and a member called as its type
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckOneName.TwoEntitiesOrEnumsOfOneNameAreRefusedWhereverTheyAre
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckOneName.TwoMembersOfAnEntityAreRefusedInheritedOnesToo
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckOneName.TwoValuesOfAnEnumAreRefusedAndTheSameValueOfTwoIsNot
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckOneName.OneInverseOfSeveralRefsAWordALanguageKeepsAndAMemberNamedAsItsTypeAreNone
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckOneName.AnEntityCalledTextIsTakenWithItsAttributeCalledSoAndMeetsAnother
+        tests/unit/drift/dd/test_one_name.cpp::TestOneName.EachPairIsSaidOnceAtTheLaterNamingTheEarlierAndItsPlace
+        tests/unit/drift/dd/test_one_name.cpp::TestOneName.ATraitsEnumIsOneInEveryEntityThatUsesTheTraitAndMeetsADomains
+    }
+
+    verification VER-01786-2 {
       status: approved
       @requirement REQ-01786-1
-      title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftspec's domain at the pin
+      title: Tests confirm dd check with no data tells every unknown name at its file and line and fails, takes a name a descendant has, tells the warnings of the concepts without failing, and finds nothing wrong in driftdomain's own domain
       method: test
       tests:
         tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.EveryUnknownNameIsToldAtItsPlaceAndFails
         tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.ANameADescendantHasIsTaken
         tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.TheWarningsOfTheConceptsDoNotFail
-        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.DriftspecsDomainHasNothingWrong
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.DriftdomainsOwnDomainHasNothingWrong
     }
 
     requirement REQ-01787-1 {

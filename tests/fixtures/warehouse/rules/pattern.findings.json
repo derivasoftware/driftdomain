@@ -1,0 +1,4 @@
+[
+{"code": "E-RULE-PATTERN", "subject": "warehouse:yard@north::broken-pattern", "message": "yard@north::broken-pattern matches against \"[A-\", which does not compile: Invalid end of '[x-x]' range in regular expression", "location": {"file": "yard.dd", "line": 9}},
+{"code": "E-RULE-PATTERN", "subject": "warehouse:yard@north::unquoted-pattern", "message": "yard@north::unquoted-pattern matches against '3', which is no string: write the pattern in quotes", "location": {"file": "yard.dd", "line": 13}}
+]

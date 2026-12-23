@@ -50,4 +50,5 @@ tests/fixtures/reader/example-sketch: nothing
 tests/fixtures/reader/example-trait-refs: nothing
 tests/fixtures/reader/example-type-families: nothing
 tests/fixtures/scene: nothing
+tests/fixtures/warehouse: nothing
 domains/driftdomain: nothing

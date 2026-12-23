@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "drift/core/finding/Location.hpp"
 #include "drift/dd/RefTarget.hpp"
 
 namespace drift {
@@ -24,6 +25,7 @@ struct RefDecl {
   std::string inverse;      ///< empty: none
   bool ordered = false;     ///< a contains ref whose targets are known by their place (DS-1044)
   bool derived = false;     ///< made from other relations, not written (DS-1084)
+  drift::core::finding::Location location;  ///< where it is written; no file when the document does not say
 
   /// The `k`th named kind, qualified.
   std::string kindText(std::size_t k) const { return targetText.substr(targets[k].from, targets[k].size); }

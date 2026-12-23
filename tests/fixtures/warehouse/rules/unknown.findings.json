@@ -1,0 +1,11 @@
+[
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::knows-nothing-odd", "message": "yard@north::knows-nothing-odd names the relation 'likes', which the metamodel does not declare", "location": {"file": "yard.dd", "line": 11}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::ranges-wrong", "message": "yard@north::ranges-wrong ranges inside 'yard@nowhere', which nothing declares", "location": {"file": "yard.dd", "line": 14}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::ranges-wrong", "message": "yard@north::ranges-wrong ranges over 'widget', which is no kind of the language", "location": {"file": "yard.dd", "line": 14}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::names-nothing", "message": "yard@north::names-nothing names 'yard@north::z', which nothing declares", "location": {"file": "yard.dd", "line": 19}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::names-nothing", "message": "yard@north::names-nothing names the kind 'gadget', which is no kind of the language", "location": {"file": "yard.dd", "line": 20}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::applies-nothing", "message": "yard@north::applies-nothing applies 'reaches', which no definition in scope declares", "location": {"file": "yard.dd", "line": 22}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::reads-odd", "message": "yard@north::reads-odd reads the field 'stat', which no kind declares and nothing writes: it looks like a misspelling of 'state'", "location": {"file": "yard.dd", "line": 29}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::reads-odd", "message": "yard@north::reads-odd compares c.state with \"final\", which it never is", "location": {"file": "yard.dd", "line": 30}},
+{"code": "E-RULE-UNKNOWN", "subject": "warehouse:yard@north::reads-odd", "message": "yard@north::reads-odd compares kind(c) with \"crat\", which it never is", "location": {"file": "yard.dd", "line": 31}}
+]

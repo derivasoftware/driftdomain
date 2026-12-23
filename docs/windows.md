@@ -91,15 +91,15 @@ build it again after a change with the same version, install it with `--force-re
 import tasks
 
 store = tasks.Store()
-ana = tasks.Person(store, "ana", email="ana@example.com")
-design = tasks.Task(store, "design", hours=5, owner=ana)
-build = tasks.Task(store, "build", state="done")
+ana = tasks.person(store, "ana", email="ana@example.com")
+design = tasks.task(store, "design", hours=5, owner=ana)
+build = tasks.task(store, "build", state="done")
 build.needs.add(design)
 
 for f in store.check():
     print(f.severity, f.code, f.entity.name, "-", f.message)
 
-design.state = tasks.State.done
+design.state = tasks.state.done
 build.owner = ana
 print(len(store.check()), "findings; ana has", [t.name for t in ana.tasks])
 ```

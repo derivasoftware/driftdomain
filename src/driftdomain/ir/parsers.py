@@ -48,7 +48,7 @@ class Parsers:
 
     @staticmethod
     def _enum_body(a: Attribute) -> str:
-        branches = "\n".join(f'  if (s == {json.dumps(v)}) {{ out = {a.enum.cpp}::{Names.ident(v)}; return true; }}'
+        branches = "\n".join(f'  if (s == {json.dumps(v)}) {{ out = {a.enum.cpp}::{Names.member(v)}; return true; }}'
                              for v in a.enum.values)
         return f"  if (!j.is_string()) return false;\n  const std::string s = j.get<std::string>();\n{branches}\n  return false;"
 

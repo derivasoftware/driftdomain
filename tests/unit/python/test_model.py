@@ -222,9 +222,3 @@ class TestModel:
         model.families = {("t", "a"): "list<b>", ("t", "b"): "list<a>"}
         with pytest.raises(ValueError, match="name each other in a circle"):
             model.expand("t", "a")
-
-    def test_an_enum_with_the_cpp_name_of_a_kind_of_its_domain_takes_another(self, small):
-        small["domains"][0]["enums"].append({"name": "item", "values": ["a"]})
-        m = Model(small)
-        assert m.enums[("t", "item")].type_name == "ItemValue" and m.enums[("t", "item")].cpp == "::t::ItemValue"
-        assert m.enums[("t", "status")].type_name == "Status"

@@ -79,8 +79,8 @@ TEST_F(TestCLayer, TheShopsInstancesFindWhatDdCheckFinds) {
   EXPECT_GT(count, 0u);
   // the value that was not of its type mended, its finding goes
   shop_entity bo = 0;
-  ASSERT_EQ(shop_find(s, SHOP_KIND_CUSTOMER, "bo", 2, &bo), SHOP_OK);
-  ASSERT_EQ(shop_set_text(s, bo, SHOP_FIELD_SINCE, "2026-02-01", 10), SHOP_OK);
+  ASSERT_EQ(shop_find(s, SHOP_KIND_customer, "bo", 2, &bo), SHOP_OK);
+  ASSERT_EQ(shop_set_text(s, bo, SHOP_FIELD_since, "2026-02-01", 10), SHOP_OK);
   std::size_t left = 0;
   ASSERT_EQ(shop_check(s, &left), SHOP_OK);
   EXPECT_EQ(left, count - 1);
@@ -133,49 +133,49 @@ TEST_F(TestCLayer, NoFunctionOfTheHeaderWritesUnseenByTheFindings) {
          const shop_value document = many(SHOP_VALUE_MAP, members, 2);
          return shop_load_value(s, &document);
        }},
-      {"create", [&](auto* s) { return shop_create(s, SHOP_KIND_ORDER, "third", 5, &made); }},
+      {"create", [&](auto* s) { return shop_create(s, SHOP_KIND_order, "third", 5, &made); }},
       {"create_with", [&](auto* s) {
-         const shop_field field = SHOP_FIELD_STATUS;
+         const shop_field field = SHOP_FIELD_status;
          const shop_value paid = textual("paid");
-         return shop_create_with(s, SHOP_KIND_ORDER, "third", 5, &field, &paid, 1, &made);
+         return shop_create_with(s, SHOP_KIND_order, "third", 5, &field, &paid, 1, &made);
        }},
       {"delete", [&](auto* s) { return shop_delete(s, kAna); }},
       {"set", [&](auto* s) {
          const shop_value paid = textual("paid");
-         return shop_set(s, kSecond, SHOP_FIELD_STATUS, &paid);
+         return shop_set(s, kSecond, SHOP_FIELD_status, &paid);
        }},
-      {"set_text", [&](auto* s) { return shop_set_text(s, kSecond, SHOP_FIELD_STATUS, "paid", 4); }},
-      {"set_int", [&](auto* s) { return shop_set_int(s, kUnpriced, SHOP_FIELD_PRICE, 2); }},
-      {"set_float", [&](auto* s) { return shop_set_float(s, kUnpriced, SHOP_FIELD_PRICE, 2.5); }},
-      {"set_bool", [&](auto* s) { return shop_set_bool(s, kBo, SHOP_FIELD_VIP, 1); }},
-      {"set_json", [&](auto* s) { return shop_set_json(s, kSecond, SHOP_FIELD_STATUS, "\"paid\"", 6); }},
-      {"unset", [&](auto* s) { return shop_unset(s, kItem, SHOP_FIELD_PRICE); }},
-      {"add", [&](auto* s) { return shop_add(s, kSecond, SHOP_REF_PLACED_BY, kAna); }},
-      {"add_name", [&](auto* s) { return shop_add_name(s, kSecond, SHOP_REF_PLACED_BY, "nobody", 6); }},
-      {"remove", [&](auto* s) { return shop_remove(s, kFirst, SHOP_REF_PLACED_BY, kAna); }},
-      {"remove_name", [&](auto* s) { return shop_remove_name(s, kFirst, SHOP_REF_ITEMS, "IT-9", 4); }},
-      {"clear", [&](auto* s) { return shop_clear(s, kFirst, SHOP_REF_ITEMS); }}};
+      {"set_text", [&](auto* s) { return shop_set_text(s, kSecond, SHOP_FIELD_status, "paid", 4); }},
+      {"set_int", [&](auto* s) { return shop_set_int(s, kUnpriced, SHOP_FIELD_price, 2); }},
+      {"set_float", [&](auto* s) { return shop_set_float(s, kUnpriced, SHOP_FIELD_price, 2.5); }},
+      {"set_bool", [&](auto* s) { return shop_set_bool(s, kBo, SHOP_FIELD_vip, 1); }},
+      {"set_json", [&](auto* s) { return shop_set_json(s, kSecond, SHOP_FIELD_status, "\"paid\"", 6); }},
+      {"unset", [&](auto* s) { return shop_unset(s, kItem, SHOP_FIELD_price); }},
+      {"add", [&](auto* s) { return shop_add(s, kSecond, SHOP_REF_placed_by, kAna); }},
+      {"add_name", [&](auto* s) { return shop_add_name(s, kSecond, SHOP_REF_placed_by, "nobody", 6); }},
+      {"remove", [&](auto* s) { return shop_remove(s, kFirst, SHOP_REF_placed_by, kAna); }},
+      {"remove_name", [&](auto* s) { return shop_remove_name(s, kFirst, SHOP_REF_items, "IT-9", 4); }},
+      {"clear", [&](auto* s) { return shop_clear(s, kFirst, SHOP_REF_items); }}};
   const std::map<std::string, Call> reads{
-      {"find", [&](auto* s) { return shop_find(s, SHOP_KIND_ORDER, "first", 5, &made); }},
+      {"find", [&](auto* s) { return shop_find(s, SHOP_KIND_order, "first", 5, &made); }},
       {"next", [&](auto* s) { return shop_next(s, 0, 0, &made); }},
       {"kind_of", [&](auto* s) { return shop_kind_of(s, kAna, &number); }},
       {"name_of", [&](auto* s) { return shop_name_of(s, kAna, &said); }},
-      {"get", [&](auto* s) { return shop_get(s, kItem, SHOP_FIELD_STOCK, &value); }},
-      {"get_text", [&](auto* s) { return shop_get_text(s, kAna, SHOP_FIELD_EMAIL, &said); }},
-      {"get_int", [&](auto* s) { return shop_get_int(s, kFirst, SHOP_FIELD_TOTAL, &whole); }},
-      {"get_float", [&](auto* s) { return shop_get_float(s, kItem, SHOP_FIELD_PRICE, &real); }},
-      {"get_bool", [&](auto* s) { return shop_get_bool(s, kAna, SHOP_FIELD_VIP, &number); }},
-      {"get_json", [&](auto* s) { return shop_get_json(s, kItem, SHOP_FIELD_STOCK, &said); }},
-      {"size", [&](auto* s) { return shop_size(s, kItem, SHOP_FIELD_STOCK, &count); }},
-      {"item_key", [&](auto* s) { return shop_item_key(s, kItem, SHOP_FIELD_STOCK, 0, &said); }},
-      {"item_text", [&](auto* s) { return shop_item_text(s, kItem, SHOP_FIELD_TAGS, 0, &said); }},
-      {"item_int", [&](auto* s) { return shop_item_int(s, kItem, SHOP_FIELD_STOCK, 0, &whole); }},
+      {"get", [&](auto* s) { return shop_get(s, kItem, SHOP_FIELD_stock, &value); }},
+      {"get_text", [&](auto* s) { return shop_get_text(s, kAna, SHOP_FIELD_email, &said); }},
+      {"get_int", [&](auto* s) { return shop_get_int(s, kFirst, SHOP_FIELD_total, &whole); }},
+      {"get_float", [&](auto* s) { return shop_get_float(s, kItem, SHOP_FIELD_price, &real); }},
+      {"get_bool", [&](auto* s) { return shop_get_bool(s, kAna, SHOP_FIELD_vip, &number); }},
+      {"get_json", [&](auto* s) { return shop_get_json(s, kItem, SHOP_FIELD_stock, &said); }},
+      {"size", [&](auto* s) { return shop_size(s, kItem, SHOP_FIELD_stock, &count); }},
+      {"item_key", [&](auto* s) { return shop_item_key(s, kItem, SHOP_FIELD_stock, 0, &said); }},
+      {"item_text", [&](auto* s) { return shop_item_text(s, kItem, SHOP_FIELD_tags, 0, &said); }},
+      {"item_int", [&](auto* s) { return shop_item_int(s, kItem, SHOP_FIELD_stock, 0, &whole); }},
       // the shop has no collection of floats or of bools: read as one, an int is refused
-      {"item_float", [&](auto* s) { return shop_item_float(s, kItem, SHOP_FIELD_STOCK, 0, &real) == SHOP_E_TYPE ? SHOP_OK : SHOP_E_INTERNAL; }},
-      {"item_bool", [&](auto* s) { return shop_item_bool(s, kItem, SHOP_FIELD_STOCK, 0, &number) == SHOP_E_TYPE ? SHOP_OK : SHOP_E_INTERNAL; }},
-      {"item_json", [&](auto* s) { return shop_item_json(s, kItem, SHOP_FIELD_STOCK, 0, &said); }},
-      {"targets", [&](auto* s) { return shop_targets(s, kFirst, SHOP_REF_ITEMS, &made, 1, &count); }},
-      {"sources", [&](auto* s) { return shop_sources(s, kAna, SHOP_INVERSE_ORDERS, &made, 1, &count); }},
+      {"item_float", [&](auto* s) { return shop_item_float(s, kItem, SHOP_FIELD_stock, 0, &real) == SHOP_E_TYPE ? SHOP_OK : SHOP_E_INTERNAL; }},
+      {"item_bool", [&](auto* s) { return shop_item_bool(s, kItem, SHOP_FIELD_stock, 0, &number) == SHOP_E_TYPE ? SHOP_OK : SHOP_E_INTERNAL; }},
+      {"item_json", [&](auto* s) { return shop_item_json(s, kItem, SHOP_FIELD_stock, 0, &said); }},
+      {"targets", [&](auto* s) { return shop_targets(s, kFirst, SHOP_REF_items, &made, 1, &count); }},
+      {"sources", [&](auto* s) { return shop_sources(s, kAna, SHOP_INVERSE_orders, &made, 1, &count); }},
       {"check", [&](auto* s) { return shop_check(s, &count); }},
       {"finding_at", [&](auto* s) { return shop_finding_at(s, 0, &finding); }},
       {"findings_json", [&](auto* s) { return shop_findings_json(s, &said); }},

@@ -1,0 +1,22 @@
+// two shelves named top in two zones are two instances, each named by its path; a ref names a path bare, in its own
+// domain, or with its domain
+yard yard {
+  @zones yard@north yard@south
+}
+zone yard@north {
+  climate: "dry"
+  @shelves yard@north::desk yard@north::top
+}
+zone yard@south {
+  climate: "dry"
+  @shelves yard@south::top
+}
+shelf yard@north::desk {
+  @next yard@north::top warehouse:yard@south::top
+}
+shelf yard@north::top {
+}
+// it leads to desk, which leads to it: a cycle through this shelf, not through yard@north's
+shelf yard@south::top {
+  @next yard@north::desk
+}

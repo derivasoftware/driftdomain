@@ -42,6 +42,7 @@ class Model {
   const std::vector<std::string>& externals() const { return externals_; }
 
   int addEnum(Enumeration enumeration);
+  int enumCount() const { return static_cast<int>(enums_.size()); }
   const Enumeration& enumAt(int id) const { return enums_[static_cast<std::size_t>(id)]; }
 
   /// A trait of `domain`, or one outside any domain when it is -1.

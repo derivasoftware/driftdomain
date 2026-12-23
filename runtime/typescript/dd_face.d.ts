@@ -24,14 +24,15 @@ export type Kind<T extends Entity> = abstract new (...given: never[]) => T;
 export type Items<T> = Iterable<T>;
 export type Values<T> = ReadonlySet<T>;
 
-/** An entity: a reference to its value in the store, the same object each time. One the store has deleted is refused. */
+/** An entity: a reference to its value in the store, the same object each time. One the store has deleted is refused.
+ *  What is not its domain's opens with a $: an attribute may be called name, kind or store. */
 export declare class Entity {
   protected constructor(store: Store, name: string);
-  get store(): Store;
+  get $store(): Store;
   /** Its name, without its domain. */
-  get name(): string;
+  get $name(): string;
   /** Its kind as the domain names it, `domain:kind`; undefined for a loaded instance of a kind it does not declare. */
-  get kind(): string | undefined;
+  get $kind(): string | undefined;
   toString(): string;
 }
 

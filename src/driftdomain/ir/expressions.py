@@ -124,7 +124,7 @@ class Expressions:
         if rt[0] == "enumlit":
             if lt[0] != "enum":
                 raise ValueError("an enum value compared with something that is no enum")
-            r = f"{lt[1].cpp}::{Names.ident(r)}"
+            r = f"{lt[1].cpp}::{Names.member(r)}"
         if "json" in (lt[0], rt[0]):  # a record's value: both sides read as the engine's literals
             if {lt[0], rt[0]} - {"json", "text", "int", "float", "bool"}:
                 raise ValueError(f"a record's value compared with a {rt[0] if lt[0] == 'json' else lt[0]}")
