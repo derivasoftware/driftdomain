@@ -289,6 +289,9 @@ my_close(s);
 
 - **The store owns the data.** The caller frees nothing but the store. A text it gives lasts until the next call that
   writes or checks; a finding's texts, until the next check.
+- **`my_finding_at` gives the last check's findings, `my_findings_json` those of now** (DS-1381). The first stay while the
+  store is mended, so a loop over them may write. The second checks first when nobody has, or when something was written
+  since, and then `my_finding_at` gives what that check found.
 - **A value may cross whole, whatever its type** (DS-1373): `my_value` says its type and holds it, a list's or a map's
   members each a value too. `my_get` and `my_set` read and write a field so, `my_create_with` makes an entity with its
   fields, whole or not at all, and `my_load_value` takes a document as values. A text `my_get` gives is the store's own;
@@ -348,6 +351,8 @@ store.delete(order);
 - **A list, a set or a map is given as a copy**: to change it, assign a new one. A ref to many is changed in place
   (`add`, `delete`, `clear`), or assigned whole from entities.
 - **A refused call throws a `Refusal`**, from `dd_face.js`, with the C layer's status and its message, and changed nothing.
+- **`check()` gives the findings of that moment**, an array that stays as it is; **`report()` gives those of now**, as dd
+  check's document: it checks first when nobody has, or when something was written since.
 - An int past what a number holds exactly (2^53) is refused when it is written and when it is read.
 - **There is nothing to close**: a store is one instance of the module, freed with its object. To open many, compile the
   module once: `WebAssembly.compile`, then `open(module)`.
@@ -392,6 +397,8 @@ s.delete(ana)
   and a duration are texts.
 - **A value read again is the same object** until something is written in the store, so reading costs what an attribute
   of a Python object does.
+- **`check()` gives the findings of that moment**, a list that stays as it is; **`findings_json()` gives those of now**, as dd
+  check's document: it checks first when nobody has, or when something was written since.
 - **A store and its entities are copied and pickled** (DS-1373). `copy.copy` of an entity is one more reference to it;
   `copy.deepcopy` and `pickle` take its store with it, once for all the entities copied together. What a pickle holds is
   read by a module of the same domain.

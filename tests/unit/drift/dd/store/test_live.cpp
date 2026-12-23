@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "drift/dd/store/Field.hpp"
@@ -94,6 +95,8 @@ class ByHand : public StoreBase {
     to.settle();
   }
   void check() {
+    ++checks;
+    if (broken) throw std::runtime_error("broken");
     for (int id = 0; id < static_cast<int>(instances.size()); ++id)
       if (!at(id).erased && !rows[at(id).index].n) report("W-NO-N", "warning", id, at(id).name + " has no n");
   }
@@ -113,10 +116,18 @@ class ByHand : public StoreBase {
   void as_written(int, Ojson&) const {}
 
   std::vector<Row> rows;
+  int checks = 0;
+  bool broken = false;
   Relation to;
 };
 
-using Store = Live<ByHand>;
+/// The store, with what its own checks do in the test's hands.
+class Store : public Live<ByHand> {
+ public:
+  using ByHand::checks;
+  using ByHand::broken;
+};
+static_assert(!std::is_convertible_v<Live<ByHand>*, StoreBase*>, "a store's tables written past its count of writes");
 constexpr int kBase = 1, kA = 2, kN = 1, kTo = 2, kFrom = 1;
 
 template <class Work>
@@ -184,14 +195,14 @@ TEST(TestLive, ADocumentThatFailsHalfWayLeavesNothing) {
 TEST(TestLive, NoExceptionLeavesACall) {
   Store s;
   const auto status = [&](auto work) { return static_cast<Status>(Store::run(&s, work)); };
-  EXPECT_EQ(status([](Store&) {}), Status::Ok);
-  EXPECT_EQ(status([](Store& live) { live.kindOf(9); }), Status::Gone);
+  EXPECT_EQ(status([](auto&) {}), Status::Ok);
+  EXPECT_EQ(status([](auto& live) { live.kindOf(9); }), Status::Gone);
   EXPECT_STREQ(s.error(), "no entity 9 in the store");
-  EXPECT_EQ(status([](Store&) { throw std::bad_alloc(); }), Status::Memory);
-  EXPECT_EQ(status([](Store&) { throw std::runtime_error("broken"); }), Status::Internal);
+  EXPECT_EQ(status([](auto&) { throw std::bad_alloc(); }), Status::Memory);
+  EXPECT_EQ(status([](auto&) { throw std::runtime_error("broken"); }), Status::Internal);
   EXPECT_STREQ(s.error(), "broken");
-  EXPECT_EQ(status([](Store&) { throw 3; }), Status::Internal);
-  EXPECT_EQ(static_cast<Status>(Store::run(nullptr, [](Store&) {})), Status::Argument);
+  EXPECT_EQ(status([](auto&) { throw 3; }), Status::Internal);
+  EXPECT_EQ(static_cast<Status>(Store::run(nullptr, [](auto&) {})), Status::Argument);
 }
 
 TEST(TestLive, AnEntityMadeWithItsFieldsIsWholeOrNotThere) {
@@ -241,6 +252,62 @@ TEST(TestLive, EveryCallThatMayChangeAReadIsCountedAndNoReadIs) {
   Datum out{};
   Store::Entity named = 0;
   EXPECT_FALSE(counted([&] { s.give(one, kN, out), s.nameOf(one), s.targets(one, kTo, &named, 1), s.check(), s.save(); }));
+}
+
+TEST(TestLive, TheDocumentOfFindingsIsOfWhatTheStoreHoldsNow) {
+  Store s;
+  const auto one = s.create(kA, "one");
+  const auto found = [&] { return s.findingsJson().find("one has no n") != std::string_view::npos; };
+  EXPECT_TRUE(found());  // nobody has checked
+  s.set(one, kN, 4);
+  EXPECT_FALSE(found());  // what was found is not so any more
+  s.unset(one, kN);
+  EXPECT_TRUE(found());
+  Store copied(s);
+  copied.set(one, kN, 4);
+  EXPECT_FALSE(copied.findingsJson().find("one has no n") != std::string_view::npos);
+  EXPECT_TRUE(found());
+  Store restored;
+  restored.restore(s.save());
+  EXPECT_NE(restored.findingsJson().find("one has no n"), std::string_view::npos);
+}
+
+TEST(TestLive, TheDocumentOfFindingsChecksOnceWhileNothingIsWritten) {
+  Store s;
+  s.create(kA, "one");
+  EXPECT_EQ(s.check(), 1u);
+  const int before = s.checks;
+  s.findingsJson(), s.findingsJson();
+  EXPECT_EQ(s.checks, before);
+  s.create(kA, "two");
+  s.findingsJson(), s.findingsJson();
+  EXPECT_EQ(s.checks, before + 1);
+}
+
+TEST(TestLive, ACheckThatFailsLeavesNothingToTakeForClean) {
+  Store s;
+  s.create(kA, "one");
+  EXPECT_EQ(s.check(), 1u);
+  s.broken = true;
+  EXPECT_THROW(s.check(), std::runtime_error);
+  EXPECT_THROW(s.findingsJson(), std::runtime_error);
+  s.broken = false;
+  EXPECT_NE(s.findingsJson().find("one has no n"), std::string_view::npos);
+}
+
+TEST(TestLive, AFindingIsOfTheLastCheckAndWithNoneTheRefusalSaysSo) {
+  Store s;
+  const auto one = s.create(kA, "one");
+  const auto why = [&] {
+    Store::run(&s, [](auto& live) { live.finding(0); });
+    return std::string(s.error());
+  };
+  EXPECT_EQ(why(), "no finding 0: the store has not been checked");
+  s.check();
+  s.set(one, kN, 4);
+  EXPECT_EQ(s.finding(0).message, "one has no n");  // it stays while the store is mended
+  s.check();
+  EXPECT_EQ(why(), "no finding 0");
 }
 
 TEST(TestImage, AStoreRestoredFromAnImageHoldsTheSameAtTheSameNumbers) {

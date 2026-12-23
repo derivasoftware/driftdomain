@@ -352,6 +352,7 @@ package driftdomain@drift {
           tests/integration/drift/dd/generated/test_c_layer_goldens.cpp::TestCLayerGoldens.DeletedInstancesLeaveWhatTheDocumentWithoutThemFinds
           tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ADocumentIsLoadedWholeOrNotAtAll
           tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.ChecksRunWhenAskedAndTheirFindingsStayUntilTheNext
+          tests/integration/drift/dd/generated/test_c_layer.cpp::TestCLayer.NoFunctionOfTheHeaderWritesUnseenByTheFindings
       }
 
       requirement REQ-01773-1 {
@@ -532,7 +533,6 @@ package driftdomain@drift {
         + nameOf(e: Entity) -> std::string_view
         + add(json: std::string_view) -> void
         + addDocument(document: Ojson) -> void { @requirement REQ-01773-1 }
-        + read(e: Entity, field: int) -> Field
         + get(e: Entity, field: int) -> T
         + give(e: Entity, field: int, out: Datum) -> Status { @requirement REQ-01773-1 }   // no value is an answer, not a refusal
         + item(e: Entity, field: int, at: std::size_t) -> T
@@ -554,7 +554,7 @@ package driftdomain@drift {
         + sources(e: Entity, inverse: int, out: Entity*, room: std::size_t) -> std::size_t
         + check() -> std::size_t
         + finding(at: std::size_t) -> StoreFinding
-        + findingsJson() -> std::string_view
+        + findingsJson() -> std::string_view   // of what it holds now: checked first when no check stands
         + save() -> std::string_view { @requirement REQ-01773-1 }
         + restore(image: std::string_view) -> void { @requirement REQ-01773-1 }
         + writes() -> std::uint64_t { @requirement REQ-01773-1 }   // how many calls that may change a read
@@ -572,6 +572,7 @@ package driftdomain@drift {
         - written(id: int, member: int) -> std::string
         - valueless(e: Entity, field: int) -> std::string { @requirement REQ-01773-1 }
         - settledField(e: Entity, field: int) -> Field { @requirement REQ-01773-1 }   // a held value come down to it
+        - read(e: Entity, field: int) -> Field
         - fieldOf(id: int, field: int) -> Field
         - refOf(id: int, ref: int) -> Relation
         - found(member: T, id: int, what: const char*, number: int) -> T
@@ -595,6 +596,7 @@ package driftdomain@drift {
         - stale_: bool
         - unheld_: bool
         - writes_: std::uint64_t { @requirement REQ-01773-1 }
+        - checked_: std::optional<std::uint64_t>   // the writes there had been at the last check
         - room_: Room { @requirement REQ-01773-1 }   // the members of the last value given whole
         - error_: std::string
         - json_: std::string

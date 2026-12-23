@@ -346,6 +346,13 @@ def checks_when_asked():
     s.delete(ana)  # and what a deletion breaks is found
     assert [f.code for f in s.check()] == ["E-ORDER-NO-CUSTOMER", "N-REF-OPEN"]
 
+    # the document is of what the store holds now, whoever checked and when
+    shop.Customer(s, "ana")
+    assert s.findings_json() == '{\n  "findings": []\n}\n'
+    unchecked = shop.Store()
+    shop.Order(unchecked, "first")
+    assert "E-ORDER-NO-CUSTOMER" in unchecked.findings_json() == unchecked.findings_json()
+
 
 def an_entity_keeps_its_store():
     ana = shop.Customer(shop.Store(), "ana", vip=True)
