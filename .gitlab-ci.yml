@@ -185,9 +185,9 @@ domain-wheel:
       junit: domain-wheel.junit.xml
     expire_in: 1 week
 
-# dd as a client of itself, from outside (DS-1204, REQ-01802-1): domains/driftdomain built as any domain's wheel by the
-# driftdomain this pipeline built, and every domain of the repository, driftspec's at its pin and dd's own written as its
-# instances and held to it. A finding in a correct domain fails, and so does one findings.txt does not hold.
+# dd as a client of itself, from outside (DS-1204, REQ-01802-2): domains/driftdomain built as any domain's wheel by the
+# driftdomain this pipeline built, and the domains of dd's tests and dd's own written as its instances and held to it, with
+# nothing of another repository. A finding in a correct domain fails, and so does one findings.txt does not hold.
 self-client:
   extends: [.on-mr]
   stage: test
@@ -199,8 +199,7 @@ self-client:
     - cmake -S domains/driftdomain -B build/design -Ddriftdomain_DIR="$(python -c 'from driftdomain.installed import Installed; print(Installed().cmake())')" -DPython3_EXECUTABLE="$(command -v python)"
     - cmake --build build/design --target driftdomain_design_wheel --parallel "${RUNNER_JOBS:-${CMAKE_BUILD_PARALLEL_LEVEL:-2}}"
     - pip install -q --no-index --no-deps build/design/wheels/*.whl
-    - cmake -DFLEET_GIT="${FLEET_GIT:-}" -DFLEET_GIT_DEFAULT=https://gitlab.semantiqa.dev/deriva/drift -P cmake/driftspec_domain.cmake
-    - DD_DRIFTSPEC_DOMAIN="$(ls -d "$PWD"/driftspec-*/domains/driftspec)" python -m pytest -q -rs -p no:cacheprovider tests/integration/design --junitxml=self-client.junit.xml
+    - python -m pytest -q -rs -p no:cacheprovider tests/integration/design --junitxml=self-client.junit.xml
   artifacts:
     when: always
     paths: [self-client.junit.xml]

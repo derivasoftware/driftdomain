@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Every domain of the repository held to dd's own domain, by the wheel built from it (DS-1204, REQ-01802-1).
+"""Every domain of the repository held to dd's own domain, by the wheel built from it (DS-1204, REQ-01802-2).
 
-    tools/read_itself.py --driftspec FOLDER [--write]
+    tools/read_itself.py [--write]
 
 dd is a client of itself here, from outside: `dd read --as domains/driftdomain` writes each domain as instances of dd's own,
 and driftdomain_design, the wheel of domains/driftdomain/CMakeLists.txt, finds what is wrong in them. The domains are those of
-tests/fixtures, each the outermost folder dd reads whole, or a file; driftspec's, at the folder given; and dd's own.
+tests/fixtures, each the outermost folder dd reads whole, or a file, and dd's own: nothing of another repository.
 
 A finding in a domain dd reads is a fault of dd's domain or of dd, so any but a name of a domain not loaded fails; those that
 are broken on purpose are in tests/fixtures/design. All that is found is held to tests/fixtures/design/findings.txt, which an
@@ -88,7 +88,6 @@ class Reading:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     parser.add_argument("--write", action="store_true", help="write what is found instead of comparing it")
-    parser.add_argument("--driftspec", type=Path, required=True, help="driftspec's domain, at the pin")
     asked = parser.parse_args(argv)
     try:
         import driftdomain_design
@@ -100,7 +99,6 @@ def main(argv: list[str] | None = None) -> int:
     reading = Reading(Installed().dd(), driftdomain_design)
     reading.folder(FIXTURES)
     reading.domain("domains/driftdomain", LANGUAGE)
-    reading.domain("driftspec at its pin", asked.driftspec)
     found = "".join(f"{line}\n" for line in reading.lines)
     if asked.write:
         HELD.write_text(found, encoding="utf-8")

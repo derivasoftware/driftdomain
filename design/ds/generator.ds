@@ -1387,29 +1387,31 @@ package driftdomain@driftdomain {
         tests/integration/python/test_regenerate.py::TestRegenerate::test_write_makes_them_again
     }
 
-    requirement REQ-01802-1 {
-      status: approved
+    requirement REQ-01802-2 {
+      status: draft
       @refines REQ-01765-1
-      title: The self-client job shall hold every domain of the repository, driftspec's at its pin and dd's own to the wheel of dd's own domain, and fail on a finding in a correct domain or on one that is not held
+      title: The self-client job shall hold the domains of dd's tests and dd's own to the wheel of dd's own domain, and fail on a finding in a correct domain or on one that is not held
       text:
         DS-1204. domains/driftdomain is a project of its own, built into the wheel driftdomain-design by the functions
         any domain uses, with driftdomain installed from the wheel the pipeline built. tools/read_itself.py writes each
         domain with dd read --as and runs that wheel over it. In a domain dd reads, any finding but a name of a domain
         not loaded fails; tests/fixtures/design holds those broken on purpose. What is found in each domain, nothing
-        included, is held to tests/fixtures/design/findings.txt, with --write to write it.
+        included, is held to tests/fixtures/design/findings.txt, with --write to write it. The job reads nothing of another
+        repository: it takes no pin and fetches no domain.
       rationale:
         What dd's own domain finds wrong in a correct one is a fault of that domain or of dd: the frictions this looks
         for. dd reads both its domain and the others, so a fault of its reader could hide itself: what an earlier
         version found is kept in the repository and a change of it is seen in the merge request's diff. Building the
-        earlier version's wheel in each pipeline would show the same and cost it more than two minutes.
+        earlier version's wheel in each pipeline would show the same and cost it more than two minutes. The Owner,
+        2026-12-23: each repository is self-contained and has what matters to it.
       tags: dd, ci, metadomain, packaging
     }
 
-    verification VER-01802-2 {
-      status: approved
-      @requirement REQ-01802-1
-      title: Integration tests with the wheel of dd's own domain confirm it finds in every domain what is held, nothing in driftspec's and in dd's own, and what is broken on purpose in tests/fixtures/design, and that a finding in a correct domain and one not held each fail
-      text: DS-1204. The self-client job runs them with both wheels installed and driftspec's domain fetched at its pin.
+    verification VER-01802-3 {
+      status: draft
+      @requirement REQ-01802-2
+      title: Integration tests with the wheel of dd's own domain confirm it finds in the domains of dd's tests what is held, nothing in dd's own, and what is broken on purpose in tests/fixtures/design, and that a finding in a correct domain and one not held each fail
+      text: DS-1204. The self-client job runs them with both wheels installed and nothing of another repository.
       method: test
       tests:
         tests/integration/design/test_read_itself.py::TestReadItself::test_dds_own_domain_finds_in_every_domain_what_is_held_and_nothing_wrong_in_a_correct_one
