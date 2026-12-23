@@ -12,9 +12,9 @@ domain driftspec {
       ref verifies -> artefacts.requirement | artefacts.constraint [0..*] : traces  inverse verified-by
     }
 
-    check W-VER-NO-TEST : coverage {
-      for verification v where v.method == test
-      never empty(v.tests) and not written(v.test)
+    diagnostic W-VER-NO-TEST {
+      for verification v where v.method = test
+      never empty(v.tests), not written(v.test)
       message "{v} verifies by test but names no tests"
     }
   }

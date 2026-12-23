@@ -18,7 +18,7 @@ std::shared_ptr<const drift::core::parse::Language> DdLanguage::language() {
       made->fields.emplace_back(ts_language_field_name_for_id(made->grammar, static_cast<TSFieldId>(id)));
     made->places = {
         {"domain", "in a domain"}, {"module", "in a module"}, {"entity", "in an entity"},     {"trait", "in a trait"},
-        {"check", "in a check"},   {"layer", "in a layer"},   {"instance", "in an instance"}, {"source_file", "at the top of the file"}};
+        {"diagnostic", "in a diagnostic"}, {"layer", "in a layer"},   {"instance", "in an instance"}, {"source_file", "at the top of the file"}};
     made->elsewhere = "at the top of the file";
     return std::shared_ptr<const drift::core::parse::Language>(made);
   }();

@@ -21,32 +21,33 @@ it reads a domain from `ds export`, not from `.dd`, has no tests and is not part
 
 ## The metadomain on driftcore (DS-598)
 
-A C++ library and CLI read the metadomain's `.dd` files through driftcore and check instances
-against them:
+A C++ library and CLI read the metadomain's `.dd` files through driftcore and check the domains they
+declare:
 
 - `grammar/`: the `.dd` tree-sitter grammar, copied unchanged from the PoC (`spike/dd-poc-syntax`, `syntax/grammar`).
 - `drift::dd::DdLanguage`: that grammar as a driftcore `parse::Language`.
 - `drift::dd::Reader`: a domain's `.dd` files read into one dd-ir/0 document, the PoC's reader (`dd_read.py domain`) in
   C++, the same document key for key, with where each declaration is written added last in it (DS-1328): `location:
-  {file, line, end_line}` on every entity, trait, enum, attribute, ref, rule and check, its file named under the folder
-  the files share. `dd check` places the finding of a check with no `for` at the check, and `dd scene` each rule at its
-  check.
+  {file, line, end_line}` on every entity, trait, enum, attribute, ref, rule and case of a diagnostic, its file named under
+  the folder the files share. `dd check` and `dd scene` place each rule by it.
 - `drift::dd::Engine`: the PoC's engine (`spike/dd-engine`) moved behind the reader: the free checks, the rules and
   the domain's checks over a dd-ir/0 instance document, the same findings byte for byte, each made by driftcore's
   catalogue of the codes the domain declares (`finding::CodeId`). A domain that prints one code with two severities
-  is refused.
-- `dd read [--clauses] FILE.dd|DIR ...`: the document on stdout; with `--clauses`, each check also carries its clauses
+  is refused. It serves `dd meaning`, `dd facts` and the tests, which hold each generated face to it.
+- `dd read [--clauses] FILE.dd|DIR ...`: the document on stdout; with `--clauses`, each case of a diagnostic also carries its clauses
   as written, `"clauses": [[word, text], ...]` (DS-1374).
-- `dd check DOMAIN.json|FILE.dd|DIR ... INSTANCES.json|FILE.dd|DIR`: the instances as a dd-ir/0 document in JSON, or
+- `dd check DOMAIN.json|FILE.dd|DIR`: the domain alone, its rules and the names its logic reads (DS-1379). Exits 1 on an
+  error, 2 when it cannot read the domain, else 0. It takes no instances: what a domain's diagnostics find in its
+  instances, its generated code says.
+- Instances are a dd-ir/0 document in JSON, or
   written in .dd files (a file, or a folder of them; a bare kind is the loaded domain's; an instance may be named by its
   path as ds names an entity, `shop@store::Order`, and a ref names a path bare or with its domain; another spec's id is written with its domain first,
-  `driftspec:alpha:REQ-00001-1`, and `alpha:REQ-00001-1` alone is of the domain alpha, DS-957), and the
+  `driftspec:alpha:REQ-00001-1`, and `alpha:REQ-00001-1` alone is of the domain alpha, DS-957). `dd read --instances`
+  writes those of a domain's folder as that document. A generated `dd_check DOCUMENT` writes the
   findings on stdout, `{"findings": [...]}`, those of a
   severity the domain declares `kept-apart` after them under `"coverage"`. Exits 1 after writing them when a finding's
   severity fails the check (one the domain declares `fails`, or `error` when it declares none), as `ds check` does;
-  2 when it refuses a document, or a .dd file it cannot read or parse; else 0 (DS-963). A generated `dd_check` does the
-  same.
-- `dd check FILE.dd|DIR ...`: the domain alone, its rules and the names its logic reads (DS-1379).
+  2 when it refuses the document; else 0 (DS-963).
 
 ```bash
 cmake -S . -B build -DFLEET_GIT=https://github.com/derivasoftware -DFLEET_PINNED=ON
@@ -64,8 +65,8 @@ builds against a local copy. `.github/workflows/build.yml` builds and tests on L
 `.dd` that does not parse is told on the page while the session keeps watching. A file that opens a `domain` block is
 the domain's; any other `.dd` file in the folder is an instance file, and the page shows at their lines what the domain's
 own wheel finds in them (DS-1379). Selecting a box takes the reader to its declaration in the `.dd`, at the place `dd read`'s
-document gives it. The rules tab shows each check of the domain with its logic as its `.dd` writes it (DS-1374): its code
-and severity, what it is for, its condition and its message, which `dd read --clauses` adds to each check of the
+document gives it. The rules tab shows each case of a diagnostic with its logic as its `.dd` writes it (DS-1374): its code
+and severity, what it is for, its condition and its message, which `dd read --clauses` adds to the
 document. The logic perspective lists on each kind's card the diagnostics that apply to it in place of its members
 (DS-1375), a filled mark in the colour of their severity, those of a base or a trait closed by its name. A rule pressed opens its card in the rules tab. The other commands
 (`focus`, `note`, `highlight`, `clear`, `selection`, `state`, `mcp`) are the session's, as `driftspec-live`'s are.
@@ -74,7 +75,8 @@ document. The logic perspective lists on each kind's card the diagnostics that a
 dd-live serve tests/fixtures/reader/domain-driftspec/input --port 4747
 ```
 
-The rules of the design are listed beside the diagnostics, each with what breaks it: `dd check` decides them with no data.
+The rules of the design are listed beside the diagnostics, each with what breaks it, and each
+breach counts among the page's findings: `dd check` decides them with no data.
 A diagnostic speaks of the data, so it says nothing until the domain's wheel runs it: install that wheel beside
 driftdomain (`driftdomain_wheel`, DS-1365), and `dd-live` runs its module over the folder's instances on every save. It
 looks for the module called as the domain; `--module NAME` names another. With none installed the diagnostics are shown
@@ -203,7 +205,7 @@ domain shop {
   exist, each as `FILE:LINE`. A broken error exits 1; a broken warning is told and passes.
 - **`diagnostic CODE : SEVERITY "what it means"`** declares a code, with `fix` and `note`, and in its body a case:
   `for`, `where`, `holds` or `never` in the same literals, over the domain's entities or traits, its refs as relations
-  and its attributes as fields; the functions of a check (`count`, `written`, `unknown`...) are terms and literals.
+  and its attributes as fields; the functions of the language (`count`, `written`, `unknown`...) are terms and literals.
   With no claim, each binding that passes `where` is a finding. `values`, `report at`, `place at`, `binds` and `message`
   say how the finding is told. `diagnostic CODE { ... }` adds a case to a code declared elsewhere in the domain, and one
   with no body is a code the tool reports itself.
@@ -212,7 +214,10 @@ domain shop {
 - **`severity`** declares the levels of a domain; one that declares none has `error`, which fails, `warning`, and `info`,
   kept apart. A level the domain does not have refuses it where it is written.
 
-`code` and `check`, which `diagnostic` replaces, are read as before until the domains that write them have moved.
+A value of an enum is written bare, in a list too: `where x.state in [draft, review]`.
+
+`code` and `check`, which `diagnostic` replaces, are no longer read: a `.dd` that writes one is refused at the word, with
+the `diagnostic` to write instead.
 
 ## dd's own language in .dd (DS-1331)
 
@@ -228,7 +233,7 @@ A domain can be written as its instances; the kinds are the language's keywords,
 
 ```bash
 dd read domains/driftdomain
-dd check domains/driftdomain tests/fixtures/metadomain/shop.dd
+dd check domains/driftdomain
 dd-live serve domains/driftdomain
 ```
 
@@ -270,7 +275,7 @@ my_create(s, MY_KIND_ORDER, "first", 5, &order);
 my_set_int(s, order, MY_FIELD_TOTAL, 12);                  /* MY_E_TYPE when the field takes no int */
 my_find(s, MY_KIND_CUSTOMER, "ana", 3, &ana);              /* 0 when there is none */
 my_add(s, order, MY_REF_PLACED_BY, ana);
-my_check(s, &count);                                       /* what dd check finds over the same data */
+my_check(s, &count);                                       /* what the domain's diagnostics find */
 for (size_t i = 0; i < count; ++i)
   if (my_finding_at(s, i, &finding) == MY_OK) puts(finding.message.data);  /* finding.entity: the one it is about */
 my_close(s);
@@ -290,8 +295,8 @@ my_close(s);
   name, and `check` says it names nothing.
 - **Every call that can fail returns a status** and then changed nothing; `my_error` says why. No C++ exception leaves
   a call.
-- **Types are checked when a value is written, the rest when `check` is asked for.** Findings are those of `dd check`
-  over a document with the same instances in the same order.
+- **Types are checked when a value is written, the rest when `check` is asked for.** Findings are those of the
+  generated `dd_check` over a document with the same instances in the same order.
 - The constants of kinds, fields, refs and inverses change with the domain: compile against the header generated with the
   library.
 - One thread at a time per store; two stores share nothing.
@@ -324,7 +329,7 @@ const order = new Order(store, "first", { placedBy: ana });
 order.total = 12;                                              // a value of another type throws a Refusal
 order.items.add("IT-1");                                       // an entity, or a name that may name nothing yet
 for (const o of ana.orders) console.log(o.name, o.status);
-for (const f of store.check()) console.log(f.code, f.message, f.entity === order);   // what dd check finds
+for (const f of store.check()) console.log(f.code, f.message, f.entity === order);   // what the domain's diagnostics find
 store.delete(order);
 ```
 
@@ -365,7 +370,7 @@ order.status = my.Status.paid               # or "paid"
 del order.total                             # its default, or no value: it reads None
 ana.orders                                  # an inverse: (<Order first>,)
 s.find(my.Customer, "ana") == ana           # None when there is none
-for f in s.check():                         # what dd check finds over the same data
+for f in s.check():                         # what the domain's diagnostics find
     print(f.code, f.severity, f.entity, f.message)
 s.delete(ana)
 ```

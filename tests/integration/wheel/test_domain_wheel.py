@@ -1,5 +1,5 @@
 """The wheel of a domain, from the domain to the program that uses it (DS-1365): the shop is built by a project that has
-driftdomain as pip installs it, its wheel is installed alone in a new venv, and a program there finds what dd check
+driftdomain as pip installs it, its wheel is installed alone in a new venv, and a program there finds what the engine
 finds. The domain-wheel CI job runs it with the driftdomain wheel of its pipeline; with driftdomain not installed from a
 wheel it skips saying so."""
 import json
@@ -71,15 +71,15 @@ def alone(wheel, tmp_path_factory) -> Path:
 
 
 class TestDomainWheel:
-    def test_a_program_with_the_wheel_alone_finds_what_dd_check_finds(self, installed, alone, tmp_path):
+    def test_a_program_with_the_wheel_alone_finds_what_dd_check_finds(self, alone, tmp_path):
         for f in (SHOP / "shop.instances.json", Path(__file__).with_name("shop_program.py")):
             shutil.copy(f, tmp_path)
         said = json.loads(run(alone, "-I", "shop_program.py", "shop.instances.json", cwd=tmp_path))
         assert Path(said["module"]).is_relative_to(alone.parents[1])
-        checked = subprocess.run([installed.dd(), "check", SHOP / "shop.dd", SHOP / "shop.instances.json"], capture_output=True).stdout.decode()
+        checked = (SHOP / "shop.findings.json").read_bytes().decode()  # test_python_face holds it to dd's engine
         assert said["document"] == checked and "E-ORDER-NO-CUSTOMER" in checked
         # made in Python, the two values of another type were refused as they were written, and the rest finds the same;
-        # in another order, as dd check's is by file and line and what is made here has none
+        # in another order, as the engine's is by file and line and what is made here has none
         assert sorted(said["refused"]) == ["bo", "loose"]
         types = [f for f in said["found"]["loaded"] if f[0] in ("E-ATTR-TYPE", "E-ATTR-UNKNOWN")]
         assert len(types) == 2 and sorted(said["found"]["made"]) == sorted(f for f in said["found"]["loaded"] if f not in types)
@@ -93,8 +93,7 @@ class TestDomainWheel:
         ask = ("import json, sys\nfrom driftdomain import live\nw = live.Workspace(live.read(sys.argv[1]))\nm = w.model()\n"
                "print(json.dumps([[f.code for f in w.report().findings], {e.name: e.decided for e in m.entities.values() if e.kind == 'diagnostic'}]))")
         findings, decided = json.loads(run(sys.executable, "-c", ask, folder, cwd=tmp_path, PYTHONPATH=str(site)))
-        checked = subprocess.run([installed.dd(), "check", folder / "shop.dd", folder / "data.dd"], capture_output=True).stdout
-        assert findings == [f["code"] for f in json.loads(checked)["findings"]] and "E-ORDER-NO-CUSTOMER" in findings
+        assert findings == ["E-NAME-PATTERN", "E-MULTIPLICITY", "E-ORDER-NO-CUSTOMER"]
         assert decided and all(decided.values())
         text = (folder / "shop.dd").read_text(encoding="utf-8")
         (folder / "shop.dd").write_text(text.replace("open, paid", "open, paid, lost"), encoding="utf-8")

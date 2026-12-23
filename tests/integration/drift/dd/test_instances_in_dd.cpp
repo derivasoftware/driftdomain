@@ -11,6 +11,7 @@
 #include "drift/dd/InstanceReader.hpp"
 #include "drift/dd/LoadError.hpp"
 #include "drift/dd/Reader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -32,7 +33,7 @@ TEST_P(TestInstancesInDd, WritesTheInstanceDocumentThePocsReaderWritesByteForByt
 
 TEST_P(TestInstancesInDd, DdCheckReadsAFolderOfInstancesAsItReadsTheirDocument) {
   std::ostringstream out, err;
-  const int code = drift::dd::Commands::run({"check", (dir() / "domain").string(), (dir() / GetParam()).string()}, out, err);
+  const int code = support::EngineCheck::run({(dir() / "domain").string(), (dir() / GetParam()).string()}, out, err);
   EXPECT_TRUE(err.str().empty()) << err.str();
   EXPECT_EQ(code, GetParam() == "broken" ? 1 : 0);  // broken holds errors
   EXPECT_EQ(out.str(), text(dir() / (GetParam() + ".findings.json")));  // as dd check gives of the PoC's document
@@ -64,8 +65,8 @@ TEST(TestInstancesInDdOne, DdCheckRefusesInstancesItCannotReadWithTwoNotOne) {
   std::ofstream(dir / "x.dd") << "requirement REQ-00001-1 {\n  title: \n";
   const std::string domain = (fs::path(DD_INSTANCE_FIXTURES) / "domain").string();
   std::ostringstream out, err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", domain, dir.string()}, out, err), 2);
+  EXPECT_EQ(support::EngineCheck::run({domain, dir.string()}, out, err), 2);
   EXPECT_NE(err.str().find("x.dd:"), std::string::npos) << err.str();
-  EXPECT_EQ(drift::dd::Commands::run({"check", domain, (dir / "none.dd").string()}, out, err), 2);
+  EXPECT_EQ(support::EngineCheck::run({domain, (dir / "none.dd").string()}, out, err), 2);
   fs::remove_all(dir);
 }

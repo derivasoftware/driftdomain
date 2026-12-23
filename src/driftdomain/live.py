@@ -141,6 +141,7 @@ class SceneRules:
         self.nodes: list[str] = [n[0] for n in scene.get("nodes", [])]
         self.root: str = root
         self.breaches: dict[str, list[Breach]] = {}
+        self.broken: list[Finding] = []  # of each breach of a rule of the design, on the box that breaks it (DS-1379)
         names = scene.get("fields", {})
         for row in scene.get("rules", []):
             rule = dict(zip(names["rule"], row))
@@ -162,6 +163,12 @@ class SceneRules:
         folder = self.root if rule["kind"] == "diagnostic" else declarations.folder  # an instance's file, or the domain's
         self.breaches[identity] = [Breach([tuple(p) for p in b["bindings"]], [tuple(p) for p in b["witness"]],
                                           Place(os.path.normpath(os.path.join(folder, b["file"])), b["line"], b["line"])) for b in breaches]
+        if rule["kind"] == "rule":
+            self.broken += [self.finding(rule, b, breach.location) for b, breach in zip(breaches, self.breaches[identity])]
+
+    def finding(self, rule: dict, breach: dict, location: Place) -> Finding:
+        bound = ", ".join(f"{variable} = {value}" for variable, value in breach["bindings"])
+        return Finding("rule-broken", rule["level"], f"{rule['name']}: {bound}: {rule['title']}", self.node(breach["node"]), location)
 
     def node(self, index: int) -> str:
         return self.nodes[index] if index >= 0 else ""
@@ -286,6 +293,7 @@ class Workspace:
         self._report: Report | None = None
         self._found: tuple[dict | None, list[Finding]] | None = None
         self._declarations: Declarations | None = None
+        self._rules: SceneRules | None = None
 
     def command(self) -> Dd:
         return Workspace.dd or Dd()
@@ -343,8 +351,14 @@ class Workspace:
 
     def model(self) -> DomainModel:
         declarations = self.declarations()
-        scene = json.loads(self.command().run(["scene", "-f", "json", *self.instances(), *self.domain()]))
-        return DomainModel(declarations, SceneRules(scene, declarations, self.root).breaches)
+        return DomainModel(declarations, self.rules().breaches)
+
+    def rules(self) -> SceneRules:
+        """The rules and the diagnostics of the scene, drawn once."""
+        if self._rules is None:
+            scene = json.loads(self.command().run(["scene", "-f", "json", *self.instances(), *self.domain()]))
+            self._rules = SceneRules(scene, self.declarations(), self.root)
+        return self._rules
 
     def page(self, title: str, focus: list[str], line: bool = False) -> str:
         """dd scene's page, over the instances when the folder holds any, opened on what focus names."""
@@ -352,13 +366,13 @@ class Workspace:
         return self.command().run(["scene", "-f", "html", *self.instances(), *framing, *self.domain()])
 
     def report(self) -> Report:
-        """What the domain's module finds in the instances, those of a kept-apart severity as coverage, after what there is to
-        say of the module; none without instances."""
+        """What breaks the rules of the domain's design, then what there is to say of its module and what the module finds in
+        the instances, those of a kept-apart severity as coverage."""
         if self._report is None:
             ran, about = self.found() if self.has_instances else (None, [])
             found = ran or {}
             written = self.declarations().written
-            self._report = Report(about + [self.finding(f) for f in found.get("findings", [])],
+            self._report = Report(self.rules().broken + about + [self.finding(f) for f in found.get("findings", [])],
                                   [self.finding(f) for f in found.get("coverage", [])],
                                   {"entities": sum(written.get(k, 0) for k in ("entity", "trait", "enum")),
                                    "relations": written.get("ref", 0)})
@@ -366,7 +380,7 @@ class Workspace:
 
     def finding(self, written: dict) -> Finding:
         """A finding of the domain's module with its place in the folder: dd names an instance's file inside the instances it read,
-        and a finding with no subject (a check with no for) at the check, in the domain's files (DS-1328)."""
+        and a finding with no subject (a diagnostic with no for) at the diagnostic, in the domain's files (DS-1328)."""
         at = written.get("location") or {}
         base = self.root if written.get("subject") else self.domain_root
         file = os.path.normpath(os.path.join(base, at["file"])) if at.get("file") else ""
@@ -403,7 +417,7 @@ def read(workspace: str) -> dict[str, str]:
 
 
 def severities() -> list[dict]:
-    """dd's severities where a domain declares none: error fails the check; coverage is kept apart."""
+    """dd's severities where a domain declares none: an error fails; coverage is kept apart."""
     return [{"name": "error", "editor": "error", "fails": True, "keptApart": False},
             {"name": "warning", "editor": "warning", "fails": False, "keptApart": False},
             {"name": "coverage", "editor": "information", "fails": False, "keptApart": True}]

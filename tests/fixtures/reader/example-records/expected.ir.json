@@ -332,6 +332,24 @@
           "base": "list<text>"
         }
       ],
+      "codes": [
+        {
+          "code": "W-VIEW-UNDECLARED",
+          "severity": "warning"
+        },
+        {
+          "code": "W-VIEW-UNREACHABLE",
+          "severity": "warning"
+        },
+        {
+          "code": "W-STATE-LEAVES-FINAL",
+          "severity": "warning"
+        },
+        {
+          "code": "N-RULE-LITERAL",
+          "severity": "note"
+        }
+      ],
       "severities": [
         {
           "name": "error",

@@ -180,13 +180,13 @@ domain d {
         (string)))))
 
 ========================================================================
-A check with two variables, where and always
+A diagnostic with two variables, where and holds
 ========================================================================
 
 domain d {
-  check E-DOES-NOT-FIT : error {
-    for requirement child, requirement parent where child.refines == parent
-    always child.size >= parent.size
+  diagnostic E-DOES-NOT-FIT : error {
+    for requirement child, requirement parent where child.refines = parent
+    holds child.size >= parent.size
     message "{child} lowers {parent}"
   }
 }
@@ -196,7 +196,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
@@ -205,30 +205,27 @@ domain d {
       (binding
         (name)
         (name))
-      (comparison
-        (member
-          (name)
-          (name))
-        (name))
-      (comparison
-        (member
-          (name)
-          (name))
-        (member
-          (name)
-          (name)))
+      (rule_where
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (name))))
+      (rule_holds
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (dotted_name))))
       (string))))
 
 ========================================================================
-A check with never and a fix
+A diagnostic with never and a fix
 ========================================================================
 
 domain d {
-  check W-LEFT-BEHIND : warning {
-    for requirement r where r.status == SENT
+  diagnostic W-LEFT-BEHIND : warning fix "add a verification" {
+    for requirement r where r.status = SENT
     never empty(r.verified-by)
     message "{r} is approved and nothing verifies it"
-    fix "add a verification"
   }
 }
 
@@ -237,23 +234,26 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
+      (doc
+        (string))
       (binding
         (name)
         (name))
-      (comparison
-        (member
-          (name)
-          (name))
-        (name))
-      (call
-        (name)
-        (member
-          (name)
-          (name)))
-      (string)
+      (rule_where
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (name))))
+      (rule_never
+        (rule_literal
+          (call
+            (name)
+            (member
+              (name)
+              (name)))))
       (string))))
 
 ========================================================================
@@ -321,13 +321,13 @@ domain d {
           (number))))))
 
 ========================================================================
-A check bound over a collection's members
+A diagnostic bound over a collection's members
 ========================================================================
 
 domain d {
-  check W-TAG : warning {
+  diagnostic W-TAG : warning {
     for requirement r, t in r.tags
-    always t matches "^[a-z]+$"
+    holds t matches "^[a-z]+$"
     message "{t}"
   }
 }
@@ -337,7 +337,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
@@ -348,18 +348,20 @@ domain d {
         (member
           (name)
           (name)))
-      (comparison
-        (name)
-        (string))
+      (rule_holds
+        (rule_literal
+          (compare_atom
+            (name)
+            (string))))
       (string))))
 
 ========================================================================
-A check with no for and an any
+A diagnostic with no for and a kind asked of any instance
 ========================================================================
 
 domain d {
-  check W-EMPTY : warning {
-    never any(requirement r) and not any(theme s)
+  diagnostic W-EMPTY : warning {
+    never r is requirement, r refines s, s is theme
   }
 }
 
@@ -368,25 +370,31 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
-      (and
-        (any
-          (name)
-          (name))
-        (not
-          (any
+      (rule_never
+        (rule_literal
+          (kind_atom
+            (name)
+            (name)))
+        (rule_literal
+          (relation_atom
+            (name)
+            (name)
+            (name)))
+        (rule_literal
+          (kind_atom
             (name)
             (name)))))))
 
 ========================================================================
-A check with no never or always, and any with where
+A diagnostic with neither holds nor never, a finding of each binding
 ========================================================================
 
 domain d {
-  check W-SHARED : warning {
-    for verification v where not any(verification o where o.name < v.name and same(o.tests, v.tests))
+  diagnostic W-SHARED : warning {
+    for verification v where not same(o.tests, v.tests), o is verification, o.name < v.name
     message "{v}"
   }
 }
@@ -396,32 +404,30 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
         (name)
         (name))
-      (not
-        (any
-          (name)
-          (name)
-          (and
-            (comparison
-              (member
-                (name)
-                (name))
-              (member
-                (name)
-                (name)))
-            (call
+      (rule_where
+        (rule_literal
+          (call
+            (name)
+            (member
               (name)
-              (member
-                (name)
-                (name))
-              (member
-                (name)
-                (name))))))
+              (name))
+            (member
+              (name)
+              (name))))
+        (rule_literal
+          (kind_atom
+            (name)
+            (name)))
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (dotted_name))))
       (string))))
 
 ========================================================================
@@ -467,13 +473,13 @@ domain d {
           (number))))))
 
 ========================================================================
-A check with values for its message, a list literal and a hyphenated call
+A diagnostic with values for its message, a list literal and a hyphenated call
 ========================================================================
 
 domain d {
-  check W-MUTATED : warning {
+  diagnostic W-MUTATED : warning {
     for edit e, version a, version b
-    where e.before == a and e.after == b
+    where e.before = a, e.after = b
     never not empty(changed-keys(a.hashes, b.hashes, ["status"]))
     values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }
     message "changed {fields}"
@@ -485,7 +491,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
@@ -497,30 +503,29 @@ domain d {
       (binding
         (name)
         (name))
-      (and
-        (comparison
-          (member
-            (name)
-            (name))
-          (name))
-        (comparison
-          (member
-            (name)
-            (name))
-          (name)))
-      (not
-        (call
-          (name)
+      (rule_where
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (name)))
+        (rule_literal
+          (compare_atom
+            (dotted_name)
+            (name))))
+      (rule_never
+        (rule_literal
           (call
             (name)
-            (member
+            (call
               (name)
-              (name))
-            (member
-              (name)
-              (name))
-            (list
-              (string)))))
+              (member
+                (name)
+                (name))
+              (member
+                (name)
+                (name))
+              (list
+                (string))))))
       (value_entry
         (key)
         (call
@@ -553,7 +558,7 @@ domain d {
   module structure {
     entity interface : static { }
   }
-  check W-X : warning {
+  diagnostic W-X : warning {
     for structure.class c
     never empty(c.base)
   }
@@ -596,17 +601,19 @@ domain e {
       (entity
         (name)
         (name)))
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
         (dotted_name)
         (name))
-      (call
-        (name)
-        (member
-          (name)
-          (name)))))
+      (rule_never
+        (rule_literal
+          (call
+            (name)
+            (member
+              (name)
+              (name)))))))
   (domain
     (name)
     (entity
@@ -685,9 +692,9 @@ domain driftspec {
     to *
   }
 
-  code E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
-  code W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
-  code W-WALK-EMPTY : warning "a walkthrough says nothing" fix "give it a step" note "a walkthrough with no step (DS-469)"
+  diagnostic E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
+  diagnostic W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
+  diagnostic W-WALK-EMPTY : warning "a walkthrough says nothing" fix "give it a step" note "a walkthrough with no step (DS-469)"
 }
 
 ---
@@ -796,19 +803,19 @@ domain driftspec {
         (any_kind))
       (relation_end
         (any_kind)))
-    (code
+    (diagnostic
       (name)
       (name)
       (doc
         (string))
       (doc
         (string)))
-    (code
+    (diagnostic
       (name)
       (name)
       (doc
         (string)))
-    (code
+    (diagnostic
       (name)
       (name)
       (doc
@@ -875,18 +882,18 @@ domain d {
       (name))))
 
 ========================================================================
-A cycle binding, any over a collection, closure and join
+A cycle binding, a variable of a collection, closure and join
 ========================================================================
 
 domain d {
-  check E-CYCLE : error {
+  diagnostic E-CYCLE : error {
     for cycle c in inherits of structure.class
     values { path: join(c, " derives from ") }
     message "a cycle: {path}"
   }
-  check W-U : coverage {
+  diagnostic W-U : coverage {
     for usecase u
-    always any(s in closure(u.specialised-by) where not empty(s.realised-by))
+    holds s in closure(u.specialised-by), not empty(s.realised-by)
   }
 }
 
@@ -895,7 +902,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (cycle_binding
@@ -909,20 +916,22 @@ domain d {
           (name)
           (string)))
       (string))
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
         (name)
         (name))
-      (any
-        (name)
-        (call
-          (name)
-          (member
+      (rule_holds
+        (rule_literal
+          (in_atom
             (name)
-            (name)))
-        (not
+            (call
+              (name)
+              (member
+                (name)
+                (name)))))
+        (rule_literal
           (call
             (name)
             (member
@@ -936,9 +945,9 @@ Membership, all, predicates, report at, rename
 domain d {
   rename E-ATTR-TYPE as W-FIELD-VALUE : warning
   predicate ok(requirement r) : all(c in r.refined-by where ok(c))
-  check W-X : warning {
+  diagnostic W-X : warning {
     for outcome o, u in o.of
-    always o.failure in u.fails
+    holds o.failure in u.fails
     values { w: plural(count(u.fails), "failure", "failures") }
     report at u
     message "{{ {w} }}"
@@ -967,7 +976,7 @@ domain d {
         (call
           (name)
           (name))))
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
@@ -978,13 +987,11 @@ domain d {
         (member
           (name)
           (name)))
-      (comparison
-        (member
-          (name)
-          (name))
-        (member
-          (name)
-          (name)))
+      (rule_holds
+        (rule_literal
+          (in_atom
+            (dotted_name)
+            (dotted_name))))
       (value_entry
         (key)
         (call
@@ -1003,7 +1010,7 @@ A group binding
 ========================================================================
 
 domain d {
-  check E-DUP : error {
+  diagnostic E-DUP : error {
     for group g of class c by key(c.identity, c.box), d in rest(g)
     values { f: first(g) }
     report at d
@@ -1015,7 +1022,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (group_binding
@@ -1113,9 +1120,8 @@ The first member that passes, and a choice (DS-973)
 ========================================================================
 
 domain d {
-  check W-NEAR : warning {
+  diagnostic W-NEAR : warning {
     for box b
-    never false
     values { k: first(n in members(language) where one-edit-apart(stem(b.language), n)), w: if(empty(b.tags), "none", "some") }
   }
 }
@@ -1125,13 +1131,12 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
         (name)
         (name))
-      (boolean)
       (value_entry
         (key)
         (first
@@ -1227,7 +1232,7 @@ How many members pass, and count(x) the call (DS-1052)
 ========================================================================
 
 domain d {
-  check E-ARITY : error {
+  diagnostic E-ARITY : error {
     for operation o
     never count(p in o.params where not written(p.default)) > count(o.params)
   }
@@ -1238,40 +1243,42 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
         (name)
         (name))
-      (comparison
-        (count
-          (name)
-          (member
-            (name)
-            (name))
-          (not
-            (call
+      (rule_never
+        (rule_literal
+          (compare_atom
+            (count
               (name)
               (member
                 (name)
-                (name)))))
-        (count
-          (member
-            (name)
-            (name)))))))
+                (name))
+              (not
+                (call
+                  (name)
+                  (member
+                    (name)
+                    (name)))))
+            (count
+              (member
+                (name)
+                (name)))))))))
 
 ========================================================================
 Place at an entity and at the ref that closes a cycle (DS-1048)
 ========================================================================
 
 domain d {
-  check E-A : error {
+  diagnostic E-A : error {
     for class c, m in c.methods
-    never m.abstract
+    never m is abstract
     place at m
   }
-  check E-C : error {
+  diagnostic E-C : error {
     for cycle c in inherits of class
     place at closing(c)
   }
@@ -1282,7 +1289,7 @@ domain d {
 (source_file
   (domain
     (name)
-    (check
+    (diagnostic
       (name)
       (name)
       (binding
@@ -1293,11 +1300,13 @@ domain d {
         (member
           (name)
           (name)))
-      (member
-        (name)
-        (name))
+      (rule_never
+        (rule_literal
+          (kind_atom
+            (name)
+            (name))))
       (name))
-    (check
+    (diagnostic
       (name)
       (name)
       (cycle_binding

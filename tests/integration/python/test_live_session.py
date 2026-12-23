@@ -106,8 +106,8 @@ class TestLive:
         rules = {r["name"]: r for r in json.loads(get(session, "/state"))["rules"]}
         rule = rules["E-MSG-ARITY"]
         assert rule["lines"] == [
-            ["check", "E-MSG-ARITY : error"], ["for", "message m, o in m.calls"], ["where", "written(m.argc)"],
-            ["always", "count(o.params) == m.argc"],
+            ["diagnostic", "E-MSG-ARITY"], ["for", "message m, o in m.calls"], ["where", "written(m.argc)"],
+            ["holds", "count(o.params) = m.argc"],
             ["message", '"{m} passes {m.argc} arguments to {o}, which takes another number."']]
         assert (rule["scope"], rule["file"]) == ("driftspec:behaviour.message", "behaviour/message.dd")
         for shown in rules.values():  # each line of each rule is in its file, from the line the rule begins on

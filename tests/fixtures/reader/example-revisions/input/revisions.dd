@@ -14,7 +14,7 @@ domain spec {
     ref about -> requirement | note [0..*] : traces
   }
 
-  check N-REFINED : note {
+  diagnostic N-REFINED : note {
     for requirement r, c in r.refined-by
     message "{r} is refined by {c}"
   }

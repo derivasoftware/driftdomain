@@ -23,15 +23,15 @@ domain driftspec {
       ref bounded-by -> class [0..*] : depends  inverse bounds
     }
 
-    check E-INHERITANCE-CYCLE : error {
+    diagnostic E-INHERITANCE-CYCLE {
       for class c
-      always no-cycle(c.inherits)
+      holds no-cycle(c.inherits)
       message "{c} derives from itself through a cycle."
     }
 
-    check E-DATACLASS-ABSTRACT : error {
-      for class c, m in c.methods where c.dataclass
-      never m.abstract
+    diagnostic E-DATACLASS-ABSTRACT {
+      for class c, m in c.methods where c is dataclass
+      never m is abstract
       message "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour."
     }
   }

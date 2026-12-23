@@ -1,5 +1,5 @@
 // The .dd grammar (dd PoC, SYNTAX): a domain written as data (enums, traits, entities with attributes and refs,
-// checks, words; an entity's drawn block, DS-1353), layers that join domains, and instances in the generic block syntax.
+// diagnostics, words; an entity's drawn block, DS-1353), layers that join domains, and instances in the generic block syntax.
 // Source of truth: example.ideas.dd (v2). Line breaks are whitespace: every construct starts with its keyword, and
 // a `key:` (a name with its colon, no space between) starts an entry, so nothing depends on where a line ends.
 
@@ -53,8 +53,8 @@ module.exports = grammar({
 
     // ---- domain --------------------------------------------------------------------------------------------------
     domain: $ => seq('domain', field('name', $.name), '{', repeat($._domain_item), '}'),
-    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.check, $.diagnostic, $.rule, $.definition, $.words,
-      $.relation, $.type_alias, $.tag, $.code, $.order, $.severity_row, $.rename, $.predicate),
+    _domain_item: $ => choice($.module, $.enum, $.trait, $.entity, $.diagnostic, $.rule, $.definition, $.words,
+      $.relation, $.type_alias, $.tag, $.order, $.severity_row, $.rename, $.predicate),
     // PROVISIONAL: a free check of the core under the domain's own code and severity
     rename: $ => seq('rename', field('core', $.name), 'as', field('code', $.name), ':', field('severity', $.name)),
     // PROVISIONAL: a named predicate over typed parameters, callable in checks, may call itself (recursion)
@@ -122,14 +122,16 @@ module.exports = grammar({
     transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
     chain: $ => seq($.name, repeat1(seq('->', $.name))),
 
-    check: $ => seq('check', field('code', $.name), ':', field('severity', $.name), $._case),
-    // a finding the domain's data may have (DS-1379): its code, severity, meaning, fix and note, once, and a case of it in
+    // a finding the domain's data may have (DS-1379), in the catalogue's order: its code, severity, meaning, fix and note, once, and a case of it in
     // braces; with neither severity nor texts, one more case of a code declared elsewhere in the domain
     diagnostic: $ => seq('diagnostic', field('code', $.name), choice(
       seq(':', field('severity', $.name), optional(field('meaning', $.doc)), optional(seq('fix', field('fix', $.doc))),
         optional(seq('note', field('note', $.doc))), optional($._finding_case)),
       $._finding_case)),
-    // the logic of a diagnostic's case: a rule's, over the domain's instances, then how its finding is told
+    // the logic of a diagnostic's case: a rule's, over the domain's instances, then how its finding is told. No `for`: one
+    // evaluation over the workspace, a finding with no subject. No holds nor never: every binding where keeps is a finding.
+    // The clauses are one repeat, held to their order, each once, by CheckReader: a seq of optionals copies each expression's
+    // states per set of clauses that may follow it (DS-1054)
     _finding_case: $ => seq('{', optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
       repeat(choice($.rule_where, $.rule_holds, $.rule_never, $._told)), '}'),
     // a rule of the domain's own design (DS-1379), written as DriftSpec writes a rule: what it speaks about (for), which of
@@ -159,19 +161,6 @@ module.exports = grammar({
     // a value, a name or what a function makes of them (count, written, unknown...), which only a diagnostic may call (DS-1379)
     _term: $ => choice($.property_term, $._type_name, $.boolean, $.number, $.string, $.list, $.call, $.count, $.first),
     property_term: $ => seq(field('property', choice('name', 'id', 'kind')), '(', field('of', $.name), ')'),
-    // the logic of a check
-    _case: $ => seq('{',
-      // no `for`: one evaluation over the workspace, a finding with no subject
-      optional(seq('for', $._binding, repeat(seq(',', $._binding)))),
-      // the clauses after for, as one repeat of alternatives: CheckReader holds them to this order, each once (where,
-      // never/always, values, report at, place at, binds, message, fix), so the texts read are a seq of optionals' alone; a
-      // seq of optionals copies each expression's states per set of clauses that may follow it (DS-1054)
-      repeat(choice(
-        seq('where', field('where', $._expression)),
-        // no never/always: every binding that passes `where` is a finding
-        seq(field('quantifier', choice('never', 'always')), field('condition', $._expression)),
-        $._told,
-        seq('fix', field('fix', $.string)))), '}'),
     // how a finding is told: its values, its subject, its place, what it binds and what it says
     _told: $ => choice(
         // values { fields: changed-keys(a.hashes, b.hashes, ["status"]) }: names the message reads as {fields}
@@ -210,10 +199,6 @@ module.exports = grammar({
       optional(field('cardinality', choice('one', 'many')))),
     // PROVISIONAL: a field type family of the domain, read as its base (name, names, params... are text)
     type_alias: $ => seq('type', field('name', $.name), ':', field('base', $.type)),
-    // PROVISIONAL: a code of the catalogue, in order, with its severity, meaning and fix, and a note on the code itself
-    // (DS-1183: what ds's Code enum says of it)
-    code: $ => seq('code', field('code', $.name), ':', field('severity', $.name), optional(field('meaning', $.doc)),
-      optional(seq('fix', field('fix', $.doc))), optional(seq('note', field('note', $.doc)))),
 
     // ---- instances: the generic block syntax, no grammar of their own ----------------------------------------------
     instance: $ => seq(field('kind', $._type_name), field('name', choice($.name, $.path, $.qualified_name, $.spec_name)), '{', repeat(choice($.field, $.link)), '}'),
@@ -226,7 +211,7 @@ module.exports = grammar({
     map: $ => seq('{', repeat(seq(field('key', $.key), field('value', $._literal), optional(','))), '}'),
     _literal: $ => choice($.string, $.number, $.boolean, $.name),
 
-    // ---- expressions: rules and checks ---------------------------------------------------------------------------
+    // ---- expressions: what a diagnostic's functions and predicates read ---------------------------------------------------------------------------
     _expression: $ => choice($.implies, $.or, $.and, $.not, $.comparison, $._primary),
     implies: $ => prec.right(1, seq(field('left', $._expression), 'implies', field('right', $._expression))),
     or: $ => prec.left(2, seq(field('left', $._expression), 'or', field('right', $._expression))),

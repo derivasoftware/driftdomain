@@ -129,6 +129,12 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "N-REFINED",
+          "severity": "note"
+        }
+      ],
       "severities": [
         {
           "name": "error",

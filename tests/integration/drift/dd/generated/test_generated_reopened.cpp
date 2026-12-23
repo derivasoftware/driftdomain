@@ -10,6 +10,7 @@
 
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -26,7 +27,7 @@ class TestGeneratedReopened : public ::testing::Test {
   static std::pair<std::string, std::string> both() {
     const fs::path document = fs::path(DD_REOPENED_FIXTURE) / "instances.json";
     std::ostringstream engine, err;
-    drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), document.string()}, engine, err);
+    support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), document.string()}, engine, err);
     EXPECT_TRUE(err.str().empty()) << err.str();
     dd_generated::Store store;
     store.load(drift::dd::store::Ojson::parse(text(document)));

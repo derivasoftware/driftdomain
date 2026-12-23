@@ -9,21 +9,21 @@ domain driftspec {
       ref refines -> requirement [0..*] : traces  inverse refined-by
     }
 
-    check W-PARENT-IGNORED : warning {
+    diagnostic W-PARENT-IGNORED {
       for requirement r
       never written(r.parent)
       message "{r} carries a parent: field; nest it in its parent or write @refines <id-revision>"
     }
 
-    check E-REFINES-CYCLE : error {
+    diagnostic E-REFINES-CYCLE {
       for requirement r
-      always no-cycle(r.refines)
+      holds no-cycle(r.refines)
       message "{r} refines itself through a cycle: a requirement cannot detail itself."
     }
 
     // checks: three of its rules
-    check W-REQ-NO-VERIFICATION : coverage {
-      for requirement r where r.status == approved
+    diagnostic W-REQ-NO-VERIFICATION {
+      for requirement r where r.status = approved
       never empty(r.verified-by)
       message "{r} is approved and nothing verifies it"
     }

@@ -1083,6 +1083,7 @@ package driftdomain@drift {
       + static field(node: TSNode, name: const char*) -> TSNode
       + static fields(node: TSNode, name: const char*) -> std::vector<TSNode>
       + static walk(node: TSNode, visit: std::function<void(TSNode)>) -> void
+      + syntaxError() -> std::string { @requirement REQ-01795-1 }   // where it stops, or the diagnostic to write for a check or a code
       + static firstError(node: TSNode) -> TSNode
     }
 
@@ -1186,17 +1187,14 @@ package driftdomain@drift {
       - static check(tree: SyntaxTree, field: TSNode, entity: std::string, key: std::string, value: Json) -> void fails ReadError   // as driftcore reads a rule of a tool's layer
     }
 
-    class CheckReader {                      // a domain's checks and predicates
+    class CheckReader {                      // a diagnostic's cases and a domain's predicates
       @requirement REQ-00901-2
       - names_: Names
       - kinds_: KindReader
       - logic_: DiagnosticLogic
       + CheckReader(names: Names, kinds: KindReader, logic: DiagnosticLogic)
-      + check(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + predicate(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json
       + diagnosticCase(tree: SyntaxTree, node: TSNode, scope: Scope) -> Json { @requirement REQ-01784-1 }
-      - logic(tree: SyntaxTree, node: TSNode, scope: Scope, out: Json) -> Json
-      - static said(tree: SyntaxTree, node: TSNode) -> std::string
       - binding(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json   // null for a child that is none
       - kindOf(tree: SyntaxTree, node: TSNode, scope: Scope) -> std::string
       - groups(tree: SyntaxTree, node: TSNode, scope: Scope, before: std::vector<std::string>) -> Json
@@ -1205,7 +1203,7 @@ package driftdomain@drift {
       - static rank(keyword: std::string) -> int
     }
 
-    class CheckClauses {                     // a check's clauses as its file writes them (DS-1374)
+    class CheckClauses {                     // a diagnostic's clauses as its file writes them (DS-1374)
       @requirement REQ-01777-1
       + static of(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01782-2 }          // [[word, text], ...]
       + static tokens(node: TSNode) -> std::vector<TSNode>       // its children, those of a where, holds or never in its place
@@ -1230,7 +1228,6 @@ package driftdomain@drift {
       - entity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - enumeration(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - trait(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - check(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - diagnostic(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01784-1 }   // a code, a case of it, or both
       - domainRule(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01785-1 }
       - definition(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01788-1 }
@@ -1240,7 +1237,7 @@ package driftdomain@drift {
       - predicate(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - severity(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
       - order(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void
-      - code(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01634-1 }   // its note too (DS-1183)
+      - static code(tree: SyntaxTree, node: TSNode) -> Json { @requirement REQ-01634-1 }   // a diagnostic's entry in the catalogue, its note too (DS-1183)
       - tag(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01780-1 }   // a semantic group, the domain's whatever module it is in
       - words(tree: SyntaxTree, node: TSNode, out: Json, scope: Scope) -> void { @requirement REQ-01758-1 }   // the domain's last keyed part: notation and palette left (DS-1353)
       - relation(tree: SyntaxTree, node: TSNode, scope: Scope, ownBase: bool) -> Json
@@ -3285,6 +3282,39 @@ package driftdomain@drift {
         tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ADomainThatDeclaresNoSeverityHasThree
     }
 
+    requirement REQ-01795-1 {
+      status: approved
+      @refines REQ-01679-1
+      title: dd shall read neither check nor code, saying at the word the diagnostic to write instead, and dd check shall take a domain and no instances
+      text:
+        DS-1379. The wait of REQ-01784-1 and of REQ-01786-1 is over: driftspec's domain writes diagnostics, and dd-live
+        shows what a domain's own wheel finds. A .dd that writes check CODE : SEVERITY or code CODE : SEVERITY is refused,
+        FILE:LINE:COLUMN at the word, with the diagnostic of that code to write; the metadomain has neither. The domain
+        document keeps its checks and its codes, which a diagnostic is read to, so what is generated from it does not
+        change. dd check given anything after the domain exits 2 and says that the domain's generated code checks its
+        instances. dd's engine stays, for dd meaning, for the findings among dd facts and for the tests, which hold each
+        generated face to it: an earlier requirement that says dd check of instances says it of that engine.
+        In a list, an enum's value is written bare, as anywhere else, and a bare name that is none is refused at its
+        place: it was read and then refused with no place when evaluated.
+      rationale:
+        DS-1379, the Owner's decisions of 2026-12-22: the engine in dd is for dd meaning and the tests, and the
+        diagnostics on data are the generated face's. Two ways of writing one thing, and two of finding it, would drift
+        apart.
+      tags: dd, grammar, check
+    }
+
+    verification VER-01795-1 {
+      status: approved
+      @requirement REQ-01795-1
+      title: Tests confirm a check and a code are refused at their word with the diagnostic to write, another syntax error told as before, that dd check refuses instances with exit 2 and says who checks them, and that a list takes an enum's value bare and refuses another bare name at its place
+      text: DS-1379. grammar/test/corpus/errors.txt holds the grammar to the refusal, and tests/unit/drift/dd/test_expressions.cpp the list.
+      method: test
+      tests:
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.ACheckOrACodeIsRefusedWithWhatToWriteInstead
+        tests/integration/drift/dd/test_dd_check_domain.cpp::TestDdCheckDomain.InstancesAfterTheDomainAreRefused
+        tests/integration/drift/dd/test_dd_diagnostics.cpp::TestDdDiagnostics.AListTakesAnEnumsValueBare
+    }
+
     requirement REQ-01758-1 {
       status: approved
       @refines REQ-01679-1
@@ -3703,7 +3733,7 @@ package driftdomain@drift {
       + Engine()
       + loadIr(ir: Json) -> void
       + loadInstances(document: Json) -> void
-      + run() -> std::vector<Reported>
+      + run() -> std::vector<Reported> { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
       + written(findings: std::vector<Reported>) -> std::string { @requirement REQ-00967-1 }   // and not_read, when it lists a domain
       + fails(findings: std::vector<Reported>) -> bool { @requirement REQ-01325-1 }
       + model() -> Model
@@ -3897,7 +3927,7 @@ package driftdomain@drift {
       + static run(args: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int
       + static run(args: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 }
       - static read(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01749-1 @requirement REQ-01777-1 @requirement REQ-01781-2 @requirement REQ-01791-1 }   // a rule that cannot be read, what a concept lacks: a warning
-      - static check(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01330-1 @requirement REQ-01430-1 }   // over domains/driftspec: what ds reports
+      - static check(named: std::string, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01786-1 @requirement REQ-01795-1 }   // a domain, with no instances
       - static facts(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01461-1 @requirement REQ-01462-1 }
       - static meaning(named: std::vector<std::string>, in: std::istream, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01495-1 }
       - static scene(named: std::vector<std::string>, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01414-1 @requirement REQ-01749-1 @requirement REQ-01781-2 }
@@ -3905,7 +3935,6 @@ package driftdomain@drift {
       - static reported(document: Json) -> std::vector<Reported> { @requirement REQ-01791-1 }
       - static instances(engine: Engine, path: std::string) -> Json { @requirement REQ-01324-1 }
       - static json(path: std::string) -> Json
-      - static checkDomain(named: std::string, out: std::ostream, err: std::ostream) -> int { @requirement REQ-01786-1 }
     }
   }
 }

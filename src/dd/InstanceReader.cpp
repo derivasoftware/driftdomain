@@ -34,7 +34,7 @@ Json InstanceReader::document(const std::string& path, const std::string& domain
       throw ReadError(parsed[i].path + ":" + std::to_string(parsed[i].errorLine) + ":" + std::to_string(parsed[i].errorColumn) +
                       ": not UTF-8");
     const SyntaxTree tree(parsed[i]);
-    if (ts_node_has_error(tree.root())) throw ReadError(tree.place(SyntaxTree::firstError(tree.root())) + ": syntax error");
+    if (ts_node_has_error(tree.root())) throw ReadError(tree.syntaxError());
     read(tree, named[i].second, domain, instances);
   }
   const std::string workspace = fs::path(path).lexically_normal().filename().empty()

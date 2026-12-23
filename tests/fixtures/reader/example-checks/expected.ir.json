@@ -156,50 +156,53 @@
             }
           ],
           "assert": {
-            "mode": "always",
+            "mode": "never",
             "expr": {
-              "op": "or",
+              "op": "and",
               "l": {
-                "op": "not",
-                "e": {
-                  "call": "empty",
-                  "args": [
-                    {
-                      "path": [
-                        "u",
-                        "realised-by"
-                      ]
-                    }
-                  ]
-                }
+                "call": "empty",
+                "args": [
+                  {
+                    "path": [
+                      "u",
+                      "realised-by"
+                    ]
+                  }
+                ]
               },
               "r": {
-                "quant": "any",
-                "in": {
-                  "call": "closure",
-                  "args": [
-                    {
-                      "path": [
-                        "u",
-                        "specialised-by"
-                      ]
-                    }
-                  ]
-                },
-                "var": "s",
-                "where": {
-                  "op": "not",
-                  "e": {
-                    "call": "empty",
+                "op": "==",
+                "l": {
+                  "quant": "count",
+                  "in": {
+                    "call": "closure",
                     "args": [
                       {
                         "path": [
-                          "s",
-                          "realised-by"
+                          "u",
+                          "specialised-by"
                         ]
                       }
                     ]
+                  },
+                  "var": "s",
+                  "where": {
+                    "op": "not",
+                    "e": {
+                      "call": "empty",
+                      "args": [
+                        {
+                          "path": [
+                            "s",
+                            "realised-by"
+                          ]
+                        }
+                      ]
+                    }
                   }
+                },
+                "r": {
+                  "lit": 0
                 }
               }
             }
@@ -213,6 +216,16 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "E-INHERITANCE-CYCLE",
+          "severity": "error"
+        },
+        {
+          "code": "W-USECASE-UNREALISED",
+          "severity": "coverage"
+        }
+      ],
       "severities": [
         {
           "name": "coverage",

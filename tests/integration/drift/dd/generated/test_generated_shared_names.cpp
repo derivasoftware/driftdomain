@@ -10,6 +10,7 @@
 #include "dd_store.hpp"
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -19,7 +20,7 @@ class TestGeneratedSharedNames : public ::testing::TestWithParam<std::string> {
   static std::pair<std::string, std::string> both(const std::string& folder) {
     const fs::path at = fs::path(DD_PATHS_FIXTURES) / folder;
     std::ostringstream engine, err;
-    drift::dd::Commands::run({"check", DD_SKETCH_DOMAIN, at.string()}, engine, err);
+    support::EngineCheck::run({DD_SKETCH_DOMAIN, at.string()}, engine, err);
     EXPECT_TRUE(err.str().empty()) << err.str();
     dd_generated::Store store;
     store.load(drift::dd::store::Ojson::parse(drift::dd::InstanceReader::document(at.string(), "driftspec").dump()));

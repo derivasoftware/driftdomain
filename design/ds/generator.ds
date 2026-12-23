@@ -443,7 +443,9 @@ package driftdomain@driftdomain {
       + root: str
       + nodes: list[str]
       + breaches: dict[str, list[Breach]]
+      + broken: list[Finding]              // of each breach of a rule of the design, on the box that breaks it
       + rule(rule: dict, breaches: list[dict], declarations: Declarations) -> None
+      + finding(rule: dict, breach: dict, location: Place) -> Finding
       + node(index: int) -> str
     }
 
@@ -513,6 +515,7 @@ package driftdomain@driftdomain {
       - _report: Report | None
       - _found: tuple[dict | None, list[Finding]] | None
       - _declarations: Declarations | None
+      - _rules: SceneRules | None
       + command() -> Dd
       + declarations() -> Declarations
       + domain() -> list[str]
@@ -520,6 +523,7 @@ package driftdomain@driftdomain {
       + found() -> tuple[dict | None, list[Finding]] { @requirement REQ-01793-1 }   // none: it was not run
       + about_module(code: str, message: str) -> Finding { @requirement REQ-01793-1 }
       + model() -> DomainModel
+      + rules() -> SceneRules { @requirement REQ-01794-1 }   // of the scene, drawn once
       + page(title: str, focus: list[str], line: bool) -> str
       + report() -> Report
       + finding(written: dict) -> Finding

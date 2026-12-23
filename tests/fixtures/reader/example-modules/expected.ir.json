@@ -235,7 +235,13 @@
           }
         }
       ],
-      "words": {}
+      "words": {},
+      "codes": [
+        {
+          "code": "W-CLASS-NO-OPERATION",
+          "severity": "warning"
+        }
+      ]
     },
     {
       "name": "parcels",

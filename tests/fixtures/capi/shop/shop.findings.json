@@ -1,0 +1,96 @@
+{
+  "findings": [
+    {
+      "code": "E-ATTR-TYPE",
+      "severity": "error",
+      "subject": "shop:bo",
+      "message": "bo.since is not a date",
+      "location": {
+        "file": "shop.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "E-ATTR-MISSING",
+      "severity": "error",
+      "subject": "shop:loose",
+      "message": "loose lacks price",
+      "location": {
+        "file": "shop.dd",
+        "line": 13
+      }
+    },
+    {
+      "code": "E-ATTR-UNKNOWN",
+      "severity": "error",
+      "subject": "shop:loose",
+      "message": "loose writes colour, which shop:item does not declare",
+      "location": {
+        "file": "shop.dd",
+        "line": 13
+      }
+    },
+    {
+      "code": "E-NAME-PATTERN",
+      "severity": "error",
+      "subject": "shop:loose",
+      "message": "loose does not match ^IT-\\d+$",
+      "location": {
+        "file": "shop.dd",
+        "line": 13
+      }
+    },
+    {
+      "code": "E-MULTIPLICITY",
+      "severity": "error",
+      "subject": "shop:second",
+      "message": "second.placed-by has 0 targets, outside [1..1]",
+      "location": {
+        "file": "shop.dd",
+        "line": 21
+      }
+    },
+    {
+      "code": "E-ORDER-NO-CUSTOMER",
+      "severity": "error",
+      "subject": "shop:second",
+      "message": "second is placed by no customer",
+      "location": {
+        "file": "shop.dd",
+        "line": 21
+      }
+    },
+    {
+      "code": "N-REF-OPEN",
+      "severity": "note",
+      "subject": "shop:second",
+      "message": "second.items names IT-9, which nothing loaded declares",
+      "location": {
+        "file": "shop.dd",
+        "line": 21
+      }
+    },
+    {
+      "code": "W-ORDER-PAID-EMPTY",
+      "severity": "warning",
+      "subject": "shop:second",
+      "message": "second is paid and holds no item",
+      "location": {
+        "file": "shop.dd",
+        "line": 21
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "code": "H-ITEM-UNSOLD",
+      "severity": "hint",
+      "subject": "shop:loose",
+      "message": "loose is in no order",
+      "location": {
+        "file": "shop.dd",
+        "line": 13
+      }
+    }
+  ]
+}

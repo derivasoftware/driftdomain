@@ -9,13 +9,13 @@ domain outside {
     attribute marks: set<status> = []
   }
 
-  check W-STATUS-OUTSIDE : warning {
+  diagnostic W-STATUS-OUTSIDE : warning {
     for item i, v in outside(i.status)
     values { all: join(members(status), ", ") }
     message "{i} has status: {v}, which is none of {all}"
   }
 
-  check W-MARKS-OUTSIDE : warning {
+  diagnostic W-MARKS-OUTSIDE : warning {
     for item i, v in outside(i.marks)
     message "{i} marks {v}"
   }

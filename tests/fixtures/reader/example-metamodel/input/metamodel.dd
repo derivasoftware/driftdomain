@@ -45,6 +45,6 @@ domain driftspec {
   order { structure.package, artefacts.verification }
 
 
-  code E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
-  code W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
+  diagnostic E-SYNTAX : error "the text does not parse" fix "correct the text at the position given"
+  diagnostic W-REQ-NO-VERIFICATION : coverage "an approved requirement nothing verifies"
 }

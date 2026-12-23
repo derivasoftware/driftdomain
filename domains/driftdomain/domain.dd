@@ -12,7 +12,6 @@ domain driftdomain {
   type meaning : text
 
   enum severity-flag { fails, kept-apart }
-  enum quantifier { never, always }
   enum modifier { derived, identity, held, syntax }
   enum side { from, to }
   enum cardinality { one, many }
@@ -28,9 +27,9 @@ domain driftdomain {
     kinds.trait, kinds.entity, kinds.uses-trait, kinds.name-rule, kinds.revision-rule, kinds.enum, kinds.type-alias,
     kinds.attribute, kinds.ref, kinds.transitions,
     relations.relation, relations.relation-end,
-    logic.rule, logic.check, logic.binding, logic.element-binding, logic.cycle-binding, logic.group-binding,
+    logic.rule, logic.diagnostic, logic.binding, logic.element-binding, logic.cycle-binding, logic.group-binding,
     logic.value-entry, logic.predicate, logic.rename,
-    catalogue.code, catalogue.severity-row, catalogue.order,
+    catalogue.severity-row, catalogue.order,
     presentation.words, presentation.word-entry,
     instances.instance, instances.field, instances.link
   }

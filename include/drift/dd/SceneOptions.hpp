@@ -22,7 +22,7 @@ class SceneOptions {
   const std::vector<std::string>& domains() const;
   /// The instance document's path; empty when none is given.
   const std::string& instances() const;
-  /// The document of what the domain's wheel found in those instances, as dd check writes it; empty when none is given,
+  /// The document of what the domain's wheel found in those instances, as its findings_json writes it; empty when none is given,
   /// and the diagnostics are then said not to have been run (DS-1379).
   const std::string& findings() const;
   /// Whether it writes the viewer's page, rather than the scene in JSON.

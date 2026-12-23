@@ -4,7 +4,7 @@ domain parts {
     ref uses -> part [0..*] : depends  inverse used-by
   }
 
-  check W-PART-USES : warning {
+  diagnostic W-PART-USES : warning {
     for part p, q in p.uses
     message "{p} uses another part"
   }

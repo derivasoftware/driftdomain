@@ -22,7 +22,7 @@ namespace dd {
 class DomainReader {
  public:
   DomainReader(const Names& names, DiagnosticLogic& logic);
-  /// What the checks read so far refused, each at its place (DS-1001).
+  /// What the diagnostics read so far refused, each at its place (DS-1001).
   const std::vector<std::string>& refused() const { return kinds_.refused(); }
 
   Json domain(const SyntaxTree& tree, TSNode node);
@@ -38,7 +38,6 @@ class DomainReader {
   void entity(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void enumeration(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void trait(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
-  void check(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   /// A code of the domain, when its severity is written here, and a case of it, when it has a body (DS-1379).
   void diagnostic(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void domainRule(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
@@ -49,7 +48,8 @@ class DomainReader {
   void predicate(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void severity(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void order(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
-  void code(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
+  /// A diagnostic's entry in the catalogue: its code, severity, meaning, fix and note.
+  static Json code(const SyntaxTree& tree, TSNode node);
   /// A semantic group of the domain's entities, its name the domain's whatever module it is written in (DS-1376).
   void tag(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);
   void words(const SyntaxTree& tree, TSNode node, Json& out, const Scope& scope);

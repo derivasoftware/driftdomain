@@ -1,5 +1,5 @@
 // A small domain written as the metadomain's instances (DS-1331): the kinds are the language's keywords, so each is
-// written with its domain, driftdomain:kinds.entity. dd check finds nothing in it.
+// written with its domain, driftdomain:kinds.entity. the metadomain's diagnostics find nothing in it.
 driftdomain:files.source-file shop-dd {
   @items shop
 }
@@ -43,11 +43,10 @@ driftdomain:kinds.ref placed-by {
   @target customer
 }
 
-driftdomain:logic.check placed-by-rule {
+driftdomain:logic.diagnostic placed-by-rule {
   code: "E-ORDER-NO-CUSTOMER"
   severity: "error"
-  quantifier: never
-  condition: "empty(o.placed-by)"
+  never: "o.placed-by = none"
   message: "{o} is placed by no customer"
   @bindings each-order
 }

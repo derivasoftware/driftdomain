@@ -1,14 +1,6 @@
-// The domain's catalogue: its codes, its severities and the order its entities are listed in.
+// The domain's catalogue, beside the codes its diagnostics declare: its severities and the order its entities are listed in.
 domain driftdomain {
   module catalogue {
-    entity code : static "a code of the catalogue, in order: its severity, its meaning, its fix and a note on it" {
-      attribute code: name "the code"
-      attribute severity: name "its severity"
-      attribute meaning: meaning? "what a finding of it means"
-      attribute fix: meaning? "how to clear it"
-      attribute note: meaning? "a note on the code itself (DS-1183)"
-    }
-
     entity severity-row : static "a severity: whether a finding of it fails the check or is kept apart, and the editor's word" {
       attribute name: name "the severity's name"
       attribute flag: set<severity-flag> = [] "fails, kept-apart"

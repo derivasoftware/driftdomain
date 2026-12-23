@@ -13,6 +13,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/EngineCheck.hpp"
 #include "metadomain.h"
 #include "shop.h"
 #include "shop_scenarios.h"
@@ -27,7 +28,7 @@ class TestCLayer : public ::testing::Test {
   }
   static std::string ddCheck(const std::string& domain, const std::string& instances) {
     std::ostringstream out, err;
-    drift::dd::Commands::run({"check", domain, instances}, out, err);
+    support::EngineCheck::run({domain, instances}, out, err);
     EXPECT_EQ(err.str(), "");
     return out.str();
   }

@@ -13,6 +13,7 @@
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/Json.hpp"
 #include "drift/dd/store/Cycles.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -48,7 +49,7 @@ TEST(TestCyclesById, DdCheckWalksTwoInstancesOfOneNameAsTwoNodes) {
   const fs::path dir(DD_ENGINE_FIXTURES);
   std::ostringstream out;
   std::ostringstream err;
-  drift::dd::Commands::run({"check", (dir / "cycles-ids.ir.json").string(), (dir / "cycles-ids.instances.json").string()}, out, err);
+  support::EngineCheck::run({(dir / "cycles-ids.ir.json").string(), (dir / "cycles-ids.instances.json").string()}, out, err);
   EXPECT_EQ(messages(out.str()),
             (std::vector<std::string>{"a cycle: A derives from B derives from A", "a cycle: Q derives from R derives from Q"}))
       << err.str();

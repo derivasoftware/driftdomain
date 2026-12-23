@@ -8,32 +8,32 @@ domain quant {
   }
 
   // any over a kind, tied to the bound variable; a part with no weight is never heavier
-  check N-HEAVIER : note {
+  diagnostic N-HEAVIER : note {
     for part p where written(p.weight)
-    always not any(part o where o.weight > p.weight)
+    never o is part, o.weight > p.weight
     message "{p} is outweighed"
   }
 
   // all over a ref's instances: a needed part with no weight fails it
-  check W-NEEDS-LIGHT : warning {
+  diagnostic W-NEEDS-LIGHT : warning {
     for part p where not empty(p.needs)
-    never all(n in p.needs where n.weight < 5)
+    never count(n in p.needs where n.weight < 5) = count(p.needs)
     values { listed: join(p.needs, " + ") }
     message "{p} needs only light parts: {listed}"
   }
 
   // any over a list's values
-  check W-TAGGED-OLD : warning {
+  diagnostic W-TAGGED-OLD : warning {
     for part p
-    never any(t in p.tags where t == "old")
+    never t in p.tags, t = "old"
     values { every: join(p.tags, "/") }
     message "{p} is tagged old among {every}"
   }
 
   // all over a literal list
-  check N-PLAIN-TAGS : note {
+  diagnostic N-PLAIN-TAGS : note {
     for part p where not empty(p.tags)
-    always not all(t in p.tags where any(k in ["red", "old", "big"] where k == t))
+    holds count(t in p.tags where any(k in ["red", "old", "big"] where k == t)) != count(p.tags)
     message "{p} has only known tags"
   }
 }

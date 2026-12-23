@@ -145,6 +145,7 @@ if(DRIFTDOMAIN_WHEEL OR NOT DRIFTDOMAIN_TESTS)
   return()
 endif()
 include(driftspec_domain)  # the driftspec domain the tests read, at driftspec.pin
+include_directories(tests/support/engine/include)  # dd's engine over instances, which no command runs (DS-1379)
 include_directories(tests/support/shell/include)  # a command run by the system's shell, Linux's or Windows' (DS-1370)
 
 enable_testing()
@@ -723,16 +724,16 @@ add_dependencies(test_python_units python_units)
 target_compile_definitions(test_python_units PRIVATE DD_PYTHON="${Python3_EXECUTABLE}" DD_UNITS="$<TARGET_FILE_DIR:python_units>")
 add_test(NAME test_python_units COMMAND test_python_units)
 
-# What a generated domain's command costs against dd check, at two sizes of an engine case (DS-964, DS-953's rule)
+# What a generated domain's command finds against dd's engine and what it costs, at two sizes of an engine case (DS-964, DS-953's rule)
 add_executable(test_generated_cost tests/integration/drift/dd/generated/test_generated_cost.cpp)
-add_dependencies(test_generated_cost dd generated_bindings_check generated_sketch_project_check generated_driftspec_check)
+add_dependencies(test_generated_cost generated_bindings_check generated_sketch_project_check generated_driftspec_check)
 if(PRUEBA_INCLUDE_DIR)
   target_include_directories(test_generated_cost SYSTEM PRIVATE "${PRUEBA_INCLUDE_DIR}")
 endif()
 target_include_directories(test_generated_cost PRIVATE "${CMAKE_SOURCE_DIR}/tests/support/counted/include")  # DS-999
-target_link_libraries(test_generated_cost PRIVATE nlohmann_json::nlohmann_json GTest::gtest_main)
+target_link_libraries(test_generated_cost PRIVATE driftdomain::dd nlohmann_json::nlohmann_json GTest::gtest_main)
 target_compile_definitions(test_generated_cost PRIVATE
-  DD_ENGINE_FIXTURES="${engine_fixtures}" DD_COMMAND="$<TARGET_FILE:dd>"
+  DD_ENGINE_FIXTURES="${engine_fixtures}"
   DD_BINDINGS_IR="${engine_fixtures}/bindings.ir.json" DD_BINDINGS_CHECK="$<TARGET_FILE:generated_bindings_check>"
   DD_SKETCH_DOMAIN="${CMAKE_SOURCE_DIR}/tests/fixtures/reader/example-sketch/input"
   DD_SKETCH_CHECK="$<TARGET_FILE:generated_sketch_project_check>"

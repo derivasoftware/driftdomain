@@ -58,6 +58,9 @@ class SyntaxTree {
   static std::vector<TSNode> fields(TSNode node, const char* name);
   /// The node and every named node under it, in pre-order.
   static void walk(TSNode node, const std::function<void(TSNode)>& visit);
+  /// What a tree with an error says, at its place: where it stops parsing; or, where it writes check or code, which left
+  /// the language (DS-1379), what to write instead.
+  std::string syntaxError() const;
   /// Where a tree with errors stops: its first error or missing node, as the PoC's reader finds it.
   static TSNode firstError(TSNode node);
 

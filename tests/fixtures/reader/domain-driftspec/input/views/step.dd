@@ -13,9 +13,9 @@ domain driftspec {
       ref points-at -> * [0..1] : shows       // any entity
     }
 
-    check W-WALK-EMPTY : warning {
+    diagnostic W-WALK-EMPTY {
       for step s
-      never not written(s.shows) or not written(s.text)
+      holds written(s.shows), written(s.text)
       message "{s} shows no diagram or says nothing."
     }
 

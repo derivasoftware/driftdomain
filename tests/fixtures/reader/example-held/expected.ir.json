@@ -307,7 +307,21 @@
           }
         }
       ],
-      "words": {}
+      "words": {},
+      "codes": [
+        {
+          "code": "W-HELD-IN",
+          "severity": "warning"
+        },
+        {
+          "code": "W-SPELT-IN",
+          "severity": "warning"
+        },
+        {
+          "code": "W-WRITES-IN",
+          "severity": "warning"
+        }
+      ]
     }
   ],
   "layers": []

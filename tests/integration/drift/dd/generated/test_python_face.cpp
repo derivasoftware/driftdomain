@@ -11,6 +11,7 @@
 
 #include "drift/dd/Commands.hpp"
 #include "drift/dd/InstanceReader.hpp"
+#include "support/EngineCheck.hpp"
 #include "support/Shell.hpp"
 
 class TestPythonFace : public ::testing::Test {
@@ -27,7 +28,7 @@ class TestPythonFace : public ::testing::Test {
   }
   static std::string ddCheck(const std::string& domain, const std::string& instances) {
     std::ostringstream out, err;
-    drift::dd::Commands::run({"check", domain, instances}, out, err);
+    support::EngineCheck::run({domain, instances}, out, err);
     EXPECT_EQ(err.str(), "");
     return out.str();
   }
@@ -51,6 +52,9 @@ TEST_F(TestPythonFace, TheShopsInstancesFindWhatDdCheckFinds) {
   const auto [out, status] = Shell::run(python(DD_SHOP_PYTHON) + "\"" DD_SHOP_SCENARIOS "\" findings_of \"" DD_SHOP "/shop.instances.json\"");
   EXPECT_EQ(status, 0);
   EXPECT_EQ(out, ddCheck(DD_SHOP "/shop.dd", DD_SHOP "/shop.instances.json"));
+  std::ostringstream kept;  // what the tests outside C++ hold their own face to: the engine's findings, kept beside the shop
+  kept << std::ifstream(DD_SHOP "/shop.findings.json", std::ios::binary).rdbuf();
+  EXPECT_EQ(out, kept.str());
   EXPECT_NE(out.find("E-ORDER-NO-CUSTOMER"), std::string::npos);
 }
 

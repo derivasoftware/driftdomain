@@ -13,8 +13,8 @@ namespace drift {
 namespace dd {
 
 /// A domain as the core's scene document (DS-1076, the delta roadmap's step 12), for the core's viewer to show: its
-/// kinds, traits and enums as boxes in their modules (ScenePlacer), its bases, traits and refs as links, its checks as
-/// the logic layer (RuleViews), and, given instances, each kind's instances counted on its card and what dd check
+/// kinds, traits and enums as boxes in their modules (ScenePlacer), its bases, traits and refs as links, its rules and diagnostics as
+/// the logic layer (RuleViews), and, given instances, each kind's instances counted on its card and what was
 /// found on them as breaches.
 class SceneBuilder {
  public:

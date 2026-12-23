@@ -105,27 +105,24 @@
             ]
           },
           "assert": {
-            "mode": "always",
+            "mode": "never",
             "expr": {
-              "op": "not",
-              "e": {
-                "quant": "any",
-                "entity": "part",
-                "var": "o",
-                "where": {
-                  "op": ">",
-                  "l": {
-                    "path": [
-                      "o",
-                      "weight"
-                    ]
-                  },
-                  "r": {
-                    "path": [
-                      "p",
-                      "weight"
-                    ]
-                  }
+              "var": "o",
+              "entity": "part",
+              "quant": "any",
+              "where": {
+                "op": ">",
+                "l": {
+                  "path": [
+                    "o",
+                    "weight"
+                  ]
+                },
+                "r": {
+                  "path": [
+                    "p",
+                    "weight"
+                  ]
                 }
               }
             }
@@ -163,25 +160,39 @@
           "assert": {
             "mode": "never",
             "expr": {
-              "quant": "all",
-              "in": {
-                "path": [
-                  "p",
-                  "needs"
-                ]
-              },
-              "var": "n",
-              "where": {
-                "op": "<",
-                "l": {
+              "op": "==",
+              "l": {
+                "quant": "count",
+                "in": {
                   "path": [
-                    "n",
-                    "weight"
+                    "p",
+                    "needs"
                   ]
                 },
-                "r": {
-                  "lit": 5
+                "var": "n",
+                "where": {
+                  "op": "<",
+                  "l": {
+                    "path": [
+                      "n",
+                      "weight"
+                    ]
+                  },
+                  "r": {
+                    "lit": 5
+                  }
                 }
+              },
+              "r": {
+                "call": "count",
+                "args": [
+                  {
+                    "path": [
+                      "p",
+                      "needs"
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -220,14 +231,14 @@
           "assert": {
             "mode": "never",
             "expr": {
-              "quant": "any",
+              "var": "t",
               "in": {
                 "path": [
                   "p",
                   "tags"
                 ]
               },
-              "var": "t",
+              "quant": "any",
               "where": {
                 "op": "==",
                 "l": {
@@ -290,9 +301,9 @@
           "assert": {
             "mode": "always",
             "expr": {
-              "op": "not",
-              "e": {
-                "quant": "all",
+              "op": "!=",
+              "l": {
+                "quant": "count",
                 "in": {
                   "path": [
                     "p",
@@ -324,6 +335,17 @@
                     }
                   }
                 }
+              },
+              "r": {
+                "call": "count",
+                "args": [
+                  {
+                    "path": [
+                      "p",
+                      "tags"
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -336,6 +358,24 @@
         }
       ],
       "words": {},
+      "codes": [
+        {
+          "code": "N-HEAVIER",
+          "severity": "note"
+        },
+        {
+          "code": "W-NEEDS-LIGHT",
+          "severity": "warning"
+        },
+        {
+          "code": "W-TAGGED-OLD",
+          "severity": "warning"
+        },
+        {
+          "code": "N-PLAIN-TAGS",
+          "severity": "note"
+        }
+      ],
       "severities": [
         {
           "name": "error",

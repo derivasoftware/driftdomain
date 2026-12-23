@@ -4182,18 +4182,30 @@
             }
           ],
           "where": {
-            "path": [
-              "c",
-              "dataclass"
-            ]
+            "op": "==",
+            "l": {
+              "path": [
+                "c",
+                "dataclass"
+              ]
+            },
+            "r": {
+              "lit": true
+            }
           },
           "assert": {
             "mode": "never",
             "expr": {
-              "path": [
-                "m",
-                "abstract"
-              ]
+              "op": "==",
+              "l": {
+                "path": [
+                  "m",
+                  "abstract"
+                ]
+              },
+              "r": {
+                "lit": true
+              }
             }
           },
           "message": "Dataclass {c} declares the abstract method {m}: a value type has no abstract behaviour.",
@@ -4286,36 +4298,30 @@
             }
           ],
           "assert": {
-            "mode": "never",
+            "mode": "always",
             "expr": {
-              "op": "or",
+              "op": "and",
               "l": {
-                "op": "not",
-                "e": {
-                  "call": "written",
-                  "args": [
-                    {
-                      "path": [
-                        "s",
-                        "shows"
-                      ]
-                    }
-                  ]
-                }
+                "call": "written",
+                "args": [
+                  {
+                    "path": [
+                      "s",
+                      "shows"
+                    ]
+                  }
+                ]
               },
               "r": {
-                "op": "not",
-                "e": {
-                  "call": "written",
-                  "args": [
-                    {
-                      "path": [
-                        "s",
-                        "text"
-                      ]
-                    }
-                  ]
-                }
+                "call": "written",
+                "args": [
+                  {
+                    "path": [
+                      "s",
+                      "text"
+                    ]
+                  }
+                ]
               }
             }
           },

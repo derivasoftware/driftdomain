@@ -12,27 +12,27 @@ domain driftspec {
     attribute rules: records = []
   }
 
-  check W-VIEW-UNDECLARED : warning {
+  diagnostic W-VIEW-UNDECLARED : warning {
     for state s, t in s.transitions
-    always t.to in s.views
+    holds t.to in s.views
     message "{s}: a transition goes to {t.to}, which it does not declare"
   }
 
-  check W-VIEW-UNREACHABLE : warning {
-    for state s, v in s.views where written(s.initial) and v != s.initial
-    always v in reachable(s.initial, s.transitions, "from", "to")
+  diagnostic W-VIEW-UNREACHABLE : warning {
+    for state s, v in s.views where written(s.initial), v != s.initial
+    holds v in reachable(s.initial, s.transitions, "from", "to")
     message "{s}: no transition reaches {v} from {s.initial}"
   }
 
-  check W-STATE-LEAVES-FINAL : warning {
+  diagnostic W-STATE-LEAVES-FINAL : warning {
     for state s, t in s.transitions
     never t.from in s.finals
     message "{s}: {t.from} is final, and a transition leaves it on {t.event}"
   }
 
   // nested records: each literal of each rule
-  check N-RULE-LITERAL : note {
-    for state s, r in s.rules, l in r.literals where l.left == "ghost"
+  diagnostic N-RULE-LITERAL : note {
+    for state s, r in s.rules, l in r.literals where l.left = "ghost"
     message "{s}: the rule for {r.state} reads {l.left}"
   }
 }

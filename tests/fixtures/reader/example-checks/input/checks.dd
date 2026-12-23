@@ -11,16 +11,16 @@ domain driftspec {
   }
 
   // driftspec StructureCheck::checkCycles: each cycle once, its path from where the walk enters it
-  check E-INHERITANCE-CYCLE : error {
+  diagnostic E-INHERITANCE-CYCLE : error {
     for cycle c in inherits of class
     values { path: join(c, " derives from ") }
     message "a cycle: {path}"
   }
 
   // driftspec UseCaseContracts: realised by no operation, nor is any use case that specialises it (at any depth)
-  check W-USECASE-UNREALISED : coverage {
+  diagnostic W-USECASE-UNREALISED : coverage {
     for usecase u
-    always not empty(u.realised-by) or any(s in closure(u.specialised-by) where not empty(s.realised-by))
+    never empty(u.realised-by), count(s in closure(u.specialised-by) where not empty(s.realised-by)) = 0
     message "{u} is realised by no interface operation, nor is any use case that specialises it"
   }
 }

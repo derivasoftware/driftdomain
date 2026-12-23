@@ -1,0 +1,234 @@
+{
+  "findings": [
+    {
+      "code": "W-BY",
+      "severity": "warning",
+      "subject": "q:a",
+      "message": "a ann",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-FOLLOWS",
+      "severity": "warning",
+      "subject": "q:a",
+      "message": "a c",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-LOOP",
+      "severity": "warning",
+      "subject": "q:a",
+      "message": "a > b > c > a",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-NAMED",
+      "severity": "warning",
+      "subject": "q:a",
+      "message": "a",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-SETTLED",
+      "severity": "warning",
+      "subject": "q:a",
+      "message": "a",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-VIP",
+      "severity": "error",
+      "subject": "q:a",
+      "message": "a",
+      "location": {
+        "file": "instances.dd",
+        "line": 3
+      }
+    },
+    {
+      "code": "W-COUNT",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b 1",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-EACH",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b c",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-FOLLOWS",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b c",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-NAMED",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-NOBODY",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-YEAR",
+      "severity": "warning",
+      "subject": "q:b",
+      "message": "b",
+      "location": {
+        "file": "instances.dd",
+        "line": 4
+      }
+    },
+    {
+      "code": "W-BY",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c bob",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-FOLLOWS",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c c",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-GIFT",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-GIFT",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c is big",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-SAME",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c, d",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-SETTLED",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-SPELT",
+      "severity": "warning",
+      "subject": "q:c",
+      "message": "c",
+      "location": {
+        "file": "instances.dd",
+        "line": 5
+      }
+    },
+    {
+      "code": "W-GIFT",
+      "severity": "warning",
+      "subject": "q:d",
+      "message": "d is big",
+      "location": {
+        "file": "instances.dd",
+        "line": 6
+      }
+    },
+    {
+      "code": "W-NOBODY",
+      "severity": "warning",
+      "subject": "q:d",
+      "message": "d",
+      "location": {
+        "file": "instances.dd",
+        "line": 6
+      }
+    },
+    {
+      "code": "W-SEEN",
+      "severity": "warning",
+      "subject": "q:one",
+      "message": "one is at there",
+      "location": {
+        "file": "instances.dd",
+        "line": 7
+      }
+    },
+    {
+      "code": "W-SEEN",
+      "severity": "warning",
+      "subject": "q:two",
+      "message": "two is at far",
+      "location": {
+        "file": "instances.dd",
+        "line": 8
+      }
+    }
+  ]
+}

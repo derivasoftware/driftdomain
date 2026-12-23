@@ -2,6 +2,7 @@
 the domain is written as dd read's document says (DS-1328), and what dd answers read into the session's page and
 findings. dd is a double here; the
 integration test over the installed wheel runs the real one under the real session."""
+import copy
 import json
 import os
 import sys
@@ -44,7 +45,7 @@ DOCUMENT = {"ir": "dd-ir/0", "domains": [{
         {"name": "grounds.old", "attributes": [], "refs": []}],
     "checks": [
         {"code": "W-ONE", "for": [{"var": "a", "entity": "beasts.animal"}], "location": at("zoo.dd", 20, 24),
-         "clauses": [["check", "W-ONE : warning"], ["for", "animal a"], ["never", "empty(a.diet)"], ["message", '"{a}; hungry"']]},
+         "clauses": [["diagnostic", "W-ONE : warning"], ["for", "animal a"], ["never", "count(a.diet) = 0"], ["message", '"{a}; hungry"']]},
         {"code": "W-TWO", "location": at("zoo.dd", 26, 29)}]}]}
 
 FOUND = {"findings": [{"code": "W-FIELD-VALUE", "severity": "warning", "subject": "zoo:REQ-00001-1",
@@ -66,12 +67,12 @@ def module(folder: Path, name: str, domain: str, found: dict | None = None, refu
 # a scene as dd writes it, cut to its rules: one of the design, broken, one of the metadomain, and the diagnostic W-ONE
 SCENE = {"nodes": [["zoo"], ["zoo:beasts.animal"], ["zoo:beasts.cat"]],
          "fields": {"breach": ["node", "to", "bindings", "witness", "file", "line"],
-                    "rule": ["id", "kind", "name", "title", "scope", "lines", "breaches", "file", "line", "applies", "decided"]},
+                    "rule": ["id", "kind", "name", "title", "scope", "lines", "breaches", "file", "line", "applies", "decided", "level"]},
          "rules": [["zoo:rule:named", "rule", "named", "Each is named", 0, [["for", "entity e"]],
-                    [[2, -1, [["e", "cat"]], [], "zoo.dd", 17]], "zoo.dd", 30, [[1, -1], [2, -1]], True],
-                   ["zoo:rule:driftdomain.said", "rule", "said", "", 0, [], [], "driftdomain:rules.dd", 4, [[1, -1]], True],
+                    [[2, -1, [["e", "cat"]], [], "zoo.dd", 17]], "zoo.dd", 30, [[1, -1], [2, -1]], True, "error"],
+                   ["zoo:rule:driftdomain.said", "rule", "said", "", 0, [], [], "driftdomain:rules.dd", 4, [[1, -1]], True, "warning"],
                    ["zoo:W-ONE#1", "diagnostic", "W-ONE", "", 1, [["for", "translated"]],
-                    [[1, -1, [["subject", "zoo:a"]], [], "inst/one.dd", 3]], "zoo.dd", 20, [[1, -1]], False]]}
+                    [[1, -1, [["subject", "zoo:a"]], [], "inst/one.dd", 3]], "zoo.dd", 20, [[1, -1]], False, "warning"]]}
 
 
 class Double:
@@ -103,7 +104,7 @@ def folder(tmp_path):
 
 @pytest.fixture
 def dd():
-    double = Double({"scene": "<html>scene</html>", "read": json.dumps(DOCUMENT)})
+    double = Double({"scene": json.dumps({**SCENE, "rules": []}), "read": json.dumps(DOCUMENT)})
     live.Workspace.dd = double
     yield double
     live.Workspace.dd = None
@@ -135,7 +136,7 @@ class TestDeclarations:
     def test_a_rule_carries_its_checks_clauses_as_written_and_the_kind_it_is_for(self):
         found = live.Declarations(DOCUMENT, "/w").entities
         one, two = found["zoo:W-ONE#1"], found["zoo:W-TWO#2"]
-        assert one.clauses == [("check", "W-ONE : warning"), ("for", "animal a"), ("never", "empty(a.diet)"), ("message", '"{a}; hungry"')]
+        assert one.clauses == [("diagnostic", "W-ONE : warning"), ("for", "animal a"), ("never", "count(a.diet) = 0"), ("message", '"{a}; hungry"')]
         assert one.scope == "zoo:beasts.animal"
         assert (two.clauses, two.scope) == ([], "")  # a check with no for is of no kind
 
@@ -158,6 +159,7 @@ class TestDeclarations:
 class TestWorkspace:
     def test_the_page_is_dd_scenes_over_the_instances_opened_on_what_focus_names(self, folder, dd):
         loaded = live.Workspace(live.read(str(folder)))
+        dd.answers["scene"] = "<html>scene</html>"
         assert loaded.page("zoo", ["beasts"]) == "<html>scene</html>"
         args = dd.asked[-1]
         assert args[:3] == ["scene", "-f", "html"]
@@ -222,15 +224,28 @@ class TestWorkspace:
         assert (breach.bindings, breach.location.file, breach.location.line) == ([("e", "cat")], str(folder / "dom" / "zoo.dd"), 17)
         assert said.location.file == "driftdomain:rules.dd"  # the metadomain's: no file of the folder
         assert (one.kind, one.decided, one.scope) == ("diagnostic", False, "zoo:beasts.animal")
-        assert one.clauses[0] == ("check", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
+        assert one.clauses[0] == ("diagnostic", "W-ONE : warning")  # as the .dd writes them, not as the scene says them
         assert model.breaches[one.id][0].location.file == str(folder / "inst" / "one.dd")
+
+    def test_a_broken_rule_of_the_design_is_a_finding_so_the_page_never_says_there_is_none(self, folder, dd):
+        os.remove(folder / "inst" / "one.dd")  # with no data to run over, the design's rules are decided all the same
+        dd.answers["scene"] = json.dumps(SCENE)
+        (said,) = live.Workspace(live.read(str(folder))).report().findings  # the diagnostic's breach is the module's to tell
+        assert (said.code, said.severity, said.subject) == ("rule-broken", "error", "zoo:beasts.cat")
+        assert said.message == "named: e = cat: Each is named"
+        assert (said.location.file, said.location.line) == (str(folder / "dom" / "zoo.dd"), 17)
+        scene = copy.deepcopy(SCENE)
+        scene["rules"][0][-1] = "warning"
+        dd.answers["scene"] = json.dumps(scene)
+        (said,) = live.Workspace(live.read(str(folder))).report().findings
+        assert (said.code, said.severity) == ("rule-broken", "warning")
 
     def test_a_folder_without_instances_draws_the_domain_alone_and_has_no_finding(self, folder, dd):
         os.remove(folder / "inst" / "one.dd")
         loaded = live.Workspace(live.read(str(folder)))
         assert loaded.report().findings == []
         loaded.page("zoo", [])
-        assert sorted(a[0] for a in dd.asked) == ["read", "scene"]
+        assert sorted(a[0] for a in dd.asked) == ["read", "scene", "scene"]  # its rules, and the page
         assert all("--instances" not in a for a in dd.asked)
 
     def test_a_refusal_of_dd_and_a_folder_with_no_domain_raise_what_went_wrong(self, folder):

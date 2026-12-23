@@ -11,6 +11,7 @@
 #include <nlohmann/json.hpp>
 
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 
 namespace fs = std::filesystem;
 
@@ -28,8 +29,8 @@ TEST_F(TestCheckDomains, ChecksADomainReadFromItsDdFilesAsThePocsEngine) {
   const fs::path proof = fs::path(DD_ENGINE_FIXTURES) / "proof";
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", (fs::path(DD_FIXTURES) / "domain-parcels" / "input").string(), (proof / "parcels-proof.instances.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {(fs::path(DD_FIXTURES) / "domain-parcels" / "input").string(), (proof / "parcels-proof.instances.json").string()}, out, err);
   // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
   EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
@@ -43,7 +44,7 @@ TEST_F(TestCheckDomains, ChecksADomainDocumentAsThePocsEngine) {
   const fs::path written = fs::path(::testing::TempDir()) / "parcels.ir.json";
   std::ofstream(written, std::ios::binary) << ir.str();
   std::ostringstream out;
-  EXPECT_EQ(drift::dd::Commands::run({"check", written.string(), (proof / "parcels-proof.instances.json").string()}, out, err), 1) << err.str();
+  EXPECT_EQ(support::EngineCheck::run({written.string(), (proof / "parcels-proof.instances.json").string()}, out, err), 1) << err.str();
   EXPECT_EQ(out.str(), text(proof / "parcels.findings.json"));
 }
 
@@ -52,8 +53,8 @@ TEST_F(TestCheckDomains, ChecksADomainDocumentAsThePocsEngine) {
 TEST_F(TestCheckDomains, LoadsTheDriftspecDomainItKeeps) {
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (fs::path(DD_ENGINE_FIXTURES) / "empty.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {(fs::path(DD_DOMAINS) / "driftspec").string(), (fs::path(DD_ENGINE_FIXTURES) / "empty.json").string()}, out, err);
   EXPECT_EQ(code, 0) << err.str();
   EXPECT_EQ(err.str(), "");
 }
@@ -74,7 +75,7 @@ TEST_F(TestCheckDomains, TakesEveryDiagramKindAndExtraDsTakes) {
   std::ofstream(file) << nlohmann::json{{"ir", "dd-ir/0"}, {"workspace", "t"}, {"instances", instances}}.dump();
   std::ostringstream out;
   std::ostringstream err;
-  drift::dd::Commands::run({"check", (fs::path(DD_DOMAINS) / "driftspec").string(), file.string()}, out, err);
+  support::EngineCheck::run({(fs::path(DD_DOMAINS) / "driftspec").string(), file.string()}, out, err);
   std::vector<std::string> refused;
   const nlohmann::json said = nlohmann::json::parse(out.str());  // kept: a range over a temporary's member dangles
   for (const auto& f : said.at("findings"))
@@ -93,8 +94,8 @@ TEST_F(TestLanguageCheck, JudgesABoxsWrittenLanguageAsDsWordForWord) {
   const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "language";
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "language.instances.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {(fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "language.instances.json").string()}, out, err);
   EXPECT_EQ(code, 0) << err.str();
   EXPECT_EQ(out.str(), text(dir / "language.findings.json"));
 }
@@ -105,8 +106,8 @@ TEST_F(TestCheckDomains, ChecksTheDriftspecDomainsSpecDocumentAsItsGoldenSays) {
   const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "driftspec";
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", (fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "spec.instances.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {(fs::path(DD_DOMAINS) / "driftspec").string(), (dir / "spec.instances.json").string()}, out, err);
   // its findings hold an error: dd check exits 1 after writing them, as ds check does (DS-963)
   EXPECT_EQ(code, 1) << err.str();
   EXPECT_EQ(out.str(), text(dir / "spec.findings.json"));
@@ -118,8 +119,8 @@ TEST_F(TestCheckDomainsRefuses, ACodePrintedWithTwoSeverities) {
   const fs::path dir(DD_ENGINE_FIXTURES);
   std::ostringstream out;
   std::ostringstream err;
-  const int code = drift::dd::Commands::run(
-      {"check", (dir / "refused" / "code-two-severities.ir.json").string(), (dir / "empty.json").string()}, out, err);
+  const int code = support::EngineCheck::run(
+      {(dir / "refused" / "code-two-severities.ir.json").string(), (dir / "empty.json").string()}, out, err);
   EXPECT_EQ(code, 2);
   EXPECT_EQ(err.str(), "dd: code W-LEFT-BEHIND is declared warning and error\n");
   EXPECT_EQ(out.str(), "");
@@ -131,11 +132,11 @@ TEST_F(TestCheckDomainsRefuses, AnInstanceOfAnAbstractKindButNotOneOfAKindDerive
   const fs::path dir = fs::path(DD_ENGINE_FIXTURES) / "abstract";
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "derived.instances.json").string()}, out, err), 0)
+  EXPECT_EQ(support::EngineCheck::run({(dir / "domain").string(), (dir / "derived.instances.json").string()}, out, err), 0)
       << err.str();
   std::ostringstream refusedOut;
   std::ostringstream refusedErr;
-  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "domain").string(), (dir / "abstract.instances.json").string()}, refusedOut,
+  EXPECT_EQ(support::EngineCheck::run({(dir / "domain").string(), (dir / "abstract.instances.json").string()}, refusedOut,
                                      refusedErr),
             2);
   EXPECT_EQ(refusedErr.str(), "dd: instance loose is of shapes:box, which is abstract: an instance is of a kind derived from it\n");
@@ -152,9 +153,9 @@ TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
   fs::create_directories(dir / "d");
   std::ofstream(dir / "d" / "d.dd") << "domain d {\n  entity req \"a requirement\" {\n    attribute n: int? \"a number\"\n"
                                        "    attribute m: int? \"another\"\n  }\n"
-                                       "  check W-BARE : warning {\n    for req r\n    never r.m > 1\n    message \"{r} bare\"\n  }\n"
-                                       "  check W-BARE-WRITTEN : warning {\n    for req r\n    never written(r.m)\n    message \"{r} bare written\"\n  }\n"
-                                       "  check W-BOUND : warning {\n    for req r\n    never r.n > 1\n    message \"{r} bound\"\n  }\n}\n";
+                                       "  diagnostic W-BARE : warning {\n    for req r\n    never r.m > 1\n    message \"{r} bare\"\n  }\n"
+                                       "  diagnostic W-BARE-WRITTEN : warning {\n    for req r\n    never written(r.m)\n    message \"{r} bare written\"\n  }\n"
+                                       "  diagnostic W-BOUND : warning {\n    for req r\n    never r.n > 1\n    message \"{r} bound\"\n  }\n}\n";
   std::ostringstream read;
   std::ostringstream readErr;
   ASSERT_EQ(drift::dd::Commands::run({"read", (dir / "d").string()}, read, readErr), 0) << readErr.str();
@@ -166,7 +167,7 @@ TEST_F(TestCheckDomains, ReadsANameNoVariableBindsInACheckAsAbsent) {
       << R"({"ir": "dd-ir/0", "workspace": "t", "instances": [{"kind": "d:req", "name": "R1", "attributes": {"n": 2, "m": 2}}]})";
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(drift::dd::Commands::run({"check", (dir / "d.json").string(), (dir / "i.json").string()}, out, err), 0) << err.str();
+  EXPECT_EQ(support::EngineCheck::run({(dir / "d.json").string(), (dir / "i.json").string()}, out, err), 0) << err.str();
   EXPECT_NE(out.str().find("W-BOUND"), std::string::npos) << out.str() << err.str();
   EXPECT_EQ(out.str().find("W-BARE"), std::string::npos) << out.str();
 }
@@ -186,27 +187,27 @@ TEST_F(TestCheckDomains, RefusesACheckThatReadsAnAttributeThroughNoVariable) {
     EXPECT_EQ(drift::dd::Commands::run({"read", (dir / name).string()}, out, err), 1) << name;
     return err.str();
   };
-  EXPECT_EQ(refused("bare", "  check W-BARE : warning {\n    for req r\n    never n > 1\n    message \"{r}\"\n  }\n"),
+  EXPECT_EQ(refused("bare", "  diagnostic W-BARE : warning {\n    for req r\n    values { v: n > 1 }\n    message \"{r}\"\n  }\n"),
             (dir / "bare" / "d.dd").generic_string() +
-                ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it "
+                ":10:17: 'n' is an attribute or ref, which no variable here binds: a diagnostic has no instance of its own, so read it "
                 "through one (r.n)\n");
-  EXPECT_NE(refused("member", "  check W-BARE : warning {\n    for req r\n    never parts.n > 1\n    message \"{r}\"\n  }\n")
-                .find(":10:11: 'parts' is an attribute or ref"),
+  EXPECT_NE(refused("member", "  diagnostic W-BARE : warning {\n    for req r\n    values { v: parts.n > 1 }\n    message \"{r}\"\n  }\n")
+                .find(":10:17: 'parts' is an attribute or ref"),
             std::string::npos);
-  EXPECT_NE(refused("inner", "  check W-BARE : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n")
-                .find(":10:34: 'n' is an attribute or ref"),
+  EXPECT_NE(refused("inner", "  diagnostic W-BARE : warning {\n    for req r\n    values { v: any(p in r.parts where n > 1) }\n    message \"{r}\"\n  }\n")
+                .find(":10:40: 'n' is an attribute or ref"),
             std::string::npos);
   // every one at once, in the order read, one a line
-  EXPECT_EQ(refused("every", "  check W-BARE : warning {\n    for req r\n    never n > 1 or l == high\n    message \"{r}\"\n  }\n"
-                             "  check W-INNER : warning {\n    for req r\n    never any(p in r.parts where n > 1)\n    message \"{r}\"\n  }\n"),
-            (dir / "every" / "d.dd").generic_string() + ":10:11: 'n' is an attribute or ref, which no variable here binds: a check has no " +
+  EXPECT_EQ(refused("every", "  diagnostic W-BARE : warning {\n    for req r\n    values { v: n > 1 or l == high }\n    message \"{r}\"\n  }\n"
+                             "  diagnostic W-INNER : warning {\n    for req r\n    values { v: any(p in r.parts where n > 1) }\n    message \"{r}\"\n  }\n"),
+            (dir / "every" / "d.dd").generic_string() + ":10:17: 'n' is an attribute or ref, which no variable here binds: a diagnostic has no " +
                 "instance of its own, so read it through one (r.n)\n" + (dir / "every" / "d.dd").generic_string() +
-                ":10:20: 'l' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
-                "through one (r.l)\n" + (dir / "every" / "d.dd").generic_string() + ":15:34: 'n' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it " +
+                ":10:26: 'l' is an attribute or ref, which no variable here binds: a diagnostic has no instance of its own, so read it " +
+                "through one (r.l)\n" + (dir / "every" / "d.dd").generic_string() + ":15:40: 'n' is an attribute or ref, which no variable here binds: a diagnostic has no instance of its own, so read it " +
                 "through one (r.n)\n");
   fs::create_directories(dir / "enum");
   std::ofstream(dir / "enum" / "d.dd") << head
-                                       << "  check W-LEVEL : warning {\n    for req r\n    never not (r.l in members(level)) or r.l == high\n"
+                                       << "  diagnostic W-LEVEL : warning {\n    for req r\n    never not r.l in members(level), r.l = high\n"
                                           "    message \"{r}\"\n  }\n}\n";
   std::ostringstream out;
   std::ostringstream err;

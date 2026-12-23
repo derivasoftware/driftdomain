@@ -101,7 +101,12 @@ Json Expressions::quantifier(TSNode node) const {
 
 Json Expressions::list(TSNode node) const {
   Json items = Json::array();
-  for (const TSNode child : SyntaxTree::kids(node)) items.push_back(of(child)["lit"]);
+  for (const TSNode child : SyntaxTree::kids(node)) {
+    const Json one = of(child);  // an enum's value is its text, bare or in quotes
+    if (!one.contains("lit") && !one.contains("enum"))
+      throw ReadError(tree_.place(child) + ": '" + tree_.text(child) + "' in a list is no value of an enum of the domain; a text goes in quotes");
+    items.push_back(one.contains("lit") ? one["lit"] : one["enum"]);
+  }
   return Json::object({{"lit", items}});
 }
 
@@ -134,7 +139,7 @@ Json Expressions::path(TSNode node) const {
 void Expressions::bound(TSNode node, const std::string& written) const {
   if (self_ || paths_.count(written) || !names_.paths().count(written)) return;
   const std::string refusal = tree_.place(node) + ": '" + written +
-                              "' is an attribute or ref, which no variable here binds: a check has no instance of its own, so read it through one" +
+                              "' is an attribute or ref, which no variable here binds: a diagnostic has no instance of its own, so read it through one" +
                               (first_.empty() ? std::string() : " (" + first_ + "." + written + ")");
   if (!refused_) throw ReadError(refusal);
   refused_->push_back(refusal);

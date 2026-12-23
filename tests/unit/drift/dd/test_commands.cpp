@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "drift/dd/Commands.hpp"
+#include "support/EngineCheck.hpp"
 
 using drift::dd::Commands;
 
@@ -20,7 +21,7 @@ TEST(TestCommands, RefusesACallItDoesNotKnowWithItsUsage) {
 TEST(TestCommands, SaysWhichDocumentItCannotRead) {
   std::ostringstream out;
   std::ostringstream err;
-  EXPECT_EQ(Commands::run({"check", "/nonexistent/x.json", "/nonexistent/i.json"}, out, err), 2);
+  EXPECT_EQ(support::EngineCheck::run({"/nonexistent/x.json", "/nonexistent/i.json"}, out, err), 2);
   EXPECT_EQ(err.str(), "dd: cannot read /nonexistent/x.json\n");
 }
 
@@ -44,7 +45,7 @@ TEST(TestCommands, ReadsEachChecksClausesOnlyWhenAsked) {
   const std::string plain = read({"read", zoo}, 0);
   drift::dd::Json asked = drift::dd::Json::parse(read({"read", "--clauses", zoo}, 0));
   for (drift::dd::Json& check : asked["domains"][0]["checks"]) {
-    EXPECT_EQ(check["clauses"][0][0], "check");
+    EXPECT_EQ(check["clauses"][0][0], "diagnostic");
     EXPECT_EQ(std::prev(check.end()).key(), "clauses");
     check.erase("clauses");
   }
