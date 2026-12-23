@@ -61,7 +61,7 @@ module.exports = grammar({
     predicate: $ => seq('predicate', field('name', $.name), '(', $.binding, repeat(seq(',', $.binding)), ')', ':',
       field('expression', $._expression)),
     // PROVISIONAL: the order the domain's entities are listed in (the tables', the manual's), whatever the files'
-    order: $ => seq('order', '{', optional(seq($._type_name, repeat(seq(',', $._type_name)), optional(','))), '}'),
+    order: $ => seq('order', '{', optional(seq(field('entities', $._type_name), repeat(seq(',', field('entities', $._type_name))), optional(','))), '}'),
     // PROVISIONAL: a severity's row: whether a finding of it fails the check, is kept apart, and the editor's word
     severity_row: $ => seq('severity', field('name', $.name), repeat(field('flag', choice('fails', 'kept-apart'))),
       'editor', field('editor', $.name)),
@@ -73,7 +73,7 @@ module.exports = grammar({
     tag: $ => seq('tag', field('name', $.name), field('meaning', $.doc)),
 
     // PROVISIONAL: `enum status : status { ... }` gives the enum a field type family (a domain `type`)
-    enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq($.name, repeat(seq(',', $.name)), optional(','))), '}'),
+    enum: $ => seq('enum', field('name', $.name), optional(seq(':', field('family', $._type_name))), '{', optional(seq(field('values', $.name), repeat(seq(',', field('values', $.name))), optional(','))), '}'),
 
     // `concept`: a main concept of the domain, a word of the company's dictionary; an entity without it is a utility. Nothing
     // inherits it (DS-1376)
@@ -119,7 +119,7 @@ module.exports = grammar({
     multiplicity: $ => seq('[', field('min', $.number), optional(seq('..', field('max', choice($.number, '*')))), ']'),
 
     // the allowed transitions of an enum-valued attribute: chains of states, each ->-joined
-    transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat($.chain), '}'),
+    transitions: $ => seq('transitions', field('attribute', $.name), '{', repeat(field('chains', $.chain)), '}'),
     chain: $ => seq($.name, repeat1(seq('->', $.name))),
 
     // a finding the domain's data may have (DS-1379), in the catalogue's order: its code, severity, meaning, fix and note, once, and a case of it in
@@ -189,7 +189,7 @@ module.exports = grammar({
     word_entry: $ => seq(field('key', $.key), field('text', $.string), optional(',')),
 
     // ---- layer: relations between domains loaded together ------------------------------------------------------------
-    layer: $ => seq('layer', field('name', $.name), 'uses', $.name, repeat(seq(',', $.name)), '{', repeat(choice($.relation, $.extension)), '}'),
+    layer: $ => seq('layer', field('name', $.name), 'uses', field('uses', $.name), repeat(seq(',', field('uses', $.name))), '{', repeat(choice($.relation, $.extension)), '}'),
     // DS-1004: an entity of a domain the layer uses, given attributes from outside; the domain is not edited
     extension: $ => seq('extend', field('entity', $._type_name), '{', repeat($.attribute), '}'),
     // a relation of a layer, or (PROVISIONAL) of a domain: a relation kind with its meaning and the kinds it joins

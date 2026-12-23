@@ -84,6 +84,11 @@ as not run, with the warning `wheel-missing`; so they are when the one installed
 domain, with the warning `wheel-other`: build it again. `dd read --instances` writes the document of instances a generated store loads, and `dd scene --instances
 PATH --findings PATH` draws what its `findings_json` writes.
 
+dd is a client of itself too (DS-1204): `dd read --as domains/driftdomain DOMAIN...` writes any domain as instances of dd's
+own, which describes the language, and the wheel of `domains/driftdomain` finds what is wrong in that design. What dd's
+domain does not describe is refused where it is written. `tools/read_itself.py` holds every domain here to it, as the
+self-client job does.
+
 The wheel installs the `dd-live` script and carries `drift_core` beside `driftdomain`; in a checkout,
 `python -m driftdomain.live` runs it with `build/dd` and the `drift_core` the build copies into `build/python`.
 

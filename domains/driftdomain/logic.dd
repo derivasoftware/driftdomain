@@ -17,6 +17,7 @@ domain driftdomain {
       attribute place: expression? "place at: where the finding is written, apart from its subject"
       attribute binds: names = [] "the entities the finding binds besides its subject"
       attribute message: text? "what its finding says, {variables} filled"
+      ref ranges -> kinds.entity | kinds.trait [0..*] : names "the kinds its expressions range over, any(KIND v where ...): named inside them, which are text, so dd writes them here (DS-1204)"
     }
 
     entity rule : logic "a rule of the domain's own design, as DriftSpec writes a rule (DS-1379): evaluated over the metadomain's kinds by dd check, with no instance" {
@@ -72,6 +73,7 @@ domain driftdomain {
       attribute name: name "the predicate's name"
       ref parameters -> binding [1..*] : contains ordered "its typed parameters"
       attribute expression: expression "what it holds"
+      ref ranges -> kinds.entity | kinds.trait [0..*] : names "the kinds its expressions range over, any(KIND v where ...): named inside them, which are text, so dd writes them here (DS-1204)"
     }
 
     entity rename : logic "a free check of the core under the domain's own code and severity" {

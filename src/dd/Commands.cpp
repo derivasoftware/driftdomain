@@ -55,6 +55,7 @@ int Commands::run(const std::vector<std::string>& args, std::istream& in, std::o
   if (!args.empty() && args[0] == "scene" && !rest.empty()) return scene(rest, out, err);
   err << "usage: dd read [--clauses] FILE.dd|DIR [FILE.dd|DIR ...]\n"
          "       dd read --instances INSTANCES.json|FILE.dd|DIR DOMAIN.json|FILE.dd|DIR ...\n"
+         "       dd read --as LANGUAGE.json|FILE.dd|DIR FILE.dd|DIR ...\n"
          "       dd check DOMAIN.json|FILE.dd|DIR\n"
          "       dd facts [--revision R] [--instances INSTANCES.json|FILE.dd|DIR] DOMAIN.json|FILE.dd|DIR ...\n"
          "       dd facts [--domain] --stdin\n"
@@ -81,6 +82,16 @@ int Commands::read(const std::vector<std::string>& named, std::ostream& out, std
       Engine engine;
       engine.loadIr(domain(files));
       out << instances(engine, written).dump(2, ' ', false) << "\n";
+      return 0;
+    }
+    // the domains as instances of the one that describes the language, for its wheel to load (DS-1204)
+    const auto as = std::find(files.begin(), files.end(), "--as");
+    if (as != files.end()) {
+      if (as + 1 == files.end()) throw ReadError("dd: read --as names no domain");
+      const std::string language = *(as + 1);
+      files.erase(as, as + 2);
+      if (files.empty()) throw ReadError("dd: read --as takes the domains to write too");
+      out << Reader::written(Reader::instancesOf(Reader::files(files), domain({language})));
       return 0;
     }
     if (files.empty()) throw ReadError("dd: read names no .dd file or folder");

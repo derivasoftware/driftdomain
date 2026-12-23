@@ -1,0 +1,56 @@
+tests/fixtures/capi: nothing
+tests/fixtures/concepts: nothing
+tests/fixtures/design: error E-REF-KIND trait-target.dd:7 calendar:note#ref.when.target names driftdomain:calendar:dated, which is no driftdomain:kinds.entity
+tests/fixtures/diagnostics: nothing
+tests/fixtures/drawn/broken/bad-literal.dd: dd read refuses it
+tests/fixtures/drawn/broken/core-refuses.dd: dd read refuses it
+tests/fixtures/drawn/broken/dash-not-list.dd: dd read refuses it
+tests/fixtures/drawn/broken/flag-not-boolean.dd: dd read refuses it
+tests/fixtures/drawn/broken/hidden.dd: dd read refuses it
+tests/fixtures/drawn/broken/key-twice.dd: dd read refuses it
+tests/fixtures/drawn/broken/token-as-string.dd: dd read refuses it
+tests/fixtures/drawn/broken/two-blocks.dd: dd read refuses it
+tests/fixtures/drawn/broken/unknown-key.dd: dd read refuses it
+tests/fixtures/drawn/broken/unknown-token.dd: dd read refuses it
+tests/fixtures/drawn/changed: nothing
+tests/fixtures/drawn/domain: nothing
+tests/fixtures/engine/abstract: nothing
+tests/fixtures/engine/binds: nothing
+tests/fixtures/engine/bound: nothing
+tests/fixtures/engine/bridge: note N-REF-OPEN bridge/bridge.dd:7 bridge/bridge.dd#layer.process-design#relation.satisfies#relation-end.2.kind names driftdomain:driftspec:artefacts.requirement, which nothing loaded declares
+tests/fixtures/engine/bridge: note N-REF-OPEN bridge/bridge.dd:11 bridge/bridge.dd#layer.process-design#relation.verifies#relation-end.2.kind names driftdomain:driftspec:artefacts.requirement, which nothing loaded declares
+tests/fixtures/engine/bridge: note N-REF-OPEN bridge/bridge.dd:15 bridge/bridge.dd#layer.process-design#relation.observes#relation-end.2.kind names driftdomain:driftspec:structure.class, which nothing loaded declares
+tests/fixtures/engine/forms/domain: nothing
+tests/fixtures/engine/forms/refused/ifcond.dd: nothing
+tests/fixtures/engine/forms/refused/ifsides.dd: nothing
+tests/fixtures/engine/forms/refused/members.dd: nothing
+tests/fixtures/engine/outside: nothing
+tests/fixtures/engine/severities: nothing
+tests/fixtures/instances: nothing
+tests/fixtures/metadomain: nothing
+tests/fixtures/paths: nothing
+tests/fixtures/reader/domain-parcels: nothing
+tests/fixtures/reader/domain-parcels-gdd: nothing
+tests/fixtures/reader/domain-driftspec: nothing
+tests/fixtures/reader/domain-lockers: note N-REF-OPEN lockers.dd:55 lockers.dd#layer.task-traceability#relation.gives#relation-end.2.kind names driftdomain:parcels:requirement, which nothing loaded declares
+tests/fixtures/reader/domain-history: note N-REF-OPEN history.dd:60 history.dd#layer.history-of-parcels#relation.of-requirement#relation-end.2.kind names driftdomain:parcels:requirements.any-order, which nothing loaded declares
+tests/fixtures/reader/domain-history: note N-REF-OPEN history.dd:64 history.dd#layer.history-of-parcels#relation.of-constraint#relation-end.2.kind names driftdomain:parcels:constraints.constraint, which nothing loaded declares
+tests/fixtures/reader/domain-history: note N-REF-OPEN history.dd:68 history.dd#layer.history-of-parcels#relation.of-verification#relation-end.2.kind names driftdomain:parcels:verifications.any-round, which nothing loaded declares
+tests/fixtures/reader/example-parcels: note N-REF-OPEN parcels.dd:88 parcels.dd#layer.design-traceability#relation.satisfies#relation-end.kind names driftdomain:driftspec:class, which nothing loaded declares
+tests/fixtures/reader/example-checks: nothing
+tests/fixtures/reader/example-forms: nothing
+tests/fixtures/reader/example-groups: nothing
+tests/fixtures/reader/example-held: nothing
+tests/fixtures/reader/example-metamodel: nothing
+tests/fixtures/reader/example-modules: nothing
+tests/fixtures/reader/example-quantifiers: nothing
+tests/fixtures/reader/example-records: nothing
+tests/fixtures/reader/example-refs-union: note N-REF-OPEN refs-union.dd:16 shop:order#ref.shipped.target names driftdomain:far:thing, which nothing loaded declares
+tests/fixtures/reader/example-revisions: nothing
+tests/fixtures/reader/example-sample: nothing
+tests/fixtures/reader/example-sketch: nothing
+tests/fixtures/reader/example-trait-refs: nothing
+tests/fixtures/reader/example-type-families: nothing
+tests/fixtures/scene: nothing
+domains/driftdomain: nothing
+driftspec at its pin: nothing

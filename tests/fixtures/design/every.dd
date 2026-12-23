@@ -1,0 +1,90 @@
+// Every construct of the language and every field of each, written once at least: what test_design_instances takes away from
+// dd's own domain, one member at a time, is missed here.
+trait stamped {
+  enum zone { utc, local }
+  attribute at: text?
+  transitions at { a -> b -> c }
+}
+
+domain every {
+  type label : text
+  enum state : label { open, paid }
+  tag core "the main ones"
+  relation holds "one holds another" { from basket one to fruit many }
+  relation keeps : holds "a holding that lasts"
+  relation joins { from * to * }
+  severity error fails kept-apart editor error
+  rename E-REF-KIND as E-KIND : error
+  order { basket, fruit }
+  words { fruit: "piece of fruit" }
+  entity basket : static concept top "what holds fruit" {
+    trait stamped
+    tags core
+    name matches "^b"
+    revision "-\d+$"
+    attribute label: label = "none" identity "its label"
+    attribute rules: text? syntax(where) "clauses"
+    attribute state: state?
+    ref fruit -> fruit [0..*] : contains ordered inverse basket "what it holds"
+    ref any -> * [0..1] : about derived
+    drawn { letter: B }
+  }
+  entity thing : static abstract { }
+  entity fruit : thing { attribute weight: int = 1 }
+  module inner {
+    entity crate : basket { }
+  }
+  rule fruit-is-held {
+    title: Fruit is somewhere
+    severity: warning
+    for entity e
+    where e is abstract
+    never e base e
+    rationale: why
+    note: more
+  }
+  rule entity-holds {
+    title: An entity is itself
+    for entity e
+    holds e.name = e.name
+  }
+  definition near(a, b) {
+    title: a holds b
+    if a fruit b
+    if a fruit m, near(m, b)
+    rationale: why
+    note: more
+  }
+  predicate heavy(fruit f): any(basket b where b.name == f.name)
+  diagnostic E-HEAVY : error "too much" fix "less" note "by weight" {
+    for basket b, f in b.fruit
+    where f.weight > 3
+    never f.weight > 9
+    values { w: f.weight }
+    report at b
+    place at f
+    binds f
+    message "{b} holds {f}, {w}"
+  }
+  diagnostic E-HELD : error "nothing held" {
+    for group g of fruit m by m.weight
+    holds g = g
+    message "same"
+  }
+  diagnostic E-CYCLE : error "round" {
+    for cycle c in fruit of basket
+    message "round"
+  }
+}
+
+layer beside uses every {
+  relation next { from every:basket one to every:fruit many }
+  extend every:fruit { attribute colour: text? held }
+}
+
+every:basket b1 {
+  label: "mine"
+  @fruit f1
+}
+
+style { every }
